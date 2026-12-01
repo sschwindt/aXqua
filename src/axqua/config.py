@@ -1629,6 +1629,10 @@ class Hydrology:
             raise ValueError("hydrology.runon_depth cannot be negative")
 
 
+#: What a calibration of the water temperature can vary (``heat.calibrate``).
+HEAT_PARAMETERS = ("wind_factor", "bed_diffusivity", "groundwater_temperature")
+
+
 @dataclass
 class Heat:
     """Water temperature in the unsteady TELEMAC-2D run: a tracer with the heat exchange of :mod:`axqua.heat`.
@@ -1695,6 +1699,23 @@ class Heat:
     initial_temperature: float | None = None
     # Time step of the forcing file [s].
     forcing_step: float = 600.0
+    # Hours after the start from which the run takes the mean, the highest and the lowest
+    # water temperature of every node (until its end). Leave empty for a run without them;
+    # a calibration of the temperature needs them.
+    statistics_from: float | None = None
+    # ---- measurements and calibration ----
+    # Measured water temperatures: a table of id, time and temperature [deg C], several
+    # rows per time (sensors at two heights) are averaged.
+    observations: Path | None = None
+    # Positions of the loggers: a point layer or a table of id, x and y.
+    observation_points: Path | None = None
+    # Offset of the clock of the measurements from UTC [h].
+    observations_utc_offset: float = 0.0
+    # Error of a measured temperature [deg C], as a standard deviation.
+    observation_error: float = 0.5
+    # What a calibration of the temperature varies, with the smallest and the largest
+    # value: wind_factor, bed_diffusivity, groundwater_temperature.
+    calibrate: dict[str, list[float]] = field(default_factory=dict)
 
     @property
     def bed(self) -> tuple[float, float, float, float] | None:
@@ -1704,16 +1725,37 @@ class Heat:
         return (float(self.bed_thickness), float(self.bed_density),
                 float(self.bed_heat_capacity), float(self.bed_diffusivity))
 
+    def _validate_calibration(self) -> None:
+        """The measurements and the ranges of a calibration of the temperature."""
+        if self.statistics_from is not None and float(self.statistics_from) < 0.0:
+            raise ValueError("heat.statistics_from is a number of hours after the start, got "
+                             f"{self.statistics_from!r}")
+        if float(self.observation_error) <= 0.0:
+            raise ValueError("heat.observation_error must be larger than 0, got "
+                             f"{self.observation_error!r}")
+        for name, limits in self.calibrate.items():
+            if name not in HEAT_PARAMETERS:
+                raise ValueError(f"heat.calibrate: unknown parameter {name!r}; it can vary "
+                                 + ", ".join(HEAT_PARAMETERS))
+            if len(limits) != 2 or not float(limits[0]) < float(limits[1]):
+                raise ValueError(f"heat.calibrate.{name} is the smallest and the largest "
+                                 f"value, got {limits!r}")
+            if name == "bed_diffusivity" and not self.bed_exchange:
+                raise ValueError("heat.calibrate.bed_diffusivity needs heat.bed_exchange")
+            if name in ("wind_factor", "bed_diffusivity") and float(limits[0]) < 0.0:
+                raise ValueError(f"heat.calibrate.{name} cannot be negative")
+
     def validate(self) -> None:
         if not self.enabled:
             return
         if self.weather is None:
             raise ValueError("heat.weather is needed: the weather series that drives the "
                              "heat exchange")
-        for name in ("weather", "surface_model"):
+        for name in ("weather", "surface_model", "observations", "observation_points"):
             path = getattr(self, name)
             if path is not None and not Path(path).exists():
                 raise FileNotFoundError(f"heat.{name} set but not found: {path}")
+        self._validate_calibration()
         for name in ("albedo", "emissivity"):
             if not 0.0 <= float(getattr(self, name)) <= 1.0:
                 raise ValueError(f"heat.{name} is a share from 0 to 1, got "
@@ -3171,9 +3213,11 @@ def _load_hydrology(raw: Any, cfg_dir: Path) -> Hydrology:
 def _load_heat(raw: Any, cfg_dir: Path) -> Heat:
     """The ``heat`` block, with its data files resolved against the case."""
     data = _only_known(Heat, dict(raw or {}))
-    for key in ("weather", "surface_model"):
+    for key in ("weather", "surface_model", "observations", "observation_points"):
         if data.get(key) is not None:
             data[key] = _resolve(cfg_dir, data[key])
+    data["calibrate"] = {str(name): [float(v) for v in limits]
+                         for name, limits in (data.get("calibrate") or {}).items()}
     return Heat(**data)
 
 

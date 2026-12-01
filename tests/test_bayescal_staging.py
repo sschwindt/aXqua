@@ -161,6 +161,7 @@ def _built_case(tmp_path, *, fortran=False):
         gaia_cas="gaia.cas", calibration=SimpleNamespace(control_file=None),
         gain_lose=SimpleNamespace(active=fortran, implementation="fortran"),
         morphodynamics=SimpleNamespace(enabled=False),
+        heat=SimpleNamespace(enabled=False),
         calibration_path=lambda name: calibration / name)
     return cfg, model, calibration
 

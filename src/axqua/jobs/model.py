@@ -391,7 +391,8 @@ class CalibrationOptions(Options):
     extraction_quantities: list[str] | None = None
     vel_err_floor: float | None = None
     depth_err_floor: float | None = None
-
+    #: Calibrate the water temperature (``heat.calibrate``) instead of the flow.
+    heat: bool = False
 
 
 @dataclass

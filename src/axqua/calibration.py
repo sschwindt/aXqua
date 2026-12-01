@@ -464,11 +464,13 @@ def fortran_file_of(cfg: Config, names) -> str | None:
     """The file of the user Fortran folder HydroBayesCal rewrites for the ``f.``
     parameters *names*: ``user_sl.f`` for the outflow level (offset or slope)
     (:mod:`axqua.solvers.telemac.outflow_offset`), ``user_rain.f`` for a gain-lose
-    reach, else None."""
-    from axqua.solvers.telemac import outflow_offset
+    reach, the heat routine for its own parameters, else None."""
+    from axqua.solvers.telemac import heat, heat_calibration, outflow_offset
 
     if outflow_offset.calibrated(names):
         return outflow_offset.FILE
+    if any(heat_calibration.is_heat_parameter(name) for name in names):
+        return heat.ROUTINE
     if cfg.gain_lose.active and cfg.gain_lose.implementation == "fortran":
         return "user_rain.f"
     return None
@@ -517,6 +519,8 @@ def emit_hbc_config(cfg: Config, calibration_csv: Path | None, *,
     design unless *adaptive* is None, for the passes of
     :func:`axqua.bayescal._launch_in_passes`.
     """
+    from axqua.solvers.telemac import heat
+
     c = cfg.calibration
     parameters = telemac_parameters(cfg) if parameters is None else list(parameters)
     init_runs, max_runs, first = run_budget(c, len(parameters))
@@ -650,6 +654,16 @@ execution = {{
     'validation': False,
     'user_param_values': False,
 }}
+'''
+    # HydroBayesCal reads the result variables it has a list of, which the temperatures of a
+    # heat run are not in; the driver imports this file before it runs the model
+    own = [q for q in dict.fromkeys([*c.extraction_quantities, *c.calibration_quantities])
+           if q in heat.STATISTICS]
+    if own:
+        text += f'''
+from hydroBayesCal.telemac import config_telemac as _known
+
+_known.classification_tm_gaia_dict.update({{name: "telemac" for name in {own!r}}})
 '''
     path = cfg.calibration_path(cfg.hbc_config)
     path.write_text(text)

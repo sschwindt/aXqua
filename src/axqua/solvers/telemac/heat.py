@@ -26,6 +26,9 @@ GENERATED = "axqua-generated CALCS2D_THERMIC"
 #: The variable that carries the bed temperature in the result (TELEMAC's private array 1, letter N): name and unit, 16 characters each.
 BED_VARIABLE = f"{'BED TEMPERATURE':<16}{'oC':<16}"
 
+#: The temperatures of every node over the window of ``heat.statistics_from`` (private arrays 2 to 4, letters O, R and Z): result variable and statistic. HydroBayesCal reads 15 characters of a name.
+STATISTICS = {"TEMP MEAN": "mean", "TEMP MAX": "max", "TEMP MIN": "min"}
+
 #: The results of a heat run beside the hydraulic ones: the temperature (tracer 1).
 PRINTOUTS = "U,V,S,B,H,M,Q,F,T1"
 
@@ -34,8 +37,8 @@ BUDGET_TERMS = ("solar", "longwave", "latent", "sensible", "bed")
 
 
 def routine_text(*, albedo, emissivity, wind_factor, min_depth, bed, shaded,
-                 bed_start=None, dry_depth=0.001) -> str:
-    """The text of ``calcs2d_thermic.f``.
+                 bed_start=None, dry_depth=0.001, statistics_from=None) -> str:
+    """The text of ``calcs2d_thermic.f``. With *statistics_from* [s], the routine also takes the mean, the highest and the lowest temperature of every node from that time on, while it is wet (:data:`STATISTICS`).
 
     *bed* is ``(thickness, density, heat capacity, diffusivity)`` or None, *bed_start* its temperature at the start (None: that of the water above it). The wind factor and the diffusivity are assigned and not declared as parameters, so that HydroBayesCal can replace them (``f.HMP_WF``, ``f.HMP_ALS``).
     """
@@ -88,6 +91,9 @@ def routine_text(*, albedo, emissivity, wind_factor, min_depth, bed, shaded,
     stmt("DOUBLE PRECISION, ALLOCATABLE, SAVE :: HMP_F(:,:)")
     stmt("DOUBLE PRECISION, ALLOCATABLE, SAVE :: HMP_B0(:),HMP_B1(:)")
     stmt("DOUBLE PRECISION, ALLOCATABLE, SAVE :: HMP_SVF(:),HMP_HOR(:,:)")
+    if statistics_from is not None:
+        stmt("DOUBLE PRECISION, ALLOCATABLE, SAVE :: HMP_ST(:),HMP_SM(:)")
+        stmt("LOGICAL HMP_NEW")
     stmt("DOUBLE PRECISION, ALLOCATABLE :: HMP_ROW(:)")
     stmt("INTEGER, ALLOCATABLE :: HMP_LOC(:)")
     stmt("LOGICAL, SAVE :: HMP_DEJA = .FALSE.")
@@ -127,6 +133,10 @@ def routine_text(*, albedo, emissivity, wind_factor, min_depth, bed, shaded,
     stmt("    HMP_B1(HMP_I)=HMP_B0(HMP_I)")
     stmt("    HMP_SVF(HMP_I)=1.D0")
     stmt("  ENDDO")
+    if statistics_from is not None:
+        stmt("  ALLOCATE(HMP_ST(NPOIN),HMP_SM(NPOIN))")
+        stmt("  HMP_ST=0.D0")
+        stmt("  HMP_SM=0.D0")
     stmt("  IF(HMP_SHD) THEN")
     comment("    horizon per node: global number order of the geometry")
     stmt("    HMP_UL=T2D_FILES(T2DFO2)%LU")
@@ -161,6 +171,9 @@ def routine_text(*, albedo, emissivity, wind_factor, min_depth, bed, shaded,
     cont("' HORIZON SECTORS'")
     stmt("ENDIF")
     comment()
+    if statistics_from is not None:
+        stmt("HMP_NEW=LT.NE.HMP_LT.AND.AT-0.5D0*DT.GE."
+             + _dbl(float(statistics_from)))
     comment("commit the bed of the step before, once per step")
     stmt("IF(LT.NE.HMP_LT) THEN")
     stmt("  IF(HMP_LT.GE.0) HMP_B0=HMP_B1")
@@ -202,6 +215,21 @@ def routine_text(*, albedo, emissivity, wind_factor, min_depth, bed, shaded,
     stmt("  HMP_Q(5)=0.D0")
     stmt("  IF(HMP_H.GT.HMP_HDR) THEN")
     stmt("    HMP_TW=TN%ADR(IND_T)%P%R(HMP_I)")
+    if statistics_from is not None:
+        comment("    mean, highest and lowest temperature of the node")
+        stmt("    IF(HMP_NEW) THEN")
+        stmt("      IF(HMP_ST(HMP_I).LE.0.D0) THEN")
+        stmt("        PRIVE%ADR(3)%P%R(HMP_I)=HMP_TW")
+        stmt("        PRIVE%ADR(4)%P%R(HMP_I)=HMP_TW")
+        stmt("      ENDIF")
+        stmt("      HMP_ST(HMP_I)=HMP_ST(HMP_I)+DT")
+        stmt("      HMP_SM(HMP_I)=HMP_SM(HMP_I)+DT*HMP_TW")
+        stmt("      PRIVE%ADR(2)%P%R(HMP_I)=HMP_SM(HMP_I)/HMP_ST(HMP_I)")
+        stmt("      PRIVE%ADR(3)%P%R(HMP_I)=")
+        cont("MAX(PRIVE%ADR(3)%P%R(HMP_I),HMP_TW)")
+        stmt("      PRIVE%ADR(4)%P%R(HMP_I)=")
+        cont("MIN(PRIVE%ADR(4)%P%R(HMP_I),HMP_TW)")
+        stmt("    ENDIF")
     stmt("    HMP_LIT=1.D0")
     stmt("    HMP_SKY=HMP_SVF(HMP_I)")
     stmt("    IF(HMP_SHD.AND.HMP_V(2).GT.0.D0) THEN")
@@ -308,6 +336,22 @@ def write_horizons(cfg: Config, x, y, z) -> Path | None:
     return shading.write(horizon, path, title=stamp)
 
 
+def statistics_window(cfg: Config, duration: float) -> float | None:
+    """The time of the run [s] from which its temperature statistics are taken, or None."""
+    if cfg.heat.statistics_from is None:
+        return None
+    start = 3600.0 * float(cfg.heat.statistics_from)
+    if start >= duration:
+        from axqua.core.errors import ConfigError
+
+        raise ConfigError(
+            f"heat.statistics_from is {cfg.heat.statistics_from:g} h after the start, and the "
+            f"hydrograph ends after {duration / 3600.0:g} h",
+            subject="heat.statistics_from",
+            remedy="Give an earlier time, or a longer hydrograph.")
+    return start
+
+
 def prepare(cfg: Config, inflow, duration: float, *, n_sources: int = 0) -> dict:
     """Write the files of a heat run; returns what the steering file needs.
 
@@ -342,7 +386,8 @@ def prepare(cfg: Config, inflow, duration: float, *, n_sources: int = 0) -> dict
     routine_path(cfg).write_text(routine_text(
         albedo=h.albedo, emissivity=h.emissivity, wind_factor=h.wind_factor,
         min_depth=h.min_depth, bed=h.bed, shaded=horizons is not None,
-        bed_start=h.bed_initial_temperature), encoding="ascii")
+        bed_start=h.bed_initial_temperature,
+        statistics_from=statistics_window(cfg, duration)), encoding="ascii")
     cfg.model_path(cfg.waqtel_cas).write_text("\n".join([
         "/ WAQTEL steering file generated by axqua: the heat exchange is in",
         f"/ {cfg.user_fortran_dir}/{ROUTINE}",
@@ -358,7 +403,8 @@ def prepare(cfg: Config, inflow, duration: float, *, n_sources: int = 0) -> dict
             else float(np.mean(first)))
     initial = float(h.initial_temperature) if h.initial_temperature is not None else mean
     return {"block": steering_block(cfg, initial, horizons is not None, n_sources),
-            "printouts": PRINTOUTS + (",N" if h.bed_exchange else ""),
+            "printouts": (PRINTOUTS + (",N" if h.bed_exchange else "")
+                          + (",O,R,Z" if h.statistics_from is not None else "")),
             "initial_temperature": initial, "forcing": frame, "start": start}
 
 
@@ -376,7 +422,11 @@ def steering_block(cfg: Config, initial: float, shaded: bool,
              f"INITIAL VALUES OF TRACERS : {initial:.4f}"]
     if shaded:
         lines.append(f"FORMATTED DATA FILE 2 : {cfg.heat_horizon_file}")
-    if h.bed_exchange:
+    if h.statistics_from is not None:
+        names = [BED_VARIABLE, *(f"{name:<16}{'oC':<16}" for name in STATISTICS)]
+        lines += ["NUMBER OF PRIVATE ARRAYS : 4", "NAMES OF PRIVATE VARIABLES :",
+                  *(f"'{name}'" + ("" if name == names[-1] else ";") for name in names)]
+    elif h.bed_exchange:
         lines += ["NUMBER OF PRIVATE ARRAYS : 1", f"NAMES OF PRIVATE VARIABLES : '{BED_VARIABLE}'"]
     if h.groundwater_temperature is not None:
         # the water a porous body returns: rain in fortran mode, sources in region mode

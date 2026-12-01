@@ -332,7 +332,9 @@ def _prepare_forcing(cfg: Config, *, require_steady: bool = True):
 
 def build_unsteady_case(cfg: Config, *, control_sections: bool = True,
                         require_steady: bool = True,
-                        regions: list | None = None) -> UnsteadySetup:
+                        regions: list | None = None, out_name: str | None = None,
+                        results_name: str | None = None,
+                        printout_periods: tuple[int, int] | None = None) -> UnsteadySetup:
     """Write the unsteady **telemac2d** case, hotstarted from the steady ``r2d.slf``.
 
     Reuses ``boundaries.cli`` unchanged, drives the inflow with the hydrograph liquid
@@ -341,6 +343,8 @@ def build_unsteady_case(cfg: Config, *, control_sections: bool = True,
     ``morphodynamics.enabled``. Returns the :class:`UnsteadySetup`.
 
     The preprocessing writes the same case before there is a steady result (*require_steady* false) and passes the internal source *regions* it has checked against the mesh. The unsteady job writes it again, so a hydrograph changed after the preprocessing needs no new mesh.
+
+    *out_name*, *results_name* and *printout_periods* (graphic and listing, in steps) are for runs beside the one of the case, such as those of a calibration.
     """
     liquids, inflow, liq, duration, wse_fn = _prepare_forcing(
         cfg, require_steady=require_steady)
@@ -389,7 +393,9 @@ def build_unsteady_case(cfg: Config, *, control_sections: bool = True,
         printouts=thermal["printouts"] if thermal else None,
         needs_fortran=thermal is not None,
         unsteady=True, liquid_boundaries_file=liq.name, duration=duration,
-        out_name=cfg.unsteady_cas_file, results_name=cfg.results_unsteady_slf,
+        out_name=out_name or cfg.unsteady_cas_file,
+        results_name=results_name or cfg.results_unsteady_slf,
+        printout_periods=printout_periods,
         n_distributive_corrections=QUASI_STEADY_CORRECTIONS,
         sections_input=sections.name if sections else None,
         sections_output=cfg.sections_output_file if sections else None,
@@ -402,7 +408,7 @@ def build_unsteady_case(cfg: Config, *, control_sections: bool = True,
              cas.name, liq.name, duration, cfg.results_slf)
     return UnsteadySetup(
         cas=cas, liquid_boundaries=liq, control_sections=sections,
-        gaia_cas=gaia, duration=duration, results=cfg.model_path(cfg.results_unsteady_slf),
+        gaia_cas=gaia, duration=duration, results=cfg.model_path(results_name or cfg.results_unsteady_slf),
         previous_computation=cfg.results_slf, turbulence_model=turb,
         n_inflows=n_in, n_outflows=n_out,
     )

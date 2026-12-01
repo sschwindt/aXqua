@@ -675,6 +675,10 @@ def _rewritten_by_the_driver(cfg: Config) -> list[str]:
         names.append(f"{outflow_offset.FOLDER}/{outflow_offset.FILE}")
     if cfg.morphodynamics.enabled:
         names.append(cfg.gaia_cas)
+    if cfg.heat.enabled:
+        from axqua.solvers.telemac import heat
+
+        names.append(f"{cfg.user_fortran_dir}/{heat.ROUTINE}")
     return [str(name) for name in names if name]
 
 

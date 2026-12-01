@@ -631,6 +631,18 @@ dem_of_difference:
 #   # bed_diffusivity: 5.0e-7  # [m2/s]
 #   # wind_factor: 1.0         # factor on evaporation and sensible heat
 #   # groundwater_temperature: 8.0   # [deg C] of water a porous body (gain_lose) returns
+#   # Calibration of the temperature, after the one of the flow (axqua submit <case>
+#   # --kind calibration --option heat=true): mean, highest and lowest temperature per
+#   # logger over the window from statistics_from [h after the start] to the end.
+#   # statistics_from: 6
+#   # observations: user-sources/heat/loggers.csv          # id, time, temperature
+#   # observation_points: user-sources/geodata/loggers.gpkg  # points with an id
+#   # observations_utc_offset: 0
+#   # observation_error: 0.5     # [deg C]
+#   # calibrate:
+#   #   wind_factor: [0.5, 2.0]
+#   #   bed_diffusivity: [1.0e-7, 2.0e-6]
+#   #   groundwater_temperature: [4.0, 12.0]
 
 # fine_sediment:               # optional: fine sediment over a bed that stays in place
 #   # The transport of ONE grain size in suspension, its settling onto the bed and its

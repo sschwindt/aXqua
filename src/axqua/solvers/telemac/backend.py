@@ -430,13 +430,19 @@ class TelemacBackend(BaseBackend):
                      depth_err_floor: float | None = None,
                      validate: bool = False, situation: str = "",
                      compare_only: bool = False, ncsize: int | None = None,
-                     **_ignored):
+                     heat: bool = False, **_ignored):
         from axqua import bayescal
 
         if validate:
             return self._validation(cfg, ctx=ctx, situation=situation,
                                     compare_only=compare_only, ncsize=ncsize)
-        if flows:
+        if heat:
+            from axqua.solvers.telemac import heat_calibration
+
+            with _calibration_progress(cfg, ctx, folder=heat_calibration.FOLDER):
+                code = heat_calibration.run(cfg, prepare_only=prepare_only, resume=resume,
+                                            extend=extend)
+        elif flows:
             specs = [bayescal.FlowSpec(**f) for f in flows]
             code = bayescal.run_multiflow_calibration(cfg, specs,
                                                       launch_mode=launch_mode,
@@ -468,7 +474,7 @@ class TelemacBackend(BaseBackend):
                 component="hydrobayescal",
                 return_code=code,
             )
-        if ctx is not None and not prepare_only and not flows:
+        if ctx is not None and not prepare_only and not flows and not heat:
             _record_calibration_report(cfg, ctx)
         return code
 
