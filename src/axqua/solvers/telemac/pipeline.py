@@ -312,17 +312,18 @@ def _write_river_steering(cfg: Config, the_mesh, liquids, inflow, inflow_q,
         log.info("  water temperature: unsteady2d.cas is written by the unsteady run, from "
                  "the steady result")
     elif _has_hydrograph(inflow):
-        art.liquid_boundaries = steering.write_liquid_boundaries(
-            cfg, liquids, inflow, _outflow_wse_fn(cfg))
-        art.unsteady_cas = steering.write_cas(
-            cfg, liquids, float(inflow.discharge[0]), outflow_wse, gaia_cas=gaia_name,
-            previous_computation=prev_comp, turbulence_model=turb_model,
-            unsteady=True, liquid_boundaries_file=art.liquid_boundaries.name,
-            duration=_hydrograph_duration(inflow), out_name=cfg.unsteady_cas_file,
-            source_regions=source_regions,
-        )
-        log.info("  unsteady hydrograph case -> %s (Q(t) from %s)",
-                 art.unsteady_cas.name, art.liquid_boundaries.name)
+        from axqua.solvers.telemac import unsteady
+
+        rating = cfg.boundaries.stage_discharge
+        try:
+            setup = unsteady.build_unsteady_case(cfg, require_steady=False,
+                                                 regions=source_regions)
+        finally:
+            cfg.boundaries.stage_discharge = rating    # the steady one, for the stages after
+        art.liquid_boundaries = setup.liquid_boundaries
+        art.unsteady_cas = setup.cas
+        log.info("  unsteady hydrograph case -> %s (Q(t) from %s); it continues from the "
+                 "steady result", art.unsteady_cas.name, art.liquid_boundaries.name)
     else:
         log.info("  inflow is a constant discharge; no unsteady2d.cas written")
 

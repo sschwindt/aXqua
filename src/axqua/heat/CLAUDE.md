@@ -11,7 +11,7 @@ Started on 2026-12-01 on the branch `heat` (the user: "I want to add heat to aXq
 - Inflow nodes need the tracer code 5 in the `.cli` (`boundary.write_cli`), outflow nodes 4.
 - The tracer scheme (NERD, 13/14) adds the source as it is (`F = F + DT*SM`), so the source is divided by the NEW depth `H`, not by `HPROP`.
 - **NERD treats negative rain as evaporation that leaves the tracer behind.** The withdrawal of `gain_lose` and `drying` is negative rain: on the Isar example, half an hour heated draining nodes to 1005 deg C. The routine takes the concentration back (`PLUIE*T/H`, `PLUIE < 0`); this is written for NERD, so the steering file names the scheme (14).
-- The `unsteady` job runs the `unsteady2d.cas` it finds and builds nothing. For a heat run `backend._run_unsteady` builds the case first (it needs `r2d.slf` and the weather), and the preprocessing writes none.
+- The preprocessing writes no `unsteady2d.cas` of a heat run (it has no weather forcing yet); the `unsteady` job writes it. Since 2026-12-01 that job writes the case of every 2D run from the steady result before it starts (before, it ran the file of the preprocessing: from the dry start, into `r2d.slf`).
 - The synthesized outflow rating has one point, at the steady discharge; `unsteady._synthesize_rating` computes one over the range of the hydrograph.
 
 **The hydrograph table** (`hydraulics.read_line_series`): one discharge and one temperature column per inflow line, by the column `Name` of the liquid-boundary layer or by TELEMAC's number (`Q Hauterive`, `T(3)`). Also without heat: before, one hydrograph was split over all inflow lines in fixed proportions, which no hydropeaking reach can be simulated with.

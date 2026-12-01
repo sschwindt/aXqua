@@ -244,28 +244,41 @@ class TelemacBackend(BaseBackend):
                             duration=duration)
 
     def _run_unsteady(self, cfg, *, ctx: Any = None, mode_3d: bool = False,
-                      ncsize: int | None = None, run: bool = True, **_ignored):
-        if not run:
-            return None
+                      control_sections: bool = True, ncsize: int | None = None,
+                      run: bool = True, **_ignored):
+        """The hydrograph run. In 2D the case is written first, from the case file as it is now, so the run continues from the steady result and a changed hydrograph needs no new mesh; the 3D case is the one of the build-3d job. With *run* false the 2D case is written and not started."""
         if mode_3d:
-            from axqua.solvers.telemac.threed import three_d_case
-
-            cfg = three_d_case(cfg, prepare=False)
-        if cfg.heat.enabled:
-            if mode_3d:
+            if cfg.heat.enabled:
                 raise errors.ConfigError(
                     "the water temperature is simulated with TELEMAC-2D only",
                     subject="heat.enabled", remedy="Run the unsteady case in 2D.")
-            # the preprocessing writes no unsteady case of a heat run: it needs the steady
-            # result, whose flow it starts from, and the weather of its period
-            from axqua.solvers.telemac.unsteady import build_unsteady_case
+            if not run:
+                return None
+            from axqua.solvers.telemac.threed import UNSTEADY3D_CAS, three_d_case
 
-            build_unsteady_case(cfg)
-        cas = (cfg.results3d_unsteady_slf and "unsteady3d.cas") if mode_3d else \
-            cfg.unsteady_cas_file
-        return self._launch(cfg, ctx=ctx, cas_file=cas, ncsize=ncsize,
-                            solver="telemac3d" if mode_3d else None,
-                            name="telemac-unsteady")
+            return self._launch(three_d_case(cfg, prepare=False), ctx=ctx,
+                                cas_file=UNSTEADY3D_CAS, ncsize=ncsize,
+                                solver="telemac3d", name="telemac-unsteady")
+        from axqua import bayescal
+        from axqua.solvers.telemac.unsteady import build_unsteady_case
+
+        # before the case is written, or the files of an interrupted calibration would be
+        # restored over it
+        if bayescal.restore_as_built(cfg):
+            log.warning("restored the built case: a calibration had been interrupted and had "
+                        "left its last tested parameter set in %s", cfg.model_dir)
+        try:
+            setup = build_unsteady_case(cfg, control_sections=control_sections)
+        except ValueError as exc:                # no hydrograph, or a constant one
+            raise errors.ConfigError(
+                str(exc), subject="boundaries.inflow",
+                remedy="Check the table named in boundaries.inflow.") from exc
+        if ctx is not None:
+            ctx.record(setup.cas.name, setup.cas, kind="file")
+        if not run:
+            return setup
+        return self._launch(cfg, ctx=ctx, cas_file=cfg.unsteady_cas_file, ncsize=ncsize,
+                            solver=None, name="telemac-unsteady", duration=setup.duration)
 
     def _launch(self, cfg, *, ctx: Any, cas_file: str, ncsize: int | None,
                 solver: str | None, name: str, duration: float | None = None):

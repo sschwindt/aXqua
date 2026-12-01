@@ -196,3 +196,131 @@ def _cfg(tmp_path):
         morphodynamics=Morphodynamics(), ground_truth=GroundTruth(),
         calibration=Calibration(),
     )
+
+
+# --------------------------------------------------------------------------- #
+# the unsteady job: it writes the case from the steady result, then runs it
+# --------------------------------------------------------------------------- #
+
+def _launched(monkeypatch):
+    """Record what the TELEMAC backend would launch."""
+    from axqua.solvers.telemac import backend
+
+    calls = []
+    monkeypatch.setattr(backend.TelemacBackend, "_launch",
+                        lambda self, cfg, **kw: calls.append(kw) or "launched")
+    return backend.TelemacBackend(), calls
+
+
+def test_the_unsteady_job_writes_the_case_it_runs(tmp_path, monkeypatch):
+    """Up to 1.5.1 it ran the file of the preprocessing: from the dry start, into r2d.slf."""
+    cfg = _cfg(tmp_path)
+    _write_case_fixtures(cfg)
+    old = cfg.model_path(cfg.unsteady_cas_file)
+    old.write_text("PREVIOUS COMPUTATION FILE : initial-conditions.slf\n"
+                   "RESULTS FILE : r2d.slf\n")
+    backend, calls = _launched(monkeypatch)
+    assert backend._run_unsteady(cfg) == "launched"
+    txt = old.read_text()
+    assert f"PREVIOUS COMPUTATION FILE : {cfg.results_slf}" in txt
+    assert f"RESULTS FILE : {cfg.results_unsteady_slf}" in txt
+    (call,) = calls
+    assert call["cas_file"] == cfg.unsteady_cas_file
+    assert call["duration"] == pytest.approx(4.0)     # the progress bar spans the hydrograph
+
+
+def test_the_unsteady_job_can_write_without_running(tmp_path, monkeypatch):
+    cfg = _cfg(tmp_path)
+    _write_case_fixtures(cfg)
+    backend, calls = _launched(monkeypatch)
+    setup = backend._run_unsteady(cfg, run=False, control_sections=False)
+    assert setup.cas.exists() and setup.control_sections is None and not calls
+
+
+def test_the_unsteady_job_restores_an_interrupted_calibration_first(tmp_path, monkeypatch):
+    from axqua import bayescal
+
+    cfg = _cfg(tmp_path)
+    _write_case_fixtures(cfg)
+    seen = []
+    monkeypatch.setattr(bayescal, "restore_as_built", lambda cfg: seen.append(
+        cfg.model_path(cfg.unsteady_cas_file).exists()) or False)
+    _launched(monkeypatch)[0]._run_unsteady(cfg)
+    assert seen == [False]                             # before the case is written
+
+
+def test_the_3d_unsteady_job_runs_the_file_of_build_3d(tmp_path, monkeypatch):
+    cfg = _cfg(tmp_path)
+    _write_case_fixtures(cfg)
+    backend, calls = _launched(monkeypatch)
+    backend._run_unsteady(cfg, mode_3d=True)
+    assert calls[0]["cas_file"] == threed.UNSTEADY3D_CAS
+    assert not cfg.model_path(cfg.unsteady_cas_file).exists()
+
+
+@pytest.mark.parametrize("state, message", [
+    ("missing", "no steady result"), ("unreadable", "cannot be read|no time step"),
+    ("unsteady", "result of an unsteady run"), ("other mesh", "built again")])
+def test_an_unsteady_run_refuses_a_steady_result_it_cannot_continue(tmp_path, state, message):
+    from axqua.core import errors
+
+    cfg = _cfg(tmp_path)
+    _write_case_fixtures(cfg)
+    path = cfg.model_path(cfg.results_slf)
+    x = np.array([0.0, 4.0, 0.0])
+    y = np.array([0.0, 0.0, 4.0])
+    if state == "missing":
+        path.unlink()
+    elif state == "unreadable":
+        path.write_bytes(b"not a result")
+    elif state == "unsteady":
+        data = selafin.read_slf(path)
+        selafin.write_initial_state(path, x=data["x"], y=data["y"], ikle=data["ikle"],
+                                    ipobo=np.array([1, 2, 4, 3]), depth=np.ones(4),
+                                    title="unsteady-test unsteady")
+    else:
+        selafin.write_initial_state(path, x=x, y=y, ikle=np.array([[1, 2, 3]]),
+                                    ipobo=np.array([1, 2, 3]), depth=np.ones(3), title="s")
+    with pytest.raises(errors.ConfigError, match=message) as info:
+        unsteady.build_unsteady_case(cfg)
+    assert "steady simulation" in info.value.remedy
+    # the preprocessing writes the case before there is a steady result
+    assert unsteady.build_unsteady_case(cfg, require_steady=False).cas.exists()
+
+
+def test_the_rating_of_the_steady_build_is_not_the_one_of_the_hydrograph(tmp_path, monkeypatch):
+    """The one-point curve the steady build computed does not count as the case's own rating."""
+    from axqua import hydraulics, rating
+
+    cfg = _cfg(tmp_path)
+    cfg.boundaries.outflow_condition = "stage_discharge"
+    cfg.boundaries.rating_method = "section"
+    own = cfg.preprocessing_path("rating-curve.csv")
+    own.write_text("Q,WSE,depth\n40.0,371.0,1.0\n")
+    cfg.boundaries.stage_discharge = own
+
+    def build(cfg, points, out):
+        out.write_text("Q,WSE\n" + "".join(f"{q},{370 + q / 10}\n" for q in points))
+        return out
+
+    monkeypatch.setattr(rating, "synthesize_outflow_rating_from_section", build)
+    series = hydraulics.Inflow(times_s=np.arange(2.0), discharge=np.array([2.5, 75.0]),
+                               steady_value=39.0)
+    unsteady._synthesize_rating(cfg, series)
+    assert cfg.boundaries.stage_discharge.name == "rating-curve-unsteady.csv"
+    # several points at the same place are a curve of the user
+    own.write_text("Q,WSE,depth\n2.0,370.5,0.5\n40.0,371.0,1.0\n")
+    cfg.boundaries.stage_discharge = own
+    unsteady._synthesize_rating(cfg, series)
+    assert cfg.boundaries.stage_discharge == own
+
+
+def test_a_hydrograph_that_starts_elsewhere_than_the_steady_run_is_reported(tmp_path, caplog):
+    cfg = _cfg(tmp_path)
+    _write_case_fixtures(cfg)
+    cfg.boundaries.prescribed_flowrate = 40.0
+    unsteady.build_unsteady_case(cfg)
+    assert "the hydrograph starts at" not in caplog.text
+    cfg.boundaries.prescribed_flowrate = 70.0
+    unsteady.build_unsteady_case(cfg)
+    assert "the hydrograph starts at 40.000 m3/s" in caplog.text

@@ -203,6 +203,55 @@ def write_control_sections(cfg: Config) -> Path | None:
 # builders
 # --------------------------------------------------------------------------- #
 
+def _is_steady_rating(cfg: Config) -> bool:
+    """Whether the outflow rating is the one-point curve the steady build computed itself.
+
+    The preprocessing has put it into ``boundaries.stage_discharge`` by the time it writes the unsteady case.
+    """
+    own = cfg.preprocessing_path("rating-curve.csv")
+    if Path(cfg.boundaries.stage_discharge) != own or not own.is_file():
+        return False
+    rows = [line for line in own.read_text().splitlines()
+            if line.strip() and not line.lstrip().startswith("#")]
+    return len(rows) <= 2                        # the header and one point
+
+
+def check_steady_result(cfg: Config) -> Path:
+    """The steady result an unsteady run continues from, or a ConfigError saying why it cannot.
+
+    Two states are refused besides a missing file. A result of another mesh, because the case was built again after the steady run. And a result an unsteady run wrote: up to aXqua 1.5.1 the unsteady job ran the steering file of the preprocessing, whose results file was the one of the steady run.
+    """
+    from axqua.core import errors, selafin
+
+    again = "Run the steady simulation (axqua submit <case> --kind steady) and then submit the unsteady run again."
+    path = cfg.model_path(cfg.results_slf)
+    if not path.exists():
+        raise errors.ConfigError(
+            f"no steady result at {path}; the unsteady run continues from it",
+            subject="model_dir", remedy=again)
+    try:
+        result = selafin.SelafinFile(path)
+    except Exception as exc:  # noqa: BLE001 - an unfinished or foreign file
+        raise errors.ConfigError(f"the steady result {path} cannot be read: {exc}",
+                                 subject="model_dir", remedy=again) from exc
+    if result.n_frames == 0:
+        raise errors.ConfigError(f"{path.name} holds no time step yet",
+                                 subject="model_dir", remedy=again)
+    if result.title.endswith(" unsteady"):
+        raise errors.ConfigError(
+            f"{path.name} holds the result of an unsteady run, not of the steady run",
+            subject="model_dir", remedy=again)
+    geometry = cfg.model_path(cfg.geometry_slf)
+    if geometry.exists():
+        nodes = selafin.SelafinFile(geometry).npoin
+        if nodes != result.npoin:
+            raise errors.ConfigError(
+                f"{path.name} has {result.npoin} nodes and the mesh of the case has {nodes}: "
+                "the case was built again after the steady run",
+                subject="model_dir", remedy=again)
+    return path
+
+
 def _synthesize_rating(cfg: Config, inflow) -> None:
     """The outflow rating of a hydrograph, where the case has none of its own.
 
@@ -210,7 +259,9 @@ def _synthesize_rating(cfg: Config, inflow) -> None:
     """
     import numpy as np
 
-    if outlet_level(cfg.outflow_condition) != "rating" or cfg.boundaries.stage_discharge is not None:
+    if outlet_level(cfg.outflow_condition) != "rating":
+        return
+    if cfg.boundaries.stage_discharge is not None and not _is_steady_rating(cfg):
         return
     from axqua import rating
 
@@ -227,10 +278,24 @@ def _synthesize_rating(cfg: Config, inflow) -> None:
              len(points), low, high, out.name)
 
 
-def _prepare_forcing(cfg: Config):
+def _warn_about_the_first_discharge(cfg: Config, inflow) -> None:
+    """The steady flow the run starts from should be the one of the first discharge."""
+    import numpy as np
+
+    first = float(np.asarray(inflow.discharge, dtype=float)[0])
+    steady = cfg.boundaries.prescribed_flowrate
+    steady = float(inflow.steady_value if steady is None else steady)
+    if abs(steady - first) > 0.05 * max(abs(first), 1e-9):
+        log.warning("the hydrograph starts at %.3f m3/s and the steady run the unsteady run "
+                    "continues from has %.3f m3/s; the first hours are an adjustment from one "
+                    "to the other (set boundaries.prescribed_flowrate to the first discharge)",
+                    first, steady)
+
+
+def _prepare_forcing(cfg: Config, *, require_steady: bool = True):
     """Shared unsteady preamble: verify the hotstart source, load boundaries + the
     hydrograph, and write the liquid-boundaries (Q(t)/SL(t)) file. Returns
-    ``(liquids, inflow, liq_path, duration, wse_fn)``."""
+    ``(liquids, inflow, liq_path, duration, wse_fn)``. Without *require_steady* (the preprocessing, which runs before the steady run) the hotstart source is not checked."""
     if getattr(cfg, "hydrology_mode", False):
         from axqua.core import errors
 
@@ -238,14 +303,12 @@ def _prepare_forcing(cfg: Config):
             "a hydrology case has no unsteady run: its inflow lines follow their "
             "hydrograph in the hydrology run", subject="boundaries.inflow",
             remedy="Submit the hydrology run (axqua submit <case> --kind hydrology).")
-    results_2d = cfg.model_path(cfg.results_slf)
-    if not results_2d.exists():
-        raise FileNotFoundError(
-            f"no steady result at {results_2d}. Run preprocessing.py then initial_run.py "
-            "first - the unsteady run hotstarts from that converged 2D field.")
+    if require_steady:
+        check_steady_result(cfg)
 
     liquids = _load_liquids(cfg)
     inflow = load_hydrograph(cfg, liquids)
+    _warn_about_the_first_discharge(cfg, inflow)
     _synthesize_rating(cfg, inflow)
     wse_fn = _outflow_wse_fn(cfg)
     liq = steering.write_liquid_boundaries(cfg, liquids, inflow, wse_fn)
@@ -256,15 +319,20 @@ def _prepare_forcing(cfg: Config):
     return liquids, inflow, liq, duration, wse_fn
 
 
-def build_unsteady_case(cfg: Config, *, control_sections: bool = True) -> UnsteadySetup:
+def build_unsteady_case(cfg: Config, *, control_sections: bool = True,
+                        require_steady: bool = True,
+                        regions: list | None = None) -> UnsteadySetup:
     """Write the unsteady **telemac2d** case, hotstarted from the steady ``r2d.slf``.
 
     Reuses ``boundaries.cli`` unchanged, drives the inflow with the hydrograph liquid
     file and the outflow with its prescribed elevation / rating, adds the quasi-steady
     correction keyword and (optionally) control sections, and couples GAIA when
     ``morphodynamics.enabled``. Returns the :class:`UnsteadySetup`.
+
+    The preprocessing writes the same case before there is a steady result (*require_steady* false) and passes the internal source *regions* it has checked against the mesh. The unsteady job writes it again, so a hydrograph changed after the preprocessing needs no new mesh.
     """
-    liquids, inflow, liq, duration, wse_fn = _prepare_forcing(cfg)
+    liquids, inflow, liq, duration, wse_fn = _prepare_forcing(
+        cfg, require_steady=require_steady)
     import numpy as np
 
     q0 = float(np.asarray(inflow.discharge, dtype=float)[0])
@@ -281,16 +349,17 @@ def build_unsteady_case(cfg: Config, *, control_sections: bool = True) -> Unstea
     # file is (re)written to match the region order in the .cas. The layer is only
     # needed for its internal lines, so an unreadable/absent one warns (loudly -
     # the exchange would be dropped) rather than aborting the unsteady build.
-    regions: list = []
-    try:
-        regions = boundary.exchange_regions(cfg)
-    except Exception as exc:  # noqa: BLE001 - degrade, but say so
-        log.warning("could not re-read %s for internal source regions (%s); the "
-                    "unsteady case will carry NO internal losing/gaining exchange",
-                    cfg.boundaries.liquid_boundaries, exc)
-    if regions and not (cfg.gain_lose.active
-                        and cfg.gain_lose.implementation == "fortran"):
-        steering.write_source_regions(cfg, regions)
+    if regions is None:
+        regions = []
+        try:
+            regions = boundary.exchange_regions(cfg)
+        except Exception as exc:  # noqa: BLE001 - degrade, but say so
+            log.warning("could not re-read %s for internal source regions (%s); the "
+                        "unsteady case will carry NO internal losing/gaining exchange",
+                        cfg.boundaries.liquid_boundaries, exc)
+        if regions and not (cfg.gain_lose.active
+                            and cfg.gain_lose.implementation == "fortran"):
+            steering.write_source_regions(cfg, regions)
 
     from axqua.solvers.telemac import heat
 
