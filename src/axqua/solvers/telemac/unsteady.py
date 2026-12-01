@@ -38,6 +38,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from axqua import hydraulics
+from axqua.core.boundaries import outlet_level
 from axqua.solvers.telemac import boundary, steering
 from axqua.config import Config
 
@@ -45,6 +46,9 @@ log = logging.getLogger("axqua")
 
 # quasi-steady predictor-corrector corrections per time step (TELEMAC2d manual 7.2.1)
 QUASI_STEADY_CORRECTIONS = 2
+
+#: Points of the outflow rating an unsteady build computes for the range of its hydrograph.
+RATING_POINTS = 12
 
 
 @dataclass
@@ -78,12 +82,14 @@ class Unsteady3DSetup:
 # inputs
 # --------------------------------------------------------------------------- #
 
-def load_hydrograph(cfg: Config) -> hydraulics.Inflow:
+def load_hydrograph(cfg: Config, liquids: list | None = None) -> hydraulics.Inflow:
     """Load the inflow hydrograph Q(t) from ``boundaries.inflow`` (the full series).
 
     Raises with an actionable message when no series is configured or when it is a
     single constant value (a genuine hydrograph is required for an unsteady run - a
-    constant discharge is the steady case).
+    constant discharge is the steady case). With *liquids*, a table with columns per inflow
+    line gives every line its own hydrograph, and in a heat run its water temperature; a
+    heat run may have a constant discharge, because its temperature varies.
     """
     src = cfg.boundaries.inflow
     if src is None or not Path(src).exists():
@@ -92,11 +98,18 @@ def load_hydrograph(cfg: Config) -> hydraulics.Inflow:
             "time series (LfU or a CSV with a time and a Q column). An unsteady run "
             "needs a varying discharge; a constant Q is the steady case."
         )
-    inflow = hydraulics.read_inflow(Path(src), steady=False)
+    heat = cfg.heat.enabled
+    inflow = (hydraulics.read_line_series(Path(src), liquids, temperatures=heat)
+              if liquids is not None else None)
+    if inflow is None:
+        inflow = hydraulics.read_inflow(Path(src), steady=False)
     import numpy as np
 
     q = np.asarray(inflow.discharge, dtype=float)
-    if inflow.times_s is None or q.size < 2 or float(np.ptp(q)) <= 1e-9:
+    if heat and inflow.times_s is not None and q.size >= 2:
+        return inflow
+    if inflow.times_s is None or q.size < 2 or (float(np.ptp(q)) <= 1e-9
+                                                and inflow.lines is None):
         raise ValueError(
             f"boundaries.inflow ({Path(src).name}) is a single/constant discharge; "
             "supply a varying hydrograph (>=2 rows with changing Q) for an unsteady run."
@@ -190,6 +203,30 @@ def write_control_sections(cfg: Config) -> Path | None:
 # builders
 # --------------------------------------------------------------------------- #
 
+def _synthesize_rating(cfg: Config, inflow) -> None:
+    """The outflow rating of a hydrograph, where the case has none of its own.
+
+    The one the steady build computes holds for its discharge alone, so the level would stay constant while the discharge varies. This one covers the discharges of the series with :data:`RATING_POINTS` points, in a file of its own.
+    """
+    import numpy as np
+
+    if outlet_level(cfg.outflow_condition) != "rating" or cfg.boundaries.stage_discharge is not None:
+        return
+    from axqua import rating
+
+    q = np.asarray(inflow.discharge, dtype=float)
+    low, high = max(float(q.min()), 0.01 * float(q.max()), 1e-3), float(q.max())
+    points = ([high] if high - low < 1e-6
+              else [float(v) for v in np.geomspace(low, high, RATING_POINTS)])
+    out = cfg.preprocessing_path("rating-curve-unsteady.csv")
+    section = cfg.boundaries.rating_method == "section"
+    build = (rating.synthesize_outflow_rating_from_section if section
+             else rating.synthesize_outflow_rating)
+    cfg.boundaries.stage_discharge = build(cfg, points, out=out)
+    log.info("  outflow rating of the hydrograph: %d point(s), %.2f to %.2f m3/s -> %s",
+             len(points), low, high, out.name)
+
+
 def _prepare_forcing(cfg: Config):
     """Shared unsteady preamble: verify the hotstart source, load boundaries + the
     hydrograph, and write the liquid-boundaries (Q(t)/SL(t)) file. Returns
@@ -208,7 +245,8 @@ def _prepare_forcing(cfg: Config):
             "first - the unsteady run hotstarts from that converged 2D field.")
 
     liquids = _load_liquids(cfg)
-    inflow = load_hydrograph(cfg)
+    inflow = load_hydrograph(cfg, liquids)
+    _synthesize_rating(cfg, inflow)
     wse_fn = _outflow_wse_fn(cfg)
     liq = steering.write_liquid_boundaries(cfg, liquids, inflow, wse_fn)
     import numpy as np
@@ -254,10 +292,22 @@ def build_unsteady_case(cfg: Config, *, control_sections: bool = True) -> Unstea
                         and cfg.gain_lose.implementation == "fortran"):
         steering.write_source_regions(cfg, regions)
 
+    from axqua.solvers.telemac import heat
+
+    thermal = None
+    if cfg.heat.enabled:
+        fortran_mode = cfg.gain_lose.active and cfg.gain_lose.implementation == "fortran"
+        thermal = heat.prepare(cfg, inflow, duration,
+                               n_sources=0 if fortran_mode else len(regions))
+    else:
+        heat.remove_routine(cfg)
     cas = steering.write_cas(
         cfg, liquids, inflow_q=q0, outflow_wse=outflow_wse,
         gaia_cas=gaia.name if gaia else None,
         previous_computation=cfg.results_slf, turbulence_model=turb,
+        extra_block=thermal["block"] if thermal else None,
+        printouts=thermal["printouts"] if thermal else None,
+        needs_fortran=thermal is not None,
         unsteady=True, liquid_boundaries_file=liq.name, duration=duration,
         out_name=cfg.unsteady_cas_file, results_name=cfg.results_unsteady_slf,
         n_distributive_corrections=QUASI_STEADY_CORRECTIONS,

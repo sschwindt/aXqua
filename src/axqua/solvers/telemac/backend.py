@@ -251,6 +251,16 @@ class TelemacBackend(BaseBackend):
             from axqua.solvers.telemac.threed import three_d_case
 
             cfg = three_d_case(cfg, prepare=False)
+        if cfg.heat.enabled:
+            if mode_3d:
+                raise errors.ConfigError(
+                    "the water temperature is simulated with TELEMAC-2D only",
+                    subject="heat.enabled", remedy="Run the unsteady case in 2D.")
+            # the preprocessing writes no unsteady case of a heat run: it needs the steady
+            # result, whose flow it starts from, and the weather of its period
+            from axqua.solvers.telemac.unsteady import build_unsteady_case
+
+            build_unsteady_case(cfg)
         cas = (cfg.results3d_unsteady_slf and "unsteady3d.cas") if mode_3d else \
             cfg.unsteady_cas_file
         return self._launch(cfg, ctx=ctx, cas_file=cas, ncsize=ncsize,

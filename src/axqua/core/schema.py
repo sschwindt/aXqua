@@ -72,6 +72,7 @@ BLOCK_LAYER: dict[str, Layer] = {
     # rainfall-runoff with TELEMAC's rain term and aXqua's runoff routine; the user
     # asked for it as a mode of TELEMAC only
     "hydrology": Layer.TELEMAC,
+    "heat": Layer.TELEMAC,         # a tracer with WAQTEL's thermal process
     "initialization": Layer.TELEMAC,
     "telemac": Layer.TELEMAC,
     "openfoam": Layer.OPENFOAM,

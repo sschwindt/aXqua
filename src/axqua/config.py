@@ -1630,6 +1630,107 @@ class Hydrology:
 
 
 @dataclass
+class Heat:
+    """Water temperature in the unsteady TELEMAC-2D run: a tracer with the heat exchange of :mod:`axqua.heat`.
+
+    The unsteady run carries the temperature from the inflow lines (a temperature column per line in ``boundaries.inflow``) through the reach and exchanges heat with the sun, the sky, the air and the bed. The steady run is not affected: it gives the flow the unsteady run starts from.
+    """
+
+    # Simulate the water temperature in the unsteady run (TELEMAC-2D only).
+    enabled: bool = False
+    # ---- weather ----
+    # Weather series: a table of time, air temperature [deg C], relative humidity [%] or
+    # vapor pressure [hPa], and global radiation [W/m2]; wind [m/s], air pressure [hPa]
+    # and cloud cover are used where the table has them.
+    weather: Path | None = None
+    # Offset of the clock of the weather table from UTC [h], e.g. 0 for MeteoSwiss and
+    # the DWD, 1 for CET.
+    weather_utc_offset: float = 0.0
+    # Offset of the clock of the hydrograph table (boundaries.inflow) from UTC [h].
+    inflow_utc_offset: float = 0.0
+    # Height above the ground at which the wind was measured [m].
+    wind_height: float = 10.0
+    # ---- surface ----
+    # Share of the solar radiation the water surface reflects [-].
+    albedo: float = 0.06
+    # Emissivity of the water surface [-].
+    emissivity: float = 0.97
+    # Factor on the wind function of evaporation and sensible heat (Shuttleworth 1993)
+    # [-]; a calibration parameter.
+    wind_factor: float = 1.0
+    # Water shallower than this exchanges heat as if it were this deep [m], which keeps
+    # thin films from boiling or freezing.
+    min_depth: float = 0.05
+    # ---- shade ----
+    # Surface model with vegetation and buildings, in the reference system of the case.
+    # Leave empty for a reach without shade.
+    surface_model: Path | None = None
+    # How far from a node something can shade it [m].
+    shade_distance: float = 300.0
+    # Cell size the surface model is read at [m]. A coarser cell keeps its highest value.
+    shade_resolution: float = 1.0
+    # Number of directions of the horizon around a node.
+    shade_sectors: int = 36
+    # ---- bed and groundwater ----
+    # Exchange heat with a layer of sediment (Zhang and Johnson 2016).
+    bed_exchange: bool = False
+    # Thickness of the layer [m].
+    bed_thickness: float = 0.1
+    # Bulk density of the layer [kg/m3].
+    bed_density: float = 1600.0
+    # Specific heat of the layer [J/kg/K].
+    bed_heat_capacity: float = 1673.0
+    # Thermal diffusivity of the layer [m2/s]; a calibration parameter.
+    bed_diffusivity: float = 5.0e-7
+    # Temperature below the layer [deg C]. Leave empty for a layer that only exchanges
+    # heat with the water.
+    bed_deep_temperature: float | None = None
+    # Temperature of the layer at the start [deg C]. Leave empty for that of the water.
+    bed_initial_temperature: float | None = None
+    # Temperature of the water that a porous body (gain_lose) returns to the surface
+    # [deg C]. Needed where the case models that exchange.
+    groundwater_temperature: float | None = None
+    # ---- run ----
+    # Water temperature at the start [deg C]. Leave empty for the mean of the inflows.
+    initial_temperature: float | None = None
+    # Time step of the forcing file [s].
+    forcing_step: float = 600.0
+
+    @property
+    def bed(self) -> tuple[float, float, float, float] | None:
+        """Thickness, density, specific heat and diffusivity of the sediment layer, or None."""
+        if not self.bed_exchange:
+            return None
+        return (float(self.bed_thickness), float(self.bed_density),
+                float(self.bed_heat_capacity), float(self.bed_diffusivity))
+
+    def validate(self) -> None:
+        if not self.enabled:
+            return
+        if self.weather is None:
+            raise ValueError("heat.weather is needed: the weather series that drives the "
+                             "heat exchange")
+        for name in ("weather", "surface_model"):
+            path = getattr(self, name)
+            if path is not None and not Path(path).exists():
+                raise FileNotFoundError(f"heat.{name} set but not found: {path}")
+        for name in ("albedo", "emissivity"):
+            if not 0.0 <= float(getattr(self, name)) <= 1.0:
+                raise ValueError(f"heat.{name} is a share from 0 to 1, got "
+                                 f"{getattr(self, name)!r}")
+        for name in ("wind_height", "min_depth", "shade_distance", "shade_resolution",
+                     "bed_thickness", "bed_density", "bed_heat_capacity", "bed_diffusivity",
+                     "forcing_step"):
+            if not float(getattr(self, name)) > 0.0:
+                raise ValueError(f"heat.{name} must be larger than 0, got "
+                                 f"{getattr(self, name)!r}")
+        if float(self.wind_factor) < 0.0:
+            raise ValueError("heat.wind_factor cannot be negative")
+        if int(self.shade_sectors) < 8:
+            raise ValueError("heat.shade_sectors must be at least 8")
+
+
+@dataclass
 class DemOfDifference:
     """DEM-of-Difference (DoD) computation with a minimum level of detection (LoD).
 
@@ -2382,6 +2483,7 @@ class Config:
     openfoam: OpenFoam = field(default_factory=OpenFoam)
     # fine sediment over a bed that stays in place (optional; off by default)
     fine_sediment: FineSediment = field(default_factory=FineSediment)
+    heat: Heat = field(default_factory=Heat)
     # rainfall-runoff over a catchment, the hydrology mode (optional; off by default)
     hydrology: Hydrology = field(default_factory=Hydrology)
     postproc: PostProcessing = field(default_factory=PostProcessing)
@@ -2424,6 +2526,9 @@ class Config:
     ic_slf: str = "initial-conditions.slf"   # hotstart file when prewet_depth is set
     # internal source/sink polygons (SOURCE REGIONS DATA FILE) for a losing-gaining reach
     source_regions_file: str = "source-regions.txt"
+    heat_forcing_file: str = "heat-forcing.txt"  # weather of a heat run (FORMATTED DATA FILE 1)
+    heat_horizon_file: str = "heat-horizon.txt"  # shade per node (FORMATTED DATA FILE 2)
+    waqtel_cas: str = "waqtel.cas"           # WAQTEL STEERING FILE of a heat run
     user_fortran_dir: str = "user_fortran"   # FORTRAN FILE folder (percolation.mode: fortran)
     friction_tbl: str = "friction.tbl"
     zones_file: str = "zones.bfr"
@@ -2577,6 +2682,8 @@ class Config:
             ("fine_sediment", self.fine_sediment.validate),
             ("hydrology", self.hydrology.validate),
             ("hydrology", self._check_hydrology),
+            ("heat", self.heat.validate),
+            ("heat", self._check_heat),
             ("machine", self.postproc.environment.validate),
             ("postproc", self.postproc.validate),
             ("initialization", self.initialization.validate),
@@ -2667,6 +2774,28 @@ class Config:
             raise ValueError(
                 "initialization.prewet_depth seeds the channel of a river reach; a "
                 "hydrology case starts dry and is wetted by the rain. Leave it empty.")
+
+    def _check_heat(self) -> None:
+        """What the water temperature cannot be combined with, and what it needs besides its own block."""
+        if not self.heat.enabled:
+            return
+        if self.hydrology_mode:
+            raise ValueError("heat is simulated in the unsteady run of a river case, which "
+                             "the hydrology mode does not have. Switch one of them off.")
+        if self.hydrodynamics.finite_volumes:
+            raise ValueError("heat needs the finite-element kernel: set "
+                             "hydrodynamics.finite_volumes to false")
+        if self.morphodynamics.enabled:
+            raise ValueError("heat and morphodynamics cannot be combined yet: both couple a "
+                             "module to TELEMAC. Switch one of them off.")
+        if self.boundaries.inflow is None:
+            raise ValueError("boundaries.inflow is required by heat: the hydrograph table "
+                             "with dates and the temperature of every inflow line")
+        exchange = self.gain_lose.active or self.boundaries.internal_sources
+        if exchange and self.heat.groundwater_temperature is None:
+            raise ValueError("heat.groundwater_temperature is required by the exchange with "
+                             "a porous body (gain_lose): the temperature of the water that "
+                             "returns to the surface")
 
     def _check_prewet(self) -> None:
         if self.initialization.prewet_depth is not None and self.geodata.mesh_zones is None:
@@ -2931,6 +3060,7 @@ def load_config(path: str | os.PathLike) -> Config:
     structures = Structures(**_only_known(Structures, raw.get("structures", {}) or {}))
     fine_sediment = _load_fine_sediment(raw.get("fine_sediment"))
     hydrology = _load_hydrology(raw.get("hydrology"), cfg_dir)
+    heat = _load_heat(raw.get("heat"), cfg_dir)
     calib = Calibration.from_dict(raw.get("calibration", {}) or {}, cfg_dir)
 
     # OpenFOAM extension: absent block -> defaults, and nothing consults them
@@ -2998,6 +3128,7 @@ def load_config(path: str | os.PathLike) -> Config:
         openfoam=openfoam,
         fine_sediment=fine_sediment,
         hydrology=hydrology,
+        heat=heat,
         postproc=postproc,
         openfoam_dir=openfoam_dir,
         imported_from=imported_from,
@@ -3035,6 +3166,15 @@ def _load_hydrology(raw: Any, cfg_dir: Path) -> Hydrology:
         if data.get(key) is not None:
             data[key] = _resolve(cfg_dir, data[key])
     return Hydrology(**data)
+
+
+def _load_heat(raw: Any, cfg_dir: Path) -> Heat:
+    """The ``heat`` block, with its data files resolved against the case."""
+    data = _only_known(Heat, dict(raw or {}))
+    for key in ("weather", "surface_model"):
+        if data.get(key) is not None:
+            data[key] = _resolve(cfg_dir, data[key])
+    return Heat(**data)
 
 
 # --------------------------------------------------------------------------- #

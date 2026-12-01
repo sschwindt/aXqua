@@ -52,6 +52,10 @@ class Inflow:
     times_s: np.ndarray | None      # seconds from start (unsteady), else None
     discharge: np.ndarray           # m3/s series, or single-element array
     steady_value: float             # representative steady discharge (mean)
+    # per liquid boundary index, where the table has columns per inflow line
+    lines: "dict[int, np.ndarray] | None" = None           # m3/s
+    temperatures: "dict[int, np.ndarray] | None" = None    # deg C
+    origin: "pd.Timestamp | None" = None  # the first time stamp, in the clock of the table
 
 
 def read_inflow(path: Path, steady: bool = True) -> Inflow:
@@ -74,6 +78,12 @@ def read_inflow(path: Path, steady: bool = True) -> Inflow:
                                              or "datum" in c or c.strip() == "t")),
                     None)
         q_all = pd.to_numeric(df[qcol], errors="coerce")
+        keys = {c: _line_key(c) for c in df.columns}
+        per_line = [c for c, key in keys.items() if key and key[0] == "q" and key[1]]
+        if per_line and ("q", "") not in keys.values():
+            # a column per inflow line: the discharge of the reach is their sum
+            q_all = df[per_line].apply(pd.to_numeric, errors="coerce").sum(
+                axis=1, min_count=len(per_line))
         t_all = None
         if tcol is not None:
             t_all = pd.to_numeric(df[tcol], errors="coerce")
@@ -91,6 +101,120 @@ def read_inflow(path: Path, steady: bool = True) -> Inflow:
             t = np.arange(len(q), dtype=float) if len(q) > 1 else None
     steady_value = float(np.mean(q))
     return Inflow(times_s=(None if steady else t), discharge=q, steady_value=steady_value)
+
+
+def _line_key(column) -> tuple[str, str] | None:
+    """``("q" | "t", line)`` of a column of a hydrograph table, with an empty line for a column of the whole reach; None for any other column.
+
+    ``Q``, ``Discharge [m3/s]`` and ``T`` are of the whole reach, ``Q Hauterive``, ``Q_Hauterive (m3/s)`` and ``T(2)`` of one line, by its name or its number.
+    """
+    import re
+
+    text = str(column).strip()
+    index = re.search(r"\((\d+)\)", text)
+    text = re.sub(r"\[.*?\]", "", text)
+    text = re.sub(r"\(.*?\)", "", text) + (f" {index.group(1)}" if index else "")
+    words = re.split(r"[\s_]+", text.strip().lower())
+    kind = {"q": "q", "discharge": "q", "abfluss": "q", "flow": "q",
+            "t": "t", "temp": "t", "temperature": "t", "watertemperature": "t",
+            "tw": "t"}.get(words[0] if words else "")
+    if kind is None:
+        return None
+    rest = [w for w in words[1:] if w not in ("m3/s", "m3s", "degc", "c", "water")]
+    return kind, " ".join(rest)
+
+
+def read_line_series(path: Path, liquids, *, temperatures: bool = False) -> Inflow | None:
+    """The hydrograph table with columns per inflow line, or None where it has none.
+
+    A line is named by the column ``Name`` of the liquid-boundary layer or by its number in TELEMAC (``liquid-boundaries.json``). Either every inflow line has a discharge column or the table holds the discharge of the reach; with *temperatures*, every inflow line needs a temperature, its own or one for all lines. Missing values are interpolated in time.
+    """
+    from axqua.heat.forcing import parse_times, read_table, time_column
+
+    path = Path(path)
+    frame = read_table(path)
+    inflows = [lb for lb in liquids if lb.kind == "inflow"]
+    columns: dict[tuple[str, str], str] = {}
+    for column in frame.columns:
+        key = _line_key(column)
+        if key is not None:
+            columns.setdefault(key, column)
+    if not temperatures and not any(k == "q" and line for k, line in columns):
+        return None
+
+    tcol = time_column(frame)
+    origin = None
+    if tcol is None:
+        tcol = next((c for c in frame.columns if str(c).strip().lower() in ("t", "t_s", "seconds")
+                     and ("t", "") != _line_key(c)), None)
+        if tcol is None and not temperatures and ("t", "") in columns:
+            tcol = columns.pop(("t", ""))         # a bare "t" of a plain table is the time
+    if tcol is None:
+        raise ValueError(f"{path.name}: no time column")
+    numeric = pd.to_numeric(frame[tcol], errors="coerce")
+    if numeric.notna().all() and float(numeric.max()) < 1.0e8:
+        seconds = numeric.to_numpy(dtype=float)
+    else:
+        stamps = parse_times(frame[tcol])
+        keep = np.asarray(~stamps.isna())
+        frame, stamps = frame[keep], stamps[keep]
+        origin = stamps[0]
+        seconds = (stamps - origin).total_seconds().to_numpy(dtype=float)
+    if seconds.size < 2 or np.any(np.diff(seconds) <= 0):
+        raise ValueError(f"{path.name}: the times do not increase")
+
+    def series(kind: str, lb):
+        names = ([lb.name.strip().lower().replace("_", " ")] if lb.name else []) + [str(lb.index)]
+        for name in names:
+            column = columns.get((kind, name))
+            if column is not None:
+                return column
+        return None
+
+    def values(column, what):
+        data = pd.to_numeric(frame[column], errors="coerce").to_numpy(dtype=float)
+        ok = np.isfinite(data)
+        if not ok.any():
+            raise ValueError(f"{path.name}: the column {column!r} holds no number")
+        if not ok.all():
+            marks = np.concatenate([[seconds[0]], seconds[ok], [seconds[-1]]])
+            log.warning("%s: %d of %d values of %s are missing and interpolated (longest "
+                        "gap %.1f h)", path.name, int((~ok).sum()), ok.size, what,
+                        float(np.diff(marks).max()) / 3600.0)
+            data = np.interp(seconds, seconds[ok], data[ok])
+        return data
+
+    def label(lb):
+        return lb.name or f"inflow {lb.index}"
+
+    found = {lb.index: series("q", lb) for lb in inflows}
+    lines = None
+    if any(found.values()):
+        missing = [label(lb) for lb in inflows if found[lb.index] is None]
+        if missing:
+            raise ValueError(f"{path.name}: no discharge column for {', '.join(missing)}; "
+                             "either every inflow line has one (Q <name of the line>) or "
+                             "the table holds the discharge of the reach (Q)")
+        lines = {lb.index: values(found[lb.index], f"the discharge of {label(lb)}")
+                 for lb in inflows}
+        total = np.sum(list(lines.values()), axis=0)
+    else:
+        column = columns.get(("q", ""))
+        if column is None:
+            raise ValueError(f"{path.name}: no discharge column (Q, or Q <name of the line>)")
+        total = values(column, "the discharge")
+    temps = None
+    if temperatures:
+        own = {lb.index: series("t", lb) or columns.get(("t", "")) for lb in inflows}
+        missing = [label(lb) for lb in inflows if own[lb.index] is None]
+        if missing:
+            raise ValueError(f"{path.name}: no water temperature for {', '.join(missing)}; "
+                             "add a column T <name of the line>, or one column T for all")
+        temps = {lb.index: values(own[lb.index], f"the temperature of {label(lb)}")
+                 for lb in inflows}
+    return Inflow(times_s=seconds - seconds[0], discharge=total,
+                  steady_value=float(np.mean(total)), lines=lines, temperatures=temps,
+                  origin=origin)
 
 
 def read_rating_pairs(path: Path):

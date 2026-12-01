@@ -60,6 +60,7 @@ BLOCKS: tuple[tuple[str, str, str], ...] = (
     ("morphodynamics", "Morphodynamic simulation", "case-morphodynamics"),
     ("fine_sediment", "Fine sediment over a fixed bed", "case-morphodynamics"),
     ("dem_of_difference", "DEM of difference", "case-morphodynamics"),
+    ("heat", "Water temperature", "case-hydraulics"),
     ("telemac", "TELEMAC", "case-hydraulics"),
     ("openfoam", "OpenFOAM", "case-hydraulics"),
     ("structures", "Structures", "case-geodata"),
@@ -120,6 +121,24 @@ OUTLET_INFO = (
     "A field, a plot or a terrace is no catchment: where the terrain falls away beyond "
     "its edge, overfall lets the water leave as over a brink, and none comes back.")
 
+#: What the frames of the Water temperature page explain.
+HEAT_INFO = (
+    "The unsteady simulation carries the water temperature from the inflow lines "
+    "through the reach and exchanges heat with the sun, the sky and the air. The "
+    "hydrograph of the page Liquid boundaries then needs dates and a temperature column "
+    "for every inflow line. The weather table needs the air temperature, the humidity "
+    "and the global radiation of a station near the reach.")
+SHADE_INFO = (
+    "Trees, valley sides and buildings keep the direct sun from the water, and part of "
+    "the sky as well. On the Sarine, the shade reduced the error of a thermal model by "
+    "about a fifth (Dorthe et al. 2025). It is computed from a surface model, whose "
+    "trees are opaque and the same in every season.")
+BED_HEAT_INFO = (
+    "The bed takes up heat by day and returns it at night, which dampens the daily "
+    "variation of shallow water. It is one layer of sediment that exchanges heat by "
+    "conduction. Its thickness and diffusivity stand for pore water flow as well, so "
+    "they are calibration parameters rather than material constants.")
+
 #: The pages of the editor, in the order of the workflow:
 #: ``(key, title, docs label, ((block or block/group, frame title, information), ...))``.
 #: ``openfoam/mesh`` is the group *mesh* of the block ``openfoam``, which belongs on
@@ -136,7 +155,11 @@ PAGES: tuple[tuple[str, str, str, tuple[tuple[str, str, str], ...]], ...] = (
         ("openfoam/mesh", "OpenFOAM lattice", OPENFOAM_MESH_INFO))),
     ("friction", "Wall roughness", "case-roughness", (("friction", "", ""),)),
     ("hydrodynamics", "Hydraulic simulation", "case-hydraulics", (
-        ("hydrodynamics", "", ""),)),
+        ("hydrodynamics", "", ""),
+        ("heat", "Water temperature", HEAT_INFO),
+        ("heat/shade", "Water temperature: shade", SHADE_INFO),
+        ("heat/bed and groundwater", "Water temperature: bed and groundwater",
+         BED_HEAT_INFO))),
     ("hydrology", "Hydrology", "case-hydrology", (
         ("hydrology/rain", "Rain", RAIN_INFO),
         ("hydrology/infiltration", "Infiltration (Green-Ampt)", INFILTRATION_INFO),
@@ -256,6 +279,7 @@ REQUIRED_WHEN: dict[str, list[dict[str, Any]]] = {
     "openfoam.mode": [{"block": "openfoam"}],
     "openfoam.end_time": [{"block": "openfoam"}],
     "hydrology.rainfall": [{"block": "hydrology"}],
+    "heat.weather": [{"key": "heat.enabled", "in": [True]}],
     "hydrology.weather": [{"key": "hydrology.wind", "in": [True]},
                           {"key": "hydrology.evaporation",
                            "in": ["et0", "penman", "series"]}],
@@ -395,6 +419,23 @@ CURATED: dict[str, dict[str, Any]] = {
     "fine_sediment.layer_thickness": _c("Thickness of the bed layer", "number", "m"),
     "fine_sediment.porosity": _c("Pore share of the bed layer", "number", "-"),
     "fine_sediment.initial_fraction": _c("Share of fines at the start", "number", "-"),
+    "heat.enabled": _c("Simulate the water temperature in the unsteady run", "bool"),
+    "heat.weather": _c(
+        "Weather series", "table",
+        help="Time, air temperature, humidity and global radiation; wind, air pressure "
+             "and cloud cover where the table has them. The columns of MeteoSwiss and "
+             "the DWD are recognized."),
+    "heat.surface_model": _c(
+        "Surface model", "raster",
+        help="Terrain with vegetation and buildings, for the shade. Empty: no shade."),
+    "heat.bed_exchange": _c("Exchange heat with the bed", "bool"),
+    "heat.wind_factor": _c("Factor on the wind function", "number", "-"),
+    "heat.bed_thickness": _c("Thickness of the sediment layer", "number", "m"),
+    "heat.bed_diffusivity": _c("Thermal diffusivity of the sediment", "number", "m2/s"),
+    "heat.groundwater_temperature": _c("Temperature of returning groundwater", "number", "deg C"),
+    "heat.initial_temperature": _c(
+        "Water temperature at the start", "number", "deg C",
+        help="Empty: the mean of the inflows at the start."),
     "ground_truth.sources": _c("Measurement files", "yaml",
                                help="One entry per file: category, kind and positions."),
     "ground_truth.targets": _c("Calibration target workbook", "table"),

@@ -35,7 +35,8 @@ from axqua.config import Config, outlet_level
 # live in the core; re-exported here because this module published them.
 from axqua.core.boundaries import (  # noqa: F401
     HYDROLOGY_OUTLETS, _flow_column, _is_internal, _normalise_kind, _type_column,
-    line_condition, line_conditions, liquid_line_details, liquid_lines, parse_discharge,
+    line_condition, line_conditions, line_names, liquid_line_details, liquid_lines,
+    parse_discharge,
 )
 from axqua.solvers.telemac.mesh import Mesh, _anisotropic_enabled
 
@@ -72,6 +73,8 @@ class LiquidBoundary:
     discharge: float | None = None
     # the outflow condition of this line (the Outlet column of a hydrology case); None -> the case's condition (core.boundaries.line_condition)
     condition: str | None = None
+    # the name of the line (column Name of the layer), which ties it to its columns in the hydrograph table
+    name: str | None = None
     # the contour nodes of the boundary (0-based), known right after a build; not serialized (a hydrology outlet reads its own section through them)
     nodes: tuple = field(default=(), compare=False, repr=False)
 
@@ -116,7 +119,8 @@ def dump_liquid_boundaries(liquids: list["LiquidBoundary"], path: str | Path) ->
     path = Path(path)
     path.write_text(json.dumps(
         [{"index": lb.index, "kind": lb.kind, "n_nodes": lb.n_nodes,
-          "discharge": lb.discharge, "condition": lb.condition} for lb in liquids],
+          "discharge": lb.discharge, "condition": lb.condition,
+          **({"name": lb.name} if lb.name else {})} for lb in liquids],
         indent=2) + "\n")
     return path
 
@@ -130,7 +134,8 @@ def load_liquid_boundaries(path: str | Path) -> list["LiquidBoundary"]:
                            n_nodes=int(d["n_nodes"]),
                            discharge=(None if d.get("discharge") is None
                                       else float(d["discharge"])),
-                           condition=d.get("condition") or None) for d in data]
+                           condition=d.get("condition") or None,
+                           name=d.get("name") or None) for d in data]
 
 
 def _outflow_code(cfg: Config, line=None) -> tuple[int, int, int]:
@@ -739,6 +744,27 @@ def _assign_line_conditions(cfg: Config, mesh: Mesh, liquids: list[LiquidBoundar
                  ", ".join(own), cfg.outflow_condition)
 
 
+def _assign_line_names(cfg: Config, mesh: Mesh, liquids: list[LiquidBoundary],
+                       node_map: dict[int, list[int]]) -> None:
+    """Give each liquid boundary the name of its line (the column ``Name`` of the layer), matched like the discharges: the nearest line of its kind to the centroid of its nodes."""
+    import numpy as np
+    from shapely.geometry import Point
+
+    if cfg.boundaries.liquid_boundaries is None:
+        return
+    lines = line_names(cfg)
+    if not lines:
+        return
+    for lb in liquids:
+        nds = node_map.get(lb.index, [])
+        same = [d for d in lines if d["kind"] == lb.kind]
+        if not nds or not same:
+            continue
+        centroid = Point(float(np.mean([mesh.x[i] for i in nds])),
+                         float(np.mean([mesh.y[i] for i in nds])))
+        lb.name = min(same, key=lambda d: d["geom"].distance(centroid))["name"]
+
+
 def classify_nodes(cfg: Config, mesh: Mesh) -> tuple[list[str], list[LiquidBoundary]]:
     """Classify contour nodes; return per-node kind list and liquid boundaries.
 
@@ -798,6 +824,7 @@ def classify_nodes(cfg: Config, mesh: Mesh) -> tuple[list[str], list[LiquidBound
         )
     _assign_line_discharges(cfg, mesh, liquids, node_map)
     _assign_line_conditions(cfg, mesh, liquids, node_map)
+    _assign_line_names(cfg, mesh, liquids, node_map)
     _warn_node_balance(liquids, mesh, node_map, hydrology=hydrology)
     return kinds, liquids
 
@@ -809,9 +836,9 @@ def write_cli(cfg: Config, mesh: Mesh) -> tuple[Path, list[LiquidBoundary]]:
     own_code = {int(n): _outflow_code(cfg, lb) for lb in liquids
                 if lb.kind == "outflow" and lb.condition for n in lb.nodes}
 
-    # The tracer code (LITBOR, GAIA's LICBOR) matters only where TELEMAC carries tracers, which here are GAIA's suspended classes: a prescribed concentration at an inflow (5), a free one at an outflow (4). With a wall (2) there, suspended sediment could not leave the model. Without tracers the column stays 2, as every case had it.
+    # The tracer code (LITBOR, GAIA's LICBOR) matters only where TELEMAC carries tracers, which here are GAIA's suspended classes and the water temperature: a prescribed value at an inflow (5), a free one at an outflow (4). With a wall (2) there, suspended sediment could not leave the model. Without tracers the column stays 2, as every case had it.
     tracer = ({"wall": 2, "inflow": 5, "outflow": 4}
-              if cfg.morphodynamics.suspended_classes else {})
+              if cfg.morphodynamics.suspended_classes or cfg.heat.enabled else {})
     rows = []
     for rank, (node, kind) in enumerate(zip(mesh.boundary_nodes, kinds), start=1):
         c = own_code.get(int(node), code[kind]) if kind == "outflow" else code[kind]

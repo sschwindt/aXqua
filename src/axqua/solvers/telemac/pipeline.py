@@ -128,6 +128,11 @@ def run(cfg: Config, *, validate_env: bool = True, dry_run: bool = False,
         # scalar prescribed_flowrate, falling back to the series' representative value.
         inflow = (hydraulics.read_inflow(Path(cfg.boundaries.inflow), steady=False)
                   if cfg.boundaries.inflow is not None else None)
+        if cfg.boundaries.inflow is not None and not cfg.hydrology_mode:
+            # a table with columns per inflow line; a heat run also needs temperatures
+            inflow = hydraulics.read_line_series(
+                Path(cfg.boundaries.inflow), liquids,
+                temperatures=cfg.heat.enabled) or inflow
         if cfg.hydrology_mode:
             # a catchment is driven by its rain; the outlet takes what arrives, and
             # inflow lines (catchments upstream) are optional
@@ -303,7 +308,10 @@ def _write_river_steering(cfg: Config, the_mesh, liquids, inflow, inflow_q,
     )
     # additionally write the unsteady hydrograph case when a varying inflow
     # series is available (a constant-Q inflow needs no unsteady run)
-    if _has_hydrograph(inflow):
+    if cfg.heat.enabled:
+        log.info("  water temperature: unsteady2d.cas is written by the unsteady run, from "
+                 "the steady result")
+    elif _has_hydrograph(inflow):
         art.liquid_boundaries = steering.write_liquid_boundaries(
             cfg, liquids, inflow, _outflow_wse_fn(cfg))
         art.unsteady_cas = steering.write_cas(

@@ -612,6 +612,26 @@ dem_of_difference:
 #   # interface_compression: 1.0
 #   write_interval: 10.0
 
+# heat:                        # optional: water temperature in the unsteady TELEMAC-2D run
+#   # The temperature enters with the inflow lines, is carried through the reach, and
+#   # exchanges heat with the sun, the sky, the air and the bed. boundaries.inflow then
+#   # needs dates and a temperature for every inflow line, and it may hold a hydrograph
+#   # per line, named by the column Name of the liquid-boundary layer:
+#   #   time,Q Rossens,Q Hauterive,T Rossens,T Hauterive
+#   #   2019-07-01 00:00,3.5,0,14.2,9.1
+#   # Build, run the steady simulation, then:  axqua submit <case> --kind unsteady
+#   enabled: true
+#   weather: user-sources/heat/weather.csv   # time, air temperature, humidity, global
+#                              # radiation; wind, pressure, cloud cover (MeteoSwiss, DWD)
+#   weather_utc_offset: 0      # clock of the weather table minus UTC [h]
+#   inflow_utc_offset: 0       # clock of the hydrograph table minus UTC [h]
+#   # surface_model: user-sources/geodata/dsm.tif   # shade by trees and terrain
+#   # bed_exchange: true       # heat exchange with a layer of sediment
+#   # bed_thickness: 0.1       # [m]
+#   # bed_diffusivity: 5.0e-7  # [m2/s]
+#   # wind_factor: 1.0         # factor on evaporation and sensible heat
+#   # groundwater_temperature: 8.0   # [deg C] of water a porous body (gain_lose) returns
+
 # fine_sediment:               # optional: fine sediment over a bed that stays in place
 #   # The transport of ONE grain size in suspension, its settling onto the bed and its
 #   # pick-up from the bed, in three dimensions with OpenFOAM (Olsen's sediDriftFoam2,

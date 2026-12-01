@@ -205,6 +205,31 @@ def liquid_line_details(cfg) -> list[dict] | None:
 
 
 
+#: Names of the column that names a line (case ignored).
+NAME_COLUMNS = ("name", "line name", "line", "boundary name")
+
+
+def line_names(cfg) -> list[dict]:
+    """Per inflow or outflow line of the layer that has a name: ``{kind, name, geom}``. The name ties a line to its columns in the hydrograph table (:func:`axqua.hydraulics.read_line_series`)."""
+    from axqua.core.geodata import dataset
+
+    gdf = dataset(cfg).liquid_boundaries()
+    type_col = _type_column(gdf)
+    name_col = next((c for c in gdf.columns if c not in (gdf.geometry.name, type_col)
+                     and str(c).strip().lower() in NAME_COLUMNS), None)
+    if type_col is None or name_col is None:
+        return []
+    out: list[dict] = []
+    for _, row in gdf.iterrows():
+        kind, name = _normalise_kind(row[type_col]), row[name_col]
+        if _is_internal(row[type_col]) or kind not in ("inflow", "outflow"):
+            continue
+        if name is None or str(name).strip().lower() in ("", "nan", "none"):
+            continue
+        out.append({"kind": kind, "name": str(name).strip(), "geom": row.geometry})
+    return out
+
+
 def line_conditions(cfg) -> list[dict] | None:
     """Per outflow line of the layer: ``{condition, geom, value}``, where ``condition`` is the normalised text of the ``Outlet`` column (None for an empty cell) and ``value`` the text as written. None when the layer has no such column."""
     from axqua.core.geodata import dataset
