@@ -130,6 +130,70 @@ A **hotstart** is a simulation that continues from the final state of a previous
 
 The duration of the unsteady run follows from the time series. With the outflow condition ``stage_discharge``, the downstream water level follows the rating curve during the flood wave. Without a rating curve of its own, the case gets one that covers the discharges of the time series (``rating-curve-unsteady.csv``).
 
+.. _hydraulics-temperature:
+
+Temperature dynamics
+--------------------
+
+The water temperature of a river varies over the day and along the reach. It depends on the temperature of the inflow, on the sun, the air and the bed, and on groundwater that returns to the river. aXqua computes it together with the unsteady run of TELEMAC-2D, with the thermal process of WAQTEL, the water quality module of TELEMAC.
+
+**What is computed.** The temperature is a tracer, which is a quantity that the water carries with it. Three processes change it at a point of the river. The flow transports it (advection). Turbulence mixes it with the surrounding water (diffusion; the model uses the turbulent viscosity for this). And heat enters or leaves the water through its surface and through the bed:
+
+.. math::
+
+   \frac{\partial T}{\partial t} + \mathbf{u} \cdot \nabla T = \frac{1}{h} \nabla \cdot \left( h \, \nu_t \, \nabla T \right) + \frac{H_s + H_l + H_e + H_c + H_b}{\rho \, c_p \, h}
+
+where :math:`T` is the depth-averaged water temperature, :math:`\mathbf{u}` the flow velocity, :math:`h` the water depth, :math:`\nu_t` the turbulent viscosity, :math:`\rho` the density and :math:`c_p` the specific heat capacity of water. The heat fluxes are the solar radiation :math:`H_s`, the longwave radiation of the sky and of the water :math:`H_l`, evaporation :math:`H_e`, the heat exchange with the air :math:`H_c` and the heat exchange with the bed :math:`H_b`. The fluxes are those of `Dorthe et al. (2025) <https://doi.org/10.1029/2024WR038860>`_. Shallow water warms and cools faster than deep water, because the same flux acts on less water.
+
+Only the heat fluxes are specific to the temperature. The transport and the mixing are the same for every substance that is dissolved in the water.
+
+.. note::
+
+   Other tracers, such as salt or a dye, are not yet available.
+
+**The data.** Open the case settings, page *Hydraulic simulation*, frames *Water temperature*:
+
+* **Inflow.** The time series under ``boundaries.inflow`` needs dates, and a discharge and a temperature column for every inflow line, for example ``Q LB`` and ``T LB`` for the inflow line with the name *LB*.
+* **Weather.** A table with the time, the air temperature, the humidity and the global radiation of a station near the reach. Wind, air pressure and cloud cover are used where the table has them. The tables of MeteoSwiss and of the German weather service DWD are recognized.
+* **Shade.** A surface model with trees and buildings. aXqua computes for every point of the mesh when the sun is hidden and how much of the sky is visible.
+* **Bed and groundwater.** The bed is a layer of sediment that takes up heat by day and returns it at night. Where the case has an exchange with a porous body (:ref:`case-boundaries`), the water that returns from it has the temperature ``heat.groundwater_temperature``.
+
+Enter the offset of every clock from UTC (Universal Time Coordinated). A wrong offset shifts the sun against the water and shows as a wrong time of the highest temperature.
+
+**The run.** Run the steady simulation first and then the unsteady one, as for a flood wave (:ref:`hydraulics-hotstarts`). The result ``r2d-unsteady.slf`` contains the water temperature, the temperature of the bed, and the mean, the highest and the lowest water temperature of every point after the hour ``heat.statistics_from``. *Load results* adds them to the map. The water of the start has one temperature everywhere, so choose the window of the statistics late enough for this water to have left the reach.
+
+**Comparison with measurements.** When the case names the temperatures of loggers (``heat.observations``) and their positions (``heat.observation_points``), the run ends with a comparison in ``axqua-case/postprocessing/water-temperature/``:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - File
+     - Content
+   * - ``scores.csv``
+     - For every logger: the mean error (bias), the mean absolute error (MAE) and the root mean square error (RMSE), with the measured and the simulated range.
+   * - ``scores-reference.csv``
+     - The same for the inflow temperature without a model. A simulation is useful only if it is better than this.
+   * - ``comparison.png``, ``series.csv``
+     - Measured and simulated temperatures over time.
+
+Check the loggers before using them. A sensor that the sun or the air reaches reads too high by day. On the Isar, two sensors of one logger differed by up to 3.5 °C.
+
+**Calibration.** The flow is calibrated first (:doc:`calibration-validation`). The calibration of the temperature keeps it and varies the parameters under ``heat.calibrate``: a factor on the wind function, the thermal diffusivity of the bed and the temperature of returning groundwater. The targets are the mean, the highest and the lowest temperature of every logger. In the box of the calibration, tick *Calibrate the water temperature instead of the flow*, or use the terminal:
+
+.. code-block:: text
+
+   axqua submit <case-file> --kind calibration --option heat=true --option sensitivity=true
+   axqua submit <case-file> --kind calibration --option heat=true
+
+Start with the **sensitivity**. It is one run that shows how far both ends of the range of every parameter move the temperatures (``sensitivity.csv`` in ``calibration-validation/heat/``). A parameter whose whole range moves them by less than the error of the loggers cannot be calibrated with these measurements. Leave it out, or choose a longer period.
+
+The temperature does not act on the flow in this model. One run can therefore carry many parameter sets, each as a temperature of its own in the same flow. On the Isar (26,553 points), a run with 32 sets took 3.6 times as long as a run with one. The initial simulations of the calibration use this; the setting ``heat.sets_per_run`` is the number of sets in one run. The simulations of the active learning still run one set at a time.
+
+.. note::
+
+   The validation of a calibrated temperature in a second period is not yet available in the plugin.
+
 .. _help-hydraulics-openfoam:
 
 OpenFOAM

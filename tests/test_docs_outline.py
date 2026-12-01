@@ -43,8 +43,9 @@ OUTLINE: list[tuple[str, str, list[tuple[str, str, list[str] | None]]]] = [
          ["aXqua workflow", "Meshing", "Pre-processing checkup", "TELEMAC choices",
           "OpenFOAM choices"]),
         ("Hydraulic simulations", "hydraulic-simulations",
+         # the water temperature is the user's order of 2026-12-01
          ["aXqua warm-up concept", "TELEMAC dry runs 2D/3D", "TELEMAC hotstarts",
-          "OpenFOAM"]),
+          "Temperature dynamics", "OpenFOAM"]),
         ("Mesh convergence", "mesh-convergence",
          ["Mesh study setup", "Run mesh convergence study", "Study report"]),
         ("Morphodynamic simulations", "morphodynamic-simulations",

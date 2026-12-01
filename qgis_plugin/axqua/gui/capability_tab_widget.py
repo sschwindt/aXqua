@@ -31,7 +31,9 @@ OPTION_FIELDS = {
                    (("", "hydrostatic (checks the discharge balance)"),
                     ("hydrodyn", "non-hydrostatic")))],
     # 2D or 3D is decided by the tab (capability_tabs.FIXED_OPTIONS), not by a box.
-    "unsteady": [("ncsize", "MPI processes", "int", 0)],
+    "unsteady": [("ncsize", "MPI processes", "int", 0),
+                 ("calibrated_heat", "Use the calibrated values of the water temperature",
+                  "bool", False)],
     "mesh-convergence": [("ncsize", "MPI processes", "int", 0),
                          ("auto_extend", "Refine automatically until converged", "bool",
                           False)],
@@ -42,7 +44,13 @@ OPTION_FIELDS = {
                     ("resume", "Continue from the saved initial simulations", "bool",
                      False),
                     ("extend", "Continue the active learning from all saved simulations",
-                     "bool", False)],
+                     "bool", False),
+                    ("heat", "Calibrate the water temperature instead of the flow",
+                     "bool", False),
+                    ("sensitivity", "Water temperature: sensitivity to every parameter only",
+                     "bool", False),
+                    ("design_only", "Water temperature: initial design only, without "
+                     "active learning", "bool", False)],
     "openfoam-calibration": [
         ("prepare_only", "Prepare only (write inputs, do not launch)", "bool", False),
         ("smoke", "Smoke test (three short runs per situation)", "bool", False),
@@ -222,7 +230,8 @@ class CapabilityTab(QWidget):
                 on_success=self._submitted,
                 on_error=lambda exc: self.ctx.error(user_text(exc)), owner=self)
 
-        if kind not in CHECKED_ZONES or options.get("resume") or options.get("extend"):
+        if (kind not in CHECKED_ZONES or options.get("resume") or options.get("extend")
+                or options.get("heat")):        # no roughness zone is calibrated then
             submit()
             return
         # which roughness zones the points can calibrate: asked first, so that a zone

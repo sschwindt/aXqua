@@ -264,4 +264,60 @@ def test_the_calibration_job_has_the_option(tmp_path, monkeypatch):
     called = []
     monkeypatch.setattr(hc, "run", lambda cfg, **kw: called.append(kw) or 0)
     backend.TelemacBackend()._calibration(_cfg(tmp_path), heat=True, prepare_only=True)
-    assert called == [{"prepare_only": True, "resume": False, "extend": False}]
+    assert callable(called[0].pop("launch"))
+    assert called == [{"prepare_only": True, "resume": False, "extend": False,
+                       "design_only": False}]
+
+
+# --------------------------------------------------------------------------- #
+# the comparison with the loggers
+# --------------------------------------------------------------------------- #
+
+def test_the_scores_are_taken_at_the_times_of_the_readings():
+    from axqua.heat import comparison
+
+    simulated = pd.DataFrame({"id": "A", "seconds": [0.0, 3600.0, 7200.0],
+                              "temperature": [10.0, 12.0, 14.0]})
+    measured = pd.DataFrame({"id": ["A"] * 4 + ["B"] * 4, "seconds": [0.0, 1800, 5400, 7200] * 2,
+                             "temperature": [9.5, 10.5, 12.5, 13.5] * 2})
+    table = comparison.scores(simulated, measured, 0.0, 7200.0)
+    assert table["id"].tolist() == ["A"]                       # B has no simulated series
+    row = table.iloc[0]
+    assert row["readings"] == 4 and row["bias"] == pytest.approx(0.5)
+    assert row["mae"] == pytest.approx(0.5) and row["rmse"] == pytest.approx(0.5)
+    # readings outside the window do not count
+    assert comparison.scores(simulated, measured, 1000.0, 6000.0).empty
+    assert "no logger" in comparison.summary(comparison.scores(simulated, measured, 1000., 6000.))
+
+
+def test_the_reference_is_the_inflow_mixed_by_discharge():
+    from axqua.heat import comparison
+
+    t = {1: np.array([8.0, 9.0]), 3: np.array([6.0, 6.0])}
+    q = {1: np.array([3.0, 0.0]), 3: np.array([1.0, 2.0])}
+    table = comparison.reference([0.0, 900.0], t, q, ["A", "B"])
+    assert table[table["id"] == "B"]["temperature"].tolist() == [7.5, 6.0]
+    assert comparison.reference([0.0, 900.0], t, None, ["A"])["temperature"].tolist() == [7.0, 7.5]
+
+
+def test_a_run_is_compared_with_the_loggers_of_the_case(tmp_path, monkeypatch):
+    from axqua.solvers.telemac import heat_results
+
+    from test_heat import _heat_case
+
+    cfg = _heat_case(tmp_path)
+    assert heat_results.compare(cfg) is None                   # the case names no loggers
+    start = pd.Timestamp("2019-06-21 00:00").timestamp()       # 02:00 at UTC+2
+    when = start + np.arange(0.0, 12 * 3600.0 + 1, 900.0)
+    pd.DataFrame({"id": "A", "time": pd.to_datetime(when, unit="s").strftime("%Y-%m-%d %H:%M:%S"),
+                  "temperature": 12.0 + (when - start) / 12 / 3600.0}).to_csv(
+        tmp_path / "o.csv", index=False)
+    cfg.heat.observations, cfg.heat.observation_points = tmp_path / "o.csv", tmp_path / "p.csv"
+    monkeypatch.setattr(hc, "targets", lambda c, a, b: (
+        None, pd.DataFrame({"id": ["A"], "node": [0]})))
+    monkeypatch.setattr(heat_results, "series_at", lambda c, nodes, ids, s: pd.DataFrame(
+        {"id": "A", "seconds": when, "temperature": 12.5 + (when - s) / 12 / 3600.0}))
+    found = heat_results.compare(cfg)
+    assert found["scores"]["bias"].tolist() == pytest.approx([0.5])
+    assert "without a model" in found["summary"] and found["figure"].is_file()
+    assert found["folder"] == cfg.postprocessing_dir / heat_results.FOLDER

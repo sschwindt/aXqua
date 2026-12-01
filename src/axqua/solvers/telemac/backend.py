@@ -245,7 +245,7 @@ class TelemacBackend(BaseBackend):
 
     def _run_unsteady(self, cfg, *, ctx: Any = None, mode_3d: bool = False,
                       control_sections: bool = True, ncsize: int | None = None,
-                      run: bool = True, **_ignored):
+                      run: bool = True, calibrated_heat: bool = False, **_ignored):
         """The hydrograph run. In 2D the case is written first, from the case file as it is now, so the run continues from the steady result and a changed hydrograph needs no new mesh; the 3D case is the one of the build-3d job. With *run* false the 2D case is written and not started."""
         if mode_3d:
             if cfg.heat.enabled:
@@ -267,6 +267,10 @@ class TelemacBackend(BaseBackend):
         if bayescal.restore_as_built(cfg):
             log.warning("restored the built case: a calibration had been interrupted and had "
                         "left its last tested parameter set in %s", cfg.model_dir)
+        if calibrated_heat and cfg.heat.enabled:
+            from axqua.solvers.telemac import heat_calibration
+
+            heat_calibration.use_calibrated(cfg)
         try:
             setup = build_unsteady_case(cfg, control_sections=control_sections)
         except ValueError as exc:                # no hydrograph, or a constant one
@@ -277,8 +281,29 @@ class TelemacBackend(BaseBackend):
             ctx.record(setup.cas.name, setup.cas, kind="file")
         if not run:
             return setup
-        return self._launch(cfg, ctx=ctx, cas_file=cfg.unsteady_cas_file, ncsize=ncsize,
+        proc = self._launch(cfg, ctx=ctx, cas_file=cfg.unsteady_cas_file, ncsize=ncsize,
                             solver=None, name="telemac-unsteady", duration=setup.duration)
+        if cfg.heat.enabled:
+            self._compare_temperatures(cfg, ctx)
+        return proc
+
+    @staticmethod
+    def _compare_temperatures(cfg, ctx: Any) -> None:
+        """Compare a heat run with the loggers of the case; a failure is a warning, never a failed run."""
+        from axqua.solvers.telemac import heat_results
+
+        try:
+            found = heat_results.compare(cfg)
+        except Exception as exc:  # noqa: BLE001 - the simulation itself is fine
+            log.warning("the simulated water temperature was not compared with the loggers: %s",
+                        exc)
+            return
+        if found is not None and ctx is not None:
+            for name in ("scores.csv", "scores-reference.csv", "series.csv"):
+                ctx.record(f"Water temperature - {name}", found["folder"] / name, kind="table")
+            if found["figure"] is not None:
+                ctx.record("Water temperature - comparison with the loggers", found["figure"],
+                           kind="file")
 
     def _launch(self, cfg, *, ctx: Any, cas_file: str, ncsize: int | None,
                 solver: str | None, name: str, duration: float | None = None):
@@ -430,7 +455,8 @@ class TelemacBackend(BaseBackend):
                      depth_err_floor: float | None = None,
                      validate: bool = False, situation: str = "",
                      compare_only: bool = False, ncsize: int | None = None,
-                     heat: bool = False, **_ignored):
+                     heat: bool = False, sensitivity: bool = False,
+                     design_only: bool = False, **_ignored):
         from axqua import bayescal
 
         if validate:
@@ -439,9 +465,16 @@ class TelemacBackend(BaseBackend):
         if heat:
             from axqua.solvers.telemac import heat_calibration
 
+            def ensemble(c, cas, duration):
+                self._launch(c, ctx=ctx, cas_file=cas, ncsize=ncsize, solver=None,
+                             name="telemac-heat-ensemble", duration=duration)
+
+            if sensitivity:
+                return heat_calibration.sensitivity(cfg, launch=ensemble)
             with _calibration_progress(cfg, ctx, folder=heat_calibration.FOLDER):
                 code = heat_calibration.run(cfg, prepare_only=prepare_only, resume=resume,
-                                            extend=extend)
+                                            extend=extend, design_only=design_only,
+                                            launch=ensemble)
         elif flows:
             specs = [bayescal.FlowSpec(**f) for f in flows]
             code = bayescal.run_multiflow_calibration(cfg, specs,
@@ -678,6 +711,20 @@ class TelemacBackend(BaseBackend):
                 for name in m.tracer_names:
                     ctx.record(f"TELEMAC result (hydrology) - {name.lower()} [g/l]",
                                hydrology, kind="mesh", variable=name)
+        warm = getattr(getattr(cfg, "heat", None), "enabled", False)
+        unsteady = cfg.model_path(cfg.results_unsteady_slf) if warm else None
+        if warm and unsteady.exists():
+            from axqua.core import selafin
+            from axqua.solvers.telemac import heat
+
+            labels = {"TEMPERATURE": "water temperature", "BED TEMPERATURE": "bed temperature",
+                      **{name: f"{what} water temperature"
+                         for name, what in heat.STATISTICS.items()}}
+            present = {str(name).strip() for name in selafin.SelafinFile(unsteady).var_names}
+            for name, label in labels.items():
+                if name in present:
+                    ctx.record(f"TELEMAC result (unsteady) - {label} [deg C]", unsteady,
+                               kind="mesh", variable=name)
         # the bed of GAIA: how much it rose or fell, and the shear stress that moved it
         m = getattr(cfg, "morphodynamics", None)
         gaia = cfg.model_path(f"{m.gaia_results_base}.slf") if m is not None else None

@@ -303,7 +303,7 @@ def _warn_about_the_first_discharge(cfg: Config, inflow) -> None:
                     first, steady)
 
 
-def _prepare_forcing(cfg: Config, *, require_steady: bool = True):
+def _prepare_forcing(cfg: Config, *, require_steady: bool = True, n_tracers: int = 1):
     """Shared unsteady preamble: verify the hotstart source, load boundaries + the
     hydrograph, and write the liquid-boundaries (Q(t)/SL(t)) file. Returns
     ``(liquids, inflow, liq_path, duration, wse_fn)``. Without *require_steady* (the preprocessing, which runs before the steady run) the hotstart source is not checked."""
@@ -322,7 +322,7 @@ def _prepare_forcing(cfg: Config, *, require_steady: bool = True):
     _warn_about_the_first_discharge(cfg, inflow)
     _synthesize_rating(cfg, inflow)
     wse_fn = _outflow_wse_fn(cfg)
-    liq = steering.write_liquid_boundaries(cfg, liquids, inflow, wse_fn)
+    liq = steering.write_liquid_boundaries(cfg, liquids, inflow, wse_fn, n_tracers=n_tracers)
     import numpy as np
 
     t = np.asarray(inflow.times_s, dtype=float)
@@ -334,7 +334,8 @@ def build_unsteady_case(cfg: Config, *, control_sections: bool = True,
                         require_steady: bool = True,
                         regions: list | None = None, out_name: str | None = None,
                         results_name: str | None = None,
-                        printout_periods: tuple[int, int] | None = None) -> UnsteadySetup:
+                        printout_periods: tuple[int, int] | None = None,
+                        ensemble=None) -> UnsteadySetup:
     """Write the unsteady **telemac2d** case, hotstarted from the steady ``r2d.slf``.
 
     Reuses ``boundaries.cli`` unchanged, drives the inflow with the hydrograph liquid
@@ -344,10 +345,11 @@ def build_unsteady_case(cfg: Config, *, control_sections: bool = True,
 
     The preprocessing writes the same case before there is a steady result (*require_steady* false) and passes the internal source *regions* it has checked against the mesh. The unsteady job writes it again, so a hydrograph changed after the preprocessing needs no new mesh.
 
-    *out_name*, *results_name* and *printout_periods* (graphic and listing, in steps) are for runs beside the one of the case, such as those of a calibration.
+    *out_name*, *results_name* and *printout_periods* (graphic and listing, in steps) are for runs beside the one of the case, such as those of a calibration. *ensemble* is a heat run with several parameter sets (:mod:`axqua.solvers.telemac.heat_ensemble`).
     """
     liquids, inflow, liq, duration, wse_fn = _prepare_forcing(
-        cfg, require_steady=require_steady)
+        cfg, require_steady=require_steady,
+        n_tracers=1 if ensemble is None else len(ensemble.sets))
     import numpy as np
 
     q0 = float(np.asarray(inflow.discharge, dtype=float)[0])
@@ -382,7 +384,8 @@ def build_unsteady_case(cfg: Config, *, control_sections: bool = True,
     if cfg.heat.enabled:
         fortran_mode = cfg.gain_lose.active and cfg.gain_lose.implementation == "fortran"
         thermal = heat.prepare(cfg, inflow, duration,
-                               n_sources=0 if fortran_mode else len(regions))
+                               n_sources=0 if fortran_mode else len(regions),
+                               ensemble=ensemble)
     else:
         heat.remove_routine(cfg)
     cas = steering.write_cas(

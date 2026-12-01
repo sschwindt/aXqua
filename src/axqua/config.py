@@ -1699,11 +1699,11 @@ class Heat:
     initial_temperature: float | None = None
     # Time step of the forcing file [s].
     forcing_step: float = 600.0
+    # ---- measurements and calibration ----
     # Hours after the start from which the run takes the mean, the highest and the lowest
     # water temperature of every node (until its end). Leave empty for a run without them;
     # a calibration of the temperature needs them.
     statistics_from: float | None = None
-    # ---- measurements and calibration ----
     # Measured water temperatures: a table of id, time and temperature [deg C], several
     # rows per time (sensors at two heights) are averaged.
     observations: Path | None = None
@@ -1716,6 +1716,9 @@ class Heat:
     # What a calibration of the temperature varies, with the smallest and the largest
     # value: wind_factor, bed_diffusivity, groundwater_temperature.
     calibrate: dict[str, list[float]] = field(default_factory=dict)
+    # Parameter sets one run of the initial design carries, each as a temperature of its
+    # own in the same flow; 1 runs every set alone.
+    sets_per_run: int = 32
 
     @property
     def bed(self) -> tuple[float, float, float, float] | None:
@@ -1733,6 +1736,9 @@ class Heat:
         if float(self.observation_error) <= 0.0:
             raise ValueError("heat.observation_error must be larger than 0, got "
                              f"{self.observation_error!r}")
+        if not 1 <= int(self.sets_per_run) <= 64:
+            raise ValueError("heat.sets_per_run is a number of parameter sets from 1 to 64, got "
+                             f"{self.sets_per_run!r}")
         for name, limits in self.calibrate.items():
             if name not in HEAT_PARAMETERS:
                 raise ValueError(f"heat.calibrate: unknown parameter {name!r}; it can vary "

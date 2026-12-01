@@ -329,6 +329,8 @@ class UnsteadyOptions(Options):
     gaia_suspended: bool = False
     run: bool = True
     ncsize: int | None = None
+    #: With the heat parameters of the calibration instead of those of the case file.
+    calibrated_heat: bool = False
 
 
 @dataclass
@@ -393,6 +395,10 @@ class CalibrationOptions(Options):
     depth_err_floor: float | None = None
     #: Calibrate the water temperature (``heat.calibrate``) instead of the flow.
     heat: bool = False
+    #: With *heat*: only how far the ends of the ranges move the targets, in one run.
+    sensitivity: bool = False
+    #: With *heat*: the surrogate model of the initial design, without active learning.
+    design_only: bool = False
 
 
 @dataclass

@@ -139,6 +139,13 @@ BED_HEAT_INFO = (
     "conduction. Its thickness and diffusivity stand for pore water flow as well, so "
     "they are calibration parameters rather than material constants.")
 
+HEAT_CALIBRATION_INFO = (
+    "The temperature is calibrated after the flow, with the mean, the highest and the "
+    "lowest temperature of every logger over a window of the unsteady simulation. One "
+    "run carries many parameter sets, because the temperature does not act on the flow. "
+    "Run the sensitivity first: a parameter whose whole range moves the temperatures by "
+    "less than the error of the loggers cannot be calibrated with them.")
+
 #: The pages of the editor, in the order of the workflow:
 #: ``(key, title, docs label, ((block or block/group, frame title, information), ...))``.
 #: ``openfoam/mesh`` is the group *mesh* of the block ``openfoam``, which belongs on
@@ -159,7 +166,9 @@ PAGES: tuple[tuple[str, str, str, tuple[tuple[str, str, str], ...]], ...] = (
         ("heat", "Water temperature", HEAT_INFO),
         ("heat/shade", "Water temperature: shade", SHADE_INFO),
         ("heat/bed and groundwater", "Water temperature: bed and groundwater",
-         BED_HEAT_INFO))),
+         BED_HEAT_INFO),
+        ("heat/measurements and calibration",
+         "Water temperature: measurements and calibration", HEAT_CALIBRATION_INFO))),
     ("hydrology", "Hydrology", "case-hydrology", (
         ("hydrology/rain", "Rain", RAIN_INFO),
         ("hydrology/infiltration", "Infiltration (Green-Ampt)", INFILTRATION_INFO),
@@ -433,6 +442,23 @@ CURATED: dict[str, dict[str, Any]] = {
     "heat.bed_thickness": _c("Thickness of the sediment layer", "number", "m"),
     "heat.bed_diffusivity": _c("Thermal diffusivity of the sediment", "number", "m2/s"),
     "heat.groundwater_temperature": _c("Temperature of returning groundwater", "number", "deg C"),
+    "heat.statistics_from": _c(
+        "Start of the window of the statistics", "number", "h",
+        help="Hours after the start of the run. Leave out the hours in which the water of "
+             "the start is still in the reach."),
+    "heat.observations": _c(
+        "Measured water temperatures", "table",
+        help="Logger, time and temperature. Several sensors of a logger at the same time "
+             "are averaged; leave out a sensor that the sun or the air reaches."),
+    "heat.observation_points": _c("Positions of the loggers", "vector"),
+    "heat.observations_utc_offset": _c("Clock of the loggers: offset from UTC", "number", "h"),
+    "heat.observation_error": _c("Error of a measured temperature", "number", "deg C",
+                                 help="As a standard deviation."),
+    "heat.calibrate": _c(
+        "Parameters to calibrate", "yaml",
+        help="wind_factor, bed_diffusivity or groundwater_temperature, each with its "
+             "smallest and largest value, for example wind_factor: [0.5, 2.0]."),
+    "heat.sets_per_run": _c("Parameter sets in one run", "int"),
     "heat.initial_temperature": _c(
         "Water temperature at the start", "number", "deg C",
         help="Empty: the mean of the inflows at the start."),

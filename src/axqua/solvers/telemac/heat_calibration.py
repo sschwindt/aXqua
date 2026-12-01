@@ -2,6 +2,8 @@
 
 The flow is calibrated first, against depths and velocities, as in every case. This calibration then keeps it and varies what governs the temperature (``heat.calibrate``): the factor on the wind function, the thermal diffusivity of the bed, the temperature of the water that a porous body returns. Every run is the unsteady heat run of the case, in a steering file of its own (:data:`CAS`), and the targets are the mean, the highest and the lowest temperature of every logger over the window of ``heat.statistics_from`` (:mod:`axqua.heat.observations`), which the generated routine writes as fields of the last frame.
 
+The initial design is not simulated set by set: one run carries ``heat.sets_per_run`` of its sets (:mod:`axqua.solvers.telemac.heat_ensemble`), and HydroBayesCal continues from their results with the active learning, one run per set.
+
 Everything is written to ``calibration-validation/heat/``, so that a calibration of the flow in the same case is not touched.
 """
 
@@ -16,7 +18,7 @@ import pandas as pd
 
 from axqua.config import CalibrationParameter, Config
 from axqua.heat import observations
-from axqua.solvers.telemac import heat
+from axqua.solvers.telemac import heat, heat_ensemble
 
 log = logging.getLogger("axqua")
 
@@ -164,25 +166,133 @@ def case_of(cfg: Config) -> Config:
     return c
 
 
-def run(cfg: Config, *, prepare_only: bool = False, resume: bool = False,
-        extend: bool = False, env: str | None = None) -> int:
-    """Calibrate the water temperature of the case; returns the exit code of the driver."""
-    from axqua import bayescal
-    from axqua.calibration import emit_hbc_config
+def _targets_of_run(c: Config, setup) -> tuple[pd.DataFrame, pd.DataFrame, float, float]:
+    """The targets of the case's unsteady run, the start of the run (UTC, s) and the window of the targets in the run [s]."""
     from axqua.solvers.telemac import unsteady
+
+    inflow = unsteady.load_hydrograph(c, unsteady._load_liquids(c))
+    start = inflow.origin.timestamp() - 3600.0 * float(c.heat.inflow_utc_offset)
+    window = heat.statistics_window(c, setup.duration)
+    points, loggers = targets(c, start + window, start + setup.duration)
+    return points, loggers, start, window
+
+
+def _single_run(c: Config):
+    """Write the run of one parameter set, as the active learning starts it."""
+    from axqua.solvers.telemac import unsteady
+
+    return unsteady.build_unsteady_case(c, control_sections=False, out_name=CAS,
+                                        results_name=f"{RESULTS}.slf", printout_periods=PERIODS)
+
+
+def sensitivity(cfg: Config, *, launch=None) -> pd.DataFrame:
+    """How far the ends of the ranges in ``heat.calibrate`` move the targets: one run with the case as it is and every parameter at both ends.
+
+    A parameter whose whole range moves no logger by more than the error of the measurements cannot be calibrated with them. Written to ``sensitivity.csv`` in the folder of the calibration.
+    """
+    from axqua import bayescal
 
     check(cfg)
     c = case_of(cfg)
     folder = Path(c.calibration_dir)
     folder.mkdir(parents=True, exist_ok=True)
     bayescal.restore_as_built(c)
-    setup = unsteady.build_unsteady_case(c, control_sections=False, out_name=CAS,
-                                         results_name=f"{RESULTS}.slf",
-                                         printout_periods=PERIODS)
-    inflow = unsteady.load_hydrograph(c, unsteady._load_liquids(c))
-    start = inflow.origin.timestamp() - 3600.0 * float(c.heat.inflow_utc_offset)
-    window = heat.statistics_window(c, setup.duration)
-    points, loggers = targets(c, start + window, start + setup.duration)
+    setup = _single_run(c)
+    _, loggers, start, window = _targets_of_run(c, setup)
+    names, sets = heat_ensemble.one_at_a_time(c)
+    stats = heat_ensemble.run(
+        c, heat_ensemble.Ensemble(sets, [int(n) for n in loggers["node"]]), folder,
+        "sensitivity", launch=launch, labels=names)
+    loggers.to_csv(folder / LOGGERS, index=False)
+    table = heat_ensemble.sensitivity_table(names, stats, loggers["id"].tolist(),
+                                            float(c.heat.observation_error))
+    table.to_csv(folder / "sensitivity.csv", index=False, float_format="%.4f")
+    print(table.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
+    set_scores(c, folder, "sensitivity", loggers, start,
+               (start + window, start + setup.duration))
+    _single_run(c)                      # the routine and the boundary file of one set again
+    return table
+
+
+def calibrated(cfg: Config) -> dict[str, float]:
+    """The calibrated heat parameters of the case: the peak of the posterior of each (:func:`axqua.validation.calibrated_parameters`)."""
+    from axqua import validation
+
+    c = case_of(cfg)
+    found = validation.calibrated_parameters(c, roots=[Path(c.calibration_dir)])
+    keys = {name: key for key, name in NAMES.items()}
+    return {keys[name]: value for name, value in found.as_dict().items() if name in keys}
+
+
+def use_calibrated(cfg: Config) -> dict[str, float]:
+    """Put the calibrated values into *cfg*, for the run of one process; the case file stays as it is."""
+    values = calibrated(cfg)
+    for key, value in values.items():
+        setattr(cfg.heat, key, value)
+    log.info("calibrated water temperature: %s",
+             ", ".join(f"{key} {value:.4g}" for key, value in values.items()))
+    return values
+
+
+def set_scores(c: Config, folder: Path, name: str, loggers: pd.DataFrame, start: float,
+               window: tuple[float, float]) -> pd.DataFrame:
+    """How every set of an ensemble compares with the readings of the loggers, from its series: ``<name>-scores.csv`` with the means over the loggers of bias, MAE and RMSE, best set first."""
+    from axqua.heat import comparison
+
+    sets = pd.read_csv(folder / f"{name}-sets.csv")
+    series = pd.read_csv(folder / f"{name}-series.csv")
+    measured = observations.read_series(c.heat.observations,
+                                        utc_offset=float(c.heat.observations_utc_offset))
+    ids = loggers["id"].tolist()
+    rows = []
+    for label in sets["set"]:
+        simulated = pd.DataFrame({"id": [ids[int(k)] for k in series["logger"]],
+                                  "seconds": start + series["time"],
+                                  "temperature": series[label]})
+        table = comparison.scores(simulated, measured, *window)
+        if not table.empty:
+            rows.append({"set": label, **{key: table[key].mean() for key in ("bias", "mae", "rmse")}})
+    out = sets.merge(pd.DataFrame(rows, columns=["set", "bias", "mae", "rmse"]), on="set")
+    out = out.sort_values("rmse").reset_index(drop=True)
+    out.to_csv(folder / f"{name}-scores.csv", index=False, float_format="%.5g")
+    return out
+
+
+def _initial_design(c: Config, folder: Path, loggers: pd.DataFrame, n: int, restart: Path,
+                    start: float, window: tuple[float, float], launch=None) -> None:
+    """Simulate the initial design, ``heat.sets_per_run`` sets per run, and store it for HydroBayesCal."""
+    sets = heat_ensemble.design({k: list(v) for k, v in c.heat.calibrate.items()}, n)
+    per_run = int(c.heat.sets_per_run)
+    parts = [sets[i:i + per_run] for i in range(0, n, per_run)]
+    print(f"initial design: {n} parameter sets in {len(parts)} run(s)")
+    stats = [heat_ensemble.run(
+        c, heat_ensemble.Ensemble(part, [int(v) for v in loggers["node"]]), folder,
+        f"initial-design-{k}", launch=launch,
+        labels=[f"set {(k - 1) * per_run + m + 1}" for m in range(len(part))])
+        for k, part in enumerate(parts, 1)]
+    for k in range(1, len(parts) + 1):
+        set_scores(c, folder, f"initial-design-{k}", loggers, start, window)
+    heat_ensemble.write_restart(restart, sets, {k: NAMES[k] for k in c.heat.calibrate},
+                                np.concatenate(stats))
+
+
+def run(cfg: Config, *, prepare_only: bool = False, resume: bool = False,
+        extend: bool = False, design_only: bool = False, env: str | None = None,
+        launch=None) -> int:
+    """Calibrate the water temperature of the case; returns the exit code of the driver.
+
+    With *design_only*, HydroBayesCal trains its surrogate model on the initial design and samples the posterior of it, without the active learning: a first estimate, which a later run with *resume* refines.
+    """
+    from axqua import bayescal
+    from axqua.calibration import emit_hbc_config
+
+    check(cfg)
+    c = case_of(cfg)
+    folder = Path(c.calibration_dir)
+    folder.mkdir(parents=True, exist_ok=True)
+    bayescal.restore_as_built(c)
+    setup = _single_run(c)
+    points, loggers, start, window = _targets_of_run(c, setup)
     csv = folder / POINTS
     points.to_csv(csv, index=False)
     loggers.to_csv(folder / LOGGERS, index=False)
@@ -198,9 +308,28 @@ def run(cfg: Config, *, prepare_only: bool = False, resume: bool = False,
 
     driver = bayescal.stage_driver(folder, "bal_telemac.py")
     runs = bayescal.record_run_budget(c, folder, varied)
+    restart = folder / bayescal.RESTART_OUTPUTS
+    if int(c.heat.sets_per_run) > 1 and not (prepare_only or resume or extend):
+        _initial_design(c, folder, loggers, int(runs[0]), restart, start,
+                        (start + window, start + setup.duration), launch=launch)
+        _single_run(c)                  # the routine and the boundary file of one set again
+        resume = True
+    if design_only and not prepare_only:
+        from axqua.core.errors import ConfigError
+
+        if not restart.is_file():
+            raise ConfigError("no saved initial design", subject=str(restart),
+                              remedy="Set heat.sets_per_run above 1, or run the calibration.")
+        saved = bayescal.runs_saved(c, restart)
+        with bayescal.case_as_built(c):
+            code = bayescal.launch(c, driver, emit(False, True, (saved, saved, False)), env=env,
+                                   note="HydroBayesCal, surrogate model of the initial design")
+        if code == 0:
+            bayescal.report(c, folder)
+        return code
     code = bayescal._launch_in_passes(
         c, mode=bayescal.structural_error_mode(c), resume=resume, prepare_only=prepare_only,
-        emit=emit, driver=driver, restarts={"calibration": folder / bayescal.RESTART_OUTPUTS},
+        emit=emit, driver=driver, restarts={"calibration": restart},
         csvs={"calibration": csv}, folder=folder, env=env,
         note="HydroBayesCal calibration of the water temperature", extend=extend, runs=runs[:2])
     if code == 0 and not prepare_only:

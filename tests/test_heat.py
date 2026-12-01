@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from axqua import boundary, hydraulics, selafin, steering, unsteady
+from axqua import boundary, hydraulics, steering, unsteady
 from axqua.boundary import LiquidBoundary
 from axqua.config import Heat, load_config
 from axqua.heat import fluxes, forcing, shading
