@@ -57,6 +57,24 @@ def test_write_control_sections(tmp_path):
     assert lines[4] == "outflow_1" and lines[5] == "4 5"   # nodes 4..5
 
 
+def test_a_boundary_that_wraps_the_cli_is_one_control_section(tmp_path):
+    """The walk along the contour may start inside a liquid boundary; a single node left at
+    the start was a section of its own, on which TELEMAC stopped."""
+    cfg = _cfg(tmp_path)
+    tags = ["inflow", "", "outflow", "outflow", "", "inflow", "inflow"]
+    codes = {"inflow": boundary.INFLOW, "outflow": boundary.OUTFLOW_ELEV, "": boundary.WALL}
+    cfg.model_path(cfg.boundary_cli).write_text("".join(
+        _cli_row(codes[tag], 10 + r, r, tag) + "\n" for r, tag in enumerate(tags, 1)))
+    lines = unsteady.write_control_sections(cfg).read_text().splitlines()
+    assert lines[1:] == ["2 -1", "inflow_1", "16 11", "outflow_1", "13 14"]
+    # a lone node is no section
+    tags = ["outflow", "outflow", "", "inflow", "", ""]
+    cfg.model_path(cfg.boundary_cli).write_text("".join(
+        _cli_row(codes[tag], 10 + r, r, tag) + "\n" for r, tag in enumerate(tags, 1)))
+    lines = unsteady.write_control_sections(cfg).read_text().splitlines()
+    assert lines[1:] == ["1 -1", "outflow_1", "11 12"]
+
+
 def test_load_hydrograph_rejects_constant(tmp_path):
     cfg = _cfg(tmp_path)
     _write_case_fixtures(cfg, hydrograph=False)

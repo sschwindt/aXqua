@@ -57,7 +57,8 @@ def read_table(path: str | Path) -> pd.DataFrame:
     frame = pd.read_csv(path, sep=sep, encoding="utf-8-sig", skipinitialspace=True,
                         low_memory=False)
     for name in frame.columns:
-        if frame[name].dtype == object and sep != ",":
+        # text columns are of type object, and str from pandas 3 on
+        if not pd.api.types.is_numeric_dtype(frame[name]) and sep != ",":
             as_number = pd.to_numeric(frame[name].astype(str).str.replace(",", ".", regex=False),
                                       errors="coerce")
             if as_number.notna().sum() >= 0.5 * frame[name].notna().sum() > 0:

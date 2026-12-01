@@ -160,8 +160,8 @@ def write_control_sections(cfg: Config) -> Path | None:
     and last **global** node numbers (node-id mode, ``-1``). TELEMAC then reports the
     cumulated flux across each section, so the unsteady run can be checked for mass
     balance (Q_in(t) vs Q_out(t)). Returns ``None`` if the ``.cli`` has no liquid
-    nodes. (A boundary that wraps the ``.cli`` start/end is reported as two half
-    sections; sum them when reading the output.)
+    nodes. A boundary that wraps the ``.cli`` start/end is one section. A run of a single
+    node is no section: TELEMAC stops on it ("FLUSEC_TELEMAC2D : ALGORITHM FAILED").
     """
     cli = cfg.model_path(cfg.boundary_cli)
     if not cli.exists():
@@ -172,17 +172,28 @@ def write_control_sections(cfg: Config) -> Path | None:
     # not consecutive along a real contour) of the same liquid tag into one section,
     # keeping that run's first and last global node numbers as the section endpoints.
     runs: list[list] = []  # [kind, first_node, last_node, last_rank]
+    first_rank = last_rank = 0
     for line in cli.read_text().splitlines():
         left, _, comment = line.partition("#")
         tag = comment.strip().lower()
         tokens = left.split()
-        if tag not in ("inflow", "outflow") or len(tokens) < 2:
+        if len(tokens) < 2:
             continue
         n_global, rank = int(tokens[-2]), int(tokens[-1])
+        last_rank = rank
+        if tag not in ("inflow", "outflow"):
+            continue
+        first_rank = first_rank or rank
         if runs and runs[-1][0] == tag and runs[-1][3] == rank - 1:
             runs[-1][2], runs[-1][3] = n_global, rank   # extend the contiguous run
         else:
             runs.append([tag, n_global, n_global, rank])
+    # the walk along the contour starts somewhere: where it starts inside a liquid boundary,
+    # the boundary is the first and the last run of the file
+    if (len(runs) > 1 and first_rank == 1 and runs[-1][3] == last_rank
+            and runs[0][0] == runs[-1][0]):
+        runs[0][1] = runs.pop()[1]
+    runs = [run for run in runs if run[1] != run[2]]
     if not runs:
         return None
 
