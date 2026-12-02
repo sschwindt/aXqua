@@ -178,7 +178,8 @@ def test_a_finished_design_is_what_hydrobayescal_restarts_from(tmp_path):
     assert outputs["2"][3] == {"TEMP MEAN": 21.0, "TEMP MAX": 22.0, "TEMP MIN": 23.0}
     table = pd.read_csv(restart.with_name("initial-collocation-points.csv"))
     assert list(table.columns) == ["f.HMP_WF", "f.HMP_ALS"] and len(table) == 4
-    assert table["f.HMP_WF"].tolist() == [s["wind_factor"] for s in sets]
+    # pandas 2 (Python 3.10) reads the last digit of a 17-digit float differently from pandas 3
+    assert table["f.HMP_WF"].tolist() == pytest.approx([s["wind_factor"] for s in sets], rel=1e-14)
     assert bayescal.runs_saved(c, restart) == 4
 
 
