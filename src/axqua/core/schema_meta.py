@@ -137,7 +137,9 @@ BED_HEAT_INFO = (
     "The bed takes up heat by day and returns it at night, which dampens the daily "
     "variation of shallow water. It is one layer of sediment that exchanges heat by "
     "conduction. Its thickness and diffusivity stand for pore water flow as well, so "
-    "they are calibration parameters rather than material constants.")
+    "they are calibration parameters rather than material constants. Water that an "
+    "exchange with a porous body returns has a constant temperature, or the mean river "
+    "temperature of the last hours, which also holds in another season.")
 
 HEAT_CALIBRATION_INFO = (
     "The temperature is calibrated after the flow, with the mean, the highest and the "
@@ -442,6 +444,11 @@ CURATED: dict[str, dict[str, Any]] = {
     "heat.bed_thickness": _c("Thickness of the sediment layer", "number", "m"),
     "heat.bed_diffusivity": _c("Thermal diffusivity of the sediment", "number", "m2/s"),
     "heat.groundwater_temperature": _c("Temperature of returning groundwater", "number", "deg C"),
+    "heat.groundwater_from_river": _c(
+        "Returning groundwater follows the river", "bool",
+        help="The returning water takes the mean inflow temperature of the last hours "
+             "instead of a constant, so that it changes with the season."),
+    "heat.groundwater_window": _c("Hours of the river mean", "number", "h"),
     "heat.statistics_from": _c(
         "Start of the window of the statistics", "number", "h",
         help="Hours after the start of the run. Leave out the hours in which the water of "

@@ -47,7 +47,7 @@ class Ensemble:
                  s.get("bed_diffusivity", own["bed_diffusivity"])) for s in self.sets]
 
     def groundwater(self, cfg: Config) -> list[float] | None:
-        """The temperature of returning water per set, or None where the case has none."""
+        """The temperature of returning water per set, or None where the case has none or it follows the river."""
         own = values_of(cfg)["groundwater_temperature"]
         values = [s.get("groundwater_temperature", own) for s in self.sets]
         if any(v is None for v in values):
@@ -64,6 +64,7 @@ def values_of(cfg: Config) -> dict[str, float | None]:
     h = cfg.heat
     return {"wind_factor": float(h.wind_factor), "bed_diffusivity": float(h.bed_diffusivity),
             "groundwater_temperature": (None if h.groundwater_temperature is None
+                                        or h.groundwater_from_river
                                         else float(h.groundwater_temperature))}
 
 

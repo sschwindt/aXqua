@@ -2,7 +2,7 @@
 
 TELEMAC-2D carries the temperature as the tracer of WAQTEL's thermal process (``WATER QUALITY PROCESS : 11``) and calls ``CALCS2D_THERMIC`` for its source term. A routine of that name in the ``FORTRAN FILE`` folder replaces the shipped one, which has neither shade nor a bed. The generated routine reads the weather from ``FORMATTED DATA FILE 1`` (:mod:`axqua.heat.forcing`) and the horizons from ``FORMATTED DATA FILE 2`` (:mod:`axqua.heat.shading`); its per-node update is line for line the one of :func:`axqua.heat.fluxes.step`, which the tests compare with a TELEMAC run on a closed basin.
 
-What TELEMAC asks for and is easy to miss: the WAQTEL steering file has to name the geometry and the boundary conditions file, or a parallel run stops in PARTEL; the inflow nodes need the tracer code 5 in the ``.cli``; the source term is called once per time step with the state at its start, so the bed is committed when the step changes; the tracer scheme adds the source to the advected value as it is, per second and without the depth (``cvtrvf_nerd.f``), so it is divided by the new depth; and the scheme treats negative rain as evaporation, which leaves the tracer behind. For the heat of water that a porous body or the drying of thin films takes away this is wrong: on the Isar example, half an hour of it heated draining nodes to 1005 deg C. The routine takes back the concentration the scheme is about to add, ``T dt |rain| / h``.
+What TELEMAC asks for and is easy to miss: the WAQTEL steering file has to name the geometry and the boundary conditions file, or a parallel run stops in PARTEL; the inflow nodes need the tracer code 5 in the ``.cli``; the source term is called once per time step with the state at its start, so the bed is committed when the step changes; the tracer scheme adds the source to the advected value as it is, per second and without the depth (``cvtrvf_nerd.f``), so it is divided by the new depth; and the scheme treats negative rain as evaporation, which leaves the tracer behind. For the heat of water that a porous body or the drying of thin films takes away this is wrong: on the Isar example, half an hour of it heated draining nodes to 1005 deg C. The routine takes back the concentration the scheme is about to add, ``T dt |rain| / h``. Water that a porous body returns is positive rain, which the scheme gives the value ``VALUES OF TRACERS IN THE RAIN`` (``TRAIN``); where it follows the river, the routine sets that value at every step from the last column of the forcing, before TELEMAC advects the tracers (``DIFSOU`` comes before ``CVDFTR``).
 """
 
 from __future__ import annotations
@@ -71,7 +71,7 @@ def routine_text(*, albedo, emissivity, wind_factor, min_depth, bed, shaded,
     body.append("     & (NPOIN,TN,TEXP,HPROP,PATMOS)")
     stmt("USE BIEF")
     stmt("USE DECLARATIONS_TELEMAC2D, ONLY: DT,LT,AT,ENTET,T2D_FILES,")
-    cont("T2DFO1,T2DFO2,PRIVE,VOLU2D,MESH,H,RAIN,PLUIE")
+    cont("T2DFO1,T2DFO2,PRIVE,VOLU2D,MESH,H,RAIN,PLUIE,TRAIN")
     stmt("USE DECLARATIONS_WAQTEL, ONLY: IND_T")
     stmt("USE INTERFACE_PARALLEL, ONLY : P_SUM")
     stmt("USE DECLARATIONS_SPECIAL")
@@ -93,7 +93,7 @@ def routine_text(*, albedo, emissivity, wind_factor, min_depth, bed, shaded,
     th, rho, cp, alpha = bed if bed else (1.0, 1.0, 1.0, 0.0)
     stmt(f"DOUBLE PRECISION, PARAMETER :: HMP_H2 = {_dbl(float(th))}")
     stmt(f"DOUBLE PRECISION, PARAMETER :: HMP_RCS = {_dbl(float(rho) * float(cp))}")
-    stmt("INTEGER, PARAMETER :: HMP_NC = 11")
+    stmt(f"INTEGER, PARAMETER :: HMP_NC = {len(forcing.COLUMNS)}")
     stmt("DOUBLE PRECISION, ALLOCATABLE, SAVE :: HMP_F(:,:)")
     shape = "(:,:)" if ens else "(:)"
     stmt(f"DOUBLE PRECISION, ALLOCATABLE, SAVE :: HMP_B0{shape},HMP_B1{shape}")
@@ -119,7 +119,7 @@ def routine_text(*, albedo, emissivity, wind_factor, min_depth, bed, shaded,
     stmt("INTEGER, SAVE :: HMP_NT = 0, HMP_NS = 0")
     stmt("DOUBLE PRECISION, SAVE :: HMP_EN(5) = 0.D0")
     stmt("INTEGER HMP_I,HMP_J,HMP_K,HMP_L,HMP_NG,HMP_UL")
-    stmt("DOUBLE PRECISION HMP_TM,HMP_W,HMP_V(11),HMP_TW,HMP_Q(5),HMP_H")
+    stmt("DOUBLE PRECISION HMP_TM,HMP_W,HMP_V(HMP_NC),HMP_TW,HMP_Q(5),HMP_H")
     stmt("DOUBLE PRECISION HMP_KB,HMP_LIT,HMP_SKY,HMP_FU,HMP_ES,HMP_TA4")
     stmt("DOUBLE PRECISION HMP_AZ,HMP_EL,HMP_S,HMP_LW,HMP_E(5),HMP_X")
     stmt(f"HMP_WF = {_dbl(float(wind_factor))}")
@@ -243,12 +243,23 @@ def routine_text(*, albedo, emissivity, wind_factor, min_depth, bed, shaded,
     stmt("ENDDO")
     comment("columns: time, direct, diffuse, longwave, air temperature,")
     comment("vapor pressure, wind at 2 m, pressure, deep bed temperature,")
-    comment("elevation and azimuth of the sun (unwrapped over the run)")
+    comment("elevation and azimuth of the sun (unwrapped over the run),")
+    comment("temperature of returning water (-999: the steering file's)")
     stmt("HMP_EL=HMP_V(10)")
     stmt("HMP_AZ=MODULO(HMP_V(11),360.D0)")
     stmt("HMP_TA4=(HMP_V(5)+273.15D0)**4")
     stmt("HMP_FU=HMP_WF*HMP_WB*(1.D0+HMP_WC*HMP_V(7))")
     stmt("HMP_E=0.D0")
+    comment("water a porous body returns follows the river: it is rain")
+    comment("with this temperature, which the advection of the step takes")
+    stmt(f"IF(HMP_V({forcing.COLUMNS.index('t_return') + 1}).GT.-900.D0) THEN")
+    if ens:
+        stmt("  DO HMP_M=1,HMP_NM")
+        stmt(f"    TRAIN(HMP_M)=HMP_V({forcing.COLUMNS.index('t_return') + 1})")
+        stmt("  ENDDO")
+    else:
+        stmt(f"  TRAIN(IND_T)=HMP_V({forcing.COLUMNS.index('t_return') + 1})")
+    stmt("ENDIF")
     if ens:
         # one loop over the sets around the one over the nodes of the single run
         stmt("DO HMP_M=1,HMP_NM")
@@ -510,6 +521,15 @@ def prepare(cfg: Config, inflow, duration: float, *, n_sources: int = 0,
     frame = forcing.build(weather, start=start, duration=duration, lat=lat, lon=lon,
                           wind_height=float(h.wind_height), t_deep=h.bed_deep_temperature,
                           step=float(h.forcing_step))
+    returning = None
+    if h.groundwater_from_river:
+        seconds, river = river_temperature(inflow)
+        frame["t_return"] = forcing.river_mean(seconds, river, frame["time_s"].to_numpy(),
+                                               3600.0 * float(h.groundwater_window))
+        returning = float(frame["t_return"].iloc[0])
+        log.info("  returning water: mean river temperature of the last %g h, %.2f to %.2f "
+                 "deg C", float(h.groundwater_window), frame["t_return"].min(),
+                 frame["t_return"].max())
     forcing.write(frame, cfg.model_path(cfg.heat_forcing_file))
     log.info("  heat forcing: %d rows from %s UTC at %.3f N %.3f E; air %.1f to %.1f deg C, "
              "radiation up to %.0f W/m2", len(frame),
@@ -542,15 +562,26 @@ def prepare(cfg: Config, inflow, duration: float, *, n_sources: int = 0,
             else float(np.mean(first)))
     initial = float(h.initial_temperature) if h.initial_temperature is not None else mean
     return {"block": steering_block(cfg, initial, horizons is not None, n_sources,
-                                    ensemble=ensemble),
+                                    ensemble=ensemble, returning=returning),
             "printouts": (PRINTOUTS + (",N" if h.bed_exchange else "")
                           + (",O,R,Z" if h.statistics_from is not None else "")),
             "initial_temperature": initial, "forcing": frame, "start": start}
 
 
+def river_temperature(inflow) -> tuple[np.ndarray, np.ndarray]:
+    """Times [s] and temperature of the river where it enters the model: the inflow temperatures weighted by the discharge of their lines, or their mean where the table has one discharge for the reach."""
+    temperatures = np.array([np.asarray(t, dtype=float) for t in inflow.temperatures.values()])
+    if inflow.lines:
+        weights = np.array([np.asarray(inflow.lines[i], dtype=float) for i in inflow.temperatures])
+        total = weights.sum(axis=0)
+        if np.all(total > 0.0):
+            return np.asarray(inflow.times_s, dtype=float), (weights * temperatures).sum(axis=0) / total
+    return np.asarray(inflow.times_s, dtype=float), temperatures.mean(axis=0)
+
+
 def steering_block(cfg: Config, initial: float, shaded: bool,
-                   n_sources: int = 0, ensemble=None) -> list[str]:
-    """The keywords of the temperature in the unsteady steering file. *n_sources* is the number of source regions (an exchange with a porous body that is not in fortran mode)."""
+                   n_sources: int = 0, ensemble=None, returning: float | None = None) -> list[str]:
+    """The keywords of the temperature in the unsteady steering file. *n_sources* is the number of source regions (an exchange with a porous body that is not in fortran mode). *returning* is the temperature of the returning water at the start where it follows the river (the routine sets it at every step)."""
     h = cfg.heat
     n = 1 if ensemble is None else len(ensemble.sets)
     tracers = []
@@ -578,7 +609,10 @@ def steering_block(cfg: Config, initial: float, shaded: bool,
                   *(f"'{name}'" + ("" if name == names[-1] else ";") for name in names)]
     elif h.bed_exchange:
         lines += ["NUMBER OF PRIVATE ARRAYS : 1", f"NAMES OF PRIVATE VARIABLES : '{BED_VARIABLE}'"]
-    if ensemble is not None:
+    if h.groundwater_from_river:
+        if returning is not None:
+            lines += _values("VALUES OF TRACERS IN THE RAIN", [f"{returning:.4f}"] * n)
+    elif ensemble is not None:
         groundwater = ensemble.groundwater(cfg)
         if groundwater is not None:
             lines += _values("VALUES OF TRACERS IN THE RAIN", [f"{v:.4f}" for v in groundwater])

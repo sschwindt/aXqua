@@ -103,6 +103,20 @@ def test_the_groundwater_is_a_value_per_set(tmp_path):
         he.check(cfg, sets)
 
 
+def test_every_set_takes_the_river_temperature_for_returning_water(tmp_path):
+    from types import SimpleNamespace
+
+    text = _routine([(1.0, 5e-7), (0.5, 3e-6)])
+    assert "TRAIN(HMP_M)=HMP_V(12)" in text and "TRAIN(IND_T)" not in text
+    cfg = _cfg(tmp_path)
+    cfg.heat = Heat(enabled=True, groundwater_temperature=8.0, groundwater_from_river=True)
+    cfg.gain_lose = SimpleNamespace(active=True, implementation="fortran")
+    sets = [{"wind_factor": 1.0}, {"wind_factor": 2.0}]
+    assert he.Ensemble(sets).groundwater(cfg) is None        # the constant is not used
+    block = heat.steering_block(cfg, 7.0, False, ensemble=he.Ensemble(sets), returning=4.6)
+    assert "VALUES OF TRACERS IN THE RAIN : 4.6000;4.6000" in block
+
+
 @pytest.mark.parametrize("sets, word", [([], "1 to 64"), ([{}] * 65, "1 to 64"),
                                         ([{"albedo": 0.1}], "albedo")])
 def test_what_one_run_cannot_carry_is_refused(tmp_path, sets, word):

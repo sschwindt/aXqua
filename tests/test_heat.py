@@ -376,6 +376,69 @@ def test_returned_water_has_the_temperature_of_the_groundwater(tmp_path):
     assert "VALUES OF THE TRACERS AT THE SOURCES : 8.000;8.000" in block
 
 
+def test_the_river_mean_looks_back_over_its_window():
+    hours = np.arange(0.0, 73.0) * 3600.0
+    ramp = hours / 3600.0                                   # 1 K per hour
+    grid = np.array([0.0, 12.0, 24.0, 48.0, 80.0]) * 3600.0
+    mean = forcing.river_mean(hours, ramp, grid, 24 * 3600.0)
+    # before a whole window: the mean of the first one; then the middle of the window
+    assert mean == pytest.approx([12.0, 12.0, 12.0, 36.0, 1600.0 / 24.0])  # 72 holds after the end
+    assert forcing.river_mean(hours, np.full(hours.size, 4.6), grid, 6 * 3600.0) \
+        == pytest.approx(np.full(grid.size, 4.6))
+    # a table shorter than the window: its own mean
+    assert forcing.river_mean(hours[:21], ramp[:21], [0.0, 3600.0], 24 * 3600.0) \
+        == pytest.approx([10.0, 10.0])
+    with pytest.raises(ValueError, match="longer than 0"):
+        forcing.river_mean(hours, ramp, grid, 0.0)
+
+
+def test_the_river_temperature_is_weighted_by_discharge():
+    inflow = hydraulics.Inflow(times_s=np.array([0.0, 3600.0]), discharge=np.array([3.0, 3.0]),
+                               steady_value=3.0, lines={1: np.array([1.0, 2.0]),
+                                                        3: np.array([2.0, 1.0])},
+                               temperatures={1: np.array([4.0, 4.0]), 3: np.array([7.0, 7.0])})
+    seconds, river = t2d_heat.river_temperature(inflow)
+    assert seconds.tolist() == [0.0, 3600.0] and river == pytest.approx([6.0, 5.0])
+    inflow.lines = None                                     # one discharge for the reach
+    assert t2d_heat.river_temperature(inflow)[1] == pytest.approx([5.5, 5.5])
+
+
+def test_returned_water_can_follow_the_river(tmp_path):
+    cfg = _heat_case(tmp_path)
+    cfg.heat.groundwater_from_river = True
+    cfg.heat.groundwater_window = 6.0
+    setup = unsteady.build_unsteady_case(cfg)
+    rows = [r.split() for r in cfg.model_path(cfg.heat_forcing_file).read_text().splitlines()[3:]]
+    returning = np.array([float(r[forcing.COLUMNS.index("t_return")]) for r in rows])
+    # the inflow warms from 12 to 16 deg C in 12 h: the first 6 h have a mean of 13
+    assert returning[0] == pytest.approx(13.0) and returning[-1] == pytest.approx(15.0)
+    assert "VALUES OF TRACERS IN THE RAIN : 13.0000" in setup.cas.read_text()
+    text = t2d_heat.routine_path(cfg).read_text()
+    assert "IF(HMP_V(12).GT.-900.D0) THEN" in text and "TRAIN(IND_T)=HMP_V(12)" in text
+    # a constant temperature leaves the column empty, and the routine leaves TRAIN alone
+    cfg.heat.groundwater_from_river = False
+    unsteady.build_unsteady_case(cfg)
+    rows = cfg.model_path(cfg.heat_forcing_file).read_text().splitlines()[3:]
+    assert {float(r.split()[-1]) for r in rows} == {forcing.NO_RETURN}
+
+
+def test_returned_water_that_follows_the_river_needs_the_fortran_exchange(tmp_path):
+    cfg = _heat_case(tmp_path)
+    cfg.heat.groundwater_from_river = True
+    with pytest.raises(ValueError, match="fortran implementation"):
+        cfg._check_heat()
+    cfg.gain_lose.enabled = True
+    assert cfg.gain_lose.implementation == "fortran"
+    cfg._check_heat()                                       # no constant temperature needed
+    cfg.heat.calibrate = {"groundwater_temperature": [5.0, 11.0]}
+    with pytest.raises(ValueError, match="cannot be varied"):
+        cfg.heat.validate()
+    cfg.heat.calibrate = {}
+    cfg.heat.groundwater_window = 0.0
+    with pytest.raises(ValueError, match="groundwater_window"):
+        cfg.heat.validate()
+
+
 def test_a_hydrograph_without_a_rating_gets_one_over_its_range(tmp_path, monkeypatch):
     """The rating the steady build synthesizes has one point, which would hold the level
     constant while the discharge varies."""

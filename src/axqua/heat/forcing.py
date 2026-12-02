@@ -1,6 +1,6 @@
 """The weather that drives the heat exchange, and the forcing file of a run.
 
-A weather table needs the air temperature, the humidity (relative, or the vapor pressure) and the global radiation; wind, air pressure and cloud cover are used where the table has them. aXqua turns it into what the generated routine reads (:data:`COLUMNS`): the radiation split into direct and diffuse, the longwave radiation of the sky, and the position of the sun, on one time axis in seconds from the start of the run.
+A weather table needs the air temperature, the humidity (relative, or the vapor pressure) and the global radiation; wind, air pressure and cloud cover are used where the table has them. aXqua turns it into what the generated routine reads (:data:`COLUMNS`): the radiation split into direct and diffuse, the longwave radiation of the sky, and the position of the sun, on one time axis in seconds from the start of the run. Where the returning water follows the river, the last column is its temperature (:func:`river_mean`).
 """
 
 from __future__ import annotations
@@ -19,10 +19,11 @@ log = logging.getLogger("axqua")
 
 #: Columns of the forcing file, in the order the generated routine reads them.
 COLUMNS = ("time_s", "direct", "diffuse", "longwave", "t_air", "e_hpa", "wind2", "pressure",
-           "t_deep", "sun_elevation", "sun_azimuth")
+           "t_deep", "sun_elevation", "sun_azimuth", "t_return")
 
-#: What stands in the column ``t_deep`` of a run without a temperature below the bed layer.
+#: What stands in the column ``t_deep`` of a run without a temperature below the bed layer, and in ``t_return`` of a run whose returning water has a constant temperature.
 NO_DEEP = -999.0
+NO_RETURN = NO_DEEP
 
 #: Weather variables and the headers they are found by, compared without case, units and separators. The codes are those of MeteoSwiss (``tre200s0``), the DWD (``TT_10``) and Open-Meteo.
 NAMES: dict[str, tuple[str, ...]] = {
@@ -227,7 +228,33 @@ def build(weather: Weather, *, start: float, duration: float, lat: float, lon: f
         "t_deep": np.full(grid.size, NO_DEEP if t_deep is None else float(t_deep)),
         "sun_elevation": elevation,
         "sun_azimuth": np.degrees(np.unwrap(np.radians(azimuth))),
+        "t_return": np.full(grid.size, NO_RETURN),
     })[list(COLUMNS)]
+
+
+def river_mean(seconds, temperature, grid, window: float) -> np.ndarray:
+    """The temperature of water that returns from the bed when it follows the river: the mean of *temperature* (at *seconds*, linear in between) over the *window* seconds before every time of *grid*.
+
+    Water that enters the gravel and returns to the surface hours or days later has the temperature the river had then, without most of its daily swing. On the Isar, a constant value calibrated in March (8.0 deg C) made the side arms 3 K too warm in February, while the mean inflow temperature of each situation (8.6 and 4.6 deg C) fitted both. Before a whole window has passed, the table does not reach back far enough, and the mean of its first window is taken; after its end, its last value holds.
+    """
+    s = np.asarray(seconds, dtype=float)
+    v = np.asarray(temperature, dtype=float)
+    t = np.asarray(grid, dtype=float)
+    window = float(window)
+    if window <= 0.0:
+        raise ValueError(f"the window of the river mean must be longer than 0 s, got {window!r}")
+    cumulated = np.concatenate([[0.0], np.cumsum(np.diff(s) * 0.5 * (v[1:] + v[:-1]))])
+
+    def integral(at):
+        inside = np.clip(at, s[0], s[-1])
+        k = np.clip(np.searchsorted(s, inside, side="right") - 1, 0, s.size - 2)
+        value = cumulated[k] + (inside - s[k]) * 0.5 * (v[k] + np.interp(inside, s, v))
+        return value + np.maximum(at - s[-1], 0.0) * v[-1] - np.maximum(s[0] - at, 0.0) * v[0]
+
+    early = t < s[0] + window
+    low = np.where(early, s[0], t - window)
+    high = np.where(early, min(s[0] + window, s[-1]), t)
+    return (integral(high) - integral(low)) / (high - low)
 
 
 def write(frame: pd.DataFrame, path: str | Path) -> Path:

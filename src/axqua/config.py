@@ -1692,8 +1692,14 @@ class Heat:
     # Temperature of the layer at the start [deg C]. Leave empty for that of the water.
     bed_initial_temperature: float | None = None
     # Temperature of the water that a porous body (gain_lose) returns to the surface
-    # [deg C]. Needed where the case models that exchange.
+    # [deg C]. Needed where the case models that exchange, unless it follows the river.
     groundwater_temperature: float | None = None
+    # Let the returning water have the temperature of the river: the mean of the inflow
+    # temperatures (weighted by discharge) over the last groundwater_window hours. It then
+    # changes with the season and needs no calibration; groundwater_temperature is not used.
+    groundwater_from_river: bool = False
+    # Hours over which the returning water takes the mean of the river temperature [h].
+    groundwater_window: float = 24.0
     # ---- run ----
     # Water temperature at the start [deg C]. Leave empty for the mean of the inflows.
     initial_temperature: float | None = None
@@ -1750,6 +1756,10 @@ class Heat:
                 raise ValueError("heat.calibrate.bed_diffusivity needs heat.bed_exchange")
             if name in ("wind_factor", "bed_diffusivity") and float(limits[0]) < 0.0:
                 raise ValueError(f"heat.calibrate.{name} cannot be negative")
+            if name == "groundwater_temperature" and self.groundwater_from_river:
+                raise ValueError("heat.calibrate.groundwater_temperature cannot be varied "
+                                 "while heat.groundwater_from_river takes the temperature of "
+                                 "the returning water from the river")
 
     def validate(self) -> None:
         if not self.enabled:
@@ -1768,7 +1778,7 @@ class Heat:
                                  f"{getattr(self, name)!r}")
         for name in ("wind_height", "min_depth", "shade_distance", "shade_resolution",
                      "bed_thickness", "bed_density", "bed_heat_capacity", "bed_diffusivity",
-                     "forcing_step"):
+                     "forcing_step", "groundwater_window"):
             if not float(getattr(self, name)) > 0.0:
                 raise ValueError(f"heat.{name} must be larger than 0, got "
                                  f"{getattr(self, name)!r}")
@@ -2840,10 +2850,15 @@ class Config:
             raise ValueError("boundaries.inflow is required by heat: the hydrograph table "
                              "with dates and the temperature of every inflow line")
         exchange = self.gain_lose.active or self.boundaries.internal_sources
-        if exchange and self.heat.groundwater_temperature is None:
+        if self.heat.groundwater_from_river:
+            if not (self.gain_lose.active and self.gain_lose.implementation == "fortran"):
+                raise ValueError("heat.groundwater_from_river needs the exchange with a "
+                                 "porous body (gain_lose) in its fortran implementation, "
+                                 "whose returning water it gives the river temperature")
+        elif exchange and self.heat.groundwater_temperature is None:
             raise ValueError("heat.groundwater_temperature is required by the exchange with "
                              "a porous body (gain_lose): the temperature of the water that "
-                             "returns to the surface")
+                             "returns to the surface, or set heat.groundwater_from_river")
 
     def _check_prewet(self) -> None:
         if self.initialization.prewet_depth is not None and self.geodata.mesh_zones is None:
