@@ -507,7 +507,8 @@ def _refuse_continued_keywords(cfg: Config, names: list[str], control_file: str)
 def emit_hbc_config(cfg: Config, calibration_csv: Path | None, *,
                     complete_bal_mode: bool = True, only_bal_mode: bool = False,
                     parameters: list | None = None,
-                    budget: tuple | None = None) -> Path:
+                    budget: tuple | None = None,
+                    measurement_share: float | None = None) -> Path:
     """Emit a HydroBayesCal ``config_Telemac.py`` for the produced case.
 
     *complete_bal_mode* False runs the initial simulations only; *only_bal_mode* True
@@ -517,8 +518,14 @@ def emit_hbc_config(cfg: Config, calibration_csv: Path | None, *,
     its zone plan, :func:`axqua.calibration_zones.zone_plan`). *budget* ``(init_runs,
     max_runs, adaptive)`` replaces the case's run counts, and the adaptive initial
     design unless *adaptive* is None, for the passes of
-    :func:`axqua.bayescal._launch_in_passes`.
+    :func:`axqua.bayescal._launch_in_passes`. *measurement_share* is HydroBayesCal's
+    ``measurement_error``, the share of every measured value that it adds to the error of
+    the points file; None writes its default (:data:`axqua.bayescal.HBC_MEASUREMENT_SHARE`).
     """
+    from axqua.bayescal import HBC_MEASUREMENT_SHARE
+
+    # *measurement_share*: None keeps HydroBayesCal's own default, stated here
+    share = float(HBC_MEASUREMENT_SHARE if measurement_share is None else measurement_share)
     from axqua.solvers.telemac import heat
 
     c = cfg.calibration
@@ -602,6 +609,9 @@ hydrodynamic_simulation = {{
     'extraction_quantities': {pylist(c.extraction_quantities)},
     'calibration_quantities': {pylist(c.calibration_quantities)},
     'dict_output_name': 'extraction-data',
+    # HydroBayesCal adds this share of every measured value to its error, in
+    # quadrature with the error of the points file (0 for a temperature in deg C)
+    'measurement_error': {share!r},
 }}
 
 # WHEN to read the model outputs. "last" takes the converged frame; the stock

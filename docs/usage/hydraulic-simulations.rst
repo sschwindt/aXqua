@@ -186,6 +186,8 @@ Check the loggers before using them. A sensor that the sun or the air reaches re
    axqua submit <case-file> --kind calibration --option heat=true --option sensitivity=true
    axqua submit <case-file> --kind calibration --option heat=true
 
+The error of every target is ``heat.observation_error`` (°C, as a standard deviation). Unlike for water depths and velocities, no share of the measured value is added to it, because a temperature in °C has no natural zero: 10 % would make a logger at 15 °C five times as uncertain as one at 3 °C. A small error makes the posterior narrow, so few of the prior samples are accepted. If the calibration reports few posterior samples, raise ``calibration.prior_samples``.
+
 Start with the **sensitivity**. It is one run that shows how far both ends of the range of every parameter move the temperatures (``sensitivity.csv`` in ``calibration-validation/heat/``). A parameter whose whole range moves them by less than the error of the loggers cannot be calibrated with these measurements. Leave it out, or choose a longer period.
 
 The temperature does not act on the flow in this model. One run can therefore carry many parameter sets, each as a temperature of its own in the same flow. On the Isar (26,553 points), a run with 32 sets took 3.6 times as long as a run with one. The initial simulations of the calibration use this; the setting ``heat.sets_per_run`` is the number of sets in one run. The simulations of the active learning still run one set at a time.

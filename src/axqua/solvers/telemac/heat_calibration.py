@@ -303,8 +303,10 @@ def run(cfg: Config, *, prepare_only: bool = False, resume: bool = False,
           + ", ".join(f"{p.comment} {p.min:g} to {p.max:g}" for p in varied))
 
     def emit(complete: bool, only_bal: bool, budget=None) -> Path:
+        # heat.observation_error is the whole error of a temperature: a share of a value
+        # in deg C would make a logger at 15 deg C five times as uncertain as one at 3
         return emit_hbc_config(c, csv, complete_bal_mode=complete, only_bal_mode=only_bal,
-                               parameters=varied, budget=budget)
+                               parameters=varied, budget=budget, measurement_share=0.0)
 
     driver = bayescal.stage_driver(folder, "bal_telemac.py")
     runs = bayescal.record_run_budget(c, folder, varied)

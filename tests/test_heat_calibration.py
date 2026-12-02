@@ -256,6 +256,22 @@ def test_hydrobayescal_is_told_the_names_of_the_temperatures(tmp_path):
     assert "classification_tm_gaia_dict" not in plain
 
 
+def test_the_error_of_a_temperature_is_not_a_share_of_its_value(tmp_path):
+    """HydroBayesCal adds 10 % of every measured value to its error by default; for 9 deg C that is 0.9 K, three times the error of a logger. The temperature calibration sets the share to 0, the calibration of the flow states the default."""
+    import inspect
+
+    from axqua.calibration import emit_hbc_config
+
+    cfg = _cfg(tmp_path)
+    cfg.heat = Heat(enabled=True, calibrate={"wind_factor": [0.5, 2.0]})
+    c = hc.case_of(cfg)
+    c.calibration_dir.mkdir()
+    assert "'measurement_error': 0.1," in emit_hbc_config(cfg, None).read_text()
+    assert "'measurement_error': 0.0," in emit_hbc_config(
+        c, None, parameters=hc.parameters(c), measurement_share=0.0).read_text()
+    assert "measurement_share=0.0" in inspect.getsource(hc.run)
+
+
 def test_the_calibration_job_has_the_option(tmp_path, monkeypatch):
     from axqua.jobs.model import CalibrationOptions
     from axqua.solvers.telemac import backend

@@ -1115,7 +1115,8 @@ def unreachable_misfit(points: pd.DataFrame, outputs: dict,
 
 
 #: HydroBayesCal adds this share of the measured value to every error of the points
-#: file itself (its ``measurement_error``, which aXqua leaves at the default).
+#: file itself (its ``measurement_error``). aXqua writes it into every configuration:
+#: this value for the flow, 0 for the water temperature.
 HBC_MEASUREMENT_SHARE = 0.10
 
 
