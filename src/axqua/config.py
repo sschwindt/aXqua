@@ -1719,6 +1719,15 @@ class Heat:
     observations_utc_offset: float = 0.0
     # Error of a measured temperature [deg C], as a standard deviation.
     observation_error: float = 0.5
+    # What the model cannot reproduce with any parameter set [deg C], as a standard
+    # deviation, combined with observation_error into the error of every target. The
+    # initial design reports the value at which its best set misses the targets by
+    # exactly the combined error.
+    model_error: float = 0.0
+    # Size of the prior sample of the temperature calibration: random parameter sets
+    # the surrogate is evaluated on, of which the posterior is the accepted part. A
+    # small error accepts few of them; the surrogate is cheap, so the default is large.
+    prior_samples: int = 50_000
     # What a calibration of the temperature varies, with the smallest and the largest
     # value: wind_factor, bed_diffusivity, groundwater_temperature.
     calibrate: dict[str, list[float]] = field(default_factory=dict)
@@ -1742,6 +1751,12 @@ class Heat:
         if float(self.observation_error) <= 0.0:
             raise ValueError("heat.observation_error must be larger than 0, got "
                              f"{self.observation_error!r}")
+        if float(self.model_error) < 0.0:
+            raise ValueError("heat.model_error cannot be negative, got "
+                             f"{self.model_error!r}")
+        if int(self.prior_samples) < 1000:
+            raise ValueError("heat.prior_samples is at least 1000, got "
+                             f"{self.prior_samples!r}")
         if not 1 <= int(self.sets_per_run) <= 64:
             raise ValueError("heat.sets_per_run is a number of parameter sets from 1 to 64, got "
                              f"{self.sets_per_run!r}")

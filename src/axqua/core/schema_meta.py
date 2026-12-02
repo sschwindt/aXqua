@@ -461,6 +461,13 @@ CURATED: dict[str, dict[str, Any]] = {
     "heat.observations_utc_offset": _c("Clock of the loggers: offset from UTC", "number", "h"),
     "heat.observation_error": _c("Error of a measured temperature", "number", "deg C",
                                  help="As a standard deviation."),
+    "heat.model_error": _c("Error of the model", "number", "deg C",
+                            help="What no parameter set reproduces, as a standard deviation; "
+                                 "combined with the error of the loggers. The initial design "
+                                 "reports the value its best set needs."),
+    "heat.prior_samples": _c("Prior samples of the temperature calibration", "int",
+                              help="Random parameter sets the surrogate is evaluated on; "
+                                   "the posterior is the accepted part of them."),
     "heat.calibrate": _c(
         "Parameters to calibrate", "yaml",
         help="wind_factor, bed_diffusivity or groundwater_temperature, each with its "

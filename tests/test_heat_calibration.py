@@ -337,3 +337,32 @@ def test_a_run_is_compared_with_the_loggers_of_the_case(tmp_path, monkeypatch):
     assert found["scores"]["bias"].tolist() == pytest.approx([0.5])
     assert "without a model" in found["summary"] and found["figure"].is_file()
     assert found["folder"] == cfg.postprocessing_dir / heat_results.FOLDER
+
+
+def test_the_error_of_a_target_combines_the_loggers_and_the_model():
+    assert hc.target_error(Heat(observation_error=0.3, model_error=0.4)) == pytest.approx(0.5)
+    assert hc.target_error(Heat(observation_error=0.3)) == pytest.approx(0.3)
+    with pytest.raises(ValueError, match="model_error"):
+        Heat(model_error=-0.1, calibrate={"wind_factor": [0.5, 2.0]})._validate_calibration()
+    with pytest.raises(ValueError, match="prior_samples"):
+        Heat(prior_samples=10, calibrate={"wind_factor": [0.5, 2.0]})._validate_calibration()
+
+
+def test_the_design_reports_the_model_error_its_best_set_needs():
+    """The model error at which the best set misses the targets by exactly the combined error: rmse 0.5 K against loggers of 0.3 K gives 0.4 K."""
+    measured = np.full((2, 3), 10.0)
+    stats = np.stack([measured + 1.0, measured + 0.5, measured - 0.8])
+    best, rmse, estimate = hc.model_error_estimate(stats, measured, 0.3)
+    assert (best, rmse, estimate) == (1, pytest.approx(0.5), pytest.approx(0.4))
+    assert hc.model_error_estimate(stats, measured, 0.6)[2] == 0.0
+
+
+def test_the_temperature_calibration_samples_its_own_prior(tmp_path):
+    from axqua.calibration import emit_hbc_config
+
+    cfg = _cfg(tmp_path)
+    cfg.heat = Heat(enabled=True, calibrate={"wind_factor": [0.5, 2.0]})
+    c = hc.case_of(cfg)
+    c.calibration_dir.mkdir()
+    assert c.calibration.prior_samples == 50_000 and cfg.calibration.prior_samples == 5000
+    assert "'prior_samples': 50000," in emit_hbc_config(c, None, parameters=hc.parameters(c)).read_text()

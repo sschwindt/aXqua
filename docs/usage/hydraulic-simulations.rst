@@ -186,7 +186,9 @@ Check the loggers before using them. A sensor that the sun or the air reaches re
    axqua submit <case-file> --kind calibration --option heat=true --option sensitivity=true
    axqua submit <case-file> --kind calibration --option heat=true
 
-The error of every target is ``heat.observation_error`` (°C, as a standard deviation). Unlike for water depths and velocities, no share of the measured value is added to it, because a temperature in °C has no natural zero: 10 % would make a logger at 15 °C five times as uncertain as one at 3 °C. A small error makes the posterior narrow, so few of the prior samples are accepted. If the calibration reports few posterior samples, raise ``calibration.prior_samples``.
+The error of every target combines two standard deviations in °C: ``heat.observation_error``, the error of the loggers, and ``heat.model_error``, what the model cannot reproduce with any parameter set (0 by default). Unlike for water depths and velocities, no share of the measured value is added, because a temperature in °C has no natural zero: 10 % would make a logger at 15 °C five times as uncertain as one at 3 °C. After the initial design, the log states by how much its best set misses the targets and which ``heat.model_error`` would make that the expected misfit. On the Isar, the best of 32 sets missed by 0.43 K, which with loggers of 0.3 K gives a model error of 0.31 K. Without a model error, the error assumes that the model could fit the loggers better than any of its runs does, and the posterior comes out narrower than the data support.
+
+The posterior is the accepted part of a random sample of the prior ranges, ``heat.prior_samples`` parameter sets (50,000 by default). The surrogate evaluates them in seconds. A small error accepts few of them: on the Isar, 63 of 5,000 at 0.3 K.
 
 Start with the **sensitivity**. It is one run that shows how far both ends of the range of every parameter move the temperatures (``sensitivity.csv`` in ``calibration-validation/heat/``). A parameter whose whole range moves them by less than the error of the loggers cannot be calibrated with these measurements. Leave it out, or choose a longer period.
 

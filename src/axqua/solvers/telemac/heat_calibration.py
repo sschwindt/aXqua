@@ -146,7 +146,7 @@ def targets(cfg: Config, start: float, end: float) -> tuple[pd.DataFrame, pd.Dat
                            "y": table["y"], "z": 0.0})
     for name, statistic in heat.STATISTICS.items():
         points[f"{name}_DATA"] = table[statistic].round(4)
-        points[f"{name}_ERROR"] = float(h.observation_error)
+        points[f"{name}_ERROR"] = target_error(h)
     return points, table
 
 
@@ -161,6 +161,7 @@ def case_of(cfg: Config) -> Config:
     c.calibration.results_base = RESULTS
     c.calibration.solver_name = "Telemac2d"
     c.calibration.hotstart = False
+    c.calibration.prior_samples = int(cfg.heat.prior_samples)
     # the outflow level is a parameter of the flow
     c.calibration.outflow_offset = c.calibration.outflow_slope = None
     return c
@@ -234,6 +235,24 @@ def use_calibrated(cfg: Config) -> dict[str, float]:
     return values
 
 
+def target_error(h) -> float:
+    """The error of every temperature target [deg C]: the one of the loggers and the one of the model, as a root sum of squares."""
+    return float(np.hypot(float(h.observation_error), float(h.model_error)))
+
+
+def model_error_estimate(stats: np.ndarray, measured: np.ndarray, observation_error: float
+                         ) -> tuple[int, float, float]:
+    """The set of a design that fits the targets best, its rmse and the model error it implies.
+
+    *stats* is ``[set, logger, (mean, max, min)]`` as :func:`heat_ensemble.run` returns it, *measured* ``[logger, (mean, max, min)]``. The model error is the one at which the rmse of the best set equals the combined error (a chi-square of 1 per target), 0 where the loggers' error alone covers it.
+    """
+    residual = np.asarray(stats, float) - np.asarray(measured, float)[None, :, :]
+    rmse = np.sqrt(np.nanmean(residual.reshape(residual.shape[0], -1) ** 2, axis=1))
+    best = int(np.nanargmin(rmse))
+    return best, float(rmse[best]), float(np.sqrt(max(0.0, rmse[best] ** 2
+                                                      - float(observation_error) ** 2)))
+
+
 def set_scores(c: Config, folder: Path, name: str, loggers: pd.DataFrame, start: float,
                window: tuple[float, float]) -> pd.DataFrame:
     """How every set of an ensemble compares with the readings of the loggers, from its series: ``<name>-scores.csv`` with the means over the loggers of bias, MAE and RMSE, best set first."""
@@ -274,6 +293,24 @@ def _initial_design(c: Config, folder: Path, loggers: pd.DataFrame, n: int, rest
         set_scores(c, folder, f"initial-design-{k}", loggers, start, window)
     heat_ensemble.write_restart(restart, sets, {k: NAMES[k] for k in c.heat.calibrate},
                                 np.concatenate(stats))
+    report_model_error(c, np.concatenate(stats), loggers)
+
+
+def report_model_error(c: Config, stats: np.ndarray, loggers: pd.DataFrame) -> float | None:
+    """Log how well the best set of the design fits the targets, and the model error that this implies; returns it, or None without the measured statistics. A report only: it never stops the calibration."""
+    columns = list(heat.STATISTICS.values())
+    if not set(columns) <= set(loggers.columns):
+        log.debug("no model error reported: the loggers table has no %s", columns)
+        return None
+    measured = loggers[columns].to_numpy(float)
+    best, rmse, estimate = model_error_estimate(stats, measured, float(c.heat.observation_error))
+    text = (f"the best set of the initial design (set {best + 1}) misses the temperature targets by "
+            f"{rmse:.2f} K (rmse); with heat.observation_error {float(c.heat.observation_error):g} K "
+            f"that is a model error of {estimate:.2f} K (heat.model_error is "
+            f"{float(c.heat.model_error):g} K, the error of every target {target_error(c.heat):.2f} K)")
+    print(text)
+    (log.warning if rmse > 1.5 * target_error(c.heat) else log.info)(text)
+    return estimate
 
 
 def run(cfg: Config, *, prepare_only: bool = False, resume: bool = False,
