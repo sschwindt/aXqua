@@ -976,6 +976,9 @@ sampling = {{
     # prior samples the surrogate is predicted at (calibration.prior_samples); a sharp
     # posterior keeps few of them, so raise it when few are accepted.
     'prior_samples': {prior},
+    # seed of the prior sample (HydroBayesCal after 1.15; older ones ignore it): a repeated calibration or a
+    # restart draws the same sample, so its posterior and next runs repeat as well
+    'random_seed': 1,
     'mc_samples_al': 2000,
     'mc_exploration': 1000,
     'gp_library': {c.gp_library!r},

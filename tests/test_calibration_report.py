@@ -101,6 +101,14 @@ def test_a_calibration_that_has_not_reached_its_last_iteration_has_a_report(tmp_
     assert not evidence["convergence"]["converged"]
     assert summary["posterior_size"] == 400
     assert summary["parameters"][0]["joint_maximum"] == 0.125
+    sampling = summary["sampling"]
+    assert sampling["initial_runs"]["count"] == 16
+    assert sampling["active_learning_runs"]["count"] == 1
+    assert "of the prior sample" in sampling["active_learning_runs"]["from"]
+    assert sampling["posterior"]["count"] == 400
+    assert "no full-model run is drawn from it" in sampling["posterior"]["from"]
+    assert sampling["prior_sample"]["random_seed"] is None
+    assert sampling["calibrated_value"].startswith("per-parameter posterior maximum: the tallest bar")
 
 
 def test_the_active_learning_has_converged_on_a_plateau_after_enough_iterations():

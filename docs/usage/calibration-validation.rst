@@ -18,13 +18,13 @@ The user states for each calibration parameter the range in which its true value
 
 The direct evaluation of Bayes' theorem requires many thousands of model runs, which is not feasible for a model that runs for hours. HydroBayesCal therefore replaces the model by a **surrogate model**, in the following steps:
 
-#. The numerical model is run for a limited number of parameter combinations that are spread over the prior ranges (30 by default).
+#. The numerical model is run for a limited number of parameter combinations that are spread evenly over the prior ranges (30 by default, a Sobol sequence).
 #. A Gaussian process emulator is trained with these runs. The emulator is a statistical model that predicts the result of the numerical model for any parameter combination within a fraction of a second, together with the uncertainty of its own prediction (Rasmussen and Williams 2006).
-#. The emulator is evaluated for thousands of parameter combinations to compute the posterior distribution.
-#. **Bayesian active learning** selects the parameter combination at which one additional run of the numerical model improves the emulator the most. The model is run for this combination, and the emulator is trained again (Oladyshkin et al. 2020).
+#. The emulator is evaluated for thousands of random parameter combinations from the prior ranges, the **prior sample**. The posterior distribution is the part of this sample that agrees with the measurements, within their errors.
+#. **Bayesian active learning** scores 2,000 unused combinations of the prior sample by how much one run of the numerical model there would change the posterior, and selects the highest score (Oladyshkin et al. 2020). The model is run for this combination, and the emulator is trained again. The selected runs gather where the posterior is, because the score favors combinations whose predictions come close to the measurements, but they are taken from the prior sample, not drawn from the posterior.
 #. Steps 3 and 4 are repeated until the selected number of runs is reached (50 by default).
 
-In this way, a few dozen model runs are sufficient where a direct Bayesian calibration would require thousands. Applications to reservoir models are documented by Mouris et al. (2023) and Schwindt et al. (2023).
+In this way, a few dozen model runs are sufficient where a direct Bayesian calibration would require thousands. The prior sample is drawn with a fixed seed (``random_seed`` in the emitted ``config_Telemac.py``), so a repeated calibration or a restart gives the same posterior. ``calibration-report.json`` lists under ``sampling`` how many parameter sets each step used and where they come from. The calibrated value of a parameter is the tallest bar of its posterior histogram; HydroBayesCal's log gives the median of bootstrapped histogram peaks instead, which can differ a little. Applications to reservoir models are documented by Mouris et al. (2023) and Schwindt et al. (2023).
 
 .. _calibration-ground-truth:
 

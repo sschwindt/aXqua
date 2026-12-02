@@ -51,6 +51,11 @@ def test_defaults_to_the_built_2d_case(cfg):
     assert "'results_filename_base': 'r2d'" in text
 
 
+def test_the_prior_sample_has_a_fixed_seed(cfg):
+    """A repeated calibration or a restart draws the same prior sample, so its posterior and its next runs repeat."""
+    assert "'random_seed': 1," in _emit(cfg)
+
+
 def test_three_d_calibration_targets_the_3d_case(cfg):
     """Telemac3d + the 3D steering file. The results base must be the 3D one:
     HydroBayesCal sets '3D RESULT FILE' from it and derives the companion

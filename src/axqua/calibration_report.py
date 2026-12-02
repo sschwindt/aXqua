@@ -279,6 +279,33 @@ def _value_text(value: float, zone: bool, name: str = "") -> str:
     return f"{cm:.1f} cm" if cm < 10 else f"{cm:.0f} cm"
 
 
+def sampling_sources(data: dict, index: int, posterior_size: int, estimate: str | None) -> dict:
+    """Where the parameter sets of a calibration come from, with their numbers.
+
+    Full-model runs come from the initial design and from active learning; the posterior is the accepted part of a random prior sample, from which no full-model run is drawn. HydroBayesCal logs the median of bootstrapped histogram peaks as its estimate, aXqua reports the tallest bar (``validation.marginal_peak``), so the two can differ a little.
+    """
+    runs = data.get("N_tp")
+    runs = [int(v) for v in np.ravel(runs)] if runs is not None and np.size(runs) else []
+    initial = runs[0] if runs else None
+    done = runs[min(index, len(runs) - 1)] if runs else None
+    prior = data.get("prior")
+    seed = data.get("random_seed")
+    return {
+        "initial_runs": {"count": initial, "from": "full-model runs of the initial design over the prior ranges"},
+        "active_learning_runs": {
+            "count": (done - initial) if done is not None and initial is not None else None,
+            "from": "full-model runs, each the candidate with the highest utility among unused parameter sets of the prior sample"},
+        "prior_sample": {"count": int(len(prior)) if prior is not None else None,
+                         "random_seed": int(seed) if seed is not None else None,
+                         "from": "random parameter sets from the prior ranges, evaluated with the surrogate"},
+        "posterior": {"count": int(posterior_size),
+                      "from": "the part of the prior sample that the inference accepted; no full-model run is drawn from it"},
+        "calibrated_value": (f"{estimate}: the tallest bar of each parameter's posterior histogram; "
+                             "HydroBayesCal's log gives the median of bootstrapped peaks, which can differ a little"
+                             if estimate == "per-parameter posterior maximum" else estimate),
+    }
+
+
 def summarize(cfg, folder: Path) -> dict | None:
     """The numbers of the report, or None when *folder* holds no finished calibration."""
     from axqua.calibration_zones import read_plan
@@ -332,6 +359,8 @@ def summarize(cfg, folder: Path) -> dict | None:
         "zone_plan": plan,
         "evidence": evidence,
         "posterior_size": int(len(np.atleast_2d(last("posterior")))),
+        "sampling": sampling_sources(data, index, int(len(np.atleast_2d(last("posterior")))),
+                                     calibrated.estimate),
         "_posterior": np.atleast_2d(np.asarray(last("posterior"), dtype=float)),
     }
 
