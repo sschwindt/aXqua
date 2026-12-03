@@ -21,12 +21,12 @@ def series_at(cfg: Config, nodes, ids, start: float) -> pd.DataFrame:
     """The simulated temperature at *nodes* in every frame of the unsteady result, as a table of ``id``, ``seconds`` (UTC) and ``temperature``; *start* is the UTC second of the start of the run."""
     from axqua.core import selafin
 
-    path = cfg.model_path(cfg.results_unsteady_slf)
-    times = np.asarray(selafin.SelafinFile(path).times, float)
+    result = selafin.SelafinFile(cfg.model_path(cfg.results_unsteady_slf))
     nodes = np.asarray(nodes, int)
     rows = []
-    for k, time in enumerate(times):
-        values = selafin.read_slf(path, frame=k)["values"]["TEMPERATURE"]
+    for k, time in enumerate(result.times):
+        # one variable of one frame: read_slf would read the whole file for every frame
+        values = result.frame(k, ["TEMPERATURE"])["TEMPERATURE"]
         rows += [(name, start + float(time), float(values[node]))
                  for name, node in zip(ids, nodes)]
     return pd.DataFrame(rows, columns=["id", "seconds", "temperature"])

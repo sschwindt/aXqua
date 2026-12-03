@@ -131,8 +131,9 @@ def run(cfg: Config, *, validate_env: bool = True, dry_run: bool = False,
         if cfg.boundaries.inflow is not None and not cfg.hydrology_mode:
             # a table with columns per inflow line; a heat run also needs temperatures
             inflow = hydraulics.read_line_series(
-                Path(cfg.boundaries.inflow), liquids,
-                temperatures=cfg.heat.enabled) or inflow
+                Path(cfg.boundaries.inflow), liquids, temperatures=cfg.heat.enabled,
+                utc_offset=float(cfg.heat.inflow_utc_offset) if cfg.heat.enabled else 0.0,
+            ) or inflow
         if cfg.hydrology_mode:
             # a catchment is driven by its rain; the outlet takes what arrives, and
             # inflow lines (catchments upstream) are optional
@@ -354,13 +355,10 @@ def _write_hydrology(cfg: Config, the_mesh, liquids, inflow, art: Artifacts) -> 
 
 def _has_hydrograph(inflow) -> bool:
     """True when the inflow carries a genuinely varying time series (a hydrograph),
-    not a single value or a constant-Q placeholder."""
-    import numpy as np
-
-    if inflow is None:
-        return False
-    q = np.asarray(inflow.discharge, dtype=float)
-    return inflow.times_s is not None and q.size > 1 and float(np.ptp(q)) > 1e-6
+    not a single value or a constant-Q placeholder; the hydrograph of one inflow line
+    counts even where the total stays constant (:attr:`hydraulics.Inflow.varies`, which
+    :func:`unsteady.load_hydrograph` asks too)."""
+    return inflow is not None and inflow.varies
 
 
 def _hydrograph_duration(inflow) -> float:

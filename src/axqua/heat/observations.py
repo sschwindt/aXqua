@@ -43,7 +43,7 @@ def read_series(path: str | Path, *, utc_offset: float = 0.0) -> pd.DataFrame:
     tcol = time_column(frame)
     if tcol is None:
         raise ValueError(f"{path.name}: no time column")
-    times = parse_times(frame[tcol])
+    times = parse_times(frame[tcol], utc_offset)
     out = pd.DataFrame({
         "id": frame[_column(frame, ID_NAMES, "the logger", path)].astype(str).str.strip(),
         "seconds": np.where(times.isna(), np.nan,

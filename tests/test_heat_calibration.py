@@ -366,3 +366,24 @@ def test_the_temperature_calibration_samples_its_own_prior(tmp_path):
     c.calibration_dir.mkdir()
     assert c.calibration.prior_samples == 50_000 and cfg.calibration.prior_samples == 5000
     assert "'prior_samples': 50000," in emit_hbc_config(c, None, parameters=hc.parameters(c)).read_text()
+
+
+def test_the_series_at_the_loggers_reads_one_variable_per_frame(tmp_path, monkeypatch):
+    """Review of 2026-12-03: read_slf read the whole result once per frame."""
+    from pathlib import Path
+
+    from axqua.solvers.telemac import heat_results
+    from test_selafin_vtk import write_result
+
+    cfg = _cfg(tmp_path)
+    path = Path(cfg.model_path(cfg.results_unsteady_slf))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temperature = np.array([[5.0, 6.0, 7.0], [5.5, 6.5, 7.5], [6.0, 7.0, 8.0]])
+    write_result(path, [0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [[0, 1, 2]],
+                 [("VELOCITY U", "M/S", np.zeros((3, 3))), ("TEMPERATURE", "oC", temperature)],
+                 [0.0, 600.0, 1200.0])
+    monkeypatch.setattr(selafin, "read_slf", lambda *a, **k: pytest.fail("read the whole file"))
+    table = heat_results.series_at(cfg, [2, 0], ["S2", "S0"], 1000.0)
+    assert table["id"].tolist() == ["S2", "S0"] * 3
+    assert table["temperature"].tolist() == [7.0, 5.0, 7.5, 5.5, 8.0, 6.0]
+    assert table["seconds"].tolist() == [1000.0, 1000.0, 1600.0, 1600.0, 2200.0, 2200.0]

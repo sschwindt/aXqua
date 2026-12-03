@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 
 from axqua.config import Config
+from axqua.core import errors
 from axqua.heat import fluxes, forcing, shading
 from axqua.solvers.telemac.fortran import FIXED_FORM_LIMIT, _dbl
 
@@ -515,12 +516,20 @@ def prepare(cfg: Config, inflow, duration: float, *, n_sources: int = 0,
     z = np.asarray(geometry["values"].get("BOTTOM"), float)
     lat, lon = location(cfg, float(np.mean(x)), float(np.mean(y)))
     start = inflow.origin.timestamp() - 3600.0 * float(h.inflow_utc_offset)
-    weather = forcing.read_weather(h.weather, utc_offset=float(h.weather_utc_offset))
-    for note in weather.notes:
-        log.info("  weather: %s", note)
-    frame = forcing.build(weather, start=start, duration=duration, lat=lat, lon=lon,
-                          wind_height=float(h.wind_height), t_deep=h.bed_deep_temperature,
-                          step=float(h.forcing_step))
+    try:
+        weather = forcing.read_weather(h.weather, utc_offset=float(h.weather_utc_offset))
+        for note in weather.notes:
+            log.info("  weather: %s", note)
+        frame = forcing.build(weather, start=start, duration=duration, lat=lat, lon=lon,
+                              wind_height=float(h.wind_height), t_deep=h.bed_deep_temperature,
+                              step=float(h.forcing_step))
+    except ValueError as exc:
+        # not the hydrograph's fault, which is what the caller would otherwise report
+        raise errors.ConfigError(
+            str(exc), subject="heat.weather",
+            remedy="Check the table named in heat.weather: its time column, its clock "
+                   "(heat.weather_utc_offset) and that it covers the dates of "
+                   "boundaries.inflow.") from exc
     returning = None
     if h.groundwater_from_river:
         seconds, river = river_temperature(inflow)
@@ -536,7 +545,13 @@ def prepare(cfg: Config, inflow, duration: float, *, n_sources: int = 0,
              np.datetime_as_string(np.datetime64(int(start), "s"), unit="m"), lat, lon,
              frame["t_air"].min(), frame["t_air"].max(),
              (frame["direct"] + frame["diffuse"]).max())
-    horizons = write_horizons(cfg, x, y, z)
+    try:
+        horizons = write_horizons(cfg, x, y, z)
+    except ValueError as exc:
+        raise errors.ConfigError(
+            str(exc), subject="heat.surface_model",
+            remedy=f"Check the raster named in heat.surface_model: EPSG:{cfg.crs_epsg} like "
+                   "the case, and covering the model.") from exc
     folder = Path(cfg.model_path(cfg.user_fortran_dir))
     folder.mkdir(parents=True, exist_ok=True)
     several = {} if ensemble is None else {
@@ -614,7 +629,12 @@ def steering_block(cfg: Config, initial: float, shaded: bool,
             lines += _values("VALUES OF TRACERS IN THE RAIN", [f"{returning:.4f}"] * n)
     elif ensemble is not None:
         groundwater = ensemble.groundwater(cfg)
-        if groundwater is not None:
+        if groundwater is not None and n_sources:
+            # all the tracers (sets) of source 1, then those of source 2, as TELEMAC reads them
+            lines += _values("VALUES OF THE TRACERS AT THE SOURCES",
+                             [f"{v:.3f}" for _ in range(n_sources) for v in groundwater])
+        elif (groundwater is not None and cfg.gain_lose.active
+              and cfg.gain_lose.implementation == "fortran"):
             lines += _values("VALUES OF TRACERS IN THE RAIN", [f"{v:.4f}" for v in groundwater])
     elif h.groundwater_temperature is not None:
         # the water a porous body returns: rain in fortran mode, sources in region mode

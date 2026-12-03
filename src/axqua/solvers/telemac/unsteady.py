@@ -99,8 +99,12 @@ def load_hydrograph(cfg: Config, liquids: list | None = None) -> hydraulics.Infl
             "needs a varying discharge; a constant Q is the steady case."
         )
     heat = cfg.heat.enabled
-    inflow = (hydraulics.read_line_series(Path(src), liquids, temperatures=heat)
-              if liquids is not None else None)
+    inflow = None
+    if liquids is not None:
+        # the clock of the table is a setting of the heat, which no other run reads
+        inflow = hydraulics.read_line_series(
+            Path(src), liquids, temperatures=heat,
+            utc_offset=float(cfg.heat.inflow_utc_offset) if heat else 0.0)
     if inflow is None:
         inflow = hydraulics.read_inflow(Path(src), steady=False)
     import numpy as np
@@ -108,10 +112,10 @@ def load_hydrograph(cfg: Config, liquids: list | None = None) -> hydraulics.Infl
     q = np.asarray(inflow.discharge, dtype=float)
     if heat and inflow.times_s is not None and q.size >= 2:
         return inflow
-    if inflow.times_s is None or q.size < 2 or (float(np.ptp(q)) <= 1e-9
-                                                and inflow.lines is None):
+    if inflow.times_s is None or q.size < 2 or not inflow.varies:   # as the build asks
         raise ValueError(
-            f"boundaries.inflow ({Path(src).name}) is a single/constant discharge; "
+            f"boundaries.inflow ({Path(src).name}) is a single/constant discharge (on "
+            "every inflow line); "
             "supply a varying hydrograph (>=2 rows with changing Q) for an unsteady run."
         )
     return inflow

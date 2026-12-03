@@ -47,12 +47,13 @@ class Ensemble:
                  s.get("bed_diffusivity", own["bed_diffusivity"])) for s in self.sets]
 
     def groundwater(self, cfg: Config) -> list[float] | None:
-        """The temperature of returning water per set, or None where the case has none or it follows the river."""
+        """The temperature of the water that returns to the surface per set (from a porous body in fortran mode, or from fixed-rate source regions), or None where the case has no such exchange or the water follows the river."""
         own = values_of(cfg)["groundwater_temperature"]
         values = [s.get("groundwater_temperature", own) for s in self.sets]
         if any(v is None for v in values):
             return None
-        return [float(v) for v in values] if _returns_water(cfg) else None
+        exchange = _returns_water(cfg) or bool(cfg.boundaries.internal_sources)
+        return [float(v) for v in values] if exchange else None
 
 
 def _returns_water(cfg: Config) -> bool:

@@ -103,6 +103,20 @@ def test_the_groundwater_is_a_value_per_set(tmp_path):
         he.check(cfg, sets)
 
 
+def test_fixed_rate_sources_carry_the_groundwater_of_every_set(tmp_path):
+    """Review of 2026-12-03: an ensemble run with source regions wrote no temperature at the sources."""
+    cfg = _cfg(tmp_path)
+    cfg.heat = Heat(enabled=True, groundwater_temperature=8.0)
+    cfg.boundaries.internal_sources = True
+    sets = [{}, {"groundwater_temperature": 6.0}]
+    he.check(cfg, sets)
+    assert he.Ensemble(sets).groundwater(cfg) == [8.0, 6.0]
+    block = heat.steering_block(cfg, 7.0, False, n_sources=2, ensemble=he.Ensemble(sets))
+    # all the tracers of source 1, then those of source 2
+    assert "VALUES OF THE TRACERS AT THE SOURCES : 8.000;6.000;8.000;6.000" in block
+    assert not any("RAIN" in line for line in block)
+
+
 def test_every_set_takes_the_river_temperature_for_returning_water(tmp_path):
     from types import SimpleNamespace
 

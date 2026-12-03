@@ -232,6 +232,139 @@ def test_a_line_without_its_column_is_named(tmp_path, header, row, word):
         hydraulics.read_line_series(path, LINES, temperatures=True)
 
 
+LFU = ("Quelle:;Bayerisches Landesamt für Umwelt, www.gkd.bayern.de\n"
+       "Datenbankabfrage:;03.06.2024 10:00\nZeitbezug:;MEZ\nMessstellen-Name:;Oberaudorf\n"
+       "Messstellen-Nr.:;18000403\nGewässer:;Inn\nOstwert:;4512345\nNordwert:;5279876\n"
+       "Pegelnullpunktshöhe:;465,61 m NHN\n\n"
+       "Datum;\"Mittelwert [m³/s]\";Prüfstatus\n"
+       "\"2024-06-01 00:00\";312,0;Geprueft\n\"2024-06-01 01:00\";330,5;Geprueft\n")
+
+
+def test_an_lfu_gauge_export_is_read_as_before(tmp_path):
+    """Review of 2026-12-03: its metadata lines stopped the build of every case with one."""
+    path = tmp_path / "oberaudorf.csv"
+    path.write_text(LFU, encoding="utf-8")
+    assert hydraulics.read_line_series(path, LINES) is None
+    assert list(hydraulics.read_inflow(path, steady=False).discharge) == [312.0, 330.5]
+    with pytest.raises(ValueError, match="LfU gauge export"):
+        hydraulics.read_line_series(path, LINES, temperatures=True)
+
+
+def test_a_discharge_column_that_names_no_line_is_of_the_reach(tmp_path):
+    """Review of 2026-12-03: Q_Oberaudorf was read as the line oberaudorf, which no line is."""
+    unnamed = [LiquidBoundary(1, "inflow", 2), LiquidBoundary(2, "outflow", 2)]
+    path = tmp_path / "q.csv"
+    path.write_text("time,Q_Oberaudorf\n2024-06-01 00:00,300\n2024-06-01 01:00,330\n")
+    assert hydraulics.read_line_series(path, unnamed) is None
+    assert list(hydraulics.read_inflow(path, steady=False).discharge) == [300.0, 330.0]
+    path.write_text("time,Q_Oberaudorf,T_Oberaudorf\n2024-06-01 00:00,300,8\n"
+                    "2024-06-01 01:00,330,9\n")
+    series = hydraulics.read_line_series(path, unnamed, temperatures=True)
+    assert list(series.discharge) == [300.0, 330.0] and series.lines is None
+    assert list(series.temperatures[1]) == [8.0, 9.0]
+    # two of them are not guessed at, with heat or without
+    path.write_text("time,Q_A,Q_B,T\n2024-06-01 00:00,300,1,8\n2024-06-01 01:00,330,1,9\n")
+    for temperatures in (True, False):
+        with pytest.raises(ValueError, match="no discharge column.*'Q_A', 'Q_B' name no inflow"):
+            hydraulics.read_line_series(path, unnamed, temperatures=temperatures)
+
+
+@pytest.mark.parametrize("header, word", [
+    ("time,Q,T Hauterve", "no water temperature for Rossens, Hauterive.*'T Hauterve'"),
+    ("time,Q Hauterve,T", "no discharge column.*'Q Hauterve'")])
+def test_a_misspelled_line_is_not_taken_for_the_reach(tmp_path, header, word):
+    """Review of 2026-12-03: with named lines, the one column of a kind may be a misspelled name."""
+    path = tmp_path / "q.csv"
+    path.write_text(f"{header}\n2019-06-21 00:00,2.5,14\n2019-06-21 00:15,2.5,14\n")
+    with pytest.raises(ValueError, match=word):
+        hydraulics.read_line_series(path, LINES, temperatures=True)
+
+
+def test_columns_of_lines_that_match_none_are_not_summed_in_silence(tmp_path):
+    """Review of 2026-12-03: without heat, Q Main and Q Side were added up and split in fixed shares."""
+    path = tmp_path / "q.csv"
+    path.write_text("time,Q Main,Q Side\n2019-06-21 00:00,30,5\n2019-06-21 00:15,40,8\n")
+    with pytest.raises(ValueError, match="no discharge column.*for Rossens, Hauterive.*"
+                                         "'Q Main', 'Q Side' name no inflow line"):
+        hydraulics.read_line_series(path, LINES)
+
+
+def test_a_german_table_is_no_gauge_export(tmp_path):
+    """Review of 2026-12-03: a table with Datum in its header is an LfU export only with the metadata of one."""
+    path = tmp_path / "q.csv"
+    path.write_text("Nr;Datum;Q Rossens;Q Hauterive;T\n1;21.06.2019 00:00;2,5;0;14\n"
+                    "2;21.06.2019 00:30;2,5;60;15\n")
+    series = hydraulics.read_line_series(path, LINES, temperatures=True)
+    assert list(series.discharge) == [2.5, 62.5]
+
+
+def test_stamps_with_a_zone_of_their_own_are_not_shifted_twice(tmp_path):
+    """Review of 2026-12-03: 12:00+01:00 with an offset of 1 h came out as 10:00 UTC."""
+    # in the clock of the table, one hour ahead of UTC, from which the caller takes the hour
+    for text in ("2025-03-18T12:00+01:00", "2025-03-18T12:00:00+0100", "2025-03-18 11:00Z",
+                 "2025-03-18 11:00 UTC", "2025-03-18 12:00 UTC+01:00", "2025-03-18T12+01:00",
+                 "2025-03-18 12:00", "18.03.2025 12:00"):
+        assert list(forcing.parse_times(pd.Series([text]), 1.0)) == [
+            pd.Timestamp("2025-03-18 12:00")], text
+    assert list(forcing.parse_times(pd.Series(["2025-03-18T12:00+01:00"]), 0.0)) == [
+        pd.Timestamp("2025-03-18 11:00")]
+    # the clock changes within a table that carries its zones (CET to CEST)
+    change = pd.Series(["2025-03-30T01:30+01:00", "2025-03-30T03:30+02:00"])
+    assert list(forcing.parse_times(change, 1.0)) == [pd.Timestamp("2025-03-30 01:30"),
+                                                       pd.Timestamp("2025-03-30 02:30")]
+    path = tmp_path / "w.csv"
+    path.write_text("time,temperature,humidity,radiation\n2025-03-18T12:00+01:00,5,80,100\n"
+                    "2025-03-18T13:00+01:00,6,80,100\n")
+    assert forcing.read_weather(path, utc_offset=1.0).seconds[0] == _utc(2025, 3, 18, 11)
+    path.write_text("time,Q,T\n2025-03-18T12:00+01:00,40,8\n2025-03-18T13:00+01:00,40,9\n")
+    series = hydraulics.read_line_series(path, LINES, temperatures=True, utc_offset=1.0)
+    assert series.origin.timestamp() - 3600.0 == _utc(2025, 3, 18, 11)
+
+
+def test_a_hydrograph_of_one_line_is_a_hydrograph(tmp_path):
+    """Review of 2026-12-03: water shifted between two lines at a constant total wrote no unsteady case."""
+    from axqua.solvers.telemac import pipeline
+
+    shifted = hydraulics.Inflow(times_s=np.array([0.0, 3600.0]), discharge=np.array([40.0, 40.0]),
+                                steady_value=40.0, lines={1: np.array([10.0, 30.0]),
+                                                          3: np.array([30.0, 10.0])})
+    assert pipeline._has_hydrograph(shifted)
+    shifted.lines = {1: np.array([10.0, 10.0]), 3: np.array([30.0, 30.0])}
+    assert not pipeline._has_hydrograph(shifted)
+    assert not pipeline._has_hydrograph(hydraulics.Inflow(None, np.array([40.0]), 40.0))
+    # and the unsteady run asks the same (review of 2026-12-03)
+    cfg = _cfg(tmp_path)
+    cfg.boundaries.inflow = tmp_path / "q.csv"
+    cfg.boundaries.inflow.write_text("time,Q Rossens,Q Hauterive\n2019-06-21 00:00,10,30\n"
+                                     "2019-06-21 01:00,10,30\n")
+    with pytest.raises(ValueError, match="constant discharge"):
+        unsteady.load_hydrograph(cfg, LINES)
+    cfg.boundaries.inflow.write_text("time,Q Rossens,Q Hauterive\n2019-06-21 00:00,10,30\n"
+                                     "2019-06-21 01:00,30,10\n")
+    assert list(unsteady.load_hydrograph(cfg, LINES).lines[1]) == [10.0, 30.0]
+
+
+def test_the_clock_of_the_hydrograph_is_a_setting_of_the_heat(tmp_path):
+    """Review of 2026-12-03: heat.inflow_utc_offset moved the hydrograph of a run without heat."""
+    cfg = _cfg(tmp_path)
+    cfg.heat.inflow_utc_offset = 1.0                    # left in a case with heat off
+    cfg.boundaries.inflow = tmp_path / "q.csv"
+    cfg.boundaries.inflow.write_text("time,Q Rossens,Q Hauterive\n"
+                                     "2019-06-21T12:00+01:00,10,30\n2019-06-21T13:00+01:00,30,10\n")
+    assert unsteady.load_hydrograph(cfg, LINES).origin == pd.Timestamp("2019-06-21 11:00")
+
+
+def test_rows_whose_time_is_not_read_are_named(tmp_path, caplog):
+    """Review of 2026-12-03: a column is read in the format of its first stamp, the others were dropped in silence."""
+    path = tmp_path / "q.csv"
+    path.write_text("time,Q,T\n2025-03-18 12:00,40,8\n2025-03-18T13:00+01:00,40,9\n"
+                    "2025-03-18 14:00,40,9\n")
+    with caplog.at_level("WARNING", logger="axqua"):
+        series = hydraulics.read_line_series(path, LINES, temperatures=True)
+    assert list(series.times_s) == [0.0, 7200.0]
+    assert "1 of 3 rows are left out" in caplog.text
+
+
 def test_the_liquid_boundaries_file_holds_them(tmp_path):
     cfg = _cfg(tmp_path)
     path = tmp_path / "q.csv"
@@ -290,6 +423,17 @@ def test_a_heat_run_is_built_from_the_steady_result(tmp_path):
     cfg.boundaries.inflow.write_text("t,Q\n0,40\n1,70\n")
     assert "WAQTEL" not in unsteady.build_unsteady_case(cfg).cas.read_text()
     assert not t2d_heat.routine_path(cfg).exists()
+
+
+def test_a_weather_table_that_misses_the_run_is_named_as_such(tmp_path):
+    """Review of 2026-12-03: the error named boundaries.inflow and sent the user to the hydrograph."""
+    from axqua.core import errors
+
+    cfg = _heat_case(tmp_path)
+    cfg.heat.weather_utc_offset = 72.0          # the weather ends three days before the run
+    with pytest.raises(errors.ConfigError) as caught:
+        unsteady.build_unsteady_case(cfg)
+    assert caught.value.subject == "heat.weather" and "does not cover" in caught.value.message
 
 
 def test_the_generated_routine_fits_its_columns():

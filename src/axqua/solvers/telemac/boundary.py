@@ -753,7 +753,7 @@ def _assign_line_names(cfg: Config, mesh: Mesh, liquids: list[LiquidBoundary],
     if cfg.boundaries.liquid_boundaries is None:
         return
     lines = line_names(cfg)
-    if not lines:
+    if not any(d["name"] for d in lines):
         return
     for lb in liquids:
         nds = node_map.get(lb.index, [])
@@ -762,6 +762,7 @@ def _assign_line_names(cfg: Config, mesh: Mesh, liquids: list[LiquidBoundary],
             continue
         centroid = Point(float(np.mean([mesh.x[i] for i in nds])),
                          float(np.mean([mesh.y[i] for i in nds])))
+        # the nearest line of the kind, named or not: an unnamed one leaves the boundary unnamed
         lb.name = min(same, key=lambda d: d["geom"].distance(centroid))["name"]
 
 

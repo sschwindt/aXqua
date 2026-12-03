@@ -126,6 +126,30 @@ def test_classification(tmp_path):
     run_boundary_test(tmp_path)
 
 
+def test_a_line_without_a_name_does_not_take_the_name_of_another(tmp_path):
+    """Review of 2026-12-03: the unnamed side channel took the name of the main channel."""
+    import geopandas as gpd
+    from shapely.geometry import LineString
+
+    from axqua import boundary
+    from axqua.boundary import LiquidBoundary
+    from axqua.config import load_config
+
+    cfg_yaml = _write_cfg(tmp_path)
+    gpd.GeoDataFrame(
+        {"Type (inflow/outflow)": ["inflow", "inflow"], "Name": ["LB", None]},
+        geometry=[LineString([(X0, Y0), (X0, Y0 + H)]),
+                  LineString([(X0 + W, Y0), (X0 + W, Y0 + H)])], crs="EPSG:25832",
+    ).to_file(tmp_path / "geo" / "liquid-boundaries.gpkg", driver="GPKG")
+    cfg = load_config(cfg_yaml)
+    mesh = _rect_mesh(n_left=7, n_right=7)
+    left = [i for i in range(len(mesh.x)) if mesh.x[i] == X0]
+    right = [i for i in range(len(mesh.x)) if mesh.x[i] == X0 + W]
+    liquids = [LiquidBoundary(1, "inflow", len(left)), LiquidBoundary(2, "inflow", len(right))]
+    boundary._assign_line_names(cfg, mesh, liquids, {1: left, 2: right})
+    assert [lb.name for lb in liquids] == ["LB", None]
+
+
 def test_wraparound_not_split(tmp_path):
     """A liquid edge straddling the loop start is ONE boundary, not two.
 

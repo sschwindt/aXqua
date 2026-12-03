@@ -75,8 +75,11 @@ def time_column(frame: pd.DataFrame) -> str | None:
     return None
 
 
-def parse_times(values: pd.Series) -> pd.DatetimeIndex:
-    """Dates as text (ISO, or day first with dots) or as integers (``YYYYMMDDHHMM``); NaT where none."""
+def parse_times(values: pd.Series, utc_offset: float = 0.0) -> pd.DatetimeIndex:
+    """Dates as text (ISO, or day first with dots) or as integers (``YYYYMMDDHHMM``); NaT where none.
+
+    The times are in the clock of the table, *utc_offset* hours ahead of UTC, from which the caller subtracts that offset. Stamps with a zone of their own (``2025-03-18T12:00+01:00``, ``11:00Z``, ``12:00 UTC+01:00``) are moved into that clock, so that their zone counts once and the offset is not subtracted a second time. A column is read in the format of its first stamp (the others are NaT), so whether it has a zone is asked of that one.
+    """
     if pd.api.types.is_numeric_dtype(values):
         digits = values.map(lambda v: "" if pd.isna(v) else f"{int(v)}")
         width = int(digits.str.len().max() or 0)
@@ -90,7 +93,33 @@ def parse_times(values: pd.Series) -> pd.DatetimeIndex:
         day_first = bool(re.match(r"\d{1,2}\.\d{1,2}\.\d{4}", first))
         out = pd.to_datetime(text, errors="coerce", dayfirst=day_first, utc=True)
         out = out.dt.tz_localize(None)
+        if _has_zone(first, day_first):
+            if re.search(r"GMT\s*[+-]\s*\d", first, re.IGNORECASE):
+                log.warning("the time stamp %r is read with the sign of POSIX, GMT+1 as one "
+                            "hour behind UTC; write the zone as +01:00", first)
+            # read as UTC above; stamps without a zone are in the clock already
+            out = out + pd.Timedelta(hours=float(utc_offset))
     return pd.DatetimeIndex(out)
+
+
+def _has_zone(text: str, day_first: bool) -> bool:
+    """Whether pandas reads a zone in this stamp."""
+    if not text:
+        return False
+    try:
+        stamp = pd.to_datetime(text, dayfirst=day_first)
+    except (ValueError, TypeError, OverflowError):
+        return False
+    return getattr(stamp, "tzinfo", None) is not None
+
+
+def warn_unread(path, column, keep) -> None:
+    """Say how many rows are left out because their time could not be read."""
+    lost = int(np.size(keep) - np.count_nonzero(keep))
+    if lost:
+        log.warning("%s: %d of %d rows are left out, their time in %r could not be read (a "
+                    "column is read in the format of its first time stamp)", Path(path).name,
+                    lost, np.size(keep), column)
 
 
 @dataclass
@@ -112,10 +141,11 @@ def read_weather(path: str | Path, *, utc_offset: float = 0.0) -> Weather:
     tcol = time_column(frame)
     if tcol is None:
         raise ValueError(f"{path.name}: no time column ({', '.join(TIME_NAMES[:4])} ...)")
-    times = parse_times(frame[tcol])
+    times = parse_times(frame[tcol], utc_offset)
     keep = np.asarray(~times.isna())
     if keep.sum() < 2:
         raise ValueError(f"{path.name}: the column {tcol!r} holds fewer than two dates")
+    warn_unread(path, tcol, keep)
     seconds = times[keep].values.astype("datetime64[s]").astype("int64").astype(float)
     seconds = seconds - 3600.0 * utc_offset
     if np.any(np.diff(seconds) <= 0):

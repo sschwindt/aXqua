@@ -210,7 +210,7 @@ NAME_COLUMNS = ("name", "line name", "line", "boundary name")
 
 
 def line_names(cfg) -> list[dict]:
-    """Per inflow or outflow line of the layer that has a name: ``{kind, name, geom}``. The name ties a line to its columns in the hydrograph table (:func:`axqua.hydraulics.read_line_series`)."""
+    """Per inflow or outflow line of the layer: ``{kind, name, geom}``, with ``name`` None for a line without one; an empty list where the layer has no column of names. The name ties a line to its columns in the hydrograph table (:func:`axqua.hydraulics.read_line_series`). Unnamed lines are kept, so that a boundary nearest to one stays without a name instead of taking the name of a line farther away."""
     from axqua.core.geodata import dataset
 
     gdf = dataset(cfg).liquid_boundaries()
@@ -225,8 +225,9 @@ def line_names(cfg) -> list[dict]:
         if _is_internal(row[type_col]) or kind not in ("inflow", "outflow"):
             continue
         if name is None or str(name).strip().lower() in ("", "nan", "none"):
-            continue
-        out.append({"kind": kind, "name": str(name).strip(), "geom": row.geometry})
+            name = None
+        out.append({"kind": kind, "name": None if name is None else str(name).strip(),
+                    "geom": row.geometry})
     return out
 
 

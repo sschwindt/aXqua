@@ -24,6 +24,15 @@ def _is_lfu(path: Path) -> bool:
     return "gkd.bayern" in head or "Messstellen-Nr" in head or "Datum;" in head
 
 
+def _has_metadata(path: Path) -> bool:
+    """True for an LfU export with its metadata lines above the header, which no plain table reader can parse. Told by the metadata itself: a German table whose header merely holds ``Datum`` is no export."""
+    with open(path, encoding="utf-8-sig", errors="ignore") as fh:
+        first = fh.readline()
+        head = first + fh.read(400)
+    return (not first.startswith("Datum;")
+            and ("gkd.bayern" in head or "Messstellen-Nr" in head))
+
+
 def _read_lfu(path: Path) -> pd.DataFrame:
     """Read an LfU time series -> DataFrame[datetime, value]."""
     with open(path, encoding="utf-8-sig", errors="ignore") as fh:
@@ -56,6 +65,14 @@ class Inflow:
     lines: "dict[int, np.ndarray] | None" = None           # m3/s
     temperatures: "dict[int, np.ndarray] | None" = None    # deg C
     origin: "pd.Timestamp | None" = None  # the first time stamp, in the clock of the table
+
+    @property
+    def varies(self) -> bool:
+        """A hydrograph: a time series whose total or the discharge of one of its lines changes. The build (``pipeline._has_hydrograph``) and the unsteady run (``unsteady.load_hydrograph``) ask the same."""
+        if self.times_s is None:
+            return False
+        return any(np.asarray(q, dtype=float).size > 1 and float(np.ptp(q)) > 1e-6
+                   for q in [self.discharge, *(self.lines or {}).values()])
 
 
 def read_inflow(path: Path, steady: bool = True) -> Inflow:
@@ -124,22 +141,56 @@ def _line_key(column) -> tuple[str, str] | None:
     return kind, " ".join(rest)
 
 
-def read_line_series(path: Path, liquids, *, temperatures: bool = False) -> Inflow | None:
+def read_line_series(path: Path, liquids, *, temperatures: bool = False,
+                     utc_offset: float = 0.0) -> Inflow | None:
     """The hydrograph table with columns per inflow line, or None where it has none.
 
-    A line is named by the column ``Name`` of the liquid-boundary layer or by its number in TELEMAC (``liquid-boundaries.json``). Either every inflow line has a discharge column or the table holds the discharge of the reach; with *temperatures*, every inflow line needs a temperature, its own or one for all lines. Missing values are interpolated in time.
+    A line is named by the column ``Name`` of the liquid-boundary layer or by its number in TELEMAC (``liquid-boundaries.json``). Either every inflow line has a discharge column or the table holds the discharge of the reach; with *temperatures*, every inflow line needs a temperature, its own or one for all lines. The one column of a kind that names no inflow line (``Q_Oberaudorf``) is of the reach where there is one inflow line or the lines have no names; elsewhere it may be a misspelled name and is an error. Missing values are interpolated in time.
+
+    *utc_offset* is the offset of the table's clock from UTC in hours (``heat.inflow_utc_offset``), the clock of ``origin``; it moves stamps with a zone of their own into that clock (:func:`axqua.heat.forcing.parse_times`).
+
+    None, and :func:`read_inflow` reads the table, where no inflow line has a discharge column of its own and *temperatures* is False: a plain hydrograph (``Q``, or one column such as ``Q_Oberaudorf``), an LfU gauge export or a table that the reader of this function cannot parse. Two or more discharge columns of lines that match no line are an error, not a sum.
     """
-    from axqua.heat.forcing import parse_times, read_table, time_column
+    from axqua.heat.forcing import parse_times, read_table, time_column, warn_unread
 
     path = Path(path)
-    frame = read_table(path)
+    if _has_metadata(path):
+        # an LfU export holds the discharge of one gauge, and read_inflow reads it
+        if temperatures:
+            raise ValueError(f"{path.name} is an LfU gauge export with the discharge only; "
+                             "the water temperature needs a table with a time, Q and T")
+        return None
+    try:
+        frame = read_table(path)
+    except (pd.errors.ParserError, UnicodeDecodeError) as exc:
+        if not temperatures:
+            return None                         # read_inflow reads it, or says why not
+        raise ValueError(f"{path.name}: {exc}") from exc
     inflows = [lb for lb in liquids if lb.kind == "inflow"]
     columns: dict[tuple[str, str], str] = {}
     for column in frame.columns:
         key = _line_key(column)
         if key is not None:
             columns.setdefault(key, column)
-    if not temperatures and not any(k == "q" and line for k, line in columns):
+
+    def series(kind: str, lb):
+        names = ([lb.name.strip().lower().replace("_", " ")] if lb.name else []) + [str(lb.index)]
+        for name in names:
+            column = columns.get((kind, name))
+            if column is not None:
+                return column
+        return None
+
+    def unmatched(kind: str) -> list[str]:
+        """The columns of a kind that name a line, and no inflow line."""
+        own = {series(kind, lb) for lb in inflows}
+        return [column for key, column in columns.items()
+                if key[0] == kind and key[1] and column not in own]
+
+    if (not temperatures and not any(series("q", lb) for lb in inflows)
+            and len(unmatched("q")) < 2):
+        # a plain hydrograph (Q, or one column such as Q_Oberaudorf): read_inflow's table;
+        # two or more columns of lines that match none are an error below, not a sum
         return None
 
     tcol = time_column(frame)
@@ -155,21 +206,14 @@ def read_line_series(path: Path, liquids, *, temperatures: bool = False) -> Infl
     if numeric.notna().all() and float(numeric.max()) < 1.0e8:
         seconds = numeric.to_numpy(dtype=float)
     else:
-        stamps = parse_times(frame[tcol])
+        stamps = parse_times(frame[tcol], utc_offset)
         keep = np.asarray(~stamps.isna())
+        warn_unread(path, tcol, keep)
         frame, stamps = frame[keep], stamps[keep]
         origin = stamps[0]
         seconds = (stamps - origin).total_seconds().to_numpy(dtype=float)
     if seconds.size < 2 or np.any(np.diff(seconds) <= 0):
         raise ValueError(f"{path.name}: the times do not increase")
-
-    def series(kind: str, lb):
-        names = ([lb.name.strip().lower().replace("_", " ")] if lb.name else []) + [str(lb.index)]
-        for name in names:
-            column = columns.get((kind, name))
-            if column is not None:
-                return column
-        return None
 
     def values(column, what):
         data = pd.to_numeric(frame[column], errors="coerce").to_numpy(dtype=float)
@@ -187,6 +231,21 @@ def read_line_series(path: Path, liquids, *, temperatures: bool = False) -> Infl
     def label(lb):
         return lb.name or f"inflow {lb.index}"
 
+    # the one column of a kind that names no inflow line (Q_Oberaudorf) is of the reach, where
+    # no misspelled name can be the cause: one inflow line, or lines without names
+    if len(inflows) == 1 or not any(lb.name for lb in inflows):
+        for kind in ("q", "t") if temperatures else ("q",):
+            named = [key for key in columns if key[0] == kind and key[1]]
+            if ((kind, "") not in columns and len(named) == 1
+                    and not any(series(kind, lb) for lb in inflows)):
+                log.info("%s: the column %r names no inflow line and is taken for the reach",
+                         path.name, columns[named[0]])
+                columns[(kind, "")] = columns.pop(named[0])
+
+    def stray(kind: str) -> str:
+        names = unmatched(kind)
+        return f"; the column(s) {', '.join(map(repr, names))} name no inflow line" if names else ""
+
     found = {lb.index: series("q", lb) for lb in inflows}
     lines = None
     if any(found.values()):
@@ -194,14 +253,15 @@ def read_line_series(path: Path, liquids, *, temperatures: bool = False) -> Infl
         if missing:
             raise ValueError(f"{path.name}: no discharge column for {', '.join(missing)}; "
                              "either every inflow line has one (Q <name of the line>) or "
-                             "the table holds the discharge of the reach (Q)")
+                             f"the table holds the discharge of the reach (Q){stray('q')}")
         lines = {lb.index: values(found[lb.index], f"the discharge of {label(lb)}")
                  for lb in inflows}
         total = np.sum(list(lines.values()), axis=0)
     else:
         column = columns.get(("q", ""))
         if column is None:
-            raise ValueError(f"{path.name}: no discharge column (Q, or Q <name of the line>)")
+            raise ValueError(f"{path.name}: no discharge column (Q, or Q <name of the line> "
+                             f"for {', '.join(label(lb) for lb in inflows)}){stray('q')}")
         total = values(column, "the discharge")
     temps = None
     if temperatures:
@@ -209,7 +269,8 @@ def read_line_series(path: Path, liquids, *, temperatures: bool = False) -> Infl
         missing = [label(lb) for lb in inflows if own[lb.index] is None]
         if missing:
             raise ValueError(f"{path.name}: no water temperature for {', '.join(missing)}; "
-                             "add a column T <name of the line>, or one column T for all")
+                             "add a column T <name of the line>, or one column T for all"
+                             f"{stray('t')}")
         temps = {lb.index: values(own[lb.index], f"the temperature of {label(lb)}")
                  for lb in inflows}
     return Inflow(times_s=seconds - seconds[0], discharge=total,
