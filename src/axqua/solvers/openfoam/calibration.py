@@ -522,6 +522,13 @@ def emit_openfoam_config(cfg: Config, *, template: Path, csv: Path,
     names = [_canonical(p.name) for p in parameters]
     ranges = [[p.min, p.max] for p in parameters]
     model_dir = Path(out_dir) / "simulations"
+    from axqua.hbc import warn_zero_variance
+
+    # HydroBayesCal 1.16.0 refuses points of variance 0 when it sets up; say which first
+    paths = [csv, *(f.get("calibration_pts_file_path") for f in flows or ())]
+    for points in dict.fromkeys(Path(p) for p in paths if p is not None):
+        if points.is_file():
+            warn_zero_variance(points, calibration_quantities, float(c.measurement_error))
 
     def pylist(items):
         return "[" + ", ".join(repr(str(i)) for i in items) + "]"

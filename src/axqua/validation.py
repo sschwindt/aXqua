@@ -739,12 +739,15 @@ def compare(points, geometry: str | Path, result: str | Path, *, name: str = "va
 
     *points* is a table in the form of the calibration points. The error of a
     measurement is its own (``<QUANTITY>_ERROR``) combined with *measurement_error*
-    times the measured value, which is how the calibration weighs a measurement.
+    times the measured value, which is how the calibration weighs a measurement; a
+    quantity measured from a datum (a water level, a temperature) gets no share from
+    HydroBayesCal 1.16.0 on, and none here (:func:`axqua.hbc.relative_share`).
     """
     import pandas as pd
     from matplotlib.tri import LinearTriInterpolator
 
     from axqua.core.selafin import SelafinFile
+    from axqua.hbc import relative_share
     from axqua.model_column import safe_triangulation
 
     model = SelafinFile(geometry)
@@ -773,7 +776,8 @@ def compare(points, geometry: str | Path, result: str | Path, *, name: str = "va
         measured = points[f"{quantity}_DATA"].to_numpy(float)
         own = points[f"{quantity}_ERROR"].to_numpy(float) \
             if f"{quantity}_ERROR" in points else np.zeros_like(measured)
-        error = np.sqrt(own ** 2 + (measurement_error * np.abs(measured)) ** 2)
+        share = relative_share(quantity, measurement_error)
+        error = np.sqrt(own ** 2 + (share * np.abs(measured)) ** 2)
         key = quantity.lower().replace(" ", "_")
         table[f"{key}_measured"] = measured
         table[f"{key}_error"] = error
@@ -804,9 +808,12 @@ def evaluate(cfg, situation, setup: ValidationSetup | None = None) -> Validation
     result = setup.results if setup is not None else \
         Path(cfg.model_dir) / f"{Path(cfg.results_slf).stem}-validation-{tag}.slf"
     _path, points = measurements(cfg, situation)
+    from axqua.bayescal import HBC_MEASUREMENT_SHARE
+
+    # the share the calibration's configuration gave HydroBayesCal (emit_hbc_config),
+    # not calibration.measurement_error, which stands in for a missing measured error
     report = compare(points, cfg.model_path(cfg.geometry_slf), result,
-                     name=situation.name,
-                     measurement_error=float(cfg.calibration.measurement_error),
+                     name=situation.name, measurement_error=HBC_MEASUREMENT_SHARE,
                      wet_depth=float(cfg.wet_depth))
     folder = Path(cfg.calibration_dir) / FOLDER
     folder.mkdir(parents=True, exist_ok=True)

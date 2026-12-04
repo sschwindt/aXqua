@@ -391,6 +391,93 @@ def test_the_model_is_read_on_the_mesh_of_the_geometry_and_only_inside_it(tmp_pa
     assert json.loads(json.dumps(report.as_dict()))["n_outside"] == 1
 
 
+@pytest.fixture
+def rule_of_1_16(monkeypatch):
+    """HydroBayesCal as from 1.16.0 on, whichever is installed: no share for a datum quantity."""
+    import sys
+    import types
+
+    from axqua import hbc
+
+    hysim = types.SimpleNamespace(is_interval_scale=lambda name: hbc._target_key(name) in {
+        hbc._target_key(n) for n in hbc.INTERVAL_SCALE_TARGETS})
+    monkeypatch.setitem(sys.modules, "hydroBayesCal", types.SimpleNamespace(hysim=hysim))
+    monkeypatch.setitem(sys.modules, "hydroBayesCal.hysim", hysim)
+    return hysim
+
+
+def test_a_level_measured_from_a_datum_gets_no_share_of_its_value(tmp_path, rule_of_1_16):
+    """HydroBayesCal 1.16.0: 10 % of a water level of 816 m would be an error of 82 m."""
+    bed = np.zeros((1, 6))
+    geometry = write_result(tmp_path / "geometry.slf", X, Y, IKLE,
+                            [("BOTTOM", "M", bed)], [0.0], double=True)
+    result = write_result(tmp_path / "r.slf", X, Y, IKLE, [
+        ("FREE SURFACE", "M", np.full((1, 6), 816.4)), ("WATER DEPTH", "M", np.full((1, 6), 0.4))],
+        [3000.0])
+    points = pd.DataFrame({"id": [1], "x": [X[0] + 0.5], "y": [Y[0] + 0.1],
+                           "FREE SURFACE_DATA": [816.5], "FREE SURFACE_ERROR": [0.03],
+                           "WATER DEPTH_DATA": [0.5], "WATER DEPTH_ERROR": [0.0]})
+    table = validation.compare(points, geometry, result, name="v").table
+    assert table["free_surface_error"][0] == pytest.approx(0.03)        # the instrument's alone
+    assert table["water_depth_error"][0] == pytest.approx(0.05)         # a tenth of the value
+
+
+def test_the_share_follows_the_installed_hydrobayescal(monkeypatch, rule_of_1_16):
+    import sys
+    import types
+
+    from axqua import hbc
+
+    # 1.16.0 and later: no share for a level, a bed or a temperature
+    assert hbc.relative_share("FREE SURFACE", 0.1) == 0.0
+    assert hbc.relative_share("water_temperature.", 0.1) == 0.0
+    assert hbc.relative_share("SCALAR VELOCITY", 0.1) == 0.1
+    # an older one gives every quantity the share, and a validation weighs as it did
+    old = types.SimpleNamespace()
+    monkeypatch.setitem(sys.modules, "hydroBayesCal", types.SimpleNamespace(hysim=old))
+    monkeypatch.setitem(sys.modules, "hydroBayesCal.hysim", old)
+    assert hbc.relative_share("FREE SURFACE", 0.1) == 0.1
+    # none installed: the rule of 1.16.0
+    monkeypatch.setitem(sys.modules, "hydroBayesCal", None)
+    monkeypatch.delitem(sys.modules, "hydroBayesCal.hysim")
+    assert hbc.relative_share("BED ELEVATION", 0.1) == 0.0
+
+
+def test_the_list_of_datum_quantities_is_the_one_of_hydrobayescal():
+    hysim = pytest.importorskip("hydroBayesCal.hysim")
+    from axqua import hbc
+
+    if not hasattr(hysim, "INTERVAL_SCALE_TARGETS"):
+        pytest.skip("HydroBayesCal before 1.16.0")
+    assert set(hbc.INTERVAL_SCALE_TARGETS) == set(hysim.INTERVAL_SCALE_TARGETS)
+
+
+def test_points_of_variance_zero_are_named_before_hydrobayescal_refuses_them(tmp_path, caplog,
+                                                                            rule_of_1_16):
+    from axqua import hbc
+
+    table = pd.DataFrame({"id": [1, 2, 3], "SCALAR VELOCITY_DATA": [0.0, 0.4, 0.0],
+                          "SCALAR VELOCITY_ERROR": [0.0, 0.0, 0.01],
+                          "FREE SURFACE_DATA": [816.0, 816.1, 816.2],
+                          "FREE SURFACE_ERROR": [0.0, 0.02, 0.02]})
+    found = hbc.zero_variance_points(table, ["SCALAR VELOCITY", "FREE SURFACE"], 0.1)
+    # a velocity of 0 without an error, and a level without one (no share for a level)
+    assert found == {"SCALAR VELOCITY": [1], "FREE SURFACE": [1]}
+    assert hbc.zero_variance_points(table, ["SCALAR VELOCITY"], 0.1) == {"SCALAR VELOCITY": [1]}
+    # an empty cell is no variance either
+    blank = table.assign(**{"SCALAR VELOCITY_ERROR": [0.01, np.nan, 0.01],
+                            "SCALAR VELOCITY_DATA": [0.2, 0.0, 0.3]})
+    assert hbc.zero_variance_points(blank, ["SCALAR VELOCITY"], 0.1) == {"SCALAR VELOCITY": [2]}
+    path = tmp_path / "points.csv"
+    table.to_csv(path, index=False)
+    with caplog.at_level("WARNING", logger="axqua"):
+        hbc.warn_zero_variance(path, ["SCALAR VELOCITY", "FREE SURFACE"], 0.1)
+        hbc.warn_zero_variance(path, ["SCALAR VELOCITY", "FREE SURFACE"], 0.1)  # a 2nd pass
+    assert caplog.text.count("1 point(s) of SCALAR VELOCITY have an error of 0") == 1
+    # the advice fits the quantity: a floor for a velocity, the instrument for a level
+    assert "vel_err_floor" in caplog.text and "(FREE SURFACE_ERROR)" in caplog.text
+
+
 # ------------------------------------------------------------------------- the job
 
 

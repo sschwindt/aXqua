@@ -454,7 +454,7 @@ The validation reports the following statistics for each quantity, for example t
    * - Correlation
      - The correlation coefficient between modeled and measured values. A high correlation with a large bias indicates a correct spatial pattern at a wrong level.
    * - Share within the measurement error
-     - The share of points at which model and measurement differ by no more than the error of the measurement. The error is that of the instrument combined with the relative ``measurement_error`` of the calibration. About 68 % are expected for a model without systematic deviation, and about 95 % within twice the error.
+     - The share of points at which model and measurement differ by no more than the error of the measurement. The error is that of the instrument combined with the relative ``measurement_error`` of the calibration, as HydroBayesCal weighs a point. From HydroBayesCal 1.16.0 on, a quantity measured from a datum, such as a water level, a bed elevation or a temperature, gets no relative share, because 10 % of a water level of 816 m would be 82 m; its error is that of the instrument alone. About 68 % are expected for a model without systematic deviation, and about 95 % within twice the error.
 
 The validation also states the remaining difference between inflow and outflow at the end of its run. If this difference exceeds the tolerance of the case, the run had not reached a steady state, and the ``duration`` of the validation situation has to be increased.
 

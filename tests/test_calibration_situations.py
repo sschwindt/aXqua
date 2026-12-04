@@ -325,6 +325,33 @@ def test_the_share_hydrobayescal_adds_is_scaled_but_not_written_twice():
     assert 0.1 ** 2 + error ** 2 == pytest.approx(4 * 0.1 ** 2)
 
 
+def test_a_level_gets_no_share_in_the_joint_model_error(monkeypatch):
+    """HydroBayesCal 1.16.0 gives a quantity measured from a datum no share of its value
+    (review of 2026-12-04): 0.1 of 816 m would have made every level point fit."""
+    import sys
+    import types
+
+    from axqua import hbc
+
+    hysim = types.SimpleNamespace(is_interval_scale=hbc.is_datum)
+    monkeypatch.setitem(sys.modules, "hydroBayesCal", types.SimpleNamespace(hysim=hysim))
+    monkeypatch.setitem(sys.modules, "hydroBayesCal.hysim", hysim)
+    # each level is reached by one run, but no run reaches both
+    points = {"a": pd.DataFrame({"id": [1, 2], "x": [0.0] * 2, "y": [0.0] * 2,
+                                 "FREE SURFACE_DATA": [816.0, 816.0],
+                                 "FREE SURFACE_ERROR": [0.03, 0.03]})}
+    outputs = {"a": {"1": [{"FREE SURFACE": 816.0}, {"FREE SURFACE": 815.5}],
+                     "2": [{"FREE SURFACE": 815.5}, {"FREE SURFACE": 816.0}]}}
+    tables = {"a": bayescal.unreachable_misfit(points["a"], outputs["a"], ["FREE SURFACE"])}
+    assert tables["a"]["FREE SURFACE_UNREACHABLE"].tolist() == [0.0, 0.0]
+    bayescal.joint_misfit(tables, points, outputs, ["FREE SURFACE"], share=0.1)
+    # chi-square per point at run 1, on the instrument's error alone: 0.5**2 / 0.03**2 / 2;
+    # with 0.1 of 816 m in the variance it would be 2e-5 and the group would not be widened
+    factor = 0.25 / 0.0009 / 2
+    assert tables["a"]["FREE SURFACE_VARIANCE_FACTOR"].tolist() == pytest.approx([factor] * 2)
+    assert tables["a"]["FREE SURFACE_ERROR"].tolist() == pytest.approx([np.sqrt(factor) * 0.03] * 2)
+
+
 def _two_passes(built, monkeypatch, tmp_path, *, resume=False):
     built.calibration.structural_error = "unreachable"
     built.calibration.calibration_quantities = ["WATER DEPTH"]

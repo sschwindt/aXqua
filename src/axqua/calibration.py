@@ -335,11 +335,15 @@ def build_calibration_csv(cfg: Config, *,
         "y": df["y"].astype(float),
         "z": z_column,
     })
+    from axqua.hbc import is_datum
+
     frac = cfg.calibration.measurement_error
     positional = _positional_errors(cfg, df, quantities)
     for qty in quantities:
         values, measured_err = _resolve_quantity(df, qty)
-        err = measured_err if measured_err is not None else values.abs() * frac
+        # a share of a level or a temperature is no error (10 % of 816 m is 82 m)
+        share = 0.0 if is_datum(qty) else frac
+        err = measured_err if measured_err is not None else values.abs() * share
         floor = (floors or {}).get(qty)
         if floor is not None:
             err = err.clip(lower=float(floor))
@@ -526,6 +530,11 @@ def emit_hbc_config(cfg: Config, calibration_csv: Path | None, *,
 
     # *measurement_share*: None keeps HydroBayesCal's own default, stated here
     share = float(HBC_MEASUREMENT_SHARE if measurement_share is None else measurement_share)
+    if calibration_csv is not None and Path(calibration_csv).is_file():
+        from axqua.hbc import warn_zero_variance
+
+        # HydroBayesCal 1.16.0 refuses them when it sets up; say which and why first
+        warn_zero_variance(calibration_csv, cfg.calibration.calibration_quantities, share)
     from axqua.solvers.telemac import heat
 
     c = cfg.calibration

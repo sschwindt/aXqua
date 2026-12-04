@@ -906,6 +906,12 @@ def emit_multiflow_config(cfg: Config, out_dir: Path, model_dir: Path,
 
     first = min(run_budget(c, len(parameters))[2], int(init_runs))
     max_runs = pass_ceiling(init_runs, max_runs)
+    from axqua.hbc import warn_zero_variance
+
+    # this file names no measurement_error, so HydroBayesCal's default share holds
+    for path in dict.fromkeys(Path(p) for p in csv_paths.values()):
+        if path.is_file():
+            warn_zero_variance(path, c.calibration_quantities, HBC_MEASUREMENT_SHARE)
     flow_entries = ",\n".join(
         "        {{'name': {n!r}, 'control_file': {cf!r},\n"
         "         'results_filename_base': {rb!r},\n"
@@ -1151,12 +1157,15 @@ def joint_misfit(tables: dict[str, pd.DataFrame], points: dict[str, pd.DataFrame
     same number is the same parameter set in every situation. Returns the number of
     the best run, counted from 1.
     """
+    from axqua.hbc import relative_share
+
     terms, runs = {}, set()
     for tag, table in tables.items():
         for quantity in quantities:
             values = _run_values(points[tag], outputs[tag], quantity)
             data = table[f"{quantity}_DATA"].to_numpy(dtype=float)
-            variance = (share * np.abs(data)) ** 2 + \
+            # HydroBayesCal's share for this quantity: none for a level from 1.16.0 on
+            variance = (relative_share(quantity, share) * np.abs(data)) ** 2 + \
                 table[f"{quantity}_ERROR"].to_numpy(dtype=float) ** 2
             terms[tag, quantity] = (values, data, variance)
             runs.add(values.shape[0])
@@ -1171,7 +1180,7 @@ def joint_misfit(tables: dict[str, pd.DataFrame], points: dict[str, pd.DataFrame
         fitted = np.isfinite(values[best])
         per_point = chi2(values[best], data, variance) / max(int(fitted.sum()), 1)
         factor = max(1.0, float(per_point))
-        measured = (share * np.abs(data)) ** 2
+        measured = (relative_share(quantity, share) * np.abs(data)) ** 2
         table = tables[tag]
         table[f"{quantity}_BEST_FIT"] = values[best]
         table[f"{quantity}_VARIANCE_FACTOR"] = factor

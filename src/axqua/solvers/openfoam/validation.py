@@ -156,7 +156,11 @@ def run_validation(backend, cfg, situation: Mapping[str, Any], *,
     model = model_at(case_dir, targets, 1 if free_surface else n_avg_timesteps)
     measured = targets[f"{QUANTITY}_DATA"].to_numpy(float)
     own = targets[f"{QUANTITY}_ERROR"].to_numpy(float)
-    error = np.sqrt(own ** 2 + (float(cfg.calibration.measurement_error) * measured) ** 2)
+    from axqua.hbc import relative_share
+
+    # the share HydroBayesCal adds, by its rule for the quantity (axqua.hbc.relative_share)
+    share = relative_share(QUANTITY, float(cfg.calibration.measurement_error))
+    error = np.sqrt(own ** 2 + (share * measured) ** 2)
     table = pd.DataFrame({"id": targets["id"], "x": targets["x"], "y": targets["y"],
                           "z": targets["z"], "inside_model": True,
                           "u_mag_measured": measured, "u_mag_error": error,

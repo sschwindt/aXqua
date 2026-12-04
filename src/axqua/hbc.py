@@ -68,6 +68,103 @@ def hbc_too_old(installed: str, minimum: str = HBC_MINIMUM) -> bool:
     return have + (0,) * (width - len(have)) < need + (0,) * (width - len(need))
 
 
+# --------------------------------------------------------------------------- #
+# the share of a measured value in its error
+# --------------------------------------------------------------------------- #
+#: Quantities measured from a datum (sea level, a reference level, 0 deg C) instead of
+#: from a natural zero, as HydroBayesCal names them from 1.16.0 on
+#: (``hydroBayesCal.hysim.INTERVAL_SCALE_TARGETS``). A share of the measured value is no
+#: error for them: 0.10 of a water level of 816 m a.s.l. is 82 m. This copy holds where
+#: HydroBayesCal is not installed; a test keeps it equal to the installed one.
+INTERVAL_SCALE_TARGETS = ("FREE SURFACE", "WATER LEVEL", "BOTTOM", "BED ELEVATION",
+                          "BED LEVEL", "ELEVATION Z", "TEMPERATURE", "WATER TEMPERATURE")
+
+
+def _target_key(name) -> str:
+    """A target name as HydroBayesCal compares it: case, underscores, repeated spaces and a trailing period do not count."""
+    return " ".join(str(name).replace("_", " ").rstrip(".").upper().split())
+
+
+def is_datum(quantity: str) -> bool:
+    """Whether *quantity* is measured from a datum (:data:`INTERVAL_SCALE_TARGETS`), so that a share of its value is no error for it."""
+    return _target_key(quantity) in {_target_key(n) for n in INTERVAL_SCALE_TARGETS}
+
+
+def relative_share(quantity: str, share: float) -> float:
+    """The share of the measured value that HydroBayesCal adds to the error of *quantity* when its configuration gives the single number *share* (``measurement_error``).
+
+    From HydroBayesCal 1.16.0 on, a quantity measured from a datum gets none (:func:`is_datum`, ``hysim.is_interval_scale``). An older HydroBayesCal applies *share* to every quantity, and so does this function where one is installed, so that a validation weighs a point as its calibration did. Without HydroBayesCal, the rule of 1.16.0 holds; a calibration run elsewhere with an older one is then weighed by the newer rule.
+    """
+    try:
+        from hydroBayesCal import hysim
+    except Exception:  # noqa: BLE001 - not installed or not importable: the current rule
+        current = True
+    else:
+        current = hasattr(hysim, "is_interval_scale")
+    return 0.0 if current and is_datum(quantity) else float(share)
+
+
+def zero_variance_points(table, quantities, share: float) -> dict[str, list]:
+    """The calibration points whose variance is 0 or not a number, per quantity: an error of 0 (or none) in the points file (``<QUANTITY>_ERROR``) and no share of a measured value (:func:`relative_share`), or a measured value of 0, or an empty cell.
+
+    HydroBayesCal 1.16.0 refuses a variance of 0 when a calibration sets up, an older one divides by it, and an empty cell makes the likelihood not a number. *table* is the points file as a data frame.
+    """
+    import numpy as np
+
+    out: dict[str, list] = {}
+    for quantity in quantities:
+        if f"{quantity}_DATA" not in table:
+            continue
+        data = np.abs(np.asarray(table[f"{quantity}_DATA"], dtype=float))
+        own = (np.asarray(table[f"{quantity}_ERROR"], dtype=float)
+               if f"{quantity}_ERROR" in table else np.zeros_like(data))
+        variance = own ** 2 + (relative_share(quantity, share) * data) ** 2
+        bad = ~(variance > 0.0)                         # 0, or not a number
+        if bad.any():
+            ids = table["id"] if "id" in table else range(1, len(data) + 1)
+            out[quantity] = [i for i, b in zip(ids, bad) if b]
+    return out
+
+
+#: What a points file was already warned about: (path, size, time, quantity), so that a calibration in several passes says it once.
+_WARNED: set = set()
+
+
+def _remedy(quantity: str) -> str:
+    """How to give the points of *quantity* an error."""
+    key = _target_key(quantity)
+    if is_datum(quantity):
+        return (f"it is measured from a datum and gets no share of its value, so give "
+                f"the error of the instrument ({quantity}_ERROR)")
+    if "VELOCITY" in key or key.startswith("U "):
+        return "raise the velocity error floor of the calibration (vel_err_floor above 0)"
+    if "DEPTH" in key:
+        return "raise the depth error floor of the calibration (depth_err_floor above 0)"
+    return f"give the error of the measurement ({quantity}_ERROR)"
+
+
+def warn_zero_variance(path, quantities, share: float) -> dict[str, list]:
+    """Log a warning, once per file and quantity, for the points of the points file *path* whose variance is 0 or not a number (:func:`zero_variance_points`); returns them."""
+    import logging
+
+    import pandas as pd
+
+    path = Path(path)
+    found = zero_variance_points(pd.read_csv(path), quantities, share)
+    stamp = path.stat()
+    for quantity, ids in found.items():
+        key = (str(path.resolve()), stamp.st_size, stamp.st_mtime_ns, quantity)
+        if key in _WARNED:
+            continue
+        _WARNED.add(key)
+        shown = ", ".join(str(i) for i in ids[:10]) + (" ..." if len(ids) > 10 else "")
+        logging.getLogger("axqua").warning(
+            "%s: %d point(s) of %s have an error of 0 or none (ids %s), which HydroBayesCal "
+            "1.16.0 refuses when the calibration sets up. To keep them, %s; or leave them "
+            "out.", path.name, len(ids), quantity, shown, _remedy(quantity))
+    return found
+
+
 def require_hbc():
     """Import HydroBayesCal, or explain how to install it.
 
