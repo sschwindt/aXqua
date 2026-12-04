@@ -102,12 +102,21 @@ gui = ["streamlit>=1.30"]
 #          (validation, report); with 1.12.2 the peak of a flat-topped marginal was
 #          the lower end of its plateau (inn-KB15 zone 3: 0.310 for a plateau
 #          0.30-0.34 m).
+#   1.14.0 trains the hyperparameters of the single-output emulator and brings the
+#          mean of the surrogate model that calibration.gp_mean selects; 1.14.1
+#          trains it alike for every solver.
+#   1.15.0 calibrates OpenFOAM at several discharges (bal_openfoam_multiflow.py).
+#   1.16.0 seeds the prior sample (sampling['random_seed'], which aXqua writes), and
+#          gives a quantity measured from a datum (water level, bed elevation,
+#          temperature) no share of its value in its error, which aXqua's validation
+#          and model error follow (hbc.relative_share); it refuses a point of
+#          variance 0 when it sets up.
 #
 # pip checks the floor only when it installs; an environment that had HydroBayesCal
 # before keeps its old version. So `hbc.require_hbc` refuses a version below
 # `hbc.HBC_MINIMUM` at run time as well (a test keeps the two equal). It is a floor
 # only: a newer release always passes.
-calibration = ["hydrobayescal>=1.14.1"]
+calibration = ["hydrobayescal>=1.16.0"]
 
 [project.scripts]
 axqua = "axqua.cli:main"

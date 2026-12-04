@@ -49,8 +49,10 @@ from axqua.core.environment import SolverEnvironment
 #: the mean of the surrogate model that ``calibration.gp_mean`` selects; 1.14.1
 #: trains the single-output emulator alike for every solver (300 iterations at a
 #: learning rate of 0.1; 1.14.0 kept 150 at 0.07 for TELEMAC and 100 at 0.5 for
-#: OpenFOAM).
-HBC_MINIMUM = "1.14.1"
+#: OpenFOAM); 1.15.0 calibrates OpenFOAM at several discharges; 1.16.0 seeds the prior
+#: sample (``sampling['random_seed']``, which aXqua writes) and gives a quantity measured
+#: from a datum no share of its value (:func:`relative_share`).
+HBC_MINIMUM = "1.16.0"
 
 
 def _release(text: str) -> tuple[int, ...]:
