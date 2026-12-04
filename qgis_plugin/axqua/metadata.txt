@@ -4,7 +4,7 @@ qgisMinimumVersion=3.44
 qgisMaximumVersion=4.99
 description=Guides you through the entire modeling of rivers, lakes, reservoirs, hydraulic structures and catchments with TELEMAC and OpenFOAM, from the geodata to the calibrated, validated and post-processed model, with jobs that keep running after QGIS is closed.
 about=aXqua walks hydraulic engineers through the entire modeling procedure. It prepares and organizes the geodata and the field measurements, plans field surveys, and pre-processes the model, from the terrain and the meshing to the boundary conditions and the steering files. It runs mesh convergence studies, calibrates hydrodynamic and morphodynamic models with Bayesian inference assisted by supervised learning (HydroBayesCal: a Gaussian-process surrogate model trained by Bayesian active learning), and validates the calibrated model in another flow situation. The models are TELEMAC-2D and TELEMAC-3D with the sediment transport module GAIA, and OpenFOAM free-surface flow, including fine sediment over a fixed bed. A hydrology mode simulates rainfall-runoff in catchments together with their rivers and lakes in one physics-based model (TELEMAC with Green-Ampt infiltration, wind and evaporation). Post-processing draws maps in QGIS, exports results to ParaView and VisIt, and renders movies. Simulations run as detached system jobs, so they survive closing QGIS, and are found again with their live state when QGIS reopens. The plugin drives the aXqua command-line tool, installed separately with 'pip install axqua', and needs a working TELEMAC and/or OpenFOAM installation.
-version=1.6.0
+version=1.6.1
 author=Sebastian Schwindt
 email=schwindt.water@gmail.com
 
@@ -25,7 +25,21 @@ deprecated=False
 server=False
 hasProcessingProvider=yes
 
-changelog=1.6.0
+changelog=1.6.1
+    - New: soil zones in the hydrology mode also say what each zone can
+      lose to erosion: columns sand, silt and clay (or fraction_1,
+      fraction_2, ...), layer_thickness, mud_erosion_shear,
+      partheniades and mud_concentration (dry density, how compact the
+      soil is) in the soil table. The build writes the bed of every
+      node into gaia-start.slf, which GAIA starts from; sealed zones
+      and sealed surfaces have no soil that can erode.
+    - New: the Sediment transport wizard offers The soil zones of the
+      case (axqua hydrology sediment --soil zones) and sets up the
+      classes for all zones, a cohesive and a non-cohesive class where
+      the zones differ. It used the texture class of the case or loam
+      before, whatever the zones said.
+    - Docs: a fishway is never called a fish pass.
+    1.6.0
     - New: water temperature in the unsteady TELEMAC-2D run (case
       settings, page Hydraulic simulation, frames Water temperature):
       solar radiation with the shade of a surface model, longwave
