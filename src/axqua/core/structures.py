@@ -408,7 +408,7 @@ def _crossed(polygon, xy: np.ndarray, triangles: np.ndarray,
     """Nodes of every element the *polygon* crosses, not merely nodes inside it.
 
     A node test alone cannot represent a wall thinner than an element. On the Munich
-    fish pass the walls are 0.30 m and the sheet-steel baffles a few millimeters, on a
+    fishway the walls are 0.30 m and the sheet-steel baffles a few millimeters, on a
     mesh whose edges are 0.05 m: raising only the nodes that fall inside such a
     footprint left **295 one-node spikes** - a raised node with every neighbour low,
     which no water is stopped by and which the propagation step diverges on - and

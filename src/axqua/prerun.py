@@ -268,7 +268,7 @@ def _listing_for(model_dir: Path, cfg, result: SeedResult):
     often the output of something else - a continuation, a re-run under another
     steering file - and the listing beside it then describes a different run. Reporting
     that run's flux imbalance against this result is how a converged seed gets
-    announced as unconverged, which is exactly what happened on the Munich fish pass:
+    announced as unconverged, which is exactly what happened on the Munich fishway:
     the continuation closed to 3.7e-4 and the message quoted the first attempt's
     2.4e-2. So the listing is chosen by proximity in time to the result it judges.
     """
@@ -439,7 +439,7 @@ def _extend_to_3d(cfg, seed: SeedResult) -> SeedResult:
             # The imbalance carried here so far is the 2D run's. Re-judge against the
             # 3D listing, which `_listing_for` now picks by proximity to this result -
             # otherwise the seed reports a number belonging to a different run, and
-            # on the Munich fish pass the two were 3.7e-4 and 2.4e+0.
+            # on the Munich fishway the two were 3.7e-4 and 2.4e+0.
             seed.converged, seed.imbalance = None, None
             seed = _judge(seed, lc.model_dir, lc)
             # not PRE_RUN: the 2D result may well have been reused, and only the 3D
@@ -467,7 +467,7 @@ def _reusable_3d(existing: Path, seed_2d: Path, cfg) -> bool:
     ``pre_run.reuse`` used to cover only the 2D result, so any failure *after* the 3D
     extension - a missing sub-model boundary line, a bad ROI, a typo in a stage name -
     cost a full re-run of a solver step that had been correct the first time. On the
-    Munich fish pass that was 3 h 15 min per attempt.
+    Munich fishway that was 3 h 15 min per attempt.
 
     Reused only when it is finite and **newer than the 2D result it was derived from**,
     so a re-converged 2D run still invalidates it.

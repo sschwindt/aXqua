@@ -2,7 +2,7 @@
 
 The runoff of a catchment carries soil. How much, and how much of it reaches the outlet or a river, depends on what the soil is made of and how steep the terrain is. This module turns a description of the soil into the settings of the block ``morphodynamics`` (GAIA, coupled into the hydrology run) and says why. It is what the *Sediment transport wizard* of the plugin asks, through ``axqua hydrology sediment``.
 
-The soil is described by one of: a USDA texture class (the one of the case, ``hydrology.soil_texture``, or another), *clay*, *sand*, the shares of sand, silt and clay, or a median grain size d50. A texture class stands for the shares at the middle of its field in the USDA texture triangle (:data:`TEXTURE_SHARES`). The rules (:func:`recommend`):
+The soil is described by one of: a USDA texture class (the one of the case, ``hydrology.soil_texture``, or another), *clay*, *sand*, the shares of sand, silt and clay, a median grain size d50, or the soil zones of the case (:func:`recommend_for_zones`). A texture class stands for the shares at the middle of its field in the USDA texture triangle (:data:`TEXTURE_SHARES`). The rules (:func:`recommend`):
 
 * **Sand** (sand at least 70 %, or a d50 from 0.062 to 2 mm): one non-cohesive class, bed load after van Rijn (1984a, GAIA formula 7) and, for a d50 up to 0.5 mm, suspension with the equilibrium concentration of van Rijn (1984b, formula 3). These are the formulas for the sand sizes of soils: van Rijn derived the bed-load formula for 0.2 to 2 mm and the suspended load for 0.1 to 0.5 mm.
 * **Clay** (clay at least 40 %, or a d50 below 0.062 mm): one cohesive class in suspension, eroded after Partheniades (1965) above a critical shear stress and deposited after Krone (1962), with GAIA's default parameters, which a soil needs calibrated.
@@ -12,6 +12,8 @@ The soil is described by one of: a USDA texture class (the one of the case, ``hy
 On terrain steeper than 2 % (the median slope of the catchment) the slope effect of Koch and Flokstra (1981) is switched on, which turns bed load downhill; above 20 % the formulas, derived for rivers, are far outside their range and the answer says so. The soil that can erode is one layer of ``layer_thickness`` (0.3 m, the plough layer of a field, by default) above a bed that does not erode.
 
 **A river through the catchment** (an inflow line with a discharge) narrows what TELEMAC v9.1.1 can run, measured on the test catchment of aXqua with the finite-volume kernel of the hydrology mode (2026-11-01) and stated by :func:`river_conflicts`: clear water enters over a bed that the flow erodes at its full capacity, and the finite-volume kernel applies GAIA's erosion and deposition explicitly (``init_trac.f``) with a deposition rate of the settling velocity times the Rouse ratio of near-bed to mean concentration (``prep_advection_gaia.f``, ``suspension_rouse.f``), which grows with the grain size. Suspended sand coarser than 0.15 mm then drives the concentration beyond 1000 g/l within the first steps unless GAIA's ``EQUILIBRIUM INFLOW CONCENTRATION`` brings the river in at equilibrium; together with a cohesive class that option does not help either (0.4 mm sand with clay stops with it), and it puts tens of g/l of the cohesive class into the river. Sand coarser than 0.5 mm stops also with it. Bed load without any suspended class ends in a crash of GAIA (``free()`` in ``gaia_prepare_step``) for every grain size. Without a river every one of these soils runs, so the rules apply only with one; neither the number of bed layers nor the mixture of clay and sand as such is the cause (GAIA's manual allows any combination of classes).
+
+**Soil zones.** Where the soil table of the case gives several zones, each with a texture class or the shares of sand, silt and clay, the classes are set up for the mean of the zones weighted by their area outside sealed surfaces, and both a cohesive and a non-cohesive class wherever the zones fall under different rules (a sand beside a clay), so that every zone keeps what it is made of: the build gives each zone its own share of each class, its own thickness and its own cohesive parameters (:mod:`axqua.hydrology.bed`).
 
 The values of the cohesive soil (critical shear stress 0.5 N/m2, Partheniades constant 0.001 kg/m2/s, GAIA's defaults, and a dry bulk density of 1300 kg/m3, typical of arable topsoil) are starting values and not properties of a particular soil: measured erodibility of soils spans orders of magnitude.
 """
@@ -70,6 +72,9 @@ RIVER_SAND_EQUILIBRIUM_D50 = 0.0005   # m, 0.25 to 0.5 mm ran, 1 mm stopped
 
 SOIL_KINDS = ("texture", "clay", "sand", "shares", "grain")
 
+#: What ``morphodynamics.soil`` says of a block recommended for the soil zones of the case.
+ZONES_SOIL = "soil zones"
+
 
 @dataclass
 class Recommendation:
@@ -91,6 +96,12 @@ class Recommendation:
                            dict(zip(("sand", "silt", "clay"), self.shares))),
                 "d50_mm": None if self.d50 is None else self.d50 * 1000.0,
                 "slope": self.slope}
+
+
+def rule(shares: tuple[float, float, float]) -> str:
+    """Which rule of the module docstring a soil of *shares* (sand, silt, clay in %) falls under: ``sand``, ``clay`` or ``mixed``."""
+    sand, _silt, clay = shares
+    return "sand" if sand >= SAND_SHARE else "clay" if clay >= CLAY_SHARE else "mixed"
 
 
 def texture_shares(name: str) -> tuple[float, float, float]:
@@ -121,11 +132,15 @@ def catchment_slope(cfg) -> float | None:
 def recommend(*, soil: str = "texture", texture: str | None = None,
               shares: tuple[float, float, float] | None = None,
               d50: float | None = None, layer_thickness: float = LAYER_THICKNESS,
-              slope: float | None = None) -> Recommendation:
+              slope: float | None = None, model: str | None = None) -> Recommendation:
     """The GAIA setup for a soil and a slope; see the module docstring for the rules.
 
-    *soil* is one of :data:`SOIL_KINDS`: ``texture`` (with *texture*), ``clay``, ``sand``, ``shares`` (with *shares*, sand/silt/clay in %) or ``grain`` (with *d50* in m). *slope* is the median slope [-] of the catchment, or None.
+    *soil* is one of :data:`SOIL_KINDS`: ``texture`` (with *texture*), ``clay``, ``sand``, ``shares`` (with *shares*, sand/silt/clay in %) or ``grain`` (with *d50* in m). *slope* is the median slope [-] of the catchment, or None. *model* ``mixed`` sets up a cohesive and a non-cohesive class whatever the shares (soil zones that fall under different rules).
     """
+    if model not in (None, "mixed"):
+        raise ValueError(f"model is None or 'mixed', not {model!r}")
+    if model == "mixed" and soil == "grain":
+        raise ValueError("a soil of one grain size has no mixture of classes")
     if soil not in SOIL_KINDS:
         raise ValueError(f"the soil is one of {', '.join(SOIL_KINDS)}, not {soil!r}")
     if layer_thickness is None or not layer_thickness > 0:
@@ -172,9 +187,7 @@ def recommend(*, soil: str = "texture", texture: str | None = None,
         model = ("gravel" if d50 > GRAVEL_D50 else "clay" if d50 < MUD_D50 else "sand")
         grain = float(d50)
     else:
-        sand, silt, clay = shares
-        model = ("sand" if sand >= SAND_SHARE else
-                 "clay" if clay >= CLAY_SHARE else "mixed")
+        model = model or rule(shares)
         grain = SAND_D50
     sand_reason = ("van Rijn (1984a) derived the bed-load formula for grains of 0.2 to "
                    "2 mm and van Rijn (1984b) the suspended load for 0.1 to 0.5 mm, the "
@@ -337,6 +350,13 @@ def river_conflicts(m) -> list[tuple[str, str]]:
     return out
 
 
+def _zones_quietly(cfg) -> ZoneSoils | None:
+    try:
+        return case_zone_soils(cfg)
+    except Exception:  # noqa: BLE001 - the checkup names a soil that cannot be read
+        return None
+
+
 def has_river(cfg) -> bool:
     """Whether water flows into the model through an inflow line of the liquid boundaries."""
     if cfg.boundaries.liquid_boundaries is None:
@@ -349,11 +369,146 @@ def has_river(cfg) -> bool:
         return False
 
 
+@dataclass
+class ZoneSoils:
+    """What the soil zones of a case are made of, for :func:`recommend_for_zones`."""
+
+    shares: dict[int, tuple[float, float, float]]     # zone -> sand, silt, clay [%]
+    weights: dict[int, float]                         # zone -> share of the area
+    unknown: list[int]                                # zones that say nothing of it
+
+    @property
+    def mean(self) -> tuple[float, float, float]:
+        """The shares of the zones, weighted by their area (equally where no zone has one)."""
+        weights = {z: self.weights.get(z, 0.0) for z in self.shares}
+        total = sum(weights.values())
+        if not total > 0:
+            weights, total = {z: 1.0 for z in self.shares}, float(len(self.shares))
+        return tuple(sum(weights[z] * self.shares[z][i] for z in self.shares) / total
+                     for i in range(3))
+
+    @property
+    def rules(self) -> dict[int, str]:
+        return {z: rule(v) for z, v in self.shares.items()}
+
+
+def zone_shares(zone) -> tuple[float, float, float] | None:
+    """The shares of sand, silt and clay [%] of a soil zone: its own columns, else those of its texture class; None for a sealed zone, a zone given as class fractions and a zone without either."""
+    if zone.sealed or zone.sediment.fractions is not None:
+        return None
+    if zone.sediment.shares is not None:
+        return tuple(float(v) for v in zone.sediment.shares)
+    key = " ".join(str(zone.texture).lower().replace("_", " ").replace("-", " ").split())
+    return TEXTURE_SHARES.get(key)
+
+
+def zone_areas(cfg, zones) -> dict[int, float]:
+    """The share of the catchment of each soil zone, sealed surfaces left out, counted on a grid of about 20,000 points with the rule the nodes of the mesh follow (:func:`axqua.hydrology.soil.node_zones`)."""
+    import numpy as np
+    import shapely
+
+    from axqua.hydrology import soil
+    from axqua.solvers.telemac.mesh import roi_polygon
+
+    if cfg.hydrology.soil_zones is None and cfg.hydrology.sealed_surfaces is None:
+        return {zid: 1.0 / len(zones) for zid in zones}
+    poly = roi_polygon(cfg)
+    minx, miny, maxx, maxy = poly.bounds
+    step = math.sqrt(poly.area / 20_000.0)
+    gx, gy = np.meshgrid(np.arange(minx + step / 2, maxx, step),
+                         np.arange(miny + step / 2, maxy, step))
+    x, y = gx.ravel(), gy.ravel()
+    inside = shapely.contains_xy(poly, x, y)
+    ids, sealed = soil.node_zones(cfg, x[inside], y[inside], zones)
+    ids = ids[~sealed]
+    if not ids.size:
+        return {}
+    return {int(z): float(np.mean(ids == z)) for z in np.unique(ids)}
+
+
+def case_zone_soils(cfg) -> ZoneSoils | None:
+    """What the soil zones of the case are made of, or None where the case has one soil (no soil table of several zones)."""
+    from axqua.hydrology import soil
+
+    h = cfg.hydrology
+    if h.soil_table is None:
+        return None
+    zones = soil.case_zones(cfg)
+    if len(zones) < 2:
+        return None
+    weights = zone_areas(cfg, zones)
+    present = [z for z in zones if weights.get(z, 0.0) > 0] or list(zones)
+    shares = {z: zone_shares(zones[z]) for z in present}
+    return ZoneSoils(shares={z: v for z, v in shares.items() if v is not None},
+                     weights={z: weights.get(z, 0.0) for z in present},
+                     unknown=[z for z, v in shares.items()
+                              if v is None and not zones[z].sealed])
+
+
+def recommend_for_zones(cfg, *, layer_thickness: float = LAYER_THICKNESS,
+                        slope: float | None = None) -> Recommendation:
+    """The GAIA setup for the soil zones of the case: the classes for the mean of the zones weighted by their area, a cohesive and a non-cohesive class wherever the zones fall under different rules."""
+    found = case_zone_soils(cfg)
+    if found is None:
+        raise ValueError("the soil zones need a soil table of several zones "
+                         "(hydrology.soil_table with hydrology.soil_zones)")
+    if not found.shares:
+        raise ValueError("no soil zone says what it is made of: give each zone a "
+                         "texture class or the columns sand, silt and clay in the soil "
+                         "table")
+    rules = found.rules
+    mixed = len(set(rules.values())) > 1
+    answer = recommend(soil="shares", shares=found.mean, layer_thickness=layer_thickness,
+                       slope=slope, model="mixed" if mixed else None)
+    answer.settings["morphodynamics.soil"] = ZONES_SOIL
+    listing = ", ".join(
+        f"zone {z} " + "{:.0f}/{:.0f}/{:.0f} %".format(*found.shares[z])
+        + f" ({100 * found.weights.get(z, 0.0):.0f} % of the area)"
+        for z in sorted(found.shares))
+    reasons = [f"The case has {len(found.weights)} soil zones (sand/silt/clay: {listing}). "
+               "The classes are set up for their mean weighted by area; the build gives "
+               "each zone its own share of each class, and keeps the thickness and the "
+               "cohesive parameters a zone has in the soil table."]
+    if mixed:
+        reasons.append("The zones fall under different rules ("
+                       + ", ".join(f"zone {z} {r}" for z, r in sorted(rules.items()))
+                       + "), so a cohesive and a non-cohesive class are set up, and each "
+                       "zone keeps what it is made of.")
+    answer.reasons[:0] = reasons
+    if found.unknown:
+        answer.warnings.append(
+            "Soil zone(s) " + ", ".join(str(z) for z in found.unknown) + " give neither "
+            "a texture class nor the shares of sand, silt and clay, and take the shares "
+            "of the block.")
+    return answer
+
+
 def recommend_for_case(cfg, *, slope: float | None = None, **options) -> Recommendation:
-    """:func:`recommend` with the slope of the case's terrain (or *slope*, when the caller knows it already), and its texture class where none is given."""
-    if options.get("soil", "texture") == "texture" and not options.get("texture"):
-        options["texture"] = getattr(cfg.hydrology, "soil_texture", None) or "loam"
-    answer = recommend(slope=catchment_slope(cfg) if slope is None else slope, **options)
+    """:func:`recommend` with the slope of the case's terrain (or *slope*, when the caller knows it already); the soil zones of the case (``soil`` ``zones``, and where no texture class is given and the case has them), else its texture class where none is given."""
+    soil = options.get("soil", "texture")
+    zones = None
+    if soil == "zones" or (soil == "texture" and not options.get("texture")):
+        zones = case_zone_soils(cfg)
+        if soil == "zones" and zones is None:
+            raise ValueError("the case has no soil zones: a soil table of several zones "
+                             "with hydrology.soil_zones")
+        if zones is not None and not zones.shares and soil != "zones":
+            zones = None
+    slope = catchment_slope(cfg) if slope is None else slope
+    if zones is not None:
+        answer = recommend_for_zones(cfg, slope=slope, layer_thickness=options.get(
+            "layer_thickness", LAYER_THICKNESS))
+    else:
+        if soil == "texture" and not options.get("texture"):
+            options["texture"] = getattr(cfg.hydrology, "soil_texture", None) or "loam"
+        answer = recommend(slope=slope, **options)
+        other = _zones_quietly(cfg)
+        if other is not None and len(other.shares) > 1:
+            answer.warnings.append(
+                "The soil table gives the soil zones their own texture classes or shares "
+                "of sand, silt and clay, and the build gives each zone those shares of the "
+                "classes, not the soil chosen here. Describe the soil by its zones "
+                "(--soil zones) to set up the classes for them.")
     if has_river(cfg):
         from axqua.config import Morphodynamics
 

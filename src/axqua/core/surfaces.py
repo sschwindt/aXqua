@@ -6,7 +6,7 @@ That module explains why a *structure* needs no STL: axqua writes its own mesh, 
 dam only has to say where its footprint is and how high it stands. Nothing there
 changes. What this module addresses is the other direction - a case whose **terrain
 itself arrives as CAD**, because the thing being modeled was designed rather than
-surveyed. A fish pass, a culvert, a flume, a spillway: there is no DEM of it, and
+surveyed. A fishway, a culvert, a flume, a spillway: there is no DEM of it, and
 there never will be, because it exists as a construction drawing.
 
 The design decision is therefore *not* to teach the meshers about triangles. It is to
@@ -534,7 +534,7 @@ def wall_footprints(surface: Surface, *, min_slope_deg: float = WALL_MIN_SLOPE_D
     Burning the edges alone was the original rule and it is wrong for any wall with a
     thickness: a closed CAD solid has a vertical facet on each face, so a 0.30 m
     concrete wall arrived as two ribbons 3-4 cm wide with its 0.24 m core left open.
-    Measured on the Munich fish pass, that put 2.9 m of stagnant water *inside* the
+    Measured on the Munich fishway, that put 2.9 m of stagnant water *inside* the
     walls (a free surface 2 m above the channel one cell away, which is what a rigid
     lid cannot carry) and opened a phantom conduit beside the pass carrying 15-57% of
     the discharge. Casting rays across the 14 baffles, the old rule found three
@@ -561,7 +561,7 @@ def wall_footprints(surface: Surface, *, min_slope_deg: float = WALL_MIN_SLOPE_D
     # A vertical facet has no area in plan, so the scan conversion in _burn_block
     # cannot see it. Burn its three edges instead, sampled along their own length:
     # marking only the corners would leave the middle of a long wall unburned, which
-    # is exactly what a fish-pass sidewall is - two triangles spanning several meters.
+    # is exactly what a fishway sidewall is - two triangles spanning several meters.
     a, b, c = walls.triangles[:, 0], walls.triangles[:, 1], walls.triangles[:, 2]
     for start, end in ((a, b), (b, c), (c, a)):
         span = np.hypot(end[:, 0] - start[:, 0], end[:, 1] - start[:, 1]).max()
@@ -586,7 +586,7 @@ def wall_footprints(surface: Surface, *, min_slope_deg: float = WALL_MIN_SLOPE_D
     # the caps: a wall modeled as an extruded surface has no bottom cap to project.
     #
     # The fill cannot swallow water. A region only counts as enclosed if no path
-    # reaches the array border, and a fish-pass pool always has its slots open.
+    # reaches the array border, and a fishway pool always has its slots open.
     core = ndimage.binary_fill_holes(filled) & ~filled
     if core.any():
         log.debug("%s: filled %.3g m2 of wall body enclosed by its own faces",
@@ -644,7 +644,7 @@ def _close(mask: np.ndarray) -> np.ndarray:
     """One-cell binary closing: fill gaps a cell wide without growing the outline.
 
     A dilation fills the same gaps but also fattens every wall by a cell on each side,
-    which on a fish pass is taken straight out of the slot between two walls. The
+    which on a fishway is taken straight out of the slot between two walls. The
     union with *mask* keeps the operation extensive at the array border, where the
     erosion would otherwise eat the outermost row.
     """

@@ -39,29 +39,29 @@ msgstr "L'utilisateur indique pour chaque paramètre de calage la plage dans laq
 msgid "The direct evaluation of Bayes' theorem requires many thousands of model runs, which is not feasible for a model that runs for hours. HydroBayesCal therefore replaces the model by a **surrogate model**, in the following steps:"
 msgstr "L'évaluation directe du théorème de Bayes nécessite plusieurs milliers de parcours de modèles, ce qui n'est pas possible pour un modèle qui fonctionne pendant des heures. HydroBayesCal remplace donc le modèle par un **modèle de substitution**, dans les étapes suivantes :"
 
-# machine translation: argos 355f5d222697
-msgid "The numerical model is run for a limited number of parameter combinations that are spread over the prior ranges (30 by default)."
-msgstr "Le modèle numérique est exécuté pour un nombre limité de combinaisons de paramètres réparties sur les plages distribution a priori (30 par défaut)."
+# machine translation: argos f3fb02401095
+msgid "The numerical model is run for a limited number of parameter combinations that are spread evenly over the prior ranges (30 by default, a Sobol sequence)."
+msgstr "Le modèle numérique est exécuté pour un nombre limité de combinaisons de paramètres réparties uniformément sur les plages distribution a priori (30 par défaut, une séquence Sobol)."
 
 # machine translation: argos 0f29ae157fa8
 msgid "A Gaussian process emulator is trained with these runs. The emulator is a statistical model that predicts the result of the numerical model for any parameter combination within a fraction of a second, together with the uncertainty of its own prediction (Rasmussen and Williams 2006)."
 msgstr "Un émulateur de processus gaussien est formé avec ces pistes. L'émulateur est un modèle statistique qui prédit le résultat du modèle numérique pour toute combinaison de paramètres dans une fraction de seconde, ainsi que l'incertitude de sa propre prédiction (Rasmussen et Williams, 2006)."
 
-# machine translation: argos 7c6977361472
-msgid "The emulator is evaluated for thousands of parameter combinations to compute the posterior distribution."
-msgstr "L'émulateur est évalué pour des milliers de combinaisons de paramètres pour calculer la distribution a posteriori."
+# machine translation: argos ace31bd7d47a
+msgid "The emulator is evaluated for thousands of random parameter combinations from the prior ranges, the **prior sample**. The posterior distribution is the part of this sample that agrees with the measurements, within their errors."
+msgstr "L'émulateur est évalué pour des milliers de combinaisons de paramètres aléatoires provenant des gammes distribution a priori, l'échantillon **distribution a priori**. La distribution a posteriori est la partie de cet échantillon qui correspond aux mesures, dans leurs erreurs."
 
-# machine translation: argos 471d7c2f9339
-msgid "**Bayesian active learning** selects the parameter combination at which one additional run of the numerical model improves the emulator the most. The model is run for this combination, and the emulator is trained again (Oladyshkin et al. 2020)."
-msgstr "**Bayesian active learning** sélectionne la combinaison de paramètres à laquelle un tour supplémentaire du modèle numérique améliore le plus l'émulateur. Le modèle est exécuté pour cette combinaison, et l'émulateur est à nouveau formé (Oladyshkin et al. 2020)."
+# machine translation: argos b7a71117ad31
+msgid "**Bayesian active learning** scores 2,000 unused combinations of the prior sample by how much one run of the numerical model there would change the posterior, and selects the highest score (Oladyshkin et al. 2020). The model is run for this combination, and the emulator is trained again. The selected runs gather where the posterior is, because the score favors combinations whose predictions come close to the measurements, but they are taken from the prior sample, not drawn from the posterior."
+msgstr "**L'apprentissage actif bayesien** obtient 2 000 combinaisons inutilisées de l'échantillon distribution a priori en fonction du nombre d'exécutions du modèle numérique qui modifierait la distribution a posteriori et choisirait le score le plus élevé (Oladyshkin et al. 2020). Le modèle est exécuté pour cette combinaison, et l'émulateur est à nouveau entraîné. Les parcours sélectionnés se rassemblent là où se trouve la distribution a posteriori, car le score favorise des combinaisons dont les prédictions se rapprochent des mesures, mais elles sont tirées de l'échantillon distribution a priori, non tiré de la distribution a posteriori."
 
 # machine translation: argos f39ec3cb55cd
 msgid "Steps 3 and 4 are repeated until the selected number of runs is reached (50 by default)."
 msgstr "Les étapes 3 et 4 sont répétées jusqu'à ce que le nombre d'exécutions sélectionné soit atteint (50 par défaut)."
 
-# machine translation: argos 33dbaecad331
-msgid "In this way, a few dozen model runs are sufficient where a direct Bayesian calibration would require thousands. Applications to reservoir models are documented by Mouris et al. (2023) and Schwindt et al. (2023)."
-msgstr "De cette façon, quelques dizaines de modèles sont suffisants où un calage bayésien direct nécessiterait des milliers. Les applications aux modèles de réservoir sont documentées par Mouris et al. (2023) et Schwindt et al. (2023)."
+# machine translation: argos a71a6c322a13
+msgid "In this way, a few dozen model runs are sufficient where a direct Bayesian calibration would require thousands. The prior sample is drawn with a fixed seed (``random_seed`` in the emitted ``config_Telemac.py``), so a repeated calibration or a restart gives the same posterior. ``calibration-report.json`` lists under ``sampling`` how many parameter sets each step used and where they come from. The calibrated value of a parameter is the tallest bar of its posterior histogram; HydroBayesCal's log gives the median of bootstrapped histogram peaks instead, which can differ a little. Applications to reservoir models are documented by Mouris et al. (2023) and Schwindt et al. (2023)."
+msgstr "De cette façon, quelques dizaines de modèles sont suffisants où un calage bayésien direct nécessiterait des milliers. L'échantillon de distribution a priori est prélevé avec une graine fixe (``random_seed`` dans l'échantillon émis ``config_Telemac.py``), de sorte qu'un calage répété ou un redémarrage donne la même distribution a posteriori. ``calibration-report.json`` listes sous ``sampling`` combien de paramètres définit chaque étape utilisée et d'où ils viennent. La valeur calibrée d'un paramètre est la barre la plus haute de son histogramme Distribution A A Posteriori ; le log d'HydroBayeCal donne plutôt la médiane des pics d'histogramme piégés, qui peuvent différer un peu. Les applications aux modèles de réservoir sont documentées par Mouris et al. (2023) et Schwindt et al. (2023)."
 
 # machine translation: argos aad197edd450
 msgid "Ground truth data setup"
@@ -695,9 +695,9 @@ msgstr "Le coefficient de corrélation entre les valeurs modélisées et mesuré
 msgid "Share within the measurement error"
 msgstr "Partager dans l'erreur de mesure"
 
-# machine translation: argos e59c892d59a6
-msgid "The share of points at which model and measurement differ by no more than the error of the measurement. The error is that of the instrument combined with the relative ``measurement_error`` of the calibration. About 68 % are expected for a model without systematic deviation, and about 95 % within twice the error."
-msgstr "La part des points où le modèle et la mesure ne diffèrent que par l'erreur de la mesure. L'erreur est celle de l'instrument combiné avec le relatif ``measurement_error`` du calage. Environ 68 % sont attendus pour un modèle sans déviation systématique, et environ 95 % dans le double de l'erreur."
+# machine translation: argos 008bf04a36d0
+msgid "The share of points at which model and measurement differ by no more than the error of the measurement. The error is that of the instrument combined with the relative ``measurement_error`` of the calibration, as HydroBayesCal weighs a point. From HydroBayesCal 1.16.0 on, a quantity measured from a datum, such as a water level, a bed elevation or a temperature, gets no relative share, because 10 % of a water level of 816 m would be 82 m; its error is that of the instrument alone. About 68 % are expected for a model without systematic deviation, and about 95 % within twice the error."
+msgstr "La part des points où le modèle et la mesure ne diffèrent que par l'erreur de la mesure. L'erreur est celle de l'instrument combiné avec le relatif ``measurement_error`` du calage, comme HydroBayesCal pèse un point. À partir d'HydroBayeCal 1.16.0, une quantité mesurée à partir d'un datum, tel qu'un niveau d'eau, une cote du fond ou une température, n'obtient aucune part relative, puisque 10 % d'un niveau d'eau de 816 m serait 82 m ; son erreur est celle de l'instrument seul. Environ 68 % sont attendus pour un modèle sans déviation systématique, et environ 95 % dans le double de l'erreur."
 
 # machine translation: argos 9edb2cb6452d
 msgid "The validation also states the remaining difference between inflow and outflow at the end of its run. If this difference exceeds the tolerance of the case, the run had not reached a steady state, and the ``duration`` of the validation situation has to be increased."

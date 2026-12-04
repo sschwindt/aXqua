@@ -231,10 +231,15 @@ The hydrology checkup of a case in hydrology mode (*Check* on the sub-tab *Simul
 ``Bed load without any class in suspension stops GAIA at a river inflow`` or ``Suspended sand of ... mm ... stops TELEMAC at a river inflow``
     The case has a river that flows into the model through an inflow line, and its sediment setup is one that TELEMAC v9.1.1 cannot run there. The river brings clear water over a bed that the flow erodes at its full capacity, and the finite-volume kernel applies GAIA's erosion and deposition explicitly, so the concentration of coarse suspended sand overshoots beyond 1000 g/l within the first time steps and TELEMAC stops at its limit values; bed load without any class in suspension ends in a crash of GAIA. With a river, the suspended sand can be 0.15 mm at most when the soil also has a cohesive class or the river brings clear water, and 0.5 mm at most when the soil is sand only and the river enters at equilibrium (``morphodynamics.equilibrium_inflow``). Follow the remedy of the message, or leave the river line out of the liquid boundaries. Without a river, all these soils run (:ref:`hydrology-sediment`).
 
+.. _axqua-hydrology-soil-sediment-invalid:
+
+``soil zone ...: fraction_... is given but the case has ... sediment class(es)``
+    The soil table gives a soil zone more columns ``fraction_1``, ``fraction_2``, ... than the case has sediment classes. They are the shares of the classes of ``morphodynamics.sediment_classes``, in their order: give one per class, or describe the zone by the shares ``sand``, ``silt`` and ``clay`` (:ref:`soil zones <hydrology-soil-sediment>`).
+
 .. _axqua-hydrology-soil-invalid:
 
 ``Soil zone ...`` or ``The soil cannot be read``
-    A value of the soil table is impossible (a negative Ks, a suction head above 1 m, which is usually a value in centimeters, or a water content at the start above saturation), a texture class is unknown, or a zone number of the soil layer is missing from the table.
+    A value of the soil table is impossible (a negative Ks, a suction head above 1 m, which is usually a value in centimeters, or a water content at the start above saturation), a texture class is unknown, or a zone number of the soil layer is missing from the table. The sediment columns of a zone are checked too: only one or two of ``sand``, ``silt`` and ``clay``, a negative share or thickness, a critical shear stress of zero, or a dry density outside 100 to 2650 kg/m³ (:ref:`soil zones <hydrology-soil-sediment>`).
 
 Profile of this computer
 ------------------------
@@ -302,7 +307,7 @@ TELEMAC stops at the first time step with a message of the subroutine ``DEBIMP``
     The water depth or a velocity component left the range that the keyword ``LIMIT VALUES`` of the steering file allows, which is 1000 m/s for the velocity. Such a value is a numerical instability and not a flow. TELEMAC-2D itself ends such a run without an error code, so aXqua reads the stop from the listing and marks the job as ``FAILED``. The message states the quantity, its value, the coordinates of the mesh node, and the simulated time. Inspect the mesh, the bed elevation, and the initial water depth at these coordinates in QGIS. Common causes are a sink or an open boundary on cells that are almost dry, an initial water surface that is far from the steady one, and a time step that is too large (``hydrodynamics.desired_courant``). Internal exchange lines that are applied as source regions with a fixed rate (``boundaries.internal_sources: true``) can cause this stop at the first time step, because the discharge is then withdrawn from a narrow strip regardless of the water depth. Use the block ``gain_lose`` instead, which limits the withdrawal by the water depth (:ref:`preprocessing-telemac-choices`).
 
 ``RIGID LID DOES NOT APPLY HERE``
-    The water surface of the TELEMAC result drops in steps that exceed the local water depth, for example at the slots of a fish pass. A fixed lid cannot represent such a water surface. Use ``openfoam.mode: vof`` for this case (:ref:`preprocessing-openfoam-choices`).
+    The water surface of the TELEMAC result drops in steps that exceed the local water depth, for example at the slots of a fishway. A fixed lid cannot represent such a water surface. Use ``openfoam.mode: vof`` for this case (:ref:`preprocessing-openfoam-choices`).
 
 Jobs
 ----

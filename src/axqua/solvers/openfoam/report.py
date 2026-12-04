@@ -540,7 +540,7 @@ def _patch_area(path: Path) -> float:
 #: which is why the build warns here rather than refusing.
 LID_STEP_WARN = 0.5
 #: ...and above this the prescribed surface steps further than the water is deep -
-#: a weir, a drop structure, or the slots of a fish pass. The build REFUSES here
+#: a weir, a drop structure, or the slots of a fishway. The build REFUSES here
 #: unless ``openfoam.allow_stepped_lid`` is set; the verdict reaches the result
 #: either way.
 #:

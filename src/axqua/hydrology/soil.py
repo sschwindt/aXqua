@@ -5,12 +5,15 @@ Green-Ampt needs four soil numbers: the saturated hydraulic conductivity ``Ks``,
 Where no measurements exist, Rawls, Brakensiek and Miller (1983, Journal of Hydraulic Engineering 109(1), Table 2) give mean values for the eleven USDA texture classes, which is what :data:`RAWLS_1983` holds, checked against the scan of the paper: total porosity (used as ``theta_s``), effective porosity (``theta_s`` minus the residual water content), suction and conductivity. Their conductivity is the Green-Ampt value, about half the saturated conductivity of a sample, as the paper derives it. Pure silt has no row (too few samples); it takes the silt loam values.
 
 ``theta_i`` is the one number that belongs to the event and not to the soil. It comes from the soil table, from ``hydrology.initial_water_content`` (for example the ERA5-Land soil moisture at the start of the event, which the data wizard fetches), or else from ``hydrology.initial_saturation``: the effective saturation, 0 for a soil at its residual water content and 1 for a saturated one.
+
+The soil table may also describe the soil that the runoff erodes, zone by zone (:class:`ZoneSediment`): the shares of sand, silt and clay, the share of each sediment class, the thickness of the soil that can erode and the parameters of its cohesive part. :mod:`axqua.hydrology.bed` turns them into the bed of GAIA at each node.
 """
 
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 
 import numpy as np
@@ -100,9 +103,83 @@ def classify_texture(sand, silt, clay) -> np.ndarray:
     return out
 
 
+@dataclass(frozen=True)
+class ZoneSediment:
+    """What the soil table says about the soil of a zone that the runoff erodes; every value is optional.
+
+    ``sand``, ``silt`` and ``clay`` are the shares of the grain sizes [%, any scale]; ``fractions`` the share of each sediment class of the case, in the order of ``morphodynamics.sediment_classes`` (the columns ``fraction_1``, ``fraction_2``, ...). The other four are named like the keys of the block ``morphodynamics`` they replace for the zone: ``layer_thickness`` [m], ``mud_erosion_shear`` [N/m2], ``partheniades`` [kg/m2/s] and ``mud_concentration``, the dry density of the cohesive soil [kg/m3].
+    """
+
+    sand: float | None = None
+    silt: float | None = None
+    clay: float | None = None
+    fractions: tuple[float, ...] | None = None
+    layer_thickness: float | None = None
+    mud_erosion_shear: float | None = None
+    partheniades: float | None = None
+    mud_concentration: float | None = None
+
+    @property
+    def given(self) -> bool:
+        """Whether the zone says anything about its sediment."""
+        return any(getattr(self, f.name) is not None for f in fields(self))
+
+    @property
+    def shares(self) -> tuple[float, float, float] | None:
+        """Sand, silt and clay in % (summing to 100), or None where the row gives none."""
+        values = (self.sand, self.silt, self.clay)
+        if all(v is None for v in values):
+            return None
+        total = sum(v or 0.0 for v in values)
+        return tuple(100.0 * (v or 0.0) / total for v in values)
+
+    def problems(self) -> list[str]:
+        out = []
+        given = [v for v in (self.sand, self.silt, self.clay) if v is not None]
+        if given and len(given) < 3:
+            out.append("the shares of sand, silt and clay are given in part; give all "
+                       "three (a share of none is 0)")
+        if any(v < 0 for v in given) or (len(given) == 3 and not sum(given) > 0):
+            out.append(f"the shares of sand, silt and clay ({self.sand}, {self.silt}, "
+                       f"{self.clay}) are no composition")
+        if self.fractions is not None and (any(v < 0 for v in self.fractions)
+                                           or not sum(self.fractions) > 0):
+            out.append(f"the fractions of the sediment classes {list(self.fractions)} "
+                       "are no composition")
+        if self.layer_thickness is not None and not self.layer_thickness >= 0:
+            out.append(f"layer_thickness is {self.layer_thickness!r} m; the soil that "
+                       "can erode is 0 m thick or more")
+        if self.mud_erosion_shear is not None and not self.mud_erosion_shear > 0:
+            out.append(f"mud_erosion_shear is {self.mud_erosion_shear!r} N/m2; a "
+                       "critical shear stress is above zero")
+        if self.partheniades is not None and not self.partheniades >= 0:
+            out.append(f"partheniades is {self.partheniades!r} kg/m2/s; it cannot be "
+                       "negative")
+        if self.mud_concentration is not None and not 100.0 <= self.mud_concentration <= 2650.0:
+            out.append(f"mud_concentration is {self.mud_concentration!r} kg/m3; the dry "
+                       "density of a soil lies between about 100 (fresh mud) and 2000 "
+                       "(compacted), and below the 2650 of the grains")
+        return out
+
+
+#: The columns of the soil table that describe the sediment of a zone, with the names they may also have: ``ZoneSediment`` field -> column names (lower case, spaces as underscores).
+SEDIMENT_COLUMNS: dict[str, tuple[str, ...]] = {
+    "sand": ("sand", "sand_pct", "sand_percent"),
+    "silt": ("silt", "silt_pct", "silt_percent"),
+    "clay": ("clay", "clay_pct", "clay_percent"),
+    "layer_thickness": ("layer_thickness", "layer_thickness_m", "erodible_depth_m"),
+    "mud_erosion_shear": ("mud_erosion_shear", "critical_shear", "tau_ce"),
+    "partheniades": ("partheniades", "erosion_rate"),
+    "mud_concentration": ("mud_concentration", "dry_density"),
+}
+
+#: A column with the share of one sediment class: ``fraction_1``, ``fraction 2``, ``fraction3``.
+FRACTION_COLUMN = re.compile(r"^fraction_?(\d+)$")
+
+
 @dataclass
 class ZoneSoil:
-    """The Green-Ampt parameters of one soil zone."""
+    """The Green-Ampt parameters of one soil zone, and what the table says about its sediment."""
 
     zone_id: int
     ks_mm_h: float
@@ -110,6 +187,12 @@ class ZoneSoil:
     theta_s: float
     theta_i: float
     texture: str = ""
+    sediment: ZoneSediment = field(default_factory=ZoneSediment)
+
+    @property
+    def sealed(self) -> bool:
+        """A sealed zone (``texture: sealed``): no infiltration, and no soil that can erode."""
+        return self.texture.strip().lower() in ("sealed", "impervious")
 
     @property
     def dtheta(self) -> float:
@@ -151,7 +234,8 @@ def _number(value) -> float | None:
 def zone_soil(zone_id: int, *, texture_name: str | None = None, ks_mm_h=None,
               suction_m=None, theta_s=None, theta_i=None,
               initial_water_content: float | None = None,
-              initial_saturation: float = 0.3) -> ZoneSoil:
+              initial_saturation: float = 0.3,
+              sediment: ZoneSediment | None = None) -> ZoneSoil:
     """Fill what a row does not give from its texture class, then ``theta_i``.
 
     A sealed zone (``texture: sealed``) has ``Ks = 0`` and takes the rest from loam, since without conductivity the other values do nothing.
@@ -180,13 +264,17 @@ def zone_soil(zone_id: int, *, texture_name: str | None = None, ks_mm_h=None,
     if ti is None:
         residual = row.theta_r if row is not None else 0.0
         ti = residual + float(initial_saturation) * (ts - residual)
+    sediment = sediment or ZoneSediment()
+    problems = sediment.problems()
+    if problems:
+        raise ValueError(f"soil zone {zone_id}: " + "; ".join(problems))
     return ZoneSoil(int(zone_id), float(ks), float(psi), float(ts), float(ti),
-                    texture=name)
+                    texture=name, sediment=sediment)
 
 
 def read_soil_table(path: str | Path, *, initial_water_content: float | None = None,
                     initial_saturation: float = 0.3) -> dict[int, ZoneSoil]:
-    """Read ``zone_id, texture, ks_mm_h, suction_m, theta_s, theta_i`` (CSV or Excel).
+    """Read ``zone_id, texture, ks_mm_h, suction_m, theta_s, theta_i`` (CSV or Excel), and the sediment columns of :data:`SEDIMENT_COLUMNS` and ``fraction_<n>`` where the table has them.
 
     Any column but ``zone_id`` may be missing or empty; what a row does not give comes from its texture class.
     """
@@ -206,6 +294,12 @@ def read_soil_table(path: str | Path, *, initial_water_content: float | None = N
                "suction_m": col("suction_m", "suction", "psi", "psi_m"),
                "theta_s": col("theta_s", "porosity", "thetas"),
                "theta_i": col("theta_i", "thetai", "initial_water_content")}
+    sediment_columns = {key: col(*names) for key, names in SEDIMENT_COLUMNS.items()}
+    fraction_columns = sorted(((int(m.group(1)), c) for n, c in cols.items()
+                               if (m := FRACTION_COLUMN.match(n))), key=lambda kc: kc[0])
+    if fraction_columns and [k for k, _ in fraction_columns][0] < 1:
+        raise ValueError(f"{path.name}: the sediment classes are counted from 1 "
+                         "(fraction_1 is the first class)")
     out = {}
     for _, row in frame.iterrows():
         ident = _number(row[zid])
@@ -214,21 +308,43 @@ def read_soil_table(path: str | Path, *, initial_water_content: float | None = N
         values = {key: (row[c] if c is not None else None) for key, c in columns.items()}
         if isinstance(values["texture_name"], float):
             values["texture_name"] = None
+        sediment = {key: _number(row[c]) for key, c in sediment_columns.items()
+                    if c is not None}
+        if fraction_columns:
+            given = {k: _number(row[c]) for k, c in fraction_columns}
+            if any(v is not None for v in given.values()):
+                # a class the row leaves empty has no share in the zone
+                sediment["fractions"] = tuple(given.get(k) or 0.0
+                                              for k in range(1, max(given) + 1))
         out[int(ident)] = zone_soil(int(ident), initial_water_content=initial_water_content,
-                                    initial_saturation=initial_saturation, **values)
+                                    initial_saturation=initial_saturation,
+                                    sediment=ZoneSediment(**sediment), **values)
     if not out:
         raise ValueError(f"{path.name}: no soil zones")
     return out
 
 
 def write_soil_table(path: str | Path, zones: dict[int, ZoneSoil]) -> Path:
+    """Write the soil table :func:`read_soil_table` reads back, with the sediment columns that any zone gives."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    frame = pd.DataFrame([{"zone_id": z.zone_id, "texture": z.texture,
-                           "ks_mm_h": round(z.ks_mm_h, 4), "suction_m": round(z.suction_m, 4),
-                           "theta_s": round(z.theta_s, 4), "theta_i": round(z.theta_i, 4)}
-                          for z in sorted(zones.values(), key=lambda z: z.zone_id)])
-    frame.to_csv(path, index=False)
+    ordered = sorted(zones.values(), key=lambda z: z.zone_id)
+    used = [key for key in SEDIMENT_COLUMNS
+            if any(getattr(z.sediment, key) is not None for z in ordered)]
+    classes = max((len(z.sediment.fractions) for z in ordered
+                   if z.sediment.fractions is not None), default=0)
+    rows = []
+    for z in ordered:
+        row = {"zone_id": z.zone_id, "texture": z.texture,
+               "ks_mm_h": round(z.ks_mm_h, 4), "suction_m": round(z.suction_m, 4),
+               "theta_s": round(z.theta_s, 4), "theta_i": round(z.theta_i, 4)}
+        row.update({key: getattr(z.sediment, key) for key in used})
+        for k in range(classes):
+            shares = z.sediment.fractions
+            row[f"fraction_{k + 1}"] = (shares[k] if shares is not None and k < len(shares)
+                                        else None)
+        rows.append(row)
+    pd.DataFrame(rows).to_csv(path, index=False)
     return path
 
 
@@ -257,31 +373,27 @@ def case_zones(cfg) -> dict[int, ZoneSoil]:
                      "hydrology.soil_texture")
 
 
-def node_soil(cfg, x: np.ndarray, y: np.ndarray) -> NodeSoil:
-    """Green-Ampt fields per node from the soil zones and the sealed surfaces.
+def node_zones(cfg, x: np.ndarray, y: np.ndarray,
+               zones: dict[int, ZoneSoil]) -> tuple[np.ndarray, np.ndarray]:
+    """The soil zone of each node and whether it lies under a sealed surface.
 
-    Without ``soil_zones`` every node takes the one zone of the table (or the uniform texture). With them, each node takes the zone of the polygon it lies in, or of the nearest polygon just outside; a node under a sealed surface gets ``Ks = 0``.
+    Without ``soil_zones`` every node takes the one zone of the table. With them, each node takes the zone of the polygon it lies in, or of the nearest polygon just outside.
     """
     import geopandas as gpd
 
     h = cfg.hydrology
-    if h.infiltration == "none":
-        n = x.size
-        return NodeSoil(np.zeros(n), np.zeros(n), np.zeros(n), np.zeros(n, dtype=int),
-                        sealed_nodes=n)
-    zones = case_zones(cfg)
     points = gpd.GeoDataFrame(geometry=gpd.points_from_xy(x, y),
                               crs=f"EPSG:{cfg.crs_epsg}")
     if h.soil_zones is not None:
         layer = gpd.read_file(h.soil_zones)
         if layer.crs is not None and layer.crs.to_epsg() != cfg.crs_epsg:
             layer = layer.to_crs(epsg=cfg.crs_epsg)
-        field = next((c for c in layer.columns
-                      if str(c).lower() == str(h.soil_zone_field).lower()), None)
-        if field is None:
+        field_name = next((c for c in layer.columns
+                           if str(c).lower() == str(h.soil_zone_field).lower()), None)
+        if field_name is None:
             raise ValueError(f"soil_zones {Path(h.soil_zones).name!r} has no "
                              f"'{h.soil_zone_field}' column (has {list(layer.columns)})")
-        layer = layer[[field, "geometry"]].rename(columns={field: "zone_id"})
+        layer = layer[[field_name, "geometry"]].rename(columns={field_name: "zone_id"})
         joined = gpd.sjoin_nearest(points, layer, how="left").sort_index()
         ids = joined[~joined.index.duplicated()]["zone_id"].to_numpy()
         ids = np.array([int(v) for v in ids])
@@ -295,15 +407,30 @@ def node_soil(cfg, x: np.ndarray, y: np.ndarray) -> NodeSoil:
             raise ValueError("the soil table has several zones but hydrology.soil_zones "
                              "is not set, so no node can be told which zone it is in")
         ids = np.full(x.size, next(iter(zones)), dtype=int)
-    ks = np.array([zones[i].ks_mm_h for i in ids], dtype=float)
-    a = np.array([zones[i].a for i in ids], dtype=float)
-    dtheta = np.array([zones[i].dtheta for i in ids], dtype=float)
+    sealed = np.zeros(x.size, dtype=bool)
     if h.sealed_surfaces is not None:
         layer = gpd.read_file(h.sealed_surfaces)
         if layer.crs is not None and layer.crs.to_epsg() != cfg.crs_epsg:
             layer = layer.to_crs(epsg=cfg.crs_epsg)
         inside = gpd.sjoin(points, layer[["geometry"]], how="inner", predicate="within")
-        mask = np.zeros(x.size, dtype=bool)
-        mask[np.unique(inside.index.to_numpy())] = True
-        ks[mask] = 0.0
+        sealed[np.unique(inside.index.to_numpy())] = True
+    return ids, sealed
+
+
+def node_soil(cfg, x: np.ndarray, y: np.ndarray) -> NodeSoil:
+    """Green-Ampt fields per node from the soil zones and the sealed surfaces.
+
+    Each node takes the zone :func:`node_zones` gives it; a node under a sealed surface gets ``Ks = 0``.
+    """
+    h = cfg.hydrology
+    if h.infiltration == "none":
+        n = x.size
+        return NodeSoil(np.zeros(n), np.zeros(n), np.zeros(n), np.zeros(n, dtype=int),
+                        sealed_nodes=n)
+    zones = case_zones(cfg)
+    ids, sealed = node_zones(cfg, x, y, zones)
+    ks = np.array([zones[i].ks_mm_h for i in ids], dtype=float)
+    a = np.array([zones[i].a for i in ids], dtype=float)
+    dtheta = np.array([zones[i].dtheta for i in ids], dtype=float)
+    ks[sealed] = 0.0
     return NodeSoil(ks, a, dtheta, ids, sealed_nodes=int((ks == 0.0).sum()))

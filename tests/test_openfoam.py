@@ -1284,7 +1284,7 @@ def test_sealing_a_structure_does_not_close_the_gap_beside_it():
 
     Sealing walls and keeping openings are the same question asked from two sides,
     and a rule can get the first right while destroying the second. Growing every
-    solid by half a cell diagonal sealed the baffles of the fish pass and narrowed
+    solid by half a cell diagonal sealed the baffles of the fishway and narrowed
     the channel past them from 2.25 m to 0.09 m - three cells - so the reach could
     not drain and the run pressurised its upstream half to 20 m of head.
     """
@@ -1690,7 +1690,7 @@ def _roi_file(tmp_path, poly, name="roi-fishpass.gpkg"):
 
 def test_openfoam_roi_overrides_the_case_boundary(tmp_path):
     """A 3D run is often worth having over a short stretch of a reach the 2D model
-    covers in full - a structure, a fish pass. Cropping through geodata.boundary would
+    covers in full - a structure, a fishway. Cropping through geodata.boundary would
     re-cut the 2D mesh the seed comes from, so the override is separate."""
     shapely = pytest.importorskip("shapely.geometry")
 

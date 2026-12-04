@@ -265,3 +265,19 @@ def test_no_page_contains_an_em_dash():
         if "_build" in path.parts:
             continue
         assert "—" not in path.read_text(encoding="utf-8"), path
+
+
+def test_a_fishway_is_never_called_a_fish_pass():
+    """The structure is a fishway, and fish passage is what happens through it (the user, 2026-12-04, as the domain expert: "fish pass" is not correct).
+
+    The pages and the docstrings that the reference of the code shows are checked, and the help texts of the plugin with them. "Fish passage" is correct and passes, and so do file names such as ``roi-fishpass.gpkg`` of a case on the second workstation.
+    """
+    wrong = re.compile(r"\bfish[ -]pass(es)?\b", re.IGNORECASE)
+    root = DOCS.parent
+    paths = [p for p in DOCS.rglob("*.rst") if "_build" not in p.parts]
+    paths += list((root / "src" / "axqua").rglob("*.py")) + list((root / "qgis_plugin").rglob("*.py"))
+    found = [f"{path.relative_to(root)}:{number}"
+             for path in paths
+             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+             if wrong.search(line)]
+    assert not found, found

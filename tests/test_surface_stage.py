@@ -1,6 +1,6 @@
 """Tests for stage 0: a CAD assembly becoming the geodata of a case.
 
-The fixture is a miniature fish pass - a sloping bed, two sidewalls, a baffle with a
+The fixture is a miniature fishway - a sloping bed, two sidewalls, a baffle with a
 slot, and inlet/outlet lids - written as STL parts in the test. What is pinned is the
 contract with everything downstream: that the artifacts land where the config says the
 geodata is, that a case validates *before* they exist (so ``--check`` is usable on a
@@ -19,7 +19,7 @@ gpd = pytest.importorskip("geopandas")
 
 
 # --------------------------------------------------------------------------- #
-# a miniature fish pass, in parts
+# a miniature fishway, in parts
 # --------------------------------------------------------------------------- #
 def bed_part(length=10.0, width=2.0, slope=0.02, z0=100.0):
     """A bed sloping down along x, as two triangles."""

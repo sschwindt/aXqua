@@ -393,7 +393,7 @@ CURATED: dict[str, dict[str, Any]] = {
         help="Upper end of the velocity color scale in every figure of this case. "
              "Above about 5 m/s a depth-averaged river result is usually a "
              "wetting/drying artifact in a nearly dry cell, and one such node sets "
-             "the scale and flattens the whole map. A chute or a fish pass runs "
+             "the scale and flattens the whole map. A chute or a fishway runs "
              "faster and wants a higher value."),
     "initialization.prewet_depth": _c(
         "Water depth at the start", "number", "m",
@@ -651,7 +651,10 @@ CURATED: dict[str, dict[str, Any]] = {
     "hydrology.soil_table": _c(
         "Soil table", "table",
         help="Columns zone_id, texture, ks_mm_h, suction_m, theta_s, theta_i; what a "
-             "row leaves empty comes from its texture (Rawls et al., 1983)."),
+             "row leaves empty comes from its texture (Rawls et al., 1983). With "
+             "sediment transport also sand, silt, clay (or fraction_1, fraction_2, ...), "
+             "layer_thickness, mud_erosion_shear, partheniades and mud_concentration: "
+             "what each zone can lose to erosion."),
     "hydrology.soil_texture": _c(
         "Soil texture (whole catchment)", "choice",
         choices=("sand", "loamy sand", "sandy loam", "loam", "silt loam",

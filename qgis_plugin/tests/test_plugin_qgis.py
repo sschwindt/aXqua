@@ -3781,7 +3781,20 @@ def test_the_sediment_wizard_recommends_and_saves_or_switches_off(
         ctx, tmp_path / "c.axq-case", {"sediment": {"soil": "texture clay loam"}})
     assert again.texture.currentData() == "clay loam"
     assert again.choices()["texture"] == "clay loam"
+    assert "zones" not in again.soil_buttons                   # a case of one soil
     again.deleteLater()
+    # a soil table of several zones: they are offered first and chosen, also when the case was set up from them
+    for info in ({"soil_zones": 3}, {"soil_zones": 3, "sediment": {"soil": "soil zones"}}):
+        zoned = sediment_wizard.SedimentWizard(ctx, tmp_path / "c.axq-case", info)
+        assert zoned.soil_buttons["zones"].isChecked()
+        assert zoned.choices() == {"soil": "zones", "thickness": zoned.choices()["thickness"]}
+        zoned.tabs.setCurrentIndex(2)
+        assert client.asked[-1]["soil"] == "zones"
+        zoned.deleteLater()
+    chosen = sediment_wizard.SedimentWizard(
+        ctx, tmp_path / "c.axq-case", {"soil_zones": 3, "sediment": {"soil": "clay"}})
+    assert chosen.soil_buttons["clay"].isChecked()             # what the case was given
+    chosen.deleteLater()
 
 
 def test_the_box_names_the_sediment_state_and_opens_its_wizard(qgis_app):

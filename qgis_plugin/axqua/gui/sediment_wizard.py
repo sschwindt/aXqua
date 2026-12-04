@@ -3,7 +3,7 @@
 The runoff of a catchment carries soil, and how much of it reaches the outlet, or a river that flows through the catchment, is often the question of the study. aXqua therefore strongly recommends sediment transport in the hydrology mode, and this window sets it up: GAIA coupled into the hydrology run. One window with four tabs, visited in any order:
 
 1. **Soil layer**: how thick the soil is that can erode, above a bed that does not.
-2. **Grain sizes**: what the soil is made of: the texture class of the case or another one, clay, sand, the shares of sand, silt and clay, or a median grain size.
+2. **Grain sizes**: what the soil is made of: the soil zones of the case (where its soil table has several), the texture class of the case or another one, clay, sand, the shares of sand, silt and clay, or a median grain size.
 3. **Recommendation**: what ``axqua hydrology sediment`` recommends for that soil and the slope of the catchment, with the reasons, and the check box *Transport sediment (strongly recommended)*.
 4. **Save**: the settings of the block ``morphodynamics``, written into the case file through ``axqua case read`` / ``case write``. Unticked, the case is saved with ``enabled: false``, which is a decision the checkup respects.
 
@@ -42,10 +42,14 @@ TEXTURES = ("sand", "loamy sand", "sandy loam", "loam", "silt loam", "silt",
             "sandy clay loam", "clay loam", "silty clay loam", "sandy clay",
             "silty clay", "clay")
 
-#: ``(soil, text)`` of the choices of the tab Grain sizes, in their order.
-SOILS = (("texture", "A texture class"), ("clay", "Clay"), ("sand", "Sand"),
+#: ``(soil, text)`` of the choices of the tab Grain sizes, in their order; the soil zones only for a case whose soil table has several (``soil_zones`` of ``axqua hydrology info``).
+SOILS = (("zones", "The soil zones of the case"), ("texture", "A texture class"),
+         ("clay", "Clay"), ("sand", "Sand"),
          ("shares", "Shares of sand, silt and clay"),
          ("grain", "Median grain size d50"))
+
+#: What ``morphodynamics.soil`` says of a block recommended for the soil zones (``axqua.hydrology.sediment.ZONES_SOIL``).
+ZONES_SOIL = "soil zones"
 
 KEEP_OFF = ("Without sediment transport the case computes water only. The checkup "
             "no longer asks for it once this is saved.")
@@ -125,11 +129,16 @@ class SedimentWizard(QDialog):
         layout.addWidget(_label(
             "What is the soil made of? A texture class stands for the shares of sand, "
             "silt and clay at the middle of its field in the USDA texture triangle; "
-            "the shares or a median grain size from a sieve analysis are better."))
+            "the shares or a median grain size from a sieve analysis are better. Where "
+            "the soil table has several zones, each with a texture class or its shares, "
+            "the soil zones of the case let every zone keep what it is made of."))
         self.soil_group = QButtonGroup(self)
         self.soil_buttons: dict[str, QRadioButton] = {}
         form = QFormLayout()
+        zones = int(self.info.get("soil_zones") or 0)
         for value, text in SOILS:
+            if value == "zones" and zones < 2:
+                continue
             button = QRadioButton(text)
             self.soil_group.addButton(button)
             self.soil_buttons[value] = button
@@ -162,9 +171,12 @@ class SedimentWizard(QDialog):
                 self.d50.setValue(0.2)
                 self.d50.setSuffix(" mm")
                 form.addRow(button, self.d50)
+            elif value == "zones":
+                form.addRow(button, QLabel(f"{zones} zones of the soil table, each with "
+                                           "its own shares"))
             else:
                 form.addRow(button, QLabel(""))
-        self.soil_buttons["texture"].setChecked(True)
+        self.soil_buttons["zones" if zones >= 2 else "texture"].setChecked(True)
         self._restore((self.info.get("sediment") or {}).get("soil") or "")
         layout.addLayout(form)
         if self.info.get("soil_texture"):
@@ -178,7 +190,10 @@ class SedimentWizard(QDialog):
         import re
 
         text = soil.strip().lower()
-        if text.startswith("texture "):
+        if text == ZONES_SOIL:
+            if "zones" in self.soil_buttons:
+                self.soil_buttons["zones"].setChecked(True)
+        elif text.startswith("texture "):
             index = self.texture.findData(text[len("texture "):])
             if index >= 0:
                 self.texture.setCurrentIndex(index)

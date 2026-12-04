@@ -378,7 +378,7 @@ dem_of_difference:
 # =============================================================================
 # OPTIONAL: surfaces - CAD geometry (STL) as the terrain of the case
 # =============================================================================
-# For a structure that was DESIGNED rather than surveyed - a fish pass, a culvert, a
+# For a structure that was DESIGNED rather than surveyed - a fishway, a culvert, a
 # flume - there is no DEM and there never will be. Name the STL parts of the CAD
 # assembly and what each one IS, and stage 0 of the build turns them into the ordinary
 # artifacts everything else consumes: the DEM, the ROI polygon, the liquid-boundary
@@ -537,7 +537,7 @@ dem_of_difference:
 #   # does not exist - it converts the head into velocity, sqrt(2 g dz), which for a
 #   # 1 m step is 4.4 m/s in a reach whose own water moves at 0.4. The build measures
 #   # how far the surface moves within two cells as a fraction of the local depth:
-#   # past ~50% it warns, and past 100% - a weir, a drop, the slots of a fish pass -
+#   # past ~50% it warns, and past 100% - a weir, a drop, the slots of a fishway -
 #   # it REFUSES, because two such runs finished, balanced their discharge to
 #   # -0.000%, held Courant at 0.90 for 61 hours, and were invalid.
 #   # allow_stepped_lid: true  # build anyway (a deliberate experiment, or a
@@ -695,7 +695,10 @@ dem_of_difference:
 #   # soil_zones: user-sources/hydrology/soil-zones.gpkg   # polygons with a Zone ID
 #   soil_table: user-sources/hydrology/soil-table.csv
 #   #   zone_id,texture,ks_mm_h,suction_m,theta_s,theta_i; what a row leaves empty
-#   #   comes from its texture (Rawls et al. 1983)
+#   #   comes from its texture (Rawls et al. 1983). With sediment transport, optional
+#   #   sand,silt,clay (or fraction_1,fraction_2,...),layer_thickness,
+#   #   mud_erosion_shear,partheniades,mud_concentration per zone (soil zones as
+#   #   GAIA's bed, docs: Hydrology > Sediment transport)
 #   # soil_texture: loam       # one texture for the whole catchment, without a table
 #   initial_water_content: 0.25   # [m3/m3] soil moisture at the start of the event
 #   # sealed_surfaces: user-sources/hydrology/sealed-surfaces.gpkg   # Ks = 0

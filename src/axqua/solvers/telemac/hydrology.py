@@ -51,6 +51,26 @@ def soil_variables(cfg: Config, mesh) -> list[tuple[str, str, np.ndarray]]:
                                                         values)]
 
 
+def write_bed(cfg: Config, mesh) -> Path | None:
+    """The file of GAIA's bed by soil zone (:mod:`axqua.solvers.telemac.gaia_bed`), or None where the bed of the block holds everywhere (:mod:`axqua.hydrology.bed`). A file left by an earlier build is removed then, since GAIA would not read it and it would only mislead."""
+    from axqua.hydrology import bed as soil_bed
+    from axqua.solvers.telemac import gaia_bed
+
+    nodes = soil_bed.node_bed(cfg, np.asarray(mesh.x), np.asarray(mesh.y))
+    stale = cfg.model_path(gaia_bed.START_FILE)
+    if nodes is None or soil_bed.matches_case(cfg.morphodynamics, nodes):
+        if nodes is not None:
+            log.info("  bed of GAIA: every soil zone has the soil of the block "
+                     "morphodynamics")
+        stale.unlink(missing_ok=True)
+        return None
+    for line in soil_bed.describe(nodes):
+        log.info("  bed of GAIA: %s", line)
+    path = gaia_bed.write_start_file(cfg, mesh, nodes)
+    log.info("  bed of GAIA by soil zone -> %s", path.name)
+    return path
+
+
 def rain_series(cfg: Config) -> rainfall.RainSeries:
     h = cfg.hydrology
     return rainfall.read_series(h.rainfall, units=h.rainfall_units,
@@ -448,7 +468,11 @@ def write_case(cfg: Config, mesh, liquids, inflow, *, turbulence_model: int,
     gaia_name = None
     if cfg.morphodynamics.enabled:
         # sediment transport with the runoff: GAIA coupled into the hydrology run
-        out["gaia_cas"] = steering.write_gaia_cas(cfg)
+        start = write_bed(cfg, mesh)
+        if start is not None:
+            out["gaia_start"] = start
+        out["gaia_cas"] = steering.write_gaia_cas(
+            cfg, start_file=None if start is None else start.name)
         gaia_name = out["gaia_cas"].name
         log.info("  sediment transport: GAIA coupled (%s)", gaia_name)
     out["cas"] = steering.write_cas(

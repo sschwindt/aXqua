@@ -417,7 +417,7 @@ class SurfacePart:
 class Surfaces:
     """CAD geometry as the terrain and domain of a case (optional; off by default).
 
-    For a structure that was **designed rather than surveyed** - a fish pass, a
+    For a structure that was **designed rather than surveyed** - a fishway, a
     culvert, a flume - there is no DEM and there never will be. This block names the
     STL parts of the CAD assembly and what each one is, and the surface stage turns
     them into the ordinary artifacts the rest of axqua consumes: a DEM, an ROI
@@ -1536,6 +1536,10 @@ class Hydrology:
     soil_zone_field: str = "Zone ID"
     # Table of the soil zones: zone_id, texture, ks_mm_h, suction_m, theta_s,
     # theta_i. What a row leaves empty comes from its texture (Rawls et al., 1983).
+    # With sediment transport, optional columns say what each zone can lose to
+    # erosion: sand, silt, clay [%] (or fraction_1, fraction_2, ... per sediment
+    # class), layer_thickness [m], mud_erosion_shear [N/m2], partheniades
+    # [kg/m2/s] and mud_concentration [kg/m3] (axqua.hydrology.bed).
     soil_table: Path | None = None
     # One texture class for the whole catchment when there is no soil table, e.g.
     # loam or sandy loam (Rawls et al., 1983).
@@ -2165,7 +2169,7 @@ class OpenFoam:
     # An ROI for the OpenFOAM domain alone, overriding geodata.boundary. The point is
     # a **sub-model**: the 2D run covers the whole reach cheaply, while most reaches
     # have only a short stretch worth solving in 3D - a structure, a confluence, a
-    # fish pass - and the uniform channel above and below it costs VOF cells at no
+    # fishway - and the uniform channel above and below it costs VOF cells at no
     # gain. Kept separate from geodata.boundary so one case config can describe both
     # models; pointing geodata.boundary at the smaller polygon would silently re-cut
     # the 2D mesh the seed comes from.
@@ -2271,7 +2275,7 @@ class OpenFoam:
     # apply. The test measures how far the PRESCRIBED free surface moves within two
     # cells as a fraction of the local depth (mesh.lid_steps). Above ~0.5 the lid is
     # doubtful and the build warns; above 1.0 the surface steps further than the
-    # water is deep - a weir, a drop structure, or the slots of a fish pass - and a
+    # water is deep - a weir, a drop structure, or the slots of a fishway - and a
     # lid cannot answer a drop by plunging, so it converts the head into velocity
     # instead. That is not a lid, and the build refuses rather than spend days
     # producing a number nobody should use: two munich-vsf runs finished, balanced
@@ -2473,7 +2477,7 @@ class PostProcessing:
     #: A property of the REACH, not of the computer looking at it. 5 m/s suits a
     #: lowland river, where a faster node is usually a wetting/drying artifact in a
     #: nearly-dry cell and letting one such node set the scale flattens the whole map;
-    #: a chute or a fish pass genuinely runs faster and wants a higher number. The
+    #: a chute or a fishway genuinely runs faster and wants a higher number. The
     #: lower end of the depth scale is not here because it already exists as
     #: ``hydrodynamics.wet_depth``, which is the same threshold aXqua's own reports
     #: use - that is the point of it.

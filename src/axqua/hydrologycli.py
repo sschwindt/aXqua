@@ -67,8 +67,9 @@ def run_hydrology(argv: list[str]) -> int:
                         help="lines: the changes as JSON, a list of {row, kind, "
                              "discharge, outlet}")
     parser.add_argument("--soil", default="texture",
-                        choices=("texture", "clay", "sand", "shares", "grain"),
-                        help="sediment: how the soil is described")
+                        choices=("texture", "clay", "sand", "shares", "grain", "zones"),
+                        help="sediment: how the soil is described (zones: the soil zones "
+                             "of the case)")
     parser.add_argument("--texture", default=None,
                         help="sediment: a USDA texture class (default: the case's)")
     parser.add_argument("--sand", type=float, default=None, help="sediment: sand [%%]")
@@ -164,12 +165,24 @@ def _info(args) -> tuple[dict, list[str]]:
             "evaporation": h.evaporation, "wind": bool(h.wind),
             "initial_water_content": h.initial_water_content,
             "soil_texture": h.soil_texture or "",
+            "soil_zones": _soil_zone_count(cfg),
             "sediment": _sediment_state(cfg),
             "out_dir": str(_out_dir(args))}
     lines = [f"catchment at {lat:.4f} N {lon:.4f} E, {area / 1e6:.3f} km2, "
              f"countries {', '.join(data['countries']) or 'none listed'}"]
     lines += [f"{k}: {v or '(not set)'}" for k, v in files.items()]
     return data, lines
+
+
+def _soil_zone_count(cfg) -> int:
+    """How many soil zones of the case say what they are made of (texture class or shares), 0 for a case of one soil; what the Sediment transport wizard offers the zones for."""
+    from axqua.hydrology import sediment
+
+    try:
+        found = sediment.case_zone_soils(cfg)
+    except Exception:  # noqa: BLE001 - the checkup names a soil that cannot be read
+        return 0
+    return 0 if found is None else len(found.shares)
 
 
 def _sediment_state(cfg) -> dict:
@@ -328,6 +341,9 @@ def _sediment(args) -> tuple[dict, list[str]]:
     options: dict = {"soil": args.soil}
     if args.texture:
         options["texture"] = args.texture
+    if args.soil == "zones" and not args.case:
+        raise ValueError("--soil zones needs a case: the soil zones are those of its "
+                         "soil table")
     if args.soil == "shares":
         if None in (args.sand, args.silt, args.clay):
             raise ValueError("--soil shares needs --sand, --silt and --clay (in %)")

@@ -51,7 +51,7 @@ BANKS_PATCH = "banks"
 #: Lateral faces that bound a SOLID STRUCTURE rather than the edge of the domain.
 #: Kept apart from `banks` because the two answer opposite questions. Water against
 #: the domain edge means the footprint was drawn too tight and the result is wrong;
-#: water against a baffle is what a fish pass IS. Merged, the `wallContact` monitor
+#: water against a baffle is what a fishway IS. Merged, the `wallContact` monitor
 #: reported 44.8% on munich-vsf and was read as "the domain stopped the flow
 #: spreading" - on a geometry whose 20 baffles were already 41.5% wet in the seed,
 #: at t=0, before a single 3D step.
@@ -193,12 +193,12 @@ def build_plan_grid(polygon, dx: float, *, angle: float = 0.0,
         # the two sides of it. A structure is there precisely because its two sides
         # are at different levels, so such a hole carries the whole head difference:
         # on munich-vsf (3 cm lattice, sheet-steel baffles) 8,222 columns straddled a
-        # baffle and the fish pass short-circuited itself.
+        # baffle and the fishway short-circuited itself.
         #
         # The first fix here dilated the solid by half a cell diagonal and tested the
         # center against that. It seals, but it also fattens every structure whether
         # or not it was at risk, and on this geometry that was not a rounding error:
-        # it cut the narrowest opening across the fish pass from 2.25 m to 0.09 m,
+        # it cut the narrowest opening across the fishway from 2.25 m to 0.09 m,
         # three cells, and the run built on it pressurised its upstream half to 20 m
         # of head because the water had nowhere to go. A 5 m weir crest on a 1 m
         # lattice would likewise have been widened 28%, silently changing a physical
@@ -621,7 +621,7 @@ def split_structure_sides(midpoints: np.ndarray, banks: np.ndarray,
 
     The two answer opposite questions, which is the whole reason to separate them.
     Water against the domain edge means the footprint was drawn too tight and the
-    result is not trustworthy; water against a baffle is a vertical-slot fish pass
+    result is not trustworthy; water against a baffle is a vertical-slot fishway
     working as designed. Merged into one ``banks`` patch they are indistinguishable,
     and on munich-vsf the combined monitor read 44.8% and was reported as "the
     footprint stopped the flow spreading" - on a geometry whose twenty baffles were
@@ -997,7 +997,7 @@ def lid_steps(grid: PlanGrid, lid: np.ndarray, bed: np.ndarray, *,
 
     Small everywhere (a few per cent) means the surface is smooth on the scale of a
     cell and the lid is a fair approximation. Order 1 means the surface has steps as
-    large as the water is deep - a weir, a drop structure, the slots of a fish pass -
+    large as the water is deep - a weir, a drop structure, the slots of a fishway -
     and those are exactly the places a rigid lid must not be used.
     """
     from scipy.ndimage import maximum_filter, minimum_filter
@@ -1151,7 +1151,7 @@ def build_mesh(cfg: Config, *, state=None, dem: str | Path | None = None,
                 "surface (zeta), not a wall, so it answers a drop by moving")
         elif step_p99 > LID_STEP_SEVERE and not of.allow_stepped_lid:
             # A refusal, not a warning: above one depth the surface steps further than
-            # the water is deep, which is a weir, a drop, or the slots of a fish pass.
+            # the water is deep, which is a weir, a drop, or the slots of a fishway.
             # A lid is a WALL there, and the velocity it produces is an artifact of
             # the mode. Two munich-vsf runs finished, balanced their discharge to
             # -0.000%, held Courant at 0.90 for 61 hours, and were invalid - so the

@@ -261,7 +261,7 @@ def test_a_wall_thinner_than_an_element_still_raises_a_continuous_ridge():
 
 def test_the_area_rule_keeps_a_narrow_opening_and_still_seals():
     """`touch` blanks any element a wall grazes, so it eats about 0.45 of a cell on
-    each side of an opening. On a fish-pass slot only a few cells wide that is most
+    each side of an opening. On a fishway slot only a few cells wide that is most
     of the opening, which is what the main workstation raised.
 
     `structures.blanking_rule: area` blanks only elements the wall really covers.
@@ -561,7 +561,7 @@ def test_solid_mode_cut_makes_an_island_a_hole(tmp_path):
 
 
 def test_structure_sides_are_patched_apart_from_the_domain_edge():
-    """Water against a baffle is a fish pass working; water against the domain edge
+    """Water against a baffle is a fishway working; water against the domain edge
     means the footprint is too tight. One `banks` patch cannot tell them apart, and
     on munich-vsf that made a correct geometry report as a boxed-in domain."""
     import numpy as np

@@ -18,7 +18,7 @@ plausible, wrong, and hard to catch later.
 
 The honest fallback is the identity: run the case in the drawing's own coordinates. The
 model is physically identical and only its position on a map is missing, which matters
-for a fish pass far less than it would for a river reach.
+for a fishway far less than it would for a river reach.
 """
 
 from __future__ import annotations
@@ -204,7 +204,7 @@ def match_control_points(stl: Path, points: list[str], *, dz: float = 0.0) -> Ma
 
     The residuals are the whole point of reporting rather than applying: two points
     always fit exactly, so a third is what tells you whether the pairs were identified
-    correctly. A meter of residual on a fish pass means a point was mis-picked.
+    correctly. A meter of residual on a fishway means a point was mis-picked.
     """
     pairs = [parse_control_point(text) for text in points]
     cad = [p[0] for p in pairs]

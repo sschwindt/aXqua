@@ -1797,7 +1797,7 @@ def _without(lines: list[str], keys: set[str]) -> list[str]:
     return out
 
 
-def write_gaia_cas(cfg: Config) -> Path | None:
+def write_gaia_cas(cfg: Config, *, start_file: str | None = None) -> Path | None:
     """Write the GAIA steering file (bedload and/or suspended load + bed processes).
 
     Emits a structurally valid GAIA ``.cas`` - referencing the same ``GEOMETRY FILE``
@@ -1821,6 +1821,8 @@ def write_gaia_cas(cfg: Config) -> Path | None:
     (``unsteady2d.cas`` / ``unsteady3d.cas``) - see :class:`axqua.config.Morphodynamics`.
     Sediment-transport tuning is otherwise left to the user / calibration (e.g. the
     Shields parameters or class diameters perturbed by HydroBayesCal via ``gaia*``).
+
+    *start_file* names the file of the bed of every node (:mod:`axqua.solvers.telemac.gaia_bed`, the soil zones of a hydrology case); GAIA then takes the thickness, the masses and the cohesive parameters of its layers from it instead of from the layer keywords.
     """
     if not cfg.morphodynamics.enabled:
         return None
@@ -1887,6 +1889,10 @@ def write_gaia_cas(cfg: Config) -> Path | None:
         for key, value in per_layer:
             if value is not None:
                 lines += _keyword(key, [f"{float(value):g}"] * max(1, m.bed_layers))
+    if start_file is not None:
+        lines += ["/", "/ THE BED OF EVERY NODE AT THE START (the soil zones; aXqua writes it)",
+                  f"PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE : {start_file}",
+                  "PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE FORMAT : 'SERAFIND'"]
     if m.secondary_currents:
         # spiral-flow deviation of bedload in bends (needs the driver's secondary
         # currents; the alpha coefficient scales the deviation intensity).

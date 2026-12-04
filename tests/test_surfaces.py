@@ -306,7 +306,7 @@ def test_a_wall_becomes_a_footprint_carrying_its_crest():
 def test_a_wall_with_thickness_is_solid_and_not_two_ribbons():
     """The body between a wall's two faces is concrete, and has to be blanked.
 
-    Burning only the faces left it open. On the Munich fish pass that put 2.9 m of
+    Burning only the faces left it open. On the Munich fishway that put 2.9 m of
     stagnant water inside the walls and opened a conduit beside the pass carrying up
     to 57% of the discharge past the slots.
     """

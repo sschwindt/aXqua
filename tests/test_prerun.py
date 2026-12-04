@@ -451,7 +451,7 @@ def _slf_pair(tmp_path, monkeypatch, *, newer=True):
 def test_an_existing_3d_pre_run_is_reused(tmp_path, monkeypatch):
     """pre_run.reuse used to cover only the 2D result, so any later failure - a missing
     sub-model boundary line, a bad ROI - re-ran a solver step that had been correct.
-    On the Munich fish pass that was 3 h 15 min an attempt."""
+    On the Munich fishway that was 3 h 15 min an attempt."""
     two_d, three_d = _slf_pair(tmp_path, monkeypatch)
     assert prerun._reusable_3d(three_d, two_d, _cfg_with_reuse(True)) is True
 

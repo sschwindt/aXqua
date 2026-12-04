@@ -20,7 +20,7 @@ THE TRAP, AND WHY ``0/zeta`` IS WRITTEN. ``p_gh`` is an ABSOLUTE gauge:
 with the surface at ``z_s`` needs ``p_gh = |g| z_s`` on the top. The boundary
 condition instead imposes ``p_gh = |g| zeta_z``, and ``zeta`` defaults to **zero**
 - which asserts the undisturbed surface lies at ``z = 0``. On a wave tank or a
-ship hull that is true by construction and nobody notices. On this fish pass the
+ship hull that is true by construction and nobody notices. On this fishway the
 surface falls **1.4 m** over 25 m, so the default datum would impose a pressure
 error of ``|g| * 1.4 = 13.7 m2/s2`` along the pass and drive a flow that is pure
 gauge.
@@ -105,7 +105,7 @@ def check_lid_is_flat_enough(of_mesh) -> tuple[float, float]:
             "drains - measured, zeta 0.33 m to -2.9 m in one second. Smoothing the "
             "lid (openfoam.lid_smoothing) makes the faces flat but then zeta has to "
             "carry the whole fall of the reach, which the linearisation cannot do "
-            "either. On a stepped surface - a fish pass, a cascade, a chute - this "
+            "either. On a stepped surface - a fishway, a cascade, a chute - this "
             "solver is the wrong tool and mode: vof is the right one.",
             100 * steep, np.degrees(np.arccos(float(nz.min()))))
     return steep, float(nz.min())

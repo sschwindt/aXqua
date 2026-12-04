@@ -37,6 +37,9 @@ CODES = {
     "axqua.hydrology.sediment_undecided": WARNING,
     "axqua.hydrology.sediment_out_of_range": WARNING,
     "axqua.hydrology.sediment_with_river": ERROR,
+    "axqua.hydrology.soil_sediment_invalid": ERROR,
+    "axqua.hydrology.soil_sediment_classes": WARNING,
+    "axqua.hydrology.soil_sediment_unused": WARNING,
     "axqua.hydrology.finite_elements": WARNING,
     "axqua.hydrology.drain_short": WARNING,
     "axqua.hydrology.large_mesh": WARNING,
@@ -79,6 +82,7 @@ def run_checks(cfg, *, terrain: bool = False) -> list[Finding]:
     _check_soil(cfg, found)
     _check_outlet_and_run(cfg, rain, found, terrain=terrain)
     _check_sediment(cfg, found)
+    _check_soil_sediment(cfg, found)
     if terrain:
         _check_terrain(cfg, found)
     return found
@@ -322,6 +326,64 @@ def _check_sediment(cfg, found: list[Finding]) -> None:
                 "which Meyer-Peter and Müller derived their formula.",
                 "morphodynamics.bedload_formula",
                 "Use van Rijn's formula (7) for the sand of a soil."))
+
+
+#: The share of a soil zone [-] that may go to a class of the other kind (silt and clay counted as non-cohesive, or sand as cohesive) before the checkup names it.
+OTHER_KIND_SHARE = 0.3
+
+
+def _check_soil_sediment(cfg, found: list[Finding]) -> None:
+    """The sediment of the soil zones (:mod:`axqua.hydrology.bed`): columns the build cannot use, a zone the sediment classes cannot describe, and sediment columns in a case that transports no sediment."""
+    from axqua.hydrology import bed, soil
+
+    h, m = cfg.hydrology, cfg.morphodynamics
+    if h.soil_table is None:
+        return
+    try:
+        zones = soil.case_zones(cfg)
+    except Exception:  # noqa: BLE001 - _check_soil names a soil that cannot be read
+        return
+    given = sorted(z for z, zone in zones.items() if zone.sediment.given)
+    if not m.enabled:
+        if given and ("morphodynamics" in (cfg.declared_blocks or ())):
+            found.append(_finding(
+                "axqua.hydrology.soil_sediment_unused",
+                "The soil table gives sediment columns for zone(s) "
+                + ", ".join(str(z) for z in given) + ", but the case transports no "
+                "sediment, so nothing reads them.", "hydrology.soil_table",
+                "Switch sediment transport on (Sediment transport wizard), or leave the "
+                "columns out."))
+        return
+    kinds = {m.class_type(c) for c in m.classes}
+    for zid, zone in zones.items():
+        try:
+            zb = bed.zone_bed(m, zone, textures=len(zones) > 1)
+        except ValueError as exc:
+            found.append(_finding("axqua.hydrology.soil_sediment_invalid", f"{exc}.",
+                                  "hydrology.soil_table",
+                                  "Give one fraction_<n> per class of "
+                                  "morphodynamics.sediment_classes, in their order."))
+            continue
+        if zone.sealed or zb.composition not in ("shares", "texture"):
+            continue
+        from axqua.hydrology.sediment import zone_shares
+
+        shares = zone_shares(zone)
+        if shares is None:
+            continue
+        sand = shares[0] / sum(shares)
+        moved = (1.0 - sand if "CO" not in kinds else 0.0) + \
+            (sand if "NCO" not in kinds else 0.0)
+        if moved >= OTHER_KIND_SHARE:
+            what = ("its silt and clay count as non-cohesive" if "CO" not in kinds
+                    else "its sand counts as cohesive")
+            found.append(_finding(
+                "axqua.hydrology.soil_sediment_classes",
+                f"Soil zone {zid} is {100 * moved:.0f} % of a kind the sediment classes "
+                f"do not have: {what}.", "morphodynamics.sediment_classes",
+                "Set up sediment transport for the soil zones of the case (Sediment "
+                "transport wizard, or axqua hydrology sediment <case> --soil zones), "
+                "which gives the classes both kinds where the zones need them."))
 
 
 def _check_river(cfg, found: list[Finding]) -> None:

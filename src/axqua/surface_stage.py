@@ -260,7 +260,7 @@ def _snap_to_domain(line, roi, label: str, dem=None, walls=None, search: float =
     """Put a boundary line on the domain edge, at the invert, keeping its width.
 
     A CFD inlet or outlet patch is a lid across the flow, and it need not sit exactly
-    where the *wetted* domain ends: this fish pass has its inlet plate 2.5 m upstream of
+    where the *wetted* domain ends: this fishway has its inlet plate 2.5 m upstream of
     where the bed parts stop. A line floating off the edge matches no contour node, so
     the boundary silently disappears and the case is built with no inflow at all.
 
