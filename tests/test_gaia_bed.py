@@ -18,7 +18,7 @@ from axqua.hydrology import bed, sediment, soil
 from test_hydrology import X0, Y0, _catchment
 
 
-def _block(**changes):
+def _morpho(**changes):
     """The block ``morphodynamics`` the wizard recommends for a loam: a cohesive class of 60 % and a sand of 40 %, 0.3 m."""
     from axqua.config import Morphodynamics
 
@@ -28,15 +28,24 @@ def _block(**changes):
     return Morphodynamics(**values)
 
 
-def _uniform(m, n: int = 3) -> bed.NodeBed:
+def _block(**changes) -> bed.Block:
+    """The bed of :func:`_morpho` as GAIA reads it from the steering file aXqua writes."""
+    from types import SimpleNamespace
+
+    from axqua.solvers.telemac import gaia_bed
+
+    return gaia_bed.block(SimpleNamespace(morphodynamics=_morpho(**changes),
+                                          geometry_slf="geometry.slf",
+                                          boundary_cli="boundaries.cli"))
+
+
+def _uniform(b: bed.Block, n: int = 3) -> bed.NodeBed:
     """Every one of *n* nodes with the bed of the block."""
-    return bed.NodeBed(
-        fractions=np.tile(np.array(bed.case_fractions(m))[:, None], (1, n)),
-        thickness=np.full(n, bed.case_thickness(m)),
-        mud_erosion_shear=np.full(n, m.mud_erosion_shear or np.nan),
-        partheniades=np.full(n, m.partheniades or np.nan),
-        mud_concentration=np.full(n, m.mud_concentration or np.nan),
-        zone=np.ones(n, int), sealed=np.zeros(n, bool))
+    nothing = np.full(n, np.nan)
+    return bed.NodeBed(fractions=np.tile(np.array(b.fractions)[:, None], (1, n)),
+                       thickness=nothing.copy(), mud_erosion_shear=nothing.copy(),
+                       partheniades=nothing.copy(), mud_concentration=nothing.copy(),
+                       zone=np.ones(n, int), sealed=np.zeros(n, bool))
 
 
 # --------------------------------------------------------------------------- #
@@ -64,21 +73,65 @@ def test_the_soil_table_reads_the_sediment_of_each_zone(tmp_path):
         z: v.sediment for z, v in zones.items()}
 
 
+def test_a_row_ends_its_fractions_at_the_last_class_it_fills(tmp_path):
+    """An empty fraction_3 column in a case of two classes (review of 2026-12-04: the tuple took the length of the widest row, and the build refused the zone)."""
+    path = tmp_path / "soil.csv"
+    path.write_text("zone_id,texture,fraction_1,fraction_2,fraction_3\n"
+                    "1,loam,0.6,0.4,\n2,clay,0.2,0.3,0.5\n")
+    zones = soil.read_soil_table(path)
+    assert zones[1].sediment.fractions == (0.6, 0.4)
+    assert bed.zone_bed(_block(), zones[1]).fractions == pytest.approx((0.6, 0.4))
+    # a zero for a class the case does not have is no share either
+    zero = soil.zone_soil(3, texture_name="loam",
+                          sediment=soil.ZoneSediment(fractions=(0.6, 0.4, 0.0)))
+    assert bed.zone_bed(_block(), zero).fractions == pytest.approx((0.6, 0.4))
+    with pytest.raises(ValueError, match="fraction_3"):
+        bed.zone_bed(_block(), zones[2])
+    again = soil.read_soil_table(soil.write_soil_table(tmp_path / "again.csv", zones))
+    assert again[1].sediment.fractions == (0.6, 0.4)
+
+
 @pytest.mark.parametrize("row, word", [
     ("1,loam,30,50,,", "in part"),
     ("1,loam,-5,50,55,", "no composition"),
-    ("1,loam,,,,5000", "dry"),
+    ("1,loam,,,,1.4", "dry"),
 ])
-def test_impossible_sediment_columns_are_named(tmp_path, row, word):
+def test_impossible_sediment_columns_do_not_stop_the_infiltration(tmp_path, row, word):
+    """A table read for the infiltration reads whatever its sediment columns say (review of 2026-12-04: a dry_density in g/cm3 or a lone clay column made tables of 1.6.0 unreadable); sediment transport names them."""
     path = tmp_path / "soil.csv"
     path.write_text(f"zone_id,texture,sand,silt,clay,mud_concentration\n{row}\n")
-    with pytest.raises(ValueError, match=word):
-        soil.read_soil_table(path)
+    zone = soil.read_soil_table(path)[1]
+    assert zone.ks_mm_h == pytest.approx(3.4)
+    assert word in " ".join(zone.sediment.problems())
 
 
 # --------------------------------------------------------------------------- #
 # the bed of a zone
 # --------------------------------------------------------------------------- #
+
+
+def test_the_block_is_what_gaia_reads_from_its_steering_file():
+    """The keywords aXqua writes, those of extra_keywords over them, GAIA's defaults for the rest (review of 2026-12-04: the start file read the fields alone and gave equal shares where GAIA gives 100 % of the first class)."""
+    loam = _block()
+    assert loam.kinds == ("CO", "NCO") and loam.fractions == pytest.approx((0.6, 0.4))
+    assert (loam.thickness, loam.mud_concentration, loam.partheniades) == \
+        ((0.3,), (1300.0,), (0.001,))
+    assert loam.active and loam.active_layer == 10000.0 and loam.porosity == (0.4, 0.4)
+    bare = _block(sediment_classes=[{"diameter": 2e-5, "type": "CO"},
+                                    {"diameter": 1.5e-4, "type": "NCO"}],
+                  layer_thickness=None, mud_concentration=None, mud_erosion_shear=None,
+                  partheniades=None, bed_layers=2)
+    assert bare.fractions == (1.0, 0.0)                     # CLASSES INITIAL FRACTION 1;0
+    assert bare.thickness == (50.0, 50.0)                   # 100 m over the strata
+    assert bare.mud_concentration == (50.0, 100.0)
+    assert bare.mud_erosion_shear == (0.5, 1.0)
+    extra = _block(active_layer_thickness=0.1, extra_keywords={
+        "LAYERS INITIAL THICKNESS": "0.2", "LAYERS MUD CONCENTRATION": "1500",
+        "ACTIVE LAYER THICKNESS": "0.05", "CLASSES INITIAL FRACTION": "0.3;0.7",
+        "LAYERS NON COHESIVE BED POROSITY": "0.35"})
+    assert extra.thickness == (0.2,) and extra.mud_concentration == (1500.0,)
+    assert extra.active_layer == 0.05 and extra.fractions == (0.3, 0.7)
+    assert extra.porosity == (0.35, 0.35)
 
 
 def test_sand_goes_to_the_sand_and_silt_and_clay_to_the_cohesive_classes():
@@ -99,23 +152,25 @@ def test_sand_goes_to_the_sand_and_silt_and_clay_to_the_cohesive_classes():
 
 
 def test_a_zone_takes_its_columns_else_its_texture_else_the_block():
-    m = _block()
+    b = _block()
     zone = soil.zone_soil(2, texture_name="clay loam", sediment=soil.ZoneSediment(
         layer_thickness=0.1, mud_concentration=1500))
-    own = bed.zone_bed(m, zone)
+    own = bed.zone_bed(b, zone)
     assert own.composition == "texture" and own.fractions == pytest.approx((0.67, 0.33))
     assert (own.thickness, own.mud_concentration, own.mud_erosion_shear) == \
-        (0.1, 1500.0, m.mud_erosion_shear)
+        (0.1, 1500.0, None)                                  # None: the block's
     # a table of one zone is the soil of the block: its texture alone changes nothing
-    assert bed.zone_bed(m, zone, textures=False).fractions == pytest.approx((0.6, 0.4))
-    sealed = bed.zone_bed(m, soil.zone_soil(3, texture_name="sealed"))
-    assert sealed.thickness == 0.0
-    given = bed.zone_bed(m, soil.zone_soil(4, sediment=soil.ZoneSediment(
+    assert bed.zone_bed(b, zone, textures=False).fractions == pytest.approx((0.6, 0.4))
+    # sealed is sealed, whatever its row says (review of 2026-12-04)
+    sealed = bed.zone_bed(b, soil.zone_soil(3, texture_name="sealed",
+                                            sediment=soil.ZoneSediment(layer_thickness=0.3)))
+    assert sealed.thickness == 0.0 and "sealed" in sealed.notes[0]
+    given = bed.zone_bed(b, soil.zone_soil(4, sediment=soil.ZoneSediment(
         fractions=(1.0, 1.0)), ks_mm_h=1, suction_m=0.1, theta_s=0.4))
     assert given.composition == "fractions" and given.fractions == (0.5, 0.5)
     assert "scaled" in given.notes[0]
     with pytest.raises(ValueError, match="fraction_3"):
-        bed.zone_bed(m, soil.zone_soil(5, texture_name="loam", sediment=soil.ZoneSediment(
+        bed.zone_bed(b, soil.zone_soil(5, texture_name="loam", sediment=soil.ZoneSediment(
             fractions=(0.2, 0.3, 0.5))))
 
 
@@ -128,8 +183,8 @@ def test_the_masses_are_those_gaia_computes_from_its_keywords():
     """A loam of 0.3 m: GAIA put 195.924 kg/m2 of sand and 293.886 kg/m2 of mud into its active layer, and nothing into the stratum below (ACTIVE LAYER THICKNESS 10,000 m)."""
     from axqua.solvers.telemac import gaia_bed
 
-    m = _block(mud_erosion_shear=0.2)
-    values = {name: v for name, _, v in gaia_bed.start_variables(m, _uniform(m),
+    b = _block(mud_erosion_shear=0.2)
+    values = {name: v for name, _, v in gaia_bed.start_variables(b, _uniform(b),
                                                                   np.zeros(3))}
     assert values["LAY1 MAS SAND1"] == pytest.approx(195.924, abs=5e-4)
     assert values["LAY1 MASS MUD1"] == pytest.approx(293.886, abs=5e-4)
@@ -150,8 +205,8 @@ def test_a_thin_active_layer_is_filled_from_the_strata_as_gaia_fills_it():
     """Two strata of 0.15 m under an active layer of 0.05 m: GAIA's own start was 0.05/0.1/0.15 m."""
     from axqua.solvers.telemac import gaia_bed
 
-    m = _block(layer_thickness=0.15, bed_layers=2, active_layer_thickness=0.05)
-    values = {name: v[0] for name, _, v in gaia_bed.start_variables(m, _uniform(m),
+    b = _block(layer_thickness=0.15, bed_layers=2, active_layer_thickness=0.05)
+    values = {name: v[0] for name, _, v in gaia_bed.start_variables(b, _uniform(b),
                                                                      np.zeros(3))}
     assert [values[f"LAYER{j}  THICKNES"] for j in (1, 2, 3)] == \
         pytest.approx([0.05, 0.1, 0.15])
@@ -328,3 +383,67 @@ def test_the_checkup_names_a_zone_the_classes_cannot_describe(tmp_path):
     case.write_text(yaml.safe_dump(data, sort_keys=False))
     assert "axqua.hydrology.soil_sediment_unused" in {
         f.code for f in run_checks(load_config(case))}
+    # a column the build cannot use is named with sediment transport on
+    (tmp_path / "user-sources" / "soil.csv").write_text(
+        "zone_id,texture,theta_i,dry_density\n1,sand,0.1,1.4\n2,clay,0.3,\n")
+    _sediment(case, "--soil", "zones")
+    found = {f.code: f for f in run_checks(load_config(case))}
+    assert "zone 1" in found["axqua.hydrology.soil_sediment_invalid"].message
+    assert "axqua.hydrology.soil_invalid" not in found         # the infiltration reads it
+
+
+def test_sealed_surfaces_hold_their_soil_without_a_soil_table(tmp_path):
+    """infiltration: none, neither table nor texture, a sealed yard (review of 2026-12-04: no start file was written, and GAIA eroded the yard)."""
+    from axqua.config import load_config
+    from axqua.core.selafin import read_slf
+    from axqua.solvers.telemac import gaia_bed, pipeline
+
+    case = _zoned(tmp_path, "zone_id,texture\n1,loam\n", sealed=True)
+    _sediment(case, "--soil", "texture", "--texture", "loam")
+    data = yaml.safe_load(case.read_text())
+    for key in ("soil_table", "soil_zones"):
+        data["hydrology"].pop(key, None)
+    data["hydrology"]["infiltration"] = "none"
+    case.write_text(yaml.safe_dump(data, sort_keys=False))
+    cfg = load_config(case)
+    pipeline.run(cfg, validate_env=False, log_to_file=False)
+    start = read_slf(Path(cfg.model_dir) / gaia_bed.START_FILE)
+    x, y = start["x"] - X0, start["y"] - Y0
+    yard = (x > 5) & (x < 20) & (y > 30) & (y < 45)
+    thickness = start["values"]["LAYER1  THICKNES"]
+    assert yard.any() and not thickness[yard].any()
+    assert thickness[~yard] == pytest.approx(0.3)
+
+
+def test_the_recommendation_falls_back_to_the_texture_where_the_zones_cannot_be_read(tmp_path):
+    """A zone layer with an id the table lacks: the recommendation without a texture answers for the texture of the case, as before 1.6.1; --soil zones names the problem."""
+    from axqua.config import load_config
+
+    case = _zoned(tmp_path, "zone_id,texture,theta_i\n1,sand,0.1\n3,clay,0.3\n")
+    cfg = load_config(case)
+    answer = sediment.recommend_for_case(cfg, slope=0.01)
+    assert answer.settings["morphodynamics.soil"] == "texture loam"
+    with pytest.raises(ValueError, match="not in the soil table"):
+        sediment.recommend_for_case(cfg, slope=0.01, soil="zones")
+
+
+def test_several_zones_without_their_polygons_are_not_offered(tmp_path):
+    """The build cannot tell the nodes their zone, so the wizard does not offer the zones and --soil zones says why (review of 2026-12-04)."""
+    from axqua import hydrologycli
+    from axqua.config import load_config
+
+    case = _catchment(tmp_path)
+    (tmp_path / "user-sources" / "soil.csv").write_text(
+        "zone_id,texture,theta_i\n1,sand,0.1\n2,clay,0.3\n")
+    cfg = load_config(case)
+    assert hydrologycli._soil_zone_count(cfg) == 0
+    with pytest.raises(ValueError, match="soil_zones is not set"):
+        sediment.recommend_for_case(cfg, slope=0.01, soil="zones")
+
+
+def test_zones_given_as_class_fractions_are_not_called_unknown(tmp_path):
+    case = _zoned(tmp_path, "zone_id,texture,theta_i,fraction_1,fraction_2\n"
+                            "1,sand,0.1,,\n2,clay,0.3,0.3,0.7\n")
+    answer = _sediment(case, "--soil", "zones")
+    assert not any("shares of the block" in w for w in answer["warnings"])
+    assert any("fraction_1" in w and "2" in w for w in answer["warnings"])

@@ -264,10 +264,8 @@ def zone_soil(zone_id: int, *, texture_name: str | None = None, ks_mm_h=None,
     if ti is None:
         residual = row.theta_r if row is not None else 0.0
         ti = residual + float(initial_saturation) * (ts - residual)
+    # the sediment columns are checked where sediment transport reads them (hydrology.checks, hydrology.bed), so that a soil table with such columns still serves the infiltration of a case without
     sediment = sediment or ZoneSediment()
-    problems = sediment.problems()
-    if problems:
-        raise ValueError(f"soil zone {zone_id}: " + "; ".join(problems))
     return ZoneSoil(int(zone_id), float(ks), float(psi), float(ts), float(ti),
                     texture=name, sediment=sediment)
 
@@ -312,10 +310,11 @@ def read_soil_table(path: str | Path, *, initial_water_content: float | None = N
                     if c is not None}
         if fraction_columns:
             given = {k: _number(row[c]) for k, c in fraction_columns}
-            if any(v is not None for v in given.values()):
-                # a class the row leaves empty has no share in the zone
+            filled = [k for k, v in given.items() if v is not None]
+            if filled:
+                # a class the row leaves empty has no share in the zone; the tuple ends at the last class the row fills, whatever columns other rows fill
                 sediment["fractions"] = tuple(given.get(k) or 0.0
-                                              for k in range(1, max(given) + 1))
+                                              for k in range(1, max(filled) + 1))
         out[int(ident)] = zone_soil(int(ident), initial_water_content=initial_water_content,
                                     initial_saturation=initial_saturation,
                                     sediment=ZoneSediment(**sediment), **values)
@@ -404,17 +403,33 @@ def node_zones(cfg, x: np.ndarray, y: np.ndarray,
                              f"(has {sorted(zones)})")
     else:
         if len(zones) > 1:
-            raise ValueError("the soil table has several zones but hydrology.soil_zones "
-                             "is not set, so no node can be told which zone it is in")
+            raise ValueError(SEVERAL_WITHOUT_POLYGONS)
         ids = np.full(x.size, next(iter(zones)), dtype=int)
-    sealed = np.zeros(x.size, dtype=bool)
-    if h.sealed_surfaces is not None:
-        layer = gpd.read_file(h.sealed_surfaces)
-        if layer.crs is not None and layer.crs.to_epsg() != cfg.crs_epsg:
-            layer = layer.to_crs(epsg=cfg.crs_epsg)
-        inside = gpd.sjoin(points, layer[["geometry"]], how="inner", predicate="within")
-        sealed[np.unique(inside.index.to_numpy())] = True
-    return ids, sealed
+    return ids, sealed_nodes(cfg, x, y, points=points)
+
+
+#: Why a table of several zones needs the polygons of the zones.
+SEVERAL_WITHOUT_POLYGONS = ("the soil table has several zones but hydrology.soil_zones is "
+                            "not set, so no node can be told which zone it is in")
+
+
+def sealed_nodes(cfg, x: np.ndarray, y: np.ndarray, *, points=None) -> np.ndarray:
+    """Whether each node lies under a sealed surface (``hydrology.sealed_surfaces``)."""
+    import geopandas as gpd
+
+    h = cfg.hydrology
+    sealed = np.zeros(np.asarray(x).size, dtype=bool)
+    if h.sealed_surfaces is None:
+        return sealed
+    if points is None:
+        points = gpd.GeoDataFrame(geometry=gpd.points_from_xy(x, y),
+                                  crs=f"EPSG:{cfg.crs_epsg}")
+    layer = gpd.read_file(h.sealed_surfaces)
+    if layer.crs is not None and layer.crs.to_epsg() != cfg.crs_epsg:
+        layer = layer.to_crs(epsg=cfg.crs_epsg)
+    inside = gpd.sjoin(points, layer[["geometry"]], how="inner", predicate="within")
+    sealed[np.unique(inside.index.to_numpy())] = True
+    return sealed
 
 
 def node_soil(cfg, x: np.ndarray, y: np.ndarray) -> NodeSoil:

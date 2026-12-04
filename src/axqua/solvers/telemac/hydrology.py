@@ -56,9 +56,12 @@ def write_bed(cfg: Config, mesh) -> Path | None:
     from axqua.hydrology import bed as soil_bed
     from axqua.solvers.telemac import gaia_bed
 
-    nodes = soil_bed.node_bed(cfg, np.asarray(mesh.x), np.asarray(mesh.y))
     stale = cfg.model_path(gaia_bed.START_FILE)
-    if nodes is None or soil_bed.matches_case(cfg.morphodynamics, nodes):
+    nodes = None
+    if soil_bed.zoned(cfg):
+        block = gaia_bed.block(cfg)
+        nodes = soil_bed.node_bed(cfg, np.asarray(mesh.x), np.asarray(mesh.y), block)
+    if nodes is None or soil_bed.matches(block, nodes):
         if nodes is not None:
             log.info("  bed of GAIA: every soil zone has the soil of the block "
                      "morphodynamics")
@@ -66,7 +69,7 @@ def write_bed(cfg: Config, mesh) -> Path | None:
         return None
     for line in soil_bed.describe(nodes):
         log.info("  bed of GAIA: %s", line)
-    path = gaia_bed.write_start_file(cfg, mesh, nodes)
+    path = gaia_bed.write_start_file(cfg, mesh, nodes, block)
     log.info("  bed of GAIA by soil zone -> %s", path.name)
     return path
 

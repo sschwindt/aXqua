@@ -233,13 +233,13 @@ The hydrology checkup of a case in hydrology mode (*Check* on the sub-tab *Simul
 
 .. _axqua-hydrology-soil-sediment-invalid:
 
-``soil zone ...: fraction_... is given but the case has ... sediment class(es)``
-    The soil table gives a soil zone more columns ``fraction_1``, ``fraction_2``, ... than the case has sediment classes. They are the shares of the classes of ``morphodynamics.sediment_classes``, in their order: give one per class, or describe the zone by the shares ``sand``, ``silt`` and ``clay`` (:ref:`soil zones <hydrology-soil-sediment>`).
+``Soil zone ...: the shares of sand, silt and clay ...`` or ``soil zone ...: fraction_... is given but the case has ... sediment class(es)``
+    A sediment column of the soil table cannot be used: only one or two of ``sand``, ``silt`` and ``clay`` (give all three, a share of none is 0), a negative share or thickness, a critical shear stress of zero, a dry density outside 100 to 2650 kg/m³ (often a value in g/cm³), or a share for a sediment class the case does not have. The columns ``fraction_1``, ``fraction_2``, ... are the shares of the classes of ``morphodynamics.sediment_classes``, in their order. The checkup names these only with sediment transport; without it, the columns are not read (:ref:`soil zones <hydrology-soil-sediment>`).
 
 .. _axqua-hydrology-soil-invalid:
 
 ``Soil zone ...`` or ``The soil cannot be read``
-    A value of the soil table is impossible (a negative Ks, a suction head above 1 m, which is usually a value in centimeters, or a water content at the start above saturation), a texture class is unknown, or a zone number of the soil layer is missing from the table. The sediment columns of a zone are checked too: only one or two of ``sand``, ``silt`` and ``clay``, a negative share or thickness, a critical shear stress of zero, or a dry density outside 100 to 2650 kg/m³ (:ref:`soil zones <hydrology-soil-sediment>`).
+    A value of the soil table is impossible (a negative Ks, a suction head above 1 m, which is usually a value in centimeters, or a water content at the start above saturation), a texture class is unknown, or a zone number of the soil layer is missing from the table.
 
 Profile of this computer
 ------------------------

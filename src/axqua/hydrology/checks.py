@@ -335,13 +335,17 @@ OTHER_KIND_SHARE = 0.3
 def _check_soil_sediment(cfg, found: list[Finding]) -> None:
     """The sediment of the soil zones (:mod:`axqua.hydrology.bed`): columns the build cannot use, a zone the sediment classes cannot describe, and sediment columns in a case that transports no sediment."""
     from axqua.hydrology import bed, soil
+    from axqua.hydrology.sediment import zone_shares
 
     h, m = cfg.hydrology, cfg.morphodynamics
     if h.soil_table is None:
         return
     try:
         zones = soil.case_zones(cfg)
-    except Exception:  # noqa: BLE001 - _check_soil names a soil that cannot be read
+    except Exception as exc:  # noqa: BLE001
+        if m.enabled and h.infiltration == "none":   # _check_soil looks only with infiltration
+            found.append(_finding("axqua.hydrology.soil_invalid",
+                                  f"The soil cannot be read: {exc}", "hydrology.soil_table"))
         return
     given = sorted(z for z, zone in zones.items() if zone.sediment.given)
     if not m.enabled:
@@ -354,10 +358,24 @@ def _check_soil_sediment(cfg, found: list[Finding]) -> None:
                 "Switch sediment transport on (Sediment transport wizard), or leave the "
                 "columns out."))
         return
-    kinds = {m.class_type(c) for c in m.classes}
+    try:
+        from axqua.solvers.telemac import gaia_bed
+
+        block = gaia_bed.block(cfg)
+    except Exception:  # noqa: BLE001 - the case check names a block that cannot be written
+        return
+    kinds = set(block.kinds)
     for zid, zone in zones.items():
+        problems = zone.sediment.problems()
+        if problems:
+            found.append(_finding("axqua.hydrology.soil_sediment_invalid",
+                                  f"Soil zone {zid}: {'; '.join(problems)}.",
+                                  "hydrology.soil_table",
+                                  "Correct the sediment columns of the zone in the soil "
+                                  "table, or leave them empty for the values of the block."))
+            continue
         try:
-            zb = bed.zone_bed(m, zone, textures=len(zones) > 1)
+            zb = bed.zone_bed(block, zone, textures=len(zones) > 1)
         except ValueError as exc:
             found.append(_finding("axqua.hydrology.soil_sediment_invalid", f"{exc}.",
                                   "hydrology.soil_table",
@@ -366,8 +384,6 @@ def _check_soil_sediment(cfg, found: list[Finding]) -> None:
             continue
         if zone.sealed or zb.composition not in ("shares", "texture"):
             continue
-        from axqua.hydrology.sediment import zone_shares
-
         shares = zone_shares(zone)
         if shares is None:
             continue

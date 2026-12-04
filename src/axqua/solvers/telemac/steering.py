@@ -1797,8 +1797,8 @@ def _without(lines: list[str], keys: set[str]) -> list[str]:
     return out
 
 
-def write_gaia_cas(cfg: Config, *, start_file: str | None = None) -> Path | None:
-    """Write the GAIA steering file (bedload and/or suspended load + bed processes).
+def gaia_cas_lines(cfg: Config, *, start_file: str | None = None) -> list[str] | None:
+    """The lines of the GAIA steering file (bedload and/or suspended load + bed processes), or None where sediment transport is off.
 
     Emits a structurally valid GAIA ``.cas`` - referencing the same ``GEOMETRY FILE``
     and ``BOUNDARY CONDITIONS FILE`` as the coupled hydrodynamic run (GAIA needs both
@@ -1827,9 +1827,6 @@ def write_gaia_cas(cfg: Config, *, start_file: str | None = None) -> Path | None
     if not cfg.morphodynamics.enabled:
         return None
     m = cfg.morphodynamics
-    if not (m.bedload or m.suspended_load):
-        log.warning("morphodynamics.enabled but neither bedload nor suspended_load is "
-                    "on; the GAIA run will transport no sediment")
     classes = m.classes
     diameters = [str(c.get("diameter", 0.001)) for c in classes]
     densities = [str(c.get("density", 2650)) for c in classes]
@@ -1909,6 +1906,18 @@ def write_gaia_cas(cfg: Config, *, start_file: str | None = None) -> Path | None
     for key, value in m.extra_keywords.items():
         lines.append(f"{key} : {value}")
     lines.append("&ETA")
+    return fit_columns(lines)
+
+
+def write_gaia_cas(cfg: Config, *, start_file: str | None = None) -> Path | None:
+    """Write the GAIA steering file of :func:`gaia_cas_lines`; None where sediment transport is off."""
+    lines = gaia_cas_lines(cfg, start_file=start_file)
+    if lines is None:
+        return None
+    m = cfg.morphodynamics
+    if not (m.bedload or m.suspended_load):
+        log.warning("morphodynamics.enabled but neither bedload nor suspended_load is "
+                    "on; the GAIA run will transport no sediment")
     path = cfg.model_path(cfg.gaia_cas)
-    path.write_text("\n".join(fit_columns(lines)) + "\n")
+    path.write_text("\n".join(lines) + "\n")
     return path

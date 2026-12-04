@@ -376,6 +376,7 @@ class ZoneSoils:
     shares: dict[int, tuple[float, float, float]]     # zone -> sand, silt, clay [%]
     weights: dict[int, float]                         # zone -> share of the area
     unknown: list[int]                                # zones that say nothing of it
+    fractions: list[int] = field(default_factory=list)   # zones given as class fractions
 
     @property
     def mean(self) -> tuple[float, float, float]:
@@ -436,19 +437,24 @@ def case_zone_soils(cfg) -> ZoneSoils | None:
     zones = soil.case_zones(cfg)
     if len(zones) < 2:
         return None
+    if h.soil_zones is None:
+        raise ValueError(soil.SEVERAL_WITHOUT_POLYGONS)
     weights = zone_areas(cfg, zones)
     present = [z for z in zones if weights.get(z, 0.0) > 0] or list(zones)
     shares = {z: zone_shares(zones[z]) for z in present}
+    given = [z for z in present if zones[z].sediment.fractions is not None]
     return ZoneSoils(shares={z: v for z, v in shares.items() if v is not None},
                      weights={z: weights.get(z, 0.0) for z in present},
-                     unknown=[z for z, v in shares.items()
-                              if v is None and not zones[z].sealed])
+                     unknown=[z for z, v in shares.items() if v is None
+                              and not zones[z].sealed and z not in given],
+                     fractions=given)
 
 
 def recommend_for_zones(cfg, *, layer_thickness: float = LAYER_THICKNESS,
-                        slope: float | None = None) -> Recommendation:
-    """The GAIA setup for the soil zones of the case: the classes for the mean of the zones weighted by their area, a cohesive and a non-cohesive class wherever the zones fall under different rules."""
-    found = case_zone_soils(cfg)
+                        slope: float | None = None,
+                        found: ZoneSoils | None = None) -> Recommendation:
+    """The GAIA setup for the soil zones of the case: the classes for the mean of the zones weighted by their area, a cohesive and a non-cohesive class wherever the zones fall under different rules. *found* is :func:`case_zone_soils` where the caller has it already."""
+    found = case_zone_soils(cfg) if found is None else found
     if found is None:
         raise ValueError("the soil zones need a soil table of several zones "
                          "(hydrology.soil_table with hydrology.soil_zones)")
@@ -480,6 +486,12 @@ def recommend_for_zones(cfg, *, layer_thickness: float = LAYER_THICKNESS,
             "Soil zone(s) " + ", ".join(str(z) for z in found.unknown) + " give neither "
             "a texture class nor the shares of sand, silt and clay, and take the shares "
             "of the block.")
+    if found.fractions:
+        answer.warnings.append(
+            "Soil zone(s) " + ", ".join(str(z) for z in found.fractions) + " give the "
+            "share of each class themselves (fraction_1, fraction_2, ...), which the build "
+            "keeps; they count neither in the mean nor in the choice of classes, so check "
+            "that their fractions fit the classes set up here.")
     return answer
 
 
@@ -487,17 +499,21 @@ def recommend_for_case(cfg, *, slope: float | None = None, **options) -> Recomme
     """:func:`recommend` with the slope of the case's terrain (or *slope*, when the caller knows it already); the soil zones of the case (``soil`` ``zones``, and where no texture class is given and the case has them), else its texture class where none is given."""
     soil = options.get("soil", "texture")
     zones = None
-    if soil == "zones" or (soil == "texture" and not options.get("texture")):
+    if soil == "zones":
         zones = case_zone_soils(cfg)
-        if soil == "zones" and zones is None:
+        if zones is None:
             raise ValueError("the case has no soil zones: a soil table of several zones "
                              "with hydrology.soil_zones")
-        if zones is not None and not zones.shares and soil != "zones":
+    elif soil == "texture" and not options.get("texture"):
+        # the zones where they say what they are made of, else the texture of the case
+        zones = _zones_quietly(cfg)
+        if zones is not None and not zones.shares:
             zones = None
     slope = catchment_slope(cfg) if slope is None else slope
     if zones is not None:
-        answer = recommend_for_zones(cfg, slope=slope, layer_thickness=options.get(
-            "layer_thickness", LAYER_THICKNESS))
+        answer = recommend_for_zones(cfg, slope=slope, found=zones,
+                                     layer_thickness=options.get("layer_thickness",
+                                                                 LAYER_THICKNESS))
     else:
         if soil == "texture" and not options.get("texture"):
             options["texture"] = getattr(cfg.hydrology, "soil_texture", None) or "loam"

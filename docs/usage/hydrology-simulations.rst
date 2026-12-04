@@ -498,7 +498,7 @@ A cohesive soil needs three parameters that a texture class does not give: the c
    * - ``mud_concentration``
      - The dry density of the cohesive soil [kg/m³], which says how compact it is: its porosity is 1 minus the dry density divided by the density of the grains, 0.51 at 1300 kg/m³ and 2650 kg/m³.
 
-An empty cell takes the value of the block ``morphodynamics``. A zone without shares of its own takes those of its texture class (the middle of its field in the texture triangle) when the table has several zones; a table of one zone describes the soil of the block, whose shares the wizard may have set more precisely, so its texture class alone changes nothing there. A zone whose texture is ``sealed``, and every node under a sealed surface (``hydrology.sealed_surfaces``), has no soil that can erode. For example:
+An empty cell takes the value of the block ``morphodynamics`` as GAIA reads it, a keyword of ``extra_keywords`` included. A zone without shares of its own takes those of its texture class (the middle of its field in the texture triangle) when the table has several zones; a table of one zone describes the soil of the block, whose shares the wizard may have set more precisely, so its texture class alone changes nothing there. A zone whose texture is ``sealed``, whatever its ``layer_thickness``, and every node under a sealed surface (``hydrology.sealed_surfaces``), has no soil that can erode. For example:
 
 .. code-block:: text
 
