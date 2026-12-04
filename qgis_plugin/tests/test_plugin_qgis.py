@@ -1713,6 +1713,57 @@ def _paged(tmp_path, monkeypatch, case=None):
     return editor, client
 
 
+def test_the_water_temperature_is_on_the_page_of_the_hydraulic_simulation(
+        qgis_app, tmp_path, monkeypatch):
+    """The user's order of 2026-12-04: the temperature option well available in the plugin.
+    Built from the schema the library sends (``axqua schema``), not from one of this file."""
+    from qgis.PyQt.QtWidgets import QComboBox, QGroupBox
+
+    from axqua.core import schema_meta
+    from axqua_plugin.gui import case_editor
+
+    sections = schema_meta.build()
+    schema = {"sections": sections, "pages": schema_meta.pages(sections)}
+    monkeypatch.setattr(case_editor, "run_async",
+                        lambda title, call, on_success=None, on_error=None, owner=None:
+                        on_success(call()))
+
+    def editor(heat):
+        case = {"project": {"name": "reach", "crs_epsg": 25832}, "heat": heat}
+        return case_editor.CaseEditor(_CaseClient(), tmp_path / "reach.axq-case", case,
+                                      schema)
+
+    on = editor({"enabled": True, "weather": "weather.csv", "bed_exchange": False})
+    frames = [box.title() for box in on.findChildren(QGroupBox)]
+    for title in ("Water temperature", "Water temperature: shade",
+                  "Water temperature: bed and groundwater",
+                  "Water temperature: measurements and calibration"):
+        assert title in frames
+    # the clocks are on the form, with their unit; the advanced settings are offered
+    # with a label of their own
+    for key in ("heat.weather_utc_offset", "heat.inflow_utc_offset",
+                "heat.observations_utc_offset", "heat.groundwater_from_river",
+                "heat.model_error", "heat.calibrate"):
+        assert key in on.rows, key
+    assert on.rows["heat.weather_utc_offset"].meta["unit"] == "h"
+    assert "heat.albedo" not in on.rows
+    offered = [box.itemText(i) for box in on.findChildren(QComboBox)
+               for i in range(box.count())]
+    assert "Albedo of the water surface  (albedo)" in offered
+    assert "Bulk density of the sediment layer  (bed_density)" in offered
+    # the layer of the bed is grayed out without its exchange, the river mean while the
+    # returning water has a constant temperature, and nothing else
+    assert not on.rows["heat.bed_thickness"].container.isEnabled()
+    assert not on.rows["heat.groundwater_window"].container.isEnabled()
+    assert on.rows["heat.groundwater_temperature"].container.isEnabled()
+    assert on.rows["heat.wind_factor"].container.isEnabled()
+    # switched off, the whole temperature is grayed out but its switch
+    off = editor({"enabled": False})
+    assert off.rows["heat.enabled"].container.isEnabled()
+    assert not off.rows["heat.wind_factor"].container.isEnabled()
+    assert not off.rows["heat.weather"].container.isEnabled()
+
+
 def _purple(label) -> bool:
     return "#2e014b" in label.styleSheet() and "bold" in label.styleSheet()
 

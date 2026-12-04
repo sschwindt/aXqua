@@ -86,7 +86,16 @@ group of the openfoam dataclass as *OpenFOAM lattice* on Mesh configuration
 (`schema_meta._groups` reads the headings of the dataclass source), structures and
 surfaces on OpenFOAM, ground_truth as *Measurements* on Calibration and validation. A
 frame's non-essential fields are behind its own *Add setting...* (`_adders` keyed by frame
-id: the page key, or `page:frame title`). **Required entries are bold aXqua purple**
+id: the page key, or `page:frame title`). A curated setting is essential unless its entry
+says `advanced=True` (`schema_meta._c`): then it has its label and unit but is offered
+under *Add setting...* (since 2026-12-04, for the water temperature: the user's order to
+make it "well available" in the GUI). **The water temperature** is on Hydraulic simulation
+in four frames (the `# ---- ... ----` groups of `config.Heat`); its clocks are essential,
+the material constants advanced, and `schema_meta.DISABLED_WHEN` grays out the whole
+temperature while `heat.enabled` is off, the bed layer without `heat.bed_exchange`, and
+the constant or the river-mean groundwater by `heat.groundwater_from_river`. Pinned by
+`test_the_water_temperature_is_on_the_page_of_the_hydraulic_simulation`
+(`tests/test_plugin_qgis.py`), which builds the editor from the library's real schema. **Required entries are bold aXqua purple**
 (`gui/style.py`, `#2e014b`, `mark_required`): `required` (minimal case) and `required_when`
 (conditions `{key, in}` evaluated against the live rows with defaults for unset ones, or
 `{block}` = the page switch) come from the schema, are re-evaluated on every widget change

@@ -151,7 +151,7 @@ Only the heat fluxes are specific to the temperature. The transport and the mixi
 
    Other tracers, such as salt or a dye, are not yet available.
 
-**The data.** Open the case settings, page *Hydraulic simulation*, frames *Water temperature*:
+**The data.** Open the case settings, page *Hydraulic simulation*, frames *Water temperature*. Tick *Simulate the water temperature in the unsteady run* first: until then, the other settings of the temperature are grayed out. Settings that most cases leave at their default, such as the albedo of the water or the number of directions of the horizon, are offered under *Add setting...* of their frame. The frames hold:
 
 * **Inflow.** The time series under ``boundaries.inflow`` needs dates, and a discharge and a temperature column for every inflow line, for example ``Q LB`` and ``T LB`` for the inflow line with the name *LB*.
 * **Weather.** A table with the time, the air temperature, the humidity and the global radiation of a station near the reach. Wind, air pressure and cloud cover are used where the table has them. The tables of MeteoSwiss and of the German weather service DWD are recognized.
@@ -193,6 +193,8 @@ The posterior is the accepted part of a random sample of the prior ranges, ``hea
 Start with the **sensitivity**. It is one run that shows how far both ends of the range of every parameter move the temperatures (``sensitivity.csv`` in ``calibration-validation/heat/``). A parameter whose whole range moves them by less than the error of the loggers cannot be calibrated with these measurements. Leave it out, or choose a longer period.
 
 The temperature does not act on the flow in this model. One run can therefore carry many parameter sets, each as a temperature of its own in the same flow. On the Isar (26,553 points), a run with 32 sets took 3.6 times as long as a run with one. The initial simulations of the calibration use this; the setting ``heat.sets_per_run`` is the number of sets in one run. The simulations of the active learning still run one set at a time.
+
+**After the calibration.** On the tab of the unsteady simulation, tick *Use the calibrated values of the water temperature* (``--option calibrated_heat=true`` in the terminal). The run takes the calibrated values of the temperature without changing the case file and ends with the comparison with the loggers described above.
 
 .. note::
 

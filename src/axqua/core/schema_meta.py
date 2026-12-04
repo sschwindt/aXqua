@@ -256,6 +256,17 @@ REQUIRED_UNLESS: dict[str, list[dict[str, Any]]] = {
                  {"key": "hydrology.outlet_condition", "in": _OTHER_LEVEL}]}],
 }
 
+#: The water temperature is switched off.
+_HEAT_OFF = {"key": "heat.enabled", "in": [False]}
+#: The settings of the water temperature that only its switch governs.
+_HEAT_SETTINGS = (
+    "weather", "weather_utc_offset", "inflow_utc_offset", "wind_height", "albedo",
+    "emissivity", "wind_factor", "min_depth", "surface_model", "shade_distance",
+    "shade_resolution", "shade_sectors", "bed_exchange", "groundwater_from_river",
+    "initial_temperature", "forcing_step", "statistics_from", "observations",
+    "observation_points", "observations_utc_offset", "observation_error", "model_error",
+    "prior_samples", "calibrate", "sets_per_run")
+
 #: Entries that have no effect while a condition holds, which a form grays out:
 #: ``key -> conditions`` as in :data:`REQUIRED_WHEN`. A catchment mesh has no channel,
 #: and calibration runs that do not start from the steady result take the case's time.
@@ -264,6 +275,17 @@ DISABLED_WHEN: dict[str, list[dict[str, Any]]] = {
         "geodata.channel_centerline", "mesh.channel_anisotropy",
         "initialization.prewet_depth")},
     "calibration.hotstart_duration": [{"key": "calibration.hotstart", "in": [False]}],
+    # the water temperature: nothing of it acts while it is off, the layer of the bed
+    # only with its exchange, and the returning water has a constant temperature or
+    # the river's (the hours of whose mean then count)
+    **{f"heat.{name}": [_HEAT_OFF] for name in _HEAT_SETTINGS},
+    **{f"heat.{name}": [_HEAT_OFF, {"key": "heat.bed_exchange", "in": [False]}]
+       for name in ("bed_thickness", "bed_density", "bed_heat_capacity", "bed_diffusivity",
+                    "bed_deep_temperature", "bed_initial_temperature")},
+    "heat.groundwater_temperature": [_HEAT_OFF,
+                                     {"key": "heat.groundwater_from_river", "in": [True]}],
+    "heat.groundwater_window": [_HEAT_OFF,
+                                {"key": "heat.groundwater_from_river", "in": [False]}],
 }
 
 #: Entries an option makes necessary: ``key -> conditions``, of which one suffices. A
@@ -301,8 +323,10 @@ REQUIRED_WHEN: dict[str, list[dict[str, Any]]] = {
 
 
 def _c(label: str, kind: str = "", unit: str = "", choices: tuple = (),
-       help: str = "") -> dict[str, Any]:              # noqa: A002 - the column's name
-    return {"label": label, "kind": kind, "unit": unit, "choices": choices, "help": help}
+       help: str = "", advanced: bool = False) -> dict[str, Any]:  # noqa: A002 - the column's name
+    """A curated setting. *advanced* gives it a label and a unit without putting it on the form of every case: it is offered under *Add setting...* of its frame."""
+    return {"label": label, "kind": kind, "unit": unit, "choices": choices, "help": help,
+            "advanced": advanced}
 
 
 #: The settings a form shows first, with what a modeler calls them.
@@ -436,9 +460,36 @@ CURATED: dict[str, dict[str, Any]] = {
         help="Time, air temperature, humidity and global radiation; wind, air pressure "
              "and cloud cover where the table has them. The columns of MeteoSwiss and "
              "the DWD are recognized."),
+    "heat.weather_utc_offset": _c(
+        "Clock of the weather table: offset from UTC", "number", "h",
+        help="0 for MeteoSwiss and the DWD, 1 for Central European Time. A time stamp with "
+             "a zone of its own (+01:00) is read with that zone."),
+    "heat.inflow_utc_offset": _c(
+        "Clock of the hydrograph: offset from UTC", "number", "h",
+        help="The clock of the dates in boundaries.inflow. A time stamp with a zone of its "
+             "own (+01:00) is read with that zone."),
+    "heat.wind_height": _c("Height of the wind measurement", "number", "m", advanced=True),
+    "heat.albedo": _c("Albedo of the water surface", "number", "-", advanced=True),
+    "heat.emissivity": _c("Emissivity of the water surface", "number", "-", advanced=True),
+    "heat.min_depth": _c("Depth below which water exchanges heat as if this deep",
+                         "number", "m", advanced=True),
+    "heat.forcing_step": _c("Time step of the forcing", "number", "s", advanced=True),
     "heat.surface_model": _c(
         "Surface model", "raster",
         help="Terrain with vegetation and buildings, for the shade. Empty: no shade."),
+    "heat.shade_distance": _c("Distance from which something can shade", "number", "m",
+                              advanced=True),
+    "heat.shade_resolution": _c("Cell size the surface model is read at", "number", "m",
+                                advanced=True),
+    "heat.shade_sectors": _c("Directions of the horizon", "int", advanced=True),
+    "heat.bed_density": _c("Bulk density of the sediment layer", "number", "kg/m3",
+                           advanced=True),
+    "heat.bed_heat_capacity": _c("Specific heat of the sediment layer", "number", "J/kg/K",
+                                 advanced=True),
+    "heat.bed_deep_temperature": _c("Temperature below the sediment layer", "number",
+                                    "deg C", advanced=True),
+    "heat.bed_initial_temperature": _c("Temperature of the sediment layer at the start",
+                                       "number", "deg C", advanced=True),
     "heat.bed_exchange": _c("Exchange heat with the bed", "bool"),
     "heat.wind_factor": _c("Factor on the wind function", "number", "-"),
     "heat.bed_thickness": _c("Thickness of the sediment layer", "number", "m"),
@@ -858,8 +909,10 @@ def build() -> list[dict[str, Any]]:
                                 or (getattr(config_module, CONFIG_CHOICES[key])
                                     if key in CONFIG_CHOICES else ())
                                 or CHOICES.get(key, ())),
-                # a required entry is always on the form
-                "essential": key in CURATED or required or bool(when),
+                # a required entry is always on the form; an advanced curated one is
+                # offered under Add setting... with its label
+                "essential": (key in CURATED and not curated.get("advanced")) or required
+                             or bool(when),
                 "default": _json(default),
                 "required": required,
                 "required_when": when,

@@ -139,8 +139,11 @@ def test_every_curated_setting_exists_and_is_essential():
               for item in section["fields"]}
     assert set(schema_meta.CURATED) <= set(by_key)
     assert set(schema_meta.CHOICES) <= set(by_key)
+    # an advanced one has a label of its own and is offered under Add setting...
     assert {key for key, item in by_key.items() if item["essential"]} == \
-        set(schema_meta.CURATED)
+        {key for key, entry in schema_meta.CURATED.items() if not entry.get("advanced")}
+    assert by_key["heat.albedo"]["label"] == "Albedo of the water surface"
+    assert not by_key["heat.albedo"]["essential"]
     assert by_key["geodata.dem_initial"]["kind"] == "raster"
     assert by_key["geodata.mesh_zones"]["kind"] == "vector"
     assert by_key["geodata.roughness_table"]["kind"] == "table"
