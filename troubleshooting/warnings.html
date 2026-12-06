@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/troubleshooting/warnings.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=44dfd65d"></script>
+      <script src="../_static/documentation_options.js?v=d6a008b6"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -114,6 +114,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua warm-up concept</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC dry runs 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#temperature-dynamics">Temperature dynamics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
@@ -480,6 +481,14 @@
 </dl>
 <dl class="simple" id="axqua-hydrology-sediment-out-of-range">
 <dt><code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">class</span> <span class="pre">of</span> <span class="pre">...</span> <span class="pre">mm</span> <span class="pre">is</span> <span class="pre">coarser</span> <span class="pre">than</span> <span class="pre">the</span> <span class="pre">2</span> <span class="pre">mm</span> <span class="pre">...</span></code> or <code class="docutils literal notranslate"><span class="pre">...</span> <span class="pre">is</span> <span class="pre">finer</span> <span class="pre">than</span> <span class="pre">the</span> <span class="pre">gravel</span> <span class="pre">and</span> <span class="pre">coarse</span> <span class="pre">sand</span> <span class="pre">...</span></code></dt><dd><p>The bed-load formula does not fit the grain size of a sediment class: van Rijn (1984) derived his formula for sand of 0.2 to 2 mm, Meyer-Peter and Müller (1948) theirs for gravel and coarse sand. Choose the formula the message names, or let the <em>Sediment transport wizard…</em> recommend one (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-sediment"><span class="std std-ref">Sediment transport</span></a>).</p>
+</dd>
+</dl>
+<dl class="simple" id="axqua-hydrology-soil-sediment-classes">
+<dt><code class="docutils literal notranslate"><span class="pre">Soil</span> <span class="pre">zone</span> <span class="pre">...</span> <span class="pre">is</span> <span class="pre">...</span> <span class="pre">%</span> <span class="pre">of</span> <span class="pre">a</span> <span class="pre">kind</span> <span class="pre">the</span> <span class="pre">sediment</span> <span class="pre">classes</span> <span class="pre">do</span> <span class="pre">not</span> <span class="pre">have</span></code></dt><dd><p>The case’s sediment classes are all non-cohesive (or all cohesive), and a soil zone is made largely of the other kind, so its silt and clay erode like sand (or its sand like clay). That happens when the classes were set up for one soil and the soil table describes several. Set them up for the soil zones (<em>Sediment transport wizard…</em>, choice <em>The soil zones of the case</em>, or <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">hydrology</span> <span class="pre">sediment</span> <span class="pre">&lt;case&gt;</span> <span class="pre">--soil</span> <span class="pre">zones</span></code>): where the zones fall under different rules, both a cohesive and a non-cohesive class are set up (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-soil-sediment"><span class="std std-ref">soil zones</span></a>).</p>
+</dd>
+</dl>
+<dl class="simple" id="axqua-hydrology-soil-sediment-unused">
+<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">soil</span> <span class="pre">table</span> <span class="pre">gives</span> <span class="pre">sediment</span> <span class="pre">columns</span> <span class="pre">...,</span> <span class="pre">but</span> <span class="pre">the</span> <span class="pre">case</span> <span class="pre">transports</span> <span class="pre">no</span> <span class="pre">sediment</span></code></dt><dd><p>The columns of the soil table that describe what a zone can lose to erosion (<code class="docutils literal notranslate"><span class="pre">sand</span></code>, <code class="docutils literal notranslate"><span class="pre">silt</span></code>, <code class="docutils literal notranslate"><span class="pre">clay</span></code>, <code class="docutils literal notranslate"><span class="pre">fraction_&lt;n&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">layer_thickness</span></code> and the cohesive parameters) are read only with sediment transport. Switch it on, or leave the columns out.</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-finite-elements">

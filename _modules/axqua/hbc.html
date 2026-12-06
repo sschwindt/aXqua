@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/_modules/axqua/hbc.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=44dfd65d"></script>
+      <script src="../../_static/documentation_options.js?v=d6a008b6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -111,6 +111,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua warm-up concept</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC dry runs 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#temperature-dynamics">Temperature dynamics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
@@ -401,8 +402,10 @@
 <span class="c1">#: the mean of the surrogate model that ``calibration.gp_mean`` selects; 1.14.1</span>
 <span class="c1">#: trains the single-output emulator alike for every solver (300 iterations at a</span>
 <span class="c1">#: learning rate of 0.1; 1.14.0 kept 150 at 0.07 for TELEMAC and 100 at 0.5 for</span>
-<span class="c1">#: OpenFOAM).</span>
-<span class="n">HBC_MINIMUM</span> <span class="o">=</span> <span class="s2">"1.14.1"</span>
+<span class="c1">#: OpenFOAM); 1.15.0 calibrates OpenFOAM at several discharges; 1.16.0 seeds the prior</span>
+<span class="c1">#: sample (``sampling['random_seed']``, which aXqua writes) and gives a quantity measured</span>
+<span class="c1">#: from a datum no share of its value (:func:`relative_share`).</span>
+<span class="n">HBC_MINIMUM</span> <span class="o">=</span> <span class="s2">"1.16.0"</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_release</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
@@ -420,6 +423,115 @@
         <span class="k">return</span> <span class="kc">False</span>
     <span class="n">width</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">have</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">need</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">have</span> <span class="o">+</span> <span class="p">(</span><span class="mi">0</span><span class="p">,)</span> <span class="o">*</span> <span class="p">(</span><span class="n">width</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">have</span><span class="p">))</span> <span class="o">&lt;</span> <span class="n">need</span> <span class="o">+</span> <span class="p">(</span><span class="mi">0</span><span class="p">,)</span> <span class="o">*</span> <span class="p">(</span><span class="n">width</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">need</span><span class="p">))</span></div>
+
+
+
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="c1"># the share of a measured value in its error</span>
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="c1">#: Quantities measured from a datum (sea level, a reference level, 0 deg C) instead of</span>
+<span class="c1">#: from a natural zero, as HydroBayesCal names them from 1.16.0 on</span>
+<span class="c1">#: (``hydroBayesCal.hysim.INTERVAL_SCALE_TARGETS``). A share of the measured value is no</span>
+<span class="c1">#: error for them: 0.10 of a water level of 816 m a.s.l. is 82 m. This copy holds where</span>
+<span class="c1">#: HydroBayesCal is not installed; a test keeps it equal to the installed one.</span>
+<span class="n">INTERVAL_SCALE_TARGETS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"FREE SURFACE"</span><span class="p">,</span> <span class="s2">"WATER LEVEL"</span><span class="p">,</span> <span class="s2">"BOTTOM"</span><span class="p">,</span> <span class="s2">"BED ELEVATION"</span><span class="p">,</span>
+                          <span class="s2">"BED LEVEL"</span><span class="p">,</span> <span class="s2">"ELEVATION Z"</span><span class="p">,</span> <span class="s2">"TEMPERATURE"</span><span class="p">,</span> <span class="s2">"WATER TEMPERATURE"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_target_key</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A target name as HydroBayesCal compares it: case, underscores, repeated spaces and a trailing period do not count."""</span>
+    <span class="k">return</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">)</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+
+
+<div class="viewcode-block" id="is_datum">
+<a class="viewcode-back" href="../../code/workflow.html#axqua.hbc.is_datum">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">is_datum</span><span class="p">(</span><span class="n">quantity</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether *quantity* is measured from a datum (:data:`INTERVAL_SCALE_TARGETS`), so that a share of its value is no error for it."""</span>
+    <span class="k">return</span> <span class="n">_target_key</span><span class="p">(</span><span class="n">quantity</span><span class="p">)</span> <span class="ow">in</span> <span class="p">{</span><span class="n">_target_key</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">INTERVAL_SCALE_TARGETS</span><span class="p">}</span></div>
+
+
+
+<div class="viewcode-block" id="relative_share">
+<a class="viewcode-back" href="../../code/workflow.html#axqua.hbc.relative_share">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">relative_share</span><span class="p">(</span><span class="n">quantity</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">share</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The share of the measured value that HydroBayesCal adds to the error of *quantity* when its configuration gives the single number *share* (``measurement_error``).</span>
+
+<span class="sd">    From HydroBayesCal 1.16.0 on, a quantity measured from a datum gets none (:func:`is_datum`, ``hysim.is_interval_scale``). An older HydroBayesCal applies *share* to every quantity, and so does this function where one is installed, so that a validation weighs a point as its calibration did. Without HydroBayesCal, the rule of 1.16.0 holds; a calibration run elsewhere with an older one is then weighed by the newer rule.</span>
+<span class="sd">    """</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">hydroBayesCal</span><span class="w"> </span><span class="kn">import</span> <span class="n">hysim</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - not installed or not importable: the current rule</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">hysim</span><span class="p">,</span> <span class="s2">"is_interval_scale"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">current</span> <span class="ow">and</span> <span class="n">is_datum</span><span class="p">(</span><span class="n">quantity</span><span class="p">)</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">share</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="zero_variance_points">
+<a class="viewcode-back" href="../../code/workflow.html#axqua.hbc.zero_variance_points">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">zero_variance_points</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">quantities</span><span class="p">,</span> <span class="n">share</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The calibration points whose variance is 0 or not a number, per quantity: an error of 0 (or none) in the points file (``&lt;QUANTITY&gt;_ERROR``) and no share of a measured value (:func:`relative_share`), or a measured value of 0, or an empty cell.</span>
+
+<span class="sd">    HydroBayesCal 1.16.0 refuses a variance of 0 when a calibration sets up, an older one divides by it, and an empty cell makes the likelihood not a number. *table* is the points file as a data frame.</span>
+<span class="sd">    """</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+    <span class="n">out</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">quantity</span> <span class="ow">in</span> <span class="n">quantities</span><span class="p">:</span>
+        <span class="k">if</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">quantity</span><span class="si">}</span><span class="s2">_DATA"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">table</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">quantity</span><span class="si">}</span><span class="s2">_DATA"</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">))</span>
+        <span class="n">own</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">quantity</span><span class="si">}</span><span class="s2">_ERROR"</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+               <span class="k">if</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">quantity</span><span class="si">}</span><span class="s2">_ERROR"</span> <span class="ow">in</span> <span class="n">table</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+        <span class="n">variance</span> <span class="o">=</span> <span class="n">own</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="p">(</span><span class="n">relative_share</span><span class="p">(</span><span class="n">quantity</span><span class="p">,</span> <span class="n">share</span><span class="p">)</span> <span class="o">*</span> <span class="n">data</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+        <span class="n">bad</span> <span class="o">=</span> <span class="o">~</span><span class="p">(</span><span class="n">variance</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">)</span>                         <span class="c1"># 0, or not a number</span>
+        <span class="k">if</span> <span class="n">bad</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="n">ids</span> <span class="o">=</span> <span class="n">table</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span> <span class="k">if</span> <span class="s2">"id"</span> <span class="ow">in</span> <span class="n">table</span> <span class="k">else</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">out</span><span class="p">[</span><span class="n">quantity</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">bad</span><span class="p">)</span> <span class="k">if</span> <span class="n">b</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">out</span></div>
+
+
+
+<span class="c1">#: What a points file was already warned about: (path, size, time, quantity), so that a calibration in several passes says it once.</span>
+<span class="n">_WARNED</span><span class="p">:</span> <span class="nb">set</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_remedy</span><span class="p">(</span><span class="n">quantity</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""How to give the points of *quantity* an error."""</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="n">_target_key</span><span class="p">(</span><span class="n">quantity</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">is_datum</span><span class="p">(</span><span class="n">quantity</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"it is measured from a datum and gets no share of its value, so give "</span>
+                <span class="sa">f</span><span class="s2">"the error of the instrument (</span><span class="si">{</span><span class="n">quantity</span><span class="si">}</span><span class="s2">_ERROR)"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s2">"VELOCITY"</span> <span class="ow">in</span> <span class="n">key</span> <span class="ow">or</span> <span class="n">key</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"U "</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"raise the velocity error floor of the calibration (vel_err_floor above 0)"</span>
+    <span class="k">if</span> <span class="s2">"DEPTH"</span> <span class="ow">in</span> <span class="n">key</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"raise the depth error floor of the calibration (depth_err_floor above 0)"</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"give the error of the measurement (</span><span class="si">{</span><span class="n">quantity</span><span class="si">}</span><span class="s2">_ERROR)"</span>
+
+
+<div class="viewcode-block" id="warn_zero_variance">
+<a class="viewcode-back" href="../../code/workflow.html#axqua.hbc.warn_zero_variance">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">warn_zero_variance</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">quantities</span><span class="p">,</span> <span class="n">share</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Log a warning, once per file and quantity, for the points of the points file *path* whose variance is 0 or not a number (:func:`zero_variance_points`); returns them."""</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+
+    <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">found</span> <span class="o">=</span> <span class="n">zero_variance_points</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">quantities</span><span class="p">,</span> <span class="n">share</span><span class="p">)</span>
+    <span class="n">stamp</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">quantity</span><span class="p">,</span> <span class="n">ids</span> <span class="ow">in</span> <span class="n">found</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">resolve</span><span class="p">()),</span> <span class="n">stamp</span><span class="o">.</span><span class="n">st_size</span><span class="p">,</span> <span class="n">stamp</span><span class="o">.</span><span class="n">st_mtime_ns</span><span class="p">,</span> <span class="n">quantity</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">_WARNED</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">_WARNED</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+        <span class="n">shown</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">ids</span><span class="p">[:</span><span class="mi">10</span><span class="p">])</span> <span class="o">+</span> <span class="p">(</span><span class="s2">" ..."</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">10</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+        <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s2">"axqua"</span><span class="p">)</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+            <span class="s2">"</span><span class="si">%s</span><span class="s2">: </span><span class="si">%d</span><span class="s2"> point(s) of </span><span class="si">%s</span><span class="s2"> have an error of 0 or none (ids </span><span class="si">%s</span><span class="s2">), which HydroBayesCal "</span>
+            <span class="s2">"1.16.0 refuses when the calibration sets up. To keep them, </span><span class="si">%s</span><span class="s2">; or leave them "</span>
+            <span class="s2">"out."</span><span class="p">,</span> <span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">),</span> <span class="n">quantity</span><span class="p">,</span> <span class="n">shown</span><span class="p">,</span> <span class="n">_remedy</span><span class="p">(</span><span class="n">quantity</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">found</span></div>
 
 
 

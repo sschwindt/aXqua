@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/_modules/axqua/solvers/telemac/steering.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=cc533a5f"></script>
+      <script src="../../../../_static/documentation_options.js?v=5e2ce4b4"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -112,6 +112,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua concept d’échauffement</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC à sec 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#temperature-dynamics">Dynamique de température</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#openfoam">Ouvrir</a></li>
 </ul>
 </li>
@@ -1487,15 +1488,17 @@
 <div class="viewcode-block" id="write_liquid_boundaries">
 <a class="viewcode-back" href="../../../../code/telemac.html#axqua.solvers.telemac.steering.write_liquid_boundaries">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">write_liquid_boundaries</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">,</span> <span class="n">liquids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">LiquidBoundary</span><span class="p">],</span>
-                            <span class="n">inflow</span><span class="p">,</span> <span class="n">outflow_wse_fn</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+                            <span class="n">inflow</span><span class="p">,</span> <span class="n">outflow_wse_fn</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">n_tracers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Write the TELEMAC liquid-boundaries (hydrograph) file for the unsteady run.</span>
 
 <span class="sd">    One column per liquid boundary, in boundary-index order: ``Q(i)`` for inflows</span>
 <span class="sd">    (the total reach discharge at each time split across the inflow boundaries by</span>
-<span class="sd">    node share, exactly as the steady prescribed flowrates) and ``SL(i)`` for</span>
+<span class="sd">    node share, exactly as the steady prescribed flowrates, or the hydrograph of each</span>
+<span class="sd">    line where the table has one, ``inflow.lines``) and ``SL(i)`` for</span>
 <span class="sd">    prescribed-elevation outflows (``outflow_wse_fn(Q)`` - the rating-curve stage at</span>
 <span class="sd">    that discharge). A free (Neumann) outflow prescribes nothing and gets no column.</span>
-<span class="sd">    The first column is the time ``T`` in seconds. *outflow_wse_fn* may be ``{index:</span>
+<span class="sd">    Where the series carries water temperatures (``inflow.temperatures``), one column</span>
+<span class="sd">    ``TR(i,1)`` per inflow line follows (``TR(i,m)`` for each of *n_tracers* temperatures, which all enter alike). The first column is the time ``T`` in seconds. *outflow_wse_fn* may be ``{index:</span>
 <span class="sd">    callable}`` where the outflow lines of a hydrology case have conditions of their own.</span>
 <span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -1522,23 +1525,33 @@
         <span class="n">times</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">3600.0</span><span class="p">])</span>
         <span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">q</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">q</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]])</span>
 
+    <span class="n">own</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">inflow</span><span class="p">,</span> <span class="s2">"lines"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="n">temps</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">inflow</span><span class="p">,</span> <span class="s2">"temperatures"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
     <span class="n">header</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"T"</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"Q(</span><span class="si">{</span><span class="n">lb</span><span class="o">.</span><span class="n">index</span><span class="si">}</span><span class="s2">)"</span> <span class="k">if</span> <span class="n">lb</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"inflow"</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"SL(</span><span class="si">{</span><span class="n">lb</span><span class="o">.</span><span class="n">index</span><span class="si">}</span><span class="s2">)"</span>
                       <span class="k">for</span> <span class="n">lb</span> <span class="ow">in</span> <span class="n">ordered</span> <span class="k">if</span> <span class="n">lb</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"inflow"</span> <span class="ow">or</span> <span class="n">has_level</span><span class="p">(</span><span class="n">lb</span><span class="p">)]</span>
-    <span class="n">units</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"s"</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"m3/s"</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"Q"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"m"</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">header</span><span class="p">[</span><span class="mi">1</span><span class="p">:]]</span>
+    <span class="k">if</span> <span class="n">temps</span><span class="p">:</span>
+        <span class="c1"># the water temperature is TELEMAC's tracer 1 (WAQTEL's thermal process)</span>
+        <span class="n">header</span> <span class="o">+=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"TR(</span><span class="si">{</span><span class="n">lb</span><span class="o">.</span><span class="n">index</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">m</span><span class="si">}</span><span class="s2">)"</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n_tracers</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">lb</span> <span class="ow">in</span> <span class="n">inflows</span><span class="p">]</span>
+    <span class="n">units</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"s"</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"degC"</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"TR"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"m3/s"</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"Q"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"m"</span>
+                     <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">header</span><span class="p">[</span><span class="mi">1</span><span class="p">:]]</span>
     <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"# liquid-boundaries hydrograph generated by axqua"</span><span class="p">,</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">header</span><span class="p">),</span>
              <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">units</span><span class="p">)]</span>
-    <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">qt</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">q</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">qt</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">q</span><span class="p">)):</span>
         <span class="n">row</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">t</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
         <span class="k">for</span> <span class="n">lb</span> <span class="ow">in</span> <span class="n">ordered</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">lb</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"inflow"</span><span class="p">:</span>
                 <span class="c1"># split the total hydrograph value qt by the per-line discharge ratio</span>
                 <span class="c1"># when available, else by node share (matching the steady prescription)</span>
-                <span class="k">if</span> <span class="n">per_line</span> <span class="ow">and</span> <span class="n">disch_total</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">own</span><span class="p">:</span>                         <span class="c1"># a hydrograph of its own</span>
+                    <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">own</span><span class="p">[</span><span class="n">lb</span><span class="o">.</span><span class="n">index</span><span class="p">][</span><span class="n">k</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="k">elif</span> <span class="n">per_line</span> <span class="ow">and</span> <span class="n">disch_total</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
                     <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">qt</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">lb</span><span class="o">.</span><span class="n">discharge</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">disch_total</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
                 <span class="k">else</span><span class="p">:</span>
                     <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">qt</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">lb</span><span class="o">.</span><span class="n">n_nodes</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">inflow_nodes</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="k">elif</span> <span class="n">has_level</span><span class="p">(</span><span class="n">lb</span><span class="p">):</span>
                 <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">level_of</span><span class="p">(</span><span class="n">lb</span><span class="p">,</span><span class="w"> </span><span class="n">qt</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">temps</span><span class="p">:</span>
+            <span class="n">row</span> <span class="o">+=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">temps</span><span class="p">[</span><span class="n">lb</span><span class="o">.</span><span class="n">index</span><span class="p">][</span><span class="n">k</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">lb</span> <span class="ow">in</span> <span class="n">inflows</span><span class="p">]</span> <span class="o">*</span> <span class="n">n_tracers</span>
         <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">row</span><span class="p">))</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">model_path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">liquid_boundaries_file</span><span class="p">)</span>
     <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
@@ -1605,7 +1618,8 @@
               <span class="n">printouts</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
               <span class="n">printout_periods</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
               <span class="n">regime_label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-              <span class="n">finite_volumes</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+              <span class="n">finite_volumes</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+              <span class="n">needs_fortran</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Write a TELEMAC-2D steering (.cas) file.</span>
 
 <span class="sd">    The default (``unsteady=False``, ``out_name=None``) writes the **steady** initial</span>
@@ -1636,6 +1650,9 @@
 <span class="sd">    the file written by :func:`write_source_regions`, or, in ``percolation.mode:</span>
 <span class="sd">    fortran``, as the FORTRAN FILE + RAIN keywords for the generated USER_RAIN</span>
 <span class="sd">    routine (see :mod:`axqua.solvers.telemac.fortran`).</span>
+
+<span class="sd">    *needs_fortran* names the ``FORTRAN FILE`` folder for a routine the caller wrote into</span>
+<span class="sd">    it (the heat exchange) where nothing else of the case names it.</span>
 
 <span class="sd">    *extra_block* lines are added before the user overrides (the keywords of a</span>
 <span class="sd">    hydrology run, :mod:`axqua.solvers.telemac.hydrology`); *printouts* replaces the</span>
@@ -1959,7 +1976,7 @@
            <span class="sa">f</span><span class="s2">"turbulent length at most </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">keps_length_limit</span><span class="p">)</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> depths"</span><span class="p">]</span>
           <span class="k">if</span> <span class="n">turb_fortran</span> <span class="ow">and</span> <span class="n">turb_model</span> <span class="o">==</span> <span class="mi">3</span> <span class="k">else</span> <span class="p">[]),</span>
         <span class="o">*</span><span class="p">([</span><span class="sa">f</span><span class="s2">"FORTRAN FILE : '</span><span class="si">{</span><span class="n">cfg</span><span class="o">.</span><span class="n">user_fortran_dir</span><span class="si">}</span><span class="s2">'"</span><span class="p">]</span>
-          <span class="k">if</span> <span class="n">turb_fortran</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">fortran_named</span> <span class="k">else</span> <span class="p">[]),</span>
+          <span class="k">if</span> <span class="p">(</span><span class="n">turb_fortran</span> <span class="ow">or</span> <span class="n">needs_fortran</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">fortran_named</span> <span class="k">else</span> <span class="p">[]),</span>
     <span class="p">]</span>
 
     <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">morphodynamics</span><span class="o">.</span><span class="n">enabled</span> <span class="ow">and</span> <span class="n">gaia_cas</span><span class="p">:</span>
@@ -2206,10 +2223,10 @@
     <span class="k">return</span> <span class="n">out</span>
 
 
-<div class="viewcode-block" id="write_gaia_cas">
-<a class="viewcode-back" href="../../../../code/telemac.html#axqua.solvers.telemac.steering.write_gaia_cas">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">write_gaia_cas</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Write the GAIA steering file (bedload and/or suspended load + bed processes).</span>
+<div class="viewcode-block" id="gaia_cas_lines">
+<a class="viewcode-back" href="../../../../code/telemac.html#axqua.solvers.telemac.steering.gaia_cas_lines">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">gaia_cas_lines</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">start_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The lines of the GAIA steering file (bedload and/or suspended load + bed processes), or None where sediment transport is off.</span>
 
 <span class="sd">    Emits a structurally valid GAIA ``.cas`` - referencing the same ``GEOMETRY FILE``</span>
 <span class="sd">    and ``BOUNDARY CONDITIONS FILE`` as the coupled hydrodynamic run (GAIA needs both</span>
@@ -2232,13 +2249,12 @@
 <span class="sd">    (``unsteady2d.cas`` / ``unsteady3d.cas``) - see :class:`axqua.config.Morphodynamics`.</span>
 <span class="sd">    Sediment-transport tuning is otherwise left to the user / calibration (e.g. the</span>
 <span class="sd">    Shields parameters or class diameters perturbed by HydroBayesCal via ``gaia*``).</span>
+
+<span class="sd">    *start_file* names the file of the bed of every node (:mod:`axqua.solvers.telemac.gaia_bed`, the soil zones of a hydrology case); GAIA then takes the thickness, the masses and the cohesive parameters of its layers from it instead of from the layer keywords.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">cfg</span><span class="o">.</span><span class="n">morphodynamics</span><span class="o">.</span><span class="n">enabled</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span>
     <span class="n">m</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">morphodynamics</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">bedload</span> <span class="ow">or</span> <span class="n">m</span><span class="o">.</span><span class="n">suspended_load</span><span class="p">):</span>
-        <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"morphodynamics.enabled but neither bedload nor suspended_load is "</span>
-                    <span class="s2">"on; the GAIA run will transport no sediment"</span><span class="p">)</span>
     <span class="n">classes</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">classes</span>
     <span class="n">diameters</span> <span class="o">=</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"diameter"</span><span class="p">,</span> <span class="mf">0.001</span><span class="p">))</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">classes</span><span class="p">]</span>
     <span class="n">densities</span> <span class="o">=</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"density"</span><span class="p">,</span> <span class="mi">2650</span><span class="p">))</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">classes</span><span class="p">]</span>
@@ -2298,6 +2314,10 @@
         <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">per_layer</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">lines</span> <span class="o">+=</span> <span class="n">_keyword</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">bed_layers</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">start_file</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">lines</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"/"</span><span class="p">,</span> <span class="s2">"/ THE BED OF EVERY NODE AT THE START (the soil zones; aXqua writes it)"</span><span class="p">,</span>
+                  <span class="sa">f</span><span class="s2">"PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE : </span><span class="si">{</span><span class="n">start_file</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                  <span class="s2">"PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE FORMAT : 'SERAFIND'"</span><span class="p">]</span>
     <span class="k">if</span> <span class="n">m</span><span class="o">.</span><span class="n">secondary_currents</span><span class="p">:</span>
         <span class="c1"># spiral-flow deviation of bedload in bends (needs the driver's secondary</span>
         <span class="c1"># currents; the alpha coefficient scales the deviation intensity).</span>
@@ -2314,8 +2334,23 @@
     <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">extra_keywords</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> : </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"&amp;ETA"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">fit_columns</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="write_gaia_cas">
+<a class="viewcode-back" href="../../../../code/telemac.html#axqua.solvers.telemac.steering.write_gaia_cas">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">write_gaia_cas</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">start_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Write the GAIA steering file of :func:`gaia_cas_lines`; None where sediment transport is off."""</span>
+    <span class="n">lines</span> <span class="o">=</span> <span class="n">gaia_cas_lines</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">start_file</span><span class="o">=</span><span class="n">start_file</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">lines</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">morphodynamics</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">bedload</span> <span class="ow">or</span> <span class="n">m</span><span class="o">.</span><span class="n">suspended_load</span><span class="p">):</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"morphodynamics.enabled but neither bedload nor suspended_load is "</span>
+                    <span class="s2">"on; the GAIA run will transport no sediment"</span><span class="p">)</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">model_path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">gaia_cas</span><span class="p">)</span>
-    <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">fit_columns</span><span class="p">(</span><span class="n">lines</span><span class="p">))</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">path</span></div>
 
 </pre></div>

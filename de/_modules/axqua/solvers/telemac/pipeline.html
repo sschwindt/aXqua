@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/de/_modules/axqua/solvers/telemac/pipeline.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=39a00d57"></script>
+      <script src="../../../../_static/documentation_options.js?v=abdfd3bc"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -112,6 +112,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua Warm-up Konzept</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC Trockenläufe 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC-Hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#temperature-dynamics">Temperaturdynamik</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
@@ -486,6 +487,12 @@
         <span class="c1"># scalar prescribed_flowrate, falling back to the series' representative value.</span>
         <span class="n">inflow</span> <span class="o">=</span> <span class="p">(</span><span class="n">hydraulics</span><span class="o">.</span><span class="n">read_inflow</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">boundaries</span><span class="o">.</span><span class="n">inflow</span><span class="p">),</span> <span class="n">steady</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
                   <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">boundaries</span><span class="o">.</span><span class="n">inflow</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">boundaries</span><span class="o">.</span><span class="n">inflow</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">cfg</span><span class="o">.</span><span class="n">hydrology_mode</span><span class="p">:</span>
+            <span class="c1"># a table with columns per inflow line; a heat run also needs temperatures</span>
+            <span class="n">inflow</span> <span class="o">=</span> <span class="n">hydraulics</span><span class="o">.</span><span class="n">read_line_series</span><span class="p">(</span>
+                <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">boundaries</span><span class="o">.</span><span class="n">inflow</span><span class="p">),</span> <span class="n">liquids</span><span class="p">,</span> <span class="n">temperatures</span><span class="o">=</span><span class="n">cfg</span><span class="o">.</span><span class="n">heat</span><span class="o">.</span><span class="n">enabled</span><span class="p">,</span>
+                <span class="n">utc_offset</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">heat</span><span class="o">.</span><span class="n">inflow_utc_offset</span><span class="p">)</span> <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">heat</span><span class="o">.</span><span class="n">enabled</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">,</span>
+            <span class="p">)</span> <span class="ow">or</span> <span class="n">inflow</span>
         <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">hydrology_mode</span><span class="p">:</span>
             <span class="c1"># a catchment is driven by its rain; the outlet takes what arrives, and</span>
             <span class="c1"># inflow lines (catchments upstream) are optional</span>
@@ -662,18 +669,22 @@
     <span class="p">)</span>
     <span class="c1"># additionally write the unsteady hydrograph case when a varying inflow</span>
     <span class="c1"># series is available (a constant-Q inflow needs no unsteady run)</span>
-    <span class="k">if</span> <span class="n">_has_hydrograph</span><span class="p">(</span><span class="n">inflow</span><span class="p">):</span>
-        <span class="n">art</span><span class="o">.</span><span class="n">liquid_boundaries</span> <span class="o">=</span> <span class="n">steering</span><span class="o">.</span><span class="n">write_liquid_boundaries</span><span class="p">(</span>
-            <span class="n">cfg</span><span class="p">,</span> <span class="n">liquids</span><span class="p">,</span> <span class="n">inflow</span><span class="p">,</span> <span class="n">_outflow_wse_fn</span><span class="p">(</span><span class="n">cfg</span><span class="p">))</span>
-        <span class="n">art</span><span class="o">.</span><span class="n">unsteady_cas</span> <span class="o">=</span> <span class="n">steering</span><span class="o">.</span><span class="n">write_cas</span><span class="p">(</span>
-            <span class="n">cfg</span><span class="p">,</span> <span class="n">liquids</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">inflow</span><span class="o">.</span><span class="n">discharge</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">outflow_wse</span><span class="p">,</span> <span class="n">gaia_cas</span><span class="o">=</span><span class="n">gaia_name</span><span class="p">,</span>
-            <span class="n">previous_computation</span><span class="o">=</span><span class="n">prev_comp</span><span class="p">,</span> <span class="n">turbulence_model</span><span class="o">=</span><span class="n">turb_model</span><span class="p">,</span>
-            <span class="n">unsteady</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">liquid_boundaries_file</span><span class="o">=</span><span class="n">art</span><span class="o">.</span><span class="n">liquid_boundaries</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
-            <span class="n">duration</span><span class="o">=</span><span class="n">_hydrograph_duration</span><span class="p">(</span><span class="n">inflow</span><span class="p">),</span> <span class="n">out_name</span><span class="o">=</span><span class="n">cfg</span><span class="o">.</span><span class="n">unsteady_cas_file</span><span class="p">,</span>
-            <span class="n">source_regions</span><span class="o">=</span><span class="n">source_regions</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"  unsteady hydrograph case -&gt; </span><span class="si">%s</span><span class="s2"> (Q(t) from </span><span class="si">%s</span><span class="s2">)"</span><span class="p">,</span>
-                 <span class="n">art</span><span class="o">.</span><span class="n">unsteady_cas</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">art</span><span class="o">.</span><span class="n">liquid_boundaries</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">heat</span><span class="o">.</span><span class="n">enabled</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"  water temperature: unsteady2d.cas is written by the unsteady run, from "</span>
+                 <span class="s2">"the steady result"</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">_has_hydrograph</span><span class="p">(</span><span class="n">inflow</span><span class="p">):</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac</span><span class="w"> </span><span class="kn">import</span> <span class="n">unsteady</span>
+
+        <span class="n">rating</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">boundaries</span><span class="o">.</span><span class="n">stage_discharge</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">setup</span> <span class="o">=</span> <span class="n">unsteady</span><span class="o">.</span><span class="n">build_unsteady_case</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">require_steady</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                                                 <span class="n">regions</span><span class="o">=</span><span class="n">source_regions</span><span class="p">)</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="n">cfg</span><span class="o">.</span><span class="n">boundaries</span><span class="o">.</span><span class="n">stage_discharge</span> <span class="o">=</span> <span class="n">rating</span>    <span class="c1"># the steady one, for the stages after</span>
+        <span class="n">art</span><span class="o">.</span><span class="n">liquid_boundaries</span> <span class="o">=</span> <span class="n">setup</span><span class="o">.</span><span class="n">liquid_boundaries</span>
+        <span class="n">art</span><span class="o">.</span><span class="n">unsteady_cas</span> <span class="o">=</span> <span class="n">setup</span><span class="o">.</span><span class="n">cas</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"  unsteady hydrograph case -&gt; </span><span class="si">%s</span><span class="s2"> (Q(t) from </span><span class="si">%s</span><span class="s2">); it continues from the "</span>
+                 <span class="s2">"steady result"</span><span class="p">,</span> <span class="n">art</span><span class="o">.</span><span class="n">unsteady_cas</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">art</span><span class="o">.</span><span class="n">liquid_boundaries</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"  inflow is a constant discharge; no unsteady2d.cas written"</span><span class="p">)</span>
 
@@ -704,13 +715,10 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_has_hydrograph</span><span class="p">(</span><span class="n">inflow</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""True when the inflow carries a genuinely varying time series (a hydrograph),</span>
-<span class="sd">    not a single value or a constant-Q placeholder."""</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-
-    <span class="k">if</span> <span class="n">inflow</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">return</span> <span class="kc">False</span>
-    <span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">inflow</span><span class="o">.</span><span class="n">discharge</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">inflow</span><span class="o">.</span><span class="n">times_s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">q</span><span class="o">.</span><span class="n">size</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ptp</span><span class="p">(</span><span class="n">q</span><span class="p">))</span> <span class="o">&gt;</span> <span class="mf">1e-6</span>
+<span class="sd">    not a single value or a constant-Q placeholder; the hydrograph of one inflow line</span>
+<span class="sd">    counts even where the total stays constant (:attr:`hydraulics.Inflow.varies`, which</span>
+<span class="sd">    :func:`unsteady.load_hydrograph` asks too)."""</span>
+    <span class="k">return</span> <span class="n">inflow</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">inflow</span><span class="o">.</span><span class="n">varies</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_hydrograph_duration</span><span class="p">(</span><span class="n">inflow</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>

@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/de/_modules/axqua/config.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=39a00d57"></script>
+      <script src="../../_static/documentation_options.js?v=abdfd3bc"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -112,6 +112,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua Warm-up Konzept</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC Trockenläufe 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC-Hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#temperature-dynamics">Temperaturdynamik</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
@@ -817,7 +818,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">Surfaces</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""CAD geometry as the terrain and domain of a case (optional; off by default).</span>
 
-<span class="sd">    For a structure that was **designed rather than surveyed** - a fish pass, a</span>
+<span class="sd">    For a structure that was **designed rather than surveyed** - a fishway, a</span>
 <span class="sd">    culvert, a flume - there is no DEM and there never will be. This block names the</span>
 <span class="sd">    STL parts of the CAD assembly and what each one is, and the surface stage turns</span>
 <span class="sd">    them into the ordinary artifacts the rest of axqua consumes: a DEM, an ROI</span>
@@ -2014,6 +2015,10 @@
     <span class="n">soil_zone_field</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Zone ID"</span>
     <span class="c1"># Table of the soil zones: zone_id, texture, ks_mm_h, suction_m, theta_s,</span>
     <span class="c1"># theta_i. What a row leaves empty comes from its texture (Rawls et al., 1983).</span>
+    <span class="c1"># With sediment transport, optional columns say what each zone can lose to</span>
+    <span class="c1"># erosion: sand, silt, clay [%] (or fraction_1, fraction_2, ... per sediment</span>
+    <span class="c1"># class), layer_thickness [m], mud_erosion_shear [N/m2], partheniades</span>
+    <span class="c1"># [kg/m2/s] and mud_concentration [kg/m3] (axqua.hydrology.bed).</span>
     <span class="n">soil_table</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="c1"># One texture class for the whole catchment when there is no soil table, e.g.</span>
     <span class="c1"># loam or sandy loam (Rawls et al., 1983).</span>
@@ -2107,6 +2112,186 @@
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"hydrology.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must be larger than 0, got </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">if</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">runon_depth</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.0</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"hydrology.runon_depth cannot be negative"</span><span class="p">)</span></div>
+</div>
+
+
+
+<span class="c1">#: What a calibration of the water temperature can vary (``heat.calibrate``).</span>
+<span class="n">HEAT_PARAMETERS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"wind_factor"</span><span class="p">,</span> <span class="s2">"bed_diffusivity"</span><span class="p">,</span> <span class="s2">"groundwater_temperature"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="Heat">
+<a class="viewcode-back" href="../../code/configuration.html#axqua.config.Heat">[Doku]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Heat</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Water temperature in the unsteady TELEMAC-2D run: a tracer with the heat exchange of :mod:`axqua.heat`.</span>
+
+<span class="sd">    The unsteady run carries the temperature from the inflow lines (a temperature column per line in ``boundaries.inflow``) through the reach and exchanges heat with the sun, the sky, the air and the bed. The steady run is not affected: it gives the flow the unsteady run starts from.</span>
+<span class="sd">    """</span>
+
+    <span class="c1"># Simulate the water temperature in the unsteady run (TELEMAC-2D only).</span>
+    <span class="n">enabled</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="c1"># ---- weather ----</span>
+    <span class="c1"># Weather series: a table of time, air temperature [deg C], relative humidity [%] or</span>
+    <span class="c1"># vapor pressure [hPa], and global radiation [W/m2]; wind [m/s], air pressure [hPa]</span>
+    <span class="c1"># and cloud cover are used where the table has them.</span>
+    <span class="n">weather</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># Offset of the clock of the weather table from UTC [h], e.g. 0 for MeteoSwiss and</span>
+    <span class="c1"># the DWD, 1 for CET.</span>
+    <span class="n">weather_utc_offset</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="c1"># Offset of the clock of the hydrograph table (boundaries.inflow) from UTC [h].</span>
+    <span class="n">inflow_utc_offset</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="c1"># Height above the ground at which the wind was measured [m].</span>
+    <span class="n">wind_height</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">10.0</span>
+    <span class="c1"># ---- surface ----</span>
+    <span class="c1"># Share of the solar radiation the water surface reflects [-].</span>
+    <span class="n">albedo</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.06</span>
+    <span class="c1"># Emissivity of the water surface [-].</span>
+    <span class="n">emissivity</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.97</span>
+    <span class="c1"># Factor on the wind function of evaporation and sensible heat (Shuttleworth 1993)</span>
+    <span class="c1"># [-]; a calibration parameter.</span>
+    <span class="n">wind_factor</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
+    <span class="c1"># Water shallower than this exchanges heat as if it were this deep [m], which keeps</span>
+    <span class="c1"># thin films from boiling or freezing.</span>
+    <span class="n">min_depth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.05</span>
+    <span class="c1"># ---- shade ----</span>
+    <span class="c1"># Surface model with vegetation and buildings, in the reference system of the case.</span>
+    <span class="c1"># Leave empty for a reach without shade.</span>
+    <span class="n">surface_model</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># How far from a node something can shade it [m].</span>
+    <span class="n">shade_distance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">300.0</span>
+    <span class="c1"># Cell size the surface model is read at [m]. A coarser cell keeps its highest value.</span>
+    <span class="n">shade_resolution</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
+    <span class="c1"># Number of directions of the horizon around a node.</span>
+    <span class="n">shade_sectors</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">36</span>
+    <span class="c1"># ---- bed and groundwater ----</span>
+    <span class="c1"># Exchange heat with a layer of sediment (Zhang and Johnson 2016).</span>
+    <span class="n">bed_exchange</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="c1"># Thickness of the layer [m].</span>
+    <span class="n">bed_thickness</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span>
+    <span class="c1"># Bulk density of the layer [kg/m3].</span>
+    <span class="n">bed_density</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1600.0</span>
+    <span class="c1"># Specific heat of the layer [J/kg/K].</span>
+    <span class="n">bed_heat_capacity</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1673.0</span>
+    <span class="c1"># Thermal diffusivity of the layer [m2/s]; a calibration parameter.</span>
+    <span class="n">bed_diffusivity</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5.0e-7</span>
+    <span class="c1"># Temperature below the layer [deg C]. Leave empty for a layer that only exchanges</span>
+    <span class="c1"># heat with the water.</span>
+    <span class="n">bed_deep_temperature</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># Temperature of the layer at the start [deg C]. Leave empty for that of the water.</span>
+    <span class="n">bed_initial_temperature</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># Temperature of the water that a porous body (gain_lose) returns to the surface</span>
+    <span class="c1"># [deg C]. Needed where the case models that exchange, unless it follows the river.</span>
+    <span class="n">groundwater_temperature</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># Let the returning water have the temperature of the river: the mean of the inflow</span>
+    <span class="c1"># temperatures (weighted by discharge) over the last groundwater_window hours. It then</span>
+    <span class="c1"># changes with the season and needs no calibration; groundwater_temperature is not used.</span>
+    <span class="n">groundwater_from_river</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="c1"># Hours over which the returning water takes the mean of the river temperature [h].</span>
+    <span class="n">groundwater_window</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">24.0</span>
+    <span class="c1"># ---- run ----</span>
+    <span class="c1"># Water temperature at the start [deg C]. Leave empty for the mean of the inflows.</span>
+    <span class="n">initial_temperature</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># Time step of the forcing file [s].</span>
+    <span class="n">forcing_step</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">600.0</span>
+    <span class="c1"># ---- measurements and calibration ----</span>
+    <span class="c1"># Hours after the start from which the run takes the mean, the highest and the lowest</span>
+    <span class="c1"># water temperature of every node (until its end). Leave empty for a run without them;</span>
+    <span class="c1"># a calibration of the temperature needs them.</span>
+    <span class="n">statistics_from</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># Measured water temperatures: a table of id, time and temperature [deg C], several</span>
+    <span class="c1"># rows per time (sensors at two heights) are averaged.</span>
+    <span class="n">observations</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># Positions of the loggers: a point layer or a table of id, x and y.</span>
+    <span class="n">observation_points</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># Offset of the clock of the measurements from UTC [h].</span>
+    <span class="n">observations_utc_offset</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="c1"># Error of a measured temperature [deg C], as a standard deviation.</span>
+    <span class="n">observation_error</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span>
+    <span class="c1"># What the model cannot reproduce with any parameter set [deg C], as a standard</span>
+    <span class="c1"># deviation, combined with observation_error into the error of every target. The</span>
+    <span class="c1"># initial design reports the value at which its best set misses the targets by</span>
+    <span class="c1"># exactly the combined error.</span>
+    <span class="n">model_error</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="c1"># Size of the prior sample of the temperature calibration: random parameter sets</span>
+    <span class="c1"># the surrogate is evaluated on, of which the posterior is the accepted part. A</span>
+    <span class="c1"># small error accepts few of them; the surrogate is cheap, so the default is large.</span>
+    <span class="n">prior_samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">50_000</span>
+    <span class="c1"># What a calibration of the temperature varies, with the smallest and the largest</span>
+    <span class="c1"># value: wind_factor, bed_diffusivity, groundwater_temperature.</span>
+    <span class="n">calibrate</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
+    <span class="c1"># Parameter sets one run of the initial design carries, each as a temperature of its</span>
+    <span class="c1"># own in the same flow; 1 runs every set alone.</span>
+    <span class="n">sets_per_run</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">32</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">bed</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Thickness, density, specific heat and diffusivity of the sediment layer, or None."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">bed_exchange</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bed_thickness</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bed_density</span><span class="p">),</span>
+                <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bed_heat_capacity</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bed_diffusivity</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_validate_calibration</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The measurements and the ranges of a calibration of the temperature."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">statistics_from</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">statistics_from</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"heat.statistics_from is a number of hours after the start, got "</span>
+                             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">statistics_from</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">observation_error</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"heat.observation_error must be larger than 0, got "</span>
+                             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">observation_error</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model_error</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"heat.model_error cannot be negative, got "</span>
+                             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">model_error</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">prior_samples</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">1000</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"heat.prior_samples is at least 1000, got "</span>
+                             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">prior_samples</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sets_per_run</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">64</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"heat.sets_per_run is a number of parameter sets from 1 to 64, got "</span>
+                             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">sets_per_run</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">limits</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">calibrate</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">HEAT_PARAMETERS</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"heat.calibrate: unknown parameter </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">; it can vary "</span>
+                                 <span class="o">+</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">HEAT_PARAMETERS</span><span class="p">))</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">limits</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">2</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">float</span><span class="p">(</span><span class="n">limits</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&lt;</span> <span class="nb">float</span><span class="p">(</span><span class="n">limits</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"heat.calibrate.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> is the smallest and the largest "</span>
+                                 <span class="sa">f</span><span class="s2">"value, got </span><span class="si">{</span><span class="n">limits</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"bed_diffusivity"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">bed_exchange</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"heat.calibrate.bed_diffusivity needs heat.bed_exchange"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"wind_factor"</span><span class="p">,</span> <span class="s2">"bed_diffusivity"</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">float</span><span class="p">(</span><span class="n">limits</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mf">0.0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"heat.calibrate.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> cannot be negative"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"groundwater_temperature"</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">groundwater_from_river</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"heat.calibrate.groundwater_temperature cannot be varied "</span>
+                                 <span class="s2">"while heat.groundwater_from_river takes the temperature of "</span>
+                                 <span class="s2">"the returning water from the river"</span><span class="p">)</span>
+
+<div class="viewcode-block" id="Heat.validate">
+<a class="viewcode-back" href="../../code/configuration.html#axqua.config.Heat.validate">[Doku]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">enabled</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">weather</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"heat.weather is needed: the weather series that drives the "</span>
+                             <span class="s2">"heat exchange"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"weather"</span><span class="p">,</span> <span class="s2">"surface_model"</span><span class="p">,</span> <span class="s2">"observations"</span><span class="p">,</span> <span class="s2">"observation_points"</span><span class="p">):</span>
+            <span class="n">path</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+                <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"heat.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> set but not found: </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_validate_calibration</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"albedo"</span><span class="p">,</span> <span class="s2">"emissivity"</span><span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.0</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span> <span class="o">&lt;=</span> <span class="mf">1.0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"heat.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> is a share from 0 to 1, got "</span>
+                                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"wind_height"</span><span class="p">,</span> <span class="s2">"min_depth"</span><span class="p">,</span> <span class="s2">"shade_distance"</span><span class="p">,</span> <span class="s2">"shade_resolution"</span><span class="p">,</span>
+                     <span class="s2">"bed_thickness"</span><span class="p">,</span> <span class="s2">"bed_density"</span><span class="p">,</span> <span class="s2">"bed_heat_capacity"</span><span class="p">,</span> <span class="s2">"bed_diffusivity"</span><span class="p">,</span>
+                     <span class="s2">"forcing_step"</span><span class="p">,</span> <span class="s2">"groundwater_window"</span><span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">float</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"heat.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must be larger than 0, got "</span>
+                                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">wind_factor</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"heat.wind_factor cannot be negative"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shade_sectors</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">8</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"heat.shade_sectors must be at least 8"</span><span class="p">)</span></div>
 </div>
 
 
@@ -2502,7 +2687,7 @@
     <span class="c1"># An ROI for the OpenFOAM domain alone, overriding geodata.boundary. The point is</span>
     <span class="c1"># a **sub-model**: the 2D run covers the whole reach cheaply, while most reaches</span>
     <span class="c1"># have only a short stretch worth solving in 3D - a structure, a confluence, a</span>
-    <span class="c1"># fish pass - and the uniform channel above and below it costs VOF cells at no</span>
+    <span class="c1"># fishway - and the uniform channel above and below it costs VOF cells at no</span>
     <span class="c1"># gain. Kept separate from geodata.boundary so one case config can describe both</span>
     <span class="c1"># models; pointing geodata.boundary at the smaller polygon would silently re-cut</span>
     <span class="c1"># the 2D mesh the seed comes from.</span>
@@ -2608,7 +2793,7 @@
     <span class="c1"># apply. The test measures how far the PRESCRIBED free surface moves within two</span>
     <span class="c1"># cells as a fraction of the local depth (mesh.lid_steps). Above ~0.5 the lid is</span>
     <span class="c1"># doubtful and the build warns; above 1.0 the surface steps further than the</span>
-    <span class="c1"># water is deep - a weir, a drop structure, or the slots of a fish pass - and a</span>
+    <span class="c1"># water is deep - a weir, a drop structure, or the slots of a fishway - and a</span>
     <span class="c1"># lid cannot answer a drop by plunging, so it converts the head into velocity</span>
     <span class="c1"># instead. That is not a lid, and the build refuses rather than spend days</span>
     <span class="c1"># producing a number nobody should use: two munich-vsf runs finished, balanced</span>
@@ -2816,7 +3001,7 @@
     <span class="c1">#: A property of the REACH, not of the computer looking at it. 5 m/s suits a</span>
     <span class="c1">#: lowland river, where a faster node is usually a wetting/drying artifact in a</span>
     <span class="c1">#: nearly-dry cell and letting one such node set the scale flattens the whole map;</span>
-    <span class="c1">#: a chute or a fish pass genuinely runs faster and wants a higher number. The</span>
+    <span class="c1">#: a chute or a fishway genuinely runs faster and wants a higher number. The</span>
     <span class="c1">#: lower end of the depth scale is not here because it already exists as</span>
     <span class="c1">#: ``hydrodynamics.wet_depth``, which is the same threshold aXqua's own reports</span>
     <span class="c1">#: use - that is the point of it.</span>
@@ -2905,6 +3090,7 @@
     <span class="n">openfoam</span><span class="p">:</span> <span class="n">OpenFoam</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">OpenFoam</span><span class="p">)</span>
     <span class="c1"># fine sediment over a bed that stays in place (optional; off by default)</span>
     <span class="n">fine_sediment</span><span class="p">:</span> <span class="n">FineSediment</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">FineSediment</span><span class="p">)</span>
+    <span class="n">heat</span><span class="p">:</span> <span class="n">Heat</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">Heat</span><span class="p">)</span>
     <span class="c1"># rainfall-runoff over a catchment, the hydrology mode (optional; off by default)</span>
     <span class="n">hydrology</span><span class="p">:</span> <span class="n">Hydrology</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">Hydrology</span><span class="p">)</span>
     <span class="n">postproc</span><span class="p">:</span> <span class="n">PostProcessing</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">PostProcessing</span><span class="p">)</span>
@@ -2947,6 +3133,9 @@
     <span class="n">ic_slf</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"initial-conditions.slf"</span>   <span class="c1"># hotstart file when prewet_depth is set</span>
     <span class="c1"># internal source/sink polygons (SOURCE REGIONS DATA FILE) for a losing-gaining reach</span>
     <span class="n">source_regions_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"source-regions.txt"</span>
+    <span class="n">heat_forcing_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"heat-forcing.txt"</span>  <span class="c1"># weather of a heat run (FORMATTED DATA FILE 1)</span>
+    <span class="n">heat_horizon_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"heat-horizon.txt"</span>  <span class="c1"># shade per node (FORMATTED DATA FILE 2)</span>
+    <span class="n">waqtel_cas</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"waqtel.cas"</span>           <span class="c1"># WAQTEL STEERING FILE of a heat run</span>
     <span class="n">user_fortran_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"user_fortran"</span>   <span class="c1"># FORTRAN FILE folder (percolation.mode: fortran)</span>
     <span class="n">friction_tbl</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"friction.tbl"</span>
     <span class="n">zones_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"zones.bfr"</span>
@@ -3123,6 +3312,8 @@
             <span class="p">(</span><span class="s2">"fine_sediment"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">fine_sediment</span><span class="o">.</span><span class="n">validate</span><span class="p">),</span>
             <span class="p">(</span><span class="s2">"hydrology"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrology</span><span class="o">.</span><span class="n">validate</span><span class="p">),</span>
             <span class="p">(</span><span class="s2">"hydrology"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_hydrology</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"heat"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">heat</span><span class="o">.</span><span class="n">validate</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"heat"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_heat</span><span class="p">),</span>
             <span class="p">(</span><span class="s2">"machine"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">postproc</span><span class="o">.</span><span class="n">environment</span><span class="o">.</span><span class="n">validate</span><span class="p">),</span>
             <span class="p">(</span><span class="s2">"postproc"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">postproc</span><span class="o">.</span><span class="n">validate</span><span class="p">),</span>
             <span class="p">(</span><span class="s2">"initialization"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">initialization</span><span class="o">.</span><span class="n">validate</span><span class="p">),</span>
@@ -3217,6 +3408,33 @@
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">"initialization.prewet_depth seeds the channel of a river reach; a "</span>
                 <span class="s2">"hydrology case starts dry and is wetted by the rain. Leave it empty."</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check_heat</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""What the water temperature cannot be combined with, and what it needs besides its own block."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">heat</span><span class="o">.</span><span class="n">enabled</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrology_mode</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"heat is simulated in the unsteady run of a river case, which "</span>
+                             <span class="s2">"the hydrology mode does not have. Switch one of them off."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrodynamics</span><span class="o">.</span><span class="n">finite_volumes</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"heat needs the finite-element kernel: set "</span>
+                             <span class="s2">"hydrodynamics.finite_volumes to false"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">morphodynamics</span><span class="o">.</span><span class="n">enabled</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"heat and morphodynamics cannot be combined yet: both couple a "</span>
+                             <span class="s2">"module to TELEMAC. Switch one of them off."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">boundaries</span><span class="o">.</span><span class="n">inflow</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"boundaries.inflow is required by heat: the hydrograph table "</span>
+                             <span class="s2">"with dates and the temperature of every inflow line"</span><span class="p">)</span>
+        <span class="n">exchange</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gain_lose</span><span class="o">.</span><span class="n">active</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">boundaries</span><span class="o">.</span><span class="n">internal_sources</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">heat</span><span class="o">.</span><span class="n">groundwater_from_river</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gain_lose</span><span class="o">.</span><span class="n">active</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">gain_lose</span><span class="o">.</span><span class="n">implementation</span> <span class="o">==</span> <span class="s2">"fortran"</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"heat.groundwater_from_river needs the exchange with a "</span>
+                                 <span class="s2">"porous body (gain_lose) in its fortran implementation, "</span>
+                                 <span class="s2">"whose returning water it gives the river temperature"</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">exchange</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">heat</span><span class="o">.</span><span class="n">groundwater_temperature</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"heat.groundwater_temperature is required by the exchange with "</span>
+                             <span class="s2">"a porous body (gain_lose): the temperature of the water that "</span>
+                             <span class="s2">"returns to the surface, or set heat.groundwater_from_river"</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_check_prewet</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">initialization</span><span class="o">.</span><span class="n">prewet_depth</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">geodata</span><span class="o">.</span><span class="n">mesh_zones</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -3487,6 +3705,7 @@
     <span class="n">structures</span> <span class="o">=</span> <span class="n">Structures</span><span class="p">(</span><span class="o">**</span><span class="n">_only_known</span><span class="p">(</span><span class="n">Structures</span><span class="p">,</span> <span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"structures"</span><span class="p">,</span> <span class="p">{})</span> <span class="ow">or</span> <span class="p">{}))</span>
     <span class="n">fine_sediment</span> <span class="o">=</span> <span class="n">_load_fine_sediment</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"fine_sediment"</span><span class="p">))</span>
     <span class="n">hydrology</span> <span class="o">=</span> <span class="n">_load_hydrology</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"hydrology"</span><span class="p">),</span> <span class="n">cfg_dir</span><span class="p">)</span>
+    <span class="n">heat</span> <span class="o">=</span> <span class="n">_load_heat</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"heat"</span><span class="p">),</span> <span class="n">cfg_dir</span><span class="p">)</span>
     <span class="n">calib</span> <span class="o">=</span> <span class="n">Calibration</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"calibration"</span><span class="p">,</span> <span class="p">{})</span> <span class="ow">or</span> <span class="p">{},</span> <span class="n">cfg_dir</span><span class="p">)</span>
 
     <span class="c1"># OpenFOAM extension: absent block -&gt; defaults, and nothing consults them</span>
@@ -3554,6 +3773,7 @@
         <span class="n">openfoam</span><span class="o">=</span><span class="n">openfoam</span><span class="p">,</span>
         <span class="n">fine_sediment</span><span class="o">=</span><span class="n">fine_sediment</span><span class="p">,</span>
         <span class="n">hydrology</span><span class="o">=</span><span class="n">hydrology</span><span class="p">,</span>
+        <span class="n">heat</span><span class="o">=</span><span class="n">heat</span><span class="p">,</span>
         <span class="n">postproc</span><span class="o">=</span><span class="n">postproc</span><span class="p">,</span>
         <span class="n">openfoam_dir</span><span class="o">=</span><span class="n">openfoam_dir</span><span class="p">,</span>
         <span class="n">imported_from</span><span class="o">=</span><span class="n">imported_from</span><span class="p">,</span>
@@ -3592,6 +3812,17 @@
         <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">_resolve</span><span class="p">(</span><span class="n">cfg_dir</span><span class="p">,</span> <span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
     <span class="k">return</span> <span class="n">Hydrology</span><span class="p">(</span><span class="o">**</span><span class="n">data</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_load_heat</span><span class="p">(</span><span class="n">raw</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">cfg_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Heat</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The ``heat`` block, with its data files resolved against the case."""</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">_only_known</span><span class="p">(</span><span class="n">Heat</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="n">raw</span> <span class="ow">or</span> <span class="p">{}))</span>
+    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"weather"</span><span class="p">,</span> <span class="s2">"surface_model"</span><span class="p">,</span> <span class="s2">"observations"</span><span class="p">,</span> <span class="s2">"observation_points"</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">_resolve</span><span class="p">(</span><span class="n">cfg_dir</span><span class="p">,</span> <span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
+    <span class="n">data</span><span class="p">[</span><span class="s2">"calibrate"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">):</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">limits</span><span class="p">]</span>
+                         <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">limits</span> <span class="ow">in</span> <span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"calibrate"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="k">return</span> <span class="n">Heat</span><span class="p">(</span><span class="o">**</span><span class="n">data</span><span class="p">)</span>
 
 
 <span class="c1"># --------------------------------------------------------------------------- #</span>

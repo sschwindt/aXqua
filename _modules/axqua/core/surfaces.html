@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/_modules/axqua/core/surfaces.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=44dfd65d"></script>
+      <script src="../../../_static/documentation_options.js?v=d6a008b6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -111,6 +111,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua warm-up concept</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC dry runs 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/hydraulic-simulations.html#temperature-dynamics">Temperature dynamics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/hydraulic-simulations.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
@@ -358,7 +359,7 @@
 <span class="sd">dam only has to say where its footprint is and how high it stands. Nothing there</span>
 <span class="sd">changes. What this module addresses is the other direction - a case whose **terrain</span>
 <span class="sd">itself arrives as CAD**, because the thing being modeled was designed rather than</span>
-<span class="sd">surveyed. A fish pass, a culvert, a flume, a spillway: there is no DEM of it, and</span>
+<span class="sd">surveyed. A fishway, a culvert, a flume, a spillway: there is no DEM of it, and</span>
 <span class="sd">there never will be, because it exists as a construction drawing.</span>
 
 <span class="sd">The design decision is therefore *not* to teach the meshers about triangles. It is to</span>
@@ -939,7 +940,7 @@
 <span class="sd">    Burning the edges alone was the original rule and it is wrong for any wall with a</span>
 <span class="sd">    thickness: a closed CAD solid has a vertical facet on each face, so a 0.30 m</span>
 <span class="sd">    concrete wall arrived as two ribbons 3-4 cm wide with its 0.24 m core left open.</span>
-<span class="sd">    Measured on the Munich fish pass, that put 2.9 m of stagnant water *inside* the</span>
+<span class="sd">    Measured on the Munich fishway, that put 2.9 m of stagnant water *inside* the</span>
 <span class="sd">    walls (a free surface 2 m above the channel one cell away, which is what a rigid</span>
 <span class="sd">    lid cannot carry) and opened a phantom conduit beside the pass carrying 15-57% of</span>
 <span class="sd">    the discharge. Casting rays across the 14 baffles, the old rule found three</span>
@@ -966,7 +967,7 @@
     <span class="c1"># A vertical facet has no area in plan, so the scan conversion in _burn_block</span>
     <span class="c1"># cannot see it. Burn its three edges instead, sampled along their own length:</span>
     <span class="c1"># marking only the corners would leave the middle of a long wall unburned, which</span>
-    <span class="c1"># is exactly what a fish-pass sidewall is - two triangles spanning several meters.</span>
+    <span class="c1"># is exactly what a fishway sidewall is - two triangles spanning several meters.</span>
     <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">walls</span><span class="o">.</span><span class="n">triangles</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">walls</span><span class="o">.</span><span class="n">triangles</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">walls</span><span class="o">.</span><span class="n">triangles</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span>
     <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="p">((</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">),</span> <span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">),</span> <span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">a</span><span class="p">)):</span>
         <span class="n">span</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">end</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">start</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">end</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">start</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
@@ -991,7 +992,7 @@
     <span class="c1"># the caps: a wall modeled as an extruded surface has no bottom cap to project.</span>
     <span class="c1">#</span>
     <span class="c1"># The fill cannot swallow water. A region only counts as enclosed if no path</span>
-    <span class="c1"># reaches the array border, and a fish-pass pool always has its slots open.</span>
+    <span class="c1"># reaches the array border, and a fishway pool always has its slots open.</span>
     <span class="n">core</span> <span class="o">=</span> <span class="n">ndimage</span><span class="o">.</span><span class="n">binary_fill_holes</span><span class="p">(</span><span class="n">filled</span><span class="p">)</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">filled</span>
     <span class="k">if</span> <span class="n">core</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
         <span class="n">log</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"</span><span class="si">%s</span><span class="s2">: filled </span><span class="si">%.3g</span><span class="s2"> m2 of wall body enclosed by its own faces"</span><span class="p">,</span>
@@ -1050,7 +1051,7 @@
 <span class="w">    </span><span class="sd">"""One-cell binary closing: fill gaps a cell wide without growing the outline.</span>
 
 <span class="sd">    A dilation fills the same gaps but also fattens every wall by a cell on each side,</span>
-<span class="sd">    which on a fish pass is taken straight out of the slot between two walls. The</span>
+<span class="sd">    which on a fishway is taken straight out of the slot between two walls. The</span>
 <span class="sd">    union with *mask* keeps the operation extensive at the array border, where the</span>
 <span class="sd">    erosion would otherwise eat the outermost row.</span>
 <span class="sd">    """</span>

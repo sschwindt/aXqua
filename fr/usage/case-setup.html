@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/usage/case-setup.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=cc533a5f"></script>
+      <script src="../_static/documentation_options.js?v=5e2ce4b4"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -116,6 +116,7 @@
 <li class="toctree-l3"><a class="reference internal" href="hydraulic-simulations.html#axqua-warm-up-concept">aXqua concept d’échauffement</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC à sec 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hydraulic-simulations.html#telemac-hotstarts">TELEMAC hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="hydraulic-simulations.html#temperature-dynamics">Dynamique de température</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hydraulic-simulations.html#openfoam">Ouvrir</a></li>
 </ul>
 </li>
@@ -527,7 +528,7 @@
 <p>Pour placer une petite zone de raffinement dans une zone plus grande, couper un trou de la même forme dans le polygone plus grand avec l’outil QGIS <em>Add Ring</em> (<em>Advanced Digitizing Toolbar</em>), de sorte que les deux polygones ne se chevauchent pas.</p>
 <p><strong>Les structures</strong> sont dessinées comme des caractéristiques ordinaires. Une ligne avec un <code class="docutils literal notranslate"><span class="pre">Width</span> <span class="pre">(m)</span></code> décrit un mur ou la crête d’un barrage. Un polygone décrit un bâtiment ou une jetée. <code class="docutils literal notranslate"><span class="pre">Crest</span> <span class="pre">(m)</span></code> donne une crête horizontale à une altitude absolue, et <code class="docutils literal notranslate"><span class="pre">Height</span> <span class="pre">(m)</span></code> donne une crête à une hauteur constante au-dessus du sol. Les structures que l’eau peut traverser (dam, étang, remblai) élèvent le lit de la rivière à la crête. Les structures qui ne sont jamais surmontées (mur, bâtiment, jetée) sont retirées de la zone d’écoulement. La distinction est faite à partir du texte dans le champ <code class="docutils literal notranslate"><span class="pre">Type</span></code>.</p>
 <p>Pour une simulation morphodynamique, aXqua peut calculer le changement d’altitude entre deux relevés lui-même à partir de <code class="docutils literal notranslate"><span class="pre">dem_initial</span></code> et <code class="docutils literal notranslate"><span class="pre">dem_target</span></code> (<a class="reference internal" href="#case-morphodynamics"><span class="std std-ref">Simulation morphodynamique</span></a>).</p>
-<p id="case-surfaces"><strong>Structures conçues à partir de dessins CAO.</strong> Une structure qui existe comme un dessin de construction et non comme un relevé, comme un passe de poisson ou un flume, peut être fournie comme un ensemble de fichiers STL. Le bloc <code class="docutils literal notranslate"><span class="pre">surfaces</span></code> nomme chaque fichier et indique son rôle. aXqua convertit les fichiers en entrées ordinaires d’un cas (un MNT, la zone d’étude, les lignes d’entrée et de sortie, les structures et les zones de rugosité), de sorte qu’aucune entrée n’est requise sous <code class="docutils literal notranslate"><span class="pre">geodata</span></code> pour eux.</p>
+<p id="case-surfaces"><strong>Structures conçues à partir de dessins CAO.</strong> Une structure qui existe comme un dessin de construction et non comme un sondage, comme une passe à poissons ou un flume, peut être fournie sous forme d’un ensemble de fichiers STL. Le bloc <code class="docutils literal notranslate"><span class="pre">surfaces</span></code> nomme chaque fichier et indique son rôle. aXqua convertit les fichiers en entrées ordinaires d’un cas (un MNT, la zone d’étude, les lignes d’entrée et de sortie, les structures et les zones de rugosité), de sorte qu’aucune entrée n’est requise sous <code class="docutils literal notranslate"><span class="pre">geodata</span></code> pour eux.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">surfaces</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">resolution</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.05</span><span class="w">     </span><span class="c1"># [m] cell size of the DEM that is created</span>
 <span class="w">  </span><span class="nt">scale</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.001</span><span class="w">         </span><span class="c1"># the drawing is in millimeters</span>

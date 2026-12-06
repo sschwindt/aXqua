@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/de/usage/case-setup.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=39a00d57"></script>
+      <script src="../_static/documentation_options.js?v=abdfd3bc"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -116,6 +116,7 @@
 <li class="toctree-l3"><a class="reference internal" href="hydraulic-simulations.html#axqua-warm-up-concept">aXqua Warm-up Konzept</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC Trockenläufe 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hydraulic-simulations.html#telemac-hotstarts">TELEMAC-Hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="hydraulic-simulations.html#temperature-dynamics">Temperaturdynamik</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hydraulic-simulations.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
@@ -527,7 +528,7 @@
 <p>Um eine kleine Verfeinerungszone innerhalb einer größeren Zone zu platzieren, schneiden Sie ein Loch derselben Form mit dem QGIS-Tool <em>Add Ring</em> (<em>Advanced Digitizing Toolbar</em>), damit sich die beiden Polygone nicht überlappen.</p>
 <p><strong>Strukturen</strong> werden als gewöhnliche Merkmale gezeichnet. Eine Linie mit einem <code class="docutils literal notranslate"><span class="pre">Width</span> <span class="pre">(m)</span></code> beschreibt eine Wand oder den Kamm eines Damms. Ein Polygon beschreibt ein Gebäude oder einen Pier. <code class="docutils literal notranslate"><span class="pre">Crest</span> <span class="pre">(m)</span></code> gibt einen horizontalen Kamm in absoluter Höhe und <code class="docutils literal notranslate"><span class="pre">Height</span> <span class="pre">(m)</span></code> gibt einen Kamm in konstanter Höhe über dem Boden. Strukturen, über die Wasser passieren kann (Damm, Wehr, Damm), heben die Flusssohle zum Wappen. Strukturen, die nie überragt werden (Wand, Gebäude, Pier), werden aus dem Strömungsbereich entfernt. Die Unterscheidung ergibt sich aus dem Text im Feld <code class="docutils literal notranslate"><span class="pre">Type</span></code>.</p>
 <p>Für eine morphodynamische Simulation kann aXqua die Höhenänderung zwischen zwei Umfragen selbst aus <code class="docutils literal notranslate"><span class="pre">dem_initial</span></code> und <code class="docutils literal notranslate"><span class="pre">dem_target</span></code> (<a class="reference internal" href="#case-morphodynamics"><span class="std std-ref">Morphodynamische Simulation</span></a>) berechnen.</p>
-<p id="case-surfaces"><strong>Entworfene Strukturen aus CAD-Zeichnungen.</strong> Eine Struktur, die als Konstruktionszeichnung und nicht als Vermessung existiert, wie ein Fischpass oder eine Flume, kann als eine Reihe von STL-Dateien bereitgestellt werden. Der <code class="docutils literal notranslate"><span class="pre">surfaces</span></code> Block benennt jede Datei und gibt ihre Rolle an. aXqua konvertiert die Dateien in die gewöhnlichen Eingaben eines Falls (einer DGM, des Untersuchungsgebiets, der Zufluss- und Ausflusslinien, Strukturen und Rauheitszonen), so dass für sie keine Einträge unter <code class="docutils literal notranslate"><span class="pre">geodata</span></code> erforderlich sind.</p>
+<p id="case-surfaces"><strong>Designierte Strukturen aus CAD-Zeichnungen.</strong> Eine Struktur, die als Bauzeichnung existiert und nicht als Erhebung, wie eine Fischaufstiegsanlage oder ein Flur, kann als eine Reihe von STL-Dateien geliefert werden. Der <code class="docutils literal notranslate"><span class="pre">surfaces</span></code>-Block nennt jede Datei und nennt ihre Rolle. aXqua wandelt die Dateien in die normalen Eingaben eines Falls um (eine DGM, das Untersuchungsgebiet, die Zufluss- und Ausfluss-Linien, Strukturen und Rauheitszonen), so dass keine Einträge unter <code class="docutils literal notranslate"><span class="pre">geodata</span></code> für sie erforderlich sind.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">surfaces</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">resolution</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.05</span><span class="w">     </span><span class="c1"># [m] cell size of the DEM that is created</span>
 <span class="w">  </span><span class="nt">scale</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.001</span><span class="w">         </span><span class="c1"># the drawing is in millimeters</span>

@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/_modules/axqua/solvers/openfoam/potential.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=44dfd65d"></script>
+      <script src="../../../../_static/documentation_options.js?v=d6a008b6"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -111,6 +111,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua warm-up concept</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC dry runs 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#temperature-dynamics">Temperature dynamics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
@@ -372,7 +373,7 @@
 <span class="sd">with the surface at ``z_s`` needs ``p_gh = |g| z_s`` on the top. The boundary</span>
 <span class="sd">condition instead imposes ``p_gh = |g| zeta_z``, and ``zeta`` defaults to **zero**</span>
 <span class="sd">- which asserts the undisturbed surface lies at ``z = 0``. On a wave tank or a</span>
-<span class="sd">ship hull that is true by construction and nobody notices. On this fish pass the</span>
+<span class="sd">ship hull that is true by construction and nobody notices. On this fishway the</span>
 <span class="sd">surface falls **1.4 m** over 25 m, so the default datum would impose a pressure</span>
 <span class="sd">error of ``|g| * 1.4 = 13.7 m2/s2`` along the pass and drive a flow that is pure</span>
 <span class="sd">gauge.</span>
@@ -462,7 +463,7 @@
             <span class="s2">"drains - measured, zeta 0.33 m to -2.9 m in one second. Smoothing the "</span>
             <span class="s2">"lid (openfoam.lid_smoothing) makes the faces flat but then zeta has to "</span>
             <span class="s2">"carry the whole fall of the reach, which the linearisation cannot do "</span>
-            <span class="s2">"either. On a stepped surface - a fish pass, a cascade, a chute - this "</span>
+            <span class="s2">"either. On a stepped surface - a fishway, a cascade, a chute - this "</span>
             <span class="s2">"solver is the wrong tool and mode: vof is the right one."</span><span class="p">,</span>
             <span class="mi">100</span> <span class="o">*</span> <span class="n">steep</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arccos</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">nz</span><span class="o">.</span><span class="n">min</span><span class="p">()))))</span>
     <span class="k">return</span> <span class="n">steep</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">nz</span><span class="o">.</span><span class="n">min</span><span class="p">())</span></div>

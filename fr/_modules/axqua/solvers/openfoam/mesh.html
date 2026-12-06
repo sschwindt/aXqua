@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/_modules/axqua/solvers/openfoam/mesh.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=cc533a5f"></script>
+      <script src="../../../../_static/documentation_options.js?v=5e2ce4b4"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -112,6 +112,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua concept d’échauffement</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC à sec 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#temperature-dynamics">Dynamique de température</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#openfoam">Ouvrir</a></li>
 </ul>
 </li>
@@ -404,7 +405,7 @@
 <span class="c1">#: Lateral faces that bound a SOLID STRUCTURE rather than the edge of the domain.</span>
 <span class="c1">#: Kept apart from `banks` because the two answer opposite questions. Water against</span>
 <span class="c1">#: the domain edge means the footprint was drawn too tight and the result is wrong;</span>
-<span class="c1">#: water against a baffle is what a fish pass IS. Merged, the `wallContact` monitor</span>
+<span class="c1">#: water against a baffle is what a fishway IS. Merged, the `wallContact` monitor</span>
 <span class="c1">#: reported 44.8% on munich-vsf and was read as "the domain stopped the flow</span>
 <span class="c1">#: spreading" - on a geometry whose 20 baffles were already 41.5% wet in the seed,</span>
 <span class="c1">#: at t=0, before a single 3D step.</span>
@@ -554,12 +555,12 @@
         <span class="c1"># the two sides of it. A structure is there precisely because its two sides</span>
         <span class="c1"># are at different levels, so such a hole carries the whole head difference:</span>
         <span class="c1"># on munich-vsf (3 cm lattice, sheet-steel baffles) 8,222 columns straddled a</span>
-        <span class="c1"># baffle and the fish pass short-circuited itself.</span>
+        <span class="c1"># baffle and the fishway short-circuited itself.</span>
         <span class="c1">#</span>
         <span class="c1"># The first fix here dilated the solid by half a cell diagonal and tested the</span>
         <span class="c1"># center against that. It seals, but it also fattens every structure whether</span>
         <span class="c1"># or not it was at risk, and on this geometry that was not a rounding error:</span>
-        <span class="c1"># it cut the narrowest opening across the fish pass from 2.25 m to 0.09 m,</span>
+        <span class="c1"># it cut the narrowest opening across the fishway from 2.25 m to 0.09 m,</span>
         <span class="c1"># three cells, and the run built on it pressurised its upstream half to 20 m</span>
         <span class="c1"># of head because the water had nowhere to go. A 5 m weir crest on a 1 m</span>
         <span class="c1"># lattice would likewise have been widened 28%, silently changing a physical</span>
@@ -1000,7 +1001,7 @@
 
 <span class="sd">    The two answer opposite questions, which is the whole reason to separate them.</span>
 <span class="sd">    Water against the domain edge means the footprint was drawn too tight and the</span>
-<span class="sd">    result is not trustworthy; water against a baffle is a vertical-slot fish pass</span>
+<span class="sd">    result is not trustworthy; water against a baffle is a vertical-slot fishway</span>
 <span class="sd">    working as designed. Merged into one ``banks`` patch they are indistinguishable,</span>
 <span class="sd">    and on munich-vsf the combined monitor read 44.8% and was reported as "the</span>
 <span class="sd">    footprint stopped the flow spreading" - on a geometry whose twenty baffles were</span>
@@ -1397,7 +1398,7 @@
 
 <span class="sd">    Small everywhere (a few per cent) means the surface is smooth on the scale of a</span>
 <span class="sd">    cell and the lid is a fair approximation. Order 1 means the surface has steps as</span>
-<span class="sd">    large as the water is deep - a weir, a drop structure, the slots of a fish pass -</span>
+<span class="sd">    large as the water is deep - a weir, a drop structure, the slots of a fishway -</span>
 <span class="sd">    and those are exactly the places a rigid lid must not be used.</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.ndimage</span><span class="w"> </span><span class="kn">import</span> <span class="n">maximum_filter</span><span class="p">,</span> <span class="n">minimum_filter</span>
@@ -1554,7 +1555,7 @@
                 <span class="s2">"surface (zeta), not a wall, so it answers a drop by moving"</span><span class="p">)</span>
         <span class="k">elif</span> <span class="n">step_p99</span> <span class="o">&gt;</span> <span class="n">LID_STEP_SEVERE</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">of</span><span class="o">.</span><span class="n">allow_stepped_lid</span><span class="p">:</span>
             <span class="c1"># A refusal, not a warning: above one depth the surface steps further than</span>
-            <span class="c1"># the water is deep, which is a weir, a drop, or the slots of a fish pass.</span>
+            <span class="c1"># the water is deep, which is a weir, a drop, or the slots of a fishway.</span>
             <span class="c1"># A lid is a WALL there, and the velocity it produces is an artifact of</span>
             <span class="c1"># the mode. Two munich-vsf runs finished, balanced their discharge to</span>
             <span class="c1"># -0.000%, held Courant at 0.90 for 61 hours, and were invalid - so the</span>

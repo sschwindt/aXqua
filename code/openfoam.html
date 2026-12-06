@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/code/openfoam.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=44dfd65d"></script>
+      <script src="../_static/documentation_options.js?v=d6a008b6"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -114,6 +114,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua warm-up concept</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC dry runs 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#temperature-dynamics">Temperature dynamics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
@@ -735,7 +736,7 @@ nodes.</p>
 <dd><p>Lateral faces that bound a SOLID STRUCTURE rather than the edge of the domain.
 Kept apart from <cite>banks</cite> because the two answer opposite questions. Water against
 the domain edge means the footprint was drawn too tight and the result is wrong;
-water against a baffle is what a fish pass IS. Merged, the <cite>wallContact</cite> monitor
+water against a baffle is what a fishway IS. Merged, the <cite>wallContact</cite> monitor
 reported 44.8% on munich-vsf and was read as “the domain stopped the flow
 spreading” - on a geometry whose 20 baffles were already 41.5% wet in the seed,
 at t=0, before a single 3D step.</p>
@@ -1167,7 +1168,7 @@ the crop face must still be free to move.</p>
 <dd><p>Split the lateral wall faces into <code class="docutils literal notranslate"><span class="pre">(domain</span> <span class="pre">edge,</span> <span class="pre">structure</span> <span class="pre">sides)</span></code>.</p>
 <p>The two answer opposite questions, which is the whole reason to separate them.
 Water against the domain edge means the footprint was drawn too tight and the
-result is not trustworthy; water against a baffle is a vertical-slot fish pass
+result is not trustworthy; water against a baffle is a vertical-slot fishway
 working as designed. Merged into one <code class="docutils literal notranslate"><span class="pre">banks</span></code> patch they are indistinguishable,
 and on munich-vsf the combined monitor read 44.8% and was reported as “the
 footprint stopped the flow spreading” - on a geometry whose twenty baffles were
@@ -1348,7 +1349,7 @@ instead - <code class="docutils literal notranslate"><span class="pre">sqrt(2</s
 water moves at 0.4.</p>
 <p>Small everywhere (a few per cent) means the surface is smooth on the scale of a
 cell and the lid is a fair approximation. Order 1 means the surface has steps as
-large as the water is deep - a weir, a drop structure, the slots of a fish pass -
+large as the water is deep - a weir, a drop structure, the slots of a fishway -
 and those are exactly the places a rigid lid must not be used.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -3828,7 +3829,7 @@ which is why the build warns here rather than refusing.</p>
 <dt class="sig sig-object py" id="axqua.solvers.openfoam.report.LID_STEP_SEVERE">
 <span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.report.</span></span><span class="sig-name descname"><span class="pre">LID_STEP_SEVERE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></span><a class="headerlink" href="#axqua.solvers.openfoam.report.LID_STEP_SEVERE" title="Link to this definition"></a></dt>
 <dd><p>…and above this the prescribed surface steps further than the water is deep -
-a weir, a drop structure, or the slots of a fish pass. The build REFUSES here
+a weir, a drop structure, or the slots of a fishway. The build REFUSES here
 unless <code class="docutils literal notranslate"><span class="pre">openfoam.allow_stepped_lid</span></code> is set; the verdict reaches the result
 either way.</p>
 <p>Both live in this module, not in <cite>mesh</cite>, so that reading a finished run’s verdict
@@ -4409,7 +4410,7 @@ where the surface is frozen at whatever the 2D seed said.</p>
 with the surface at <code class="docutils literal notranslate"><span class="pre">z_s</span></code> needs <code class="docutils literal notranslate"><span class="pre">p_gh</span> <span class="pre">=</span> <span class="pre">|g|</span> <span class="pre">z_s</span></code> on the top. The boundary
 condition instead imposes <code class="docutils literal notranslate"><span class="pre">p_gh</span> <span class="pre">=</span> <span class="pre">|g|</span> <span class="pre">zeta_z</span></code>, and <code class="docutils literal notranslate"><span class="pre">zeta</span></code> defaults to <strong>zero</strong>
 - which asserts the undisturbed surface lies at <code class="docutils literal notranslate"><span class="pre">z</span> <span class="pre">=</span> <span class="pre">0</span></code>. On a wave tank or a
-ship hull that is true by construction and nobody notices. On this fish pass the
+ship hull that is true by construction and nobody notices. On this fishway the
 surface falls <strong>1.4 m</strong> over 25 m, so the default datum would impose a pressure
 error of <code class="docutils literal notranslate"><span class="pre">|g|</span> <span class="pre">*</span> <span class="pre">1.4</span> <span class="pre">=</span> <span class="pre">13.7</span> <span class="pre">m2/s2</span></code> along the pass and drive a flow that is pure
 gauge.</p>

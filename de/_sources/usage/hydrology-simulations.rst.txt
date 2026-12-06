@@ -215,7 +215,7 @@ The pages of the case settings are those of a river case, in the same order. Wha
      - Polygons of the soil zones and the field of their zone number.
    * - ``soil_table``
      - empty
-     - The parameters of each soil zone (:ref:`hydrology-data-setup`).
+     - The parameters of each soil zone (:ref:`hydrology-data-setup`), with sediment transport also what it can lose to erosion (:ref:`soil zones <hydrology-soil-sediment>`).
    * - ``soil_texture``
      - empty
      - One USDA texture class for the whole catchment, without a table.
@@ -298,7 +298,7 @@ The hyetograph file of TELEMAC itself, whose first line begins with ``#HYETOGRAP
 
 A value of -999, the code of the DWD for a missing measurement, or an empty cell is no measurement. In the rain it stays an interval of its own, simulated as dry, and the checkup names the gaps; in the weather series it is interpolated between the readings around it. A value of the DWD covers its own hour, 10 minutes or day, so an hour or a day that a file does not have at all is a gap as well, rather than being covered by the next value. A units row under the header and a sum at the end are left out. A row inside the data whose time cannot be read stops the import with that value, because its rain could not be placed in time.
 
-**Soil parameters.** The soil table has one row per zone, with the columns ``zone_id``, ``texture``, ``ks_mm_h``, ``suction_m``, ``theta_s`` and ``theta_i``; a value that a row leaves empty comes from its texture class. Where no measurements exist, Rawls et al. (1983) give mean Green-Ampt parameters for the eleven USDA texture classes:
+**Soil parameters.** The soil table has one row per zone, with the columns ``zone_id``, ``texture``, ``ks_mm_h``, ``suction_m``, ``theta_s`` and ``theta_i``; a value that a row leaves empty comes from its texture class. With sediment transport, further columns say what each zone can lose to erosion (:ref:`soil zones <hydrology-soil-sediment>`). Where no measurements exist, Rawls et al. (1983) give mean Green-Ampt parameters for the eleven USDA texture classes:
 
 .. list-table::
    :header-rows: 1
@@ -437,7 +437,7 @@ The runoff of a catchment carries soil: the flow detaches it where its shear str
 **The Sediment transport wizard.** *Sediment transport wizard...* on the sub-tab *Simulations > Hydrology* opens a window with four tabs:
 
 #. *Soil layer*: the thickness of the soil that can erode, above a bed that does not. On a field this is the plow layer, about 0.3 m on the subsoil; on a hillslope, the topsoil on the rock or on a compacted layer. Where the flow has removed the whole layer, erosion stops.
-#. *Grain sizes*: what the soil is made of: a USDA texture class (the one the case gives for the infiltration, ``hydrology.soil_texture``, comes first), *Clay*, *Sand*, the shares of sand, silt and clay, or the median grain size :math:`d_{50}` from a sieve analysis. A texture class stands for the shares at the middle of its field in the texture triangle, so the shares or :math:`d_{50}` of the soil itself are better.
+#. *Grain sizes*: what the soil is made of: the soil zones of the case, offered first where its soil table has several (:ref:`soil zones <hydrology-soil-sediment>`), a USDA texture class (the one the case gives for the infiltration, ``hydrology.soil_texture``, comes first among them), *Clay*, *Sand*, the shares of sand, silt and clay, or the median grain size :math:`d_{50}` from a sieve analysis. A texture class stands for the shares at the middle of its field in the texture triangle, so the shares or :math:`d_{50}` of the soil itself are better.
 #. *Recommendation*: the transport formula and the sediment classes that aXqua recommends for the soil and the median slope of the catchment, with the reasons and what to look out for. The check box *Transport sediment (strongly recommended)* is ticked.
 #. *Save* writes the block ``morphodynamics`` into the case file. With the check box unticked, the case is saved with ``enabled: false`` and remains hydraulic only; the checkup then no longer asks. Build the case again after a change.
 
@@ -447,7 +447,7 @@ The runoff of a catchment carries soil: the flow detaches it where its shear str
 
    The *Sediment transport wizard* on its tab *Recommendation*. (1) One tab for the soil layer, the grain sizes, the recommendation and saving. (2) The recommended transport and the median slope of the catchment. (3) Why: the soil, the classes and the range of the formulas. (4) What to look out for. (5) The settings Save writes. (6) *Transport sediment*, ticked by default.
 
-In a terminal, ``axqua hydrology sediment <case-file> --soil texture --texture "silt loam" --thickness 0.3`` gives the same recommendation (``--soil`` is one of ``texture``, ``clay``, ``sand``, ``shares`` with ``--sand``, ``--silt`` and ``--clay`` in %, or ``grain`` with ``--d50`` in mm).
+In a terminal, ``axqua hydrology sediment <case-file> --soil texture --texture "silt loam" --thickness 0.3`` gives the same recommendation (``--soil`` is one of ``texture``, ``clay``, ``sand``, ``shares`` with ``--sand``, ``--silt`` and ``--clay`` in %, ``grain`` with ``--d50`` in mm, or ``zones`` for the soil zones of the case).
 
 **The recommendation.** The soil decides how it moves. Sand grains move one by one, rolling and saltating near the bed (bed load) or lifted into the flow (suspension), at a rate that depends on the grain size and the shear stress of the flow. Clay and fine silt stick together: they erode as aggregates once the shear stress exceeds a critical value, travel in suspension and settle where the flow slows. Most soils are a mixture of both. aXqua chooses among GAIA's formulas as follows:
 
@@ -474,6 +474,42 @@ In a terminal, ``axqua hydrology sediment <case-file> --soil texture --texture "
 van Rijn derived his bed-load formula for grains of 0.2 to 2 mm and his suspended load for 0.1 to 0.5 mm, which is the sand of soils; Meyer-Peter and Müller derived theirs for gravel and coarse sand, which is why the gravel takes it. Where the median slope of the catchment exceeds 2 %, the slope effect of Koch and Flokstra (1981) turns the bed load downhill. Above 20 % the formulas, which were derived for rivers, are far outside their range, and the wizard says so: read such results as an order of magnitude. GAIA computes the settling velocity of each class from its diameter.
 
 A cohesive soil needs three parameters that a texture class does not give: the critical shear stress for erosion (0.5 N/m²) and the Partheniades constant (0.001 kg/m²/s), which are GAIA's defaults, and the dry density of the soil (1300 kg/m³, typical of arable topsoil). They are starting values. The erodibility of real soils spans orders of magnitude, so a study that reads absolute masses calibrates them against measured sediment yields.
+
+.. _hydrology-soil-sediment:
+
+**Soil zones.** The soil zones that give the infiltration (``hydrology.soil_zones`` with the soil table) can also say what each zone can lose to erosion. The sediment classes stay the same everywhere, as the block ``morphodynamics`` sets them up; a zone changes the share of each class, the thickness of its soil that can erode and its cohesive soil, through optional columns of the soil table:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Column
+     - Meaning
+   * - ``sand``, ``silt``, ``clay``
+     - The shares of the zone [%], all three or none. Silt and clay go to the cohesive classes and sand to the non-cohesive ones, each part split among its classes as the block splits it.
+   * - ``fraction_1``, ``fraction_2``, ...
+     - The share of each sediment class, in the order of ``morphodynamics.sediment_classes``, instead of sand, silt and clay; scaled to add up to 1.
+   * - ``layer_thickness``
+     - The thickness of the soil that can erode [m]; 0 where nothing erodes, such as a paved yard or bare rock.
+   * - ``mud_erosion_shear``
+     - The critical shear stress for erosion of the cohesive soil [N/m²].
+   * - ``partheniades``
+     - The Partheniades constant of the cohesive soil [kg/m²/s].
+   * - ``mud_concentration``
+     - The dry density of the cohesive soil [kg/m³], which says how compact it is: its porosity is 1 minus the dry density divided by the density of the grains, 0.51 at 1300 kg/m³ and 2650 kg/m³.
+
+An empty cell takes the value of the block ``morphodynamics`` as GAIA reads it, a keyword of ``extra_keywords`` included. A zone without shares of its own takes those of its texture class (the middle of its field in the texture triangle) when the table has several zones; a table of one zone describes the soil of the block, whose shares the wizard may have set more precisely, so its texture class alone changes nothing there. A zone whose texture is ``sealed``, whatever its ``layer_thickness``, and every node under a sealed surface (``hydrology.sealed_surfaces``), has no soil that can erode. For example:
+
+.. code-block:: text
+
+   zone_id,texture,theta_i,sand,silt,clay,layer_thickness,mud_erosion_shear,mud_concentration
+   1,loam,0.25,,,,0.3,,
+   2,clay loam,0.30,25,40,35,0.2,1.5,1450
+   3,sealed,,,,,,,
+
+The *Sediment transport wizard* offers *The soil zones of the case* first where the soil table has several zones (``--soil zones`` in a terminal). It sets up the classes for the mean of the zones weighted by their area outside sealed surfaces, and both a cohesive and a non-cohesive class wherever the zones fall under different rules, such as a sand beside a clay, so that each zone keeps what it is made of. The checkup names a zone made largely of a kind that the classes lack (:ref:`axqua-hydrology-soil-sediment-classes`).
+
+GAIA's keywords give one bed for the whole model, so the build writes the bed of every node into ``gaia-start.slf`` beside the geometry, the file GAIA continues from (``PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE``). It holds per node what GAIA would compute from the keywords: the thickness of the layer, the mass of each class after GAIA's own rule, the dry density, the critical shear stress and the Partheniades constant. On a test catchment, a uniform soil written this way and the same soil given by the keywords gave the same results to the last digit, also with erosion, and a case of two zones run on four processor cores differed from its serial run no more than a case without zones does. The porosity of the sand (``LAYERS NON COHESIVE BED POROSITY``, 0.4) is one value per bed layer in GAIA and cannot differ between zones. Where every zone comes out as the block, no file is written and the keywords alone describe the bed. The log of the build lists each zone with its shares, its thickness and its cohesive parameters.
 
 **What the build writes.** With ``morphodynamics.enabled``, the build writes the GAIA steering file ``gaia.cas`` beside ``hydrology2d.cas`` and couples it (``COUPLING WITH : 'GAIA'``). The suspended classes are tracers of TELEMAC-2D: the build declares that the rain carries none of them, and gives the inflow and outflow lines their codes for tracers, so that suspended sediment can leave the model. A river through the catchment (:ref:`river through the catchment <hydrology-river>`) brings the bed load that its flow can carry, GAIA's equilibrium at an inflow, and clear water without suspended sediment. The entries of the block that the wizard sets:
 

@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/_modules/axqua/jobs/executor.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=44dfd65d"></script>
+      <script src="../../../_static/documentation_options.js?v=d6a008b6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -111,6 +111,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua warm-up concept</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC dry runs 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/hydraulic-simulations.html#temperature-dynamics">Temperature dynamics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/hydraulic-simulations.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
@@ -681,7 +682,9 @@
 
             <span class="n">status</span><span class="o">.</span><span class="n">transition</span><span class="p">(</span><span class="n">JobState</span><span class="o">.</span><span class="n">POSTPROCESSING</span><span class="p">)</span>
             <span class="n">status_sink</span><span class="o">.</span><span class="n">state_changed</span><span class="p">()</span>
-            <span class="n">_postprocess</span><span class="p">(</span><span class="n">backend</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">,</span> <span class="n">manifest</span><span class="p">,</span> <span class="n">artifacts</span><span class="p">)</span>
+            <span class="c1"># the reports after the run warn too (the backwater reach of a steady run)</span>
+            <span class="k">with</span> <span class="n">_surfaced</span><span class="p">(</span><span class="n">manifest</span><span class="p">):</span>
+                <span class="n">_postprocess</span><span class="p">(</span><span class="n">backend</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">,</span> <span class="n">manifest</span><span class="p">,</span> <span class="n">artifacts</span><span class="p">)</span>
 
             <span class="n">results</span><span class="o">.</span><span class="n">write_manifest</span><span class="p">(</span><span class="n">jd</span><span class="p">,</span> <span class="n">manifest</span><span class="p">)</span>
             <span class="n">status</span><span class="o">.</span><span class="n">artifacts</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">_artifact_map</span><span class="p">(</span><span class="n">jd</span><span class="p">))</span>
@@ -720,7 +723,8 @@
 <span class="c1">#: Loggers whose warnings the user has to see, not only find in the log: the plugin</span>
 <span class="c1">#: shows the ``warnings`` of the result manifest when the results are loaded.</span>
 <span class="n">SURFACED_LOGGERS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"axqua.near_boundary"</span><span class="p">,</span> <span class="s2">"axqua.calibration_zones"</span><span class="p">,</span>
-                    <span class="s2">"axqua.calibration_design"</span><span class="p">,</span> <span class="s2">"axqua.calibration_convergence"</span><span class="p">)</span>
+                    <span class="s2">"axqua.calibration_design"</span><span class="p">,</span> <span class="s2">"axqua.calibration_convergence"</span><span class="p">,</span>
+                    <span class="s2">"axqua.backwater"</span><span class="p">)</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">_Collector</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">Handler</span><span class="p">):</span>

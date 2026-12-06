@@ -95,8 +95,10 @@ When the run has finished, aXqua evaluates whether the flow is steady. It reads 
      - Wetted area, divided into flowing water, stagnant thin water films and isolated puddles.
    * - ``outlet-profile.csv``
      - Water surface near the outflow boundary, with a note whether the prescribed water level dams up the flow or draws it down.
+   * - ``backwater-reach.png``, ``backwater-reach.csv``, ``backwater-reach.json``
+     - How far upstream a change of the water level at the outflow boundary reaches, and how much of it remains at the measurement points (:ref:`backwater reach <calibration-backwater>`).
 
-The run is steady when the relative difference between inflow and outflow stays below ``hydrodynamics.flux_tolerance``. If this is not the case at the end of the run, increase ``hydrodynamics.duration`` and repeat the run. The wetting report complements this criterion: a simulation can have balanced discharges and still show water in places where the real reach is dry. Large areas of stagnant film usually indicate a start with too much water or a downstream water level that is too high.
+The run is steady when the relative difference between inflow and outflow stays below ``hydrodynamics.flux_tolerance``. If this is not the case at the end of the run, increase ``hydrodynamics.duration`` and repeat the run. The wetting report complements this criterion: a simulation can have balanced discharges and still show water in places where the real reach is dry. Large areas of stagnant film usually indicate a start with too much water or a downstream water level that is too high. The backwater reach answers a question of the calibration: whether the measurement points lie where the water level at the outflow boundary, which is an assumption of the model, still acts on the flow.
 
 *Load results* adds the result (``r2d.slf``) to the QGIS project as water depth and flow velocity layers.
 
@@ -119,21 +121,91 @@ A **hotstart** is a simulation that continues from the final state of a previous
 
 **Steady hotstart.** When the dry run has reached a steady state, aXqua writes the steering file ``hotstart2d.cas`` next to the model. It continues from the result of the dry run with unchanged boundary conditions. The calibration uses this file: each of its many runs changes a parameter slightly and starts from the steady state (:doc:`calibration-validation`).
 
-**Unsteady hotstart (varying discharge).** To simulate a flood wave, enter a discharge time series under ``boundaries.inflow`` (:ref:`case-boundaries`) and repeat the preprocessing. aXqua then additionally writes the steering file ``unsteady2d.cas``. The unsteady run starts from the steady result, so that the reach is filled when the flood wave arrives. The steady discharge of the case (``boundaries.prescribed_flowrate``) should therefore equal the first value of the time series. Start the run with *Submit* on the *Unsteady 2D* tab, where the option *Run in 3D* selects the 3D model, or in a terminal:
+**Unsteady hotstart (varying discharge).** To simulate a flood wave, enter a discharge time series under ``boundaries.inflow`` (:ref:`case-boundaries`) and repeat the preprocessing. aXqua then additionally writes the steering file ``unsteady2d.cas``. The unsteady run starts from the steady result, so that the reach is filled when the flood wave arrives, and writes its own result ``r2d-unsteady.slf``. Submitting the run writes ``unsteady2d.cas`` again from the case file: a time series that was changed later needs no new mesh, and changes made in the steering file by hand are replaced. Run the steady simulation first; aXqua refuses a steady result that is missing, belongs to an earlier mesh or was overwritten by an unsteady run. The steady discharge of the case (``boundaries.prescribed_flowrate``) should therefore equal the first value of the time series. Start the run with *Submit* on the *Unsteady 2D* tab, where the option *Run in 3D* selects the 3D model, or in a terminal:
 
 .. code-block:: text
 
    axqua submit <case-file> --kind unsteady
    axqua submit <case-file> --kind unsteady --option mode_3d=true
 
-The duration of the unsteady run follows from the time series. With the outflow condition ``stage_discharge``, the downstream water level follows the rating curve during the flood wave.
+The duration of the unsteady run follows from the time series. With the outflow condition ``stage_discharge``, the downstream water level follows the rating curve during the flood wave. Without a rating curve of its own, the case gets one that covers the discharges of the time series (``rating-curve-unsteady.csv``).
+
+.. _hydraulics-temperature:
+
+Temperature dynamics
+--------------------
+
+The water temperature of a river varies over the day and along the reach. It depends on the temperature of the inflow, on the sun, the air and the bed, and on groundwater that returns to the river. aXqua computes it together with the unsteady run of TELEMAC-2D, with the thermal process of WAQTEL, the water quality module of TELEMAC.
+
+**What is computed.** The temperature is a tracer, which is a quantity that the water carries with it. Three processes change it at a point of the river. The flow transports it (advection). Turbulence mixes it with the surrounding water (diffusion; the model uses the turbulent viscosity for this). And heat enters or leaves the water through its surface and through the bed:
+
+.. math::
+
+   \frac{\partial T}{\partial t} + \mathbf{u} \cdot \nabla T = \frac{1}{h} \nabla \cdot \left( h \, \nu_t \, \nabla T \right) + \frac{H_s + H_l + H_e + H_c + H_b}{\rho \, c_p \, h}
+
+where :math:`T` is the depth-averaged water temperature, :math:`\mathbf{u}` the flow velocity, :math:`h` the water depth, :math:`\nu_t` the turbulent viscosity, :math:`\rho` the density and :math:`c_p` the specific heat capacity of water. The heat fluxes are the solar radiation :math:`H_s`, the longwave radiation of the sky and of the water :math:`H_l`, evaporation :math:`H_e`, the heat exchange with the air :math:`H_c` and the heat exchange with the bed :math:`H_b`. The fluxes are those of `Dorthe et al. (2025) <https://doi.org/10.1029/2024WR038860>`_. Shallow water warms and cools faster than deep water, because the same flux acts on less water.
+
+Only the heat fluxes are specific to the temperature. The transport and the mixing are the same for every substance that is dissolved in the water.
+
+.. note::
+
+   Other tracers, such as salt or a dye, are not yet available.
+
+**The data.** Open the case settings, page *Hydraulic simulation*, frames *Water temperature*. Tick *Simulate the water temperature in the unsteady run* first: until then, the other settings of the temperature are grayed out. Settings that most cases leave at their default, such as the albedo of the water or the number of directions of the horizon, are offered under *Add setting...* of their frame. The frames hold:
+
+* **Inflow.** The time series under ``boundaries.inflow`` needs dates, and a discharge and a temperature column for every inflow line, for example ``Q LB`` and ``T LB`` for the inflow line with the name *LB*.
+* **Weather.** A table with the time, the air temperature, the humidity and the global radiation of a station near the reach. Wind, air pressure and cloud cover are used where the table has them. The tables of MeteoSwiss and of the German weather service DWD are recognized.
+* **Shade.** A surface model with trees and buildings. aXqua computes for every point of the mesh when the sun is hidden and how much of the sky is visible.
+* **Bed and groundwater.** The bed is a layer of sediment that takes up heat by day and returns it at night. Where the case has an exchange with a porous body (:ref:`case-boundaries`), the water that returns from it has the temperature ``heat.groundwater_temperature``. With ``heat.groundwater_from_river``, it has instead the mean inflow temperature of the last ``heat.groundwater_window`` hours (24 by default), weighted by the discharge of the inflow lines. Until a whole window has passed, it takes the mean of the first window. Use this when the runs cover more than one season: on the Isar, a constant temperature calibrated in March made the side arms 3 °C too warm in February. It needs the exchange in its ``fortran`` implementation.
+
+Enter the offset of every clock from UTC (Coordinated Universal Time), for example 1 for Central European Time. A time stamp with a zone of its own, such as ``2025-03-18T12:00+01:00``, is read with that zone, and the offset counts only for stamps without one. A wrong offset shifts the sun against the water and shows as a wrong time of the highest temperature.
+
+**The run.** Run the steady simulation first and then the unsteady one, as for a flood wave (:ref:`hydraulics-hotstarts`). The result ``r2d-unsteady.slf`` contains the water temperature, the temperature of the bed, and the mean, the highest and the lowest water temperature of every point after the hour ``heat.statistics_from``. *Load results* adds them to the map. The water of the start has one temperature everywhere, so choose the window of the statistics late enough for this water to have left the reach.
+
+**Comparison with measurements.** When the case names the temperatures of loggers (``heat.observations``) and their positions (``heat.observation_points``), the run ends with a comparison in ``axqua-case/postprocessing/water-temperature/``:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - File
+     - Content
+   * - ``scores.csv``
+     - For every logger: the mean error (bias), the mean absolute error (MAE) and the root mean square error (RMSE), with the measured and the simulated range.
+   * - ``scores-reference.csv``
+     - The same for the inflow temperature without a model. A simulation is useful only if it is better than this.
+   * - ``comparison.png``, ``series.csv``
+     - Measured and simulated temperatures over time.
+
+Check the loggers before using them. A sensor that the sun or the air reaches reads too high by day. On the Isar, two sensors of one logger differed by up to 3.5 °C.
+
+**Calibration.** The flow is calibrated first (:doc:`calibration-validation`). The calibration of the temperature keeps it and varies the parameters under ``heat.calibrate``: a factor on the wind function, the thermal diffusivity of the bed and the temperature of returning groundwater (unless it follows the river). The targets are the mean, the highest and the lowest temperature of every logger. In the box of the calibration, tick *Calibrate the water temperature instead of the flow*, or use the terminal:
+
+.. code-block:: text
+
+   axqua submit <case-file> --kind calibration --option heat=true --option sensitivity=true
+   axqua submit <case-file> --kind calibration --option heat=true
+
+The error of every target combines two standard deviations in °C: ``heat.observation_error``, the error of the loggers, and ``heat.model_error``, what the model cannot reproduce with any parameter set (0 by default). Unlike for water depths and velocities, no share of the measured value is added, because a temperature in °C has no natural zero: 10 % would make a logger at 15 °C five times as uncertain as one at 3 °C. After the initial design, the log states by how much its best set misses the targets and which ``heat.model_error`` would make that the expected misfit. On the Isar, the best of 32 sets missed by 0.43 K, which with loggers of 0.3 K gives a model error of 0.31 K. Without a model error, the error assumes that the model could fit the loggers better than any of its runs does, and the posterior comes out narrower than the data support.
+
+The posterior is the accepted part of a random sample of the prior ranges, ``heat.prior_samples`` parameter sets (50,000 by default). The surrogate evaluates them in seconds. A small error accepts few of them: on the Isar, 63 of 5,000 at 0.3 K.
+
+Start with the **sensitivity**. It is one run that shows how far both ends of the range of every parameter move the temperatures (``sensitivity.csv`` in ``calibration-validation/heat/``). A parameter whose whole range moves them by less than the error of the loggers cannot be calibrated with these measurements. Leave it out, or choose a longer period.
+
+The temperature does not act on the flow in this model. One run can therefore carry many parameter sets, each as a temperature of its own in the same flow. On the Isar (26,553 points), a run with 32 sets took 3.6 times as long as a run with one. The initial simulations of the calibration use this; the setting ``heat.sets_per_run`` is the number of sets in one run. The simulations of the active learning still run one set at a time.
+
+**After the calibration.** On the tab of the unsteady simulation, tick *Use the calibrated values of the water temperature* (``--option calibrated_heat=true`` in the terminal). The run takes the calibrated values of the temperature without changing the case file and ends with the comparison with the loggers described above.
+
+.. note::
+
+   The validation of a calibrated temperature in a second period is not yet available in the plugin.
 
 .. _help-hydraulics-openfoam:
 
 OpenFOAM
 --------
 
-An OpenFOAM simulation resolves the flow in three dimensions together with the water surface. It is required where the vertical structure of the flow matters, for example at structures or in a fish pass. The settings are described in :ref:`preprocessing-openfoam-choices`.
+An OpenFOAM simulation resolves the flow in three dimensions together with the water surface. It is required where the vertical structure of the flow matters, for example at structures or in a fishway. The settings are described in :ref:`preprocessing-openfoam-choices`.
 
 #. **Build.** Go to the tab *Simulations*, sub-tab *OpenFOAM*. The box *Free surface (VOF)* contains the check box *Use TELEMAC warm-up*. As long as the check box is not changed, the case file decides, in which the warm-up is enabled by default. Leave it unchanged or ticked (:ref:`warm-up-concept`) and click *Build*. aXqua runs the warm-up if the case has no steady 2D result yet, creates the mesh and writes the OpenFOAM case into ``axqua-case/openfoam/``. With the box cleared, the model is built without a TELEMAC result, and OpenFOAM has to fill the dry riverbed itself.
 #. **Run.** Click *Submit*. The run has two stages: a short first stage with a small time step, in which the water surface settles, and the main stage. The progress display shows the Courant number (``Co``) and the time step (``dt``). In a healthy run, the time step stays near a constant value. A time step that falls by orders of magnitude indicates a problem, typically air that is accelerated to unrealistic velocities.

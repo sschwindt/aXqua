@@ -158,6 +158,16 @@ The hydrology checkup of a case in hydrology mode reports the following warnings
 ``A class of ... mm is coarser than the 2 mm ...`` or ``... is finer than the gravel and coarse sand ...``
     The bed-load formula does not fit the grain size of a sediment class: van Rijn (1984) derived his formula for sand of 0.2 to 2 mm, Meyer-Peter and Müller (1948) theirs for gravel and coarse sand. Choose the formula the message names, or let the *Sediment transport wizard...* recommend one (:ref:`hydrology-sediment`).
 
+.. _axqua-hydrology-soil-sediment-classes:
+
+``Soil zone ... is ... % of a kind the sediment classes do not have``
+    The case's sediment classes are all non-cohesive (or all cohesive), and a soil zone is made largely of the other kind, so its silt and clay erode like sand (or its sand like clay). That happens when the classes were set up for one soil and the soil table describes several. Set them up for the soil zones (*Sediment transport wizard...*, choice *The soil zones of the case*, or ``axqua hydrology sediment <case> --soil zones``): where the zones fall under different rules, both a cohesive and a non-cohesive class are set up (:ref:`soil zones <hydrology-soil-sediment>`).
+
+.. _axqua-hydrology-soil-sediment-unused:
+
+``The soil table gives sediment columns ..., but the case transports no sediment``
+    The columns of the soil table that describe what a zone can lose to erosion (``sand``, ``silt``, ``clay``, ``fraction_<n>``, ``layer_thickness`` and the cohesive parameters) are read only with sediment transport. Switch it on, or leave the columns out.
+
 .. _axqua-hydrology-finite-elements:
 
 ``The finite-element kernel lets thin films drain slowly``

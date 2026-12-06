@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/_modules/axqua/core/boundaries.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=cc533a5f"></script>
+      <script src="../../../_static/documentation_options.js?v=5e2ce4b4"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -112,6 +112,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua concept d’échauffement</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC à sec 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/hydraulic-simulations.html#temperature-dynamics">Dynamique de température</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/hydraulic-simulations.html#openfoam">Ouvrir</a></li>
 </ul>
 </li>
@@ -576,6 +577,35 @@
         <span class="n">details</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"kind"</span><span class="p">:</span> <span class="n">kind</span><span class="p">,</span> <span class="s2">"discharge"</span><span class="p">:</span> <span class="n">q</span><span class="p">,</span> <span class="s2">"geom"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">geometry</span><span class="p">})</span>
     <span class="k">return</span> <span class="n">details</span></div>
 
+
+
+
+<span class="c1">#: Names of the column that names a line (case ignored).</span>
+<span class="n">NAME_COLUMNS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"line name"</span><span class="p">,</span> <span class="s2">"line"</span><span class="p">,</span> <span class="s2">"boundary name"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="line_names">
+<a class="viewcode-back" href="../../../code/core.html#axqua.core.boundaries.line_names">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">line_names</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Per inflow or outflow line of the layer: ``{kind, name, geom}``, with ``name`` None for a line without one; an empty list where the layer has no column of names. The name ties a line to its columns in the hydrograph table (:func:`axqua.hydraulics.read_line_series`). Unnamed lines are kept, so that a boundary nearest to one stays without a name instead of taking the name of a line farther away."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.geodata</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataset</span>
+
+    <span class="n">gdf</span> <span class="o">=</span> <span class="n">dataset</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span><span class="o">.</span><span class="n">liquid_boundaries</span><span class="p">()</span>
+    <span class="n">type_col</span> <span class="o">=</span> <span class="n">_type_column</span><span class="p">(</span><span class="n">gdf</span><span class="p">)</span>
+    <span class="n">name_col</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">gdf</span><span class="o">.</span><span class="n">columns</span> <span class="k">if</span> <span class="n">c</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="n">gdf</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">type_col</span><span class="p">)</span>
+                     <span class="ow">and</span> <span class="nb">str</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="n">NAME_COLUMNS</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">type_col</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">name_col</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">gdf</span><span class="o">.</span><span class="n">iterrows</span><span class="p">():</span>
+        <span class="n">kind</span><span class="p">,</span> <span class="n">name</span> <span class="o">=</span> <span class="n">_normalise_kind</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">type_col</span><span class="p">]),</span> <span class="n">row</span><span class="p">[</span><span class="n">name_col</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">_is_internal</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">type_col</span><span class="p">])</span> <span class="ow">or</span> <span class="n">kind</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"inflow"</span><span class="p">,</span> <span class="s2">"outflow"</span><span class="p">):</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"nan"</span><span class="p">,</span> <span class="s2">"none"</span><span class="p">):</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"kind"</span><span class="p">:</span> <span class="n">kind</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
+                    <span class="s2">"geom"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">geometry</span><span class="p">})</span>
+    <span class="k">return</span> <span class="n">out</span></div>
 
 
 

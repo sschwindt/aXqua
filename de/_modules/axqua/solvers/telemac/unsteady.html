@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/de/_modules/axqua/solvers/telemac/unsteady.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=39a00d57"></script>
+      <script src="../../../../_static/documentation_options.js?v=abdfd3bc"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -112,6 +112,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua Warm-up Konzept</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC Trockenläufe 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC-Hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#temperature-dynamics">Temperaturdynamik</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/hydraulic-simulations.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
@@ -391,6 +392,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua</span><span class="w"> </span><span class="kn">import</span> <span class="n">hydraulics</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.boundaries</span><span class="w"> </span><span class="kn">import</span> <span class="n">outlet_level</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac</span><span class="w"> </span><span class="kn">import</span> <span class="n">boundary</span><span class="p">,</span> <span class="n">steering</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">Config</span>
 
@@ -398,6 +400,9 @@
 
 <span class="c1"># quasi-steady predictor-corrector corrections per time step (TELEMAC2d manual 7.2.1)</span>
 <span class="n">QUASI_STEADY_CORRECTIONS</span> <span class="o">=</span> <span class="mi">2</span>
+
+<span class="c1">#: Points of the outflow rating an unsteady build computes for the range of its hydrograph.</span>
+<span class="n">RATING_POINTS</span> <span class="o">=</span> <span class="mi">12</span>
 
 
 <div class="viewcode-block" id="UnsteadySetup">
@@ -439,12 +444,14 @@
 
 <div class="viewcode-block" id="load_hydrograph">
 <a class="viewcode-back" href="../../../../code/telemac.html#axqua.solvers.telemac.unsteady.load_hydrograph">[Doku]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">load_hydrograph</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">hydraulics</span><span class="o">.</span><span class="n">Inflow</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_hydrograph</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">,</span> <span class="n">liquids</span><span class="p">:</span> <span class="nb">list</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">hydraulics</span><span class="o">.</span><span class="n">Inflow</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Load the inflow hydrograph Q(t) from ``boundaries.inflow`` (the full series).</span>
 
 <span class="sd">    Raises with an actionable message when no series is configured or when it is a</span>
 <span class="sd">    single constant value (a genuine hydrograph is required for an unsteady run - a</span>
-<span class="sd">    constant discharge is the steady case).</span>
+<span class="sd">    constant discharge is the steady case). With *liquids*, a table with columns per inflow</span>
+<span class="sd">    line gives every line its own hydrograph, and in a heat run its water temperature; a</span>
+<span class="sd">    heat run may have a constant discharge, because its temperature varies.</span>
 <span class="sd">    """</span>
     <span class="n">src</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">boundaries</span><span class="o">.</span><span class="n">inflow</span>
     <span class="k">if</span> <span class="n">src</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">Path</span><span class="p">(</span><span class="n">src</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
@@ -453,13 +460,24 @@
             <span class="s2">"time series (LfU or a CSV with a time and a Q column). An unsteady run "</span>
             <span class="s2">"needs a varying discharge; a constant Q is the steady case."</span>
         <span class="p">)</span>
-    <span class="n">inflow</span> <span class="o">=</span> <span class="n">hydraulics</span><span class="o">.</span><span class="n">read_inflow</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">src</span><span class="p">),</span> <span class="n">steady</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">heat</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">heat</span><span class="o">.</span><span class="n">enabled</span>
+    <span class="n">inflow</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">liquids</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># the clock of the table is a setting of the heat, which no other run reads</span>
+        <span class="n">inflow</span> <span class="o">=</span> <span class="n">hydraulics</span><span class="o">.</span><span class="n">read_line_series</span><span class="p">(</span>
+            <span class="n">Path</span><span class="p">(</span><span class="n">src</span><span class="p">),</span> <span class="n">liquids</span><span class="p">,</span> <span class="n">temperatures</span><span class="o">=</span><span class="n">heat</span><span class="p">,</span>
+            <span class="n">utc_offset</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">heat</span><span class="o">.</span><span class="n">inflow_utc_offset</span><span class="p">)</span> <span class="k">if</span> <span class="n">heat</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">inflow</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">inflow</span> <span class="o">=</span> <span class="n">hydraulics</span><span class="o">.</span><span class="n">read_inflow</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">src</span><span class="p">),</span> <span class="n">steady</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
     <span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">inflow</span><span class="o">.</span><span class="n">discharge</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">inflow</span><span class="o">.</span><span class="n">times_s</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">q</span><span class="o">.</span><span class="n">size</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ptp</span><span class="p">(</span><span class="n">q</span><span class="p">))</span> <span class="o">&lt;=</span> <span class="mf">1e-9</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">heat</span> <span class="ow">and</span> <span class="n">inflow</span><span class="o">.</span><span class="n">times_s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">q</span><span class="o">.</span><span class="n">size</span> <span class="o">&gt;=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">inflow</span>
+    <span class="k">if</span> <span class="n">inflow</span><span class="o">.</span><span class="n">times_s</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">q</span><span class="o">.</span><span class="n">size</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">inflow</span><span class="o">.</span><span class="n">varies</span><span class="p">:</span>   <span class="c1"># as the build asks</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"boundaries.inflow (</span><span class="si">{</span><span class="n">Path</span><span class="p">(</span><span class="n">src</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">) is a single/constant discharge; "</span>
+            <span class="sa">f</span><span class="s2">"boundaries.inflow (</span><span class="si">{</span><span class="n">Path</span><span class="p">(</span><span class="n">src</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">) is a single/constant discharge (on "</span>
+            <span class="s2">"every inflow line); "</span>
             <span class="s2">"supply a varying hydrograph (&gt;=2 rows with changing Q) for an unsteady run."</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">inflow</span></div>
@@ -511,8 +529,8 @@
 <span class="sd">    and last **global** node numbers (node-id mode, ``-1``). TELEMAC then reports the</span>
 <span class="sd">    cumulated flux across each section, so the unsteady run can be checked for mass</span>
 <span class="sd">    balance (Q_in(t) vs Q_out(t)). Returns ``None`` if the ``.cli`` has no liquid</span>
-<span class="sd">    nodes. (A boundary that wraps the ``.cli`` start/end is reported as two half</span>
-<span class="sd">    sections; sum them when reading the output.)</span>
+<span class="sd">    nodes. A boundary that wraps the ``.cli`` start/end is one section. A run of a single</span>
+<span class="sd">    node is no section: TELEMAC stops on it ("FLUSEC_TELEMAC2D : ALGORITHM FAILED").</span>
 <span class="sd">    """</span>
     <span class="n">cli</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">model_path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">boundary_cli</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">cli</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
@@ -523,17 +541,28 @@
     <span class="c1"># not consecutive along a real contour) of the same liquid tag into one section,</span>
     <span class="c1"># keeping that run's first and last global node numbers as the section endpoints.</span>
     <span class="n">runs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># [kind, first_node, last_node, last_rank]</span>
+    <span class="n">first_rank</span> <span class="o">=</span> <span class="n">last_rank</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">cli</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
         <span class="n">left</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">comment</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"#"</span><span class="p">)</span>
         <span class="n">tag</span> <span class="o">=</span> <span class="n">comment</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
         <span class="n">tokens</span> <span class="o">=</span> <span class="n">left</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
-        <span class="k">if</span> <span class="n">tag</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"inflow"</span><span class="p">,</span> <span class="s2">"outflow"</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
             <span class="k">continue</span>
         <span class="n">n_global</span><span class="p">,</span> <span class="n">rank</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">tokens</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">tokens</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+        <span class="n">last_rank</span> <span class="o">=</span> <span class="n">rank</span>
+        <span class="k">if</span> <span class="n">tag</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"inflow"</span><span class="p">,</span> <span class="s2">"outflow"</span><span class="p">):</span>
+            <span class="k">continue</span>
+        <span class="n">first_rank</span> <span class="o">=</span> <span class="n">first_rank</span> <span class="ow">or</span> <span class="n">rank</span>
         <span class="k">if</span> <span class="n">runs</span> <span class="ow">and</span> <span class="n">runs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">tag</span> <span class="ow">and</span> <span class="n">runs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">3</span><span class="p">]</span> <span class="o">==</span> <span class="n">rank</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
             <span class="n">runs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">2</span><span class="p">],</span> <span class="n">runs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">n_global</span><span class="p">,</span> <span class="n">rank</span>   <span class="c1"># extend the contiguous run</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">runs</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">tag</span><span class="p">,</span> <span class="n">n_global</span><span class="p">,</span> <span class="n">n_global</span><span class="p">,</span> <span class="n">rank</span><span class="p">])</span>
+    <span class="c1"># the walk along the contour starts somewhere: where it starts inside a liquid boundary,</span>
+    <span class="c1"># the boundary is the first and the last run of the file</span>
+    <span class="k">if</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">runs</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">first_rank</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">runs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">3</span><span class="p">]</span> <span class="o">==</span> <span class="n">last_rank</span>
+            <span class="ow">and</span> <span class="n">runs</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">runs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]):</span>
+        <span class="n">runs</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">runs</span><span class="o">.</span><span class="n">pop</span><span class="p">()[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">runs</span> <span class="o">=</span> <span class="p">[</span><span class="n">run</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">runs</span> <span class="k">if</span> <span class="n">run</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="n">run</span><span class="p">[</span><span class="mi">2</span><span class="p">]]</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">runs</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span>
 
@@ -555,10 +584,102 @@
 <span class="c1"># builders</span>
 <span class="c1"># --------------------------------------------------------------------------- #</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_prepare_forcing</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_steady_rating</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether the outflow rating is the one-point curve the steady build computed itself.</span>
+
+<span class="sd">    The preprocessing has put it into ``boundaries.stage_discharge`` by the time it writes the unsteady case.</span>
+<span class="sd">    """</span>
+    <span class="n">own</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">preprocessing_path</span><span class="p">(</span><span class="s2">"rating-curve.csv"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">boundaries</span><span class="o">.</span><span class="n">stage_discharge</span><span class="p">)</span> <span class="o">!=</span> <span class="n">own</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">own</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">line</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">own</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">line</span><span class="o">.</span><span class="n">lstrip</span><span class="p">()</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"#"</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">2</span>                        <span class="c1"># the header and one point</span>
+
+
+<div class="viewcode-block" id="check_steady_result">
+<a class="viewcode-back" href="../../../../code/telemac.html#axqua.solvers.telemac.unsteady.check_steady_result">[Doku]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">check_steady_result</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The steady result an unsteady run continues from, or a ConfigError saying why it cannot.</span>
+
+<span class="sd">    Two states are refused besides a missing file. A result of another mesh, because the case was built again after the steady run. And a result an unsteady run wrote: up to aXqua 1.5.1 the unsteady job ran the steering file of the preprocessing, whose results file was the one of the steady run.</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">errors</span><span class="p">,</span> <span class="n">selafin</span>
+
+    <span class="n">again</span> <span class="o">=</span> <span class="s2">"Run the steady simulation (axqua submit &lt;case&gt; --kind steady) and then submit the unsteady run again."</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">model_path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">results_slf</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">ConfigError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"no steady result at </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">; the unsteady run continues from it"</span><span class="p">,</span>
+            <span class="n">subject</span><span class="o">=</span><span class="s2">"model_dir"</span><span class="p">,</span> <span class="n">remedy</span><span class="o">=</span><span class="n">again</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">selafin</span><span class="o">.</span><span class="n">SelafinFile</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - an unfinished or foreign file</span>
+        <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">ConfigError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the steady result </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> cannot be read: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                                 <span class="n">subject</span><span class="o">=</span><span class="s2">"model_dir"</span><span class="p">,</span> <span class="n">remedy</span><span class="o">=</span><span class="n">again</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+    <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">n_frames</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">ConfigError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> holds no time step yet"</span><span class="p">,</span>
+                                 <span class="n">subject</span><span class="o">=</span><span class="s2">"model_dir"</span><span class="p">,</span> <span class="n">remedy</span><span class="o">=</span><span class="n">again</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">title</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">" unsteady"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">ConfigError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> holds the result of an unsteady run, not of the steady run"</span><span class="p">,</span>
+            <span class="n">subject</span><span class="o">=</span><span class="s2">"model_dir"</span><span class="p">,</span> <span class="n">remedy</span><span class="o">=</span><span class="n">again</span><span class="p">)</span>
+    <span class="n">geometry</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">model_path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">geometry_slf</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">geometry</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="n">nodes</span> <span class="o">=</span> <span class="n">selafin</span><span class="o">.</span><span class="n">SelafinFile</span><span class="p">(</span><span class="n">geometry</span><span class="p">)</span><span class="o">.</span><span class="n">npoin</span>
+        <span class="k">if</span> <span class="n">nodes</span> <span class="o">!=</span> <span class="n">result</span><span class="o">.</span><span class="n">npoin</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">ConfigError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> has </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">npoin</span><span class="si">}</span><span class="s2"> nodes and the mesh of the case has </span><span class="si">{</span><span class="n">nodes</span><span class="si">}</span><span class="s2">: "</span>
+                <span class="s2">"the case was built again after the steady run"</span><span class="p">,</span>
+                <span class="n">subject</span><span class="o">=</span><span class="s2">"model_dir"</span><span class="p">,</span> <span class="n">remedy</span><span class="o">=</span><span class="n">again</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">path</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_synthesize_rating</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">,</span> <span class="n">inflow</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The outflow rating of a hydrograph, where the case has none of its own.</span>
+
+<span class="sd">    The one the steady build computes holds for its discharge alone, so the level would stay constant while the discharge varies. This one covers the discharges of the series with :data:`RATING_POINTS` points, in a file of its own.</span>
+<span class="sd">    """</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+    <span class="k">if</span> <span class="n">outlet_level</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">outflow_condition</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"rating"</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">boundaries</span><span class="o">.</span><span class="n">stage_discharge</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">_is_steady_rating</span><span class="p">(</span><span class="n">cfg</span><span class="p">):</span>
+        <span class="k">return</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua</span><span class="w"> </span><span class="kn">import</span> <span class="n">rating</span>
+
+    <span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">inflow</span><span class="o">.</span><span class="n">discharge</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span> <span class="mf">0.01</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">max</span><span class="p">()),</span> <span class="mf">1e-3</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="p">([</span><span class="n">high</span><span class="p">]</span> <span class="k">if</span> <span class="n">high</span> <span class="o">-</span> <span class="n">low</span> <span class="o">&lt;</span> <span class="mf">1e-6</span>
+              <span class="k">else</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">geomspace</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">RATING_POINTS</span><span class="p">)])</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">preprocessing_path</span><span class="p">(</span><span class="s2">"rating-curve-unsteady.csv"</span><span class="p">)</span>
+    <span class="n">section</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">boundaries</span><span class="o">.</span><span class="n">rating_method</span> <span class="o">==</span> <span class="s2">"section"</span>
+    <span class="n">build</span> <span class="o">=</span> <span class="p">(</span><span class="n">rating</span><span class="o">.</span><span class="n">synthesize_outflow_rating_from_section</span> <span class="k">if</span> <span class="n">section</span>
+             <span class="k">else</span> <span class="n">rating</span><span class="o">.</span><span class="n">synthesize_outflow_rating</span><span class="p">)</span>
+    <span class="n">cfg</span><span class="o">.</span><span class="n">boundaries</span><span class="o">.</span><span class="n">stage_discharge</span> <span class="o">=</span> <span class="n">build</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">out</span><span class="p">)</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"  outflow rating of the hydrograph: </span><span class="si">%d</span><span class="s2"> point(s), </span><span class="si">%.2f</span><span class="s2"> to </span><span class="si">%.2f</span><span class="s2"> m3/s -&gt; </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
+             <span class="nb">len</span><span class="p">(</span><span class="n">points</span><span class="p">),</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">out</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_warn_about_the_first_discharge</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">,</span> <span class="n">inflow</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The steady flow the run starts from should be the one of the first discharge."""</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+    <span class="n">first</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">inflow</span><span class="o">.</span><span class="n">discharge</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">steady</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">boundaries</span><span class="o">.</span><span class="n">prescribed_flowrate</span>
+    <span class="n">steady</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">inflow</span><span class="o">.</span><span class="n">steady_value</span> <span class="k">if</span> <span class="n">steady</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">steady</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">steady</span> <span class="o">-</span> <span class="n">first</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">0.05</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">first</span><span class="p">),</span> <span class="mf">1e-9</span><span class="p">):</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"the hydrograph starts at </span><span class="si">%.3f</span><span class="s2"> m3/s and the steady run the unsteady run "</span>
+                    <span class="s2">"continues from has </span><span class="si">%.3f</span><span class="s2"> m3/s; the first hours are an adjustment from one "</span>
+                    <span class="s2">"to the other (set boundaries.prescribed_flowrate to the first discharge)"</span><span class="p">,</span>
+                    <span class="n">first</span><span class="p">,</span> <span class="n">steady</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_prepare_forcing</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">require_steady</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">n_tracers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Shared unsteady preamble: verify the hotstart source, load boundaries + the</span>
 <span class="sd">    hydrograph, and write the liquid-boundaries (Q(t)/SL(t)) file. Returns</span>
-<span class="sd">    ``(liquids, inflow, liq_path, duration, wse_fn)``."""</span>
+<span class="sd">    ``(liquids, inflow, liq_path, duration, wse_fn)``. Without *require_steady* (the preprocessing, which runs before the steady run) the hotstart source is not checked."""</span>
     <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="s2">"hydrology_mode"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">errors</span>
 
@@ -566,16 +687,15 @@
             <span class="s2">"a hydrology case has no unsteady run: its inflow lines follow their "</span>
             <span class="s2">"hydrograph in the hydrology run"</span><span class="p">,</span> <span class="n">subject</span><span class="o">=</span><span class="s2">"boundaries.inflow"</span><span class="p">,</span>
             <span class="n">remedy</span><span class="o">=</span><span class="s2">"Submit the hydrology run (axqua submit &lt;case&gt; --kind hydrology)."</span><span class="p">)</span>
-    <span class="n">results_2d</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">model_path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">results_slf</span><span class="p">)</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">results_2d</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"no steady result at </span><span class="si">{</span><span class="n">results_2d</span><span class="si">}</span><span class="s2">. Run preprocessing.py then initial_run.py "</span>
-            <span class="s2">"first - the unsteady run hotstarts from that converged 2D field."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">require_steady</span><span class="p">:</span>
+        <span class="n">check_steady_result</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
 
     <span class="n">liquids</span> <span class="o">=</span> <span class="n">_load_liquids</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
-    <span class="n">inflow</span> <span class="o">=</span> <span class="n">load_hydrograph</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+    <span class="n">inflow</span> <span class="o">=</span> <span class="n">load_hydrograph</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">liquids</span><span class="p">)</span>
+    <span class="n">_warn_about_the_first_discharge</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">inflow</span><span class="p">)</span>
+    <span class="n">_synthesize_rating</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">inflow</span><span class="p">)</span>
     <span class="n">wse_fn</span> <span class="o">=</span> <span class="n">_outflow_wse_fn</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
-    <span class="n">liq</span> <span class="o">=</span> <span class="n">steering</span><span class="o">.</span><span class="n">write_liquid_boundaries</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">liquids</span><span class="p">,</span> <span class="n">inflow</span><span class="p">,</span> <span class="n">wse_fn</span><span class="p">)</span>
+    <span class="n">liq</span> <span class="o">=</span> <span class="n">steering</span><span class="o">.</span><span class="n">write_liquid_boundaries</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">liquids</span><span class="p">,</span> <span class="n">inflow</span><span class="p">,</span> <span class="n">wse_fn</span><span class="p">,</span> <span class="n">n_tracers</span><span class="o">=</span><span class="n">n_tracers</span><span class="p">)</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
     <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">inflow</span><span class="o">.</span><span class="n">times_s</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
@@ -585,15 +705,26 @@
 
 <div class="viewcode-block" id="build_unsteady_case">
 <a class="viewcode-back" href="../../../../code/telemac.html#axqua.solvers.telemac.unsteady.build_unsteady_case">[Doku]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">build_unsteady_case</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">control_sections</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">UnsteadySetup</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_unsteady_case</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">control_sections</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+                        <span class="n">require_steady</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+                        <span class="n">regions</span><span class="p">:</span> <span class="nb">list</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">out_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                        <span class="n">results_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                        <span class="n">printout_periods</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                        <span class="n">ensemble</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">UnsteadySetup</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Write the unsteady **telemac2d** case, hotstarted from the steady ``r2d.slf``.</span>
 
 <span class="sd">    Reuses ``boundaries.cli`` unchanged, drives the inflow with the hydrograph liquid</span>
 <span class="sd">    file and the outflow with its prescribed elevation / rating, adds the quasi-steady</span>
 <span class="sd">    correction keyword and (optionally) control sections, and couples GAIA when</span>
 <span class="sd">    ``morphodynamics.enabled``. Returns the :class:`UnsteadySetup`.</span>
+
+<span class="sd">    The preprocessing writes the same case before there is a steady result (*require_steady* false) and passes the internal source *regions* it has checked against the mesh. The unsteady job writes it again, so a hydrograph changed after the preprocessing needs no new mesh.</span>
+
+<span class="sd">    *out_name*, *results_name* and *printout_periods* (graphic and listing, in steps) are for runs beside the one of the case, such as those of a calibration. *ensemble* is a heat run with several parameter sets (:mod:`axqua.solvers.telemac.heat_ensemble`).</span>
 <span class="sd">    """</span>
-    <span class="n">liquids</span><span class="p">,</span> <span class="n">inflow</span><span class="p">,</span> <span class="n">liq</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">wse_fn</span> <span class="o">=</span> <span class="n">_prepare_forcing</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+    <span class="n">liquids</span><span class="p">,</span> <span class="n">inflow</span><span class="p">,</span> <span class="n">liq</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">wse_fn</span> <span class="o">=</span> <span class="n">_prepare_forcing</span><span class="p">(</span>
+        <span class="n">cfg</span><span class="p">,</span> <span class="n">require_steady</span><span class="o">=</span><span class="n">require_steady</span><span class="p">,</span>
+        <span class="n">n_tracers</span><span class="o">=</span><span class="mi">1</span> <span class="k">if</span> <span class="n">ensemble</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">len</span><span class="p">(</span><span class="n">ensemble</span><span class="o">.</span><span class="n">sets</span><span class="p">))</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
     <span class="n">q0</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">inflow</span><span class="o">.</span><span class="n">discharge</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
@@ -610,23 +741,39 @@
     <span class="c1"># file is (re)written to match the region order in the .cas. The layer is only</span>
     <span class="c1"># needed for its internal lines, so an unreadable/absent one warns (loudly -</span>
     <span class="c1"># the exchange would be dropped) rather than aborting the unsteady build.</span>
-    <span class="n">regions</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">regions</span> <span class="o">=</span> <span class="n">boundary</span><span class="o">.</span><span class="n">exchange_regions</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
-    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - degrade, but say so</span>
-        <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"could not re-read </span><span class="si">%s</span><span class="s2"> for internal source regions (</span><span class="si">%s</span><span class="s2">); the "</span>
-                    <span class="s2">"unsteady case will carry NO internal losing/gaining exchange"</span><span class="p">,</span>
-                    <span class="n">cfg</span><span class="o">.</span><span class="n">boundaries</span><span class="o">.</span><span class="n">liquid_boundaries</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">regions</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">gain_lose</span><span class="o">.</span><span class="n">active</span>
-                        <span class="ow">and</span> <span class="n">cfg</span><span class="o">.</span><span class="n">gain_lose</span><span class="o">.</span><span class="n">implementation</span> <span class="o">==</span> <span class="s2">"fortran"</span><span class="p">):</span>
-        <span class="n">steering</span><span class="o">.</span><span class="n">write_source_regions</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">regions</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">regions</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">regions</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">regions</span> <span class="o">=</span> <span class="n">boundary</span><span class="o">.</span><span class="n">exchange_regions</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - degrade, but say so</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"could not re-read </span><span class="si">%s</span><span class="s2"> for internal source regions (</span><span class="si">%s</span><span class="s2">); the "</span>
+                        <span class="s2">"unsteady case will carry NO internal losing/gaining exchange"</span><span class="p">,</span>
+                        <span class="n">cfg</span><span class="o">.</span><span class="n">boundaries</span><span class="o">.</span><span class="n">liquid_boundaries</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">regions</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">gain_lose</span><span class="o">.</span><span class="n">active</span>
+                            <span class="ow">and</span> <span class="n">cfg</span><span class="o">.</span><span class="n">gain_lose</span><span class="o">.</span><span class="n">implementation</span> <span class="o">==</span> <span class="s2">"fortran"</span><span class="p">):</span>
+            <span class="n">steering</span><span class="o">.</span><span class="n">write_source_regions</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">regions</span><span class="p">)</span>
 
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac</span><span class="w"> </span><span class="kn">import</span> <span class="n">heat</span>
+
+    <span class="n">thermal</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">heat</span><span class="o">.</span><span class="n">enabled</span><span class="p">:</span>
+        <span class="n">fortran_mode</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">gain_lose</span><span class="o">.</span><span class="n">active</span> <span class="ow">and</span> <span class="n">cfg</span><span class="o">.</span><span class="n">gain_lose</span><span class="o">.</span><span class="n">implementation</span> <span class="o">==</span> <span class="s2">"fortran"</span>
+        <span class="n">thermal</span> <span class="o">=</span> <span class="n">heat</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">inflow</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span>
+                               <span class="n">n_sources</span><span class="o">=</span><span class="mi">0</span> <span class="k">if</span> <span class="n">fortran_mode</span> <span class="k">else</span> <span class="nb">len</span><span class="p">(</span><span class="n">regions</span><span class="p">),</span>
+                               <span class="n">ensemble</span><span class="o">=</span><span class="n">ensemble</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">heat</span><span class="o">.</span><span class="n">remove_routine</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
     <span class="n">cas</span> <span class="o">=</span> <span class="n">steering</span><span class="o">.</span><span class="n">write_cas</span><span class="p">(</span>
         <span class="n">cfg</span><span class="p">,</span> <span class="n">liquids</span><span class="p">,</span> <span class="n">inflow_q</span><span class="o">=</span><span class="n">q0</span><span class="p">,</span> <span class="n">outflow_wse</span><span class="o">=</span><span class="n">outflow_wse</span><span class="p">,</span>
         <span class="n">gaia_cas</span><span class="o">=</span><span class="n">gaia</span><span class="o">.</span><span class="n">name</span> <span class="k">if</span> <span class="n">gaia</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">previous_computation</span><span class="o">=</span><span class="n">cfg</span><span class="o">.</span><span class="n">results_slf</span><span class="p">,</span> <span class="n">turbulence_model</span><span class="o">=</span><span class="n">turb</span><span class="p">,</span>
+        <span class="n">extra_block</span><span class="o">=</span><span class="n">thermal</span><span class="p">[</span><span class="s2">"block"</span><span class="p">]</span> <span class="k">if</span> <span class="n">thermal</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">printouts</span><span class="o">=</span><span class="n">thermal</span><span class="p">[</span><span class="s2">"printouts"</span><span class="p">]</span> <span class="k">if</span> <span class="n">thermal</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">needs_fortran</span><span class="o">=</span><span class="n">thermal</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">unsteady</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">liquid_boundaries_file</span><span class="o">=</span><span class="n">liq</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span>
-        <span class="n">out_name</span><span class="o">=</span><span class="n">cfg</span><span class="o">.</span><span class="n">unsteady_cas_file</span><span class="p">,</span> <span class="n">results_name</span><span class="o">=</span><span class="n">cfg</span><span class="o">.</span><span class="n">results_unsteady_slf</span><span class="p">,</span>
+        <span class="n">out_name</span><span class="o">=</span><span class="n">out_name</span> <span class="ow">or</span> <span class="n">cfg</span><span class="o">.</span><span class="n">unsteady_cas_file</span><span class="p">,</span>
+        <span class="n">results_name</span><span class="o">=</span><span class="n">results_name</span> <span class="ow">or</span> <span class="n">cfg</span><span class="o">.</span><span class="n">results_unsteady_slf</span><span class="p">,</span>
+        <span class="n">printout_periods</span><span class="o">=</span><span class="n">printout_periods</span><span class="p">,</span>
         <span class="n">n_distributive_corrections</span><span class="o">=</span><span class="n">QUASI_STEADY_CORRECTIONS</span><span class="p">,</span>
         <span class="n">sections_input</span><span class="o">=</span><span class="n">sections</span><span class="o">.</span><span class="n">name</span> <span class="k">if</span> <span class="n">sections</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">sections_output</span><span class="o">=</span><span class="n">cfg</span><span class="o">.</span><span class="n">sections_output_file</span> <span class="k">if</span> <span class="n">sections</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
@@ -639,7 +786,7 @@
              <span class="n">cas</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">liq</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">results_slf</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">UnsteadySetup</span><span class="p">(</span>
         <span class="n">cas</span><span class="o">=</span><span class="n">cas</span><span class="p">,</span> <span class="n">liquid_boundaries</span><span class="o">=</span><span class="n">liq</span><span class="p">,</span> <span class="n">control_sections</span><span class="o">=</span><span class="n">sections</span><span class="p">,</span>
-        <span class="n">gaia_cas</span><span class="o">=</span><span class="n">gaia</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span> <span class="n">results</span><span class="o">=</span><span class="n">cfg</span><span class="o">.</span><span class="n">model_path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">results_unsteady_slf</span><span class="p">),</span>
+        <span class="n">gaia_cas</span><span class="o">=</span><span class="n">gaia</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span> <span class="n">results</span><span class="o">=</span><span class="n">cfg</span><span class="o">.</span><span class="n">model_path</span><span class="p">(</span><span class="n">results_name</span> <span class="ow">or</span> <span class="n">cfg</span><span class="o">.</span><span class="n">results_unsteady_slf</span><span class="p">),</span>
         <span class="n">previous_computation</span><span class="o">=</span><span class="n">cfg</span><span class="o">.</span><span class="n">results_slf</span><span class="p">,</span> <span class="n">turbulence_model</span><span class="o">=</span><span class="n">turb</span><span class="p">,</span>
         <span class="n">n_inflows</span><span class="o">=</span><span class="n">n_in</span><span class="p">,</span> <span class="n">n_outflows</span><span class="o">=</span><span class="n">n_out</span><span class="p">,</span>
     <span class="p">)</span></div>

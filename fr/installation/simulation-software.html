@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/installation/simulation-software.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=cc533a5f"></script>
+      <script src="../_static/documentation_options.js?v=5e2ce4b4"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -115,6 +115,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua concept d’échauffement</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC à sec 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#temperature-dynamics">Dynamique de température</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#openfoam">Ouvrir</a></li>
 </ul>
 </li>
@@ -531,7 +532,7 @@
 </section>
 <section id="openfoam">
 <span id="install-openfoam"></span><h2>Ouvrir<a class="headerlink" href="#openfoam" title="Lien vers cette rubrique"></a></h2>
-<p><a class="reference external" href="https://www.openfoam.com/">OpenFOAM</a> permet une meilleure résolution du débit en 3D, ce qui est particulièrement important pour la simulation des ouvrages hydrauliques tels que les déversoirs ou les passes à poisson à fente verticale. aXqua est conçu pour fonctionner avec <strong>OpenFOAM v2406</strong> tel que distribué par OpenCFD (<code class="docutils literal notranslate"><span class="pre">openfoam.com</span></code>), qui est compatible avec le transport des sédiments solveurs <strong>sediDriftFoam</strong> (<a class="reference external" href="https://doi.org/10.2166/hydro.2023.309">Olsen et al. 2023</a>) et <strong>sediDriftFoam2</strong> (<a class="reference external" href="https://doi.org/10.2166/hydro.2025.059">Olsen 2025</a>). Les versions de OpenFOAM Foundation (<code class="docutils literal notranslate"><span class="pre">openfoam.org</span></code>) utilisent différents formats de fichiers et ne lisent pas les fichiers d’entrée qu’aXqua écrit.</p>
+<p><a class="reference external" href="https://www.openfoam.com/">OpenFOAM</a> permet une meilleure résolution d’écoulement en 3D, ce qui est particulièrement important pour la simulation des ouvrages hydrauliques tels que les déversoirs ou les fentes verticales passes à poissons. aXqua est conçu pour fonctionner avec <strong>OpenFOAM v2406</strong> tel que distribué par OpenCFD (<code class="docutils literal notranslate"><span class="pre">openfoam.com</span></code>), qui est compatible avec le transport des sédiments solveurs <strong>sediDriftFoam</strong> (<a class="reference external" href="https://doi.org/10.2166/hydro.2023.309">Olsen et al. 2023</a>) et <strong>sediDriftFoam2</strong> (<a class="reference external" href="https://doi.org/10.2166/hydro.2025.059">Olsen 2025</a>). Les versions de OpenFOAM Foundation (<code class="docutils literal notranslate"><span class="pre">openfoam.org</span></code>) utilisent différents formats de fichiers et ne lisent pas les fichiers d’entrée qu’aXqua écrit.</p>
 <div class="admonition important">
 <p class="admonition-title">Important</p>
 <p>Installez TELEMAC également lorsque OpenFOAM est le code d’intérêt. aXqua démarre toutes les simulations OpenFOAM à partir d’une courte course TELEMAC, qui s’appelle l’échauffement (<a class="reference internal" href="../usage/hydraulic-simulations.html#warm-up-concept"><span class="std std-ref">aXqua concept d’échauffement</span></a>). Sans elle, OpenFOAM doit remplir d’eau toute seule un lit de la rivière, qui multiplie le temps de calcul.</p>

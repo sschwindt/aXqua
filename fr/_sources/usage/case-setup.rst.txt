@@ -202,7 +202,7 @@ For a morphodynamic simulation, aXqua can compute the elevation change between t
 
 .. _case-surfaces:
 
-**Designed structures from CAD drawings.** A structure that exists as a construction drawing and not as a survey, such as a fish pass or a flume, can be supplied as a set of STL files. The ``surfaces`` block names each file and states its role. aXqua converts the files into the ordinary inputs of a case (a DEM, the region of interest, the inflow and outflow lines, structures and roughness zones), so that no entries are required under ``geodata`` for them.
+**Designed structures from CAD drawings.** A structure that exists as a construction drawing and not as a survey, such as a fishway or a flume, can be supplied as a set of STL files. The ``surfaces`` block names each file and states its role. aXqua converts the files into the ordinary inputs of a case (a DEM, the region of interest, the inflow and outflow lines, structures and roughness zones), so that no entries are required under ``geodata`` for them.
 
 .. code-block:: yaml
 

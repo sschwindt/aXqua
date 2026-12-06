@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/_modules/axqua/calibration.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=cc533a5f"></script>
+      <script src="../../_static/documentation_options.js?v=5e2ce4b4"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -112,6 +112,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua concept d’échauffement</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC à sec 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#temperature-dynamics">Dynamique de température</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#openfoam">Ouvrir</a></li>
 </ul>
 </li>
@@ -705,11 +706,15 @@
         <span class="s2">"y"</span><span class="p">:</span> <span class="n">df</span><span class="p">[</span><span class="s2">"y"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span>
         <span class="s2">"z"</span><span class="p">:</span> <span class="n">z_column</span><span class="p">,</span>
     <span class="p">})</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.hbc</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_datum</span>
+
     <span class="n">frac</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">calibration</span><span class="o">.</span><span class="n">measurement_error</span>
     <span class="n">positional</span> <span class="o">=</span> <span class="n">_positional_errors</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">df</span><span class="p">,</span> <span class="n">quantities</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">qty</span> <span class="ow">in</span> <span class="n">quantities</span><span class="p">:</span>
         <span class="n">values</span><span class="p">,</span> <span class="n">measured_err</span> <span class="o">=</span> <span class="n">_resolve_quantity</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">qty</span><span class="p">)</span>
-        <span class="n">err</span> <span class="o">=</span> <span class="n">measured_err</span> <span class="k">if</span> <span class="n">measured_err</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">values</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span> <span class="o">*</span> <span class="n">frac</span>
+        <span class="c1"># a share of a level or a temperature is no error (10 % of 816 m is 82 m)</span>
+        <span class="n">share</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">is_datum</span><span class="p">(</span><span class="n">qty</span><span class="p">)</span> <span class="k">else</span> <span class="n">frac</span>
+        <span class="n">err</span> <span class="o">=</span> <span class="n">measured_err</span> <span class="k">if</span> <span class="n">measured_err</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">values</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span> <span class="o">*</span> <span class="n">share</span>
         <span class="n">floor</span> <span class="o">=</span> <span class="p">(</span><span class="n">floors</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">qty</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">floor</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">err</span> <span class="o">=</span> <span class="n">err</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">lower</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">floor</span><span class="p">))</span>
@@ -849,11 +854,13 @@
 <span class="w">    </span><span class="sd">"""The file of the user Fortran folder HydroBayesCal rewrites for the ``f.``</span>
 <span class="sd">    parameters *names*: ``user_sl.f`` for the outflow level (offset or slope)</span>
 <span class="sd">    (:mod:`axqua.solvers.telemac.outflow_offset`), ``user_rain.f`` for a gain-lose</span>
-<span class="sd">    reach, else None."""</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac</span><span class="w"> </span><span class="kn">import</span> <span class="n">outflow_offset</span>
+<span class="sd">    reach, the heat routine for its own parameters, else None."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac</span><span class="w"> </span><span class="kn">import</span> <span class="n">heat</span><span class="p">,</span> <span class="n">heat_calibration</span><span class="p">,</span> <span class="n">outflow_offset</span>
 
     <span class="k">if</span> <span class="n">outflow_offset</span><span class="o">.</span><span class="n">calibrated</span><span class="p">(</span><span class="n">names</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">outflow_offset</span><span class="o">.</span><span class="n">FILE</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">heat_calibration</span><span class="o">.</span><span class="n">is_heat_parameter</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">heat</span><span class="o">.</span><span class="n">ROUTINE</span>
     <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">gain_lose</span><span class="o">.</span><span class="n">active</span> <span class="ow">and</span> <span class="n">cfg</span><span class="o">.</span><span class="n">gain_lose</span><span class="o">.</span><span class="n">implementation</span> <span class="o">==</span> <span class="s2">"fortran"</span><span class="p">:</span>
         <span class="k">return</span> <span class="s2">"user_rain.f"</span>
     <span class="k">return</span> <span class="kc">None</span></div>
@@ -893,7 +900,8 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">emit_hbc_config</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">,</span> <span class="n">calibration_csv</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span>
                     <span class="n">complete_bal_mode</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">only_bal_mode</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
                     <span class="n">parameters</span><span class="p">:</span> <span class="nb">list</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-                    <span class="n">budget</span><span class="p">:</span> <span class="nb">tuple</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+                    <span class="n">budget</span><span class="p">:</span> <span class="nb">tuple</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                    <span class="n">measurement_share</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Emit a HydroBayesCal ``config_Telemac.py`` for the produced case.</span>
 
 <span class="sd">    *complete_bal_mode* False runs the initial simulations only; *only_bal_mode* True</span>
@@ -903,8 +911,21 @@
 <span class="sd">    its zone plan, :func:`axqua.calibration_zones.zone_plan`). *budget* ``(init_runs,</span>
 <span class="sd">    max_runs, adaptive)`` replaces the case's run counts, and the adaptive initial</span>
 <span class="sd">    design unless *adaptive* is None, for the passes of</span>
-<span class="sd">    :func:`axqua.bayescal._launch_in_passes`.</span>
+<span class="sd">    :func:`axqua.bayescal._launch_in_passes`. *measurement_share* is HydroBayesCal's</span>
+<span class="sd">    ``measurement_error``, the share of every measured value that it adds to the error of</span>
+<span class="sd">    the points file; None writes its default (:data:`axqua.bayescal.HBC_MEASUREMENT_SHARE`).</span>
 <span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.bayescal</span><span class="w"> </span><span class="kn">import</span> <span class="n">HBC_MEASUREMENT_SHARE</span>
+
+    <span class="c1"># *measurement_share*: None keeps HydroBayesCal's own default, stated here</span>
+    <span class="n">share</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">HBC_MEASUREMENT_SHARE</span> <span class="k">if</span> <span class="n">measurement_share</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">measurement_share</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">calibration_csv</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">Path</span><span class="p">(</span><span class="n">calibration_csv</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.hbc</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn_zero_variance</span>
+
+        <span class="c1"># HydroBayesCal 1.16.0 refuses them when it sets up; say which and why first</span>
+        <span class="n">warn_zero_variance</span><span class="p">(</span><span class="n">calibration_csv</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">calibration</span><span class="o">.</span><span class="n">calibration_quantities</span><span class="p">,</span> <span class="n">share</span><span class="p">)</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac</span><span class="w"> </span><span class="kn">import</span> <span class="n">heat</span>
+
     <span class="n">c</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">calibration</span>
     <span class="n">parameters</span> <span class="o">=</span> <span class="n">telemac_parameters</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span> <span class="k">if</span> <span class="n">parameters</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">parameters</span><span class="p">)</span>
     <span class="n">init_runs</span><span class="p">,</span> <span class="n">max_runs</span><span class="p">,</span> <span class="n">first</span> <span class="o">=</span> <span class="n">run_budget</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">parameters</span><span class="p">))</span>
@@ -986,6 +1007,9 @@
 <span class="s1">    'extraction_quantities': </span><span class="si">{</span><span class="n">pylist</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">extraction_quantities</span><span class="p">)</span><span class="si">}</span><span class="s1">,</span>
 <span class="s1">    'calibration_quantities': </span><span class="si">{</span><span class="n">pylist</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">calibration_quantities</span><span class="p">)</span><span class="si">}</span><span class="s1">,</span>
 <span class="s1">    'dict_output_name': 'extraction-data',</span>
+<span class="s1">    # HydroBayesCal adds this share of every measured value to its error, in</span>
+<span class="s1">    # quadrature with the error of the points file (0 for a temperature in deg C)</span>
+<span class="s1">    'measurement_error': </span><span class="si">{</span><span class="n">share</span><span class="si">!r}</span><span class="s1">,</span>
 <span class="se">}}</span>
 
 <span class="s1"># WHEN to read the model outputs. "last" takes the converged frame; the stock</span>
@@ -1022,6 +1046,9 @@
 <span class="s1">    # prior samples the surrogate is predicted at (calibration.prior_samples); a sharp</span>
 <span class="s1">    # posterior keeps few of them, so raise it when few are accepted.</span>
 <span class="s1">    'prior_samples': </span><span class="si">{</span><span class="n">c</span><span class="o">.</span><span class="n">prior_samples</span><span class="si">}</span><span class="s1">,</span>
+<span class="s1">    # seed of the prior sample (HydroBayesCal after 1.15; older ones ignore it): a repeated calibration or a</span>
+<span class="s1">    # restart draws the same sample, so its posterior and next runs repeat as well</span>
+<span class="s1">    'random_seed': 1,</span>
 <span class="s1">    'mc_samples_al': 2000,</span>
 <span class="s1">    'mc_exploration': 1000,</span>
 <span class="s1">    'gp_library': </span><span class="si">{</span><span class="n">c</span><span class="o">.</span><span class="n">gp_library</span><span class="si">!r}</span><span class="s1">,</span>
@@ -1038,6 +1065,16 @@
 <span class="s1">    'validation': False,</span>
 <span class="s1">    'user_param_values': False,</span>
 <span class="se">}}</span>
+<span class="s1">'''</span>
+    <span class="c1"># HydroBayesCal reads the result variables it has a list of, which the temperatures of a</span>
+    <span class="c1"># heat run are not in; the driver imports this file before it runs the model</span>
+    <span class="n">own</span> <span class="o">=</span> <span class="p">[</span><span class="n">q</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">([</span><span class="o">*</span><span class="n">c</span><span class="o">.</span><span class="n">extraction_quantities</span><span class="p">,</span> <span class="o">*</span><span class="n">c</span><span class="o">.</span><span class="n">calibration_quantities</span><span class="p">])</span>
+           <span class="k">if</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">heat</span><span class="o">.</span><span class="n">STATISTICS</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">own</span><span class="p">:</span>
+        <span class="n">text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s1">'''</span>
+<span class="s1">from hydroBayesCal.telemac import config_telemac as _known</span>
+
+<span class="s1">_known.classification_tm_gaia_dict.update(</span><span class="se">{{</span><span class="s1">name: "telemac" for name in </span><span class="si">{</span><span class="n">own</span><span class="si">!r}</span><span class="se">}}</span><span class="s1">)</span>
 <span class="s1">'''</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">calibration_path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">hbc_config</span><span class="p">)</span>
     <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>

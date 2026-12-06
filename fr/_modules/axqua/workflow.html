@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/_modules/axqua/workflow.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=cc533a5f"></script>
+      <script src="../../_static/documentation_options.js?v=5e2ce4b4"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -112,6 +112,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua concept d’échauffement</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC à sec 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#temperature-dynamics">Dynamique de température</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#openfoam">Ouvrir</a></li>
 </ul>
 </li>
@@ -782,10 +783,12 @@
 <span class="sd">    film is still draining or has plateaued (a 2D model has neither infiltration nor</span>
 <span class="sd">    evaporation, so water perched above the converged surface never leaves). The</span>
 <span class="sd">    outlet profile then says whether the prescribed downstream stage is holding water</span>
-<span class="sd">    up over ground that should be dry.</span>
+<span class="sd">    up over ground that should be dry, and the backwater reach</span>
+<span class="sd">    (:func:`report_backwater`) how far upstream a change of that stage reaches.</span>
 
-<span class="sd">    Writes ``wetting-report.csv`` and ``outlet-profile.csv`` into ``model_dir`` and</span>
-<span class="sd">    returns report lines. Never raises: a diagnostic must not fail a successful run.</span>
+<span class="sd">    Writes ``wetting-report.csv``, ``outlet-profile.csv`` and ``backwater-reach.*`` into</span>
+<span class="sd">    ``model_dir`` and returns report lines. Never raises: a diagnostic must not fail a</span>
+<span class="sd">    successful run.</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.wetting</span><span class="w"> </span><span class="kn">import</span> <span class="n">outlet_profile</span><span class="p">,</span> <span class="n">wetting_report</span>
 
@@ -816,7 +819,62 @@
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"outlet profile -&gt; </span><span class="si">{</span><span class="n">cfg</span><span class="o">.</span><span class="n">model_path</span><span class="p">(</span><span class="s1">'outlet-profile.csv'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">lines</span> <span class="o">+=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">ln</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">ln</span> <span class="ow">in</span> <span class="n">prof</span><span class="o">.</span><span class="n">summary</span><span class="p">()]</span>
+    <span class="n">lines</span> <span class="o">+=</span> <span class="n">report_backwater</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">lines</span></div>
+
+
+
+<div class="viewcode-block" id="case_points">
+<a class="viewcode-back" href="../../code/workflow.html#axqua.workflow.case_points">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">case_points</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The measurement points of the case's ground truth, by survey: ``{name: table}``.</span>
+
+<span class="sd">    Only positions are read, and only when the case names its ground truth (as for the</span>
+<span class="sd">    probes of the mesh study, :func:`axqua.convergence.default_probes`). Empty when</span>
+<span class="sd">    there is none.</span>
+<span class="sd">    """</span>
+    <span class="n">named</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="s2">"ground_truth"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="n">configured</span> <span class="o">=</span> <span class="p">(</span><span class="n">named</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">named</span><span class="p">,</span> <span class="s2">"measurements"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                  <span class="ow">or</span> <span class="nb">bool</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">named</span><span class="p">,</span> <span class="s2">"sources"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)))</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">ground_truth_path</span> <span class="k">if</span> <span class="n">configured</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">path</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="k">return</span> <span class="p">{}</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua</span><span class="w"> </span><span class="kn">import</span> <span class="n">ground_truth</span>
+
+    <span class="k">return</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">table</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">table</span> <span class="ow">in</span> <span class="n">ground_truth</span><span class="o">.</span><span class="n">read_tidy</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="k">if</span> <span class="p">{</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">}</span> <span class="o">&lt;=</span> <span class="nb">set</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">columns</span><span class="p">)}</span></div>
+
+
+
+<div class="viewcode-block" id="report_backwater">
+<a class="viewcode-back" href="../../code/workflow.html#axqua.workflow.report_backwater">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">report_backwater</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">,</span> <span class="n">points</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">out</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""How far upstream a change of the outflow level reaches, on the steady result.</span>
+
+<span class="sd">    :func:`axqua.solvers.telemac.backwater.check` with the points of the case's ground</span>
+<span class="sd">    truth (or *points*), written as ``backwater-reach.csv``, ``.json`` and ``.png`` into</span>
+<span class="sd">    *out* (default ``model_dir``). Points within the reach of an outflow level that is</span>
+<span class="sd">    not calibrated are warned about. Never raises.</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac</span><span class="w"> </span><span class="kn">import</span> <span class="n">backwater</span>
+
+    <span class="n">results</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">model_path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">results_slf</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">Path</span><span class="p">(</span><span class="n">results</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">out</span><span class="p">)</span> <span class="k">if</span> <span class="n">out</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">model_dir</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">points</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">points</span> <span class="o">=</span> <span class="n">case_points</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - the reach without points</span>
+                <span class="n">log</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"backwater reach without points (</span><span class="si">%s</span><span class="s2">)"</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
+                <span class="n">points</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">reach</span> <span class="o">=</span> <span class="n">backwater</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">results</span><span class="p">,</span> <span class="n">geometry</span><span class="o">=</span><span class="n">cfg</span><span class="o">.</span><span class="n">model_path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">geometry_slf</span><span class="p">),</span>
+                                <span class="n">points</span><span class="o">=</span><span class="n">points</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">out</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - a diagnostic of a finished run</span>
+        <span class="k">return</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"backwater reach skipped: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"backwater reach -&gt; </span><span class="si">{</span><span class="n">out</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">backwater</span><span class="o">.</span><span class="n">FILE_STEM</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s1">'.png'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">+</span> \
+        <span class="p">[</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">ln</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">ln</span> <span class="ow">in</span> <span class="n">reach</span><span class="o">.</span><span class="n">summary</span><span class="p">()]</span></div>
 
 
 

@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/de/_modules/axqua/validation.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=39a00d57"></script>
+      <script src="../../_static/documentation_options.js?v=abdfd3bc"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -112,6 +112,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua Warm-up Konzept</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC Trockenläufe 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC-Hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#temperature-dynamics">Temperaturdynamik</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/hydraulic-simulations.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
@@ -1151,12 +1152,15 @@
 
 <span class="sd">    *points* is a table in the form of the calibration points. The error of a</span>
 <span class="sd">    measurement is its own (``&lt;QUANTITY&gt;_ERROR``) combined with *measurement_error*</span>
-<span class="sd">    times the measured value, which is how the calibration weighs a measurement.</span>
+<span class="sd">    times the measured value, which is how the calibration weighs a measurement; a</span>
+<span class="sd">    quantity measured from a datum (a water level, a temperature) gets no share from</span>
+<span class="sd">    HydroBayesCal 1.16.0 on, and none here (:func:`axqua.hbc.relative_share`).</span>
 <span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.tri</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearTriInterpolator</span>
 
     <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.selafin</span><span class="w"> </span><span class="kn">import</span> <span class="n">SelafinFile</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.hbc</span><span class="w"> </span><span class="kn">import</span> <span class="n">relative_share</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.model_column</span><span class="w"> </span><span class="kn">import</span> <span class="n">safe_triangulation</span>
 
     <span class="n">model</span> <span class="o">=</span> <span class="n">SelafinFile</span><span class="p">(</span><span class="n">geometry</span><span class="p">)</span>
@@ -1185,7 +1189,8 @@
         <span class="n">measured</span> <span class="o">=</span> <span class="n">points</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">quantity</span><span class="si">}</span><span class="s2">_DATA"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
         <span class="n">own</span> <span class="o">=</span> <span class="n">points</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">quantity</span><span class="si">}</span><span class="s2">_ERROR"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span> \
             <span class="k">if</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">quantity</span><span class="si">}</span><span class="s2">_ERROR"</span> <span class="ow">in</span> <span class="n">points</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">measured</span><span class="p">)</span>
-        <span class="n">error</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">own</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="p">(</span><span class="n">measurement_error</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">measured</span><span class="p">))</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="n">share</span> <span class="o">=</span> <span class="n">relative_share</span><span class="p">(</span><span class="n">quantity</span><span class="p">,</span> <span class="n">measurement_error</span><span class="p">)</span>
+        <span class="n">error</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">own</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="p">(</span><span class="n">share</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">measured</span><span class="p">))</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
         <span class="n">key</span> <span class="o">=</span> <span class="n">quantity</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">" "</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">)</span>
         <span class="n">table</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">_measured"</span><span class="p">]</span> <span class="o">=</span> <span class="n">measured</span>
         <span class="n">table</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">_error"</span><span class="p">]</span> <span class="o">=</span> <span class="n">error</span>
@@ -1219,9 +1224,12 @@
     <span class="n">result</span> <span class="o">=</span> <span class="n">setup</span><span class="o">.</span><span class="n">results</span> <span class="k">if</span> <span class="n">setup</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> \
         <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">model_dir</span><span class="p">)</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">results_slf</span><span class="p">)</span><span class="o">.</span><span class="n">stem</span><span class="si">}</span><span class="s2">-validation-</span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2">.slf"</span>
     <span class="n">_path</span><span class="p">,</span> <span class="n">points</span> <span class="o">=</span> <span class="n">measurements</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">situation</span><span class="p">)</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.bayescal</span><span class="w"> </span><span class="kn">import</span> <span class="n">HBC_MEASUREMENT_SHARE</span>
+
+    <span class="c1"># the share the calibration's configuration gave HydroBayesCal (emit_hbc_config),</span>
+    <span class="c1"># not calibration.measurement_error, which stands in for a missing measured error</span>
     <span class="n">report</span> <span class="o">=</span> <span class="n">compare</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">model_path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">geometry_slf</span><span class="p">),</span> <span class="n">result</span><span class="p">,</span>
-                     <span class="n">name</span><span class="o">=</span><span class="n">situation</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
-                     <span class="n">measurement_error</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">calibration</span><span class="o">.</span><span class="n">measurement_error</span><span class="p">),</span>
+                     <span class="n">name</span><span class="o">=</span><span class="n">situation</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">measurement_error</span><span class="o">=</span><span class="n">HBC_MEASUREMENT_SHARE</span><span class="p">,</span>
                      <span class="n">wet_depth</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">wet_depth</span><span class="p">))</span>
     <span class="n">folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">calibration_dir</span><span class="p">)</span> <span class="o">/</span> <span class="n">FOLDER</span>
     <span class="n">folder</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>

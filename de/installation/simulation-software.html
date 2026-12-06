@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/de/installation/simulation-software.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=39a00d57"></script>
+      <script src="../_static/documentation_options.js?v=abdfd3bc"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -115,6 +115,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua Warm-up Konzept</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC Trockenläufe 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC-Hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#temperature-dynamics">Temperaturdynamik</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
@@ -531,7 +532,7 @@
 </section>
 <section id="openfoam">
 <span id="install-openfoam"></span><h2>OpenFOAM<a class="headerlink" href="#openfoam" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://www.openfoam.com/">OpenFOAM</a> ermöglicht eine bessere Strömungsauflösung in 3D, was besonders für die Simulation von Wasserbauwerken wie Wehren oder vertikalen Schlitzen wichtig ist. aXqua ist so konzipiert, dass es mit <strong>OpenFOAM v2406</strong> funktioniert, wie es von OpenCFD (<code class="docutils literal notranslate"><span class="pre">openfoam.com</span></code>) vertrieben wird, was mit dem Sedimenttransport Solver <strong>sediDriftFoam</strong> (<a class="reference external" href="https://doi.org/10.2166/hydro.2023.309">Olsen et al. 2023</a>) und <strong>sediDriftFoam2</strong> (<a class="reference external" href="https://doi.org/10.2166/hydro.2025.059">Olsen 2025</a>) kompatibel ist. Die Veröffentlichungen der OpenFOAM Foundation (<code class="docutils literal notranslate"><span class="pre">openfoam.org</span></code>) verwenden unterschiedliche Dateiformate und lesen nicht die Eingabedateien, die aXqua schreibt.</p>
+<p><a class="reference external" href="https://www.openfoam.com/">OpenFOAM</a> ermöglicht eine bessere Flussauflösung in 3D, was besonders wichtig für die Simulation von Wasserbauwerken wie Weirs oder vertikalen Schlitz Fischaufstiegsanlagen ist. aXqua ist konzipiert, um mit <strong>OpenFOAM v2406</strong> wie von OpenCFD (<code class="docutils literal notranslate"><span class="pre">openfoam.com</span></code>) zu arbeiten, die mit dem Sedimenttransport Solver <strong>sediDriftFoam*</strong> (<a class="reference external" href="https://doi.org/10.2166/hydro.2023.309">Olsen et al. 2023</a>) und <strong>sediDriftFoam2</strong> (<a class="reference external" href="https://doi.org/10.2166/hydro.2025.059">Olsen 2025</a>) kompatibel ist. Die Veröffentlichungen der OpenFOAM Foundation (<code class="docutils literal notranslate"><span class="pre">openfoam.org</span></code>) verwenden verschiedene Dateiformate und lesen nicht die Eingabedateien, die aXqua schreibt.</p>
 <div class="admonition important">
 <p class="admonition-title">Wichtig</p>
 <p>Installieren Sie TELEMAC auch, wenn OpenFOAM der Code of Interest ist. aXqua startet jede OpenFOAM-Simulation aus dem Ergebnis eines kurzen TELEMAC-Laufs, der als Warm-up (<a class="reference internal" href="../usage/hydraulic-simulations.html#warm-up-concept"><span class="std std-ref">aXqua Warm-up Konzept</span></a>) bezeichnet wird. Ohne sie muss OpenFOAM eine trockene Flusssohle alleine mit Wasser füllen, was die Rechenzeit vervielfacht.</p>

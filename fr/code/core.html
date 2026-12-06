@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/code/core.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=cc533a5f"></script>
+      <script src="../_static/documentation_options.js?v=5e2ce4b4"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -115,6 +115,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua concept d’échauffement</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC à sec 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#temperature-dynamics">Dynamique de température</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#openfoam">Ouvrir</a></li>
 </ul>
 </li>
@@ -851,6 +852,23 @@ the signal to fall back to node-share discharge splitting.</p>
 </dl>
 </dd></dl>
 
+<dl class="py data">
+<dt class="sig sig-object py" id="axqua.core.boundaries.NAME_COLUMNS">
+<span class="sig-prename descclassname"><span class="pre">axqua.core.boundaries.</span></span><span class="sig-name descname"><span class="pre">NAME_COLUMNS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('name',</span> <span class="pre">'line</span> <span class="pre">name',</span> <span class="pre">'line',</span> <span class="pre">'boundary</span> <span class="pre">name')</span></span><a class="headerlink" href="#axqua.core.boundaries.NAME_COLUMNS" title="Lien vers cette définition"></a></dt>
+<dd><p>Names of the column that names a line (case ignored).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.core.boundaries.line_names">
+<span class="sig-prename descclassname"><span class="pre">axqua.core.boundaries.</span></span><span class="sig-name descname"><span class="pre">line_names</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/core/boundaries.html#line_names"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.core.boundaries.line_names" title="Lien vers cette définition"></a></dt>
+<dd><p>Per inflow or outflow line of the layer: <code class="docutils literal notranslate"><span class="pre">{kind,</span> <span class="pre">name,</span> <span class="pre">geom}</span></code>, with <code class="docutils literal notranslate"><span class="pre">name</span></code> None for a line without one; an empty list where the layer has no column of names. The name ties a line to its columns in the hydrograph table (<a class="reference internal" href="workflow.html#axqua.hydraulics.read_line_series" title="axqua.hydraulics.read_line_series"><code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.hydraulics.read_line_series()</span></code></a>). Unnamed lines are kept, so that a boundary nearest to one stays without a name instead of taking the name of a line farther away.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(dans Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)">dict</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.core.boundaries.line_conditions">
 <span class="sig-prename descclassname"><span class="pre">axqua.core.boundaries.</span></span><span class="sig-name descname"><span class="pre">line_conditions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/core/boundaries.html#line_conditions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.core.boundaries.line_conditions" title="Lien vers cette définition"></a></dt>
@@ -1155,7 +1173,7 @@ than by node, which is what a structure narrower than an element needs; see
 dam only has to say where its footprint is and how high it stands. Nothing there
 changes. What this module addresses is the other direction - a case whose <strong>terrain
 itself arrives as CAD</strong>, because the thing being modeled was designed rather than
-surveyed. A fish pass, a culvert, a flume, a spillway: there is no DEM of it, and
+surveyed. A fishway, a culvert, a flume, a spillway: there is no DEM of it, and
 there never will be, because it exists as a construction drawing.</p>
 <p>The design decision is therefore <em>not</em> to teach the meshers about triangles. It is to
 decompose a set of STL parts, once, into exactly the artifacts axqua already consumes:</p>
@@ -1598,7 +1616,7 @@ makes a wall with thickness solid rather than hollow.</p></li>
 <p>Burning the edges alone was the original rule and it is wrong for any wall with a
 thickness: a closed CAD solid has a vertical facet on each face, so a 0.30 m
 concrete wall arrived as two ribbons 3-4 cm wide with its 0.24 m core left open.
-Measured on the Munich fish pass, that put 2.9 m of stagnant water <em>inside</em> the
+Measured on the Munich fishway, that put 2.9 m of stagnant water <em>inside</em> the
 walls (a free surface 2 m above the channel one cell away, which is what a rigid
 lid cannot carry) and opened a phantom conduit beside the pass carrying 15-57% of
 the discharge. Casting rays across the 14 baffles, the old rule found three

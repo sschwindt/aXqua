@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/_modules/axqua/core/schema.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=cc533a5f"></script>
+      <script src="../../../_static/documentation_options.js?v=5e2ce4b4"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -112,6 +112,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua concept d’échauffement</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC à sec 2D/3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/hydraulic-simulations.html#temperature-dynamics">Dynamique de température</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/hydraulic-simulations.html#openfoam">Ouvrir</a></li>
 </ul>
 </li>
@@ -428,6 +429,7 @@
     <span class="c1"># rainfall-runoff with TELEMAC's rain term and aXqua's runoff routine; the user</span>
     <span class="c1"># asked for it as a mode of TELEMAC only</span>
     <span class="s2">"hydrology"</span><span class="p">:</span> <span class="n">Layer</span><span class="o">.</span><span class="n">TELEMAC</span><span class="p">,</span>
+    <span class="s2">"heat"</span><span class="p">:</span> <span class="n">Layer</span><span class="o">.</span><span class="n">TELEMAC</span><span class="p">,</span>         <span class="c1"># a tracer with WAQTEL's thermal process</span>
     <span class="s2">"initialization"</span><span class="p">:</span> <span class="n">Layer</span><span class="o">.</span><span class="n">TELEMAC</span><span class="p">,</span>
     <span class="s2">"telemac"</span><span class="p">:</span> <span class="n">Layer</span><span class="o">.</span><span class="n">TELEMAC</span><span class="p">,</span>
     <span class="s2">"openfoam"</span><span class="p">:</span> <span class="n">Layer</span><span class="o">.</span><span class="n">OPENFOAM</span><span class="p">,</span>
