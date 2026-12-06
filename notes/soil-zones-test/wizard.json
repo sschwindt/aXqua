@@ -1,0 +1,58 @@
+{
+  "ok": true,
+  "command": "hydrology.sediment",
+  "axqua": "1.6.1",
+  "data": {
+    "model": "mixed",
+    "title": "Sand after van Rijn with cohesive fines",
+    "settings": {
+      "morphodynamics.enabled": true,
+      "morphodynamics.soil": "soil zones",
+      "morphodynamics.layer_thickness": 0.3,
+      "morphodynamics.bed_layers": 1,
+      "morphodynamics.morphological_factor": 1.0,
+      "morphodynamics.prescribed_solid_discharges": null,
+      "morphodynamics.mud_erosion_shear": 0.5,
+      "morphodynamics.partheniades": 0.001,
+      "morphodynamics.mud_concentration": 1300.0,
+      "morphodynamics.sediment_type": "NCO",
+      "morphodynamics.sediment_classes": [
+        {
+          "diameter": 2e-05,
+          "density": 2650,
+          "type": "CO",
+          "fraction": 0.7036
+        },
+        {
+          "diameter": 0.00015,
+          "density": 2650,
+          "type": "NCO",
+          "fraction": 0.2964
+        }
+      ],
+      "morphodynamics.bedload": true,
+      "morphodynamics.bedload_formula": 7,
+      "morphodynamics.suspended_load": true,
+      "morphodynamics.suspension_formula": 3,
+      "morphodynamics.equilibrium_inflow": false,
+      "morphodynamics.slope_effect": true
+    },
+    "reasons": [
+      "The case has 3 soil zones (sand/silt/clay: zone 1 65/25/10 % (26 % of the area), zone 2 20/65/15 % (56 % of the area), zone 3 10/56/34 % (19 % of the area)). The classes are set up for their mean weighted by area; the build gives each zone its own share of each class, and keeps the thickness and the cohesive parameters a zone has in the soil table.",
+      "The soil is a mixture (sand 30 %, silt 53 %, clay 17 %): its sand (30 %, 0.15 mm) is non-cohesive, its silt and clay (70 %, 0.02 mm) cohesive. The sand moves as bed load and in suspension after van Rijn, the fines in suspension after Partheniades and Krone; van Rijn (1984a) derived the bed-load formula for grains of 0.2 to 2 mm and van Rijn (1984b) the suspended load for 0.1 to 0.5 mm, the sand of soils.",
+      "The median slope of the catchment is 8.7 %, above 2 %: the slope effect of Koch and Flokstra (1981) turns the bed load downhill.",
+      "The soil that can erode is 0.3 m thick, above a bed that does not erode."
+    ],
+    "warnings": [
+      "The erosion parameters of the cohesive share are GAIA's defaults, starting values that a soil needs calibrated."
+    ],
+    "shares": {
+      "sand": 29.641750000000002,
+      "silt": 53.0575,
+      "clay": 17.30075
+    },
+    "d50_mm": null,
+    "slope": 0.0873027345793085
+  },
+  "error": null
+}

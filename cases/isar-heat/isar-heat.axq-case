@@ -1,0 +1,105 @@
+project:
+  name: isar-heat
+  crs_epsg: 25832
+  sim_dir: axqua-case
+telemac:
+  solver: telemac2d
+  n_processors: 8
+geodata:
+  dem_initial: user-sources/geodata/dem-2025-03.tif
+  boundary: user-sources/geodata/roi.gpkg
+  mesh_zones: user-sources/geodata/mesh-zones.gpkg
+  channel_centerline: user-sources/geodata/channel-centerline.gpkg
+  roughness_zones: user-sources/geodata/roughness-zones.gpkg
+  roughness_table: user-sources/geodata/roughness-table.csv
+  control_sections: user-sources/geodata/control-sections.gpkg
+  control_section_name_field: Baffle Name
+boundaries:
+  liquid_boundaries: user-sources/geodata/liquid-boundaries.gpkg
+  prescribed_flowrate: 2.4
+  outflow_condition: stage_discharge
+  rating_method: section
+  internal_source_region_width: 12.0
+  inflow: user-sources/heat/inflow-18b.csv
+gain_lose:
+  enabled: true
+  zone: user-sources/geodata/percolation-zone.gpkg
+  faces: lines
+  patch_drain: true
+  water_table: phreatic
+  water_table_levels:
+    losing: 817.318
+    gaining: 816.807
+drying:
+  film_infiltration: true
+initialization:
+  prewet_depth: 0.3
+mesh:
+  size_scale: 3.0
+  channel_size: 0.3
+  floodplain_size: 0.75
+  refinement_size: 0.3
+  channel_anisotropy: 4.0
+  growth_ratio: 1.2
+friction:
+  roughness_law: 5
+  boundary_law: 3
+  boundary_coefficient: 30
+hydrodynamics:
+  duration: 6000.0
+  desired_courant: 0.6
+  turbulence_model: auto
+  graphic_printout_period: 2000
+  listing_printout_period: 2000
+  regime: unsteady
+ground_truth:
+  sources:
+  - category: hydraulics
+    kind: points
+    positions: user-sources/ground-truth/flowtracker-2025-11.gpkg
+    profile: log-profile
+calibration:
+  calibration_quantities:
+  - WATER DEPTH
+  - SCALAR VELOCITY
+  extraction_quantities:
+  - WATER DEPTH
+  - SCALAR VELOCITY
+  parameters:
+  - name: zone4
+    min: 0.02
+    max: 0.3
+    comment: ks of coarse gravel [m]
+  - name: zone5
+    min: 0.05
+    max: 0.6
+    comment: ks of coarse gravel with cobbles [m]
+  validation:
+  - name: September 2025
+    inflows:
+      1: 0.2
+      3: 5.1
+    sources:
+    - category: hydraulics
+      kind: points
+      positions: user-sources/ground-truth/flowtracker-2025-09.gpkg
+      profile: log-profile
+heat:
+  enabled: true
+  weather: user-sources/heat/dwd-01550-2025-03.csv
+  inflow_utc_offset: 1.0
+  bed_exchange: true
+  statistics_from: 6.0
+  observations: user-sources/heat/obs.csv
+  observation_points: user-sources/heat/points.csv
+  observations_utc_offset: 1.0
+  surface_model: ../isar-2025/user-sources/geodata/raster-files/DSM-isar-screening.tif
+  groundwater_temperature: 8.0
+  observation_error: 0.3
+  # 2026-12-02: the best of the 32 sets of the design missed the targets by 0.43 K
+  model_error: 0.31
+  calibrate:
+    wind_factor: [0.5, 2.0]
+    groundwater_temperature: [5.0, 11.0]
+  sets_per_run: 32
+  initial_temperature: 7.0
