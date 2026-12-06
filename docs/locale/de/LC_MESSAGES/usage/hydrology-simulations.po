@@ -374,9 +374,9 @@ msgstr "leer, ``Zone ID``"
 msgid "Polygons of the soil zones and the field of their zone number."
 msgstr "Polygone der Bodenzonen und das Feld ihrer Zonennummer."
 
-# machine translation: argos d835b0a62c58
-msgid "The parameters of each soil zone (:ref:`hydrology-data-setup`)."
-msgstr "Die Parameter jeder Bodenzone (:ref:`hydrology-data-setup`)."
+# machine translation: argos b19000312321
+msgid "The parameters of each soil zone (:ref:`hydrology-data-setup`), with sediment transport also what it can lose to erosion (:ref:`soil zones <hydrology-soil-sediment>`)."
+msgstr "Die Parameter jeder Bodenzone (:ref:`hydrology-data-setup`) mit Sedimenttransport auch, was sie an Erosion verlieren kann (:ref:`Bodenzonen <hydrology-soil-sediment>`)."
 
 # machine translation: argos c5feafad789f
 msgid "One USDA texture class for the whole catchment, without a table."
@@ -530,9 +530,9 @@ msgstr "Die Hyetographendatei von TELEMAC selbst, deren erste Zeile mit ``#HYETO
 msgid "A value of -999, the code of the DWD for a missing measurement, or an empty cell is no measurement. In the rain it stays an interval of its own, simulated as dry, and the checkup names the gaps; in the weather series it is interpolated between the readings around it. A value of the DWD covers its own hour, 10 minutes or day, so an hour or a day that a file does not have at all is a gap as well, rather than being covered by the next value. A units row under the header and a sum at the end are left out. A row inside the data whose time cannot be read stops the import with that value, because its rain could not be placed in time."
 msgstr "Ein Wert von -999, der Code des DWD für eine fehlende Messung oder eine leere Zelle ist keine Messung. Im Regen bleibt es ein eigenes Intervall, als trocken simuliert, und der Checkup benennt die Lücken; in der Wetterserie wird es zwischen den Messwerten um ihn herum interpoliert. Ein Wert des DWD deckt seine eigene Stunde, 10 Minuten oder Tag ab, so dass eine Stunde oder ein Tag, den eine Datei überhaupt nicht hat, auch eine Lücke ist, anstatt vom nächsten Wert abgedeckt zu werden. Eine Einheitenreihe unter der Kopfzeile und eine Summe am Ende werden ausgelassen. Eine Zeile innerhalb der Daten, deren Zeit nicht gelesen werden kann, stoppt den Import mit diesem Wert, weil sein Regen nicht rechtzeitig platziert werden konnte."
 
-# machine translation: argos c24af88f5383
-msgid "**Soil parameters.** The soil table has one row per zone, with the columns ``zone_id``, ``texture``, ``ks_mm_h``, ``suction_m``, ``theta_s`` and ``theta_i``; a value that a row leaves empty comes from its texture class. Where no measurements exist, Rawls et al. (1983) give mean Green-Ampt parameters for the eleven USDA texture classes:"
-msgstr "**Bodenparameter.** Die Bodentabelle hat eine Zeile pro Zone, mit den Spalten ``zone_id``, ``texture``, ``ks_mm_h``, ``suction_m``, ``theta_s`` und ``theta_i``; ein Wert, den eine Zeile leer lässt, stammt aus ihrer Texturklasse. Wo keine Messungen existieren, geben Rawls et al. (1983) mittlere Green-Ampt-Parameter für die elf USDA-Texturklassen an:"
+# machine translation: argos f1ba62b970c3
+msgid "**Soil parameters.** The soil table has one row per zone, with the columns ``zone_id``, ``texture``, ``ks_mm_h``, ``suction_m``, ``theta_s`` and ``theta_i``; a value that a row leaves empty comes from its texture class. With sediment transport, further columns say what each zone can lose to erosion (:ref:`soil zones <hydrology-soil-sediment>`). Where no measurements exist, Rawls et al. (1983) give mean Green-Ampt parameters for the eleven USDA texture classes:"
+msgstr "**Soil Parameter.** Der Bodentisch hat eine Zeile pro Zone, mit den Spalten ``zone_id``, ``texture``, ``ks_mm_h``, ``suction_m``, ``theta_s`` und ``theta_i``; ein Wert, den eine Zeile leer lässt, kommt aus seiner Texturklasse. Mit Sedimenttransport sagen weitere Säulen, was jede Zone an Erosion verlieren kann (:ref:`Bodenzonen <hydrology-soil-sediment>`). Wo keine Messungen vorliegen, geben Rawls et al. (1983) für die elf USDA-Texturklassen mittlere Green-Ampt-Parameter:"
 
 # machine translation: argos 6195619c5d90
 msgid "Texture class"
@@ -666,9 +666,9 @@ msgstr "**Der Sedimenttransport Assistent.** *Sediment transport wizard...* auf 
 msgid "*Soil layer*: the thickness of the soil that can erode, above a bed that does not. On a field this is the plow layer, about 0.3 m on the subsoil; on a hillslope, the topsoil on the rock or on a compacted layer. Where the flow has removed the whole layer, erosion stops."
 msgstr "*Soil layer*: die Dicke des Bodens, der erodieren kann, über einem Bett, das nicht. Auf einem Feld ist dies der Pflug Layer, etwa 0,3 m auf dem Untergrund; auf einem Hang, der Oberboden auf dem Felsen oder auf einem verdichteten Layer. Wo der Fluss das ganze Layer entfernt hat, stoppt die Erosion."
 
-# machine translation: argos bb0e00d346c1
-msgid "*Grain sizes*: what the soil is made of: a USDA texture class (the one the case gives for the infiltration, ``hydrology.soil_texture``, comes first), *Clay*, *Sand*, the shares of sand, silt and clay, or the median grain size :math:`d_{50}` from a sieve analysis. A texture class stands for the shares at the middle of its field in the texture triangle, so the shares or :math:`d_{50}` of the soil itself are better."
-msgstr "*Grain sizes*: woraus der Boden besteht: eine USDA-Texturklasse (diejenige, die der Fall für die Infiltration angibt, ``hydrology.soil_texture``, kommt zuerst), *Clay*, *Sand*, die Anteile von Sand, Schluff und Ton oder der Median Korngröße :math:`d_{50}` aus einer Siebanalyse. Eine Texturklasse steht für die Aktien in der Mitte ihres Feldes im Texturdreieck, also sind die Aktien oder :math:`d_{50}` des Bodens selbst besser."
+# machine translation: argos 140522e7c001
+msgid "*Grain sizes*: what the soil is made of: the soil zones of the case, offered first where its soil table has several (:ref:`soil zones <hydrology-soil-sediment>`), a USDA texture class (the one the case gives for the infiltration, ``hydrology.soil_texture``, comes first among them), *Clay*, *Sand*, the shares of sand, silt and clay, or the median grain size :math:`d_{50}` from a sieve analysis. A texture class stands for the shares at the middle of its field in the texture triangle, so the shares or :math:`d_{50}` of the soil itself are better."
+msgstr "*Grain sizes*: Was der Boden gemacht wird: die Bodenzonen der Fall, angeboten zuerst, wo der Bodentisch mehrere hat (:ref:`Bodenzonen <hydrology-soil-sediment>`), eine USDA-Texturklasse (die die Fall für die Infiltration gibt, ``hydrology.soil_texture``, kommt zuerst unter ihnen), *Clay*,*Sand*, die Anteile an Sand, Silt und Ton, oder die MedianKorngröße :math:`d_{50}`. Eine Texturklasse steht für die Aktien an der Mitte ihres Feldes im Texturdreieck, so dass die Aktien oder :math:`d_{50}` des Bodens selbst besser sind."
 
 # machine translation: argos c405407c2ffa
 msgid "*Recommendation*: the transport formula and the sediment classes that aXqua recommends for the soil and the median slope of the catchment, with the reasons and what to look out for. The check box *Transport sediment (strongly recommended)* is ticked."
@@ -685,10 +685,6 @@ msgstr "Der Sedimenttransportassistent in seiner Registerkarte Empfehlung"
 # machine translation: argos 073abcf0f5d2
 msgid "The *Sediment transport wizard* on its tab *Recommendation*. (1) One tab for the soil layer, the grain sizes, the recommendation and saving. (2) The recommended transport and the median slope of the catchment. (3) Why: the soil, the classes and the range of the formulas. (4) What to look out for. (5) The settings Save writes. (6) *Transport sediment*, ticked by default."
 msgstr "Der *Sediment transport wizard* auf seiner Registerkarte *Recommendation*. (1) Eine Registerkarte für den Boden Layer, die Korngrößen, die Empfehlung und das Speichern. (2) Der empfohlene Transport und die mittlere Steigung des Einzugsgebiets. (3) Warum: der Boden, die Klassen und der Bereich der Formeln. (4) Worauf Sie achten sollten. (5) Die Einstellungen Save schreibt. (6) *Transport sediment*, standardmäßig angekreuzt."
-
-# machine translation: argos 0f27e1e0d456
-msgid "In a terminal, ``axqua hydrology sediment <case-file> --soil texture --texture \"silt loam\" --thickness 0.3`` gives the same recommendation (``--soil`` is one of ``texture``, ``clay``, ``sand``, ``shares`` with ``--sand``, ``--silt`` and ``--clay`` in %, or ``grain`` with ``--d50`` in mm)."
-msgstr "In einem Terminal gibt ``axqua hydrology sediment <case-file> --soil texture --texture \"silt loam\" --thickness 0.3`` die gleiche Empfehlung (``--soil`` ist eine von ``texture``, ``clay``, ``sand``, ``shares`` mit ``--sand``, ``--silt`` und ``--clay`` in % oder ``grain`` mit ``--d50`` in mm)."
 
 # machine translation: argos 6ef0ed82f773
 msgid "**The recommendation.** The soil decides how it moves. Sand grains move one by one, rolling and saltating near the bed (bed load) or lifted into the flow (suspension), at a rate that depends on the grain size and the shear stress of the flow. Clay and fine silt stick together: they erode as aggregates once the shear stress exceeds a critical value, travel in suspension and settle where the flow slows. Most soils are a mixture of both. aXqua chooses among GAIA's formulas as follows:"
@@ -757,6 +753,50 @@ msgstr "van Rijn leitete seine Geschiebe-Formel für Körner von 0,2 bis 2 mm un
 # machine translation: argos 086ee3192a49
 msgid "A cohesive soil needs three parameters that a texture class does not give: the critical shear stress for erosion (0.5 N/m²) and the Partheniades constant (0.001 kg/m²/s), which are GAIA's defaults, and the dry density of the soil (1300 kg/m³, typical of arable topsoil). They are starting values. The erodibility of real soils spans orders of magnitude, so a study that reads absolute masses calibrates them against measured sediment yields."
 msgstr "Ein zusammenhängender Boden benötigt drei Parameter, die eine Texturklasse nicht angibt: die kritische Scherspannung für Erosion (0,5 N/m2) und die Partheniades-Konstante (0,001 kg/m2/s), die GAIA-Standards sind, und die Trockendichte des Bodens (1300 kg/m3, typisch für Ackerboden). Es sind Ausgangswerte. Die Erodierbarkeit von echten Böden erstreckt sich über Größenordnungen, so dass eine Studie, die absolute Massen liest, sie gegen gemessene Sedimenterträge kalibriert."
+
+# machine translation: argos 82f6bce7851a
+msgid "**Soil zones.** The soil zones that give the infiltration (``hydrology.soil_zones`` with the soil table) can also say what each zone can lose to erosion. The sediment classes stay the same everywhere, as the block ``morphodynamics`` sets them up; a zone changes the share of each class, the thickness of its soil that can erode and its cohesive soil, through optional columns of the soil table:"
+msgstr "**Soil Zonen.** Die Bodenzonen, die die Infiltration (``hydrology.soil_zones`` mit dem Bodentisch) geben, können auch sagen, was jede Zone an Erosion verlieren kann. Die Sedimentklassen bleiben überall gleich, wie der Block ``morphodynamics`` sie einstellt; eine Zone ändert den Anteil jeder Klasse, die Dicke des Bodens, der erode und seine kohäsive Erde, durch optionale Säulen des Bodentisches:"
+
+# machine translation: argos 64787babd569
+msgid "Column"
+msgstr "Säule"
+
+# machine translation: argos 95a3b243d324
+msgid "The shares of the zone [%], all three or none. Silt and clay go to the cohesive classes and sand to the non-cohesive ones, each part split among its classes as the block splits it."
+msgstr "Die Anteile der Zone [%], alle drei oder keine. Silt und Ton gehen zu den zusammenhängenden Klassen und Sand zu den nicht-kohäsiven, jeder Teil teilte sich unter seinen Klassen, wie der Block teilt es."
+
+# machine translation: argos 119579978917
+msgid "The share of each sediment class, in the order of ``morphodynamics.sediment_classes``, instead of sand, silt and clay; scaled to add up to 1."
+msgstr "Der Anteil jeder Sedimentklasse, in der Reihenfolge von ``morphodynamics.sediment_classes``, anstelle von Sand, Silt und Ton; skaliert bis zu 1."
+
+# machine translation: argos 8a7e055e0ae4
+msgid "The thickness of the soil that can erode [m]; 0 where nothing erodes, such as a paved yard or bare rock."
+msgstr "Die Dicke des Bodens, der [m] erodieren kann; 0 wo nichts erodiert, wie ein gepflasterter Hof oder nackter Felsen."
+
+# machine translation: argos 0d5acb8a63e7
+msgid "The critical shear stress for erosion of the cohesive soil [N/m²]."
+msgstr "Die kritische Scherbelastung für die Erosion des kohäsiven Bodens [N/m2]."
+
+# machine translation: argos 91289edb1d66
+msgid "The Partheniades constant of the cohesive soil [kg/m²/s]."
+msgstr "Die Partheniades Konstante des zusammenhängenden Bodens [kg/m2/s]."
+
+# machine translation: argos 8afa1540d599
+msgid "The dry density of the cohesive soil [kg/m³], which says how compact it is: its porosity is 1 minus the dry density divided by the density of the grains, 0.51 at 1300 kg/m³ and 2650 kg/m³."
+msgstr "Die Trockendichte des kohäsiven Bodens [kg/m3], was sagt, wie kompakt es ist: seine Porosität ist 1 minus der Trockendichte, geteilt durch die Dichte der Körner, 0,51 bei 1300 kg/m3 und 2650 kg/m3."
+
+# machine translation: argos 1b0d9c2c03ba
+msgid "An empty cell takes the value of the block ``morphodynamics`` as GAIA reads it, a keyword of ``extra_keywords`` included. A zone without shares of its own takes those of its texture class (the middle of its field in the texture triangle) when the table has several zones; a table of one zone describes the soil of the block, whose shares the wizard may have set more precisely, so its texture class alone changes nothing there. A zone whose texture is ``sealed``, whatever its ``layer_thickness``, and every node under a sealed surface (``hydrology.sealed_surfaces``), has no soil that can erode. For example:"
+msgstr "Eine leere Zelle nimmt den Wert des Blocks ``morphodynamics``, wie GAIA es liest, ein Schlüsselwort von ``extra_keywords``. Eine Zone ohne eigene Anteile nimmt die der Texturklasse (die Mitte ihres Feldes im Texturdreieck), wenn die Tabelle mehrere Zonen hat; eine Tabelle einer Zone beschreibt den Boden des Blocks, dessen Anteile der Assistent möglicherweise genauer eingestellt haben, so dass seine Texturklasse allein dort nichts ändert. Eine Zone, deren Textur ``sealed`` ist, was auch immer ihre ``layer_thickness`` und jede Knoten unter einer versiegelten Oberfläche (``hydrology.sealed_surfaces``) ist, hat keinen Boden, der erode werden kann. Zum Beispiel:"
+
+# machine translation: argos 1dde19188acf
+msgid "The *Sediment transport wizard* offers *The soil zones of the case* first where the soil table has several zones (``--soil zones`` in a terminal). It sets up the classes for the mean of the zones weighted by their area outside sealed surfaces, and both a cohesive and a non-cohesive class wherever the zones fall under different rules, such as a sand beside a clay, so that each zone keeps what it is made of. The checkup names a zone made largely of a kind that the classes lack (:ref:`axqua-hydrology-soil-sediment-classes`)."
+msgstr "Die *Sediment transport wizard* bietet *The soil zones of the case*, an der der Bodentisch mehrere Zonen hat (``--soil zones`` in a Terminal). Es richtet die Klassen für den Mittelwert der Zonen ein, die von ihrem Bereich außerhalb von dichten Oberflächen gewichtet werden, und sowohl eine kohäsive als auch eine nicht-kohäsive Klasse, wo die Zonen unter verschiedene Regeln fallen, wie einen Sand neben einem Ton, so dass jede Zone hält, was sie gemacht wird. Der Check-up nennt eine Zone, die weitgehend so hergestellt wird, dass die Klassen fehlen (:ref:`axqua-hydrology-soil-sediment-classes`)."
+
+# machine translation: argos 159b7837cbbe
+msgid "GAIA's keywords give one bed for the whole model, so the build writes the bed of every node into ``gaia-start.slf`` beside the geometry, the file GAIA continues from (``PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE``). It holds per node what GAIA would compute from the keywords: the thickness of the layer, the mass of each class after GAIA's own rule, the dry density, the critical shear stress and the Partheniades constant. On a test catchment, a uniform soil written this way and the same soil given by the keywords gave the same results to the last digit, also with erosion, and a case of two zones run on four processor cores differed from its serial run no more than a case without zones does. The porosity of the sand (``LAYERS NON COHESIVE BED POROSITY``, 0.4) is one value per bed layer in GAIA and cannot differ between zones. Where every zone comes out as the block, no file is written and the keywords alone describe the bed. The log of the build lists each zone with its shares, its thickness and its cohesive parameters."
+msgstr "GAIAs Schlüsselwörter geben ein Bett für das gesamte Modell, so dass der Build schreibt das Bett jedes Knoten in ``gaia-start.slf`` neben der Geometrie, die Datei GAIA setzt sich fort von (``PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE``). Es hält für Knoten, was GAIA aus den Keywords herausgreifen würde: die Dicke der Layer, die Masse jeder Klasse nach GAIAs eigener Regel, die Trockendichte, die kritische Scherspannung und die Partheniades konstant. Auf einem Testeinfall gab ein so geschriebener einheitlicher Boden und der gleiche Boden, der durch die Keywords gegeben wurde, die letzten Zahlen, auch mit Erosion, und ein Fall von zwei Zonen laufen auf vier Prozessorkerne unterscheidet sich von seinem Serienlauf nicht mehr als ein Fall ohne Zonen. Die Porosität des Sandes (``LAYERS NON COHESIVE BED POROSITY``, 0.4) ist ein Wert pro BettLayer in GAIA und kann zwischen den Zonen nicht abweichen. Wenn jede Zone als Block herauskommt, wird keine Datei geschrieben und die Keywords beschreiben allein das Bett. Das Protokoll der Build listet jede Zone mit ihren Anteilen, ihrer Dicke und ihren zusammenhängenden Parametern auf."
 
 # machine translation: argos 89a5cf929ff0
 msgid "**What the build writes.** With ``morphodynamics.enabled``, the build writes the GAIA steering file ``gaia.cas`` beside ``hydrology2d.cas`` and couples it (``COUPLING WITH : 'GAIA'``). The suspended classes are tracers of TELEMAC-2D: the build declares that the rain carries none of them, and gives the inflow and outflow lines their codes for tracers, so that suspended sediment can leave the model. A river through the catchment (:ref:`river through the catchment <hydrology-river>`) brings the bed load that its flow can carry, GAIA's equilibrium at an inflow, and clear water without suspended sediment. The entries of the block that the wizard sets:"
