@@ -234,3 +234,29 @@ def test_job_status_round_trips():
     restored = JobStatus.from_dict(status.as_dict())
     assert restored.state is JobState.STARTING
     assert restored.kind is JobKind.STEADY_RUN
+
+
+def test_every_option_the_plugin_offers_is_one_its_job_takes():
+    """The plugin offered "Continue the active learning from all saved simulations"
+    (``extend``) from 2026-11-23 on, which the calibration job refused as an unknown
+    option. The options of the plugin are read from its source, without Qt."""
+    import ast
+    import dataclasses
+    from pathlib import Path
+
+    source = Path(__file__).parents[1] / "qgis_plugin" / "axqua" / "gui" / \
+        "capability_tab_widget.py"
+    tree = ast.parse(source.read_text())
+    table = next(node.value for node in tree.body if isinstance(node, ast.Assign)
+                 and getattr(node.targets[0], "id", "") == "OPTION_FIELDS")
+    offered = ast.literal_eval(table)
+    assert "calibration" in offered
+    refused = {}
+    for kind, rows in offered.items():
+        known = {f.name for f in dataclasses.fields(KIND_META[JobKind(kind)].options)}
+        unknown = [row[0] for row in rows if row[0] not in known]
+        if unknown:
+            refused[kind] = unknown
+    assert refused == {}
+    from axqua.jobs.model import CalibrationOptions
+    assert CalibrationOptions.from_dict({"extend": True}).as_kwargs()["extend"] is True

@@ -443,10 +443,17 @@ def test_a_run_counts_as_one_of_the_case_only_where_it_works_in_its_folder(
 
 
 def _hydrobayescal_until(built, monkeypatch, tmp_path, flat_from: int,
-                         max_runs: int | None = 60):
+                         max_runs: int | None = 60, stop_at: int | None = None,
+                         **options):
     """Stand-in for HydroBayesCal: an initial design of 4 runs, then active learning up
     to the max_runs of the configuration, from as many saved runs as its init_runs. The
-    log evidence and relative entropy wander until *flat_from* runs, then stay flat."""
+    log evidence and relative entropy wander until *flat_from* runs, then stay flat.
+
+    Like HydroBayesCal, it writes the outputs twice, with the extraction and with the
+    calibration quantities, and the row of a run's parameters before the run. *stop_at*
+    stops the active learning during that run: August has simulated it, March has its
+    row but no outputs, and the BAL dictionary ends with the step before. *options* go
+    to the calibration (``resume``, ``extend``)."""
     import re
 
     built.calibration.structural_error = "unreachable"
@@ -455,14 +462,16 @@ def _hydrobayescal_until(built, monkeypatch, tmp_path, flat_from: int,
     built.calibration.init_runs, built.calibration.max_runs = 4, max_runs
     launched, restarts_seen = [], []
 
-    def tables(folder, tag, runs):
+    def tables(folder, tag, runs, outputs=None):
         data = folder / f"flow-{tag}" / "auto-saved-results-HydroBayesCal" / \
             "calibration-data" / "WATER DEPTH"
         data.mkdir(parents=True, exist_ok=True)
         (data / "collocation-points-WATER DEPTH.csv").write_text(
             "zone1\n" + "".join(f"{0.01 * (k + 1)}\n" for k in range(runs)))
-        (data / f"extraction-data-{tag}-detailed.json").write_text(json.dumps(
-            {"1": [{"WATER DEPTH": 0.7 + 0.001 * k} for k in range(runs)]}))
+        values = {"1": [{"WATER DEPTH": 0.7 + 0.001 * k}
+                        for k in range(runs if outputs is None else outputs)]}
+        (data / f"extraction-data-{tag}-detailed.json").write_text(json.dumps(values))
+        (data / "WATER DEPTH-detailed.json").write_text(json.dumps(values))
 
     def launch(cfg, driver, config_path, **kwargs):
         text = Path(config_path).read_text()
@@ -482,8 +491,14 @@ def _hydrobayescal_until(built, monkeypatch, tmp_path, flat_from: int,
             return 0
         restart = folder / "flow-august-2026" / bayescal.RESTART_OUTPUTS
         restarts_seen.append(len(json.loads(restart.read_text())["1"]))
-        for tag in tags:
-            tables(folder, tag, top)
+        stopped = stop_at is not None and init < stop_at <= top
+        if stopped:
+            tables(folder, "august-2026", stop_at)
+            tables(folder, "march-2026", stop_at, outputs=stop_at - 1)
+            top = stop_at - 1
+        else:
+            for tag in tags:
+                tables(folder, tag, top)
         runs = np.arange(init, top + 1)
         wander = np.where(runs < flat_from, 3.0 * (runs % 2), 0.0)
         dictionary = folder / "auto-saved-results-HydroBayesCal" / "calibration-data" / \
@@ -494,7 +509,7 @@ def _hydrobayescal_until(built, monkeypatch, tmp_path, flat_from: int,
                          "RE": 5.0 + wander, "calibration_parameters": ["zone1"],
                          "param_values": [[0.01, 0.3]],
                          "posterior": [np.full((50, 1), 0.1)] * runs.size}, handle)
-        return 0
+        return 143 if stopped else 0
 
     monkeypatch.setattr(bayescal, "launch", launch)
     monkeypatch.setattr(bayescal, "situation_points",
@@ -502,7 +517,7 @@ def _hydrobayescal_until(built, monkeypatch, tmp_path, flat_from: int,
     monkeypatch.setattr(bayescal, "stage_driver",
                         lambda folder, name, **_: tmp_path / name)
     monkeypatch.setattr(bayescal, "report", lambda cfg, folder: {})
-    code = bayescal.run_situation_calibration(built)
+    code = bayescal.run_situation_calibration(built, **options)
     return code, launched, restarts_seen
 
 
@@ -561,3 +576,97 @@ def test_without_a_limit_the_active_learning_runs_until_it_converges_and_warns_m
     assert "the log evidence varied by 3.00" in warnings[0]
     converged, _ = bayescal.evidence_converged(built.calibration_path(bayescal.MULTIFLOW))
     assert converged
+
+
+def test_a_resumed_calibration_continues_from_every_run_all_situations_finished(
+        built, monkeypatch, tmp_path, capsys):
+    """The Inn KB15 rerun of 2026-12-08: the active learning stopped during the step of
+    run 70, which August had simulated and March had not. A resume trained on the 64
+    initial runs, numbered the next run 71 and had HydroBayesCal rewrite the outputs of
+    runs 65 to 70 with the 64 of the design. It continues from the 69 runs both
+    situations finished, and loses only run 70 of August."""
+    code, launched, _ = _hydrobayescal_until(built, monkeypatch, tmp_path, flat_from=33,
+                                             stop_at=20)
+    assert code != 0 and launched == [(False, 4, 60), (True, 4, 29)]
+    folder = built.calibration_path(bayescal.MULTIFLOW)
+    flows = {tag: folder / f"flow-{tag}" / bayescal.RESTART_OUTPUTS
+             for tag in ("august-2026", "march-2026")}
+    assert {tag: bayescal.runs_saved(built, path) for tag, path in flows.items()} == \
+        {"august-2026": 20, "march-2026": 19}
+    capsys.readouterr()
+    code, launched, restarts = _hydrobayescal_until(built, monkeypatch, tmp_path,
+                                                    flat_from=33, resume=True)
+    assert code == 0
+    assert "continues from the 19 runs saved completely by every situation " \
+        "(august-2026 20, march-2026 19)" in capsys.readouterr().out
+    # steps of five from run 19: the convergence checks fall on the runs of an
+    # uninterrupted calibration (29, 34, 39), and it converges where that one does
+    assert launched == [(True, 19, 24), (True, 24, 29), (True, 29, 34), (True, 34, 39)]
+    assert restarts == [19, 24, 29, 34]
+    archives = sorted((p.name for p in folder.rglob("BAL_dictionary.upto-*.pkl")),
+                      key=lambda name: int(name.split("-")[-1].split(".")[0]))
+    assert archives[0] == "BAL_dictionary.upto-19.pkl"
+    # the model error stays that of the initial design
+    for path in flows.values():
+        assert len(json.loads(bayescal.design_outputs(path).read_text())["1"]) == 4
+    converged, state = bayescal.evidence_converged(folder)
+    assert converged and state["iterations"] == 35 and state["plateau_since_run"] == 32
+
+
+def test_a_resume_before_the_active_learning_starts_from_the_design(
+        built, monkeypatch, tmp_path):
+    """Stopped during the first run of the active learning, which has its row in the
+    collocation table but no outputs: the resume starts the active learning anew at
+    run 5, with the 25 iterations of a first pass."""
+    code, launched, _ = _hydrobayescal_until(built, monkeypatch, tmp_path, flat_from=33,
+                                             stop_at=5)
+    assert code != 0
+    folder = built.calibration_path(bayescal.MULTIFLOW)
+    march = folder / "flow-march-2026" / bayescal.RESTART_OUTPUTS
+    assert bayescal.runs_saved(built, march) == 4
+    code, launched, restarts = _hydrobayescal_until(built, monkeypatch, tmp_path,
+                                                    flat_from=33, resume=True)
+    assert code == 0 and launched[0] == (True, 4, 29) and restarts[0] == 4
+
+
+def test_extend_continues_from_the_runs_every_situation_finished(
+        built, monkeypatch, tmp_path):
+    _hydrobayescal_until(built, monkeypatch, tmp_path, flat_from=33, stop_at=20)
+    code, launched, restarts = _hydrobayescal_until(built, monkeypatch, tmp_path,
+                                                    flat_from=33, extend=True)
+    assert code == 0 and launched[0] == (True, 19, 24) and restarts[0] == 19
+
+
+def test_the_saved_outputs_are_the_extraction_table(tmp_path):
+    """HydroBayesCal writes the outputs of every run twice, with the extraction and with
+    the calibration quantities; a validation writes its own."""
+    folder = tmp_path / "WATER DEPTH_SCALAR VELOCITY"
+    folder.mkdir()
+    assert bayescal.saved_outputs(folder) is None
+    # without the extraction quantities, it is no table to restart from
+    (folder / "WATER DEPTH_SCALAR VELOCITY-detailed.json").write_text("{}")
+    assert bayescal.saved_outputs(folder) is None
+    (folder / "extraction-data-august-2026-detailed.json").write_text("{}")
+    (folder / "model-results-validation-detailed.json").write_text("{}")
+    assert bayescal.saved_outputs(folder).name == "extraction-data-august-2026-detailed.json"
+    (folder / "extraction-data-detailed.json").write_text("{}")
+    with pytest.raises(ConfigError, match="more than one table of saved outputs"):
+        bayescal.saved_outputs(folder)
+
+
+def test_a_table_with_more_runs_at_some_points_is_refused(built, tmp_path):
+    """HydroBayesCal adds a run at every point at once; a table that differs between
+    points is damaged and is not cut down to its shortest point."""
+    restart = tmp_path / "flow-a" / bayescal.RESTART_OUTPUTS
+    data = tmp_path / "flow-a" / "auto-saved-results-HydroBayesCal" / "calibration-data" / \
+        "_".join(built.calibration.calibration_quantities)
+    data.mkdir(parents=True)
+    (data / f"collocation-points-{data.name}.csv").write_text("zone1\n0.1\n0.2\n0.3\n")
+    table = data / "extraction-data-a-detailed.json"
+    table.write_text(json.dumps({"1": [{"WATER DEPTH": 0.7}] * 3,
+                                 "2": [{"WATER DEPTH": 0.7}] * 2}))
+    with pytest.raises(ConfigError, match="2 to 3 runs per calibration point"):
+        bayescal.runs_saved(built, restart)
+    table.write_text(json.dumps({"1": [{"WATER DEPTH": 0.7}] * 2,
+                                 "2": [{"WATER DEPTH": 0.7}] * 2}))
+    assert bayescal.runs_saved(built, restart) == 2     # the third row has no outputs yet

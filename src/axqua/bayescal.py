@@ -1762,17 +1762,89 @@ def design_outputs(restart: Path) -> Path:
     return kept if kept.is_file() else Path(restart)
 
 
+def saved_outputs(folder: Path) -> Path | None:
+    """HydroBayesCal's table of the outputs of every saved run in *folder*, or None.
+
+    HydroBayesCal writes the outputs at the calibration points twice after every run,
+    one entry per run and point: ``<dict_output_name>-detailed.json`` with every
+    extraction quantity, which is what its own restart file holds, and
+    ``<calibration quantities>-detailed.json`` (the name of *folder*) with the
+    calibration quantities only. The first is the table; the second lacks the
+    extraction quantities a restart needs. The outputs of a validation are not part of
+    the calibration.
+    """
+    from axqua.core.errors import ConfigError
+
+    folder = Path(folder)
+    extraction = sorted(p for p in folder.glob("*-detailed.json")
+                        if "validation" not in p.name
+                        and p.name != f"{folder.name}-detailed.json")
+    if len(extraction) > 1:
+        raise ConfigError(
+            f"more than one table of saved outputs in {folder}: "
+            + ", ".join(p.name for p in extraction), subject=str(folder),
+            remedy="Move the tables that do not belong to this calibration out of the "
+                   "folder.")
+    return extraction[0] if extraction else None
+
+
+def _outputs(path: Path) -> dict:
+    """The outputs in *path*, ``{point: [{quantity: value} per run]}``."""
+    import json
+
+    from axqua.core.errors import ConfigError
+
+    try:
+        outputs = json.loads(Path(path).read_text())
+    except (OSError, ValueError) as exc:
+        raise ConfigError(f"the saved outputs in {path} cannot be read: {exc}",
+                          subject=str(path),
+                          remedy="Restore the file from a backup, or start the "
+                                 "calibration again without continuing it.") from exc
+    if not isinstance(outputs, dict):
+        raise ConfigError(f"{path} does not hold outputs per calibration point",
+                          subject=str(path),
+                          remedy="Start the calibration again without continuing it.")
+    counts = sorted({len(values) for values in outputs.values()})
+    if len(counts) > 1:
+        # HydroBayesCal adds the outputs of a run at every point at once
+        raise ConfigError(f"{path} holds {counts[0]} to {counts[-1]} runs per calibration "
+                          "point, not the same number at every point", subject=str(path),
+                          remedy="Restore the file from a backup, or start the "
+                                 "calibration again without continuing it.")
+    return outputs
+
+
+def _runs_in(outputs: dict) -> int:
+    """The runs in *outputs*, which hold as many at every point (:func:`_outputs`)."""
+    return next((len(values) for values in outputs.values()), 0)
+
+
 def runs_saved(cfg: Config, restart: Path) -> int:
-    """The runs HydroBayesCal has saved for the situation of *restart*: rows of its collocation table."""
+    """The runs HydroBayesCal has saved completely for the situation of *restart*.
+
+    A run counts once both its records are written: its row of the collocation table,
+    which HydroBayesCal writes before the run starts, and its outputs at every point,
+    written after the run (:func:`saved_outputs`). A calibration stopped during a run
+    has one row more than outputs, and that run does not count. Without a table of
+    outputs, the rows of the collocation table count.
+    """
     folder = _calibration_data(_results_folder(restart), cfg)
     table = folder / f"collocation-points-{folder.name}.csv"
     if not table.is_file():
         return 0
-    return max(0, sum(1 for line in table.read_text().splitlines() if line.strip()) - 1)
+    rows = max(0, sum(1 for line in table.read_text().splitlines() if line.strip()) - 1)
+    outputs = saved_outputs(folder)
+    return rows if outputs is None else min(rows, _runs_in(_outputs(outputs)))
 
 
-def extend_restart(cfg: Config, restart: Path) -> int:
-    """Make every saved run of a situation its restart design; returns their number.
+def restart_runs(restart: Path) -> int:
+    """The runs of the restart design in *restart*: the initial design, or every run saved when a pass extended it (:func:`extend_restart`)."""
+    return _runs_in(_outputs(restart))
+
+
+def extend_restart(cfg: Config, restart: Path, runs: int | None = None) -> int:
+    """Make the saved runs of a situation its restart design; returns their number.
 
     HydroBayesCal's ``only_bal_mode`` trains the emulator on the restart design and
     continues the active learning from there, so a pass that starts from all saved runs
@@ -1780,33 +1852,42 @@ def extend_restart(cfg: Config, restart: Path) -> int:
     design are kept beside them with :data:`DESIGN` in their names (once), because the
     model error of points the simulated flow cannot reach is measured on them
     (:func:`design_outputs`). The saved runs are HydroBayesCal's own tables: the
-    collocation points and the detailed outputs, one entry per run and point.
+    collocation points and the outputs, one entry per run and point
+    (:func:`saved_outputs`). *runs* takes the first *runs* of them, by default all those
+    saved completely (:func:`runs_saved`): the situations of a calibration at several
+    discharges continue from as many runs as every one of them has saved, because a
+    calibration stopped during a step of the active learning has simulated that step
+    for some situations only. HydroBayesCal's own tables keep the runs past *runs* until
+    the next pass loads the restart: in ``only_bal_mode`` it rewrites both its tables of
+    outputs from the restart, cut to ``init_runs`` (the number returned here), before its
+    first run (``output_processing(filter_outputs=True)``, HydroBayesCal 1.16).
     """
     import json
     import shutil
 
+    from axqua.core.errors import ConfigError
+
     restart = Path(restart)
     folder = _calibration_data(_results_folder(restart), cfg)
     table = folder / f"collocation-points-{folder.name}.csv"
-    detailed = [p for p in folder.glob("*-detailed.json") if "validation" not in p.name]
-    if not table.is_file() or len(detailed) != 1:
-        from axqua.core.errors import ConfigError
+    detailed = saved_outputs(folder)
+    if not table.is_file() or detailed is None:
         raise ConfigError(f"no saved runs to continue from in {folder}",
                           subject=str(folder),
                           remedy="Run the calibration without continuing it first.")
-    runs = runs_saved(cfg, restart)
-    outputs = json.loads(detailed[0].read_text())
-    counts = {len(values) for values in outputs.values()}
-    if counts != {runs}:
-        raise ValueError(f"{detailed[0].name} holds {sorted(counts)} runs per point, "
-                         f"{table.name} {runs}")
+    saved = runs_saved(cfg, restart)
+    runs = saved if runs is None else int(runs)
+    if not 0 < runs <= saved:
+        raise ValueError(f"{folder} holds {saved} complete runs, not {runs}")
+    outputs = _outputs(detailed)
+    rows = [line for line in table.read_text().splitlines(keepends=True) if line.strip()]
     points = restart.with_name("initial-collocation-points.csv")
     for path in (restart, points):
         kept = path.with_name(path.stem + DESIGN + path.suffix)
         if path.is_file() and not kept.is_file():
             shutil.copy2(path, kept)
-    shutil.copy2(table, points)
-    restart.write_text(json.dumps(outputs))
+    points.write_text("".join(rows[:runs + 1]))
+    restart.write_text(json.dumps({point: values[:runs] for point, values in outputs.items()}))
     return runs
 
 
@@ -1889,7 +1970,12 @@ def _launch_in_passes(cfg: Config, *, mode: str, resume: bool, prepare_only: boo
     learning goes on: the user's rule of 2026-11-23 is enough iterations for them to
     converge, not a number fixed beforehand. *extend* continues a finished calibration
     of the case from all its saved runs: up to ``max_runs`` in one pass, or in such
-    passes with ``until_converged``.
+    passes with ``until_converged``. A *resume* of a calibration whose active learning
+    had begun continues the same way, from every run all situations saved completely
+    (:func:`runs_saved`), after the convergence check with ``until_converged``: the
+    restart design alone would number the new runs after the saved ones, and
+    HydroBayesCal would rewrite the outputs of the runs between them with those of the
+    design.
     """
     from axqua.calibration_report import CONVERGENCE_MINIMUM, CONVERGENCE_WINDOW
     from axqua.core.errors import ConfigError
@@ -1965,6 +2051,17 @@ def _launch_in_passes(cfg: Config, *, mode: str, resume: bool, prepare_only: boo
                 remedy="Run the calibration without 'resume' first.")
         if passes:
             misfit()
+        check = not extend
+        if resume and not extend:
+            done, design = saved(), min(restart_runs(path) for path in restarts.values())
+            if done > design:
+                each = {tag: runs_saved(cfg, path) for tag, path in restarts.items()}
+                uneven = ", ".join(f"{tag} {n}" for tag, n in each.items())
+                print(f"the active learning had begun: it continues from the {done} runs "
+                      "saved completely"
+                      + (f" by every situation ({uneven})" if len(set(each.values())) > 1
+                         else ""))
+                extend, check = True, until
         if (resume or extend or passes) and not extend:
             budget = None
             if until:
@@ -1978,7 +2075,7 @@ def _launch_in_passes(cfg: Config, *, mode: str, resume: bool, prepare_only: boo
                 return code
         while True:
             done = saved()
-            if not extend:
+            if check:
                 converged, state = evidence_converged(folder)
                 if converged:
                     print(f"active learning converged after {done} runs")
@@ -1997,8 +2094,8 @@ def _launch_in_passes(cfg: Config, *, mode: str, resume: bool, prepare_only: boo
             step = capped(done + CONVERGENCE_WINDOW) if until else ceiling
             archive_dictionary(folder, done)
             for path in restarts.values():
-                extend_restart(cfg, path)
-            extend = False
+                extend_restart(cfg, path, done)
+            check = True
             config_path = emit(True, True, (done, step, False))
             print(f"HydroBayesCal config -> {config_path}")
             code = launch(cfg, driver, config_path, env=env,

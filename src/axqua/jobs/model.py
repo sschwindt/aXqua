@@ -386,9 +386,14 @@ class CalibrationOptions(Options):
     """``run_Bayes_cal.py``."""
 
     prepare_only: bool = False
-    #: Continue from the initial simulations saved by an earlier calibration of the
-    #: case: only the active learning runs.
+    #: Continue an earlier calibration of the case from its saved simulations: from its
+    #: initial design, or, once its active learning had begun, from every run that all
+    #: situations saved completely. Only the active learning runs.
     resume: bool = False
+    #: Continue the active learning of an earlier calibration from all its saved
+    #: simulations, also where it had converged or reached ``max_runs`` (raise that
+    #: first to get more runs).
+    extend: bool = False
     calibration_quantities: list[str] | None = None
     extraction_quantities: list[str] | None = None
     vel_err_floor: float | None = None
