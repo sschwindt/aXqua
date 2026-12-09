@@ -208,9 +208,213 @@ def test_the_base_of_a_system_is_the_release_whose_packages_it_uses(text, base):
 
 
 def test_ubuntu_is_not_taken_for_debian_because_it_says_it_is_like_debian():
-    here = hosts.detect(os_release='ID=ubuntu\nID_LIKE=debian\nVERSION_ID="23.10"\n',
-                        system="linux", release="6.5", machine="x86_64")
+    here = hosts.detect(os_release='ID=ubuntu\nID_LIKE=debian\nVERSION_ID="20.04"\n',
+                        system="linux", release="5.4", machine="x86_64")
     assert here.base == "" and not here.supported
+
+
+UBUNTU26 = 'PRETTY_NAME="Ubuntu 26.04 LTS"\nID=ubuntu\nID_LIKE=debian\n' \
+           'VERSION_ID="26.04"\nVERSION_CODENAME=resolute\nUBUNTU_CODENAME=resolute\n'
+
+
+@pytest.mark.parametrize("text, base, newer", [
+    # a newer release gets the newest base of its family (the user's order of
+    # 2026-12-09, after "there is no installer for this system" on Ubuntu 26.04)
+    (UBUNTU26, "ubuntu24", True),
+    ('ID=ubuntu\nVERSION_ID="24.10"\nVERSION_CODENAME=oracular\n', "ubuntu24", True),
+    ('ID=ubuntu\nVERSION_ID="23.10"\nVERSION_CODENAME=mantic\n', "ubuntu22", True),
+    ('ID=debian\nVERSION_ID="13"\nVERSION_CODENAME=trixie\n', "debian12", True),
+    ('ID=debian\nVERSION_CODENAME=forky\n', "debian12", True),        # testing
+    ('ID=debian\nVERSION_CODENAME=nonesuch\n', "debian12", True),     # unstable
+    ('ID=linuxmint\nVERSION_ID="23"\nUBUNTU_CODENAME=resolute\n', "ubuntu24", True),
+    ('ID=linuxmint\nVERSION_ID="22.2"\nUBUNTU_CODENAME=noble\n', "ubuntu24", False),
+    ('ID=linuxmint\nVERSION_ID="21.3"\nUBUNTU_CODENAME=jammy\n', "ubuntu22", False),
+    ('ID=linuxmint\nVERSION_ID="6"\nDEBIAN_CODENAME=bookworm\n', "debian12", False),
+    ('ID=linuxmint\nVERSION_ID="7"\nDEBIAN_CODENAME=trixie\n', "debian12", True),
+    # older than the oldest base: still nothing
+    ('ID=linuxmint\nVERSION_ID="20.3"\nUBUNTU_CODENAME=focal\n', "", False),
+    ('ID=debian\nVERSION_ID="11"\nVERSION_CODENAME=bullseye\n', "", False),
+    # LMDE older than Debian 12 and an LMDE nobody knows yet: not Debian testing
+    ('ID=linuxmint\nVERSION_ID="5"\nDEBIAN_CODENAME=bullseye\n', "", False),
+    ('ID=linuxmint\nVERSION_ID="4"\nDEBIAN_CODENAME=buster\n', "", False),
+    ('ID=linuxmint\nVERSION_ID="9"\nDEBIAN_CODENAME=nonesuch\n', "", False),
+    ('ID=debian\n', "", False),
+    ('ID=ubuntu\nVERSION_ID="26"\n', "", False),
+])
+def test_a_newer_release_gets_the_newest_base_of_its_family(text, base, newer):
+    here = hosts.detect(os_release=text, system="linux", release="6.8", machine="x86_64")
+    assert (here.base, here.newer) == (base, newer)
+    assert here.supported is bool(base)
+    assert bool(here.newer_note()) is newer
+
+
+def test_a_newer_release_is_planned_with_the_newest_installer_and_says_so(
+        installers, tmp_path, monkeypatch):
+    from axqua.install import visit_compat
+
+    # Not the libraries of the computer the test runs on (review of 2026-12-09: on
+    # Ubuntu 26.04 itself the plan gets the step that adds libxml2.so.2 last).
+    monkeypatch.setattr(visit_compat, "system_libraries", lambda: {"libxml2.so.2"})
+    resolute = hosts.detect(os_release=UBUNTU26, system="linux", release="7.0",
+                            machine="x86_64")
+    plan = _plan("telemac", installers, resolute, tmp_path)
+    assert plan.ready
+    assert plan.steps[-1].argv[1].endswith("telemac_ubuntu24_installer.sh")
+    assert _codes(plan.findings) == {"axqua.install.newer_system"}
+    (finding,) = plan.findings
+    assert finding.severity == "warning"
+    assert "Ubuntu 26.04 LTS" in finding.message and "Ubuntu 24.04" in finding.message
+    openfoam = _plan("openfoam", installers, resolute, tmp_path, reuse_openfoam="no")
+    assert openfoam.ready
+    assert openfoam.steps[-1].argv[openfoam.steps[-1].argv.index("--visit-platform") + 1] \
+        == "ubuntu24"
+
+
+def test_a_name_the_build_does_not_use_is_a_note_and_not_a_warning(
+        installers, tmp_path, monkeypatch):
+    """Debian 13 and Ubuntu 26.04 dropped ParMETIS, which both TELEMAC scripts name and
+    neither configuration links: no reason to send the user to an administrator."""
+    resolute = hosts.detect(os_release=UBUNTU26, system="linux", release="7.0",
+                            machine="x86_64")
+    monkeypatch.setattr(recipes, "packages_state",
+                        lambda names: ([], ["libparmetis-dev"]))
+    plan = recipes.plan("telemac", recipes.Options(
+        installers=installers, folder=tmp_path / "t", telemac_examples="none"),
+        host=resolute, check_packages=True)
+    assert "axqua.install.packages_unavailable" not in _codes(plan.findings)
+    assert any("libparmetis-dev" in note and "METIS" in note for note in plan.notes)
+    monkeypatch.setattr(recipes, "packages_state",
+                        lambda names: ([], ["libparmetis-dev", "libnonesuch-dev"]))
+    plan = recipes.plan("telemac", recipes.Options(
+        installers=installers, folder=tmp_path / "t", telemac_examples="none"),
+        host=resolute, check_packages=True)
+    (gone,) = [f for f in plan.findings if f.code == "axqua.install.packages_unavailable"]
+    assert gone.message.endswith(": libnonesuch-dev")
+
+
+# ------------------------------------------------------- VisIt on a newer system
+
+
+def test_visit_gets_a_step_for_a_library_the_newer_system_lacks(
+        installers, tmp_path, monkeypatch):
+    from axqua.install import visit_compat
+
+    resolute = hosts.detect(os_release=UBUNTU26, system="linux", release="7.0",
+                            machine="x86_64")
+    monkeypatch.setattr(visit_compat, "system_libraries", lambda: {"libxml2.so.16"})
+    for target, options in (("postprocessors", {}), ("openfoam", {"reuse_openfoam": "no"})):
+        plan = _plan(target, installers, resolute, tmp_path, **options)
+        step = plan.steps[-1]
+        assert step.optional and step.argv[2:4] == ["-m", "axqua.install.visit_compat"]
+        assert step.argv[-1] == "ubuntu24"
+        assert any("libxml2.so.2" in note for note in plan.notes)
+    monkeypatch.setattr(visit_compat, "system_libraries",
+                        lambda: {"libxml2.so.2", "libxml2.so.16"})
+    plan = _plan("postprocessors", installers, resolute, tmp_path)
+    assert not any("visit_compat" in " ".join(s.argv) for s in plan.steps)
+    # a system that cannot be asked gets no step: the loader is asked after the install
+    monkeypatch.setattr(visit_compat, "system_libraries", set)
+    assert visit_compat.lacking("ubuntu24") == []
+    assert visit_compat.lacking("ubuntu22", known={"libc.so.6"}) == []   # nothing pinned
+
+
+def test_debian_testing_gets_the_library_of_debian_12_for_visit(installers, tmp_path, monkeypatch):
+    """Debian testing has only libxml2.so.16 since 2026, like Ubuntu 26.04 (review of 2026-12-09)."""
+    from axqua.install import visit_compat
+
+    forky = hosts.detect(os_release='PRETTY_NAME="Debian GNU/Linux forky/sid"\nID=debian\n'
+                         'VERSION_CODENAME=forky\n', system="linux", release="7.0",
+                         machine="x86_64")
+    monkeypatch.setattr(visit_compat, "system_libraries", lambda: {"libxml2.so.16"})
+    plan = _plan("postprocessors", installers, forky, tmp_path)
+    step = plan.steps[-1]
+    assert step.argv[2:4] == ["-m", "axqua.install.visit_compat"] and step.argv[-1] == "debian12"
+    assert visit_compat.lacking("debian12") == ["libxml2.so.2"]
+
+
+def test_the_package_ubuntu_26_04_renamed_is_a_note_where_visit_gets_its_library(
+        installers, tmp_path, monkeypatch):
+    resolute = hosts.detect(os_release=UBUNTU26, system="linux", release="7.0",
+                            machine="x86_64")
+    monkeypatch.setattr(recipes, "packages_state", lambda names: ([], ["libxml2"]))
+    for target, options in (("postprocessors", {}), ("openfoam", {"reuse_openfoam": "no"})):
+        plan = recipes.plan(target, recipes.Options(installers=installers,
+                                                    folder=tmp_path / target, **options),
+                            host=resolute, check_packages=True)
+        assert "axqua.install.packages_unavailable" not in _codes(plan.findings)
+        assert any("libxml2" in note and "VisIt" in note for note in plan.notes)
+
+
+def test_the_visit_step_adds_what_the_loader_misses_and_checks_again(tmp_path, monkeypatch):
+    from axqua.install import visit_compat
+
+    lib = tmp_path / "apps" / "visit-3.5.0-ubuntu24" / "3.5.0" / "linux-x86_64" / "lib"
+    (lib.parent / "bin").mkdir(parents=True)
+    lib.mkdir()
+    for program in visit_compat.PROGRAMS:
+        (lib.parent / "bin" / program).write_text("")
+    # a stand-in for ldd: "not found" until the library is in VisIt's folder
+    tools = tmp_path / "tools"
+    tools.mkdir()
+    (tools / "ldd").write_text(
+        "#!/bin/sh\n"
+        'if [ -e "${LD_LIBRARY_PATH%%:*}/libxml2.so.2" ]; then\n'
+        '  echo "\tlibxml2.so.2 => ${LD_LIBRARY_PATH%%:*}/libxml2.so.2 (0x0)"\n'
+        "else\n"
+        '  echo "\tlibxml2.so.2 => not found"\n'
+        '  echo "\tlibhwloc.so.5 => not found"\n'
+        "fi\n")
+    (tools / "ldd").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tools}:{os.environ['PATH']}")
+    fetched = []
+    monkeypatch.setattr(visit_compat, "_fetch", lambda address, sha256, member, target: (
+        fetched.append((address, target)), target.write_bytes(b"\x7fELF")))
+
+    assert visit_compat.unresolved(lib) == ["libxml2.so.2", "libhwloc.so.5"]
+    assert visit_compat.repair(tmp_path, "ubuntu24", log=lambda *_: None) == []
+    (addresses, target), = fetched
+    assert target == lib / "libxml2.so.2" and addresses[0].endswith("_amd64.deb")
+    # nothing to add for a build aXqua has no package for: reported, not guessed
+    (lib / "libxml2.so.2").unlink()
+    assert visit_compat.repair(tmp_path, "ubuntu22", log=lambda *_: None) == \
+        ["libxml2.so.2", "libhwloc.so.5"]
+    assert visit_compat.repair(tmp_path / "nowhere", "ubuntu24", log=lambda *_: None) \
+        == ["VisIt"]
+    assert visit_compat.main(["only-one"]) == 2
+
+
+def test_a_package_comes_from_the_next_address_when_one_fails(tmp_path, monkeypatch):
+    from axqua.install import visit_compat
+
+    asked = []
+
+    def fetch_from(address, sha256, member, target):
+        asked.append(address)
+        if address == "https://first.example/p_amd64.deb":
+            raise OSError("The read operation timed out")
+        target.write_bytes(b"\x7fELF")
+
+    monkeypatch.setattr(visit_compat, "_fetch_from", fetch_from)
+    visit_compat._fetch(("https://first.example/p_amd64.deb", "https://second.example/p_amd64.deb"),
+                        "0" * 64, "usr/lib/x", tmp_path / "lib.so")
+    assert asked == ["https://first.example/p_amd64.deb", "https://second.example/p_amd64.deb"]
+    assert (tmp_path / "lib.so").is_file()
+    monkeypatch.setattr(visit_compat, "_fetch_from",
+                        lambda *_: (_ for _ in ()).throw(RuntimeError("differs")))
+    with pytest.raises(RuntimeError, match="could not be downloaded.*differs"):
+        visit_compat._fetch(("https://a.example/p_amd64.deb",), "0" * 64, "x", tmp_path / "y")
+
+
+def test_the_pinned_visit_libraries_name_a_checksum_and_a_file():
+    from axqua.install import visit_compat
+
+    for base, libraries in visit_compat.LIBRARIES.items():
+        assert base in hosts.BASES
+        for name, (addresses, sha256, member) in libraries.items():
+            assert addresses and all(a.startswith("https://") and a.endswith("_amd64.deb")
+                                     for a in addresses)
+            assert len(sha256) == 64 and int(sha256, 16) >= 0
+            assert Path(member).name.startswith(name.split(".so")[0] + ".so")
 
 
 def test_a_user_can_name_the_base_of_a_derivative_that_is_not_recognized():
@@ -354,6 +558,15 @@ def test_a_telemac_plan_never_asks_for_a_password(installers, debian, tmp_path):
     assert not any("sudo" in word for step in plan.steps for word in step.argv)
     assert plan.outputs == {"solvers.telemac.setup_script": str(
         tmp_path / "target" / "telemac-mascaret" / "configs" / "pysource.debian12.sh")}
+
+
+def test_the_scripts_build_the_telemac_version_axqua_names_and_not_their_own(installers, debian, tmp_path):
+    """The scripts' own default is v9.1.1; aXqua installs v9.1.2 (the user, 2026-12-09), on Linux and in Windows alike."""
+    from axqua.install import TELEMAC_TAG, windows_telemac
+    assert TELEMAC_TAG == "v9.1.2" and windows_telemac.TAG == TELEMAC_TAG
+    for tag, expected in (("", TELEMAC_TAG), ("v9.1.1", "v9.1.1")):
+        build = _plan("telemac", installers, debian, tmp_path, tag=tag).steps[-1]
+        assert build.argv[build.argv.index("--tag") + 1] == expected
 
 
 def test_a_plan_warns_when_the_drive_is_too_small(installers, debian, tmp_path, monkeypatch):

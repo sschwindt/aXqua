@@ -10,3 +10,9 @@ the result in the profile of this computer (:mod:`.runner`).
 ``axqua install`` is the command (:mod:`axqua.installcli`); the installation wizards of
 the QGIS plugin call it.
 """
+
+#: The version of TELEMAC that an installation builds, on Linux (passed to the installer
+#: scripts, whose own default is older) and in Windows itself. v9.1.2 is the bugfix
+#: release of 2026-10-01 after v9.1.1, with which aXqua was developed and tested (the
+#: user's order of 2026-12-09); the scripts build both the same way.
+TELEMAC_TAG = "v9.1.2"

@@ -28,13 +28,16 @@ import tarfile
 import urllib.request
 from pathlib import Path
 
+from axqua.install import TELEMAC_TAG
+
 __all__ = ["BUILD", "BUILD_MPI", "METIS_URL", "MSMPI_FILES", "MSMPI_URL", "REPOSITORY", "SCRIPT", "SCRIPT_MPI", "TAG",
            "activation_hooks", "build_dir", "cmd_line", "compiler_env", "configure_argv", "environment_script",
            "main", "metis_dir", "msmpi_dir", "script_name"]
 
-#: Where the source code of TELEMAC is published, and the version this route was tested with.
+#: Where the source code of TELEMAC is published, and the version this route builds (the
+#: route was tested with v9.1.1; v9.1.2 is its bugfix release, see :data:`axqua.install.TELEMAC_TAG`).
 REPOSITORY = "https://gitlab.pam-retd.fr/otm/telemac-mascaret.git"
-TAG = "v9.1.1"
+TAG = TELEMAC_TAG
 #: The build configuration below ``builds``, and the environment script below ``configs``: sequential, and with MPI.
 BUILD = "win64-seq"
 SCRIPT = "pysource.win.bat"

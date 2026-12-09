@@ -47,7 +47,9 @@ from typing import Any
 from axqua.core.diagnostics import ERROR, WARNING, Finding
 # One constant for the release the profile check accepts and the release that is installed.
 from axqua.core.profile import OPENFOAM_RELEASE
+from axqua.install import TELEMAC_TAG
 from axqua.install import host as hosts
+from axqua.install import visit_compat
 
 __all__ = ["BUNDLED", "ENV_INSTALLERS", "PINNED", "REPOSITORY", "SCOPES", "SYSTEM_PATH",
            "TARGETS", "TITLES",
@@ -106,6 +108,20 @@ TELEMAC_SCRIPTS = {
 }
 OPENFOAM_DIR = "OpenFOAM-installer"
 PARAVIEW = Path("/usr/bin/paraview")
+
+#: Packages an installer script names that its build does not use, per target. Where the
+#: package sources do not offer one, a plan says so in a note instead of a warning that
+#: sends the user to an administrator for nothing.
+UNUSED_PACKAGES = {
+    "telemac": {
+        "libparmetis-dev": "the TELEMAC configuration links METIS and not ParMETIS, "
+                           "which Debian 13 and Ubuntu 26.04 no longer offer",
+    },
+    # Ubuntu 26.04 calls it libxml2-16, whose libxml2.so.16 VisIt cannot use; the step
+    # of visit_compat adds the libxml2.so.2 VisIt needs to its own folder.
+    **{target: {"libxml2": "VisIt gets the libxml2.so.2 it needs from the step that adds "
+                           "its libraries"} for target in ("openfoam", "postprocessors")},
+}
 
 #: Free space below which a plan warns, in GiB.
 DISK_GB = {"telemac": 10, "openfoam": 4, "openfoam-source": 20, "postprocessors": 4}
@@ -1115,6 +1131,11 @@ def plan(target: str, options: Options | None = None, *,
             "On a system that is built on one of these, name its base with --base. "
             "Otherwise install the program by hand and enter it in the profile.")
         return out
+    if host.newer:
+        add(WARNING, "axqua.install.newer_system", host.newer_note(),
+            "If the installation stops with an error, Report issue sends the end of "
+            "its log. A package that the newer release no longer offers is named "
+            "on this tab.")
     if hasattr(os, "geteuid") and os.geteuid() == 0:
         add(ERROR, "axqua.install.as_root",
             "the installers refuse to run as the user root",
@@ -1190,10 +1211,15 @@ def plan(target: str, options: Options | None = None, *,
                 f"{len(out.missing)} of {len(out.needed)} system packages are not "
                 "installed: " + " ".join(out.missing), remedy,
                 where=f"{subject}.packages")
-        if out.unavailable:
+        unused = UNUSED_PACKAGES.get(target, {})
+        for name in [n for n in out.unavailable if n in unused]:
+            out.notes.append(f"The package sources of this system do not offer {name}, "
+                             f"which the installation does not need: {unused[name]}.")
+        needed_but_gone = [n for n in out.unavailable if n not in unused]
+        if needed_but_gone:
             add(WARNING, "axqua.install.packages_unavailable",
                 "the package sources of this system do not offer: "
-                + " ".join(out.unavailable),
+                + " ".join(needed_but_gone),
                 "The installation may still work if another package provides the "
                 "same files. Otherwise an administrator has to add a package source.",
                 where=f"{subject}.packages")
@@ -1333,9 +1359,9 @@ def _plan_telemac(out: Plan, checkout: Path, add) -> None:
     if _which("git") and _which("git-lfs"):
         # The script does this itself only together with the system packages.
         out.steps.append(Step("Prepare Git for large files", ["git", "lfs", "install"]))
-    argv = ["/bin/bash", str(checkout / script[0]), "--root", str(root), "--skip-apt"]
-    if out.options.tag:
-        argv += ["--tag", out.options.tag]
+    # Always named: the scripts' own default is an older version than aXqua installs.
+    argv = ["/bin/bash", str(checkout / script[0]), "--root", str(root), "--skip-apt",
+            "--tag", out.options.tag or TELEMAC_TAG]
     if out.options.salome:
         argv += ["--salome-tar", str(out.options.salome)]
     # The binary files of the example cases and the manuals are 1,500 files in Git LFS,
@@ -1349,7 +1375,7 @@ def _plan_telemac(out: Plan, checkout: Path, add) -> None:
                           env={} if choice == "all" else {"GIT_LFS_SKIP_SMUDGE": "1"}))
     out.outputs["solvers.telemac.setup_script"] = str(home / "configs" / script[1])
     out.expects.append(str(home / "builds" / "*" / "bin" / "telemac2d"))
-    out.notes.append(f"TELEMAC is installed in {home}.")
+    out.notes.append(f"TELEMAC {out.options.tag or TELEMAC_TAG} is installed in {home}.")
     if choice == "inputs":
         out.steps.append(Step(
             "Download the input files of the example cases",
@@ -1562,6 +1588,7 @@ def _plan_openfoam(out: Plan, checkout: Path, add) -> None:
         out.outputs["postprocessors.visit"] = str(
             prefix / "apps" / f"visit-*-{out.host.base}" / "bin" / "visit")
         out.optional_outputs.append("postprocessors.visit")
+        _visit_libraries(out, prefix)
     out.notes.append("Installed are sediDriftFoam, sediDriftFoam2, the stage-discharge "
                      "outflow boundary of the BAW"
                      + (", ParaView and VisIt." if visit else
@@ -1570,6 +1597,24 @@ def _plan_openfoam(out: Plan, checkout: Path, add) -> None:
         out.notes.append("VisIt is not installed, as selected. " + VISIT_RECOMMENDED
                          + " It can be added at any time with the installation of "
                          "ParaView and VisIt.")
+
+
+def _visit_libraries(out: Plan, prefix: Path) -> None:
+    """After VisIt, the libraries of its base system that this newer system lacks
+    (:mod:`axqua.install.visit_compat`). Optional: without them VisIt does not start,
+    but the rest of the installation stands."""
+    lacking = visit_compat.lacking(out.host.base)
+    if not lacking:
+        return
+    out.steps.append(Step(
+        "Add the libraries VisIt needs",
+        [sys.executable, "-B", "-m", visit_compat.__name__, str(prefix),
+         out.host.base],
+        optional=True))
+    out.notes.append(
+        "This system no longer has " + ", ".join(lacking) + ", which VisIt's build for "
+        f"{hosts.BASES.get(out.host.base, out.host.base)} needs; the library of that "
+        "release is added to VisIt's own folder, and the system is not changed.")
 
 
 def _plan_postprocessors(out: Plan, checkout: Path, add) -> None:
@@ -1592,6 +1637,7 @@ def _plan_postprocessors(out: Plan, checkout: Path, add) -> None:
     argv = [python, "-I", "-B", "-c", VISIT_DRIVER, str(checkout / OPENFOAM_DIR),
             str(prefix), out.host.base]
     out.steps.append(Step("Download and install VisIt", argv))
+    _visit_libraries(out, prefix)
     out.outputs["postprocessors.visit"] = str(
         prefix / "apps" / f"visit-*-{out.host.base}" / "bin" / "visit")
     # VisIt is what this target installs, so only ParaView may be missing.

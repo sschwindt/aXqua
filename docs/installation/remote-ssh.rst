@@ -3,7 +3,7 @@
 Installation over ssh without administrator rights
 ==================================================
 
-This page installs aXqua on a remote Linux computer of the Debian family (Debian 12, Ubuntu 24.04, Linux Mint 22) through ``ssh``, for a user without administrator rights (no ``sudo``). Everything is installed into the home folder of that user. The page assumes that:
+This page installs aXqua on a remote Linux computer of the Debian family (Debian 12, Ubuntu 24.04, Linux Mint 22, or a newer release of them) through ``ssh``, for a user without administrator rights (no ``sudo``). Everything is installed into the home folder of that user. The page assumes that:
 
 * QGIS 3.44 or newer is installed on the remote computer,
 * an administrator has installed the system packages that aXqua and the simulation software require (compilers, MPI, graphics libraries), or can be asked to install them, and
