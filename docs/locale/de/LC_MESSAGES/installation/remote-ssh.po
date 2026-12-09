@@ -1,0 +1,284 @@
+# German translation of the aXqua documentation, page installation/remote-ssh.
+# Written by docs/i18n/translate.py. An entry with the comment "machine translation" is
+# translated again when its English text changes. Delete that comment after reviewing an
+# entry, and the translation is kept as long as the English text stays the same.
+msgid ""
+msgstr ""
+"Project-Id-Version: aXqua\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# machine translation: argos 8e40e3d224ca
+msgid "Installation over ssh without administrator rights"
+msgstr "Installation über ssh ohne Administratorrechte"
+
+# machine translation: argos 478ffbf110eb
+msgid "This page installs aXqua on a remote Linux computer of the Debian family (Debian 12, Ubuntu 24.04, Linux Mint 22) through ``ssh``, for a user without administrator rights (no ``sudo``). Everything is installed into the home folder of that user. The page assumes that:"
+msgstr "Diese Seite installiert aXqua auf einem entfernten Linux-Computer der Debian-Familie (Debian 12, Ubuntu 24.04, Linux Mint 22) über ``ssh``, für einen Benutzer ohne Administratorrechte (no ``sudo``). Alles ist in den Home-Ordner dieses Benutzers installiert. Die Seite geht davon aus, dass:"
+
+# machine translation: argos 99486e98f770
+msgid "QGIS 3.44 or newer is installed on the remote computer,"
+msgstr "QGIS 3.44 oder neuer wird auf dem Remote-Computer installiert,"
+
+# machine translation: argos fbadd79c39db
+msgid "an administrator has installed the system packages that aXqua and the simulation software require (compilers, MPI, graphics libraries), or can be asked to install them, and"
+msgstr "ein Administrator hat die Systempakete installiert, die aXqua und die Simulationssoftware benötigen (Komppiler, MPI, Grafikbibliotheken), oder kann gebeten werden, sie zu installieren, und"
+
+# machine translation: argos e4808afcb7ce
+msgid "the ``ssh`` server of the remote computer allows X forwarding, so that the windows of programs on the remote computer open on the local screen."
+msgstr "Der ``ssh`` Server des Remotecomputers ermöglicht X-weiterleitung, so dass die Fenster der Programme auf dem Remotecomputer auf dem lokalen Bildschirm geöffnet werden."
+
+# machine translation: argos 3dbc86645131
+msgid "Replace ``<user>`` and ``<host>`` with the user name and the name or IP address of the remote computer. Every block of commands is typed into the terminal of the ``ssh`` connection, unless the text says otherwise."
+msgstr "Ersetzen Sie ``<user>`` und ``<host>`` mit dem Benutzernamen und dem Namen oder der IP-Adresse des Remotecomputers. Jeder Befehlsblock wird in die Terminal der ``ssh``-Verbindung eingegeben, es sei denn, der Text sagt etwas anderes."
+
+# machine translation: argos bb1b13d33cf3
+msgid "Connect with X forwarding"
+msgstr "Verbindung mit X Weiterleitung"
+
+# machine translation: argos 992990ddf231
+msgid "The local computer needs an X server to show the windows of the remote computer. A Linux desktop has one; macOS needs XQuartz, and Windows an X server such as VcXsrv or MobaXterm. Open a terminal on the local computer and connect:"
+msgstr "Der lokale Computer benötigt einen X-Server, um die Fenster des Remote-Computers anzuzeigen. Ein Linux-Desktop hat einen; macOS benötigt XQuartz, und Windows einen X-Server wie VcXsrv oder MobaXterm. Öffnen Sie eine Terminal auf dem lokalen Computer und verbinden Sie:"
+
+# machine translation: argos 851351237e86
+msgid "The option ``-X`` forwards the windows of the remote programs to the local screen. ``-C`` additionally compresses the connection, which makes QGIS faster over a slow network (``ssh -XC <user>@<host>``). If QGIS windows do not open with ``-X``, try ``-Y`` (trusted forwarding). Check that forwarding works:"
+msgstr "Die Option ``-X`` leitet die Fenster der Remote-Programme auf den lokalen Bildschirm. ``-C`` komprimiert zusätzlich die Verbindung, die QGIS über ein langsames Netzwerk schneller macht (``ssh -XC <user>@<host>``). Wenn QGIS-Fenster nicht mit ``-X`` öffnen, versuchen Sie ``-Y`` (vertrauen). Überprüfen Sie, ob die Weiterleitung funktioniert:"
+
+# machine translation: argos fdf431614b24
+msgid "An empty line means that X forwarding is off: either the connection was opened without ``-X``, or the ``ssh`` server does not allow it (``X11Forwarding no``), which only the administrator can change. Without X forwarding, the backend and the simulation software can still be installed from the terminal, but QGIS and the plugin cannot be used."
+msgstr "Eine leere Zeile bedeutet, dass X-weiterleitung ausgeschaltet ist: entweder wurde die Verbindung ohne ``-X`` geöffnet, oder der ``ssh``-Server erlaubt es nicht (``X11Forwarding no``), die nur der Administrator ändern kann. Ohne X-weiterleitung können die Backend und die Simulationssoftware noch von der Terminal installiert werden, aber QGIS und das Plugin können nicht verwendet werden."
+
+# machine translation: argos 83edae158cba
+msgid "Check the remote computer"
+msgstr "Überprüfen Sie den Remote-Computer"
+
+# machine translation: argos b558640c037a
+msgid "The following checks show whether the remote computer is ready. None of them changes anything."
+msgstr "Die folgenden Kontrollen zeigen, ob der Remotecomputer bereit ist. Keiner von ihnen ändert alles."
+
+# machine translation: argos dffddbc3c42f
+msgid "**QGIS and free space:**"
+msgstr "**QGIS und Freiraum:**"
+
+# machine translation: argos a1fd77175111
+msgid "The home folder needs a few GB for Miniforge and aXqua (several more for the Bayesian calibration, which installs PyTorch), about 2.5 GB for TELEMAC, and about 20 GB for OpenFOAM compiled from its source code. On a computer of an institution, the home folder may have a quota that is smaller than the free space of the disk; ``quota -s`` shows it where quotas are used."
+msgstr "Der Home-Ordner benötigt ein paar GB für Miniforge und aXqua (mehr für die Bayesische Kalibrierung, die PyTorch installiert), etwa 2,5 GB für TELEMAC, und etwa 20 GB für OpenFOAM aus seinem Quellcode kompiliert. Auf einem Computer einer Institution kann der Home-Ordner eine Quote haben, die kleiner ist als der freie Speicherplatz der Festplatte; ``quota -s`` zeigt sie dort an, wo Quoten verwendet werden."
+
+# machine translation: argos c899eb5bd504
+msgid "**Graphics libraries of the mesh generator:** gmsh requires graphics libraries of the operating system, also when it meshes without a window. The following loop prints every library that is missing, and nothing when all of them are installed:"
+msgstr "**Graphics Bibliotheken des Rechennetz-Generators:** gmsh erfordert Grafikbibliotheken des Betriebssystems, auch wenn es Rechennetze ohne Fenster. Die folgende Schleife druckt jede Bibliothek, die fehlt, und nichts, wenn sie alle installiert sind:"
+
+# machine translation: argos 4646e5b27d90
+msgid "``ldconfig`` is called with its folder ``/sbin`` because on Debian that folder is not on the search path of a user without administrator rights, and a plain ``ldconfig`` would report ``command not found``. If a library is missing, ask the administrator to install the packages named in :doc:`qgis-plugin` (box *Linux computers without a desktop*)."
+msgstr "``ldconfig`` wird mit seinem Ordner ``/sbin`` aufgerufen, denn auf Debian ist dieser Ordner nicht auf dem Suchpfad eines Benutzers ohne Administratorrechte, und eine schlichte ``ldconfig`` würde ``command not found`` melden. Wenn eine Bibliothek fehlt, bitten Sie den Administrator, die Pakete unter :doc:`qgis-plugin` (Feld *Linux computers without a desktop*) zu installieren."
+
+# machine translation: argos c27e76a409df
+msgid "Install the aXqua program (backend)"
+msgstr "Installieren Sie das aXqua Programm (Backend)"
+
+# machine translation: argos 00fe203c4792
+msgid "Without administrator rights, the package ``python3-venv`` cannot be installed, so the program goes into a Python environment of Miniforge in the home folder, which requires no administrator rights. If ``ls ~/miniforge3`` lists a folder, Miniforge is installed already: skip the lines ``curl`` and ``bash`` below and run the others."
+msgstr "Ohne Administratorrechte kann das Paket ``python3-venv`` nicht installiert werden, so dass das Programm in eine Python-Umgebung von Miniforge im Home-Ordner geht, die keine Administratorrechte erfordert. Wenn ``ls ~/miniforge3`` einen Ordner auflistet, ist Miniforge bereits installiert: Überspringen Sie die Zeilen ``curl`` und ``bash`` unter und führen Sie die anderen."
+
+# machine translation: argos 2c4666312a7d
+msgid "What the lines do:"
+msgstr "Was die Linien tun:"
+
+# machine translation: argos e26d8cc52ef7
+msgid "``curl`` downloads the installer for the processor of the remote computer. Where ``curl`` is missing, ``wget`` with the same address does the same."
+msgstr "``curl`` lädt das Installationsprogramm für den Prozessor des Remotecomputers herunter. Wenn ``curl`` fehlt, ist ``wget`` mit derselben Adresse gleich."
+
+# machine translation: argos aeb101f51557
+msgid "``bash ... -b -p ~/miniforge3`` installs Miniforge without questions into ``~/miniforge3``, and therefore does not set up the shell. The two ``init`` lines do that: ``conda init`` for ``conda activate``, and ``mamba shell init`` for ``mamba activate``. Without the second, ``mamba activate`` fails with ``Shell not initialized``, and the next ``pip install`` installs aXqua into the wrong environment."
+msgstr "``bash ... -b -p ~/miniforge3`` installiert Miniforge ohne Fragen in ``~/miniforge3`` und baut daher die Shell nicht ein. Die beiden ``init``-Zeilen tun dies: ``conda init``\\ für ``conda activate`` und ``mamba shell init`` für ``mamba activate``. Ohne die zweite fehlschlägt ``mamba activate`` ``Shell not initialized`` und der nächste ``pip install`` installiert aXqua in die falsche Umgebung."
+
+# machine translation: argos d8d2b9233bc0
+msgid "``auto_activate_base false`` keeps a new terminal free of any environment, which QGIS requires (see below)."
+msgstr "``auto_activate_base false`` hält eine neue Terminal frei von jeder Umgebung, die QGIS benötigt (siehe unten)."
+
+# machine translation: argos e62544fe2001
+msgid "Then create the environment and install aXqua:"
+msgstr "Erstellen Sie dann die Umgebung und installieren Sie aXqua:"
+
+# machine translation: argos 8528752d27ad
+msgid "After ``mamba activate``, the prompt begins with ``(axqua-env)``. ``which axqua`` prints ``/home/<user>/miniforge3/envs/axqua-env/bin/axqua``; a path without ``envs/axqua-env`` means that ``pip`` installed aXqua into another environment. For the Bayesian calibration, also run ``pip install \"axqua[calibration]\"`` (installing the CPU version of PyTorch first saves several GB, see :doc:`qgis-plugin`)."
+msgstr "Nach ``mamba activate`` beginnt die Aufforderung mit ``(axqua-env)``.``which axqua`` prints ``/home/<user>/miniforge3/envs/axqua-env/bin/axqua``; ein Pfad ohne ``envs/axqua-env`` bedeutet, dass ``pip`` aXqua in eine andere Umgebung installiert ist. Für die Bayesian-Kalibrierung laufen auch ``pip install \"axqua[calibration]\"`` (die CPU-Version von PyTorch speichert zunächst mehrere GB, siehe :doc:`qgis-plugin`)."
+
+# machine translation: argos d4efb798b959
+msgid "Where ``python3 -c \"import ensurepip\"`` prints no error, the package ``python3-venv`` is installed, and the route without Miniforge in :doc:`qgis-plugin` works as well. ``python3 -m venv --help`` is no test for the package: it also works without it, and only the creation of the environment fails."
+msgstr "Wenn ``python3 -c \"import ensurepip\"`` keinen Fehler ausdruckt, wird das Paket ``python3-venv`` installiert und die Route ohne Miniforge in :doc:`qgis-plugin` funktioniert auch. ``python3 -m venv --help`` ist kein Test für das Paket: es funktioniert auch ohne es, und nur die Schaffung der Umwelt scheitert."
+
+# machine translation: argos 806dd6f69677
+msgid "Install the aXqua plugin"
+msgstr "Installieren Sie das aXqua Plugin"
+
+# machine translation: argos 2bfa5fc0369d
+msgid "QGIS of the operating system does not start correctly from a terminal in which a conda environment is active: its Python then reads the libraries of the environment, QGIS reports ``Couldn't load SIP module`` and disables Python, and with it every plugin. Leave the environment before QGIS is started:"
+msgstr "QGIS des Betriebssystems startet nicht korrekt von einem Terminal, in dem eine conda-Umgebung aktiv ist: sein Python liest dann die Bibliotheken der Umgebung, QGIS meldet ``Couldn't load SIP module`` und deaktiviert Python und damit jedes Plugin. Lassen Sie die Umgebung, bevor QGIS gestartet wird:"
+
+# machine translation: argos 4e625db7831f
+msgid "The QGIS window opens on the local screen. Install the plugin as described in :doc:`qgis-plugin`: *Plugins > Manage and Install Plugins*, search for **aXqua**, *Install Plugin*. QGIS installs plugins into the profile folder of QGIS in the home folder, so no administrator rights are required."
+msgstr "Das QGIS-Fenster öffnet auf dem lokalen Bildschirm. Installieren Sie das Plugin wie unter :doc:`qgis-plugin`:*Plugins > Manage and Install Plugins*, suchen Sie nach **aXqua**, *Install Plugin*. QGIS installiert Plugins in den Profilordner von QGIS im Home-Ordner, so dass keine Administratorrechte erforderlich sind."
+
+# machine translation: argos fea3cb74ec83
+msgid "If the remote computer cannot reach the QGIS plugin repository, download the plugin ``axqua-qgis-<version>.zip`` of a `release on GitHub <https://github.com/sschwindt/aXqua/releases>`_ on the local computer, copy it to the remote computer with a terminal of the **local** computer, and select it with *Install from ZIP* in the same window of QGIS:"
+msgstr "Wenn der Remote-Computer das QGIS-Plugin-Repository nicht erreichen kann, laden Sie das Plugin ``axqua-qgis-<version>.zip`` eines `Veröffentlichung auf GitHub <https://github.com/sschwindt/aXqua/releases>`_ auf dem lokalen Computer herunter, kopieren Sie es an den Remote-Computer mit einem Terminal des **Ort**-Computers und wählen Sie es mit *Install from ZIP* im gleichen Fenster von QGIS:"
+
+# machine translation: argos 8ce88a351b69
+msgid "Then connect the plugin to the program: open the aXqua panel and click *Check* on the *Configuration* tab. The plugin finds the program in the conda environments of the home folder by itself. If it does not, enter the path that ``which axqua`` printed in *aXqua > Settings* and click *Test* (:ref:`find-the-axqua-path`)."
+msgstr "Dann verbinden Sie das Plugin mit dem Programm: Öffnen Sie das aXqua Panel und klicken Sie auf *Check* *Configuration* Registerkarte. Das Plugin findet das Programm in den conda-Umgebungen der Home-Ordner von sich aus. Wenn nicht, geben Sie den Pfad ein, den ``which axqua`` gedruckt in *aXqua > Settings* und klicken Sie auf *Test* (:ref:`find-the-axqua-path`)."
+
+# machine translation: argos 06703e4f8a09
+msgid "Keep jobs running after the connection is closed"
+msgstr "Halten Sie Jobs, die nach dem Schließen der Verbindung laufen"
+
+# machine translation: argos 09717fd25388
+msgid "A closed ``ssh`` connection ends QGIS and every program started in its terminal. What aXqua starts outlives the connection in one of two ways:"
+msgstr "Eine geschlossene ``ssh``-Verbindung beendet QGIS und jedes Programm startete in seiner Terminal. Was aXqua startet die Verbindung in einer von zwei Möglichkeiten:"
+
+# machine translation: argos d5709c142855
+msgid "**Jobs** started from the plugin, such as simulations and calibrations (:ref:`plugin-job-execution`), run as services of the user's service manager of systemd. Without further settings, systemd stops this service manager, and every job in it, about ten seconds after the last connection of the user is closed."
+msgstr "**Jobs** startete vom Plugin, z.B. Simulationen und Kalibrierungen (:ref:`plugin-job-execution`) als Dienste des Service-Managers des Nutzers von systemd. Ohne weitere Einstellungen, systemd stoppt diesen Service-Manager und jeder Job in ihm, etwa zehn Sekunden nach der letzten Verbindung des Benutzers geschlossen."
+
+# machine translation: argos 47be956b1a08
+msgid "**Installations**, and jobs with the launcher ``posix``, are detached programs. They outlive the connection unless the computer ends every program of a user at the logout."
+msgstr "**Installationen** und Jobs mit dem Launcher ``posix`` sind abgelöste Programme. Sie überleben die Verbindung, es sei denn, der Computer endet jedes Programm eines Benutzers am Logout."
+
+# machine translation: argos 6ecc050db572
+msgid "**Lingering** keeps the service manager running, and every user can switch it on for their own account without administrator rights:"
+msgstr "**Lingering** hält den Service-Manager laufen, und jeder Benutzer kann es für sein eigenes Konto ohne Administratorrechte einschalten:"
+
+# machine translation: argos 29386b7003c6
+msgid "With ``Linger=yes``, jobs started from the plugin outlive the connection. If ``enable-linger`` is refused, the administrator has restricted it. Then either ask the administrator to run ``loginctl enable-linger <user>``, or let aXqua run jobs as detached programs: set ``launcher`` in the ``jobs`` block of the profile to ``posix`` (:ref:`plugin-job-execution`), or type ``export AXQUA_LAUNCHER=posix`` in the terminal before ``qgis &``. If ``systemctl --user is-system-running`` prints ``Failed to connect to bus``, the computer has no service manager for users, and aXqua runs every job as a detached program without any setting."
+msgstr "Mit ``Linger=yes``, Jobs gestartet aus dem Plugin outlive die Verbindung. Wenn ``enable-linger`` abgelehnt wird, hat der Administrator es eingeschränkt. Dann bitten Sie den Administrator, ``loginctl enable-linger <user>`` zu führen oder aXqua als abgelöste Programme Jobs ausführen zu lassen: setzen Sie ``launcher`` im ``jobs``-Block des Profils an ``posix`` (:ref:`plugin-job-execution`) oder geben Sie ``export AXQUA_LAUNCHER=posix`` in der Terminal vor ``qgis &`` ein. Wenn ``systemctl --user is-system-running`` druckt ``Failed to connect to bus``, hat der Computer keinen Service-Manager für Benutzer, und aXqua führt jeden Job als freistehendes Programm ohne jede Einstellung."
+
+# machine translation: argos df373c9bcac7
+msgid "**Test for detached programs:** The following lines start a program that waits for ten minutes, detached like an installation, and then close the connection:"
+msgstr "**Test für abgelöste Programme:** Die folgenden Zeilen starten ein Programm, das auf zehn Minuten wartet, abgelöst wie ein Installation, und schließen Sie dann die Verbindung:"
+
+# machine translation: argos 8d6a22f8d014
+msgid "After one minute, connect again with ``ssh <user>@<host>`` and check that the program still runs:"
+msgstr "Nach einer Minute, verbinden Sie sich wieder mit ``ssh <user>@<host>`` und überprüfen Sie, ob das Programm noch läuft:"
+
+# machine translation: argos 86f326ce5da9
+msgid "The program ends by itself after ten minutes. A number means that installations, jobs with the launcher ``posix``, and the screen sessions described below outlive the connection. No number means that the computer ends every program of the login at the logout (the setting ``KillUserProcesses`` of systemd). Programs of the service manager are exempt from this setting, so with ``Linger=yes``:"
+msgstr "Das Programm endet selbst nach zehn Minuten. Eine Nummer bedeutet, dass Installationen, Jobs mit dem Launcher ``posix`` und die unten beschriebenen Bildschirmsitzungen die Verbindung überleben. Keine Nummer bedeutet, dass der Computer jedes Programm der Anmeldung bei der Anmeldung beendet (die Einstellung ``KillUserProcesses`` von systemd). Programme des Service-Managers sind von dieser Einstellung, also mit ``Linger=yes``:"
+
+# machine translation: argos 0e33f80d991f
+msgid "jobs started from the plugin still outlive the connection, as long as the launcher is not ``posix``, and"
+msgstr "Stellen, die vom Plugin gestartet wurden, bewegen die Verbindung noch, solange der Launcher nicht ``posix`` ist, und"
+
+# machine translation: argos 4d029ceca065
+msgid "an installation outlives it only when it is started in a screen session that belongs to the service manager (see below), with ``axqua install start telemac --foreground``. An installation started from the wizard in QGIS ends with the connection."
+msgstr "Eine Installation belebt es nur, wenn es in einer Bildschirmsitzung gestartet wird, die zum Service Manager (siehe unten) gehört, mit ``axqua install start telemac --foreground``. Eine Installation startete vom Assistenten in QGIS mit der Verbindung."
+
+# machine translation: argos f90d47636567
+msgid "Without lingering, nothing outlives the connection on such a computer: keep the connection open while a job or an installation runs, or ask the administrator."
+msgstr "Ohne lingering, nichts überlebt die Verbindung auf einem solchen Computer: halten Sie die Verbindung offen, während ein Job oder ein Installation läuft, oder fragen Sie den Administrator."
+
+# machine translation: argos 75ebab6c3f0a
+msgid "**Terminal commands in a screen session:** A command typed in the terminal runs only as long as the connection, for example a script of a case (``python run_Bayes_cal.py``) or an installation followed with ``--foreground``. The program ``screen`` keeps a terminal session running on the remote computer after the connection is closed: the session is sent to the background and fetched again later, also from a new connection. Check whether ``screen`` is installed:"
+msgstr "**Terminal Befehle in einer Bildschirmsitzung:** Ein in der Terminal eingegebener Befehl läuft nur so lange wie die Verbindung, z.B. ein Skript eines Falls (``python run_Bayes_cal.py``) oder ein Installation gefolgt von ``--foreground``. Das Programm ``screen`` hält eine Terminal-Sitzung, die auf dem Remotecomputer läuft, nachdem die Verbindung geschlossen ist: Die Sitzung wird an den Hintergrund gesendet und später wieder abgeholt, auch von einer neuen Verbindung. Prüfen Sie, ob ``screen`` installiert ist:"
+
+# machine translation: argos 60dbe1e5f350
+msgid "If it prints nothing, install ``screen`` from conda-forge into an environment of its own, which requires no administrator rights, and link the program into the folder ``~/.local/bin``:"
+msgstr "Wenn es nichts ausdruckt, installieren Sie ``screen`` von conda-forge in eine eigene Umgebung, die keine Administratorrechte erfordert und verlinken Sie das Programm in den Ordner ``~/.local/bin``:"
+
+# machine translation: argos 3e5fd04b0358
+msgid "At the login, Debian, Ubuntu and Linux Mint put ``~/.local/bin`` on the search path when the folder exists, so connect again: ``command -v screen`` then prints ``/home/<user>/.local/bin/screen``. If it still prints nothing, add the folder to the search path once with ``echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.bashrc`` and connect again."
+msgstr "Beim Login setzen Debian, Ubuntu und Linux Mint ``~/.local/bin`` auf den Suchpfad, wenn der Ordner vorhanden ist, so verbinden Sie sich wieder: ``command -v screen`` Dann druckt ``/home/<user>/.local/bin/screen``. Wenn es noch nichts ausdruckt, fügen Sie den Ordner einmal mit ``echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.bashrc`` an den Suchpfad und verbinden Sie sich wieder."
+
+# machine translation: argos e91ad18f9a59
+msgid "The ``screen`` of the operating system keeps its sessions in ``/run/screen`` and the one of conda-forge in ``~/.screen``, so neither of them sees the sessions of the other. Always use the same one."
+msgstr "Die ``screen`` des Betriebssystems hält seine Sitzungen unter ``/run/screen`` und die von conda-forge in ``~/.screen``, so dass keiner von ihnen die Sitzungen der anderen sieht. Verwenden Sie immer dasselbe."
+
+# machine translation: argos b8cf4c77d1ff
+msgid "Command or keys"
+msgstr "Befehl oder Schlüssel"
+
+# machine translation: argos 405089c38856
+msgid "Function"
+msgstr "Funktion"
+
+# machine translation: argos 9674258dd52b
+msgid "Start a new session with the name ``axqua``. In the session, activate the environment (``mamba activate axqua-env``) and start the command."
+msgstr "Starten Sie eine neue Session mit dem Namen ``axqua``. In der Sitzung aktivieren Sie die Umgebung (``mamba activate axqua-env``) und starten Sie den Befehl."
+
+# machine translation: argos c98fa3ed6c05
+msgid "The same, for a computer on which the test above printed no number. With ``Linger=yes``, the session then belongs to the service manager and outlives the connection."
+msgstr "Dasselbe gilt für einen Computer, auf dem der obige Test keine Nummer gedruckt hat. Mit ``Linger=yes`` gehört die Sitzung dann zum Service Manager und überlebt die Verbindung."
+
+# machine translation: argos ba7e2772ed26
+msgid ":kbd:`Ctrl+A`, then :kbd:`D`"
+msgstr ":kbd:`Ctrl+A`, dann :kbd:`D`"
+
+# machine translation: argos a628a6217970
+msgid "Send the session to the background (detach). The command continues, and the connection can be closed."
+msgstr "Senden Sie die Sitzung an den Hintergrund (Deteach). Der Befehl geht weiter und die Verbindung kann geschlossen werden."
+
+# machine translation: argos d3aa656c7364
+msgid "List the sessions, for example ``2425030.axqua (Detached)``. The number before the name is the id of the session."
+msgstr "Liste der Sitzungen, z.B. ``2425030.axqua (Detached)``. Die Nummer vor dem Namen ist die ID der Sitzung."
+
+# machine translation: argos 01a1b145543a
+msgid "Fetch the session again (reattach), by its name or by its id (``screen -r 2425030``)."
+msgstr "Erneut die Sitzung (Reattach), nach dem Namen oder nach der id (``screen -r 2425030``) einreichen."
+
+# machine translation: argos 4bce3ecf74af
+msgid "Fetch a session that is still listed as ``(Attached)``, for example after the connection broke off. A plain ``screen -r`` refuses such a session with ``There is no screen to be resumed``."
+msgstr "Rufen Sie eine Sitzung ab, die noch als ``(Attached)`` aufgeführt ist, zum Beispiel nach dem Abbrechen der Verbindung. Eine einfache ``screen -r`` lehnt eine solche Sitzung mit ``There is no screen to be resumed`` ab."
+
+# machine translation: argos ba7e2772ed26
+msgid ":kbd:`Ctrl+A`, then :kbd:`Esc`"
+msgstr ":kbd:`Ctrl+A`, dann :kbd:`Esc`"
+
+# machine translation: argos 6e2f3a380c14
+msgid "Scroll through earlier output with the arrow keys. :kbd:`Esc` returns to the command."
+msgstr "Scrollen Sie durch die frühere Ausgabe mit den Pfeiltasten. :kbd:`Esc` kehrt zum Befehl zurück."
+
+# machine translation: argos 47becc08e6e7
+msgid "End the session, typed in the session after the command has finished."
+msgstr "Beenden Sie die Sitzung, in der Sitzung eingegeben, nachdem der Befehl beendet ist."
+
+# machine translation: argos f6bb684633d0
+msgid "A screen session does not keep two things running. QGIS shows its windows on the local screen only through the connection, so it ends with the connection also in a screen session; start it again after connecting again. The jobs started from the plugin run outside the session, so for them lingering decides, as described above."
+msgstr "Eine Bildschirmsitzung hält nicht zwei Dinge laufen. QGIS zeigt seine Fenster auf dem lokalen Bildschirm nur durch die Verbindung, so endet es mit der Verbindung auch in einer Bildschirmsitzung; starten Sie es wieder nach dem Verbinden wieder. Die von dem Plugin gestarteten Jobs laufen außerhalb der Sitzung, so für sie lingering entscheidet, wie oben beschrieben."
+
+# machine translation: argos 535244e222fd
+msgid "Install the simulation software"
+msgstr "Installieren der Simulationssoftware"
+
+# machine translation: argos 59d143ea5ece
+msgid "Open the *Setup Wizard...* of TELEMAC on the *Configuration* tab, as described in :doc:`simulation-software`, with two rules for a computer without administrator rights:"
+msgstr "Öffnen Sie die *Setup Wizard...* von TELEMAC auf der *Configuration* Registerkarte, wie unter :doc:`simulation-software` beschrieben, mit zwei Regeln für einen Computer ohne Administratorrechte:"
+
+# machine translation: argos c3fd68def20a
+msgid "Keep *Install for* at *Me only*. *All users of this computer* requires the password of an administrator."
+msgstr "Behalten Sie *Install for* unter *Me only*.*All users of this computer* verlangt das Passwort eines Administrators."
+
+# machine translation: argos a167f70d760a
+msgid "On the *Check* tab, the box *REQUIRED USER ACTIONS in TERMINAL:* must be empty. If it lists missing packages, do not click *Run fixes*, which asks for a password that you do not have. Click *Copy the command* instead, send the command to the administrator, and click *Check again* after the administrator has installed the packages."
+msgstr "Auf der *Check* Registerkarte muss die Box *REQUIRED USER ACTIONS in TERMINAL:* leer sein. Wenn es fehlende Pakete auflistet, klicken Sie nicht auf *Run fixes*, was ein Passwort verlangt, das Sie nicht haben. Klicken Sie stattdessen auf *Copy the command*, senden Sie den Befehl an den Administrator und klicken Sie auf *Check again*, nachdem der Administrator die Pakete installiert hat."
+
+# machine translation: argos 831f665514fb
+msgid "Then click *Install*. The installation is a process of its own, so QGIS and the ``ssh`` connection can be closed while it runs, where the test for detached programs above printed a number. Where it printed none, install from the terminal in a screen session of the service manager instead (see above). To see its progress, connect again, start QGIS and open the wizard again. OpenFOAM and the postprocessors are installed in the same way."
+msgstr "Klicken Sie dann auf *Install*. Die Installation ist ein Prozess der eigenen, so dass QGIS und die ``ssh``-Verbindung während der Laufzeit geschlossen werden können, wo der Test für abgelöste Programme oben eine Nummer gedruckt. Wenn sie keine gedruckt hat, installieren Sie stattdessen von der Terminal in einer Bildschirmsitzung des Service Managers (siehe oben). Um seinen Fortschritt zu sehen, wieder zu verbinden, starten Sie QGIS und öffnen Sie den Assistenten wieder. OpenFOAM und die Postprozessoren sind in gleicher Weise installiert."
+
+# machine translation: argos 61f7650823b9
+msgid "The same installation without QGIS, for example over ``ssh`` without X forwarding, is one command per program (:doc:`../automation/terminal-syntax`). Where the test for detached programs above printed a number, the installation runs on after the connection is closed. To follow it with ``--foreground`` beyond the connection, type the commands in a screen session; where the test printed no number, start that session with ``systemd-run --user --scope`` and type ``axqua install start telemac --foreground`` in it (see above). Start QGIS afterwards from a new connection, or type ``mamba deactivate`` first:"
+msgstr "Dasselbe Installation ohne QGIS, z.B. über ``ssh`` ohne X-weiterleitung, ist ein Befehl pro Programm (:doc:`../automation/terminal-syntax`). Wenn der Test für abgelöste Programme oben eine Nummer gedruckt hat, läuft die Installation nach dem Schließen der Verbindung weiter. Um es mit ``--foreground`` über die Verbindung hinaus zu verfolgen, geben Sie die Befehle in einer Bildschirmsitzung ein; wenn der Test keine Nummer gedruckt, starten Sie diese Sitzung mit ``systemd-run --user --scope`` und geben Sie ``axqua install start telemac --foreground`` darin ein (siehe oben). Starten Sie anschließend QGIS von einer neuen Verbindung oder geben Sie zuerst ``mamba deactivate`` ein:"
+
+# machine translation: argos c94e11893431
+msgid "Check the installation"
+msgstr "Überprüfen Sie die Installation"
+
+# machine translation: argos e9aac3cc75b0
+msgid "Click *Check* on the *Configuration* tab. The box *Simulation & postprocessing software* now shows the installation folders in the home folder in dark green, and the profile of the computer names them (:doc:`plugin-setup`). The Isar example tests the whole chain in a few minutes (:ref:`Example case <help-example-case>`):"
+msgstr "Klicken Sie auf *Check* auf die *Configuration* Registerkarte. Die Box *Simulation & postprocessing software* zeigt nun den Installationsordner im Home-Ordner in dunkelgrün und das Profil der Computernamen (:doc:`plugin-setup`). Das Isar-Beispiel testet die gesamte Kette in wenigen Minuten (:ref:`Beispiel Fall <help-example-case>`):"
+
+# machine translation: argos 008884c641f2
+msgid "Its guide ``README.md`` explains every step from the build to the result in QGIS."
+msgstr "Sein Guide ``README.md`` erklärt jeden Schritt vom Build bis zum Ergebnis in QGIS."
