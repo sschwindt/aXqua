@@ -142,7 +142,12 @@ def select_launcher(env: SolverEnvironment | None = None, *,
     run.
     """
     registry = _registry()
-    prefer = prefer or os.environ.get(ENV_LAUNCHER) or None
+    # "auto" is no choice, so the variable applies to it as to nothing at all. Read with
+    # `or` alone, the variable never applied: `submit` always passes at least "auto",
+    # a truthy string (review of 2026-12-09, after the ssh installation page told users
+    # to set it); a launcher named in the profile or on the command line still wins.
+    if not prefer or prefer == "auto":
+        prefer = os.environ.get(ENV_LAUNCHER) or prefer or None
 
     if env is not None and env.kind is EnvironmentKind.WSL and os.name == "nt":
         # aXqua runs in Windows and its solvers in WSL (the user's decision of 2026-11-06): the runner is this Windows aXqua, and every solver command crosses into the distribution through wsl.exe (SolverEnvironment never takes a WSL environment as entered). The wsl launcher started the Windows python.exe inside bash, where it does not exist (review of 2026-11-06).

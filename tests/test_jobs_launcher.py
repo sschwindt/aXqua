@@ -64,6 +64,23 @@ def test_systemd_is_preferred_when_it_is_available(monkeypatch):
     assert isinstance(select_launcher(SolverEnvironment()), SystemdUserLauncher)
 
 
+def test_the_environment_variable_overrides_auto_but_not_a_named_launcher(monkeypatch):
+    """`submit` passes "auto" when neither the command line nor the profile names a
+    launcher, and the variable used to be read only for an empty preference, so
+    ``AXQUA_LAUNCHER=posix`` never kept a job out of systemd (the ssh page relies on it)."""
+    monkeypatch.setattr(SystemdUserLauncher, "available",
+                        classmethod(lambda cls, env=None: True))
+    monkeypatch.setenv("AXQUA_LAUNCHER", "posix")
+    assert isinstance(select_launcher(SolverEnvironment(), prefer="auto"),
+                      PosixDetachedLauncher)
+    assert isinstance(select_launcher(SolverEnvironment()), PosixDetachedLauncher)
+    assert isinstance(select_launcher(SolverEnvironment(), prefer="systemd"),
+                      SystemdUserLauncher)
+    monkeypatch.setenv("AXQUA_LAUNCHER", "auto")
+    assert isinstance(select_launcher(SolverEnvironment(), prefer="auto"),
+                      SystemdUserLauncher)
+
+
 def test_an_unknown_launcher_name_is_refused_with_the_alternatives(monkeypatch):
     with pytest.raises(ConfigError) as excinfo:
         select_launcher(SolverEnvironment(), prefer="slurm")

@@ -31,6 +31,12 @@ OUTLINE: list[tuple[str, str, list[tuple[str, str, list[str] | None]]]] = [
         ("Plugin setup", "plugin-setup",
          ["Plugin profile", "Define solver bindings", "Job execution"]),
         ("Postprocessors", "postprocessors", ["VisIt", "ParaView"]),
+        # installing on a remote computer without sudo, the user's order of 2026-12-09
+        ("Installation over ssh without administrator rights", "remote-ssh",
+         ["Connect with X forwarding", "Check the remote computer",
+          "Install the aXqua program (backend)", "Install the aXqua plugin",
+          "Keep jobs running after the connection is closed",
+          "Install the simulation software", "Check the installation"]),
     ]),
     ("Usage", "usage/index", [
         # the names of the pages of the case settings (the user's corrections of
