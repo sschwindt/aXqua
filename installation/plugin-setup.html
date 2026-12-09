@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/installation/plugin-setup.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=d6a008b6"></script>
+      <script src="../_static/documentation_options.js?v=e15882dc"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -85,6 +85,16 @@
 <li class="toctree-l2"><a class="reference internal" href="postprocessors.html">Postprocessors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="postprocessors.html#visit">VisIt</a></li>
 <li class="toctree-l3"><a class="reference internal" href="postprocessors.html#paraview">ParaView</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="remote-ssh.html">Installation over ssh without administrator rights</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="remote-ssh.html#connect-with-x-forwarding">Connect with X forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="remote-ssh.html#check-the-remote-computer">Check the remote computer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="remote-ssh.html#install-the-axqua-program-backend">Install the aXqua program (backend)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="remote-ssh.html#install-the-axqua-plugin">Install the aXqua plugin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Keep jobs running after the connection is closed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="remote-ssh.html#install-the-simulation-software">Install the simulation software</a></li>
+<li class="toctree-l3"><a class="reference internal" href="remote-ssh.html#check-the-installation">Check the installation</a></li>
 </ul>
 </li>
 </ul>
@@ -506,7 +516,7 @@
 <p>Every simulation runs as a <strong>job</strong>: an independent process with its own folder, which continues when QGIS is closed. Two entries of the <code class="docutils literal notranslate"><span class="pre">jobs</span></code> block control how jobs are run:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">root</span></code> is the folder in which the job folders are created. Select a drive with sufficient free space, because the results of a single simulation can reach tens of gigabytes. Without this entry, jobs are written to the aXqua data folder of the user.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">launcher</span></code> is the method that detaches a job from QGIS. The default <code class="docutils literal notranslate"><span class="pre">auto</span></code> selects a suitable method for the operating system and rarely needs to be changed.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">launcher</span></code> is the method that detaches a job from QGIS. The default <code class="docutils literal notranslate"><span class="pre">auto</span></code> selects a suitable method for the operating system and rarely needs to be changed. On a Linux computer used over <code class="docutils literal notranslate"><span class="pre">ssh</span></code>, a job outlives the closed connection only with lingering switched on or with the launcher <code class="docutils literal notranslate"><span class="pre">posix</span></code> (<a class="reference internal" href="remote-ssh.html"><span class="doc">Installation over ssh without administrator rights</span></a>).</p></li>
 </ul>
 <p><a class="reference internal" href="../automation/batch-headless.html"><span class="doc">Batch-processing (headless)</span></a> describes jobs in detail.</p>
 </section>

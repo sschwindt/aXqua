@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/_modules/axqua/bayescal.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=5e2ce4b4"></script>
+      <script src="../../_static/documentation_options.js?v=69d46ede"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -83,6 +83,16 @@
 <li class="toctree-l2"><a class="reference internal" href="../../installation/postprocessors.html">Après traitement</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../installation/postprocessors.html#visit">VisIt</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../installation/postprocessors.html#paraview">ParaView</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../installation/remote-ssh.html">Installation sur ssh sans droits d’administrateur</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../installation/remote-ssh.html#connect-with-x-forwarding">Connectez-vous à la transmission X</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../installation/remote-ssh.html#check-the-remote-computer">Vérifiez l’ordinateur distant</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../installation/remote-ssh.html#install-the-axqua-program-backend">Installer le programme aXqua (backend)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../installation/remote-ssh.html#install-the-axqua-plugin">Installez l’extension aXqua</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Gardez tâches en cours après la fermeture de la connexion</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../installation/remote-ssh.html#install-the-simulation-software">Installez le logiciel de simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../installation/remote-ssh.html#check-the-installation">Vérifier l’installation</a></li>
 </ul>
 </li>
 </ul>
@@ -2233,22 +2243,100 @@
 
 
 
+<div class="viewcode-block" id="saved_outputs">
+<a class="viewcode-back" href="../../code/workflow.html#axqua.bayescal.saved_outputs">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">saved_outputs</span><span class="p">(</span><span class="n">folder</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""HydroBayesCal's table of the outputs of every saved run in *folder*, or None.</span>
+
+<span class="sd">    HydroBayesCal writes the outputs at the calibration points twice after every run,</span>
+<span class="sd">    one entry per run and point: ``&lt;dict_output_name&gt;-detailed.json`` with every</span>
+<span class="sd">    extraction quantity, which is what its own restart file holds, and</span>
+<span class="sd">    ``&lt;calibration quantities&gt;-detailed.json`` (the name of *folder*) with the</span>
+<span class="sd">    calibration quantities only. The first is the table; the second lacks the</span>
+<span class="sd">    extraction quantities a restart needs. The outputs of a validation are not part of</span>
+<span class="sd">    the calibration.</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigError</span>
+
+    <span class="n">folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>
+    <span class="n">extraction</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">folder</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*-detailed.json"</span><span class="p">)</span>
+                        <span class="k">if</span> <span class="s2">"validation"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span>
+                        <span class="ow">and</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">folder</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">-detailed.json"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">extraction</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">ConfigError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"more than one table of saved outputs in </span><span class="si">{</span><span class="n">folder</span><span class="si">}</span><span class="s2">: "</span>
+            <span class="o">+</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">extraction</span><span class="p">),</span> <span class="n">subject</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">folder</span><span class="p">),</span>
+            <span class="n">remedy</span><span class="o">=</span><span class="s2">"Move the tables that do not belong to this calibration out of the "</span>
+                   <span class="s2">"folder."</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">extraction</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">extraction</span> <span class="k">else</span> <span class="kc">None</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_outputs</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The outputs in *path*, ``{point: [{quantity: value} per run]}``."""</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigError</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">outputs</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">ConfigError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the saved outputs in </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> cannot be read: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                          <span class="n">subject</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span>
+                          <span class="n">remedy</span><span class="o">=</span><span class="s2">"Restore the file from a backup, or start the "</span>
+                                 <span class="s2">"calibration again without continuing it."</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">outputs</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">ConfigError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> does not hold outputs per calibration point"</span><span class="p">,</span>
+                          <span class="n">subject</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span>
+                          <span class="n">remedy</span><span class="o">=</span><span class="s2">"Start the calibration again without continuing it."</span><span class="p">)</span>
+    <span class="n">counts</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="k">for</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">outputs</span><span class="o">.</span><span class="n">values</span><span class="p">()})</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="c1"># HydroBayesCal adds the outputs of a run at every point at once</span>
+        <span class="k">raise</span> <span class="n">ConfigError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> holds </span><span class="si">{</span><span class="n">counts</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">counts</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> runs per calibration "</span>
+                          <span class="s2">"point, not the same number at every point"</span><span class="p">,</span> <span class="n">subject</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span>
+                          <span class="n">remedy</span><span class="o">=</span><span class="s2">"Restore the file from a backup, or start the "</span>
+                                 <span class="s2">"calibration again without continuing it."</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">outputs</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_runs_in</span><span class="p">(</span><span class="n">outputs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The runs in *outputs*, which hold as many at every point (:func:`_outputs`)."""</span>
+    <span class="k">return</span> <span class="nb">next</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="k">for</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">outputs</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span> <span class="mi">0</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="runs_saved">
 <a class="viewcode-back" href="../../code/workflow.html#axqua.bayescal.runs_saved">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">runs_saved</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">,</span> <span class="n">restart</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The runs HydroBayesCal has saved for the situation of *restart*: rows of its collocation table."""</span>
+<span class="w">    </span><span class="sd">"""The runs HydroBayesCal has saved completely for the situation of *restart*.</span>
+
+<span class="sd">    A run counts once both its records are written: its row of the collocation table,</span>
+<span class="sd">    which HydroBayesCal writes before the run starts, and its outputs at every point,</span>
+<span class="sd">    written after the run (:func:`saved_outputs`). A calibration stopped during a run</span>
+<span class="sd">    has one row more than outputs, and that run does not count. Without a table of</span>
+<span class="sd">    outputs, the rows of the collocation table count.</span>
+<span class="sd">    """</span>
     <span class="n">folder</span> <span class="o">=</span> <span class="n">_calibration_data</span><span class="p">(</span><span class="n">_results_folder</span><span class="p">(</span><span class="n">restart</span><span class="p">),</span> <span class="n">cfg</span><span class="p">)</span>
     <span class="n">table</span> <span class="o">=</span> <span class="n">folder</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"collocation-points-</span><span class="si">{</span><span class="n">folder</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">.csv"</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">table</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
         <span class="k">return</span> <span class="mi">0</span>
-    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">table</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span> <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span></div>
+    <span class="n">rows</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">table</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span> <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">outputs</span> <span class="o">=</span> <span class="n">saved_outputs</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">rows</span> <span class="k">if</span> <span class="n">outputs</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">min</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">_runs_in</span><span class="p">(</span><span class="n">_outputs</span><span class="p">(</span><span class="n">outputs</span><span class="p">)))</span></div>
+
+
+
+<div class="viewcode-block" id="restart_runs">
+<a class="viewcode-back" href="../../code/workflow.html#axqua.bayescal.restart_runs">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">restart_runs</span><span class="p">(</span><span class="n">restart</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The runs of the restart design in *restart*: the initial design, or every run saved when a pass extended it (:func:`extend_restart`)."""</span>
+    <span class="k">return</span> <span class="n">_runs_in</span><span class="p">(</span><span class="n">_outputs</span><span class="p">(</span><span class="n">restart</span><span class="p">))</span></div>
 
 
 
 <div class="viewcode-block" id="extend_restart">
 <a class="viewcode-back" href="../../code/workflow.html#axqua.bayescal.extend_restart">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">extend_restart</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">,</span> <span class="n">restart</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Make every saved run of a situation its restart design; returns their number.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">extend_restart</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">,</span> <span class="n">restart</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">runs</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Make the saved runs of a situation its restart design; returns their number.</span>
 
 <span class="sd">    HydroBayesCal's ``only_bal_mode`` trains the emulator on the restart design and</span>
 <span class="sd">    continues the active learning from there, so a pass that starts from all saved runs</span>
@@ -2256,33 +2344,42 @@
 <span class="sd">    design are kept beside them with :data:`DESIGN` in their names (once), because the</span>
 <span class="sd">    model error of points the simulated flow cannot reach is measured on them</span>
 <span class="sd">    (:func:`design_outputs`). The saved runs are HydroBayesCal's own tables: the</span>
-<span class="sd">    collocation points and the detailed outputs, one entry per run and point.</span>
+<span class="sd">    collocation points and the outputs, one entry per run and point</span>
+<span class="sd">    (:func:`saved_outputs`). *runs* takes the first *runs* of them, by default all those</span>
+<span class="sd">    saved completely (:func:`runs_saved`): the situations of a calibration at several</span>
+<span class="sd">    discharges continue from as many runs as every one of them has saved, because a</span>
+<span class="sd">    calibration stopped during a step of the active learning has simulated that step</span>
+<span class="sd">    for some situations only. HydroBayesCal's own tables keep the runs past *runs* until</span>
+<span class="sd">    the next pass loads the restart: in ``only_bal_mode`` it rewrites both its tables of</span>
+<span class="sd">    outputs from the restart, cut to ``init_runs`` (the number returned here), before its</span>
+<span class="sd">    first run (``output_processing(filter_outputs=True)``, HydroBayesCal 1.16).</span>
 <span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
 
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigError</span>
+
     <span class="n">restart</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">restart</span><span class="p">)</span>
     <span class="n">folder</span> <span class="o">=</span> <span class="n">_calibration_data</span><span class="p">(</span><span class="n">_results_folder</span><span class="p">(</span><span class="n">restart</span><span class="p">),</span> <span class="n">cfg</span><span class="p">)</span>
     <span class="n">table</span> <span class="o">=</span> <span class="n">folder</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"collocation-points-</span><span class="si">{</span><span class="n">folder</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">.csv"</span>
-    <span class="n">detailed</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">folder</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*-detailed.json"</span><span class="p">)</span> <span class="k">if</span> <span class="s2">"validation"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="p">]</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">table</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">detailed</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigError</span>
+    <span class="n">detailed</span> <span class="o">=</span> <span class="n">saved_outputs</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">table</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">or</span> <span class="n">detailed</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">raise</span> <span class="n">ConfigError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no saved runs to continue from in </span><span class="si">{</span><span class="n">folder</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
                           <span class="n">subject</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">folder</span><span class="p">),</span>
                           <span class="n">remedy</span><span class="o">=</span><span class="s2">"Run the calibration without continuing it first."</span><span class="p">)</span>
-    <span class="n">runs</span> <span class="o">=</span> <span class="n">runs_saved</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">restart</span><span class="p">)</span>
-    <span class="n">outputs</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">detailed</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
-    <span class="n">counts</span> <span class="o">=</span> <span class="p">{</span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="k">for</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">outputs</span><span class="o">.</span><span class="n">values</span><span class="p">()}</span>
-    <span class="k">if</span> <span class="n">counts</span> <span class="o">!=</span> <span class="p">{</span><span class="n">runs</span><span class="p">}:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">detailed</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> holds </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span><span class="si">}</span><span class="s2"> runs per point, "</span>
-                         <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">table</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">runs</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">saved</span> <span class="o">=</span> <span class="n">runs_saved</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">restart</span><span class="p">)</span>
+    <span class="n">runs</span> <span class="o">=</span> <span class="n">saved</span> <span class="k">if</span> <span class="n">runs</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">runs</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">runs</span> <span class="o">&lt;=</span> <span class="n">saved</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">folder</span><span class="si">}</span><span class="s2"> holds </span><span class="si">{</span><span class="n">saved</span><span class="si">}</span><span class="s2"> complete runs, not </span><span class="si">{</span><span class="n">runs</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">outputs</span> <span class="o">=</span> <span class="n">_outputs</span><span class="p">(</span><span class="n">detailed</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">line</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">table</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span><span class="o">.</span><span class="n">splitlines</span><span class="p">(</span><span class="n">keepends</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span>
     <span class="n">points</span> <span class="o">=</span> <span class="n">restart</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="s2">"initial-collocation-points.csv"</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="p">(</span><span class="n">restart</span><span class="p">,</span> <span class="n">points</span><span class="p">):</span>
         <span class="n">kept</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">stem</span> <span class="o">+</span> <span class="n">DESIGN</span> <span class="o">+</span> <span class="n">path</span><span class="o">.</span><span class="n">suffix</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">kept</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
             <span class="n">shutil</span><span class="o">.</span><span class="n">copy2</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">kept</span><span class="p">)</span>
-    <span class="n">shutil</span><span class="o">.</span><span class="n">copy2</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">points</span><span class="p">)</span>
-    <span class="n">restart</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">outputs</span><span class="p">))</span>
+    <span class="n">points</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">rows</span><span class="p">[:</span><span class="n">runs</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]))</span>
+    <span class="n">restart</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="n">point</span><span class="p">:</span> <span class="n">values</span><span class="p">[:</span><span class="n">runs</span><span class="p">]</span> <span class="k">for</span> <span class="n">point</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">outputs</span><span class="o">.</span><span class="n">items</span><span class="p">()}))</span>
     <span class="k">return</span> <span class="n">runs</span></div>
 
 
@@ -2372,7 +2469,12 @@
 <span class="sd">    learning goes on: the user's rule of 2026-11-23 is enough iterations for them to</span>
 <span class="sd">    converge, not a number fixed beforehand. *extend* continues a finished calibration</span>
 <span class="sd">    of the case from all its saved runs: up to ``max_runs`` in one pass, or in such</span>
-<span class="sd">    passes with ``until_converged``.</span>
+<span class="sd">    passes with ``until_converged``. A *resume* of a calibration whose active learning</span>
+<span class="sd">    had begun continues the same way, from every run all situations saved completely</span>
+<span class="sd">    (:func:`runs_saved`), after the convergence check with ``until_converged``: the</span>
+<span class="sd">    restart design alone would number the new runs after the saved ones, and</span>
+<span class="sd">    HydroBayesCal would rewrite the outputs of the runs between them with those of the</span>
+<span class="sd">    design.</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.calibration_report</span><span class="w"> </span><span class="kn">import</span> <span class="n">CONVERGENCE_MINIMUM</span><span class="p">,</span> <span class="n">CONVERGENCE_WINDOW</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigError</span>
@@ -2448,6 +2550,17 @@
                 <span class="n">remedy</span><span class="o">=</span><span class="s2">"Run the calibration without 'resume' first."</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">passes</span><span class="p">:</span>
             <span class="n">misfit</span><span class="p">()</span>
+        <span class="n">check</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">extend</span>
+        <span class="k">if</span> <span class="n">resume</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">extend</span><span class="p">:</span>
+            <span class="n">done</span><span class="p">,</span> <span class="n">design</span> <span class="o">=</span> <span class="n">saved</span><span class="p">(),</span> <span class="nb">min</span><span class="p">(</span><span class="n">restart_runs</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">restarts</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+            <span class="k">if</span> <span class="n">done</span> <span class="o">&gt;</span> <span class="n">design</span><span class="p">:</span>
+                <span class="n">each</span> <span class="o">=</span> <span class="p">{</span><span class="n">tag</span><span class="p">:</span> <span class="n">runs_saved</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span> <span class="k">for</span> <span class="n">tag</span><span class="p">,</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">restarts</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+                <span class="n">uneven</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">tag</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">each</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the active learning had begun: it continues from the </span><span class="si">{</span><span class="n">done</span><span class="si">}</span><span class="s2"> runs "</span>
+                      <span class="s2">"saved completely"</span>
+                      <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">" by every situation (</span><span class="si">{</span><span class="n">uneven</span><span class="si">}</span><span class="s2">)"</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">each</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span> <span class="o">&gt;</span> <span class="mi">1</span>
+                         <span class="k">else</span> <span class="s2">""</span><span class="p">))</span>
+                <span class="n">extend</span><span class="p">,</span> <span class="n">check</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">until</span>
         <span class="k">if</span> <span class="p">(</span><span class="n">resume</span> <span class="ow">or</span> <span class="n">extend</span> <span class="ow">or</span> <span class="n">passes</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">extend</span><span class="p">:</span>
             <span class="n">budget</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">if</span> <span class="n">until</span><span class="p">:</span>
@@ -2461,7 +2574,7 @@
                 <span class="k">return</span> <span class="n">code</span>
         <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
             <span class="n">done</span> <span class="o">=</span> <span class="n">saved</span><span class="p">()</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">extend</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">check</span><span class="p">:</span>
                 <span class="n">converged</span><span class="p">,</span> <span class="n">state</span> <span class="o">=</span> <span class="n">evidence_converged</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>
                 <span class="k">if</span> <span class="n">converged</span><span class="p">:</span>
                     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"active learning converged after </span><span class="si">{</span><span class="n">done</span><span class="si">}</span><span class="s2"> runs"</span><span class="p">)</span>
@@ -2480,8 +2593,8 @@
             <span class="n">step</span> <span class="o">=</span> <span class="n">capped</span><span class="p">(</span><span class="n">done</span> <span class="o">+</span> <span class="n">CONVERGENCE_WINDOW</span><span class="p">)</span> <span class="k">if</span> <span class="n">until</span> <span class="k">else</span> <span class="n">ceiling</span>
             <span class="n">archive_dictionary</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">done</span><span class="p">)</span>
             <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">restarts</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
-                <span class="n">extend_restart</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
-            <span class="n">extend</span> <span class="o">=</span> <span class="kc">False</span>
+                <span class="n">extend_restart</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">done</span><span class="p">)</span>
+            <span class="n">check</span> <span class="o">=</span> <span class="kc">True</span>
             <span class="n">config_path</span> <span class="o">=</span> <span class="n">emit</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="p">(</span><span class="n">done</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="kc">False</span><span class="p">))</span>
             <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"HydroBayesCal config -&gt; </span><span class="si">{</span><span class="n">config_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="n">code</span> <span class="o">=</span> <span class="n">launch</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">driver</span><span class="p">,</span> <span class="n">config_path</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="n">env</span><span class="p">,</span>

@@ -1,0 +1,589 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="de" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Installation über ssh ohne Administratorrechte &mdash; aXqua</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../_static/axqua.css?v=bf862e3e" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.ico"/>
+    <link rel="canonical" href="https://axqua.eu/de/installation/remote-ssh.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=9c2759d6"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
+      <script>let toggleHintHide = 'Klicken zum Ausblenden';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../_static/translations.js?v=9bf55d28"></script>
+      <script src="../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script src="../_static/video-embed.js?v=830180e0"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Stichwortverzeichnis" href="../genindex.html" />
+    <link rel="search" title="Suche" href="../search.html" />
+    <link rel="next" title="Nutzung" href="../usage/index.html" />
+    <link rel="prev" title="Postprozessoren" href="postprocessors.html" /> 
+<!-- axqua-i18n --><link rel="alternate" hreflang="en" href="https://axqua.eu/installation/remote-ssh.html"><link rel="alternate" hreflang="de" href="https://axqua.eu/de/installation/remote-ssh.html"><link rel="alternate" hreflang="fr" href="https://axqua.eu/fr/installation/remote-ssh.html"><link rel="alternate" hreflang="x-default" href="https://axqua.eu/installation/remote-ssh.html"><link rel="stylesheet" href="../../_i18n/lang.css"><script src="../../_i18n/lang.js" data-lang="de" data-root="../../" data-page="installation/remote-ssh.html"></script></head>
+
+<body class="wy-body-for-nav"><details class="axqua-lang"><summary title="Language / Sprache / Langue" aria-label="Language / Sprache / Langue"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/></svg><span>DE</span></summary><ul role="menu"><li><a href="../../installation/remote-ssh.html" hreflang="en" lang="en" data-axqua-lang="en">English</a></li><li><strong aria-current="true" lang="de">Deutsch</strong></li><li><a href="../../fr/installation/remote-ssh.html" hreflang="fr" lang="fr" data-axqua-lang="fr">Français</a></li></ul></details> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            aXqua
+              <img src="../_static/aXqua-icon-reduced.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Dokumentation durchsuchen" aria-label="Dokumentation durchsuchen" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../index.html">Zweck</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Installation &amp; Konfiguration</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="qgis-plugin.html">QGIS Plugin</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="qgis-plugin.html#install-qgis">Installieren Sie QGIS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="qgis-plugin.html#install-the-axqua-plugin-qgis">Installieren Sie das aXqua Plugin (QGIS)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="qgis-plugin.html#install-the-axqua-program-backend">Installieren Sie das aXqua Programm (Backend)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="qgis-plugin.html#upgrade-the-backend">Upgrade der Backend</a></li>
+<li class="toctree-l3"><a class="reference internal" href="qgis-plugin.html#install-from-the-source-code-development">Installieren aus dem Quellcode (Entwicklung)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="qgis-plugin.html#connect-the-plugin-to-the-axqua-program">Verbinden Sie das Plugin mit dem aXqua Programm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="qgis-plugin.html#find-the-path-of-the-installed-program">Finden Sie den Pfad des installierten Programms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="qgis-plugin.html#axqua-panel-layout">aXqua Panel Layout</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="simulation-software.html">Simulationssoftware</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="simulation-software.html#installation-wizards-short-version">Installationsassistenten (Kurzfassung)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="simulation-software.html#user-rights">Nutzerrechte</a></li>
+<li class="toctree-l3"><a class="reference internal" href="simulation-software.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="simulation-software.html#openfoam">OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="plugin-setup.html">Plugin Setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="plugin-setup.html#plugin-profile">Plugin-Profil</a></li>
+<li class="toctree-l3"><a class="reference internal" href="plugin-setup.html#define-solver-bindings">Definieren Sie Solver Bindungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="plugin-setup.html#job-execution">Ausführung des Auftrags</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="postprocessors.html">Postprozessoren</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="postprocessors.html#visit">VisIt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="postprocessors.html#paraview">Paraview</a></li>
+</ul>
+</li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Installation über ssh ohne Administratorrechte</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#connect-with-x-forwarding">Verbindung mit X Weiterleitung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#check-the-remote-computer">Überprüfen Sie den Remote-Computer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#install-the-axqua-program-backend">Installieren Sie das aXqua Programm (Backend)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#install-the-axqua-plugin">Installieren Sie das aXqua Plugin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#keep-jobs-running-after-the-connection-is-closed">Halten Sie Jobs, die nach dem Schließen der Verbindung laufen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#install-the-simulation-software">Installieren der Simulationssoftware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#check-the-installation">Überprüfen Sie die Installation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/index.html">Nutzung</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../usage/case-setup.html">aXqua Fall Setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#project-settings">Projekteinstellungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#geodata">Geodaten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#liquid-boundaries">Offene Ränder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#initial-conditions">Ausgangsbedingungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#mesh-configuration">Rechennetzkonfiguration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#wall-roughness">Wandrauheit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydraulic-simulation">Hydraulische Simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydrology">Hydrologie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#morphodynamic-simulation">Morphodynamische Simulation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/preprocessing.html">Preprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#axqua-workflow">aXqua Workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#meshing">Maschen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#pre-processing-checkup">Überprüfung vor der Verarbeitung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#telemac-choices">TELEMAC-Entscheidungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#openfoam-choices">OpenFOAM-Auswahl</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/hydraulic-simulations.html">Hydraulische Simulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua Warm-up Konzept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC Trockenläufe 2D/3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC-Hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#temperature-dynamics">Temperaturdynamik</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#openfoam">OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/mesh-convergence.html">Netzkonvergenz</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#mesh-study-setup">Rechennetz-Studienaufbau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#run-mesh-convergence-study">Lauf Netzkonvergenzstudie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#study-report">Studienbericht</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/morphodynamic-simulations.html">Morphodynamische Simulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#concept">Konzept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#telemac-gaia-setup">Einrichtung von TELEMAC-GAIA</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#openfoam-setup">OpenFOAM Setup</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/hydrology-simulations.html">Hydrologie</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#concept">Konzept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#case-setup">Fallaufbau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#data-setup">Datenaufbau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#wind-and-evaporation">Wind und Verdunstung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#boundaries-and-outlet">Ränder und Auslass</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#sediment-transport">Sedimenttransport</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#preprocessing">Preprocessing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#run-and-results">Lauf und Ergebnisse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#mesh-resolution-calibration-and-limits">Netzauflösung, Kalibrierung und Limits</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/calibration-validation.html">Kalibrierung und Validierung</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#introduction-to-bayesian-calibration">Einführung in die Bayessche Kalibrierung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#ground-truth-data-setup">Einrichtung von Referenzdaten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#bayesian-calibration-validation-setup">Bayessche Kalibrierung und Validierung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#run-hydrobayescal">Lauf HydroBayesCal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#quality-analysis">Qualitätsanalyse</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/postprocessing.html">Postprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#qgis-map-generation">QGIS-Kartenerzeugung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#paraview">Paraview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#visit">VisIt</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/batch-processing.html">Batch-processing (visuelle Automatisierung)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#a-sequence-of-steps">Eine Abfolge von Schritten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: Jobs gehen ohne QGIS weiter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequenzen mit dem QGIS Model Designer</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../automation/index.html">Automatisierung &amp; Terminal Nutzung</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../automation/terminal-syntax.html">Terminalsyntax</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#open-a-terminal">Öffnen Sie ein Terminal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#commands">Befehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#options-for-scripts">Optionen für Skripte</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#scripts-in-the-case-folder">Skripte im Fall Ordner</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (Kopflos)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#jobs">Arbeitsplätze</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#monitor-and-control-jobs">Überwachungs- und Kontrollaufgaben</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#sequences-of-jobs">Sequenzen von Arbeitsplätzen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#how-jobs-are-detached">Wie Jobs losgelöst werden</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../code/index.html">Codedokumentation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../code/structure-uml.html">Allgemeine Struktur &amp; UML</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#design-rules">Entwurfsregeln</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#packages">Packungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#capabilities">Kapazitäten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#licenses">Lizenzen</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/configuration.html">Konfiguration</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.config">Fallbeschreibung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.casefile">Falldatei-Typ</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.schema">Klassifizierung der Einstellungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.schema_meta">Tabelle der Einstellungen für Formulare</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.casecheck">Kontrolle eines Falls</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#profile-of-the-computer">Profil des Computers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.diagnostics">Kontrollergebnisse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.errors">Fehlerarten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.machine">Standort der Simulationssoftware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.environment">Umgebungen der Simulationscodes</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/core.html">Solver-Agnostischer Kern</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.geodata">Geodaten und Raster</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.boundaries">Ränder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.structures">Strukturen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.surfaces">Gelände von CAD-Oberflächen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.selafin">SELAFIN-Dateiformat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.examples">Beispielfälle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#capabilities-and-backend-registry">Fähigkeiten und Backend Registry</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/telemac.html">TELEMAC Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.pipeline">Aufbausequenz</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.mesh">Rechennetz und Rechennetz Qualität</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.boundary">Randbedingungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.steering">Akten über Lenkung und Reibung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.sortie">Bewertung von Läufen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.threed">TELEMAC-3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.unsteady">Unterschiedlicher Abfluss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.gainlose">Austausch mit einem porösen Körper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.backend">Backend Adapter</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/openfoam.html">OpenFOAM Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.polymesh">Rechennetz</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.hotstart">Ausgangszustand aus einem TELEMAC-Ergebnis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.dicts">Wörterbücher und Fall Assembly</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Lauf und Bewertung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Kalibrierung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Einphasige freie Oberfläche</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Feinsediment über einem Festbett</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend Adapter</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/workflow.html">Workflow, Studien und Kalibrierung</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.dem">Gelände</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.hydraulics">Abflussdaten und Abflusskurven</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.ground_truth">Feldmessungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.workflow">Gemeinsame Schritte der Fall-Skripte</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.convergence">Netzkonvergenzstudie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.vertical_convergence">Studie der vertikalen Layer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.calibration">Kalibrierung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.validation">Validierung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.progress">Fortschrittsanzeige und -protokollierung</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/jobs.html">Jobsystem</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.model">Stellenbeschreibung und Speicherung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.procs">Prozesse und Staatenabstimmung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.profiles">SolverProfile</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.events">Fortschrittsereignisse und Protokolle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.submit">Einreichung und Ausführung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.launcher">Abgestellte Trägerraketen</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/install.html">Installation der Simulationssoftware</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.host">Betriebssystem</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.recipes">Installation Pläne</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.telemac_examples">Beispiel Fälle von TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.runner">Ausführen eines Installation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/postprocessing.html">Postprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.dataset">Beschreibung des Ergebnisses</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.scenes">Zahlen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.visit">VisIt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.selafin_vtk">Export von TELEMAC-Ergebnissen</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/cli.html">Kommandozeile</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.cli">Fallbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.jobcli">Auftragsbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.profilecli">Profilbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.installcli">Installation Befehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.exportcli">Ausfuhrbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.casecli">Falldatei-Befehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.examplecli">Beispiel Fallbefehle</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/plugin.html">QGIS Plugin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../code/build-docs.html">Aufbau der Dokumentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/build-docs.html#languages-and-publication">Sprachen und Veröffentlichung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/build-docs.html#rules-for-the-structure">Vorschriften für die Struktur</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting/index.html">Fehlerbehebung</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/tips-logfiles.html">Allgemeine Tipps &amp; Logfiles</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#tips">Tipps</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#logfiles">Logfiles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#freeing-disk-space">Freigeben des Scheibenraums</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#reporting-a-problem">Melden eines Problems</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/warnings.html">Warnmeldungen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#case-file">Falldatei</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#preprocessing">Preprocessing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#simulations">Simulationen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#check-of-a-case">Kontrolle eines Falls</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#hydrology-checkup">Hydrologieprüfung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#profile-of-this-computer">Profil dieses Computers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#installation-of-the-simulation-software">Installation der Simulationssoftware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#simulation-software">Simulationssoftware</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/errors.html">Fehlermeldungen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#installation">Installation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#installation-of-the-simulation-software">Installation der Simulationssoftware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#check-of-a-case">Kontrolle eines Falls</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#hydrology-checkup">Hydrologieprüfung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#profile-of-this-computer">Profil dieses Computers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#case-file">Falldatei</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#preprocessing-and-simulations">Preprocessing und Simulationen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#jobs">Arbeitsplätze</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#plugin">Plugin</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../license.html">Lizenz und Disclaimer</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#license">Lizenz</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#disclaimer">Disclaimer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#third-party-software">Drittsoftware</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">aXqua</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Installation &amp; Konfiguration</a></li>
+      <li class="breadcrumb-item active">Installation über ssh ohne Administratorrechte</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/installation/remote-ssh.rst.txt" rel="nofollow"> Quelltext anzeigen</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody"><div class="axqua-mt-note" role="note"><button type="button" aria-label="Hinweis schließen" title="Hinweis schließen">&times;</button>Diese Seite wurde maschinell aus dem Englischen übersetzt und kann Fehler enthalten. <a href="../../installation/remote-ssh.html" hreflang="en" lang="en" data-axqua-lang="en">Englisches Original</a></div>
+             
+  <section id="installation-over-ssh-without-administrator-rights">
+<span id="install-remote-ssh"></span><h1>Installation über ssh ohne Administratorrechte<a class="headerlink" href="#installation-over-ssh-without-administrator-rights" title="Link to this heading"></a></h1>
+<p>Diese Seite installiert aXqua auf einem entfernten Linux-Computer der Debian-Familie (Debian 12, Ubuntu 24.04, Linux Mint 22) über <code class="docutils literal notranslate"><span class="pre">ssh</span></code>, für einen Benutzer ohne Administratorrechte (no <code class="docutils literal notranslate"><span class="pre">sudo</span></code>). Alles ist in den Home-Ordner dieses Benutzers installiert. Die Seite geht davon aus, dass:</p>
+<ul class="simple">
+<li><p>QGIS 3.44 oder neuer wird auf dem Remote-Computer installiert,</p></li>
+<li><p>ein Administrator hat die Systempakete installiert, die aXqua und die Simulationssoftware benötigen (Komppiler, MPI, Grafikbibliotheken), oder kann gebeten werden, sie zu installieren, und</p></li>
+<li><p>Der <code class="docutils literal notranslate"><span class="pre">ssh</span></code> Server des Remotecomputers ermöglicht X-weiterleitung, so dass die Fenster der Programme auf dem Remotecomputer auf dem lokalen Bildschirm geöffnet werden.</p></li>
+</ul>
+<p>Ersetzen Sie <code class="docutils literal notranslate"><span class="pre">&lt;user&gt;</span></code> und <code class="docutils literal notranslate"><span class="pre">&lt;host&gt;</span></code> mit dem Benutzernamen und dem Namen oder der IP-Adresse des Remotecomputers. Jeder Befehlsblock wird in die Terminal der <code class="docutils literal notranslate"><span class="pre">ssh</span></code>-Verbindung eingegeben, es sei denn, der Text sagt etwas anderes.</p>
+<section id="connect-with-x-forwarding">
+<h2>Verbindung mit X Weiterleitung<a class="headerlink" href="#connect-with-x-forwarding" title="Link to this heading"></a></h2>
+<p>Der lokale Computer benötigt einen X-Server, um die Fenster des Remote-Computers anzuzeigen. Ein Linux-Desktop hat einen; macOS benötigt XQuartz, und Windows einen X-Server wie VcXsrv oder MobaXterm. Öffnen Sie eine Terminal auf dem lokalen Computer und verbinden Sie:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh<span class="w"> </span>-X<span class="w"> </span>&lt;user&gt;@&lt;host&gt;
+</pre></div>
+</div>
+<p>Die Option <code class="docutils literal notranslate"><span class="pre">-X</span></code> leitet die Fenster der Remote-Programme auf den lokalen Bildschirm. <code class="docutils literal notranslate"><span class="pre">-C</span></code> komprimiert zusätzlich die Verbindung, die QGIS über ein langsames Netzwerk schneller macht (<code class="docutils literal notranslate"><span class="pre">ssh</span> <span class="pre">-XC</span> <span class="pre">&lt;user&gt;&#64;&lt;host&gt;</span></code>). Wenn QGIS-Fenster nicht mit <code class="docutils literal notranslate"><span class="pre">-X</span></code> öffnen, versuchen Sie <code class="docutils literal notranslate"><span class="pre">-Y</span></code> (vertrauen). Überprüfen Sie, ob die Weiterleitung funktioniert:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">echo</span><span class="w"> </span><span class="nv">$DISPLAY</span><span class="w">        </span><span class="c1"># prints something like localhost:10.0</span>
+</pre></div>
+</div>
+<p>Eine leere Zeile bedeutet, dass X-weiterleitung ausgeschaltet ist: entweder wurde die Verbindung ohne <code class="docutils literal notranslate"><span class="pre">-X</span></code> geöffnet, oder der <code class="docutils literal notranslate"><span class="pre">ssh</span></code>-Server erlaubt es nicht (<code class="docutils literal notranslate"><span class="pre">X11Forwarding</span> <span class="pre">no</span></code>), die nur der Administrator ändern kann. Ohne X-weiterleitung können die Backend und die Simulationssoftware noch von der Terminal installiert werden, aber QGIS und das Plugin können nicht verwendet werden.</p>
+</section>
+<section id="check-the-remote-computer">
+<h2>Überprüfen Sie den Remote-Computer<a class="headerlink" href="#check-the-remote-computer" title="Link to this heading"></a></h2>
+<p>Die folgenden Kontrollen zeigen, ob der Remotecomputer bereit ist. Keiner von ihnen ändert alles.</p>
+<p><strong>QGIS und Freiraum:</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>qgis<span class="w"> </span>--version<span class="w">       </span><span class="c1"># QGIS 3.44 or newer</span>
+df<span class="w"> </span>-h<span class="w"> </span>~<span class="w">              </span><span class="c1"># free space of the home folder, column Avail</span>
+</pre></div>
+</div>
+<p>Der Home-Ordner benötigt ein paar GB für Miniforge und aXqua (mehr für die Bayesische Kalibrierung, die PyTorch installiert), etwa 2,5 GB für TELEMAC, und etwa 20 GB für OpenFOAM aus seinem Quellcode kompiliert. Auf einem Computer einer Institution kann der Home-Ordner eine Quote haben, die kleiner ist als der freie Speicherplatz der Festplatte; <code class="docutils literal notranslate"><span class="pre">quota</span> <span class="pre">-s</span></code> zeigt sie dort an, wo Quoten verwendet werden.</p>
+<p><strong>Graphics Bibliotheken des Rechennetz-Generators:</strong> gmsh erfordert Grafikbibliotheken des Betriebssystems, auch wenn es Rechennetze ohne Fenster. Die folgende Schleife druckt jede Bibliothek, die fehlt, und nichts, wenn sie alle installiert sind:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="k">for</span><span class="w"> </span>lib<span class="w"> </span><span class="k">in</span><span class="w"> </span>libGLU.so.1<span class="w"> </span>libGL.so.1<span class="w"> </span>libXrender.so.1<span class="w"> </span>libXcursor.so.1<span class="w"> </span>libXfixes.so.3<span class="w"> </span>libXext.so.6<span class="w"> </span>libXft.so.2<span class="w"> </span>libfontconfig.so.1<span class="w"> </span>libXinerama.so.1<span class="w"> </span>libgomp.so.1<span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>/sbin/ldconfig<span class="w"> </span>-p<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-qF<span class="w"> </span><span class="s2">"</span><span class="nv">$lib</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"missing: </span><span class="nv">$lib</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="k">done</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">ldconfig</span></code> wird mit seinem Ordner <code class="docutils literal notranslate"><span class="pre">/sbin</span></code> aufgerufen, denn auf Debian ist dieser Ordner nicht auf dem Suchpfad eines Benutzers ohne Administratorrechte, und eine schlichte <code class="docutils literal notranslate"><span class="pre">ldconfig</span></code> würde <code class="docutils literal notranslate"><span class="pre">command</span> <span class="pre">not</span> <span class="pre">found</span></code> melden. Wenn eine Bibliothek fehlt, bitten Sie den Administrator, die Pakete unter <a class="reference internal" href="qgis-plugin.html"><span class="doc">QGIS Plugin</span></a> (Feld <em>Linux computers without a desktop</em>) zu installieren.</p>
+</section>
+<section id="install-the-axqua-program-backend">
+<h2>Installieren Sie das aXqua Programm (Backend)<a class="headerlink" href="#install-the-axqua-program-backend" title="Link to this heading"></a></h2>
+<p>Ohne Administratorrechte kann das Paket <code class="docutils literal notranslate"><span class="pre">python3-venv</span></code> nicht installiert werden, so dass das Programm in eine Python-Umgebung von Miniforge im Home-Ordner geht, die keine Administratorrechte erfordert. Wenn <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">~/miniforge3</span></code> einen Ordner auflistet, ist Miniforge bereits installiert: Überspringen Sie die Zeilen <code class="docutils literal notranslate"><span class="pre">curl</span></code> und <code class="docutils literal notranslate"><span class="pre">bash</span></code> unter und führen Sie die anderen.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~
+curl<span class="w"> </span>-L<span class="w"> </span>-O<span class="w"> </span><span class="s2">"https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-</span><span class="k">$(</span>uname<span class="k">)</span><span class="s2">-</span><span class="k">$(</span>uname<span class="w"> </span>-m<span class="k">)</span><span class="s2">.sh"</span>
+bash<span class="w"> </span><span class="s2">"Miniforge3-</span><span class="k">$(</span>uname<span class="k">)</span><span class="s2">-</span><span class="k">$(</span>uname<span class="w"> </span>-m<span class="k">)</span><span class="s2">.sh"</span><span class="w"> </span>-b<span class="w"> </span>-p<span class="w"> </span>~/miniforge3
+~/miniforge3/bin/conda<span class="w"> </span>init<span class="w"> </span>bash
+~/miniforge3/bin/mamba<span class="w"> </span>shell<span class="w"> </span>init<span class="w"> </span>--shell<span class="w"> </span>bash<span class="w"> </span>--root-prefix<span class="w"> </span>~/miniforge3
+~/miniforge3/bin/conda<span class="w"> </span>config<span class="w"> </span>--set<span class="w"> </span>auto_activate_base<span class="w"> </span><span class="nb">false</span>
+<span class="nb">source</span><span class="w"> </span>~/.bashrc
+</pre></div>
+</div>
+<p>Was die Linien tun:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">curl</span></code> lädt das Installationsprogramm für den Prozessor des Remotecomputers herunter. Wenn <code class="docutils literal notranslate"><span class="pre">curl</span></code> fehlt, ist <code class="docutils literal notranslate"><span class="pre">wget</span></code> mit derselben Adresse gleich.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bash</span> <span class="pre">...</span> <span class="pre">-b</span> <span class="pre">-p</span> <span class="pre">~/miniforge3</span></code> installiert Miniforge ohne Fragen in <code class="docutils literal notranslate"><span class="pre">~/miniforge3</span></code> und baut daher die Shell nicht ein. Die beiden <code class="docutils literal notranslate"><span class="pre">init</span></code>-Zeilen tun dies: <code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">init</span></code>für <code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">activate</span></code> und <code class="docutils literal notranslate"><span class="pre">mamba</span> <span class="pre">shell</span> <span class="pre">init</span></code> für <code class="docutils literal notranslate"><span class="pre">mamba</span> <span class="pre">activate</span></code>. Ohne die zweite fehlschlägt <code class="docutils literal notranslate"><span class="pre">mamba</span> <span class="pre">activate</span></code> <code class="docutils literal notranslate"><span class="pre">Shell</span> <span class="pre">not</span> <span class="pre">initialized</span></code> und der nächste <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code> installiert aXqua in die falsche Umgebung.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">auto_activate_base</span> <span class="pre">false</span></code> hält eine neue Terminal frei von jeder Umgebung, die QGIS benötigt (siehe unten).</p></li>
+</ul>
+<p>Erstellen Sie dann die Umgebung und installieren Sie aXqua:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mamba<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>axqua-env<span class="w"> </span><span class="nv">python</span><span class="o">=</span><span class="m">3</span>.12
+mamba<span class="w"> </span>activate<span class="w"> </span>axqua-env
+pip<span class="w"> </span>install<span class="w"> </span>axqua
+axqua<span class="w"> </span>--version
+which<span class="w"> </span>axqua
+</pre></div>
+</div>
+<p>Nach <code class="docutils literal notranslate"><span class="pre">mamba</span> <span class="pre">activate</span></code> beginnt die Aufforderung mit <code class="docutils literal notranslate"><span class="pre">(axqua-env)</span></code>.``which axqua`` prints <code class="docutils literal notranslate"><span class="pre">/home/&lt;user&gt;/miniforge3/envs/axqua-env/bin/axqua</span></code>; ein Pfad ohne <code class="docutils literal notranslate"><span class="pre">envs/axqua-env</span></code> bedeutet, dass <code class="docutils literal notranslate"><span class="pre">pip</span></code> aXqua in eine andere Umgebung installiert ist. Für die Bayesian-Kalibrierung laufen auch <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;axqua[calibration]&quot;</span></code> (die CPU-Version von PyTorch speichert zunächst mehrere GB, siehe <a class="reference internal" href="qgis-plugin.html"><span class="doc">QGIS Plugin</span></a>).</p>
+<div class="admonition note">
+<p class="admonition-title">Bemerkung</p>
+<p>Wenn <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">-c</span> <span class="pre">&quot;import</span> <span class="pre">ensurepip&quot;</span></code> keinen Fehler ausdruckt, wird das Paket <code class="docutils literal notranslate"><span class="pre">python3-venv</span></code> installiert und die Route ohne Miniforge in <a class="reference internal" href="qgis-plugin.html"><span class="doc">QGIS Plugin</span></a> funktioniert auch. <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">-m</span> <span class="pre">venv</span> <span class="pre">--help</span></code> ist kein Test für das Paket: es funktioniert auch ohne es, und nur die Schaffung der Umwelt scheitert.</p>
+</div>
+</section>
+<section id="install-the-axqua-plugin">
+<h2>Installieren Sie das aXqua Plugin<a class="headerlink" href="#install-the-axqua-plugin" title="Link to this heading"></a></h2>
+<p>QGIS des Betriebssystems startet nicht korrekt von einem Terminal, in dem eine conda-Umgebung aktiv ist: sein Python liest dann die Bibliotheken der Umgebung, QGIS meldet <code class="docutils literal notranslate"><span class="pre">Couldn't</span> <span class="pre">load</span> <span class="pre">SIP</span> <span class="pre">module</span></code> und deaktiviert Python und damit jedes Plugin. Lassen Sie die Umgebung, bevor QGIS gestartet wird:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mamba<span class="w"> </span>deactivate
+<span class="nb">echo</span><span class="w"> </span><span class="nv">$CONDA_PREFIX</span><span class="w">   </span><span class="c1"># must print an empty line; otherwise, run mamba deactivate again</span>
+qgis<span class="w"> </span><span class="p">&amp;</span>
+</pre></div>
+</div>
+<p>Das QGIS-Fenster öffnet auf dem lokalen Bildschirm. Installieren Sie das Plugin wie unter <a class="reference internal" href="qgis-plugin.html"><span class="doc">QGIS Plugin</span></a>:<em>Plugins &gt; Manage and Install Plugins</em>, suchen Sie nach <strong>aXqua</strong>, <em>Install Plugin</em>. QGIS installiert Plugins in den Profilordner von QGIS im Home-Ordner, so dass keine Administratorrechte erforderlich sind.</p>
+<p>Wenn der Remote-Computer das QGIS-Plugin-Repository nicht erreichen kann, laden Sie das Plugin <code class="docutils literal notranslate"><span class="pre">axqua-qgis-&lt;version&gt;.zip</span></code> eines <a class="reference external" href="https://github.com/sschwindt/aXqua/releases">Veröffentlichung auf GitHub</a> auf dem lokalen Computer herunter, kopieren Sie es an den Remote-Computer mit einem Terminal des <strong>Ort</strong>-Computers und wählen Sie es mit <em>Install from ZIP</em> im gleichen Fenster von QGIS:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scp<span class="w"> </span>axqua-qgis-&lt;version&gt;.zip<span class="w"> </span>&lt;user&gt;@&lt;host&gt;:~/
+</pre></div>
+</div>
+<p>Dann verbinden Sie das Plugin mit dem Programm: Öffnen Sie das aXqua Panel und klicken Sie auf <em>Check</em> <em>Configuration</em> Registerkarte. Das Plugin findet das Programm in den conda-Umgebungen der Home-Ordner von sich aus. Wenn nicht, geben Sie den Pfad ein, den <code class="docutils literal notranslate"><span class="pre">which</span> <span class="pre">axqua</span></code> gedruckt in <em>aXqua &gt; Settings</em> und klicken Sie auf <em>Test</em> (<a class="reference internal" href="qgis-plugin.html#find-the-axqua-path"><span class="std std-ref">Finden Sie den Pfad des installierten Programms</span></a>).</p>
+</section>
+<section id="keep-jobs-running-after-the-connection-is-closed">
+<h2>Halten Sie Jobs, die nach dem Schließen der Verbindung laufen<a class="headerlink" href="#keep-jobs-running-after-the-connection-is-closed" title="Link to this heading"></a></h2>
+<p>Eine geschlossene <code class="docutils literal notranslate"><span class="pre">ssh</span></code>-Verbindung beendet QGIS und jedes Programm startete in seiner Terminal. Was aXqua startet die Verbindung in einer von zwei Möglichkeiten:</p>
+<ul class="simple">
+<li><p><strong>Jobs</strong> startete vom Plugin, z.B. Simulationen und Kalibrierungen (<a class="reference internal" href="plugin-setup.html#plugin-job-execution"><span class="std std-ref">Ausführung des Auftrags</span></a>) als Dienste des Service-Managers des Nutzers von systemd. Ohne weitere Einstellungen, systemd stoppt diesen Service-Manager und jeder Job in ihm, etwa zehn Sekunden nach der letzten Verbindung des Benutzers geschlossen.</p></li>
+<li><p><strong>Installationen</strong> und Jobs mit dem Launcher <code class="docutils literal notranslate"><span class="pre">posix</span></code> sind abgelöste Programme. Sie überleben die Verbindung, es sei denn, der Computer endet jedes Programm eines Benutzers am Logout.</p></li>
+</ul>
+<p><strong>Lingering</strong> hält den Service-Manager laufen, und jeder Benutzer kann es für sein eigenes Konto ohne Administratorrechte einschalten:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>loginctl<span class="w"> </span>enable-linger
+loginctl<span class="w"> </span>show-user<span class="w"> </span><span class="s2">"</span><span class="nv">$USER</span><span class="s2">"</span><span class="w"> </span>--property<span class="o">=</span>Linger<span class="w">      </span><span class="c1"># must print Linger=yes</span>
+</pre></div>
+</div>
+<p>Mit <code class="docutils literal notranslate"><span class="pre">Linger=yes</span></code>, Jobs gestartet aus dem Plugin outlive die Verbindung. Wenn <code class="docutils literal notranslate"><span class="pre">enable-linger</span></code> abgelehnt wird, hat der Administrator es eingeschränkt. Dann bitten Sie den Administrator, <code class="docutils literal notranslate"><span class="pre">loginctl</span> <span class="pre">enable-linger</span> <span class="pre">&lt;user&gt;</span></code> zu führen oder aXqua als abgelöste Programme Jobs ausführen zu lassen: setzen Sie <code class="docutils literal notranslate"><span class="pre">launcher</span></code> im <code class="docutils literal notranslate"><span class="pre">jobs</span></code>-Block des Profils an <code class="docutils literal notranslate"><span class="pre">posix</span></code> (<a class="reference internal" href="plugin-setup.html#plugin-job-execution"><span class="std std-ref">Ausführung des Auftrags</span></a>) oder geben Sie <code class="docutils literal notranslate"><span class="pre">export</span> <span class="pre">AXQUA_LAUNCHER=posix</span></code> in der Terminal vor <code class="docutils literal notranslate"><span class="pre">qgis</span> <span class="pre">&amp;</span></code> ein. Wenn <code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">--user</span> <span class="pre">is-system-running</span></code> druckt <code class="docutils literal notranslate"><span class="pre">Failed</span> <span class="pre">to</span> <span class="pre">connect</span> <span class="pre">to</span> <span class="pre">bus</span></code>, hat der Computer keinen Service-Manager für Benutzer, und aXqua führt jeden Job als freistehendes Programm ohne jede Einstellung.</p>
+<p><strong>Test für abgelöste Programme:</strong> Die folgenden Zeilen starten ein Programm, das auf zehn Minuten wartet, abgelöst wie ein Installation, und schließen Sie dann die Verbindung:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>setsid<span class="w"> </span>sleep<span class="w"> </span><span class="m">600</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span>&lt;<span class="w"> </span>/dev/null<span class="w"> </span><span class="p">&amp;</span>
+<span class="nb">exit</span>
+</pre></div>
+</div>
+<p>Nach einer Minute, verbinden Sie sich wieder mit <code class="docutils literal notranslate"><span class="pre">ssh</span> <span class="pre">&lt;user&gt;&#64;&lt;host&gt;</span></code> und überprüfen Sie, ob das Programm noch läuft:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pgrep<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="nv">$USER</span><span class="s2">"</span><span class="w"> </span>-f<span class="w"> </span><span class="s2">"sleep 600"</span><span class="w">      </span><span class="c1"># prints a number</span>
+</pre></div>
+</div>
+<p>Das Programm endet selbst nach zehn Minuten. Eine Nummer bedeutet, dass Installationen, Jobs mit dem Launcher <code class="docutils literal notranslate"><span class="pre">posix</span></code> und die unten beschriebenen Bildschirmsitzungen die Verbindung überleben. Keine Nummer bedeutet, dass der Computer jedes Programm der Anmeldung bei der Anmeldung beendet (die Einstellung <code class="docutils literal notranslate"><span class="pre">KillUserProcesses</span></code> von systemd). Programme des Service-Managers sind von dieser Einstellung, also mit <code class="docutils literal notranslate"><span class="pre">Linger=yes</span></code>:</p>
+<ul class="simple">
+<li><p>Stellen, die vom Plugin gestartet wurden, bewegen die Verbindung noch, solange der Launcher nicht <code class="docutils literal notranslate"><span class="pre">posix</span></code> ist, und</p></li>
+<li><p>Eine Installation belebt es nur, wenn es in einer Bildschirmsitzung gestartet wird, die zum Service Manager (siehe unten) gehört, mit <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">install</span> <span class="pre">start</span> <span class="pre">telemac</span> <span class="pre">--foreground</span></code>. Eine Installation startete vom Assistenten in QGIS mit der Verbindung.</p></li>
+</ul>
+<p>Ohne lingering, nichts überlebt die Verbindung auf einem solchen Computer: halten Sie die Verbindung offen, während ein Job oder ein Installation läuft, oder fragen Sie den Administrator.</p>
+<p><strong>Terminal Befehle in einer Bildschirmsitzung:</strong> Ein in der Terminal eingegebener Befehl läuft nur so lange wie die Verbindung, z.B. ein Skript eines Falls (<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">run_Bayes_cal.py</span></code>) oder ein Installation gefolgt von <code class="docutils literal notranslate"><span class="pre">--foreground</span></code>. Das Programm <code class="docutils literal notranslate"><span class="pre">screen</span></code> hält eine Terminal-Sitzung, die auf dem Remotecomputer läuft, nachdem die Verbindung geschlossen ist: Die Sitzung wird an den Hintergrund gesendet und später wieder abgeholt, auch von einer neuen Verbindung. Prüfen Sie, ob <code class="docutils literal notranslate"><span class="pre">screen</span></code> installiert ist:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">command</span><span class="w"> </span>-v<span class="w"> </span>screen<span class="w">    </span><span class="c1"># prints a path when screen is installed</span>
+</pre></div>
+</div>
+<p>Wenn es nichts ausdruckt, installieren Sie <code class="docutils literal notranslate"><span class="pre">screen</span></code> von conda-forge in eine eigene Umgebung, die keine Administratorrechte erfordert und verlinken Sie das Programm in den Ordner <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mamba<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>screen<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>screen
+mkdir<span class="w"> </span>-p<span class="w"> </span>~/.local/bin
+ln<span class="w"> </span>-s<span class="w"> </span>~/miniforge3/envs/screen/bin/screen<span class="w"> </span>~/.local/bin/screen
+</pre></div>
+</div>
+<p>Beim Login setzen Debian, Ubuntu und Linux Mint <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code> auf den Suchpfad, wenn der Ordner vorhanden ist, so verbinden Sie sich wieder: <code class="docutils literal notranslate"><span class="pre">command</span> <span class="pre">-v</span> <span class="pre">screen</span></code> Dann druckt <code class="docutils literal notranslate"><span class="pre">/home/&lt;user&gt;/.local/bin/screen</span></code>. Wenn es noch nichts ausdruckt, fügen Sie den Ordner einmal mit <code class="docutils literal notranslate"><span class="pre">echo</span> <span class="pre">'export</span> <span class="pre">PATH=&quot;$HOME/.local/bin:$PATH&quot;'</span> <span class="pre">&gt;&gt;</span> <span class="pre">~/.bashrc</span></code> an den Suchpfad und verbinden Sie sich wieder.</p>
+<p>Die <code class="docutils literal notranslate"><span class="pre">screen</span></code> des Betriebssystems hält seine Sitzungen unter <code class="docutils literal notranslate"><span class="pre">/run/screen</span></code> und die von conda-forge in <code class="docutils literal notranslate"><span class="pre">~/.screen</span></code>, so dass keiner von ihnen die Sitzungen der anderen sieht. Verwenden Sie immer dasselbe.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 32.0%" />
+<col style="width: 68.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Befehl oder Schlüssel</p></th>
+<th class="head"><p>Funktion</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">screen</span> <span class="pre">-S</span> <span class="pre">axqua</span></code></p></td>
+<td><p>Starten Sie eine neue Session mit dem Namen <code class="docutils literal notranslate"><span class="pre">axqua</span></code>. In der Sitzung aktivieren Sie die Umgebung (<code class="docutils literal notranslate"><span class="pre">mamba</span> <span class="pre">activate</span> <span class="pre">axqua-env</span></code>) und starten Sie den Befehl.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">systemd-run</span> <span class="pre">--user</span> <span class="pre">--scope</span> <span class="pre">screen</span> <span class="pre">-S</span> <span class="pre">axqua</span></code></p></td>
+<td><p>Dasselbe gilt für einen Computer, auf dem der obige Test keine Nummer gedruckt hat. Mit <code class="docutils literal notranslate"><span class="pre">Linger=yes</span></code> gehört die Sitzung dann zum Service Manager und überlebt die Verbindung.</p></td>
+</tr>
+<tr class="row-even"><td><p><kbd class="kbd docutils literal notranslate">Ctrl</kbd>+<kbd class="kbd docutils literal notranslate">A</kbd>, dann <kbd class="kbd docutils literal notranslate">D</kbd></p></td>
+<td><p>Senden Sie die Sitzung an den Hintergrund (Deteach). Der Befehl geht weiter und die Verbindung kann geschlossen werden.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">screen</span> <span class="pre">-ls</span></code></p></td>
+<td><p>Liste der Sitzungen, z.B. <code class="docutils literal notranslate"><span class="pre">2425030.axqua</span> <span class="pre">(Detached)</span></code>. Die Nummer vor dem Namen ist die ID der Sitzung.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">screen</span> <span class="pre">-r</span> <span class="pre">axqua</span></code></p></td>
+<td><p>Erneut die Sitzung (Reattach), nach dem Namen oder nach der id (<code class="docutils literal notranslate"><span class="pre">screen</span> <span class="pre">-r</span> <span class="pre">2425030</span></code>) einreichen.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">screen</span> <span class="pre">-d</span> <span class="pre">-r</span> <span class="pre">axqua</span></code></p></td>
+<td><p>Rufen Sie eine Sitzung ab, die noch als <code class="docutils literal notranslate"><span class="pre">(Attached)</span></code> aufgeführt ist, zum Beispiel nach dem Abbrechen der Verbindung. Eine einfache <code class="docutils literal notranslate"><span class="pre">screen</span> <span class="pre">-r</span></code> lehnt eine solche Sitzung mit <code class="docutils literal notranslate"><span class="pre">There</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">screen</span> <span class="pre">to</span> <span class="pre">be</span> <span class="pre">resumed</span></code> ab.</p></td>
+</tr>
+<tr class="row-even"><td><p><kbd class="kbd docutils literal notranslate">Ctrl</kbd>+<kbd class="kbd docutils literal notranslate">A</kbd>, dann <kbd class="kbd docutils literal notranslate">Esc</kbd></p></td>
+<td><p>Scrollen Sie durch die frühere Ausgabe mit den Pfeiltasten. <kbd class="kbd docutils literal notranslate">Esc</kbd> kehrt zum Befehl zurück.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exit</span></code></p></td>
+<td><p>Beenden Sie die Sitzung, in der Sitzung eingegeben, nachdem der Befehl beendet ist.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Eine Bildschirmsitzung hält nicht zwei Dinge laufen. QGIS zeigt seine Fenster auf dem lokalen Bildschirm nur durch die Verbindung, so endet es mit der Verbindung auch in einer Bildschirmsitzung; starten Sie es wieder nach dem Verbinden wieder. Die von dem Plugin gestarteten Jobs laufen außerhalb der Sitzung, so für sie lingering entscheidet, wie oben beschrieben.</p>
+</section>
+<section id="install-the-simulation-software">
+<h2>Installieren der Simulationssoftware<a class="headerlink" href="#install-the-simulation-software" title="Link to this heading"></a></h2>
+<p>Öffnen Sie die <em>Setup Wizard…</em> von TELEMAC auf der <em>Configuration</em> Registerkarte, wie unter <a class="reference internal" href="simulation-software.html"><span class="doc">Simulationssoftware</span></a> beschrieben, mit zwei Regeln für einen Computer ohne Administratorrechte:</p>
+<ul class="simple">
+<li><p>Behalten Sie <em>Install for</em> unter <em>Me only</em>.*All users of this computer* verlangt das Passwort eines Administrators.</p></li>
+<li><p>Auf der <em>Check</em> Registerkarte muss die Box <em>REQUIRED USER ACTIONS in TERMINAL:</em> leer sein. Wenn es fehlende Pakete auflistet, klicken Sie nicht auf <em>Run fixes</em>, was ein Passwort verlangt, das Sie nicht haben. Klicken Sie stattdessen auf <em>Copy the command</em>, senden Sie den Befehl an den Administrator und klicken Sie auf <em>Check again</em>, nachdem der Administrator die Pakete installiert hat.</p></li>
+</ul>
+<p>Klicken Sie dann auf <em>Install</em>. Die Installation ist ein Prozess der eigenen, so dass QGIS und die <code class="docutils literal notranslate"><span class="pre">ssh</span></code>-Verbindung während der Laufzeit geschlossen werden können, wo der Test für abgelöste Programme oben eine Nummer gedruckt. Wenn sie keine gedruckt hat, installieren Sie stattdessen von der Terminal in einer Bildschirmsitzung des Service Managers (siehe oben). Um seinen Fortschritt zu sehen, wieder zu verbinden, starten Sie QGIS und öffnen Sie den Assistenten wieder. OpenFOAM und die Postprozessoren sind in gleicher Weise installiert.</p>
+<p>Dasselbe Installation ohne QGIS, z.B. über <code class="docutils literal notranslate"><span class="pre">ssh</span></code> ohne X-weiterleitung, ist ein Befehl pro Programm (<a class="reference internal" href="../automation/terminal-syntax.html"><span class="doc">Terminalsyntax</span></a>). Wenn der Test für abgelöste Programme oben eine Nummer gedruckt hat, läuft die Installation nach dem Schließen der Verbindung weiter. Um es mit <code class="docutils literal notranslate"><span class="pre">--foreground</span></code> über die Verbindung hinaus zu verfolgen, geben Sie die Befehle in einer Bildschirmsitzung ein; wenn der Test keine Nummer gedruckt, starten Sie diese Sitzung mit <code class="docutils literal notranslate"><span class="pre">systemd-run</span> <span class="pre">--user</span> <span class="pre">--scope</span></code> und geben Sie <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">install</span> <span class="pre">start</span> <span class="pre">telemac</span> <span class="pre">--foreground</span></code> darin ein (siehe oben). Starten Sie anschließend QGIS von einer neuen Verbindung oder geben Sie zuerst <code class="docutils literal notranslate"><span class="pre">mamba</span> <span class="pre">deactivate</span></code> ein:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mamba<span class="w"> </span>activate<span class="w"> </span>axqua-env
+axqua<span class="w"> </span>install<span class="w">                              </span><span class="c1"># what is installed where</span>
+axqua<span class="w"> </span>install<span class="w"> </span>plan<span class="w"> </span>telemac<span class="w">                 </span><span class="c1"># missing system packages and the command for the administrator</span>
+axqua<span class="w"> </span>install<span class="w"> </span>start<span class="w"> </span>telemac<span class="w">                </span><span class="c1"># installs for this user only, as a detached program</span>
+axqua<span class="w"> </span>install<span class="w"> </span>status<span class="w"> </span>telemac<span class="w"> </span>--tail<span class="w"> </span><span class="m">20</span><span class="w">     </span><span class="c1"># progress, also after connecting again</span>
+</pre></div>
+</div>
+</section>
+<section id="check-the-installation">
+<h2>Überprüfen Sie die Installation<a class="headerlink" href="#check-the-installation" title="Link to this heading"></a></h2>
+<p>Klicken Sie auf <em>Check</em> auf die <em>Configuration</em> Registerkarte. Die Box <em>Simulation &amp; postprocessing software</em> zeigt nun den Installationsordner im Home-Ordner in dunkelgrün und das Profil der Computernamen (<a class="reference internal" href="plugin-setup.html"><span class="doc">Plugin Setup</span></a>). Das Isar-Beispiel testet die gesamte Kette in wenigen Minuten (<a class="reference internal" href="../usage/case-setup.html#help-example-case"><span class="std std-ref">Beispiel Fall</span></a>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mamba<span class="w"> </span>activate<span class="w"> </span>axqua-env
+axqua<span class="w"> </span>example<span class="w"> </span>get<span class="w"> </span>example-isar<span class="w"> </span>--folder<span class="w"> </span>~/axqua-examples
+</pre></div>
+</div>
+<p>Sein Guide <code class="docutils literal notranslate"><span class="pre">README.md</span></code> erklärt jeden Schritt vom Build bis zum Ergebnis in QGIS.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="postprocessors.html" class="btn btn-neutral float-left" title="Postprozessoren" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Zurück</a>
+        <a href="../usage/index.html" class="btn btn-neutral float-right" title="Nutzung" accesskey="n" rel="next">Weiter <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Sebastian Schwindt.</p>
+  </div>
+
+  Erstellt mit <a href="https://www.sphinx-doc.org/">Sphinx</a> mit einem
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    bereitgestellt von <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

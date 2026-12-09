@@ -8,6 +8,8 @@ A working aXqua installation consists of four parts, which are installed in this
 #. **The plugin setup**, which tells aXqua where the simulation software is installed on the computer in use (:doc:`plugin-setup`).
 #. **Postprocessors**, which are VisIt and ParaView for three-dimensional figures. They are optional (:doc:`postprocessors`).
 
+On a remote Linux computer without administrator rights, reached over ``ssh``, :doc:`remote-ssh` goes through the same parts in one walk.
+
 .. admonition:: Watch this Tutorial on YouTube
    :class: tip dropdown
 
@@ -33,3 +35,4 @@ A working aXqua installation consists of four parts, which are installed in this
    simulation-software
    plugin-setup
    postprocessors
+   remote-ssh

@@ -158,6 +158,6 @@ Job execution
 Every simulation runs as a **job**: an independent process with its own folder, which continues when QGIS is closed. Two entries of the ``jobs`` block control how jobs are run:
 
 * ``root`` is the folder in which the job folders are created. Select a drive with sufficient free space, because the results of a single simulation can reach tens of gigabytes. Without this entry, jobs are written to the aXqua data folder of the user.
-* ``launcher`` is the method that detaches a job from QGIS. The default ``auto`` selects a suitable method for the operating system and rarely needs to be changed.
+* ``launcher`` is the method that detaches a job from QGIS. The default ``auto`` selects a suitable method for the operating system and rarely needs to be changed. On a Linux computer used over ``ssh``, a job outlives the closed connection only with lingering switched on or with the launcher ``posix`` (:doc:`remote-ssh`).
 
 :doc:`../automation/batch-headless` describes jobs in detail.
