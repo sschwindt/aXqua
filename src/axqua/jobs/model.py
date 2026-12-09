@@ -358,6 +358,8 @@ class OpenFoamRunOptions(Options):
     reconstruct: bool = True
     to_vtk: bool | None = None
     check_mesh: bool = True
+    #: ``cpu`` | ``gpu``: replaces ``openfoam.device`` of the case for this job.
+    device: str | None = None
 
 
 @dataclass
@@ -379,6 +381,8 @@ class OpenFoamSedimentRunOptions(Options):
 
     iterations: int | None = None
     check_mesh: bool = True
+    #: ``cpu`` | ``gpu``: replaces ``openfoam.device`` of the case for this job.
+    device: str | None = None
 
 
 @dataclass

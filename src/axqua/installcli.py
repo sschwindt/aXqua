@@ -75,6 +75,16 @@ def _parser() -> argparse.ArgumentParser:
                    help="OpenFOAM: also download the example case of the solver")
     p.add_argument("--no-smoke-test", action="store_true",
                    help="OpenFOAM: skip the short test run at the end")
+    p.add_argument("--gpu", action="store_true",
+                   help="OpenFOAM: also build it for one NVIDIA GPU, into the folder gpu of the "
+                        "installation (several hours more). Without it, OpenFOAM computes on the "
+                        "processor cores, the default")
+    p.add_argument("--nvhpc", type=Path, metavar="FOLDER",
+                   help="OpenFOAM with --gpu: the folder of the NVIDIA HPC SDK, installed by you; "
+                        "aXqua installs nothing of NVIDIA")
+    p.add_argument("--gpu-arch", default="", metavar="ccNN",
+                   help="OpenFOAM with --gpu: the compute capability of the GPU, e.g. cc86 "
+                        "(default: from nvidia-smi)")
     p.add_argument("--installers", type=Path,
                    help="a local copy of the installer scripts, instead of a download")
     p.add_argument("--ref", default="",
@@ -125,7 +135,9 @@ def _options(args):
         smoke_test=not args.no_smoke_test, installers=args.installers,
         ref=args.ref or "", base=args.base or "", bind=not args.no_bind,
         reinstall=args.reinstall or "", native=bool(getattr(args, "native", False)),
-        modules=getattr(args, "modules", "2d") or "2d", mpi=bool(getattr(args, "mpi", False)))
+        modules=getattr(args, "modules", "2d") or "2d", mpi=bool(getattr(args, "mpi", False)),
+        gpu=bool(getattr(args, "gpu", False)), nvhpc=getattr(args, "nvhpc", None),
+        gpu_arch=str(getattr(args, "gpu_arch", "") or "").strip().lower())
 
 
 def _need_target(args) -> str:
@@ -300,6 +312,7 @@ def _overview(installed_all: dict[str, str] | None = None) -> dict:
     return {"host": here.as_dict(), "targets": targets,
             "repository": recipes.REPOSITORY, "ref": recipes.PINNED,
             "openfoam_found": str(recipes.find_openfoam() or ""),
+            "nvhpc_found": str(recipes.find_nvhpc() or ""),
             "default_jobs": recipes.default_jobs()}
 
 
@@ -389,7 +402,7 @@ def _without(argv: list[str], *names: str) -> list[str]:
 
 
 #: Options whose value is a path: a Windows dialog gives C:\... or \\wsl.localhost\..., the distribution needs its Linux spelling.
-PATH_OPTIONS = ("--folder", "--salome", "--installers", "--reuse-openfoam")
+PATH_OPTIONS = ("--folder", "--salome", "--installers", "--reuse-openfoam", "--nvhpc")
 
 
 def _linux_paths(argv: list[str]) -> list[str]:

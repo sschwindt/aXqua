@@ -246,6 +246,11 @@ The check of the profile (*Check* on the *Configuration* tab, or ``axqua profile
 ``... has no ..., so ... will not work``
     The installation works, but a part of it that one aXqua module needs is missing, for example GAIA or TELEMAC-3D in a TELEMAC build, or Olsen's sediDriftFoam2 or the stage-discharge outflow boundary of the BAW in an OpenFOAM installation. Every other module works. The message names the module that does not. If it is needed, build TELEMAC with the missing module, or install OpenFOAM with the *Setup Wizard* (*Install OpenFOAM*), which compiles the sediment solvers and the outflow boundary and enters its ``shell-rc.sh`` in the profile (:ref:`install-openfoam`).
 
+.. _axqua-environment-gpu-build-for-cpu:
+
+``this OpenFOAM is a build for the GPU (...), bound as the installation that runs on processor cores``
+    The profile names an OpenFOAM that was compiled for the graphics card (its ``WM_COMPILER`` is ``Nvidia-gpu`` or ``Amd-gpu``) as the installation for runs on the processor cores. The build for the GPU belongs in the entry ``openfoam_gpu`` of the profile and runs one process only, so a run on several cores, the calibration and the validation need an OpenFOAM v2406 under ``openfoam``. Runs on the GPU are not yet available as a tested feature.
+
 .. _axqua-environment-unusual-script:
 
 ``... is not named like an environment script of ...``

@@ -136,6 +136,16 @@ The *Check* tab of an installation wizard, the *Installation* tab of a failed in
 ``the installer scripts could not be downloaded``
     aXqua downloads the TELEMAC installer scripts before it checks the computer and did not reach the repository. The OpenFOAM installer and the source code of Olsen's solvers are shipped with aXqua and are not downloaded. Verify the internet connection. For a computer without a connection, copy the `installer repository <https://github.com/Ecohydraulics/numerical-software-installers>`_ onto it and select its folder under *Further settings* (in a terminal: the environment variable ``AXQUA_INSTALLERS``).
 
+.. _axqua-install-nvhpc-missing:
+
+``the build for the GPU needs the NVIDIA HPC SDK, and no folder of it is selected`` or ``there is no nvc++ in ...``
+    *Use the GPU* is answered with *Yes*, and the field *NVIDIA HPC SDK* names no folder of the NVIDIA HPC SDK, a folder with several versions of it, or one without its CUDA compiler ``nvcc``. aXqua installs nothing of NVIDIA. Install the NVIDIA HPC SDK into a folder of your own, for example ``~/nvidia/hpc_sdk``, and select that folder or the folder of one of its versions (``Linux_x86_64/<version>``). Or answer *No*: OpenFOAM then computes on the processor cores, which is the default.
+
+.. _axqua-install-no-gpu:
+
+``no NVIDIA GPU can be seen on this computer``
+    *Use the GPU* is answered with *Yes*, but ``nvidia-smi`` lists no NVIDIA graphics card. The driver of the graphics card comes with ``nvidia-smi`` and is installed by an administrator, never by aXqua. Inside WSL, the driver of Windows provides the graphics card. On a computer without an NVIDIA graphics card, answer *No*. As a warning, the message means that the compute capability was given with ``--gpu-arch``: OpenFOAM is built for it, and a run on the graphics card needs a computer that has one.
+
 .. _axqua-install-python-too-old:
 
 ``the OpenFOAM installer does not run with any Python on this computer``

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import hashlib
 import json
 import os
@@ -39,6 +40,39 @@ CORE_ARTIFACTS = {
     "ThirdParty-v2406": ("https://dl.openfoam.com/source/v2406/ThirdParty-v2406.tgz",
                         "7b700c566ecdc8eb665206a510d581e05ec6e47ba52b16b578c68e885bc9576b"),
 }
+
+
+@dataclass(frozen=True)
+class Toolchain:
+    """The compiler, API and architecture one installation is built and entered with.
+
+    ``CPU`` is the stack this installer has always built (GCC, v2406). ``--gpu`` builds
+    OpenFOAM's GPU branch with NVIDIA's nvc++ (``sediment_installer.gpu``); its compiler
+    is not on the system path, so ``bin`` and ``lib`` name the folders of the NVIDIA HPC
+    SDK, passed to the shell as arguments and never as shell text, and ``exports`` are
+    defaults a run needs (the memory pool of the GPU). The values of a toolchain are
+    constants of the installer, not user input.
+    """
+    compiler: str = "Gcc"
+    api: str = "2406"
+    abi: str = "linux64GccDPInt32Opt"
+    bin: str = ""
+    lib: str = ""
+    exports: tuple = ()
+    title: str = "OpenCFD %s; sediment stack ready"
+
+    @property
+    def gpu(self) -> bool:
+        return self.compiler.endswith("-gpu")
+
+
+CPU = Toolchain()
+
+
+def _on(toolchain: Toolchain) -> dict:
+    """The keyword for :func:`foam_command`: none for the stack of the processor cores,
+    which is then called exactly as before there was a GPU build."""
+    return {} if toolchain == CPU else {"toolchain": toolchain}
 
 
 def read_os_release(path=Path("/etc/os-release")):
@@ -81,10 +115,24 @@ def parser():
     p.add_argument("--examples", action="store_true", help="Also download Olsen's coarse Case A")
     p.add_argument("--smoke-test", action="store_true", help="Short serial BAW interFoam load/run check")
     p.add_argument("--dry-run", action="store_true", help="Print plan; no network, writes or commands")
+    gpu = p.add_argument_group("GPU", "Build OpenFOAM's GPU branch (interFoam offloaded to one NVIDIA GPU) "
+                                      "with Olsen's solvers and the BAW library compiled for it. "
+                                      "Nothing of NVIDIA is installed: the NVIDIA HPC SDK must exist "
+                                      "in a folder of the user, and the driver as it is.")
+    gpu.add_argument("--gpu", action="store_true", help="Build the stack for the GPU instead (prefix default "
+                                                       "~/.local/openfoam-gpu-v2606)")
+    gpu.add_argument("--nvhpc", type=Path, metavar="DIRECTORY",
+                     help="The NVIDIA HPC SDK (the folder holding Linux_x86_64/<version>/compilers)")
+    gpu.add_argument("--gpu-arch", metavar="ccNN", help="Compute capability, e.g. cc86 (default: from nvidia-smi)")
+    gpu.add_argument("--gpu-memory", choices=["managed", "unified"],
+                     help="managed, or unified where nvidia-smi reports HMM or ATS (default: from nvidia-smi)")
     return p
 
 
 def plan(args):
+    if getattr(args, "gpu", False):
+        from .gpu import plan as gpu_plan
+        return gpu_plan(args)
     print("No actions executed. Plan:")
     print(f"  User-owned prefix: {args.prefix}")
     print(f"  OpenCFD v2406: {'reuse ' + str(args.reuse_openfoam) if args.reuse_openfoam else 'compile official pinned source + ThirdParty'}")
@@ -109,6 +157,9 @@ def identity(args):
         digest.update(path.name.encode())
         digest.update(path.read_bytes())
     digest.update(str(args.reuse_openfoam.resolve() if args.reuse_openfoam else "source-v2406").encode())
+    if getattr(args, "gpu", False):
+        # another compiler, GPU or SDK is another build: never resumed into this one
+        digest.update(f"gpu {args.gpu_arch} {args.gpu_memory} {args.nvhpc}".encode())
     return digest.hexdigest()
 
 
@@ -139,12 +190,19 @@ unset _sediment_source_rc
 '''
 
 
-def foam_command(bashrc: Path, prefix: Path, argv, jobs: int, cwd=None, log=None, capture_output=False):
-    # All user paths are positional parameters, never executable shell text.
-    script = r'''set -e
+def _foam_script(toolchain: Toolchain) -> str:
+    if toolchain.gpu:
+        # the compiler of the GPU before OpenFOAM is entered: its settings look for it
+        head = r'''set -e
+bashrc=$1; prefix=$2; jobs=$3; toolbin=$4; toollib=$5; shift 5
+export PATH="$toolbin:$PATH" LD_LIBRARY_PATH="$toollib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+'''
+    else:
+        head = r'''set -e
 bashrc=$1; prefix=$2; jobs=$3; shift 3
-export WM_COMPILER_TYPE=system WM_COMPILER=Gcc WM_MPLIB=SYSTEMOPENMPI
-export WM_PRECISION_OPTION=DP WM_LABEL_SIZE=32 WM_COMPILE_OPTION=Opt
+'''
+    return head + f'''export WM_COMPILER_TYPE=system WM_COMPILER={toolchain.compiler} WM_MPLIB=SYSTEMOPENMPI
+''' + r'''export WM_PRECISION_OPTION=DP WM_LABEL_SIZE=32 WM_COMPILE_OPTION=Opt
 export WM_NCOMPPROCS="$jobs" FOAM_MODULE_PREFIX=false FOAM_CONFIG_MODE=o
 ''' + _source_openfoam_without_arguments('"$bashrc"') + r'''
 export WM_PROJECT_USER_DIR="$prefix/user"
@@ -153,12 +211,19 @@ export FOAM_USER_LIBBIN="$prefix/user/platforms/$WM_OPTIONS/lib"
 export PATH="$FOAM_USER_APPBIN:$PATH"
 export LD_LIBRARY_PATH="$FOAM_USER_LIBBIN:${LD_LIBRARY_PATH:-}"
 [[ "${WM_PROJECT_DIR:-}/etc/bashrc" -ef "$bashrc" ]] || { echo 'Wrong OpenFOAM project directory' >&2; exit 1; }
-[[ "$(foamEtcFile -show-api)" == 2406 ]] || { echo 'Wrong OpenFOAM API' >&2; exit 1; }
-[[ "${WM_OPTIONS:-}" == linux64GccDPInt32Opt ]] || { echo 'Unexpected build ABI' >&2; exit 1; }
+''' + f'''[[ "$(foamEtcFile -show-api)" == {toolchain.api} ]] || {{ echo 'Wrong OpenFOAM API' >&2; exit 1; }}
+[[ "${{WM_OPTIONS:-}}" == {toolchain.abi} ]] || {{ echo 'Unexpected build ABI' >&2; exit 1; }}
 exec "$@"
 '''
+
+
+def foam_command(bashrc: Path, prefix: Path, argv, jobs: int, cwd=None, log=None, capture_output=False,
+                 toolchain: Toolchain = CPU):
+    # All user paths are positional parameters, never executable shell text.
+    script = _foam_script(toolchain)
+    tools = [toolchain.bin, toolchain.lib] if toolchain.gpu else []
     command = ["/bin/bash", "--noprofile", "--norc", "-c", script, "foam-build",
-               str(bashrc), str(prefix), str(jobs), *map(str, argv)]
+               str(bashrc), str(prefix), str(jobs), *tools, *map(str, argv)]
     if capture_output:
         if log is not None:
             return capture(command, cwd=cwd, env=clean_environment(), log=log)
@@ -166,12 +231,15 @@ exec "$@"
     run(command, cwd=cwd, log=log, env=clean_environment())
 
 
-def acquire_core(prefix, source_cache=None):
+def acquire_core(prefix, source_cache=None, artifacts=None):
+    """Download (or take from *source_cache*), verify and unpack *artifacts*, by default
+    the OpenFOAM v2406 and ThirdParty archives; returns where v2406's bashrc lands."""
+    artifacts = CORE_ARTIFACTS if artifacts is None else artifacts
     if source_cache is not None:
         source_cache = Path(source_cache).expanduser().absolute()
         if not source_cache.is_dir():
             raise InstallError(f"Archive cache directory not found: {source_cache}")
-    for root, (url, digest) in CORE_ARTIFACTS.items():
+    for root, (url, digest) in artifacts.items():
         cached = None if source_cache is None else source_cache / (root + ".tgz")
         if cached is not None and (cached.exists() or cached.is_symlink()):
             if cached.is_symlink() or not cached.is_file():
@@ -300,7 +368,7 @@ def acquire_olsen(prefix, bundle=None):
     return result
 
 
-def build_olsen(sources, bashrc, prefix, args):
+def build_olsen(sources, bashrc, prefix, args, toolchain: Toolchain = CPU):
     from .olsen_patch import patch_source, patch_baseline_source
 
     def build_copy(source, destination, edits):
@@ -330,9 +398,9 @@ def build_olsen(sources, bashrc, prefix, args):
             main_source: patch_baseline_source((source / main_source).read_bytes(), name)})
         # No broad API rewrite: source pins/build logs make any failure auditable.
         foam_command(bashrc, prefix, ["wmake", "-j", str(args.jobs)], args.jobs,
-                     cwd=destination, log=prefix / "logs" / (name + ".log"))
+                     cwd=destination, log=prefix / "logs" / (name + ".log"), **_on(toolchain))
         foam_command(bashrc, prefix, [name, "-help"], args.jobs,
-                     log=prefix / "logs/olsen-verification.log")
+                     log=prefix / "logs/olsen-verification.log", **_on(toolchain))
     source = sources["sediDriftFoam2"]
     destination = prefix / "build/sediDriftFoam2Rating"
     content = (source / "Make/files").read_text()
@@ -344,33 +412,41 @@ def build_olsen(sources, bashrc, prefix, args):
         "Make/files": content.replace(old, "$(FOAM_USER_APPBIN)/sediDriftFoam2Rating").encode(),
         "olsenRatingCurve.H": (REPO / "cpp/olsenRatingCurve.H").read_bytes()})
     foam_command(bashrc, prefix, ["wmake", "-j", str(args.jobs)], args.jobs,
-                 cwd=destination, log=prefix / "logs/sediDriftFoam2Rating.log")
+                 cwd=destination, log=prefix / "logs/sediDriftFoam2Rating.log", **_on(toolchain))
     foam_command(bashrc, prefix, ["sediDriftFoam2Rating", "-help"], args.jobs,
-                 log=prefix / "logs/olsen-verification.log")
+                 log=prefix / "logs/olsen-verification.log", **_on(toolchain))
 
 
-def write_launchers(prefix, bashrc, visit, jobs):
+def write_launchers(prefix, bashrc, visit, jobs, toolchain: Toolchain = CPU):
     q = shlex.quote
+    # the compiler of the GPU and its libraries, before OpenFOAM is entered
+    tools = (f'export PATH={q(toolchain.bin)}:"$PATH"\n'
+             f'export LD_LIBRARY_PATH={q(toolchain.lib)}"${{LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}}"\n'
+             if toolchain.gpu else "")
     common = f'''# Generated by openfoam-sediment-installer
-export WM_COMPILER_TYPE=system WM_COMPILER=Gcc WM_MPLIB=SYSTEMOPENMPI
+{tools}export WM_COMPILER_TYPE=system WM_COMPILER={toolchain.compiler} WM_MPLIB=SYSTEMOPENMPI
 export WM_PRECISION_OPTION=DP WM_LABEL_SIZE=32 WM_COMPILE_OPTION=Opt
 export FOAM_CONFIG_MODE=o FOAM_MODULE_PREFIX=false WM_NCOMPPROCS={jobs}
 ''' + _source_openfoam_without_arguments(q(str(bashrc))) + f'''
 [[ "${{WM_PROJECT_DIR:-}}/etc/bashrc" -ef {q(str(bashrc))} ]] || {{ echo 'Wrong OpenFOAM project directory' >&2; exit 1; }}
-[[ "$(foamEtcFile -show-api)" == 2406 && "${{WM_OPTIONS:-}}" == linux64GccDPInt32Opt ]] || {{ echo 'Wrong OpenFOAM/ABI' >&2; exit 1; }}
+[[ "$(foamEtcFile -show-api)" == {toolchain.api} && "${{WM_OPTIONS:-}}" == {toolchain.abi} ]] || {{ echo 'Wrong OpenFOAM/ABI' >&2; exit 1; }}
 export WM_PROJECT_USER_DIR={q(str(prefix / 'user'))}
 export FOAM_USER_APPBIN="$WM_PROJECT_USER_DIR/platforms/$WM_OPTIONS/bin"
 export FOAM_USER_LIBBIN="$WM_PROJECT_USER_DIR/platforms/$WM_OPTIONS/lib"
 export PATH={q(str(prefix / 'bin'))}:"$FOAM_USER_APPBIN:$PATH"
 export LD_LIBRARY_PATH="$FOAM_USER_LIBBIN:${{LD_LIBRARY_PATH:-}}"
-'''
+''' + "".join(f'export {name}="${{{name}:-{value}}}"\n' for name, value in toolchain.exports)
+    # what a run on the GPU needs from the calling shell through env -i: which GPU, and
+    # the memory pool where the caller chose one (empty CUDA_VISIBLE_DEVICES hides every GPU)
+    passed = (' ${CUDA_VISIBLE_DEVICES+"CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES"}'
+              ' ${FOAM_MEMORY_POOL+"FOAM_MEMORY_POOL=$FOAM_MEMORY_POOL"}' if toolchain.gpu else "")
     activation = """# Generated by openfoam-sediment-installer
 # Run as: source /path/to/activate.sh ; cleans old environment in a new shell.
 """
     # Sourcing this file deliberately opens a clean interactive shell, not overlays Foundation9.
     startup = prefix / "shell-rc.sh"
-    write_generated(startup, common + "printf 'OpenCFD %s; sediment stack ready\\n' \"$WM_PROJECT_VERSION\"\n")
-    activation += f"/usr/bin/env -i HOME=\"$HOME\" USER=\"${{USER:-$(id -un)}}\" LOGNAME=\"${{LOGNAME:-$(id -un)}}\" TERM=\"${{TERM:-xterm}}\" PATH=/usr/bin:/bin DISPLAY=\"${{DISPLAY:-}}\" WAYLAND_DISPLAY=\"${{WAYLAND_DISPLAY:-}}\" XDG_RUNTIME_DIR=\"${{XDG_RUNTIME_DIR:-}}\" XAUTHORITY=\"${{XAUTHORITY:-}}\" DBUS_SESSION_BUS_ADDRESS=\"${{DBUS_SESSION_BUS_ADDRESS:-}}\" /bin/bash --noprofile --rcfile {q(str(startup))} -i\n"
+    write_generated(startup, common + "printf '" + toolchain.title + "\\n' \"$WM_PROJECT_VERSION\"\n")
+    activation += f"/usr/bin/env -i HOME=\"$HOME\" USER=\"${{USER:-$(id -un)}}\" LOGNAME=\"${{LOGNAME:-$(id -un)}}\" TERM=\"${{TERM:-xterm}}\" PATH=/usr/bin:/bin DISPLAY=\"${{DISPLAY:-}}\" WAYLAND_DISPLAY=\"${{WAYLAND_DISPLAY:-}}\" XDG_RUNTIME_DIR=\"${{XDG_RUNTIME_DIR:-}}\" XAUTHORITY=\"${{XAUTHORITY:-}}\" DBUS_SESSION_BUS_ADDRESS=\"${{DBUS_SESSION_BUS_ADDRESS:-}}\"{passed} /bin/bash --noprofile --rcfile {q(str(startup))} -i\n"
     write_generated(prefix / "activate.sh", activation)
     for name in ("sediDriftFoam", "sediDriftFoam2", "sediDriftFoam2Rating"):
         # The published mesh/point algorithm and scour.txt writer are not MPI-safe.
@@ -379,7 +455,7 @@ export LD_LIBRARY_PATH="$FOAM_USER_LIBBIN:${{LD_LIBRARY_PATH:-}}"
         script += "[[ ${OMPI_COMM_WORLD_SIZE:-1} == 1 && ${PMI_SIZE:-1} == 1 ]] || { echo 'Olsen solvers: serial only' >&2; exit 2; }\n"
         # Quoted beforehand: an f-string with nested double quotes needs Python 3.12.
         command = q(common + 'exec "$FOAM_USER_APPBIN/' + name + '" "$@"')
-        script += f"exec /usr/bin/env -i HOME=\"$HOME\" USER=\"${{USER:-$(id -un)}}\" LOGNAME=\"${{LOGNAME:-$(id -un)}}\" PATH=/usr/bin:/bin /bin/bash --noprofile --norc -c {command} solver \"$@\"\n"
+        script += f"exec /usr/bin/env -i HOME=\"$HOME\" USER=\"${{USER:-$(id -un)}}\" LOGNAME=\"${{LOGNAME:-$(id -un)}}\" PATH=/usr/bin:/bin{passed} /bin/bash --noprofile --norc -c {command} solver \"$@\"\n"
         write_generated(prefix / "bin" / name, script, executable=True)
     for name, executable in (("paraview", "/usr/bin/paraview" if visit else None), ("visit", str(visit) if visit else None)):
         if executable:
@@ -441,7 +517,7 @@ def _smoke_passed(log: Path) -> bool:
     return "waterLevel BC on" in text and "FOAM FATAL" not in text
 
 
-def smoke_baw(prefix, bashrc, args):
+def smoke_baw(prefix, bashrc, args, toolchain: Toolchain = CPU):
     source = prefix / "cases/baw-interFoam"
     target = prefix / "runs/baw-smoke"
     if target.exists():
@@ -465,10 +541,10 @@ def smoke_baw(prefix, bashrc, args):
     for key, value in (("startFrom", "startTime"), ("endTime", "0.05"),
                        ("writeInterval", "0.05"), ("maxCo", "0.5"), ("maxAlphaCo", "0.5")):
         foam_command(bashrc, prefix, ["foamDictionary", "system/controlDict", "-entry", key, "-set", value],
-                     args.jobs, cwd=target)
+                     args.jobs, cwd=target, **_on(toolchain))
     for command in (["checkMesh", "-constant"], ["setFields"], ["timeout", "10m", "interFoam"]):
         foam_command(bashrc, prefix, command, args.jobs, cwd=target,
-                     log=target / "log.smoke")
+                     log=target / "log.smoke", **_on(toolchain))
     if not _smoke_passed(target / "log.smoke"):
         log = target / "log.smoke"
         tail = log.read_text(errors="replace").splitlines()[-15:] if log.is_file() else []
@@ -478,6 +554,9 @@ def smoke_baw(prefix, bashrc, args):
 
 
 def install(args):
+    if getattr(args, "gpu", False):
+        from .gpu import install as install_gpu
+        return install_gpu(args)
     if sys.platform != "linux":
         raise InstallError("On Windows run install.ps1 (WSL2); native MSVC/MinGW builds are not supported")
     if os.geteuid() == 0:

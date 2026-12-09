@@ -2106,6 +2106,10 @@ class PreRun:
                              f"(sigma planes), got {self.n_levels}")
 
 
+#: Where an OpenFOAM run computes (``openfoam.device``).
+DEVICES = ("cpu", "gpu")
+
+
 @dataclass
 class OpenFoam:
     """The optional OpenFOAM free-surface (interFoam) extension.
@@ -2135,6 +2139,22 @@ class OpenFoam:
     # because the Foundation OpenFOAM axqua targets has no native Windows build.
     environment: Environment = field(default_factory=Environment)
     n_processors: int = 1
+    #: Where interFoam computes: ``cpu`` (on ``n_processors`` processor cores, with the
+    #: installation of ``bashrc``) or ``gpu`` (one process that offloads to the GPU, with
+    #: the installation of ``gpu_bashrc``: OpenFOAM's GPU branch, compiled for the GPU
+    #: together with Olsen's solvers and the library of the BAW). Honored by the
+    #: OpenFOAM run, the fine sediment run and the mesh study; the calibration runs on
+    #: the processor cores, because HydroBayesCal starts its runs with ``bashrc``.
+    device: str = "cpu"
+    #: The environment script of the OpenFOAM built for the GPU (``shell-rc.sh`` of
+    #: ``install.py --gpu``). A setting of the computer, like ``bashrc``: the profile's
+    #: ``openfoam_gpu`` entry outranks it.
+    gpu_bashrc: Path | None = None
+    #: How this computer enters the installation of ``gpu_bashrc`` (WSL and its
+    #: distribution on Windows), from the profile's ``openfoam_gpu`` entry where the case
+    #: names none. Its own, not that of ``environment``: the two installations may live
+    #: in different places.
+    gpu_environment: Environment = field(default_factory=Environment)
     #: ``interFoam`` (algebraic VOF with interface compression) or ``interIsoFoam``
     #: (isoAdvector, geometric interface advection). ESI v2406 only for the latter.
     solver: str = "interFoam"
@@ -2358,6 +2378,14 @@ class OpenFoam:
 
     def validate(self) -> None:
         self.pre_run.validate()
+        if self.device not in DEVICES:
+            raise ValueError(f"openfoam.device must be 'cpu' or 'gpu', got {self.device!r}")
+        if self.device == "gpu" and self.solver != "interFoam":
+            raise ValueError(
+                f"openfoam.device: gpu runs interFoam only, not {self.solver}: OpenFOAM's "
+                "GPU branch offloads MULES, the interface algorithm of interFoam, and "
+                "neither isoAdvector nor potentialFreeSurfaceFoam. Use solver: interFoam, "
+                "or device: cpu.")
         if self.mode not in ("vof", "rigid-lid"):
             raise ValueError(
                 f"openfoam.mode must be 'vof' or 'rigid-lid', got {self.mode!r}")
@@ -2430,6 +2458,14 @@ class OpenFoam:
                 "the etc/bashrc of your install (e.g. "
                 "/opt/openfoam9/etc/bashrc)."
             )
+        # only where it is used: a case set to the processor cores loads on a computer
+        # whose solvers.yml names a GPU installation that is not there (any longer)
+        if (self.device == "gpu" and self.gpu_bashrc is not None
+                and not Path(self.gpu_bashrc).is_file()):
+            raise FileNotFoundError(
+                f"the OpenFOAM installation for the GPU was not found: {self.gpu_bashrc}. "
+                "Point openfoam.gpu_bashrc (or openfoam_gpu in the profile) at the "
+                "shell-rc.sh of the build for the GPU.")
 
 
 # --------------------------------------------------------------------------- #
@@ -3147,8 +3183,9 @@ def load_config(path: str | os.PathLike) -> Config:
 
     # OpenFOAM extension: absent block -> defaults, and nothing consults them
     ofdict = dict(raw.get("openfoam") or {})
-    if "bashrc" in ofdict and ofdict["bashrc"] is not None:
-        ofdict["bashrc"] = _resolve(cfg_dir, ofdict["bashrc"])
+    for key in ("bashrc", "gpu_bashrc"):
+        if ofdict.get(key) is not None:
+            ofdict[key] = _resolve(cfg_dir, ofdict[key])
     # The sub-model's geodata. Resolved against the preprocessing folder first - that
     # is where the surfaces stage and its helpers write geodata - then against the
     # config's own folder, so both `roi: roi-fishpass.gpkg` and a full path work.
@@ -3164,8 +3201,17 @@ def load_config(path: str | os.PathLike) -> Config:
                            case_dir=cfg_dir)
     if _of:
         ofdict["bashrc"] = _of.path
+    # the build for the GPU, found in the same order (variable, solvers.local.yml,
+    # profile, solvers.yml, the case, discovery)
+    _of_gpu = _machine.resolve("openfoam_gpu", configured=ofdict.get("gpu_bashrc"),
+                               case_dir=cfg_dir)
+    if _of_gpu:
+        ofdict["gpu_bashrc"] = _of_gpu.path
     ofdict["environment"] = _machine_environment(
         "openfoam", _load_environment(ofdict.get("environment"), cfg_dir), ofdict.get("bashrc"))
+    ofdict["gpu_environment"] = _machine_environment(
+        "openfoam_gpu", _load_environment(ofdict.get("gpu_environment"), cfg_dir),
+        ofdict.get("gpu_bashrc"))
     ofdict["pre_run"] = PreRun(**_only_known(PreRun, dict(ofdict.get("pre_run") or {})))
     openfoam = OpenFoam(**_only_known(OpenFoam, ofdict))
     openfoam_dir = _resolve(cfg_dir, project.get("openfoam_dir")) if \

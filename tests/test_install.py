@@ -106,10 +106,21 @@ def main(argv=None):
     parser.add_argument("--examples", action="store_true")
     parser.add_argument("--smoke-test", action="store_true")
     parser.add_argument("--install-system-packages", action="store_true")
+    parser.add_argument("--gpu", action="store_true")
+    parser.add_argument("--nvhpc", type=Path)
+    parser.add_argument("--gpu-arch")
     args = parser.parse_args(argv)
     if args.install_system_packages:
         print("would have asked for a password")
         return 9
+    if args.gpu:
+        if "broken" in str(args.nvhpc):
+            print("nvc++: error: the GPU branch does not compile")
+            return 2
+        args.prefix.mkdir(parents=True)
+        (args.prefix / "shell-rc.sh").write_text('source "@BASHRC@"\n')
+        print("GPU build complete.")
+        return 0
     for tool in ("git", "gcc"):
         pass
     prefix = args.prefix
@@ -171,6 +182,7 @@ def installers(tmp_path, fake_pysource, fake_bashrc) -> Path:
                                                                str(fake_bashrc)))
     (package / "visualization.py").write_text(VISUALIZATION_PY)
     (package / "core.py").write_text(CORE_PY)
+    (package / "gpu.py").write_text("")
     (root / "OpenFOAM-installer" / "install.py").write_text(
         "from sediment_installer.installer import main\n"
         "raise SystemExit(main())\n")
@@ -965,6 +977,119 @@ def test_openfoam_enters_its_own_environment_script_and_both_postprocessors(
     assert "paraview" not in profile.installations      # a program of the system
     receipt = json.loads((target / "receipt.json").read_text())
     assert "--install-system-packages" not in receipt["argv"]
+
+
+def _nvhpc(root: Path) -> Path:
+    """A folder laid out like the NVIDIA HPC SDK: nvc++ and the nvcc of its CUDA."""
+    version = root / "Linux_x86_64" / "26.1"
+    for tool in (version / "compilers" / "bin" / "nvc++", version / "cuda" / "12.9" / "bin" / "nvcc"):
+        tool.parent.mkdir(parents=True, exist_ok=True)
+        tool.write_text("")
+    return root
+
+
+def _a_gpu(monkeypatch, visible=True):
+    monkeypatch.setattr(recipes, "gpu_visible", lambda timeout=15.0: (
+        (True, "GPU 0: NVIDIA GeForce RTX 3060 Laptop GPU") if visible
+        else (False, "nvidia-smi, which comes with the driver of the GPU, is not installed")))
+
+
+def test_openfoam_is_built_for_the_gpu_only_when_asked(tmp_path, monkeypatch, debian):
+    """The processor cores are the default; --gpu adds a build of its own, after the
+    one for the cores, into the folder gpu of the installation (2026-12-09)."""
+    monkeypatch.delenv(recipes.ENV_INSTALLERS, raising=False)
+    _a_gpu(monkeypatch)
+    folder = tmp_path / "openfoam-sediment-v2406"
+    cores = recipes.plan("openfoam", recipes.Options(folder=folder, reuse_openfoam="no"),
+                         host=debian, check_packages=False)
+    assert not any("--gpu" in step.argv for step in cores.steps)
+    assert "solvers.openfoam_gpu.setup_script" not in cores.outputs
+
+    sdk = _nvhpc(tmp_path / "nvidia" / "hpc_sdk")
+    plan = recipes.plan("openfoam", recipes.Options(folder=folder, reuse_openfoam="no", gpu=True,
+                                                    nvhpc=sdk, jobs=4),
+                        host=debian, check_packages=False)
+    assert plan.ready, plan.findings
+    assert [step.name for step in plan.steps] == ["Build the OpenFOAM sediment stack",
+                                                  "Build OpenFOAM for the GPU"]
+    build = plan.steps[1]
+    assert build.optional                                   # the build for the cores stays
+    assert build.argv[0] == plan.steps[0].argv[0]           # the same installer
+    assert build.argv[build.argv.index("--nvhpc") + 1] == str(sdk)
+    assert build.argv[build.argv.index("--prefix") + 1] == str(folder / "gpu")
+    assert "--gpu-arch" not in build.argv                   # nvidia-smi tells it
+    assert plan.outputs["solvers.openfoam_gpu.setup_script"] == str(folder / "gpu" / "shell-rc.sh")
+    assert "solvers.openfoam_gpu.setup_script" in plan.optional_outputs
+    assert "GPU" in plan.estimate and any("RTX 3060" in note for note in plan.notes)
+    assert recipes.Options.from_dict(plan.options.as_dict()) == plan.options
+
+
+def test_a_build_for_the_gpu_needs_the_sdk_and_a_gpu(tmp_path, monkeypatch, debian):
+    monkeypatch.delenv(recipes.ENV_INSTALLERS, raising=False)
+    _a_gpu(monkeypatch)
+    options = dict(folder=tmp_path / "t", reuse_openfoam="no", gpu=True)
+
+    def plan(**more):
+        return recipes.plan("openfoam", recipes.Options(**{**options, **more}),
+                            host=debian, check_packages=False)
+
+    def gpu(made):          # what the plan says about the GPU (compiling v2406 aside)
+        return [f for f in made.findings if f.code != "axqua.install.compiles_openfoam"]
+
+    nothing = plan()
+    assert [f.code for f in gpu(nothing)] == ["axqua.install.nvhpc_missing"]
+    assert gpu(nothing)[0].subject == "install.openfoam.nvhpc" and not nothing.steps
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    assert "no nvc++" in gpu(plan(nvhpc=empty))[0].message
+    sdk = _nvhpc(tmp_path / "sdk")
+    (sdk / "Linux_x86_64" / "26.1" / "cuda" / "12.9" / "bin" / "nvcc").unlink()
+    assert "nvcc" in gpu(plan(nvhpc=sdk))[0].message
+    twice = _nvhpc(tmp_path / "two")
+    (twice / "Linux_x86_64" / "25.9" / "compilers" / "bin").mkdir(parents=True)
+    (twice / "Linux_x86_64" / "25.9" / "compilers" / "bin" / "nvc++").write_text("")
+    assert "several versions" in gpu(plan(nvhpc=twice))[0].message
+
+    _a_gpu(monkeypatch, visible=False)
+    good = _nvhpc(tmp_path / "good")
+    blind = plan(nvhpc=good)
+    assert [f.code for f in gpu(blind)] == ["axqua.install.no_gpu"] and not blind.ready
+    named = plan(nvhpc=good, gpu_arch="cc86")              # a build for another computer
+    assert named.ready and [f.code for f in gpu(named)] == ["axqua.install.no_gpu"]
+    assert named.steps[1].argv[-2:] == ["--gpu-arch", "cc86"]
+    with pytest.raises(Exception, match="compute capability"):
+        recipes.Options.from_dict({"gpu_arch": "8.6"})
+
+
+def test_the_build_for_the_gpu_is_entered_as_its_own_installation(
+        installers, debian, tmp_path, monkeypatch):
+    from axqua.core import profile as profiles
+
+    _a_gpu(monkeypatch)
+    plan = _plan("openfoam", installers, debian, tmp_path, reuse_openfoam="no", gpu=True,
+                 nvhpc=_nvhpc(tmp_path / "sdk"))
+    status = runner.start(plan, detach=False)
+    assert status["state"] == "succeeded", status
+    profile = profiles.load_active(strict=True)
+    target = tmp_path / "target"
+    assert profile.solvers["openfoam"].setup_script == target / "shell-rc.sh"
+    assert profile.solvers["openfoam_gpu"].setup_script == target / "gpu" / "shell-rc.sh"
+    assert profile.installations["openfoam_gpu"] == target / "gpu"
+
+
+def test_a_failed_build_for_the_gpu_keeps_the_installation_for_the_cores(
+        installers, debian, tmp_path, monkeypatch):
+    from axqua.core import profile as profiles
+
+    _a_gpu(monkeypatch)
+    plan = _plan("openfoam", installers, debian, tmp_path, reuse_openfoam="no", gpu=True,
+                 nvhpc=_nvhpc(tmp_path / "broken-sdk"))
+    status = runner.start(plan, detach=False)
+    assert status["state"] == "succeeded", status
+    assert "axqua.install.step_incomplete" in _codes(status["findings"])
+    profile = profiles.load_active(strict=True)
+    assert profile.solvers["openfoam"].setup_script == tmp_path / "target" / "shell-rc.sh"
+    assert profile.script("openfoam_gpu") is None
 
 
 def test_openfoam_without_visit_enters_paraview_alone(installers, debian, tmp_path,

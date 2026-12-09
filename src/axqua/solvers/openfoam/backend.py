@@ -26,6 +26,19 @@ from axqua.core.registry import BaseBackend
 log = logging.getLogger("axqua.solvers.openfoam.backend")
 
 
+def _runtime(of, device: str | None = None):
+    """The runtime for *device*, ``openfoam.device`` where it is ``None``.
+
+    Where *device* is the case's own, the runtime is made as before there was a GPU
+    (the stand-ins of the tests are), and named only where it differs.
+    """
+    from axqua.solvers.openfoam.runtime import OpenFoamRuntime, device_of
+
+    if device is None or device_of(of, device) == device_of(of):
+        return OpenFoamRuntime(of)
+    return OpenFoamRuntime(of, device=device)
+
+
 class OpenFoamBackend(BaseBackend):
     """interFoam two-phase free-surface runs (Foundation OpenFOAM, openfoam.org)."""
 
@@ -36,6 +49,10 @@ class OpenFoamBackend(BaseBackend):
         from axqua.solvers.openfoam.runtime import OpenFoamRuntime
         try:
             OpenFoamRuntime(cfg.openfoam).check_available()
+        except errors.EnvironmentError:
+            # says which installation is missing and what to do (a run on the GPU on a
+            # computer that names no installation for it): more than False would
+            raise
         except Exception as exc:  # noqa: BLE001 - report, never raise
             log.debug("openfoam unavailable: %s: %s", type(exc).__name__, exc)
             return False
@@ -102,11 +119,12 @@ class OpenFoamBackend(BaseBackend):
                        kind="file", description="open in ParaView")
         return artifacts
 
-    def _run_sediment(self, cfg, ctx: Any, *, iterations=None, check_mesh=True):
+    def _run_sediment(self, cfg, ctx: Any, *, iterations=None, check_mesh=True,
+                      device=None):
         from axqua.solvers.openfoam import sediment
 
         sediment.run_case(
-            cfg, iterations=iterations, check_mesh=check_mesh,
+            cfg, iterations=iterations, check_mesh=check_mesh, device=device,
             sink=_sink_for(ctx, sediment.SOLVER), show_progress=ctx is None,
             should_stop=ctx.should_stop if ctx is not None else None)
         if ctx is not None:
@@ -116,13 +134,22 @@ class OpenFoamBackend(BaseBackend):
     # -- run ----------------------------------------------------------------------
     def run(self, cfg, capability: Capability | None = None, *, ctx: Any = None,
             n_processors: int | None = None, reconstruct: bool = True,
-            check_mesh: bool = True, iterations: int | None = None, **_ignored):
+            check_mesh: bool = True, iterations: int | None = None,
+            device: str | None = None, **_ignored):
+        """Run interFoam on the built case, or Olsen's solver on the fine sediment case.
+
+        *device* (``cpu`` | ``gpu``) replaces ``openfoam.device`` for this run. On the
+        GPU the run is one process, started with the installation built for the GPU,
+        which is checked first for what this case needs of it (the library of the BAW
+        for an outflow on a rating curve, Olsen's solver for the fine sediment).
+        """
+        from axqua.core.installation import BAW_LIBRARY
         from axqua.solvers.openfoam import dicts
-        from axqua.solvers.openfoam.runtime import OpenFoamRuntime
+        from axqua.solvers.openfoam.runtime import device_of
 
         if capability is Capability.MORPHODYNAMICS:
             return self._run_sediment(cfg, ctx, iterations=iterations,
-                                      check_mesh=check_mesh)
+                                      check_mesh=check_mesh, device=device)
 
         case_dir = Path(cfg.openfoam_case_dir)
         if not (case_dir / "constant" / "polyMesh" / "faces").exists():
@@ -131,8 +158,14 @@ class OpenFoamBackend(BaseBackend):
                 subject="openfoam",
                 remedy="Submit an openfoam-build job first.",
             )
-        runtime = OpenFoamRuntime(cfg.openfoam)
+        on = device_of(cfg.openfoam, device)
+        runtime = _runtime(cfg.openfoam, device)
         sink = _sink_for(ctx, "interfoam")
+        if on == "gpu":
+            # before checkMesh: a GPU installation without the boundary condition of
+            # the BAW fails only when interFoam reads the outlet
+            runtime.check_gpu_build(
+                library=BAW_LIBRARY if dicts.uses_rating_outlet(cfg) else None)
 
         if check_mesh:
             usable, failed, _ = runtime.check_mesh(case_dir)
@@ -153,6 +186,8 @@ class OpenFoamBackend(BaseBackend):
 
         # The ranks of the job, not the number the case was built with: the decomposition has to give each rank its domain, or mpirun stops at once with "Number of processor directories = 1 is not equal to the number of ranks" (found by the mesh study of 2026-10-17, and the same for the MPI ranks option of an openfoam-run job). Each stage splits the case for them where it has to (run_stage), with a dictionary of the run's own where the case's file names another count, so the case's file is never changed.
         nprocs = n_processors if n_processors is not None else cfg.openfoam.n_processors
+        if on == "gpu":
+            nprocs = 1                       # one GPU per run (runtime.run_stage)
 
         for stage in dicts.stages(cfg):
             if ctx is not None:
@@ -191,7 +226,6 @@ class OpenFoamBackend(BaseBackend):
         called, and a missing figure is not worth discarding hours of solver time.
         """
         from axqua.solvers.openfoam import report
-        from axqua.solvers.openfoam.runtime import OpenFoamRuntime
 
         if _is_sediment(ctx):
             return self._book_sediment(cfg, ctx)
@@ -239,7 +273,9 @@ class OpenFoamBackend(BaseBackend):
 
         if _wants_vtk(ctx, cfg):
             try:
-                OpenFoamRuntime(cfg.openfoam).to_vtk(case_dir, latest=False)
+                # with the installation for the processor cores: the conversion
+                # needs no GPU, and a finished job must not compete with the next run
+                _runtime(cfg.openfoam, "cpu").to_vtk(case_dir, latest=False)
                 out["vtk"] = str(case_dir / "VTK")
             except Exception as exc:  # noqa: BLE001
                 log.warning("foamToVTK failed: %s: %s", type(exc).__name__, exc)

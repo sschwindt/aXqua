@@ -627,36 +627,77 @@ def _alpha_block(cfg, stage: Stage) -> str:
         alphaApplyPrevCorr yes;"""
 
 
-def fv_solution(cfg, stage: Stage) -> str:
+#: The smoother of every linear solver of a run on the GPU. OpenFOAM's GPU branch runs
+#: loops over the cells in parallel on the device; its notes call DIC, DILU,
+#: GaussSeidel and symGaussSeidel "explicitly serial linear solver routines", advise
+#: against them and recommend GAMG with ``twoStageGaussSeidel``
+#: (https://www.openfoam.com/news/main-news/openfoam-v2606/infrastructure). The
+#: smoother takes symmetric and asymmetric matrices, so it serves the pressure, alpha,
+#: U and the turbulence alike. It exists only in that branch, not in v2406, v2412 or
+#: the v2606 release (checked in their sources on 2026-12-09), which is why these
+#: settings are written for a run on the GPU and never at the build: a case built
+#: for the GPU still runs on the processor cores.
+GPU_SMOOTHER = "twoStageGaussSeidel"
+
+
+def linear_solvers(device: str = "cpu") -> dict[str, str]:
+    """The solver entries of ``fvSolution`` that depend on where the run computes.
+
+    Keys: ``alpha`` (alpha.water, also the implicit MULES correction), ``pcorr``,
+    ``p_rgh`` and ``transport`` (U, k, omega, epsilon). The values are the lines of
+    each block without tolerances.
+    """
+    if device == "gpu":
+        return {
+            "alpha": f"solver          smoothSolver;\n        smoother        {GPU_SMOOTHER};",
+            "pcorr": f"solver          GAMG;\n        smoother        {GPU_SMOOTHER};",
+            "p_rgh": f"solver          GAMG;\n        smoother        {GPU_SMOOTHER};",
+            "transport": f"solver          smoothSolver;\n        smoother        {GPU_SMOOTHER};",
+        }
+    return {
+        "alpha": "solver          smoothSolver;\n        smoother        symGaussSeidel;",
+        "pcorr": "solver          PCG;\n        preconditioner  DIC;",
+        # GAMG, not PCG: on a multi-million-cell mesh the pressure solve dominates
+        # and a geometric-algebraic multigrid is several times faster
+        "p_rgh": "solver          GAMG;\n        smoother        DIC;",
+        "transport": "solver          smoothSolver;\n        smoother        symGaussSeidel;",
+    }
+
+
+def fv_solution(cfg, stage: Stage, *, device: str = "cpu") -> str:
+    """``system/fvSolution`` of one stage, for a run on the processor cores or on the GPU.
+
+    *device* is where the run computes, not ``openfoam.device``: only the runtime knows
+    which installation starts the solver (:class:`~axqua.solvers.openfoam.runtime.OpenFoamRuntime`),
+    and a calibration run of a case set to the GPU is still started by HydroBayesCal
+    with the installation for the processor cores, which does not know the smoother of
+    the GPU.
+    """
     of = cfg.openfoam
+    solvers = linear_solvers(device)
     body = f"""solvers
 {{
     "alpha.water.*"
     {{
 {_alpha_block(cfg, stage)}
 
-        solver          smoothSolver;
-        smoother        symGaussSeidel;
+        {solvers["alpha"]}
         tolerance       1e-9;
         relTol          0;
     }}
 
     "pcorr.*"
     {{
-        solver          PCG;
-        preconditioner  DIC;
+        {solvers["pcorr"]}
         tolerance       1e-5;
         relTol          0;
     }}
 
     p_rgh
     {{
-        // GAMG, not PCG: on a multi-million-cell mesh the pressure solve dominates
-        // and a geometric-algebraic multigrid is several times faster
-        solver          GAMG;
+        {solvers["p_rgh"]}
         tolerance       1e-7;
         relTol          0.01;
-        smoother        DIC;
     }}
 
     p_rghFinal
@@ -668,8 +709,7 @@ def fv_solution(cfg, stage: Stage) -> str:
 
     "(U|k|omega|epsilon).*"
     {{
-        solver          smoothSolver;
-        smoother        symGaussSeidel;
+        {solvers["transport"]}
         tolerance       1e-7;
         relTol          0.1;
     }}
@@ -867,7 +907,7 @@ def write_dicts(of_mesh, cfg, case_dir: str | Path, *,
 
 
 def activate(case_dir: str | Path, stage: str, cfg=None, *,
-             single: bool = False) -> None:
+             single: bool = False, device: str = "cpu") -> None:
     """Make one stage's dictionaries the active ``system/`` set.
 
     With *cfg* the three staged files are **regenerated from that config** before
@@ -880,6 +920,9 @@ def activate(case_dir: str | Path, stage: str, cfg=None, *,
     The patch names are read back from the written mesh
     (:func:`axqua.solvers.openfoam.polymesh.read_patch_names`), so regenerating needs no
     remeshing and no state carried over from the build.
+
+    *device* is where the run that follows computes (:func:`fv_solution`); only the
+    runtime passes ``gpu``.
     """
     import shutil
 
@@ -915,7 +958,7 @@ def activate(case_dir: str | Path, stage: str, cfg=None, *,
             (src / "fvSolution").write_text(potential.fv_solution(cfg))
         else:
             (src / "fvSchemes").write_text(fv_schemes(cfg, target))
-            (src / "fvSolution").write_text(fv_solution(cfg, target))
+            (src / "fvSolution").write_text(fv_solution(cfg, target, device=device))
 
     if not src.is_dir():
         raise FileNotFoundError(

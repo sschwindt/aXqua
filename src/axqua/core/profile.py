@@ -19,6 +19,7 @@ hand on a machine without QGIS::
     installations:
       telemac: /opt/telemac-mascaret
       openfoam: /usr/lib/openfoam/openfoam2406
+      openfoam_gpu: /opt/openfoam-gpu-v2606     # optional: the build for the GPU
       paraview: /opt/ParaView
       visit: /opt/visit
     solvers:
@@ -96,7 +97,12 @@ DEFAULT_NAME = "default" + SUFFIX
 SCHEMA_VERSION = 1
 
 #: The codes a profile can bind, and the programs it can name for figures.
-SOLVERS = ("telemac", "openfoam")
+#: ``openfoam_gpu`` is the OpenFOAM built for the GPU, a second installation beside
+#: ``openfoam`` (:data:`axqua.core.installation.OPENFOAM_GPU`).
+SOLVERS = ("telemac", "openfoam", "openfoam_gpu")
+
+#: Codes most computers do not have: an entry left empty is no finding.
+OPTIONAL_SOLVERS = ("openfoam_gpu",)
 POSTPROCESSORS = ("paraview", "visit")
 PROGRAMS = SOLVERS + POSTPROCESSORS
 
@@ -109,6 +115,7 @@ LAYOUT = {
     "telemac": ("configs/pysource.*.bat", "configs/pysource.*.sh") if os.name == "nt"
                else ("configs/pysource.*.sh",),
     "openfoam": ("shell-rc.sh", "etc/bashrc"),
+    "openfoam_gpu": ("shell-rc.sh", "etc/bashrc"),
     "paraview": ("bin/paraview",),
     "visit": ("bin/visit",),
 }
@@ -846,6 +853,8 @@ def _check_binding(profile: AxquaProfile, solver: str, *, probe: bool, timeout: 
     script = profile.script(solver)
     if script is None:
         folder = profile.installations.get(solver)
+        if folder is None and solver in OPTIONAL_SOLVERS:
+            return []                   # no GPU on most computers: nothing to report
         found = candidates(solver, folder) if folder is not None else []
         if len(found) > 1:
             message = (f"the installation folder of {solver} holds several environment "

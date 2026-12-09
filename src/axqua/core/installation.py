@@ -9,6 +9,8 @@ A profile names the environment script of a simulation code. Entering that scrip
 
 This is what the *Setup Wizard* of the plugin shows for an existing installation, and what *Check* of the profile reports (:func:`axqua.core.profile.check` calls it).
 
+The OpenFOAM that runs on the GPU is a second installation (``openfoam_gpu``, :data:`OPENFOAM_GPU`): OpenFOAM's GPU branch is an architecture of its own (``WM_COMPILER=Nvidia-gpu``), and what aXqua's installer compiles for it (Olsen's solvers, the library of the BAW) is only usable there when compiled with that compiler. Its required parts are ``interFoam``, ``checkMesh`` and the build for the GPU itself; Olsen's solver, the library of the BAW in a folder of that architecture and a GPU this computer shows are optional, so a computer without a GPU can build it and be told why it cannot run it.
+
 The files are looked for on this computer, with the ``PATH`` and the variables the script set. A script inside a WSL distribution cannot be looked into from Windows, so there the parts are reported as not checked. Nothing here imports a solver backend (the rule of :mod:`axqua.core`): the names of the files it looks for are kept here, and a test compares them with the backends that use them.
 """
 
@@ -25,7 +27,8 @@ from typing import Any
 
 from axqua.core.diagnostics import ERROR, WARNING, Finding
 
-__all__ = ["BAW_LIBRARY", "FINE_SEDIMENT_SOLVER", "Inspection", "Module", "SCRIPT_PATTERNS",
+__all__ = ["BAW_LIBRARY", "FINE_SEDIMENT_SOLVER", "GPU_COMPILERS", "OPENFOAM_GPU", "built_for",
+           "Inspection", "Module", "SCRIPT_PATTERNS", "gpu_build", "gpu_visible",
            "inspect", "which_file"]
 
 #: The OpenFOAM release aXqua writes dictionaries for (also in :mod:`axqua.core.profile`).
@@ -38,6 +41,16 @@ FINE_SEDIMENT_SOLVER = "sediDriftFoam2"
 #: (``axqua.solvers.openfoam.dicts.BAW_LIBRARY``).
 BAW_LIBRARY = "lib_BAW_public_BCs_v2412_20260813.so"
 
+#: The key of the OpenFOAM installation that runs on the GPU, in a profile and here. It
+#: is a second installation beside ``openfoam``: the GPU build is an architecture of its
+#: own (``WM_COMPILER=Nvidia-gpu``), and everything compiled for it, Olsen's solvers and
+#: the library of the BAW included, has to be compiled with the same compiler.
+OPENFOAM_GPU = "openfoam_gpu"
+
+#: The values of ``WM_COMPILER`` of OpenFOAM's GPU branch (``wmake/rules/linux64Nvidia-gpu``
+#: and ``linux64Amd-gpu``; https://gitlab.com/openfoam/gpu/openfoam-ecse, wiki "build").
+GPU_COMPILERS = ("Nvidia-gpu", "Amd-gpu")
+
 #: What the environment script of each code is called, relative to its installation,
 #: for the text of the wizard and for the hint about a file of another name.
 SCRIPT_PATTERNS = {
@@ -45,6 +58,7 @@ SCRIPT_PATTERNS = {
     "telemac": ("configs/pysource.*.bat", "configs/pysource.*.sh") if os.name == "nt"
                else ("configs/pysource.*.sh",),
     "openfoam": ("shell-rc.sh", "etc/bashrc"),
+    OPENFOAM_GPU: ("shell-rc.sh", "etc/bashrc"),
 }
 
 #: ``(name, what it is, what does not work without it)`` of the optional parts.
@@ -117,7 +131,8 @@ class Inspection:
 
     def verdict(self) -> str:
         """One sentence for a person."""
-        name = {"telemac": "TELEMAC", "openfoam": "OpenFOAM"}.get(self.solver, self.solver)
+        name = {"telemac": "TELEMAC", "openfoam": "OpenFOAM",
+                OPENFOAM_GPU: "OpenFOAM for the GPU"}.get(self.solver, self.solver)
         if not self.valid:
             return (f"This is not a usable installation of {name}: " + self.detail
                     if self.detail else f"This is not a usable installation of {name}.")
@@ -213,9 +228,17 @@ def inspect(solver: str, script: str | os.PathLike, *, binding=None,
     if solver == "telemac":
         out.version = _telemac_version(variables)
         out.modules = _telemac_modules(variables, checked=look)
+    elif solver == OPENFOAM_GPU:
+        out.version = str(variables.get("WM_PROJECT_VERSION", ""))
+        out.modules = _openfoam_gpu_modules(variables, checked=look)
     else:
         out.version = str(variables.get("WM_PROJECT_VERSION", ""))
         out.modules = _openfoam_modules(variables, checked=look)
+        if look and gpu_build(variables):
+            add(WARNING, "axqua.environment.gpu_build_for_cpu",
+                f"this OpenFOAM is a build for the GPU ({variables.get('WM_OPTIONS', '')}), "
+                "bound as the installation that runs on processor cores",
+                f"Bind it as {OPENFOAM_GPU} and an OpenFOAM v{OPENFOAM_RELEASE} as openfoam.")
 
     lacking = [m for m in out.modules if m.required and m.available is False]
     out.valid = not lacking
@@ -245,6 +268,13 @@ def inspect(solver: str, script: str | os.PathLike, *, binding=None,
 
 
 def _remedy(solver: str, name: str) -> str:
+    if solver == OPENFOAM_GPU and name in ("sediment", "rating"):
+        return ("It has to be compiled for the GPU build itself, with the same compiler: "
+                "the OpenFOAM installer of aXqua does that with --gpu, and the "
+                "shell-rc.sh of that installation sets it up.")
+    if solver == OPENFOAM_GPU and name == "device":
+        return ("Runs on the GPU need a GPU and its driver on this computer. The "
+                "installation can still be built here.")
     if solver == "openfoam" and name in ("sediment", "rating"):
         return ("The OpenFOAM installation of the Setup Wizard compiles it; its "
                 "shell-rc.sh sets it up.")
@@ -442,5 +472,115 @@ def _openfoam_modules(variables: dict[str, str], *, checked: bool) -> list[Modul
                           if f and (Path(f) / BAW_LIBRARY).is_file()), None)
             module.available = found is not None
             module.detail = found or f"no {BAW_LIBRARY} in the library folders"
+        modules.append(module)
+    return modules
+
+
+# ------------------------------------------------------------------ OpenFOAM, GPU
+
+
+#: The programs of OpenFOAM that a run on the GPU uses: it runs as one process, so
+#: decomposePar and reconstructPar are not among them.
+OPENFOAM_GPU_REQUIRED = ("interFoam", "checkMesh")
+
+#: ``(name, what it is, what does not work without it)`` of the optional parts of the
+#: GPU installation.
+OPENFOAM_GPU_OPTIONAL = (
+    ("sediment", f"Olsen's {FINE_SEDIMENT_SOLVER} compiled for the GPU",
+     "the fine sediment simulation on the GPU"),
+    ("rating", "the stage-discharge outflow boundary of the BAW compiled for the GPU",
+     "an outflow on a stage-discharge (rating) curve on the GPU"),
+    ("device", "a GPU this computer shows", "runs on the GPU on this computer"),
+)
+
+
+def gpu_build(variables: dict[str, str]) -> bool:
+    """Whether the OpenFOAM environment *variables* is the build for the GPU.
+
+    The GPU branch is packaged as an architecture of its own: ``WM_COMPILER`` is
+    ``Nvidia-gpu`` or ``Amd-gpu``, and ``WM_OPTIONS`` carries the same word
+    (``linux64Nvidia-gpuDPInt32Opt``).
+    """
+    compiler = str(variables.get("WM_COMPILER", ""))
+    options = str(variables.get("WM_OPTIONS", ""))
+    return compiler in GPU_COMPILERS or any(name in options for name in GPU_COMPILERS)
+
+
+def gpu_visible(timeout: float = 15.0) -> tuple[bool | None, str]:
+    """Whether this computer shows a GPU, and which: ``nvidia-smi -L`` (NVIDIA) or ``rocm-smi`` (AMD).
+
+    ``None`` where neither program is there, which says nothing either way (a computer
+    that only builds). Never raises.
+    """
+    import subprocess
+
+    for program, argv in (("nvidia-smi", ["-L"]), ("rocm-smi", ["--showproductname"])):
+        path = _find(program)
+        if path is None:
+            continue
+        try:
+            done = subprocess.run([path, *argv], capture_output=True, text=True,
+                                  timeout=timeout)
+        except (OSError, subprocess.SubprocessError) as exc:
+            return False, f"{program} failed: {exc}"
+        lines = [line.strip() for line in done.stdout.splitlines() if line.strip()]
+        if done.returncode == 0 and lines:
+            return True, lines[0]
+        return False, (done.stderr.strip() or done.stdout.strip()
+                       or f"{program} lists no GPU")
+    return None, "neither nvidia-smi nor rocm-smi is installed"
+
+
+def built_for(path: str, variables: dict[str, str]) -> bool:
+    """Whether *path* lies in a folder of the architecture of *variables*.
+
+    A library or a program that aXqua's installer compiles lands in
+    ``<prefix>/user/platforms/$WM_OPTIONS/...``. The CPU and the GPU installation build
+    files of the same name (the BAW library is ``lib_BAW_public_BCs_v2412_20260813.so``
+    in both), and one compiled with GCC for the CPU, loaded into the GPU build, hands
+    memory the GPU cannot reach to code that runs there.
+    """
+    options = str(variables.get("WM_OPTIONS", ""))
+    return bool(options) and options in Path(path).parts
+
+
+def _openfoam_gpu_modules(variables: dict[str, str], *, checked: bool) -> list[Module]:
+    if not checked:
+        note = "not checked: the installation is inside WSL"
+        return ([Module("solvers", "the OpenFOAM solvers", None, required=True,
+                        needed_for="every OpenFOAM simulation on the GPU", detail=note),
+                 Module("offload", "the build for the GPU", None, required=True,
+                        needed_for="every OpenFOAM simulation on the GPU", detail=note)]
+                + [Module(name, title, None, needed_for=what, detail=note)
+                   for name, title, what in OPENFOAM_GPU_OPTIONAL])
+    absent = [name for name in OPENFOAM_GPU_REQUIRED if _which(name, variables) is None]
+    options = str(variables.get("WM_OPTIONS", ""))
+    modules = [
+        Module("solvers", "the OpenFOAM solvers", not absent, required=True,
+               needed_for="every OpenFOAM simulation on the GPU",
+               detail=("missing: " + ", ".join(absent)) if absent
+               else ", ".join(OPENFOAM_GPU_REQUIRED)),
+        Module("offload", "the build for the GPU", gpu_build(variables), required=True,
+               needed_for="every OpenFOAM simulation on the GPU",
+               detail=(f"WM_OPTIONS {options}" if options else "WM_OPTIONS is not set")
+               + ("" if gpu_build(variables) else
+                  f"; a build for the GPU has WM_COMPILER {' or '.join(GPU_COMPILERS)}")),
+    ]
+    for name, title, what in OPENFOAM_GPU_OPTIONAL:
+        module = Module(name, title, None, needed_for=what)
+        if name == "sediment":
+            found = _which(FINE_SEDIMENT_SOLVER, variables)
+            module.available = found is not None
+            module.detail = found or f"no {FINE_SEDIMENT_SOLVER} on the PATH"
+        elif name == "rating":
+            folders = [variables.get("FOAM_USER_LIBBIN", ""), variables.get("FOAM_LIBBIN", "")]
+            found = next((str(Path(f) / BAW_LIBRARY) for f in folders
+                          if f and (Path(f) / BAW_LIBRARY).is_file()), None)
+            module.available = found is not None and built_for(found, variables)
+            module.detail = (found if module.available else
+                             f"{found} is not in a folder of {options}" if found else
+                             f"no {BAW_LIBRARY} in FOAM_USER_LIBBIN or FOAM_LIBBIN")
+        elif name == "device":
+            module.available, module.detail = gpu_visible()
         modules.append(module)
     return modules

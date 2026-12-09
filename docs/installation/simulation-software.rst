@@ -207,6 +207,10 @@ Click *Setup Wizard...* in the row of OpenFOAM on the *Configuration* tab, and s
      - A folder that does not exist yet, or an empty one. The installer installs into a new folder or continues an installation of its own, and refuses any other folder. *Browse...* therefore selects the folder in which the installation folder is created: a selected folder that is not empty gets the new folder ``openfoam-sediment-v2406`` inside it, while an empty folder and an earlier installation of the wizard are used as they are. The folder dialog of Windows selects only folders that exist; a new folder can be typed into the field directly.
    * - *OpenFOAM v2406*
      - *Use the OpenFOAM v2406 that is installed on this computer* builds the solvers on an existing installation, which takes a few minutes. aXqua enters the installation that it found. Select the file ``etc/bashrc`` of another one with *Browse...*. *Compile OpenFOAM v2406 from its source code* is the choice for a computer without OpenFOAM. It takes several hours and requires about 20 GB of free space.
+   * - *Use the GPU*
+     - Whether OpenFOAM is also built for an NVIDIA graphics card. The wizard checks and installs nothing until this question is answered. *No* is the default: OpenFOAM computes on the processor cores. *Yes* also builds the GPU branch of OpenFOAM with Olsen's solvers and the outflow boundary of the BAW into the folder ``gpu`` of the installation folder, which takes several hours more and about 25 GB (see below).
+   * - *NVIDIA HPC SDK*
+     - Shown with *Use the GPU: Yes*. The folder of the NVIDIA HPC SDK, which you install yourself into a folder of your own. aXqua installs nothing of NVIDIA, neither the SDK nor a driver of the graphics card.
    * - *Processes for compiling*
      - The number of processor cores used for compiling. Each process requires about 2 GB of memory.
    * - *Postprocessors*
@@ -225,6 +229,10 @@ Click *Setup Wizard...* in the row of OpenFOAM on the *Configuration* tab, and s
 A packaged OpenFOAM v2406 saves the hours of compilation. OpenCFD provides packages for Debian and Ubuntu. An administrator installs them according to the `installation instructions of OpenCFD <https://develop.openfoam.com/Development/openfoam/-/wikis/precompiled/debian>`_, which creates the file ``/usr/lib/openfoam/openfoam2406/etc/bashrc``. The wizard finds this installation by itself.
 
 The result is the file ``shell-rc.sh`` in the installation folder. It is the **environment script** of this installation: it loads OpenFOAM v2406 and adds the compiled solvers and the boundary library. The wizard enters it in the profile as the solver binding of OpenFOAM, and enters the selected postprocessors. No existing OpenFOAM installation and no startup file of the user account is changed.
+
+.. _install-openfoam-gpu:
+
+**OpenFOAM for the graphics card.** With *Use the GPU: Yes*, the wizard adds a second build after the one for the processor cores: the GPU branch of OpenFOAM (``feature-gpu-interFoam``, release v2606), compiled with ``nvc++`` of the NVIDIA HPC SDK, together with Olsen's solvers and the outflow boundary of the BAW, so that both also work on the graphics card. Its environment script ``gpu/shell-rc.sh`` is entered in the profile as ``openfoam_gpu``. If this build fails, the installation for the processor cores is kept and the wizard reports the build for the GPU as incomplete. Every case still computes on the processor cores until it says ``openfoam.device: gpu`` (:ref:`preprocessing-openfoam-choices`). The NVIDIA HPC SDK and the driver of the graphics card are not installed by aXqua: the SDK goes into a folder of your own, and the driver is installed by an administrator. In a terminal, the same installation is ``axqua install start openfoam --gpu --nvhpc <folder of the SDK>``. Runs on the graphics card are not yet available as a tested function: neither the build nor a run has been made on a real computer yet.
 
 .. _setup-existing-openfoam:
 

@@ -893,6 +893,45 @@ def test_the_number_of_iterations_can_be_set_for_one_run(built):
     assert "endTime         800;" in control and "writeInterval   200;" in control
 
 
+class _GpuRuntime(_Runtime):
+    """The installation built for the GPU: checked for Olsen's solver before the run."""
+
+    device = "gpu"
+
+    def __init__(self, *, refuse=False, **kw):
+        super().__init__(**kw)
+        self.refuse, self.checked = refuse, []
+
+    def check_gpu_build(self, *, library=None, program=None):
+        self.checked.append(program)
+        if self.refuse:
+            raise errors.EnvironmentError(f"no {program} compiled for the GPU",
+                                          subject="solvers.openfoam_gpu.setup_script")
+        return {}
+
+
+def test_on_the_gpu_the_run_has_olsens_solver_of_the_gpu_build_and_its_smoothers(built):
+    from axqua.solvers.openfoam.dicts import GPU_SMOOTHER
+
+    cfg, art = built
+    solution = art.case_dir / "system" / "fvSolution"
+    assert GPU_SMOOTHER not in solution.read_text()         # the build writes the cores'
+    runtime = _GpuRuntime()
+    sediment.run_case(cfg, runtime=runtime, show_progress=False)
+    assert runtime.checked == ["sediDriftFoam2"]
+    assert solution.read_text().count(GPU_SMOOTHER) == 3
+    sediment.run_case(cfg, runtime=_Runtime(), show_progress=False)
+    assert GPU_SMOOTHER not in solution.read_text()         # and the next run on the cores
+
+
+def test_on_the_gpu_an_olsen_solver_of_the_other_build_is_not_run(built):
+    cfg, _art = built
+    runtime = _GpuRuntime(refuse=True)
+    with pytest.raises(errors.EnvironmentError, match="compiled for the GPU"):
+        sediment.run_case(cfg, runtime=runtime, show_progress=False)
+    assert "sediDriftFoam2" not in runtime.commands
+
+
 def test_an_installation_without_the_solver_says_where_it_comes_from(built):
     cfg, _art = built
     with pytest.raises(errors.EnvironmentError) as caught:

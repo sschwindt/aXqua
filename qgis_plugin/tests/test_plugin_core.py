@@ -1222,6 +1222,11 @@ def test_the_choices_of_a_wizard_become_the_flags_of_the_install_command():
     assert install_flags({"viewers": "paraview"}) == ["--no-visit"]
     assert install_flags({"viewers": "none"}) == ["--no-visualization"]
     assert install_flags({"visit": False}) == ["--no-visit"]          # what a script sends
+    # OpenFOAM for the GPU only on a yes: no and no answer leave the cores, the default
+    assert install_flags({"gpu": "no", "nvhpc": "/home/x/nvidia/hpc_sdk"}) == []
+    assert install_flags({"gpu": "", "nvhpc": "/home/x/nvidia/hpc_sdk"}) == []
+    assert install_flags({"gpu": "yes", "nvhpc": "/home/x/nvidia/hpc_sdk"}) == [
+        "--gpu", "--nvhpc", "/home/x/nvidia/hpc_sdk"]
 
 
 def test_the_client_asks_for_an_example_with_its_name_and_folder(monkeypatch):

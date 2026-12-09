@@ -2660,6 +2660,51 @@ def test_the_wizard_starts_from_what_aXqua_found_and_sends_what_was_chosen(
     programs.deleteLater()
 
 
+def test_the_wizard_of_openfoam_asks_about_the_gpu_and_waits_for_the_answer(
+        qgis_app, monkeypatch):
+    """The user's order of 2026-12-09: the processor cores stay the default, and the
+    question whether OpenFOAM is also built for the GPU must be answered."""
+    install_wizard = _wizard_now(monkeypatch)
+    client = _InstallClient(_plan())
+    overview = dict(_overview(), nvhpc_found="/home/x/nvidia/hpc_sdk")
+    wizard = install_wizard.InstallWizard(client, "openfoam", overview)
+    question = wizard._widgets["gpu"]
+    assert [button.text() for button in question.buttons.values()][0].startswith("No")
+    assert "(the default)" in question.buttons["no"].text()
+    assert not any(button.isChecked() for button in question.buttons.values())
+    assert wizard.options()["gpu"] == ""
+    assert all(widget.isHidden() for widget in wizard._rows["nvhpc"])
+    label = wizard._rows["gpu"][0]
+    assert "#2e014b" in label.styleSheet()                     # required, in aXqua purple
+
+    wizard.go_next()                                           # no answer, no check
+    assert not any(call[0] == "plan" for call in client.calls)
+    assert wizard.plan_label.text() == install_wizard.GPU_UNANSWERED
+    assert not wizard.install_button.isEnabled()
+    wizard.start()
+    assert wizard.pages.currentIndex() == 0
+    assert not any(call[0] == "start" for call in client.calls)
+
+    question.choose("yes")
+    assert not any(widget.isHidden() for widget in wizard._rows["nvhpc"])
+    assert wizard.options()["nvhpc"] == "/home/x/nvidia/hpc_sdk"
+    wizard.go_next()
+    sent = [call for call in client.calls if call[0] == "plan"][-1][2]
+    assert (sent["gpu"], sent["nvhpc"]) == ("yes", "/home/x/nvidia/hpc_sdk")
+    assert wizard.install_button.isEnabled()
+
+    wizard.go_back()
+    question.choose("no")
+    assert all(widget.isHidden() for widget in wizard._rows["nvhpc"])
+    wizard.go_next()
+    assert [call for call in client.calls if call[0] == "plan"][-1][2]["gpu"] == "no"
+    wizard.deleteLater()
+
+    telemac = install_wizard.InstallWizard(_InstallClient(_plan()), "telemac", _overview())
+    assert "gpu" not in telemac.options()                      # a question of OpenFOAM
+    telemac.deleteLater()
+
+
 def test_missing_packages_are_shown_with_their_command_and_do_not_block(
         qgis_app, monkeypatch):
     """The plugin never asks for a password: it shows the command, and on a desktop

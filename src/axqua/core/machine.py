@@ -49,6 +49,8 @@ log = logging.getLogger("axqua")
 ENV_VARS = {
     "telemac": "AXQUA_TELEMAC_PYSOURCE",
     "openfoam": "AXQUA_OPENFOAM_BASHRC",
+    # the OpenFOAM built for the GPU, a second installation beside the first
+    "openfoam_gpu": "AXQUA_OPENFOAM_GPU_BASHRC",
     "visit": "AXQUA_VISIT",
     "paraview": "AXQUA_PARAVIEW",
 }
@@ -80,6 +82,14 @@ DISCOVERY = {
         "OpenFOAM-*/etc/bashrc",
         "*/OpenFOAM-*/etc/bashrc",
     ),
+    # the GPU stack of `install.py --gpu` of aXqua's OpenFOAM installer; never an
+    # etc/bashrc of its own, so the build for the CPU is not mistaken for it
+    "openfoam_gpu": (
+        "/opt/openfoam-gpu*/shell-rc.sh",
+        # the folder gpu of `axqua install openfoam --gpu --for-all-users`
+        "/opt/openfoam-sediment*/gpu/shell-rc.sh",
+        "openfoam-gpu*/shell-rc.sh",
+    ),
     "visit": ("/opt/visit*/bin/visit", "/opt/*/apps/visit*/bin/visit",
               "visit*/bin/visit", "*/visit*/bin/visit"),
     "paraview": ("/opt/ParaView*/bin/paraview", "ParaView*/bin/paraview",
@@ -90,6 +100,7 @@ DISCOVERY = {
 WSL_HOME_DISCOVERY = {
     "telemac": ("opt/telemac-mascaret/configs/pysource.*.sh",),
     "openfoam": (".local/openfoam-sediment*/shell-rc.sh",),
+    "openfoam_gpu": (".local/openfoam-gpu*/shell-rc.sh", ".local/openfoam-sediment*/gpu/shell-rc.sh"),
 }
 
 

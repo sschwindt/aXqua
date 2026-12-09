@@ -108,7 +108,18 @@ OPENFOAM_DIR = "OpenFOAM-installer"
 PARAVIEW = Path("/usr/bin/paraview")
 
 #: Free space below which a plan warns, in GiB.
-DISK_GB = {"telemac": 10, "openfoam": 4, "openfoam-source": 20, "postprocessors": 4}
+DISK_GB = {"telemac": 10, "openfoam": 4, "openfoam-source": 20, "postprocessors": 4,
+           "openfoam-gpu": 25}
+
+#: The folder of the OpenFOAM installation that the build for the GPU goes into, so that
+#: it is removed, continued and handed over to all users with the rest of it.
+GPU_FOLDER = "gpu"
+
+#: Where the NVIDIA HPC SDK keeps ``nvc++`` below the folder a user selects: the SDK
+#: itself, ``Linux_x86_64/<version>``, its ``compilers`` folder or that folder's
+#: ``bin`` (the patterns of the installer's own ``gpu.nvhpc_tools``).
+NVHPC_PATTERNS = ("nvc++", "bin/nvc++", "compilers/bin/nvc++", "*/compilers/bin/nvc++",
+                  "Linux_x86_64/*/compilers/bin/nvc++")
 
 #: What a person can expect, per target.
 ESTIMATES = {
@@ -121,6 +132,8 @@ ESTIMATES = {
     "telemac-windows-mpi-all": "one to two hours; the compilers are a download of several hundred MB",
     "openfoam": "a few minutes with an existing OpenFOAM v2406",
     "openfoam-source": "several hours; OpenFOAM v2406 is compiled from its source code",
+    "openfoam-gpu": "several hours more for the build for the GPU, which compiles the GPU "
+                    "branch of OpenFOAM from its source code",
     "postprocessors": "a few minutes; VisIt is a download of 600 MB",
     "postprocessors-paraview": "a moment",
 }
@@ -222,6 +235,16 @@ class Options:
     modules: str = "2d"
     #: TELEMAC built on Windows: with parallel runs, MS-MPI and METIS in the installation folder (still no administrator).
     mpi: bool = False
+    #: OpenFOAM: also build it for one NVIDIA GPU (``install.py --gpu``), into the folder
+    #: :data:`GPU_FOLDER` of the installation. Off unless asked: OpenFOAM computes on the
+    #: processor cores, and every case does until it says ``openfoam.device: gpu``.
+    gpu: bool = False
+    #: OpenFOAM for the GPU: the folder of the NVIDIA HPC SDK, which the user installed.
+    #: aXqua installs nothing of NVIDIA (the user, 2026-12-08).
+    nvhpc: Path | None = None
+    #: OpenFOAM for the GPU: its compute capability (``cc86``), where ``nvidia-smi``
+    #: cannot tell it.
+    gpu_arch: str = ""
 
     @classmethod
     def from_dict(cls, data: dict[str, Any] | None) -> "Options":
@@ -235,11 +258,12 @@ class Options:
                               remedy="Known options: " + ", ".join(sorted(known)))
         out = cls()
         for key, value in data.items():
-            if key in ("folder", "salome", "installers"):
+            if key in ("folder", "salome", "installers", "nvhpc"):
                 value = Path(value).expanduser() if value not in (None, "") else None
             elif key == "jobs":
                 value = int(value) if value not in (None, "") else None
-            elif key in ("visualization", "visit", "examples", "smoke_test", "bind", "native", "mpi"):
+            elif key in ("visualization", "visit", "examples", "smoke_test", "bind", "native", "mpi",
+                         "gpu"):
                 value = bool(value)
             elif key == "scope":
                 value = str(value or "user").strip().lower()
@@ -259,6 +283,12 @@ class Options:
                     from axqua.core.errors import ConfigError
                     raise ConfigError(f"modules must be one of {', '.join(MODULES)}, got {value!r}",
                                       subject="modules")
+            elif key == "gpu_arch":
+                value = str(value or "").strip().lower()
+                if value and not re.fullmatch(r"cc[0-9]{2,3}", value):
+                    from axqua.core.errors import ConfigError
+                    raise ConfigError(f"gpu_arch is a compute capability such as cc86, got {value!r}",
+                                      subject="gpu_arch")
             elif key == "telemac_examples":
                 if isinstance(value, bool):         # the switch this setting once was
                     value = "inputs" if value else "none"
@@ -296,6 +326,9 @@ class Options:
             "native": self.native,
             "modules": self.modules,
             "mpi": self.mpi,
+            "gpu": self.gpu,
+            "nvhpc": str(self.nvhpc) if self.nvhpc else "",
+            "gpu_arch": self.gpu_arch,
         }
 
 
@@ -1211,10 +1244,12 @@ def plan(target: str, options: Options | None = None, *,
             "Install the system packages listed here, then check again.",
             where=f"{subject}.packages")
     free = _free_gb(folder)
-    if out.steps and free is not None and free < DISK_GB[key]:
+    needed = DISK_GB[key] + (DISK_GB["openfoam-gpu"]
+                             if target == "openfoam" and options.gpu else 0)
+    if out.steps and free is not None and free < needed:
         add(WARNING, "axqua.install.little_space",
             f"{free:.0f} GiB are free in {folder}; the installation needs about "
-            f"{DISK_GB[key]} GiB", "Select a folder on a drive with more free space.",
+            f"{needed} GiB", "Select a folder on a drive with more free space.",
             where=f"{subject}.folder")
     if any(f.severity == ERROR for f in out.findings):
         out.steps = []
@@ -1506,14 +1541,14 @@ def _plan_openfoam(out: Plan, checkout: Path, add) -> None:
     jobs = out.options.jobs or default_jobs()
     shadowed = shadowed_tools()
     if shadowed:
-        argv = [python, "-I", "-B", "-c", OPENFOAM_DRIVER, str(checkout / OPENFOAM_DIR)]
+        head = [python, "-I", "-B", "-c", OPENFOAM_DRIVER, str(checkout / OPENFOAM_DIR)]
         out.notes.append(
             "The build uses the compilers of the operating system. The folder "
             "/usr/local/bin holds other versions of " + ", ".join(shadowed)
             + ", with which the solvers cannot be linked to a packaged OpenFOAM.")
     else:
-        argv = [python, "-B", str(checkout / OPENFOAM_DIR / "install.py")]
-    argv += ["--prefix", str(prefix), "--jobs", str(jobs)]
+        head = [python, "-B", str(checkout / OPENFOAM_DIR / "install.py")]
+    argv = head + ["--prefix", str(prefix), "--jobs", str(jobs)]
     reuse = _reuse(out.options)
     if reuse is not None:
         if not reuse.is_file():
@@ -1570,6 +1605,142 @@ def _plan_openfoam(out: Plan, checkout: Path, add) -> None:
         out.notes.append("VisIt is not installed, as selected. " + VISIT_RECOMMENDED
                          + " It can be added at any time with the installation of "
                          "ParaView and VisIt.")
+    if out.options.gpu:
+        _plan_gpu(out, checkout, head, jobs, add)
+
+
+def nvhpc_compiler(root: Path | str) -> tuple[Path | None, str]:
+    """``nvc++`` of the NVIDIA HPC SDK at or below *root*, or ``(None, why not)``.
+
+    The same search as the installer's own (``gpu.nvhpc_tools``), so that the plan
+    says before anything runs what the build would stop at: exactly one ``nvc++``, and
+    ``nvcc`` of the same version, which Umpire's memory pool is compiled with.
+    """
+    root = Path(root).expanduser()
+    if not root.is_dir():
+        return None, f"the folder {root} does not exist"
+    found: list[Path] = []
+    for pattern in NVHPC_PATTERNS:
+        found = sorted(path for path in root.glob(pattern) if path.is_file())
+        if found:
+            break
+    if not found:
+        return None, f"there is no nvc++ in {root}, so it is not a folder of the NVIDIA HPC SDK"
+    if len(found) > 1:
+        return None, (f"{root} holds several versions of the NVIDIA HPC SDK ("
+                      + ", ".join(str(path.parent.parent.parent.name) for path in found)
+                      + ")")
+    binary = found[0].parent
+    version = binary.parent.parent
+    if not any(path.is_file() for path in (binary / "nvcc", *version.glob("cuda/*/bin/nvcc"),
+                                           version / "cuda" / "bin" / "nvcc")):
+        return None, f"there is no nvcc beside {found[0]}; the SDK was installed without CUDA"
+    return found[0], ""
+
+
+def find_nvhpc() -> Path | None:
+    """The NVIDIA HPC SDK in one of the folders its own installer suggests, or ``None``.
+
+    Read only: what the wizard fills in, for the user to confirm. ``~/nvidia/hpc_sdk``
+    first (an SDK of the user's own), then ``/opt/nvidia/hpc_sdk``.
+    """
+    for root in (Path.home() / "nvidia" / "hpc_sdk", Path("/opt/nvidia/hpc_sdk")):
+        try:
+            if root.is_dir() and nvhpc_compiler(root)[0] is not None:
+                return root
+        except OSError:
+            continue
+    return None
+
+
+def gpu_visible(timeout: float = 15.0) -> tuple[bool, str]:
+    """Whether ``nvidia-smi`` lists an NVIDIA GPU, and what it says otherwise. Read only."""
+    smi = shutil.which("nvidia-smi") or next(
+        (path for path in ("/usr/lib/wsl/lib/nvidia-smi",) if os.path.isfile(path)), None)
+    if smi is None:
+        return False, "nvidia-smi, which comes with the driver of the GPU, is not installed"
+    try:
+        done = subprocess.run([smi, "-L"], capture_output=True, text=True, timeout=timeout,
+                              check=False)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return False, f"nvidia-smi did not answer ({exc})"
+    listed = [line for line in done.stdout.splitlines() if line.startswith("GPU ")]
+    if done.returncode != 0 or not listed:
+        said = (done.stderr or done.stdout).strip().splitlines()
+        return False, "nvidia-smi lists no GPU" + (f": {said[0]}" if said else "")
+    return True, listed[0]
+
+
+def _plan_gpu(out: Plan, checkout: Path, head: list[str], jobs: int, add) -> None:
+    """The build of OpenFOAM for one NVIDIA GPU, after the one for the processor cores.
+
+    ``install.py --gpu`` of the vendored installer (change 8 of its ``VENDORED.md``):
+    the GPU branch of OpenFOAM, Umpire, Olsen's solvers and the outflow boundary of the
+    BAW compiled with ``nvc++`` of the SDK the user installed. It is an addition: a
+    failure leaves the installation for the processor cores in place, so the step is
+    optional, and its script is entered in the profile as ``openfoam_gpu``.
+    """
+    subject = "install.openfoam"
+    if not (checkout / OPENFOAM_DIR / "sediment_installer" / "gpu.py").is_file():
+        add(ERROR, "axqua.install.no_installer",
+            "these installer scripts cannot build OpenFOAM for the GPU; the copy that "
+            "comes with aXqua can",
+            "Leave the installer scripts and their version empty, or answer No to the "
+            "question about the GPU.", where=f"{subject}.gpu")
+        return
+    root = out.options.nvhpc
+    if root is None:
+        add(ERROR, "axqua.install.nvhpc_missing",
+            "the build for the GPU needs the NVIDIA HPC SDK, and no folder of it is "
+            "selected",
+            "Install the NVIDIA HPC SDK into a folder of your own and select that "
+            "folder; aXqua installs nothing of NVIDIA. Or answer No to the question "
+            "about the GPU: OpenFOAM then computes on the processor cores.",
+            where=f"{subject}.nvhpc")
+        return
+    compiler, why = nvhpc_compiler(root)
+    if compiler is None:
+        add(ERROR, "axqua.install.nvhpc_missing", why,
+            "Select the folder the NVIDIA HPC SDK was installed into (it holds "
+            "Linux_x86_64/<version>/compilers/bin/nvc++), or the folder of one of its "
+            "versions.", where=f"{subject}.nvhpc")
+        return
+    visible, what = gpu_visible()
+    arch = out.options.gpu_arch
+    if not visible and not arch:
+        add(ERROR, "axqua.install.no_gpu",
+            f"no NVIDIA GPU can be seen on this computer: {what}",
+            "The driver of the GPU is installed by an administrator, never by aXqua. "
+            "Without a GPU, answer No: OpenFOAM computes on the processor cores.",
+            where=f"{subject}.gpu")
+        return
+    if not visible:
+        add(WARNING, "axqua.install.no_gpu",
+            f"no NVIDIA GPU can be seen on this computer ({what}); OpenFOAM is built "
+            f"for {arch} as given, but runs on the GPU need one",
+            "Check that the driver of the GPU works (nvidia-smi lists the GPU).",
+            where=f"{subject}.gpu")
+    prefix = out.folder / GPU_FOLDER
+    argv = head + ["--gpu", "--nvhpc", str(root), "--prefix", str(prefix),
+                   "--jobs", str(jobs)]
+    if arch:
+        argv += ["--gpu-arch", arch]
+    out.steps.append(Step("Build OpenFOAM for the GPU", argv, optional=True))
+    output = "solvers.openfoam_gpu.setup_script"
+    out.outputs[output] = str(prefix / "shell-rc.sh")
+    out.optional_outputs.append(output)
+    out.estimate = (ESTIMATES["openfoam" if _reuse(out.options) else "openfoam-source"]
+                    + "; " + ESTIMATES["openfoam-gpu"])
+    out.notes.append(
+        f"OpenFOAM is also built for the GPU ({what if visible else arch}) into {prefix}, "
+        f"with nvc++ of {compiler.parent.parent.parent} and the GPU branch of OpenFOAM "
+        "(interFoam, Olsen's solvers and the outflow boundary of the BAW). Cases still "
+        "compute on the processor cores until they say openfoam.device: gpu. If this "
+        "build fails, the installation for the processor cores is kept.")
+    if (prefix / ".sediment-installer.json").is_file() and out.options.reinstall != "replace":
+        out.notes.append(f"The build for the GPU in {prefix} is continued. Built with "
+                         "another SDK or for another GPU, it is refused there: remove the "
+                         "existing installation first.")
 
 
 def _plan_postprocessors(out: Plan, checkout: Path, add) -> None:

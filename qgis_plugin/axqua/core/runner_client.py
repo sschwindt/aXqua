@@ -936,6 +936,14 @@ def install_flags(options: dict | None, version: str | None = None) -> list[str]
         flags.append("--no-smoke-test")
     if options.get("bind") is False:
         flags.append("--no-bind")
+    # OpenFOAM for the GPU: only on a "yes". "no" and no answer send nothing, because
+    # the processor cores are the default; the wizard does not start without an answer.
+    if options.get("gpu") in (True, "yes"):
+        flags.append("--gpu")
+        if options.get("nvhpc"):
+            flags += ["--nvhpc", str(options["nvhpc"])]
+        if options.get("gpu_arch"):
+            flags += ["--gpu-arch", str(options["gpu_arch"])]
     # TELEMAC on Windows: built in Windows itself (on one core or in parallel), and which modules
     if options.get("route") in NATIVE_ROUTES:
         flags.append("--native")

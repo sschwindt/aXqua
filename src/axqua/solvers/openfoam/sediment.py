@@ -645,7 +645,7 @@ _SOLUTION = """solvers
     p
     {{
         solver          GAMG;
-        smoother        GaussSeidel;
+        smoother        {p_smoother};
         tolerance       1e-07;
         relTol          0.1;
     }}
@@ -653,7 +653,7 @@ _SOLUTION = """solvers
     "(U|k|epsilon)"
     {{
         solver          smoothSolver;
-        smoother        symGaussSeidel;
+        smoother        {transport_smoother};
         tolerance       1e-07;
         relTol          0.1;
     }}
@@ -661,7 +661,7 @@ _SOLUTION = """solvers
     Conc
     {{
         solver          smoothSolver;
-        smoother        GaussSeidel;
+        smoother        {conc_smoother};
         tolerance       1e-09;
         relTol          0.01;
     }}
@@ -696,6 +696,33 @@ relaxationFactors
 
 #: Initial residual of every equation below which the run counts as converged.
 RESIDUAL = 1.0e-5
+
+
+def solution(device: str = "cpu") -> str:
+    """The body of ``system/fvSolution`` for a run on the processor cores or on the GPU.
+
+    On the GPU every smoother is the one OpenFOAM's GPU branch recommends
+    (:data:`axqua.solvers.openfoam.dicts.GPU_SMOOTHER`), which only that branch has: the
+    file is rewritten for the device of each run (:func:`run_case`).
+    """
+    from axqua.solvers.openfoam.dicts import GPU_SMOOTHER
+
+    if device == "gpu":
+        smoothers = dict(p_smoother=GPU_SMOOTHER, transport_smoother=GPU_SMOOTHER,
+                         conc_smoother=GPU_SMOOTHER)
+    else:
+        smoothers = dict(p_smoother="GaussSeidel", transport_smoother="symGaussSeidel",
+                         conc_smoother="GaussSeidel")
+    return _SOLUTION.format(residual=RESIDUAL, **smoothers)
+
+
+def write_solution(case_dir: str | Path, device: str = "cpu") -> Path:
+    """Write ``system/fvSolution`` of the fine sediment case for *device*."""
+    from axqua.solvers.openfoam.dicts import _dict_file
+
+    path = Path(case_dir) / "system" / "fvSolution"
+    path.write_text(_dict_file("fvSolution", solution(device), location="system"))
+    return path
 
 
 def sediment_properties(cfg, *, roughness: float, velocity: float) -> str:
@@ -777,8 +804,7 @@ RAS
     files = {
         system / "controlDict": _dict_file("controlDict", control, location="system"),
         system / "fvSchemes": _dict_file("fvSchemes", _SCHEMES, location="system"),
-        system / "fvSolution": _dict_file(
-            "fvSolution", _SOLUTION.format(residual=RESIDUAL), location="system"),
+        system / "fvSolution": _dict_file("fvSolution", solution(), location="system"),
         constant / "transportProperties": _dict_file(
             "transportProperties", transport, location="constant"),
         constant / "turbulenceProperties": _dict_file(
@@ -1384,12 +1410,17 @@ def set_iterations(case_dir: Path, iterations: int) -> None:
 
 def run_case(cfg, *, case_dir: str | Path | None = None, runtime=None,
              iterations: int | None = None, check_mesh: bool = True, sink=None,
-             show_progress: bool = True, should_stop=None):
+             show_progress: bool = True, should_stop=None, device: str | None = None):
     """Run ``sediDriftFoam2`` on the built case, from its first iteration.
 
     One process: Olsen's solvers walk through the points of the mesh in the order of
     their numbers, which a mesh divided among processes does not keep, and the
     launchers of the installation refuse a parallel run.
+
+    *device* (``cpu`` | ``gpu``) replaces ``openfoam.device`` for this run. On the GPU
+    the solver is the one compiled for the GPU build (checked first), and
+    ``fvSolution`` is written with the smoother of that build; Olsen's own loops over
+    the bed still run on the CPU, on memory both reach.
 
     Returns the finished process. A run that ends with an error raises
     :class:`~axqua.core.errors.SolverError` with what the solver said last.
@@ -1401,7 +1432,10 @@ def run_case(cfg, *, case_dir: str | Path | None = None, runtime=None,
         raise errors.ConfigError(
             f"no fine sediment case at {case_dir}", subject="fine_sediment",
             remedy="Build the fine sediment case first.")
-    runtime = runtime or OpenFoamRuntime(cfg.openfoam)
+    runtime = runtime or OpenFoamRuntime(cfg.openfoam, device=device)
+    on = getattr(runtime, "device", "cpu")
+    if on == "gpu":
+        runtime.check_gpu_build(program=SOLVER)
     found = runtime.run(f"command -v {SOLVER}", check=False)
     if found.returncode != 0 or not found.stdout.strip():
         raise errors.EnvironmentError(
@@ -1433,6 +1467,7 @@ def run_case(cfg, *, case_dir: str | Path | None = None, runtime=None,
         (case_dir / name).unlink(missing_ok=True)
     if iterations is not None:
         set_iterations(case_dir, int(iterations))
+    write_solution(case_dir, on)    # the smoothers of the installation that runs it
     end = _end_time(case_dir)
 
     progress = (OpenFoamProgress(end, sink=sink, echo=show_progress)
