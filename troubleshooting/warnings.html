@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/troubleshooting/warnings.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=e15882dc"></script>
+      <script src="../_static/documentation_options.js?v=030dc6f6"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -573,6 +573,10 @@
 <p>The <em>Check</em> tab of an installation wizard, the <em>Installation</em> tab of a finished installation, and <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">install</span> <span class="pre">plan</span></code> report the following warnings. An installation can be started with a warning.</p>
 <dl class="simple" id="axqua-install-packages-missing">
 <dt><code class="docutils literal notranslate"><span class="pre">...</span> <span class="pre">of</span> <span class="pre">...</span> <span class="pre">system</span> <span class="pre">packages</span> <span class="pre">are</span> <span class="pre">not</span> <span class="pre">installed</span></code></dt><dd><p>The installation requires packages of the operating system that are missing. The message lists them and gives the command that installs them, which requires administrator rights. Click <em>Install the packages…</em> in the wizard, or copy the command into a terminal, and click <em>Check again</em> (<a class="reference internal" href="../installation/simulation-software.html"><span class="doc">Simulation Software</span></a>). For OpenFOAM with an existing OpenFOAM v2406, most of the listed packages are needed only for compiling OpenFOAM itself, and the installation normally works without them.</p>
+</dd>
+</dl>
+<dl class="simple" id="axqua-install-newer-system">
+<dt><code class="docutils literal notranslate"><span class="pre">...</span> <span class="pre">is</span> <span class="pre">newer</span> <span class="pre">than</span> <span class="pre">the</span> <span class="pre">releases</span> <span class="pre">the</span> <span class="pre">installers</span> <span class="pre">were</span> <span class="pre">written</span> <span class="pre">for,</span> <span class="pre">so</span> <span class="pre">the</span> <span class="pre">installer</span> <span class="pre">of</span> <span class="pre">...</span> <span class="pre">is</span> <span class="pre">used</span></code></dt><dd><p>The operating system is a newer release of Debian, Ubuntu or Linux Mint than the installer scripts were written for, for example Debian 13, Ubuntu 26.04 or Linux Mint 23. aXqua then uses the installer of the newest release of the same family: the one of Debian 12 for Debian and Linux Mint Debian Edition, and the one of Ubuntu 24.04 for Ubuntu and Linux Mint. The installer scripts check no release themselves, and the package lists of the scripts were compared with Debian 13 and Ubuntu 26.04 (December 2026): the only package these releases no longer offer and the TELEMAC installation names is ParMETIS, which TELEMAC does not use, so the <em>Check</em> tab mentions it in a note. On Ubuntu 26.04 and Debian testing, VisIt’s build lacks the library <code class="docutils literal notranslate"><span class="pre">libxml2.so.2</span></code>, which aXqua adds to VisIt’s own folder during the installation, without changing the system. It takes the library from the latest security update of Ubuntu 24.04 or Debian 12. The installations themselves were not tested on these releases. If one stops with an error, <em>Report issue</em> on the <em>Installation</em> tab sends the end of its log.</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-install-packages-unavailable">

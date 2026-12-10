@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/installation/simulation-software.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=69d46ede"></script>
+      <script src="../_static/documentation_options.js?v=8b812af4"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -429,7 +429,7 @@
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Les assistants lancent des scripts d’installation du <a class="reference external" href="https://github.com/Ecohydraulics/numerical-software-installers">dépôt d’installation</a>, dans la version avec laquelle cette version de aXqua a été testée. L’installateur OpenFOAM de ce dépôt est expédié avec aXqua, ainsi que le code source des solveurs de sédiments d’Olsen, de sorte que l’installation d’OpenFOAM ne dépend pas du site où Nils Reidar Olsen les publie (la repo était inaccessible avec l’erreur HTTP 502 en octobre 2026). Les scripts existent pour Debian 12, Ubuntu 22.04, Ubuntu 24.04 et Linux Mint 22. Pour un autre système construit sur l’un d’eux, sélectionnez le système de base sous <em>Further settings</em> sur l’onglet <em>Settings</em>.</p>
+<p>Les scripts d’installation assistants lancent le <a class="reference external" href="https://github.com/Ecohydraulics/numerical-software-installers">dépôt d’installation</a>, dans la version avec laquelle cette version de aXqua a été testée. L’installateur OpenFOAM de ce dépôt est expédié avec aXqua, ainsi que le code source du sédiment d’Olsen solveurs, de sorte que l’installation d’OpenFOAM ne dépend pas du site où Nils Reidar Olsen les publie (la repo était inaccessible avec l’erreur HTTP 502 en octobre 2026). Les scripts existent pour Debian 12, Ubuntu 22.04, Ubuntu 24.04 et Linux Mint 22. Une nouvelle version de Debian, Ubuntu ou Linux Mint, comme Debian 13 ou Ubuntu 26.04, utilise les scripts de la plus récente de ces versions de sa famille, et l’onglet <em>Check</em> le dit (<a class="reference internal" href="../troubleshooting/warnings.html#axqua-install-newer-system"><span class="std std-ref">... is newer than the releases the installers were written for, so the installer of ... is used</span></a>). Pour un autre système construit sur l’un d’eux, sélectionnez le système de base sous <em>Further settings</em> sur l’onglet <em>Settings</em>.</p>
 </div>
 </section>
 <section id="user-rights">
@@ -451,8 +451,8 @@
 </section>
 <section id="telemac">
 <span id="install-telemac"></span><h2>TELEMAC<a class="headerlink" href="#telemac" title="Lien vers cette rubrique"></a></h2>
-<p><a class="reference external" href="http://www.opentelemac.org/">TELEMAC</a> résout les débits moyens (2D) et 3D, couplés à une grande variété de modules à des fins comme le transport des sédiments (Gaia), l’analyse de la qualité de l’eau (WAQTEL), la propagation des vagues (ARTEMIS et TOMAWAC). Son module de transport des sédiments GAIA fait partie de la même installation. aXqua est développé et testé avec TELEMAC v9.1.1.</p>
-<p>Cliquez sur <em>Setup Wizard…</em> dans la ligne de TELEMAC sur l’onglet <em>Configuration</em>, et sélectionnez <em>Install TELEMAC</em>. L’assistant d’installation est disponible sur Debian 12, Ubuntu 24.04 et Linux Mint 22, et sur Windows (<a class="reference internal" href="#setup-telemac-windows-native"><span class="std std-ref">TELEMAC construit sur Windows</span></a>). Sur Linux, son onglet <em>Settings</em> a quatre paramètres en plus <em>Install for</em>:</p>
+<p><a class="reference external" href="http://www.opentelemac.org/">TELEMAC</a> résout les débits moyens (2D) et 3D, couplés à une grande variété de modules à des fins comme le transport des sédiments (Gaia), l’analyse de la qualité de l’eau (WAQTEL), la propagation des vagues (ARTEMIS et TOMAWAC). Son module de transport des sédiments GAIA fait partie de la même installation. L’assistant installe TELEMAC v9.1.2, la version bugfix de v9.1.1 avec laquelle aXqua a été développé et testé.</p>
+<p>Cliquez sur <em>Setup Wizard…</em> dans la ligne de TELEMAC sur l’onglet <em>Configuration</em>, et sélectionnez <em>Install TELEMAC</em>. L’assistant d’installation est disponible sur Debian 12, Ubuntu 24.04 et Linux Mint 22 et leurs versions plus récentes, et sur Windows (<a class="reference internal" href="#setup-telemac-windows-native"><span class="std std-ref">TELEMAC construit sur Windows</span></a>). Sur Linux, son onglet <em>Settings</em> a quatre paramètres en plus <em>Install for</em>:</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 26.0%" />
@@ -468,7 +468,7 @@
 <td><p>TELEMAC est installé dans le sous-dossier <code class="docutils literal notranslate"><span class="pre">telemac-mascaret</span></code> de ce dossier. La valeur par défaut est le dossier <code class="docutils literal notranslate"><span class="pre">opt</span></code> dans le dossier d’accueil. Si le sous-dossier existe déjà, l’installateur conserve son code source et y construit à nouveau TELEMAC.</p></td>
 </tr>
 <tr class="row-odd"><td><p><em>TELEMAC version</em></p></td>
-<td><p>Laisser le champ vide pour v9.1.1.</p></td>
+<td><p>Laisser le champ vide pour v9.1.2.</p></td>
 </tr>
 <tr class="row-even"><td><p><em>Example cases of TELEMAC</em></p></td>
 <td><p>TELEMAC est distribué avec environ 830 exemples cas. Leurs fichiers de paramètres sont toujours installés avec le code source. Le paramètre sélectionne combien de leurs grands fichiers sont téléchargés en plus. <em>Input files of examples only</em> (par défaut) télécharge ce qu’un exemple lit, qui est principalement son maillage : environ 360 fichiers et 460 Mo. <em>Everything</em> télécharge également les résultats de référence, avec lesquels TELEMAC se valide, et les manuels : 1.500 fichiers et 1.65 Go, ce qui prend environ une heure. <em>Steering files only</em> ne télécharge aucun des grands fichiers d’exemple. aXqua ne nécessite aucun de ces fichiers.</p></td>
@@ -522,7 +522,7 @@
 <td><p><em>TELEMAC-2D with GAIA</em> (par défaut) est la compilation qui a été testée avec aXqua sur Windows. <em>All modules, also TELEMAC-3D</em> prend plus de temps à compiler ; TELEMAC-3D a lancé la référence cas de TELEMAC sur Windows, mais pas encore une simulation d’aXqua.</p></td>
 </tr>
 <tr class="row-even"><td><p><em>TELEMAC version</em></p></td>
-<td><p>Laisser le champ vide pour v9.1.1.</p></td>
+<td><p>Laisser le champ vide pour v9.1.2.</p></td>
 </tr>
 </tbody>
 </table>
@@ -547,7 +547,7 @@
 <p class="admonition-title">Important</p>
 <p>Installez TELEMAC également lorsque OpenFOAM est le code d’intérêt. aXqua démarre toutes les simulations OpenFOAM à partir d’une courte course TELEMAC, qui s’appelle l’échauffement (<a class="reference internal" href="../usage/hydraulic-simulations.html#warm-up-concept"><span class="std std-ref">aXqua concept d’échauffement</span></a>). Sans elle, OpenFOAM doit remplir d’eau toute seule un lit de la rivière, qui multiplie le temps de calcul.</p>
 </div>
-<p>Cliquez sur <em>Setup Wizard…</em> dans la ligne d’OpenFOAM sur l’onglet <em>Configuration</em>, puis sélectionnez <em>Install OpenFOAM</em>. L’assistant d’installation est disponible sur Debian 12, Ubuntu 22.04, Ubuntu 24.04 et Linux Mint 22, sur les ordinateurs avec un processeur x86-64. Il installe les composants suivants dans un dossier :</p>
+<p>Cliquez sur <em>Setup Wizard…</em> dans la ligne d’OpenFOAM sur l’onglet <em>Configuration</em>, puis sélectionnez <em>Install OpenFOAM</em>. L’assistant d’installation est disponible sur Debian 12, Ubuntu 22.04, Ubuntu 24.04 et Linux Mint 22 et leurs versions plus récentes, sur des ordinateurs avec un processeur x86-64. Il installe les composants suivants dans un dossier :</p>
 <ul class="simple">
 <li><p><strong>OpenFOAM v2406</strong>, sauf si une installation de cette version existe déjà (voir les paramètres ci-dessous).</p></li>
 <li><p>Le transport des sédiments solveurs <strong>sediDriftFoam</strong> (<a class="reference external" href="https://doi.org/10.2166/hydro.2023.309">Olsen et al. 2023</a>) et <strong>sediDriftFoam2</strong> (<a class="reference external" href="https://doi.org/10.2166/hydro.2025.059">Olsen 2025</a>), et une variante de ce dernier avec une sortie de décharge par étapes, <code class="docutils literal notranslate"><span class="pre">sediDriftFoam2Rating</span></code>, que l’installateur note comme non validée.</p></li>

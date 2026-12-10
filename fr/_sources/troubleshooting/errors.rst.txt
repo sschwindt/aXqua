@@ -54,7 +54,7 @@ The *Check* tab of an installation wizard, the *Installation* tab of a failed in
 .. _axqua-install-unsupported-system:
 
 ``there is no installer for this system``
-    The installer scripts exist for Debian 12, Ubuntu 22.04, Ubuntu 24.04 and Linux Mint 22, and the TELEMAC installer does not cover Ubuntu 22.04. The OpenFOAM installer and the VisIt installer additionally require an x86-64 processor. On a system that is built on one of the supported systems, select the base system under *Further settings* on the *Settings* tab of the wizard. Otherwise install the program by hand and enter it in the profile editor (:doc:`../installation/simulation-software`).
+    The installer scripts exist for Debian 12, Ubuntu 22.04, Ubuntu 24.04 and Linux Mint 22, and the TELEMAC installer does not cover Ubuntu 22.04. A newer release of Debian, Ubuntu or Linux Mint uses the installer of the newest of these (:ref:`axqua-install-newer-system`), so this error means an older release or a system that aXqua does not recognize. The OpenFOAM installer and the VisIt installer additionally require an x86-64 processor. On a system that is built on one of the supported systems, select the base system under *Further settings* on the *Settings* tab of the wizard. Otherwise install the program by hand and enter it in the profile editor (:doc:`../installation/simulation-software`).
 
 .. _axqua-install-windows-needs-wsl:
 

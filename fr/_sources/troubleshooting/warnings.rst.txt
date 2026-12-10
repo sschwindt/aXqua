@@ -261,6 +261,11 @@ The *Check* tab of an installation wizard, the *Installation* tab of a finished 
 ``... of ... system packages are not installed``
     The installation requires packages of the operating system that are missing. The message lists them and gives the command that installs them, which requires administrator rights. Click *Install the packages...* in the wizard, or copy the command into a terminal, and click *Check again* (:doc:`../installation/simulation-software`). For OpenFOAM with an existing OpenFOAM v2406, most of the listed packages are needed only for compiling OpenFOAM itself, and the installation normally works without them.
 
+.. _axqua-install-newer-system:
+
+``... is newer than the releases the installers were written for, so the installer of ... is used``
+    The operating system is a newer release of Debian, Ubuntu or Linux Mint than the installer scripts were written for, for example Debian 13, Ubuntu 26.04 or Linux Mint 23. aXqua then uses the installer of the newest release of the same family: the one of Debian 12 for Debian and Linux Mint Debian Edition, and the one of Ubuntu 24.04 for Ubuntu and Linux Mint. The installer scripts check no release themselves, and the package lists of the scripts were compared with Debian 13 and Ubuntu 26.04 (December 2026): the only package these releases no longer offer and the TELEMAC installation names is ParMETIS, which TELEMAC does not use, so the *Check* tab mentions it in a note. On Ubuntu 26.04 and Debian testing, VisIt's build lacks the library ``libxml2.so.2``, which aXqua adds to VisIt's own folder during the installation, without changing the system. It takes the library from the latest security update of Ubuntu 24.04 or Debian 12. The installations themselves were not tested on these releases. If one stops with an error, *Report issue* on the *Installation* tab sends the end of its log.
+
 .. _axqua-install-packages-unavailable:
 
 ``the package sources of this system do not offer: ...``

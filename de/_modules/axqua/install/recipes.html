@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/de/_modules/axqua/install/recipes.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=9c2759d6"></script>
+      <script src="../../../_static/documentation_options.js?v=7e721dfc"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -411,7 +411,9 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.diagnostics</span><span class="w"> </span><span class="kn">import</span> <span class="n">ERROR</span><span class="p">,</span> <span class="n">WARNING</span><span class="p">,</span> <span class="n">Finding</span>
 <span class="c1"># One constant for the release the profile check accepts and the release that is installed.</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">OPENFOAM_RELEASE</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">axqua.install</span><span class="w"> </span><span class="kn">import</span> <span class="n">TELEMAC_TAG</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.install</span><span class="w"> </span><span class="kn">import</span> <span class="n">host</span> <span class="k">as</span> <span class="n">hosts</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">axqua.install</span><span class="w"> </span><span class="kn">import</span> <span class="n">visit_compat</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"BUNDLED"</span><span class="p">,</span> <span class="s2">"ENV_INSTALLERS"</span><span class="p">,</span> <span class="s2">"PINNED"</span><span class="p">,</span> <span class="s2">"REPOSITORY"</span><span class="p">,</span> <span class="s2">"SCOPES"</span><span class="p">,</span> <span class="s2">"SYSTEM_PATH"</span><span class="p">,</span>
            <span class="s2">"TARGETS"</span><span class="p">,</span> <span class="s2">"TITLES"</span><span class="p">,</span>
@@ -470,6 +472,20 @@
 <span class="p">}</span>
 <span class="n">OPENFOAM_DIR</span> <span class="o">=</span> <span class="s2">"OpenFOAM-installer"</span>
 <span class="n">PARAVIEW</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"/usr/bin/paraview"</span><span class="p">)</span>
+
+<span class="c1">#: Packages an installer script names that its build does not use, per target. Where the</span>
+<span class="c1">#: package sources do not offer one, a plan says so in a note instead of a warning that</span>
+<span class="c1">#: sends the user to an administrator for nothing.</span>
+<span class="n">UNUSED_PACKAGES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"telemac"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"libparmetis-dev"</span><span class="p">:</span> <span class="s2">"the TELEMAC configuration links METIS and not ParMETIS, "</span>
+                           <span class="s2">"which Debian 13 and Ubuntu 26.04 no longer offer"</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="c1"># Ubuntu 26.04 calls it libxml2-16, whose libxml2.so.16 VisIt cannot use; the step</span>
+    <span class="c1"># of visit_compat adds the libxml2.so.2 VisIt needs to its own folder.</span>
+    <span class="o">**</span><span class="p">{</span><span class="n">target</span><span class="p">:</span> <span class="p">{</span><span class="s2">"libxml2"</span><span class="p">:</span> <span class="s2">"VisIt gets the libxml2.so.2 it needs from the step that adds "</span>
+                           <span class="s2">"its libraries"</span><span class="p">}</span> <span class="k">for</span> <span class="n">target</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"openfoam"</span><span class="p">,</span> <span class="s2">"postprocessors"</span><span class="p">)},</span>
+<span class="p">}</span>
 
 <span class="c1">#: Free space below which a plan warns, in GiB.</span>
 <span class="n">DISK_GB</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"telemac"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span> <span class="s2">"openfoam"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="s2">"openfoam-source"</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span> <span class="s2">"postprocessors"</span><span class="p">:</span> <span class="mi">4</span><span class="p">}</span>
@@ -1538,6 +1554,11 @@
             <span class="s2">"On a system that is built on one of these, name its base with --base. "</span>
             <span class="s2">"Otherwise install the program by hand and enter it in the profile."</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">out</span>
+    <span class="k">if</span> <span class="n">host</span><span class="o">.</span><span class="n">newer</span><span class="p">:</span>
+        <span class="n">add</span><span class="p">(</span><span class="n">WARNING</span><span class="p">,</span> <span class="s2">"axqua.install.newer_system"</span><span class="p">,</span> <span class="n">host</span><span class="o">.</span><span class="n">newer_note</span><span class="p">(),</span>
+            <span class="s2">"If the installation stops with an error, Report issue sends the end of "</span>
+            <span class="s2">"its log. A package that the newer release no longer offers is named "</span>
+            <span class="s2">"on this tab."</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">os</span><span class="p">,</span> <span class="s2">"geteuid"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">geteuid</span><span class="p">()</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="n">add</span><span class="p">(</span><span class="n">ERROR</span><span class="p">,</span> <span class="s2">"axqua.install.as_root"</span><span class="p">,</span>
             <span class="s2">"the installers refuse to run as the user root"</span><span class="p">,</span>
@@ -1613,10 +1634,15 @@
                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">missing</span><span class="p">)</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">needed</span><span class="p">)</span><span class="si">}</span><span class="s2"> system packages are not "</span>
                 <span class="s2">"installed: "</span> <span class="o">+</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">missing</span><span class="p">),</span> <span class="n">remedy</span><span class="p">,</span>
                 <span class="n">where</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">subject</span><span class="si">}</span><span class="s2">.packages"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">out</span><span class="o">.</span><span class="n">unavailable</span><span class="p">:</span>
+        <span class="n">unused</span> <span class="o">=</span> <span class="n">UNUSED_PACKAGES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="p">{})</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">unavailable</span> <span class="k">if</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">unused</span><span class="p">]:</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The package sources of this system do not offer </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">, "</span>
+                             <span class="sa">f</span><span class="s2">"which the installation does not need: </span><span class="si">{</span><span class="n">unused</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+        <span class="n">needed_but_gone</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">unavailable</span> <span class="k">if</span> <span class="n">n</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">unused</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">needed_but_gone</span><span class="p">:</span>
             <span class="n">add</span><span class="p">(</span><span class="n">WARNING</span><span class="p">,</span> <span class="s2">"axqua.install.packages_unavailable"</span><span class="p">,</span>
                 <span class="s2">"the package sources of this system do not offer: "</span>
-                <span class="o">+</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">unavailable</span><span class="p">),</span>
+                <span class="o">+</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">needed_but_gone</span><span class="p">),</span>
                 <span class="s2">"The installation may still work if another package provides the "</span>
                 <span class="s2">"same files. Otherwise an administrator has to add a package source."</span><span class="p">,</span>
                 <span class="n">where</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">subject</span><span class="si">}</span><span class="s2">.packages"</span><span class="p">)</span>
@@ -1757,9 +1783,9 @@
     <span class="k">if</span> <span class="n">_which</span><span class="p">(</span><span class="s2">"git"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">_which</span><span class="p">(</span><span class="s2">"git-lfs"</span><span class="p">):</span>
         <span class="c1"># The script does this itself only together with the system packages.</span>
         <span class="n">out</span><span class="o">.</span><span class="n">steps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Step</span><span class="p">(</span><span class="s2">"Prepare Git for large files"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"git"</span><span class="p">,</span> <span class="s2">"lfs"</span><span class="p">,</span> <span class="s2">"install"</span><span class="p">]))</span>
-    <span class="n">argv</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"/bin/bash"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">checkout</span> <span class="o">/</span> <span class="n">script</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="s2">"--root"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">root</span><span class="p">),</span> <span class="s2">"--skip-apt"</span><span class="p">]</span>
-    <span class="k">if</span> <span class="n">out</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">tag</span><span class="p">:</span>
-        <span class="n">argv</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"--tag"</span><span class="p">,</span> <span class="n">out</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">tag</span><span class="p">]</span>
+    <span class="c1"># Always named: the scripts' own default is an older version than aXqua installs.</span>
+    <span class="n">argv</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"/bin/bash"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">checkout</span> <span class="o">/</span> <span class="n">script</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="s2">"--root"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">root</span><span class="p">),</span> <span class="s2">"--skip-apt"</span><span class="p">,</span>
+            <span class="s2">"--tag"</span><span class="p">,</span> <span class="n">out</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">tag</span> <span class="ow">or</span> <span class="n">TELEMAC_TAG</span><span class="p">]</span>
     <span class="k">if</span> <span class="n">out</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">salome</span><span class="p">:</span>
         <span class="n">argv</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"--salome-tar"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">salome</span><span class="p">)]</span>
     <span class="c1"># The binary files of the example cases and the manuals are 1,500 files in Git LFS,</span>
@@ -1773,7 +1799,7 @@
                           <span class="n">env</span><span class="o">=</span><span class="p">{}</span> <span class="k">if</span> <span class="n">choice</span> <span class="o">==</span> <span class="s2">"all"</span> <span class="k">else</span> <span class="p">{</span><span class="s2">"GIT_LFS_SKIP_SMUDGE"</span><span class="p">:</span> <span class="s2">"1"</span><span class="p">}))</span>
     <span class="n">out</span><span class="o">.</span><span class="n">outputs</span><span class="p">[</span><span class="s2">"solvers.telemac.setup_script"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">home</span> <span class="o">/</span> <span class="s2">"configs"</span> <span class="o">/</span> <span class="n">script</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
     <span class="n">out</span><span class="o">.</span><span class="n">expects</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">home</span> <span class="o">/</span> <span class="s2">"builds"</span> <span class="o">/</span> <span class="s2">"*"</span> <span class="o">/</span> <span class="s2">"bin"</span> <span class="o">/</span> <span class="s2">"telemac2d"</span><span class="p">))</span>
-    <span class="n">out</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"TELEMAC is installed in </span><span class="si">{</span><span class="n">home</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"TELEMAC </span><span class="si">{</span><span class="n">out</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">tag</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">TELEMAC_TAG</span><span class="si">}</span><span class="s2"> is installed in </span><span class="si">{</span><span class="n">home</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">choice</span> <span class="o">==</span> <span class="s2">"inputs"</span><span class="p">:</span>
         <span class="n">out</span><span class="o">.</span><span class="n">steps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Step</span><span class="p">(</span>
             <span class="s2">"Download the input files of the example cases"</span><span class="p">,</span>
@@ -1986,6 +2012,7 @@
         <span class="n">out</span><span class="o">.</span><span class="n">outputs</span><span class="p">[</span><span class="s2">"postprocessors.visit"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span>
             <span class="n">prefix</span> <span class="o">/</span> <span class="s2">"apps"</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"visit-*-</span><span class="si">{</span><span class="n">out</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">base</span><span class="si">}</span><span class="s2">"</span> <span class="o">/</span> <span class="s2">"bin"</span> <span class="o">/</span> <span class="s2">"visit"</span><span class="p">)</span>
         <span class="n">out</span><span class="o">.</span><span class="n">optional_outputs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"postprocessors.visit"</span><span class="p">)</span>
+        <span class="n">_visit_libraries</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">prefix</span><span class="p">)</span>
     <span class="n">out</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Installed are sediDriftFoam, sediDriftFoam2, the stage-discharge "</span>
                      <span class="s2">"outflow boundary of the BAW"</span>
                      <span class="o">+</span> <span class="p">(</span><span class="s2">", ParaView and VisIt."</span> <span class="k">if</span> <span class="n">visit</span> <span class="k">else</span>
@@ -1994,6 +2021,24 @@
         <span class="n">out</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"VisIt is not installed, as selected. "</span> <span class="o">+</span> <span class="n">VISIT_RECOMMENDED</span>
                          <span class="o">+</span> <span class="s2">" It can be added at any time with the installation of "</span>
                          <span class="s2">"ParaView and VisIt."</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_visit_libraries</span><span class="p">(</span><span class="n">out</span><span class="p">:</span> <span class="n">Plan</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""After VisIt, the libraries of its base system that this newer system lacks</span>
+<span class="sd">    (:mod:`axqua.install.visit_compat`). Optional: without them VisIt does not start,</span>
+<span class="sd">    but the rest of the installation stands."""</span>
+    <span class="n">lacking</span> <span class="o">=</span> <span class="n">visit_compat</span><span class="o">.</span><span class="n">lacking</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">base</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">lacking</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">steps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Step</span><span class="p">(</span>
+        <span class="s2">"Add the libraries VisIt needs"</span><span class="p">,</span>
+        <span class="p">[</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"-B"</span><span class="p">,</span> <span class="s2">"-m"</span><span class="p">,</span> <span class="n">visit_compat</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">prefix</span><span class="p">),</span>
+         <span class="n">out</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">base</span><span class="p">],</span>
+        <span class="n">optional</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+        <span class="s2">"This system no longer has "</span> <span class="o">+</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lacking</span><span class="p">)</span> <span class="o">+</span> <span class="s2">", which VisIt's build for "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">hosts</span><span class="o">.</span><span class="n">BASES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">base</span><span class="p">,</span><span class="w"> </span><span class="n">out</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">base</span><span class="p">)</span><span class="si">}</span><span class="s2"> needs; the library of that "</span>
+        <span class="s2">"release is added to VisIt's own folder, and the system is not changed."</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_plan_postprocessors</span><span class="p">(</span><span class="n">out</span><span class="p">:</span> <span class="n">Plan</span><span class="p">,</span> <span class="n">checkout</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">add</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -2016,6 +2061,7 @@
     <span class="n">argv</span> <span class="o">=</span> <span class="p">[</span><span class="n">python</span><span class="p">,</span> <span class="s2">"-I"</span><span class="p">,</span> <span class="s2">"-B"</span><span class="p">,</span> <span class="s2">"-c"</span><span class="p">,</span> <span class="n">VISIT_DRIVER</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">checkout</span> <span class="o">/</span> <span class="n">OPENFOAM_DIR</span><span class="p">),</span>
             <span class="nb">str</span><span class="p">(</span><span class="n">prefix</span><span class="p">),</span> <span class="n">out</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">base</span><span class="p">]</span>
     <span class="n">out</span><span class="o">.</span><span class="n">steps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Step</span><span class="p">(</span><span class="s2">"Download and install VisIt"</span><span class="p">,</span> <span class="n">argv</span><span class="p">))</span>
+    <span class="n">_visit_libraries</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">prefix</span><span class="p">)</span>
     <span class="n">out</span><span class="o">.</span><span class="n">outputs</span><span class="p">[</span><span class="s2">"postprocessors.visit"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span>
         <span class="n">prefix</span> <span class="o">/</span> <span class="s2">"apps"</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"visit-*-</span><span class="si">{</span><span class="n">out</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">base</span><span class="si">}</span><span class="s2">"</span> <span class="o">/</span> <span class="s2">"bin"</span> <span class="o">/</span> <span class="s2">"visit"</span><span class="p">)</span>
     <span class="c1"># VisIt is what this target installs, so only ParaView may be missing.</span>

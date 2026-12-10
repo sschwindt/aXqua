@@ -61,7 +61,7 @@ In the box *Simulation & postprocessing software*, the path of a program that wa
 * *Install it again in a new folder* leaves the existing installation untouched.
 
 .. note::
-    The wizards run installer scripts of the `installer repository <https://github.com/Ecohydraulics/numerical-software-installers>`_, in the version with which this version of aXqua was tested. The OpenFOAM installer of that repository is shipped with aXqua, together with the source code of Olsen's sediment solvers, so that installing OpenFOAM does not depend on the website where Nils Reidar Olsen publishes them (the repo was unreachable with the error HTTP 502 in October 2026). The scripts exist for Debian 12, Ubuntu 22.04, Ubuntu 24.04 and Linux Mint 22. For another system that is built on one of these, select the base system under *Further settings* on the *Settings* tab.
+    The wizards run installer scripts of the `installer repository <https://github.com/Ecohydraulics/numerical-software-installers>`_, in the version with which this version of aXqua was tested. The OpenFOAM installer of that repository is shipped with aXqua, together with the source code of Olsen's sediment solvers, so that installing OpenFOAM does not depend on the website where Nils Reidar Olsen publishes them (the repo was unreachable with the error HTTP 502 in October 2026). The scripts exist for Debian 12, Ubuntu 22.04, Ubuntu 24.04 and Linux Mint 22. A newer release of Debian, Ubuntu or Linux Mint, such as Debian 13 or Ubuntu 26.04, uses the scripts of the newest of these releases of its family, and the *Check* tab says so (:ref:`axqua-install-newer-system`). For another system that is built on one of these, select the base system under *Further settings* on the *Settings* tab.
 
 
 User rights
@@ -91,9 +91,9 @@ Click *Check again* afterwards. The installation itself runs with the rights of 
 TELEMAC
 -------
 
-`TELEMAC <http://www.opentelemac.org/>`_ solves the depth-averaged (2D) and 3D flows, coupled with a large variety of modules for purposes like sediment transport (Gaia), water quality analysis (WAQTEL), wave propagation (ARTEMIS and TOMAWAC). Its sediment transport module GAIA is part of the same installation. aXqua is developed and tested with TELEMAC v9.1.1.
+`TELEMAC <http://www.opentelemac.org/>`_ solves the depth-averaged (2D) and 3D flows, coupled with a large variety of modules for purposes like sediment transport (Gaia), water quality analysis (WAQTEL), wave propagation (ARTEMIS and TOMAWAC). Its sediment transport module GAIA is part of the same installation. The wizard installs TELEMAC v9.1.2, the bugfix release of v9.1.1, with which aXqua was developed and tested.
 
-Click *Setup Wizard...* in the row of TELEMAC on the *Configuration* tab, and select *Install TELEMAC*. The installation wizard is available on Debian 12, Ubuntu 24.04 and Linux Mint 22, and on Windows (:ref:`TELEMAC built on Windows <setup-telemac-windows-native>`). On Linux, its *Settings* tab has four settings besides *Install for*:
+Click *Setup Wizard...* in the row of TELEMAC on the *Configuration* tab, and select *Install TELEMAC*. The installation wizard is available on Debian 12, Ubuntu 24.04 and Linux Mint 22 and their newer releases, and on Windows (:ref:`TELEMAC built on Windows <setup-telemac-windows-native>`). On Linux, its *Settings* tab has four settings besides *Install for*:
 
 .. list-table::
    :header-rows: 1
@@ -104,7 +104,7 @@ Click *Setup Wizard...* in the row of TELEMAC on the *Configuration* tab, and se
    * - *Installation folder*
      - TELEMAC is installed in the subfolder ``telemac-mascaret`` of this folder. The default is the folder ``opt`` in the home folder. If the subfolder exists already, the installer keeps its source code and builds TELEMAC in it again.
    * - *TELEMAC version*
-     - Leave the field empty for v9.1.1.
+     - Leave the field empty for v9.1.2.
    * - *Example cases of TELEMAC*
      - TELEMAC is distributed with about 830 example cases. Their steering files are always installed with the source code. The setting selects how many of their large files are downloaded in addition. *Input files of examples only* (the default) downloads what a run of an example reads, which is mainly its mesh: about 360 files and 460 MB. *Everything* also downloads the reference results, with which TELEMAC validates itself, and the manuals: 1,500 files and 1.65 GB, which takes about one hour. *Steering files only* downloads none of the large example files. aXqua itself requires none of these files.
    * - *SALOME archive*
@@ -161,7 +161,7 @@ Built in Windows itself, TELEMAC has these settings:
    * - *Modules*
      - *TELEMAC-2D with GAIA* (the default) is the build that was tested with aXqua on Windows. *All modules, also TELEMAC-3D* takes longer to compile; TELEMAC-3D ran TELEMAC's reference cases on Windows, but not yet a simulation of aXqua.
    * - *TELEMAC version*
-     - Leave the field empty for v9.1.1.
+     - Leave the field empty for v9.1.2.
 
 In a new folder, the *Check* tab lists five steps for the one-core build and seven for the parallel build:
 
@@ -190,7 +190,7 @@ OpenFOAM
 
    Install TELEMAC also when OpenFOAM is the code of interest. aXqua starts every OpenFOAM simulation from the result of a short TELEMAC run, which is called the warm-up (:ref:`warm-up-concept`). Without it, OpenFOAM has to fill a dry riverbed with water on its own, which multiplies the computing time.
 
-Click *Setup Wizard...* in the row of OpenFOAM on the *Configuration* tab, and select *Install OpenFOAM*. The installation wizard is available on Debian 12, Ubuntu 22.04, Ubuntu 24.04 and Linux Mint 22, on computers with an x86-64 processor. It installs the following components into one folder:
+Click *Setup Wizard...* in the row of OpenFOAM on the *Configuration* tab, and select *Install OpenFOAM*. The installation wizard is available on Debian 12, Ubuntu 22.04, Ubuntu 24.04 and Linux Mint 22 and their newer releases, on computers with an x86-64 processor. It installs the following components into one folder:
 
 * **OpenFOAM v2406**, unless an installation of this version exists already (see the settings below).
 * The sediment transport solvers **sediDriftFoam** (`Olsen et al. 2023 <https://doi.org/10.2166/hydro.2023.309>`_) and **sediDriftFoam2** (`Olsen 2025 <https://doi.org/10.2166/hydro.2025.059>`_), and a variant of the latter with a stage-discharge outflow, ``sediDriftFoam2Rating``, which the installer marks as not validated.
