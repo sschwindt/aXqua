@@ -539,6 +539,17 @@ def _plenty_of_space(monkeypatch):
     monkeypatch.setattr(recipes, "_free_gb", lambda folder: 1000.0)
 
 
+@pytest.fixture(autouse=True)
+def _every_library_there(monkeypatch):
+    """Nor on the libraries of the test computer: GitHub's runner became Ubuntu 26.04,
+    which lacks the libxml2.so.2 of VisIt's builds, and every plan that installs VisIt
+    gained the step of visit_compat there (2026-12-10). Tests about that step say which
+    libraries the system has."""
+    from axqua.install import visit_compat
+    monkeypatch.setattr(visit_compat, "system_libraries", lambda: {
+        name for libraries in visit_compat.LIBRARIES.values() for name in libraries})
+
+
 def _plan(target, installers, host, tmp_path, **options):
     options.setdefault("folder", tmp_path / "target")
     # Most tests here are not about the example cases of TELEMAC; the step that
