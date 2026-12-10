@@ -411,7 +411,9 @@ def _run_openfoam(argv: list[str]) -> int:
     try:
         cfg = load_config(args.config)
         if args.cell_size is not None:
+            # a spacing named here wins over cell_size_factor, which it was ignored for
             cfg.openfoam.cell_size = args.cell_size
+            cfg.openfoam.cell_size_factor = None
         if args.layers is not None:
             cfg.openfoam.n_layers = args.layers
         # An explicit --hotstart is the user naming the seed, so no pre-run is run
@@ -427,8 +429,10 @@ def _run_openfoam(argv: list[str]) -> int:
         state = load_hotstart(cfg, seed)
         if args.check:
             n = estimate_cells(cfg, state=state)
+            from axqua.solvers.openfoam.mesh import plan_spacing
+
             log.info("a %g m lattice with %d layers gives about %s cells",
-                     cfg.openfoam.cell_size, cfg.openfoam.n_layers, f"{n:,}")
+                     plan_spacing(cfg), cfg.openfoam.n_layers, f"{n:,}")
             return 0
         art = build_case(cfg, state=state)
     except Exception as exc:

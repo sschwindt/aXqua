@@ -498,6 +498,25 @@ def test_a_package_another_one_provides_is_not_missing(monkeypatch):
     assert len(calls) == 3                       # one dpkg, two apt: not one per name
 
 
+def test_a_package_apt_names_twice_is_unavailable_once(monkeypatch):
+    """apt's answer for a package without a candidate names it twice; the plan of
+    Ubuntu 26.04 said its note about libparmetis-dev twice (2026-12-10)."""
+    def fake_run(argv, **_kwargs):
+        if argv[0] == "dpkg-query":
+            return _Done(1, "", "dpkg-query: no packages found matching libparmetis-dev\n")
+        if "libparmetis-dev" in argv:
+            return _Done(100, "Package libparmetis-dev is not available, but is referred "
+                              "to by another package.\n",
+                         "E: Package 'libparmetis-dev' has no installation candidate\n")
+        return _Done(0, "Inst libmetis-dev (5.1.0 Ubuntu:26.04 [amd64])\n")
+
+    monkeypatch.setattr(recipes, "_run", fake_run)
+    monkeypatch.setattr(recipes, "_which", lambda name: f"/usr/bin/{name}")
+    missing, unavailable = recipes.packages_state(["libmetis-dev", "libparmetis-dev"])
+    assert unavailable == ["libparmetis-dev"]
+    assert missing == ["libmetis-dev"]
+
+
 def test_the_administrator_command_names_only_packages(monkeypatch):
     command = recipes.admin_command("openfoam", ["gawk", "libmpc-dev"])
     assert command.endswith("--no-install-recommends gawk libmpc-dev")

@@ -360,6 +360,10 @@ class OpenFoamMesh:
     outlet_patches: list[str] = field(default_factory=list)
     inlet_discharge: dict[str, float] = field(default_factory=dict)
     notes: list[str] = field(default_factory=list)
+    #: [m] how far a lateral face may lie from a liquid line and still belong to it
+    liquid_tolerance: float | None = None
+    #: patch names (``inlet-2``) of the liquid lines no face of the lattice belongs to
+    lines_without_patch: list[str] = field(default_factory=list)
 
     @property
     def n_cells(self) -> int:
@@ -644,8 +648,21 @@ def split_structure_sides(midpoints: np.ndarray, banks: np.ndarray,
     return banks & ~on_structure, on_structure
 
 
-def classify_sides(cfg: Config, midpoints: np.ndarray,
-                   tolerance: float) -> tuple[np.ndarray, list[str], dict[str, float]]:
+def liquid_line_tolerance(cfg: Config, dx: float) -> float:
+    """How far [m] a lateral face may lie from a liquid line and still belong to it.
+
+    ``openfoam.boundary_tolerance``, else 1.5 times the spacing *dx* of the lattice
+    the faces lie on: the edge of the lattice runs up to one cell from the edge of the
+    domain the lines were drawn to. It was 1.5 times ``openfoam.cell_size``, which
+    ``cell_size_factor`` replaces: on a 3.6 m lattice no face came within 0.75 m of
+    the outflow line of the Isar example (a student's build, 2026-12-10).
+    """
+    return float(cfg.openfoam.boundary_tolerance or 1.5 * float(dx))
+
+
+def classify_sides(cfg: Config, midpoints: np.ndarray, tolerance: float, *,
+                   notes: list[str] | None = None, unmatched: list[str] | None = None,
+                   ) -> tuple[np.ndarray, list[str], dict[str, float]]:
     """Tag each exposed lateral face as an inlet, an outlet, or a bank wall.
 
     Reuses the case's ``boundaries.liquid_boundaries`` layer - the same lines that
@@ -654,6 +671,11 @@ def classify_sides(cfg: Config, midpoints: np.ndarray,
     ``inlet-2``, ...) so a reach with two feeding branches can prescribe each
     branch's own discharge, and the per-line ``Target flow`` field (when present)
     supplies it.
+
+    A line no face belongs to is no patch: a nearer line took its faces, or it lies
+    away from the edge of the lattice. It is named in a warning and in *notes*, and
+    its patch name is added to *unmatched*, because its discharge does not enter the
+    model (until 1.7.1 that happened without a word).
     """
     import shapely
 
@@ -674,6 +696,7 @@ def classify_sides(cfg: Config, midpoints: np.ndarray,
     pts = shapely.points(midpoints[:, 0], midpoints[:, 1])
     best = np.full(midpoints.shape[0], np.inf)
     counts: dict[str, int] = {}
+    every: list[tuple[str, str, float | None]] = []
     n_in = n_out = 0
     for entry in details:
         kind = entry["kind"]
@@ -683,16 +706,38 @@ def classify_sides(cfg: Config, midpoints: np.ndarray,
         else:
             n_out += 1
             name = f"{OUTLET_PREFIX}-{n_out}"
+        every.append((name, kind, entry.get("discharge")))
         dist = shapely.distance(pts, entry["geom"])
         hit = (dist <= tolerance) & (dist < best)
         if hit.any():
             labels[hit] = name
             best[hit] = dist[hit]
             names.append(name)
-            counts[name] = int(hit.sum())
             if entry.get("discharge") is not None:
                 discharges[name] = float(entry["discharge"])
-    for name, n in counts.items():
+    # Counted at the end: a later line nearer to the faces of an earlier one takes
+    # them over, and a line left without a face is no patch.
+    for name in names:
+        counts[name] = int((labels == name).sum())
+    names = [name for name in names if counts[name]]
+    discharges = {name: q for name, q in discharges.items() if counts[name]}
+    for name, kind, q in every:
+        if name in names:
+            continue
+        flow = f" ({q:g} m3/s)" if q is not None else ""
+        consequence = ("its water does not enter the model" if kind == "inflow"
+                       else "no water leaves the model there")
+        text = (f"no face of the lattice belongs to the {kind} line {name}{flow}: "
+                f"none lies within {tolerance:.2f} m of it, or a nearer line took them, "
+                f"so {consequence}. Check the line against the wetted area of the 2D "
+                "result, or set openfoam.boundary_tolerance")
+        log.warning("%s", text)
+        if notes is not None:
+            notes.append(text)
+        if unmatched is not None:
+            unmatched.append(name)
+    for name in names:
+        n = counts[name]
         log.info("patch %s: %d lateral faces within %.2f m of its liquid line",
                  name, n, tolerance)
     return labels, names, discharges
@@ -1229,8 +1274,11 @@ def build_mesh(cfg: Config, *, state=None, dem: str | Path | None = None,
         grid, bed, lid, n_layers, bed_layer=bed_layer,
         expansion=of.layer_expansion, min_height=floor)
 
+    liquid_tolerance = liquid_line_tolerance(cfg, grid.dx)
+    lines_without_patch: list[str] = []
     labels, liquid_names, discharges = classify_sides(
-        cfg, sides["midpoint"], of.boundary_tolerance or 1.5 * of.cell_size)
+        cfg, sides["midpoint"], liquid_tolerance, notes=notes,
+        unmatched=lines_without_patch)
 
     boundary = [(BED_PATCH, "wall", bed_owner, bed_quads)]
     banks = labels == BANKS_PATCH
@@ -1306,7 +1354,8 @@ def build_mesh(cfg: Config, *, state=None, dem: str | Path | None = None,
         lid_step_median=lid_step_median, lid_step_p99=lid_step_p99,
         inlet_patches=[n for n in liquid_names if n.startswith(INLET_PREFIX)],
         outlet_patches=[n for n in liquid_names if n.startswith(OUTLET_PREFIX)],
-        inlet_discharge=discharges, notes=notes,
+        inlet_discharge=discharges, notes=notes, liquid_tolerance=liquid_tolerance,
+        lines_without_patch=lines_without_patch,
     )
     log.info("OpenFOAM mesh: %d cells (%d columns x %d layers), %d faces",
              mesh.n_cells, grid.n_columns, n_layers, mesh.n_faces)

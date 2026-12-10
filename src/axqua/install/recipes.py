@@ -798,7 +798,10 @@ def packages_state(names: list[str]) -> tuple[list[str], list[str]]:
         if not gone:
             missing = list(remaining)
             break
-        unavailable += [n for n in gone if n not in unavailable]
+        # apt names a package without a candidate twice ("Package x is not available
+        # ..." and "E: Package 'x' has no installation candidate"), so the plan said
+        # its note twice (Ubuntu 26.04, libparmetis-dev, 2026-12-10)
+        unavailable += [n for n in dict.fromkeys(gone) if n not in unavailable]
         remaining = [n for n in remaining if n not in gone]
         missing = list(remaining)
         if not remaining:

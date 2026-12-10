@@ -74,6 +74,7 @@ example): they report the *currently available* setup, which is local state like
 `axqua-case/`. Refreshed by `pipeline.run`, by `openfoam.build_case` and by
 `axqua status <config> [--check-env] [--full]`; `refresh_markers` never raises, since
 a succeeded build must not report failure because a status file could not be written.
+`BackendSpec.check_environment` (what `case-status --check-env` shows) probes the setup script and then asks the implementation's `check_environment`, the check a job makes before it starts: until 1.7.1 it probed the script only and said OK on Ubuntu 26.04 computers where every TELEMAC job failed (a bare `python` in `TelemacRuntime.check_available`, now the launchers' interpreter).
 
 **The solver registry (`axqua/core/registry.py`).** A backend is described by a
 `BackendSpec` - name, title, config key, the capability support matrix, and the

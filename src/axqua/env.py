@@ -307,7 +307,12 @@ class TelemacRuntime(ShellRuntime):
                 snippet.write_text(code, encoding="utf-8")
                 return self.run(cmd_line([self._solver_python(), str(snippet)]),
                                 cwd=cwd, check=check)
-        interpreter = "python3" if self.environment.kind is EnvironmentKind.WSL else "python"
+        # The interpreter TELEMAC's launchers run with (run_solver), so the check tests
+        # what a run will use. It was a bare `python`, which a system without the
+        # package python-is-python3 lacks (Ubuntu 26.04 workstations, 2026-12-10): every
+        # TELEMAC job failed its check unless a conda environment was active, and QGIS
+        # activates none.
+        interpreter = shlex.quote(self._solver_python())
         wrapped = f"{interpreter} - <<'__TMSETUP_PY__'\n" + code + "\n__TMSETUP_PY__"
         return self.run(wrapped, cwd=cwd, check=check)
 

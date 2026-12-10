@@ -141,12 +141,14 @@ def settling_velocity(cfg) -> float:
     return float(given) if given is not None else fall_velocity(cfg.fine_sediment.grain_size)
 
 
-def inflow_concentrations(cfg, inlets: list[str]) -> dict[str, float]:
+def inflow_concentrations(cfg, inlets: list[str],
+                          without_patch: list[str] | tuple = ()) -> dict[str, float]:
     """Concentration by mass [kg/m3] at every inlet patch.
 
     One number serves all of them. A mapping names the lines, as ``inlet-1`` or as the
     number alone, and has to name each of them: a line left out would get clear water
-    without anybody having said so.
+    without anybody having said so. A value for a line of *without_patch* (no face of
+    the lattice belongs to it, which the build reports) is accepted and not used.
     """
     given = cfg.fine_sediment.inflow_concentration
     if not isinstance(given, dict):
@@ -155,7 +157,7 @@ def inflow_concentrations(cfg, inlets: list[str]) -> dict[str, float]:
     for key, value in given.items():
         text = str(key).strip()
         by_name[text if not text.isdigit() else f"inlet-{text}"] = float(value)
-    unknown = sorted(set(by_name) - set(inlets))
+    unknown = sorted(set(by_name) - set(inlets) - set(without_patch))
     missing = sorted(set(inlets) - set(by_name))
     if unknown or missing:
         parts = []
@@ -906,7 +908,8 @@ def build_case(cfg, *, state=None, hotstart: str | Path | None = None,
             "reaches the edge of the wetted area",
             subject="boundaries.liquid_boundaries",
             remedy="Check that the outflow line lies where the 2D result has water.")
-    concentrations = inflow_concentrations(cfg, list(inlets))
+    concentrations = inflow_concentrations(cfg, list(inlets),
+                                           of_mesh.lines_without_patch)
     velocity = settling_velocity(cfg)
 
     if case_dir.exists():

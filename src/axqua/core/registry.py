@@ -148,8 +148,10 @@ class BackendSpec:
 
         Probes the configured environment (:mod:`axqua.core.environment`) and
         checks it yields that solver's sentinel variables - so a wrong setup script is
-        caught here rather than hours into a job. Only ever called when a caller asks
-        for it (``axqua status --check-env``), because it spawns a shell.
+        caught here rather than hours into a job - and then asks the implementation the
+        question a job asks before it starts, so both answer the same. Only ever called
+        when a caller asks for it (``axqua case-status --check-env``), because it spawns
+        a shell.
         """
         try:
             from axqua.core.environment import SolverEnvironment
@@ -160,7 +162,14 @@ class BackendSpec:
             env = SolverEnvironment.from_config(block, legacy_script=legacy)
             if env.setup_script is None:
                 return None                      # nothing configured: not an answer
-            return bool(env.validate(self.name))
+            if not env.validate(self.name):
+                return False
+            if not self.implementation:
+                return True
+            # The check a job makes before it starts (jobs/executor). Without it this
+            # said OK on two Ubuntu 26.04 workstations whose every TELEMAC job failed
+            # that check (2026-12-10).
+            return bool(self.load().check_environment(cfg))
         except Exception as exc:  # noqa: BLE001 - an absent solver is a normal answer
             log.debug("%s environment check failed: %s", self.name, exc)
             return False

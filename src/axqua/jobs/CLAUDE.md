@@ -95,6 +95,8 @@ folder - submitted directly behind the steady run they used to start at once and
 "rigid-lid needs a 2D result" - and `openfoam-sediment`, so that it follows its build.
 `openfoam-run` still does not wait for `openfoam-build`.
 
+**A lock of another computer is never judged**, so a case folder copied while a job ran there carries a lock that makes every job of this computer wait for ever (a calibration moved to another workstation, 2026-12-10). Since 1.7.1 the waiting job says so: phase `waiting for <job> on the computer <host>` and a warning naming the lock file to delete when that job no longer runs there (`workspace._other_computer`). The lock is still never broken for it.
+
 **The order is the order of submission, and a lock alone does not give that.** Of two
 waiting jobs, whichever polls first when the folder frees would take it, and three jobs
 submitted in a row are started by three detached processes that reach the lock in any

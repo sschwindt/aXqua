@@ -4,7 +4,7 @@ qgisMinimumVersion=3.44
 qgisMaximumVersion=4.99
 description=Guides you through the entire modeling of rivers, lakes, reservoirs, hydraulic structures and catchments with TELEMAC and OpenFOAM, from the geodata to the calibrated, validated and post-processed model, with jobs that keep running after QGIS is closed.
 about=aXqua walks hydraulic engineers through the entire modeling procedure. It prepares and organizes the geodata and the field measurements, plans field surveys, and pre-processes the model, from the terrain and the meshing to the boundary conditions and the steering files. It runs mesh convergence studies, calibrates hydrodynamic and morphodynamic models with Bayesian inference assisted by supervised learning (HydroBayesCal: a Gaussian-process surrogate model trained by Bayesian active learning), and validates the calibrated model in another flow situation. The models are TELEMAC-2D and TELEMAC-3D with the sediment transport module GAIA, and OpenFOAM free-surface flow, including fine sediment over a fixed bed. A hydrology mode simulates rainfall-runoff in catchments together with their rivers and lakes in one physics-based model (TELEMAC with Green-Ampt infiltration, wind and evaporation). Post-processing draws maps in QGIS, exports results to ParaView and VisIt, and renders movies. Simulations run as detached system jobs, so they survive closing QGIS, and are found again with their live state when QGIS reopens. The plugin drives the aXqua command-line tool, installed separately with 'pip install axqua', and needs a working TELEMAC and/or OpenFOAM installation.
-version=1.7.0
+version=1.7.1
 author=Sebastian Schwindt
 email=schwindt.water@gmail.com
 
@@ -25,7 +25,32 @@ deprecated=False
 server=False
 hasProcessingProvider=yes
 
-changelog=1.7.0
+changelog=1.7.1
+    - Fix: TELEMAC jobs failed with "the telemac environment is not
+      available on this machine" on systems without a program called
+      python, such as Ubuntu 26.04 without the package
+      python-is-python3, when QGIS started them. The check now uses the
+      Python that runs TELEMAC's launchers. The error of such a job
+      also states the reason now.
+    - Fix: axqua case-status --check-env reported a working TELEMAC
+      where every job failed its check. Both now make the same check.
+    - Fix: the OpenFOAM build of a case with cell_size_factor stopped
+      with "the mesh has no outlet patch" (or no inlet patch) although
+      the liquid lines were in place. A face of the lattice belonged to
+      a line within 1.5 times openfoam.cell_size, not 1.5 times the
+      cell size of the lattice. The error now names the distance and
+      the cell size and is an error of the geodata. An inflow or
+      outflow line that no face belongs to is now named in a warning,
+      with its discharge, instead of being left out without a word.
+    - Fix: axqua openfoam --check counted the cells of
+      openfoam.cell_size when cell_size_factor was set, and an explicit
+      --cell-size was ignored for such a case.
+    - Fix: a job that waits for a case folder whose lock comes from
+      another computer, for example after the folder was copied from
+      there, now says so and names the lock file to delete.
+    - Fix: the check of the installation listed the note about
+      libparmetis-dev twice on Ubuntu 26.04.
+    1.7.0
     - New: TELEMAC, OpenFOAM, ParaView and VisIt can be installed on
       releases newer than Debian 12, Ubuntu 24.04 and Linux Mint 22,
       for example Debian 13, Ubuntu 26.04 LTS and Linux Mint 23. The

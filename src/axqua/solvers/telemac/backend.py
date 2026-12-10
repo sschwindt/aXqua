@@ -129,7 +129,10 @@ class TelemacBackend(BaseBackend):
             TelemacRuntime(cfg.telemac).check_available()
         except Exception as exc:  # noqa: BLE001 - report, never raise
             log.debug("telemac unavailable: %s: %s", type(exc).__name__, exc)
+            # kept for the error of a job, which said only "not available" (2026-12-10)
+            self.environment_problem = f"{type(exc).__name__}: {exc}"
             return False
+        self.environment_problem = ""
         return True
 
     # -- build --------------------------------------------------------------------

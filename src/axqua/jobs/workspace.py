@@ -90,6 +90,14 @@ def applies(spec: Any) -> bool:
     return str(getattr(kind, "value", kind) or "") in QUEUED_WITH_THE_CASE
 
 
+def _other_computer(record: Any) -> str:
+    """The computer named in a lock *record* when it is not this one, else ``""``."""
+    from axqua.jobs import procs
+
+    host = str(getattr(record, "host", "") or "")
+    return host if host and host != procs.host_id() else ""
+
+
 def holder_of(folder: str | os.PathLike) -> str:
     """The job that holds *folder* and is still alive; empty when it is free."""
     lock = FolderLock(folder, "")
@@ -208,6 +216,7 @@ def held_for(folder: str | os.PathLike, spec: Any, *, cancel: Any = None,
             ahead = waiting_in(folder)
             ahead = ahead[:ahead.index(spec.job_id)] if spec.job_id in ahead else []
             who = ahead[0] if ahead else ""
+            elsewhere = ""
             if not who:
                 try:
                     lock.acquire(purpose=spec.job_id, break_stale=True)
@@ -215,12 +224,23 @@ def held_for(folder: str | os.PathLike, spec: Any, *, cancel: Any = None,
                 except LockedError:
                     record = lock.owner()
                     who = (record.purpose if record else "") or "another job"
+                    elsewhere = _other_computer(record)
             if cancel is not None:
                 cancel.check()
             if who != announced:
-                log.info("waiting for %s, which is working in %s", who, folder)
+                if elsewhere:
+                    # A lock of another computer is never judged, so a case folder
+                    # copied from a computer where a job was running waits forever
+                    # (2026-12-10): say where the lock comes from and what frees it.
+                    log.warning("waiting for %s, which holds %s on the computer %s. A "
+                                "case folder copied from there carries its lock: if %s "
+                                "no longer runs there, delete %s", who, folder,
+                                elsewhere, who, lock.path)
+                else:
+                    log.info("waiting for %s, which is working in %s", who, folder)
                 if sink is not None:
-                    sink.step(f"waiting for {who}")
+                    sink.step(f"waiting for {who}"
+                              + (f" on the computer {elsewhere}" if elsewhere else ""))
                 announced = who
             time.sleep(poll)
     except BaseException:

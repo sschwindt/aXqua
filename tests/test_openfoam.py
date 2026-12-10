@@ -2239,3 +2239,125 @@ def test_the_outlet_is_walled_at_the_level_the_build_resolved():
         boundaries = Boundaries(outflow_condition="elevation", prescribed_elevation=0.613)
 
     assert _tailwater_for(_Fixed(), "outlet-1") == pytest.approx(0.613)
+
+
+# --- the liquid lines on a lattice set by cell_size_factor ---------------------
+
+ISAR_CASE = (Path(__file__).resolve().parents[1] / "cases" / "example-isar"
+             / "example-isar.axq-case")
+
+
+def _isar_with_factor(factor):
+    from axqua.config import load_config
+
+    cfg = load_config(ISAR_CASE)
+    cfg.openfoam.cell_size_factor = factor
+    return cfg
+
+
+def _faces_beside(lines, offset):
+    """Midpoints of lateral faces along each line, *offset* off it, as the edge of a
+    lattice lies beside the line drawn to the edge of the domain."""
+    import shapely
+
+    out = []
+    for line in lines:
+        side = shapely.offset_curve(line, offset)
+        out += [np.asarray(side.interpolate(f, normalized=True).coords[0])
+                for f in np.linspace(0.2, 0.8, 5)]
+    return np.array(out)
+
+
+def test_the_liquid_lines_are_matched_on_the_lattice_the_factor_gives():
+    """With cell_size_factor 4 the Isar example's lattice is 3.6 m, its faces lie up to
+    1.8 m from a line, and the tolerance was 1.5 x openfoam.cell_size = 0.75 m: a
+    student's build had both inlets by chance and no outlet (2026-12-10)."""
+    from axqua.core.boundaries import liquid_line_details
+
+    cfg = _isar_with_factor(4)
+    dx = ofmesh.plan_spacing(cfg)
+    assert dx == pytest.approx(3.6)
+    assert ofmesh.liquid_line_tolerance(cfg, dx) == pytest.approx(5.4)
+    lines = [entry["geom"] for entry in liquid_line_details(cfg)]
+    faces = _faces_beside(lines, 0.4 * dx)
+
+    labels, names, discharges = ofmesh.classify_sides(
+        cfg, faces, ofmesh.liquid_line_tolerance(cfg, dx))
+    assert sorted(names) == ["inlet-1", "inlet-2", "outlet-1"]
+    assert discharges == {"inlet-1": 1.6, "inlet-2": 0.8, "outlet-1": 2.4}
+    assert (labels != ofmesh.BANKS_PATCH).all()
+
+    _, before, _ = ofmesh.classify_sides(cfg, faces, 1.5 * cfg.openfoam.cell_size)
+    assert before == []                                   # what the build used
+
+    cfg.openfoam.boundary_tolerance = 0.5                 # a tolerance named wins
+    assert ofmesh.liquid_line_tolerance(cfg, dx) == 0.5
+
+
+def test_a_line_whose_faces_a_nearer_line_takes_is_no_patch_and_is_named(monkeypatch,
+                                                                         caplog):
+    """Faces go to the nearest line. A line counted before a nearer one took its faces
+    stayed in the list as a patch without a face; a line too far from the lattice
+    was left out without a word, and its discharge with it (review, 2026-12-10)."""
+    import shapely
+
+    from axqua.core import boundaries
+
+    near = shapely.LineString([(0.0, 0.0), (10.0, 0.0)])
+    beside = shapely.LineString([(0.0, 1.0), (10.0, 1.0)])     # 1 m off, listed first
+    monkeypatch.setattr(boundaries, "liquid_line_details", lambda cfg: [
+        {"kind": "outflow", "discharge": None, "geom": beside},
+        {"kind": "outflow", "discharge": None, "geom": near},
+        {"kind": "inflow", "discharge": 2.0, "geom": shapely.LineString([(50, 0), (60, 0)])},
+        {"kind": "inflow", "discharge": 0.5, "geom": shapely.LineString([(90, 9), (99, 9)])},
+    ])
+    faces = np.array([[x, -0.5] for x in (2.0, 5.0, 8.0)] + [[55.0, -0.5]])
+    notes, unmatched = [], []
+    with caplog.at_level("WARNING", logger="axqua"):
+        labels, names, discharges = ofmesh.classify_sides(
+            _isar_with_factor(None), faces, 3.0, notes=notes, unmatched=unmatched)
+    assert names == ["outlet-2", "inlet-1"]
+    assert list(labels) == ["outlet-2"] * 3 + ["inlet-1"]
+    assert discharges == {"inlet-1": 2.0}
+    assert unmatched == ["outlet-1", "inlet-2"]
+    assert len(notes) == 2
+    assert notes[1].startswith("no face of the lattice belongs to the inflow line "
+                               "inlet-2 (0.5 m3/s): none lies within 3.00 m of it")
+    assert "its water does not enter the model" in notes[1]
+    assert "no water leaves the model there" in notes[0]
+    assert [r.getMessage() for r in caplog.records if r.levelname == "WARNING"] == notes
+
+
+def test_a_mesh_without_an_outlet_is_an_error_of_the_geodata_that_names_the_distance():
+    """It was a ValueError, which the job of the student recorded as axqua.unexpected."""
+    from types import SimpleNamespace
+
+    from axqua.core import errors
+    from axqua.solvers.openfoam import case as of_case
+
+    mesh = SimpleNamespace(liquid_tolerance=0.75, grid=SimpleNamespace(dx=3.6))
+    error = of_case._no_liquid_patch(mesh, "outflow")
+    assert isinstance(error, errors.GeodataError)
+    assert error.subject == "boundaries.liquid_boundaries"
+    assert "no outlet patch" in error.message
+    assert "within 0.75 m of the edge of the 3.60 m lattice" in error.message
+    assert "openfoam.boundary_tolerance" in error.remedy
+    assert errors.ErrorRecord.from_exception(error).code == "axqua.geodata"
+    assert "no inlet patch" in of_case._no_liquid_patch(mesh, "inflow").message
+
+
+def test_the_cell_count_estimate_uses_the_lattice_of_the_factor(monkeypatch):
+    """``axqua openfoam --check`` counted the cells of openfoam.cell_size whatever the
+    factor said."""
+    import shapely
+
+    from axqua.solvers.openfoam import case as of_case
+
+    cfg = _isar_with_factor(4)
+    cfg.openfoam.align_to_flow = False
+    cfg.openfoam.n_layers = 1
+    square = shapely.box(0.0, 0.0, 72.0, 72.0)
+    monkeypatch.setattr(ofmesh, "_domain_polygon", lambda *a, **k: (square, None))
+    expected = ofmesh.build_plan_grid(square, 3.6).n_columns
+    assert of_case.estimate_cells(cfg) == expected
+    assert expected < ofmesh.build_plan_grid(square, cfg.openfoam.cell_size).n_columns

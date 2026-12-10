@@ -38,7 +38,10 @@ class OpenFoamBackend(BaseBackend):
             OpenFoamRuntime(cfg.openfoam).check_available()
         except Exception as exc:  # noqa: BLE001 - report, never raise
             log.debug("openfoam unavailable: %s: %s", type(exc).__name__, exc)
+            # kept for the error of a job, which said only "not available" (2026-12-10)
+            self.environment_problem = f"{type(exc).__name__}: {exc}"
             return False
+        self.environment_problem = ""
         return True
 
     # -- build --------------------------------------------------------------------
@@ -55,7 +58,9 @@ class OpenFoamBackend(BaseBackend):
         from axqua.solvers.openfoam.hotstart import load_hotstart
 
         if cell_size is not None:
+            # a spacing named for the job wins over cell_size_factor, as in the study
             cfg.openfoam.cell_size = cell_size
+            cfg.openfoam.cell_size_factor = None
         if layers is not None:
             cfg.openfoam.n_layers = layers
         if capability is Capability.MORPHODYNAMICS:

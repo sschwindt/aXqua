@@ -495,8 +495,11 @@ def _check_environment(backend: Any, cfg: Any, spec: JobSpec) -> None:
             cause=str(exc),
         ) from exc
     if ok is False:
+        # the reason the backend found, which a job did not report (2026-12-10)
+        problem = str(getattr(backend, "environment_problem", "") or "").strip()
         raise errors.EnvironmentError(
-            f"the {spec.solver} environment is not available on this machine",
+            f"the {spec.solver} environment is not available on this machine"
+            + (f" ({problem[:400]})" if problem else ""),
             subject="telemac.pysource" if spec.solver == "telemac" else "openfoam.bashrc",
             remedy="Check the setup script in the solver profile, then run "
                    "'axqua profiles validate'.",

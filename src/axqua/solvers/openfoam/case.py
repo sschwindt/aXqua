@@ -28,6 +28,7 @@ from pathlib import Path
 import numpy as np
 
 from axqua.config import RIVER_WET_DEPTH, Config
+from axqua.core import errors
 from axqua.core.boundaries import outlet_level
 from axqua.core.capabilities import refresh_markers
 from axqua.solvers.openfoam import (dicts, fields, mesh as ofmesh,
@@ -107,6 +108,27 @@ class OpenFoamArtifacts:
         return out
 
 
+def _no_liquid_patch(of_mesh, kind: str) -> "errors.GeodataError":
+    """The error of a mesh without an inlet or an outlet, with what decided it.
+
+    It was a ValueError, which a job recorded as ``axqua.unexpected``, and named
+    neither the distance nor the spacing of the lattice (a student's Isar build with
+    ``cell_size_factor``, 2026-12-10).
+    """
+    tolerance = of_mesh.liquid_tolerance
+    within = f"within {tolerance:.2f} m of" if tolerance else "close to"
+    what = ("the water has no way in" if kind == "inflow" else
+            "the water has nowhere to leave and the run would simply fill up")
+    return errors.GeodataError(
+        f"the OpenFOAM mesh has no {'inlet' if kind == 'inflow' else 'outlet'} patch: "
+        f"no {kind} line of boundaries.liquid_boundaries came {within} the edge of "
+        f"the {of_mesh.grid.dx:.2f} m lattice, so {what}",
+        subject="boundaries.liquid_boundaries",
+        remedy=("Check in QGIS that the line crosses the channel at the edge of the "
+                "wetted area of the 2D result, or set openfoam.boundary_tolerance "
+                "(default 1.5 times the lattice spacing) a little larger."))
+
+
 def _inlet_discharges(of_mesh, cfg: Config, total: float) -> dict[str, float]:
     """Discharge per inlet patch.
 
@@ -118,11 +140,7 @@ def _inlet_discharges(of_mesh, cfg: Config, total: float) -> dict[str, float]:
     """
     patches = of_mesh.inlet_patches
     if not patches:
-        raise ValueError(
-            "the mesh has no inlet patch: no line of boundaries.liquid_boundaries "
-            "tagged 'inflow' came within the matching tolerance of the domain edge. "
-            "Check that the liquid lines lie on the wetted-corridor boundary, or "
-            "raise openfoam.boundary_tolerance.")
+        raise _no_liquid_patch(of_mesh, "inflow")
     per_line = {p: of_mesh.inlet_discharge[p] for p in patches
                 if p in of_mesh.inlet_discharge}
     if len(per_line) == len(patches):
@@ -232,10 +250,7 @@ def build_case(cfg: Config, *, state: State2D | None = None,
 
     inlets = _inlet_discharges(of_mesh, cfg, q)
     if not of_mesh.outlet_patches:
-        raise ValueError(
-            "the mesh has no outlet patch: no 'outflow' line of "
-            "boundaries.liquid_boundaries reached the domain edge. Without one the "
-            "water has nowhere to leave and the run will simply fill up.")
+        raise _no_liquid_patch(of_mesh, "outflow")
 
     if of.outlet_stage is not None:
         stage = fields.outlet_stages(of.outlet_stage, of_mesh.outlet_patches)
@@ -517,7 +532,7 @@ def estimate_cells(cfg: Config, *, state: State2D | None = None) -> int:
         cfg, state, domain=cfg.openfoam.domain, wet_margin=cfg.openfoam.wet_margin,
         wet_depth=cfg.wet_depth)
     angle = ofmesh.flow_angle(cfg) if cfg.openfoam.align_to_flow else 0.0
-    grid = ofmesh.build_plan_grid(polygon, cfg.openfoam.cell_size, angle=angle,
+    grid = ofmesh.build_plan_grid(polygon, ofmesh.plan_spacing(cfg), angle=angle,
                                   max_columns=cfg.openfoam.max_plan_columns)
     return int(grid.n_columns * cfg.openfoam.n_layers)
 

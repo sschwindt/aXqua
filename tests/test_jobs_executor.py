@@ -626,3 +626,23 @@ def test_a_count_asked_for_with_the_job_is_refused_by_a_telemac_without_mpi(fake
     assert one.resources.mpi_processes == 1
     build = submit_mod.build_spec(fake_case, JobKind.PREPROCESSING, np=4)
     submit_mod._fit_processes_to_installation(build, {}, explicit_np=4)   # a build runs no solver
+
+
+def test_a_job_whose_environment_fails_says_why():
+    """It said only "not available on this machine"; the reason, a missing bare
+    ``python`` (Ubuntu 26.04, 2026-12-10), was a DEBUG line of runner.log."""
+    from types import SimpleNamespace
+
+    from axqua.core import errors
+    from axqua.jobs.executor import _check_environment
+
+    backend = SimpleNamespace(check_environment=lambda cfg: False,
+                              environment_problem="RuntimeError: python: command not found")
+    with pytest.raises(errors.EnvironmentError) as caught:
+        _check_environment(backend, None, SimpleNamespace(solver="telemac"))
+    assert caught.value.message == ("the telemac environment is not available on this "
+                                    "machine (RuntimeError: python: command not found)")
+    quiet = SimpleNamespace(check_environment=lambda cfg: False)
+    with pytest.raises(errors.EnvironmentError) as caught:
+        _check_environment(quiet, None, SimpleNamespace(solver="openfoam"))
+    assert caught.value.message.endswith("this machine")

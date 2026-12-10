@@ -365,3 +365,25 @@ def test_the_sediment_of_a_hydrology_run_is_offered_to_qgis(tmp_path):
     recorded.clear()
     TelemacBackend().export_qgis_results(cfg, ctx)
     assert not [name for name in recorded if "GAIA" in name or "sediment" in name]
+
+
+def test_the_status_check_asks_what_a_job_asks(monkeypatch):
+    """``case-status --check-env`` said OK where every TELEMAC job failed its own check
+    (Ubuntu 26.04 without a bare ``python``, 2026-12-10): the status probed the setup
+    script only, the job also ran TELEMAC's Python through it."""
+    from types import SimpleNamespace
+
+    from axqua.core.environment import SolverEnvironment
+
+    spec = registry.get("telemac")
+    cfg = SimpleNamespace(telemac=SimpleNamespace(environment=None, pysource="/x/pysource.sh"),
+                          openfoam=SimpleNamespace(bashrc=None))
+    monkeypatch.setattr(SolverEnvironment, "validate", lambda self, solver: True)
+    answers = {}
+    monkeypatch.setattr(type(spec.load()), "check_environment",
+                        lambda self, cfg: answers["job"])
+    for job in (False, True):
+        answers["job"] = job
+        assert spec.check_environment(cfg) is job
+    monkeypatch.setattr(SolverEnvironment, "validate", lambda self, solver: False)
+    assert spec.check_environment(cfg) is False

@@ -126,6 +126,27 @@ def test_a_job_that_died_does_not_block_the_case(tmp_path):
         assert workspace.holder_of(tmp_path) == "next"
 
 
+def test_a_lock_of_another_computer_says_where_it_comes_from(tmp_path, caplog):
+    """A case folder copied while a job ran carries that job's lock, which is never
+    judged on another computer: the job waited without saying why (2026-12-10)."""
+    foreign = LockRecord.for_self("calibration-of-the-laptop").as_dict()
+    foreign["host"] = "some-other-computer"
+    (tmp_path / workspace.LOCK_NAME).write_text(json.dumps(foreign))
+    assert workspace.holder_of(tmp_path) == "calibration-of-the-laptop"
+    sink = _Sink()
+    with caplog.at_level("INFO", logger="axqua.jobs.workspace"):
+        with pytest.raises(KeyboardInterrupt):
+            with workspace.held_for(tmp_path, _spec("run"), cancel=_Cancel(after=2),
+                                    sink=sink, poll=0.01):
+                raise AssertionError("the run must not start")
+    assert sink.phases == ["waiting for calibration-of-the-laptop on the computer "
+                           "some-other-computer"]
+    said = [r for r in caplog.records if "waiting for" in r.getMessage()]
+    assert len(said) == 1 and said[0].levelname == "WARNING"
+    assert str(tmp_path / workspace.LOCK_NAME) in said[0].getMessage()
+    assert (tmp_path / workspace.LOCK_NAME).is_file()          # never broken for it
+
+
 def test_the_ticket_of_a_job_that_will_never_run_is_dropped(tmp_path, monkeypatch):
     """Its folder is gone, or the submission was interrupted before the runner started.
     Either way nobody behind it may wait for ever."""

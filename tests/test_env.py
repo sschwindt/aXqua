@@ -111,6 +111,36 @@ def test_solver_can_be_switched_to_3d(tmp_path, monkeypatch):
     assert '"$(command -v telemac3d.py)"' in cmd
 
 
+def _check_command(runtime, monkeypatch):
+    """The shell command check_available runs, without running it."""
+    seen = {}
+
+    def fake_run(command, cwd=None, check=True, **kwargs):
+        seen["command"] = command
+        return subprocess.CompletedProcess(command, 0, "3.12.15\n", "")
+
+    monkeypatch.setattr(runtime, "run", fake_run)
+    assert runtime.check_available() == "3.12.15"
+    return seen["command"]
+
+
+def test_the_check_runs_with_the_interpreter_of_the_launchers(tmp_path, monkeypatch):
+    """A bare ``python``, which Ubuntu 26.04 does not have without python-is-python3,
+    failed the check of every TELEMAC job that QGIS started (2026-12-10), while the
+    launchers themselves ran with aXqua's own interpreter."""
+    import shlex
+
+    monkeypatch.delenv("AXQUA_TELEMAC_PYTHON", raising=False)
+    command = _check_command(_runtime(tmp_path), monkeypatch)
+    assert command.startswith(f"{shlex.quote(sys.executable)} - <<'__TMSETUP_PY__'\n")
+    assert "from data_manip.formats.selafin import Selafin" in command
+    assert not command.startswith("python ")
+
+    monkeypatch.setenv("AXQUA_TELEMAC_PYTHON", "/opt/my python/bin/python3")
+    command = _check_command(_runtime(tmp_path), monkeypatch)
+    assert command.startswith("'/opt/my python/bin/python3' - <<")
+
+
 # --------------------------------------------------------------------------- #
 # TELEMAC built natively on Windows, entered by a .bat through cmd (the Windows
 # test computer, 2026-11-09: a here-document and $(command -v ...) stopped both jobs)

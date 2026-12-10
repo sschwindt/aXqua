@@ -145,6 +145,16 @@ def test_the_concentration_is_one_number_or_one_per_inflow_line(tmp_path, given,
     assert sediment.inflow_concentrations(cfg, ["inlet-1", "inlet-2"]) == expected
 
 
+def test_a_value_for_a_line_without_a_patch_is_accepted(tmp_path):
+    """The build names such a line; its value refused the whole build (review of
+    2026-12-10, after lines without faces stopped being empty patches)."""
+    cfg = load_config(_case(tmp_path, inflow_concentration={"1": 0.02, "2": 0.01}))
+    assert sediment.inflow_concentrations(cfg, ["inlet-1"], ["inlet-2"]) == {
+        "inlet-1": 0.02}
+    with pytest.raises(errors.ConfigError, match="no inflow line is called inlet-2"):
+        sediment.inflow_concentrations(cfg, ["inlet-1"])
+
+
 def test_a_line_without_a_concentration_is_not_given_clear_water(tmp_path):
     """Leaving a line out would mean clear water there without anybody having said so."""
     cfg = load_config(_case(tmp_path, inflow_concentration={"inlet-1": 0.02, "side": 0.1}))
