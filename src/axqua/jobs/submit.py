@@ -32,6 +32,7 @@ from typing import Any, Iterator
 
 from axqua.core import errors
 from axqua.core.environment import ENTERED_MARKER
+from axqua.core.installation import OPENFOAM_GPU, TELEMAC_GPU
 from axqua.jobs import ids, index, launcher as launcher_mod, paths, profiles
 from axqua.jobs.model import (KIND_META, JobKind, JobSpec, JobState, JobStatus,
                                   Resources, Workspace, parse_kind)
@@ -40,7 +41,7 @@ from axqua.jobs.store import write_spec, write_status
 
 log = logging.getLogger("axqua.jobs.submit")
 
-__all__ = ["build_spec", "create_job", "submit_job"]
+__all__ = ["build_spec", "create_job", "gpu_profile", "submit_job"]
 
 
 def build_spec(cfg: Any, kind: str | JobKind, *, profile: profiles.Profile | None = None,
@@ -53,16 +54,21 @@ def build_spec(cfg: Any, kind: str | JobKind, *, profile: profiles.Profile | Non
 
     kind = kind if isinstance(kind, JobKind) else parse_kind(kind)
     meta = KIND_META[kind]
-    profile = profile or profiles.implicit(cfg, meta.solver)
+    job_options = meta.options.from_dict(options or {})
+    gpu = gpu_profile(cfg, kind, job_options, profile)
+    # a job on the GPU records the installation it computes with
+    profile = gpu or profile or profiles.implicit(cfg, meta.solver)
     job_id = job_id or ids.make_job_id(getattr(cfg, "name", "case"), meta.slug)
 
     # Process count, most specific wins, and the *resolved* number is frozen - so a job
     # rerun a year later uses what it actually used, not what the profile says today.
     # A count among the options of the job (the plugin's MPI processes, 0 meaning unset) wins in the executor, so it is the one recorded: job.json said the case's 8 for a run on 4 (the Windows test computer, 2026-11-11).
-    job_options = meta.options.from_dict(options or {})
     asked = getattr(job_options, "ncsize", None) or getattr(job_options, "n_processors", None)
     configured = getattr(getattr(cfg, meta.solver, None), "n_processors", None)
-    mpi = asked or np or profile.mpi_processes or configured or 1
+    # one process on the GPU for OpenFOAM; TELEMAC's runs in finite volumes take one when
+    # they start (axqua.env), its other runs compute on the cores of this count
+    mpi = 1 if gpu is not None and gpu.solver == OPENFOAM_GPU else \
+        (asked or np or profile.mpi_processes or configured or 1)
 
     env = profile.solver_environment()
     return JobSpec(
@@ -157,13 +163,30 @@ def submit_job(cfg: Any, kind: str | JobKind, *,
         # directory behind for the user to clean up.
         return spec
 
-    resolved = profile or profiles.implicit(cfg, spec.solver)
+    gpu = gpu_profile(cfg, spec.kind, spec.options, profile)
+    named = profile if profile is not None and profile is not gpu \
+        and profile.solver not in (OPENFOAM_GPU, TELEMAC_GPU) else None
+    resolved = named or profiles.implicit(cfg, spec.solver)
+    if gpu is not None and gpu.solver == TELEMAC_GPU:
+        # every TELEMAC run of the job enters the build for the GPU, which also runs
+        # what has no kernels there on the cores: its environment is the job's own
+        _require_gpu_script(gpu)
+        resolved = gpu
     env = resolved.solver_environment()
     captured: dict[str, str] = {}
     with collect_warnings() as warned:
         if validate_env and spec.meta.needs_environment:
-            captured = _validate_and_capture(resolved, env, spec)
-            _fit_processes_to_installation(spec, captured, explicit_np=np, env=env)
+            if gpu is not None and gpu.solver == OPENFOAM_GPU:
+                # The installation the run computes with is the one checked, so a job
+                # on the GPU is refused before anything starts if that cannot run it,
+                # and not because the installation for the cores is missing (code
+                # review of 2026-12-09). The job's own environment stays that of the
+                # cores, which converts the result to VTK; the run sources its own.
+                _check_gpu_profile(gpu, spec)
+                captured = _captured_quietly(resolved)
+            else:
+                captured = _validate_and_capture(resolved, env, spec)
+                _fit_processes_to_installation(spec, captured, explicit_np=np, env=env)
 
     jd = create_job(cfg, spec, job_root=job_root)
     _note_in_runner_log(jd, warned)
@@ -296,6 +319,67 @@ def _validate_and_capture(profile: profiles.Profile, env, spec: JobSpec
                     "setup script, and a detached job will not inherit them: %s",
                     ", ".join(status.ambient))
     return dict(status.variables)
+
+
+def gpu_profile(cfg: Any, kind: Any, options: Any,
+                profile: profiles.Profile | None = None) -> profiles.Profile | None:
+    """The profile of the installation built for the GPU, for a job that computes on it.
+
+    ``None`` for every other job. The OpenFOAM of ``openfoam_gpu`` for the OpenFOAM
+    kinds, the TELEMAC of ``telemac_gpu`` for the TELEMAC kinds
+    (:data:`axqua.jobs.workspace.TELEMAC_GPU_JOB_KINDS`). A named profile of that
+    installation is used as it is; otherwise the binding of this computer
+    (:func:`profiles.implicit`).
+    """
+    from types import SimpleNamespace
+
+    from axqua.jobs import workspace as _workspace
+
+    if not _workspace.on_the_gpu(SimpleNamespace(kind=kind, options=options), cfg):
+        return None
+    name = str(getattr(kind, "value", kind) or "")
+    solver = TELEMAC_GPU if name in _workspace.TELEMAC_GPU_JOB_KINDS else OPENFOAM_GPU
+    if profile is not None and profile.solver == solver:
+        return profile
+    return profiles.implicit(cfg, solver)
+
+
+def _require_gpu_script(gpu: profiles.Profile) -> None:
+    if gpu.setup_script is not None:
+        return
+    if gpu.solver == TELEMAC_GPU:
+        raise errors.EnvironmentError(
+            "the job computes on the GPU (telemac.device: gpu), but no TELEMAC built "
+            "for the GPU is named for this computer",
+            subject=f"solvers.{TELEMAC_GPU}.setup_script",
+            remedy="Build aXqua's patched TELEMAC for the GPU, enter its environment "
+                   f"script in the profile (axqua profile use {TELEMAC_GPU} <folder>), "
+                   "or run on the processor cores (telemac.device: cpu).")
+    raise errors.EnvironmentError(
+        "the job computes on the GPU (openfoam.device: gpu), but no OpenFOAM built "
+        "for the GPU is named for this computer",
+        subject=f"solvers.{OPENFOAM_GPU}.setup_script",
+        remedy="Install it with the installation wizard of OpenFOAM (Use the GPU: "
+               "yes), enter an existing one in the profile (axqua profile use "
+               f"{OPENFOAM_GPU} <folder>), or run on the processor cores "
+               "(openfoam.device: cpu).")
+
+
+def _check_gpu_profile(gpu: profiles.Profile, spec: JobSpec) -> None:
+    _require_gpu_script(gpu)
+    _validate_and_capture(gpu, gpu.solver_environment(), spec)
+
+
+def _captured_quietly(profile: profiles.Profile) -> dict[str, str]:
+    """The variables of *profile*'s installation, or none where it cannot be entered.
+
+    For a job on the GPU, whose run does not need the installation for the cores:
+    without one, only the conversion to VTK is missing, which the report says.
+    """
+    if profile.setup_script is None:
+        return dict(os.environ)
+    status = profile.validate()
+    return dict(status.variables) if status.ok else dict(os.environ)
 
 
 def _launch(jd: JobDir, spec: JobSpec, env, captured: dict[str, str],

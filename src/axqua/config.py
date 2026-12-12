@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 from dataclasses import MISSING, dataclass, field, fields
 from pathlib import Path
 from typing import Any
@@ -116,6 +117,70 @@ class Environment:
             raise ValueError("environment.distro only applies to kind: wsl")
 
 
+#: Where a run computes (``telemac.device``, ``openfoam.device``).
+DEVICES = ("cpu", "gpu")
+
+#: ``EQUATIONS : 'SAINT-VENANT FV'`` in a TELEMAC-2D steering file (any spacing, ``=`` or
+#: ``:``, quotes or none, and the French name ``EQUATIONS : 'SAINT-VENANT VF'``).
+_FV_EQUATIONS = re.compile(
+    r"^\s*EQUATIONS\s*[:=]\s*['\"]?\s*SAINT-VENANT\s+(FV|VF)\b",
+    re.IGNORECASE | re.MULTILINE)
+
+
+def _steering_text(cas_text: str) -> str:
+    """*cas_text* without its comments (``/`` starts one)."""
+    return "\n".join(line.split("/", 1)[0] for line in cas_text.splitlines())
+
+
+def _steering_integer(text: str, keyword: str) -> int | None:
+    found = re.search(rf"^\s*{re.escape(keyword)}\s*[:=]\s*(-?\d+)\b", text,
+                      re.IGNORECASE | re.MULTILINE)
+    return int(found.group(1)) if found else None
+
+
+def finite_volume_steering(cas_text: str) -> bool:
+    """Whether the steering file *cas_text* runs TELEMAC-2D in finite volumes."""
+    return bool(_FV_EQUATIONS.search(_steering_text(cas_text)))
+
+
+def gpu_kernel_steering(cas_text: str) -> bool:
+    """Whether the GPU kernels of aXqua's patched TELEMAC compute the run of *cas_text*.
+
+    Finite volumes with the HLLC scheme (``FINITE VOLUME SCHEME : 5``) and the first
+    hydrostatic reconstruction (``OPTION OF THE HYDROSTATIC RECONSTRUCTION`` 1, also
+    where the file leaves it out): the kernels share their arrays on the device and run
+    together or not at all, and only the flux kernel of that scheme exists
+    (``FVG_INIT`` of ``fv_gpu.f``). The hydrology mode, which writes the reconstruction
+    2, therefore keeps the processor cores.
+    """
+    text = _steering_text(cas_text)
+    return (bool(_FV_EQUATIONS.search(text))
+            and _steering_integer(text, "FINITE VOLUME SCHEME") == 5
+            and _steering_integer(text, "OPTION OF THE HYDROSTATIC RECONSTRUCTION")
+            in (None, 1))
+
+
+def telemac_processes(cfg: Any, count: int | None = None) -> int:
+    """The processes of the TELEMAC runs HydroBayesCal starts for the case *cfg*.
+
+    HydroBayesCal launches TELEMAC itself, not through aXqua's launcher, so the one
+    process of the GPU (:meth:`TelemacEnv.computes_on_gpu`) is decided here: one where
+    TELEMAC-2D computes the case's finite volumes on the GPU, else *count* or
+    ``telemac.n_processors``.
+    """
+    telemac = cfg.telemac
+    hydro = getattr(cfg, "hydrodynamics", None)
+    if getattr(telemac, "gpu_without_mpi", False):
+        return 1                    # a build for the GPU without MPI (AMD): every run
+    if (getattr(telemac, "on_gpu", False) and telemac.solver == "telemac2d"
+            and getattr(hydro, "finite_volumes", False)
+            and getattr(hydro, "finite_volume_scheme", 5) == 5
+            and not getattr(cfg, "hydrology_mode", False)):
+        # the steering file of the calibration is the river case's (gpu_kernel_steering)
+        return 1
+    return int(count or telemac.n_processors or 1)
+
+
 @dataclass
 class TelemacEnv:
     """How to reach and run the TELEMAC solver.
@@ -142,6 +207,59 @@ class TelemacEnv:
     # axqua runs in; ``AXQUA_TELEMAC_PYTHON`` overrides it per machine
     # without editing the config.
     solver_python: str | None = None
+    #: Where the finite volumes of TELEMAC-2D compute: ``cpu`` (on ``n_processors``
+    #: processes, with the installation of ``pysource``) or ``gpu`` (one process whose
+    #: finite-volume kernels run on the graphics card, with the installation of
+    #: ``gpu_pysource``: aXqua's patched TELEMAC compiled for the GPU). With ``gpu`` every
+    #: TELEMAC run of the case uses that installation; a run in finite volumes with
+    #: TELEMAC-2D runs on one process, any other run (finite elements, TELEMAC-3D) keeps
+    #: ``n_processors`` on the processor cores (:meth:`computes_on_gpu`).
+    device: str = "cpu"
+    #: The environment script of the TELEMAC built for the GPU
+    #: (``configs/pysource.axqua-fv-gpu.sh``). A setting of the computer, like
+    #: ``pysource``: the profile's ``telemac_gpu`` entry outranks it.
+    gpu_pysource: Path | None = None
+    #: How this computer enters the installation of ``gpu_pysource``, from the profile's
+    #: ``telemac_gpu`` entry where the case names none.
+    gpu_environment: Environment = field(default_factory=Environment)
+
+    @property
+    def on_gpu(self) -> bool:
+        """Whether the case asks for the GPU (``device: gpu``)."""
+        return self.device == "gpu"
+
+    @property
+    def active_pysource(self) -> Path | None:
+        """The environment script every TELEMAC run of the case enters."""
+        return self.gpu_pysource if self.on_gpu else self.pysource
+
+    @property
+    def active_environment(self) -> Environment:
+        """How every TELEMAC run of the case enters :attr:`active_pysource`."""
+        return self.gpu_environment if self.on_gpu else self.environment
+
+    def computes_on_gpu(self, cas_text: str, solver: str | None = None) -> bool:
+        """Whether the run of the steering file *cas_text* computes on the GPU.
+
+        Only TELEMAC-2D in finite volumes with the HLLC scheme and the first hydrostatic
+        reconstruction has GPU kernels (:func:`gpu_kernel_steering`), and they compute
+        on one process only (they are off in a parallel run, whose subdomains would not
+        see each other's copies on the device). The steering file decides, not
+        ``hydrodynamics.finite_volumes``: the hydrology mode chooses its kernel per run.
+        """
+        return (self.on_gpu and (solver or self.solver) == "telemac2d"
+                and gpu_kernel_steering(cas_text))
+
+    @property
+    def gpu_without_mpi(self) -> bool:
+        """Whether the case runs on a build for the GPU that has no MPI (AMD's amdflang
+        brings none): every TELEMAC run of the case then computes on one process."""
+        if not self.on_gpu:
+            return False
+        from axqua.core.installation import telemac_without_mpi
+
+        return telemac_without_mpi(getattr(self.gpu_environment, "setup_script", None)
+                                   or self.gpu_pysource)
 
     def validate(self) -> None:
         self.validate_installation()
@@ -152,8 +270,26 @@ class TelemacEnv:
         the computer: an editor of the case checks this and not that."""
         if self.solver not in ("telemac2d", "telemac3d"):
             raise ValueError(f"telemac.solver must be telemac2d|telemac3d, got {self.solver!r}")
+        if self.device not in DEVICES:
+            raise ValueError(f"telemac.device must be 'cpu' or 'gpu', got {self.device!r}")
 
     def validate_installation(self) -> None:
+        if self.on_gpu:
+            # only where it is used: a case set to the processor cores loads on a computer
+            # whose profile names a GPU installation that is not there (any longer)
+            if self.gpu_pysource is None:
+                raise FileNotFoundError(
+                    "telemac.device is gpu, but no TELEMAC built for the GPU is named. "
+                    "Point telemac.gpu_pysource (or telemac_gpu in the profile) at the "
+                    "environment script of that build, e.g. "
+                    "~/opt/telemac-fv/configs/pysource.axqua-fv-gpu.sh, or set "
+                    "telemac.device: cpu.")
+            if not Path(self.gpu_pysource).is_file():
+                raise FileNotFoundError(
+                    f"the TELEMAC installation for the GPU was not found: {self.gpu_pysource}. "
+                    "Point telemac.gpu_pysource (or telemac_gpu in the profile) at the "
+                    "environment script of the build for the GPU.")
+            return
         if self.pysource is None:
             # Unset is its own mistake and deserves its own sentence: Path(None) raises
             # a TypeError from pathlib that says nothing about the configuration.
@@ -1156,9 +1292,12 @@ class Hydrodynamics:
     # the k-epsilon / Spalart-Allmaras / Smagorinski turbulence closures auto-selected
     # by turbulence_model below (the solver/* and tidal-flats keywords then apply).
     # Set finite_volumes=True for the HLLC finite-volume kernel instead - robust for
-    # transcritical wetting/drying flow on steep terrain, but it accepts ONLY
-    # turbulence model 1 (constant viscosity). finite_volume_scheme 5 = HLLC Riemann
-    # solver, fv_space_order 2 = 2nd-order (MUSCL).
+    # transcritical wetting/drying flow on steep terrain. TELEMAC as released accepts
+    # only turbulence model 1 (constant viscosity) there; with aXqua's changes, which its
+    # installer applies by default, every model runs (steering.fv_turbulence). A new case
+    # (axqua case new, the template) sets it true (the user's decision of 2026-12-11);
+    # the default stays false, so a case that does not set it keeps finite elements.
+    # finite_volume_scheme 5 = HLLC Riemann solver, fv_space_order 2 = 2nd-order (MUSCL).
     finite_volumes: bool = False
     finite_volume_scheme: int = 5      # 0 Roe, 1 kinetic, 3 Zokagoa, 4 Tchamen, 5 HLLC, 6 WAF
     fv_space_order: int = 2
@@ -1242,7 +1381,8 @@ class Hydrodynamics:
     # A literal int or name (1 const-visc, 3 k-epsilon, 4 Smagorinski, 5 mixing length,
     # 6 Spalart-Allmaras) overrides the auto choice. Spalart-Allmaras is never chosen
     # automatically: in TELEMAC-2D it has no turbulence from the bed and suits a flume
-    # no wider than ten depths, not a river. NOTE: finite volumes accept ONLY model 1.
+    # no wider than ten depths, not a river. NOTE: the finite volumes of TELEMAC as
+    # released accept ONLY model 1 (aXqua's changes to TELEMAC run every model).
     turbulence_model: int | str = "auto"
     # mean-flow velocity guess [m/s], used for the constant eddy viscosity of model 1.
     initial_velocity_guess: float = 1.0
@@ -2106,6 +2246,10 @@ class PreRun:
                              f"(sigma planes), got {self.n_levels}")
 
 
+#: Where an OpenFOAM run computes (``openfoam.device``), and TELEMAC's finite volumes
+#: (``telemac.device``); defined above :class:`TelemacEnv`.
+
+
 @dataclass
 class OpenFoam:
     """The optional OpenFOAM free-surface (interFoam) extension.
@@ -2135,6 +2279,22 @@ class OpenFoam:
     # because the Foundation OpenFOAM axqua targets has no native Windows build.
     environment: Environment = field(default_factory=Environment)
     n_processors: int = 1
+    #: Where interFoam computes: ``cpu`` (on ``n_processors`` processor cores, with the
+    #: installation of ``bashrc``) or ``gpu`` (one process that offloads to the GPU, with
+    #: the installation of ``gpu_bashrc``: OpenFOAM's GPU branch, compiled for the GPU
+    #: together with Olsen's solvers and the library of the BAW). Honored by the
+    #: OpenFOAM run, the fine sediment run and the mesh study; the calibration runs on
+    #: the processor cores, because HydroBayesCal starts its runs with ``bashrc``.
+    device: str = "cpu"
+    #: The environment script of the OpenFOAM built for the GPU (``shell-rc.sh`` of
+    #: ``install.py --gpu``). A setting of the computer, like ``bashrc``: the profile's
+    #: ``openfoam_gpu`` entry outranks it.
+    gpu_bashrc: Path | None = None
+    #: How this computer enters the installation of ``gpu_bashrc`` (WSL and its
+    #: distribution on Windows), from the profile's ``openfoam_gpu`` entry where the case
+    #: names none. Its own, not that of ``environment``: the two installations may live
+    #: in different places.
+    gpu_environment: Environment = field(default_factory=Environment)
     #: ``interFoam`` (algebraic VOF with interface compression) or ``interIsoFoam``
     #: (isoAdvector, geometric interface advection). ESI v2406 only for the latter.
     solver: str = "interFoam"
@@ -2358,6 +2518,14 @@ class OpenFoam:
 
     def validate(self) -> None:
         self.pre_run.validate()
+        if self.device not in DEVICES:
+            raise ValueError(f"openfoam.device must be 'cpu' or 'gpu', got {self.device!r}")
+        if self.device == "gpu" and self.solver != "interFoam":
+            raise ValueError(
+                f"openfoam.device: gpu runs interFoam only, not {self.solver}: OpenFOAM's "
+                "GPU branch offloads MULES, the interface algorithm of interFoam, and "
+                "neither isoAdvector nor potentialFreeSurfaceFoam. Use solver: interFoam, "
+                "or device: cpu.")
         if self.mode not in ("vof", "rigid-lid"):
             raise ValueError(
                 f"openfoam.mode must be 'vof' or 'rigid-lid', got {self.mode!r}")
@@ -2430,6 +2598,14 @@ class OpenFoam:
                 "the etc/bashrc of your install (e.g. "
                 "/opt/openfoam9/etc/bashrc)."
             )
+        # only where it is used: a case set to the processor cores loads on a computer
+        # whose solvers.yml names a GPU installation that is not there (any longer)
+        if (self.device == "gpu" and self.gpu_bashrc is not None
+                and not Path(self.gpu_bashrc).is_file()):
+            raise FileNotFoundError(
+                f"the OpenFOAM installation for the GPU was not found: {self.gpu_bashrc}. "
+                "Point openfoam.gpu_bashrc (or openfoam_gpu in the profile) at the "
+                "shell-rc.sh of the build for the GPU.")
 
 
 # --------------------------------------------------------------------------- #
@@ -3054,6 +3230,17 @@ def load_config(path: str | os.PathLike) -> Config:
     tdict["pysource"] = _t.path if _t else _resolve(cfg_dir, tdict.get("pysource"))
     tdict["environment"] = _machine_environment(
         "telemac", _load_environment(tdict.get("environment"), cfg_dir), tdict.get("pysource"))
+    # the build for the GPU, found in the same order (variable, solvers.local.yml,
+    # profile, solvers.yml, the case, discovery)
+    if tdict.get("gpu_pysource") is not None:
+        tdict["gpu_pysource"] = _resolve(cfg_dir, tdict["gpu_pysource"])
+    _t_gpu = _machine.resolve("telemac_gpu", configured=tdict.get("gpu_pysource"),
+                              case_dir=cfg_dir)
+    if _t_gpu:
+        tdict["gpu_pysource"] = _t_gpu.path
+    tdict["gpu_environment"] = _machine_environment(
+        "telemac_gpu", _load_environment(tdict.get("gpu_environment"), cfg_dir),
+        tdict.get("gpu_pysource"))
     telemac = TelemacEnv(**_only_known(TelemacEnv, tdict))
 
     # CAD surfaces: parsed before geodata because, when present, they *supply* the
@@ -3147,8 +3334,9 @@ def load_config(path: str | os.PathLike) -> Config:
 
     # OpenFOAM extension: absent block -> defaults, and nothing consults them
     ofdict = dict(raw.get("openfoam") or {})
-    if "bashrc" in ofdict and ofdict["bashrc"] is not None:
-        ofdict["bashrc"] = _resolve(cfg_dir, ofdict["bashrc"])
+    for key in ("bashrc", "gpu_bashrc"):
+        if ofdict.get(key) is not None:
+            ofdict[key] = _resolve(cfg_dir, ofdict[key])
     # The sub-model's geodata. Resolved against the preprocessing folder first - that
     # is where the surfaces stage and its helpers write geodata - then against the
     # config's own folder, so both `roi: roi-fishpass.gpkg` and a full path work.
@@ -3164,8 +3352,17 @@ def load_config(path: str | os.PathLike) -> Config:
                            case_dir=cfg_dir)
     if _of:
         ofdict["bashrc"] = _of.path
+    # the build for the GPU, found in the same order (variable, solvers.local.yml,
+    # profile, solvers.yml, the case, discovery)
+    _of_gpu = _machine.resolve("openfoam_gpu", configured=ofdict.get("gpu_bashrc"),
+                               case_dir=cfg_dir)
+    if _of_gpu:
+        ofdict["gpu_bashrc"] = _of_gpu.path
     ofdict["environment"] = _machine_environment(
         "openfoam", _load_environment(ofdict.get("environment"), cfg_dir), ofdict.get("bashrc"))
+    ofdict["gpu_environment"] = _machine_environment(
+        "openfoam_gpu", _load_environment(ofdict.get("gpu_environment"), cfg_dir),
+        ofdict.get("gpu_bashrc"))
     ofdict["pre_run"] = PreRun(**_only_known(PreRun, dict(ofdict.get("pre_run") or {})))
     openfoam = OpenFoam(**_only_known(OpenFoam, ofdict))
     openfoam_dir = _resolve(cfg_dir, project.get("openfoam_dir")) if \

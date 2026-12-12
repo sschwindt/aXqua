@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from axqua.config import Config
+from axqua.config import Config, telemac_processes
 from axqua import ground_truth
 
 log = logging.getLogger("axqua")
@@ -605,7 +605,7 @@ paths = {{
 
 hydrodynamic_simulation = {{
     'solver_name': {c.solver_name!r},
-    'n_processors': {cfg.telemac.n_processors},
+    'n_processors': {telemac_processes(cfg)},
     'results_filename_base': {results_base!r},
     'control_file': {control_file!r},
     'friction_file': {cfg.friction_tbl!r},

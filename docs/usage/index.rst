@@ -31,6 +31,8 @@ This section follows the order in which a model is built and used. Each subsecti
 #. :doc:`postprocessing` turns the results into maps and figures.
 #. :doc:`batch-processing` runs several of these steps in sequence without supervision.
 
+The last subsection is not a working step: :doc:`simulation-engines` explains what aXqua adds to TELEMAC and OpenFOAM, and why.
+
 .. toctree::
    :maxdepth: 2
 
@@ -43,3 +45,4 @@ This section follows the order in which a model is built and used. Each subsecti
    calibration-validation
    postprocessing
    batch-processing
+   simulation-engines

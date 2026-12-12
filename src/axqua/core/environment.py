@@ -74,6 +74,10 @@ log = logging.getLogger("axqua")
 SENTINELS = {
     "telemac": ("HOMETEL",),
     "openfoam": ("WM_PROJECT_DIR", "WM_PROJECT_VERSION", "FOAM_APPBIN"),
+    # the OpenFOAM built for the GPU (axqua.core.installation.OPENFOAM_GPU)
+    "openfoam_gpu": ("WM_PROJECT_DIR", "WM_PROJECT_VERSION", "FOAM_APPBIN"),
+    # the TELEMAC built for the GPU (axqua.core.installation.TELEMAC_GPU)
+    "telemac_gpu": ("HOMETEL",),
 }
 
 # Printed on its own before the environment dump, so anything the setup script says
@@ -386,9 +390,11 @@ class SolverEnvironment:
             baseline = {}
         ambient = tuple(name for name in sentinels if baseline.get(name))
         detail = ""
-        if solver == "openfoam":
+        if solver in ("openfoam", "openfoam_gpu"):
             detail = f"OpenFOAM {captured.get('WM_PROJECT_VERSION', '?')}"
-        elif solver == "telemac":
+            if solver == "openfoam_gpu":
+                detail += f" ({captured.get('WM_OPTIONS', '?')})"
+        elif solver in ("telemac", "telemac_gpu"):
             detail = f"TELEMAC at {captured.get('HOMETEL', '?')}"
         if ambient and len(ambient) == len(sentinels):
             detail += (" - NOTE: already present in the ambient environment, so this "

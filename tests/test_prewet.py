@@ -346,6 +346,70 @@ def test_steering_finite_element_default_vs_finite_volume(tmp_path):
     assert "LAW OF FRICTION ON LATERAL BOUNDARIES" not in fv
 
 
+def _telemac_with_fv_kernel(folder, kernel_text):
+    """A TELEMAC installation folder with its environment script and the FV kernel."""
+    (folder / "configs").mkdir(parents=True)
+    script = folder / "configs" / "pysource.test.sh"
+    script.write_text("export HOMETEL=" + str(folder) + "\n")
+    sources = folder / "sources" / "telemac2d"
+    sources.mkdir(parents=True)
+    (sources / "telemac2d_fv.F").write_text(kernel_text)
+    return script
+
+
+def test_finite_volumes_get_wall_friction_only_from_a_telemac_that_applies_it(tmp_path):
+    """Every TELEMAC release aborts on wall friction with finite volumes; the fork of
+    aXqua applies it. The keywords follow the sources of the case's installation."""
+    from axqua.boundary import LiquidBoundary
+    from axqua.core.installation import telemac_fv_wall_friction
+    from axqua.steering import write_cas
+
+    stock = _telemac_with_fv_kernel(
+        tmp_path / "telemac-v9", "      IF(KFROTL.GT.0) THEN\n"
+        "        WRITE(LU,*) 'WALL FRICTION NOT TAKEN INTO ACCOUNT'\n")
+    fork = _telemac_with_fv_kernel(
+        tmp_path / "telemac-fv",
+        "!     (AXQUA BRANCH) WALL FRICTION IS APPLIED IN SOURCE_MOMENT\n")
+    reworded = _telemac_with_fv_kernel(
+        tmp_path / "telemac-next",
+        "        WRITE(LU,*) 'WALL FRICTION IS NOT TAKEN INTO ACCOUNT'\n")
+    assert telemac_fv_wall_friction(fork)
+    assert not telemac_fv_wall_friction(stock)
+    assert not telemac_fv_wall_friction(reworded)       # no marker of the fork
+    assert not telemac_fv_wall_friction(None)
+    assert not telemac_fv_wall_friction(tmp_path / "dummy")          # no installation
+    (tmp_path / "telemac-fv" / "sources" / "telemac2d" / "telemac2d_fv.F").rename(
+        tmp_path / "moved.F")
+    assert not telemac_fv_wall_friction(fork)                        # no sources
+    (tmp_path / "moved.F").rename(
+        tmp_path / "telemac-fv" / "sources" / "telemac2d" / "telemac2d_fv.F")
+
+    cfg = _minimal_cfg(tmp_path)
+    cfg.hydrodynamics.finite_volumes = True
+    liquids = [LiquidBoundary(index=1, kind="inflow", n_nodes=10),
+               LiquidBoundary(index=2, kind="outflow", n_nodes=10)]
+    wall = (f"LAW OF FRICTION ON LATERAL BOUNDARIES : {cfg.friction.boundary_law}\n"
+            "ROUGHNESS COEFFICIENT OF BOUNDARIES : "
+            f"{cfg.friction.boundary_coefficient}\n")
+    for script, applied in ((stock, False), (fork, True)):
+        cfg.telemac.pysource = script
+        fv = write_cas(cfg, liquids, inflow_q=47.0, outflow_wse=373.8).read_text()
+        assert "EQUATIONS : 'SAINT-VENANT FV'" in fv
+        assert (wall in fv) is applied
+    # the script a run enters decides: environment.setup_script before pysource
+    cfg.telemac.pysource = fork
+    cfg.telemac.environment.setup_script = stock
+    assert wall not in write_cas(cfg, liquids, inflow_q=47.0, outflow_wse=373.8).read_text()
+    cfg.telemac.pysource = stock
+    cfg.telemac.environment.setup_script = fork
+    assert wall in write_cas(cfg, liquids, inflow_q=47.0, outflow_wse=373.8).read_text()
+    cfg.telemac.environment.setup_script = None
+    # finite elements write it whatever the installation
+    cfg.hydrodynamics.finite_volumes = False
+    cfg.telemac.pysource = stock
+    assert wall in write_cas(cfg, liquids, inflow_q=47.0, outflow_wse=373.8).read_text()
+
+
 def test_turbulence_model_auto_selection(tmp_path):
     """'auto' picks Smagorinski LES once the filter width is at most one flow depth and
     k-epsilon on every coarser mesh, never Spalart-Allmaras; an explicit setting
@@ -647,3 +711,49 @@ def test_variable_timestep_steady_run_bounded_by_duration(tmp_path):
     cfg.hydrodynamics.variable_timestep = False
     fix = steering.write_cas(cfg, liquids, 47.0, 379.5).read_text()
     assert "NUMBER OF TIME STEPS : 15000" in fix and "DURATION" not in fix
+
+
+def _telemac_with_turbulence(folder, init_fv, models=True):
+    """A TELEMAC installation with ``init_fv.f`` and, for aXqua's changes, the FV models."""
+    script = _telemac_with_fv_kernel(folder, "")
+    sources = folder / "sources" / "telemac2d"
+    (sources / "init_fv.f").write_text(init_fv)
+    if models:
+        (sources / "spalart_allmaras_fv.f").write_text("      SUBROUTINE SPALART_ALLMARAS_FV\n")
+    return script
+
+
+def test_finite_volumes_keep_the_turbulence_model_of_a_telemac_that_runs_it(tmp_path):
+    """TELEMAC as released refuses every model but 1 with finite volumes; aXqua's changes
+    to TELEMAC, applied by its installer since 2026-12-11, run them all."""
+    from axqua.boundary import LiquidBoundary
+    from axqua.core.installation import telemac_fv_turbulence
+    from axqua.steering import write_cas
+
+    refusal = ("      IF (ITURB.GE.2) THEN\n"
+               "        WRITE(LU,*) 'TURBULENCE MODEL NOT TAKEN INTO ACCOUNT'\n")
+    stock = _telemac_with_turbulence(tmp_path / "telemac-v9", refusal, models=False)
+    patched = _telemac_with_turbulence(
+        tmp_path / "telemac-axqua",
+        "      IF(ITURB.GE.1.AND.ITURB.LE.6) THEN\n        CONTINUE\n")
+    half = _telemac_with_turbulence(tmp_path / "telemac-half", refusal)
+    assert telemac_fv_turbulence(patched)
+    assert not telemac_fv_turbulence(stock)
+    assert not telemac_fv_turbulence(half)              # still refuses
+    assert not telemac_fv_turbulence(None)
+    assert not telemac_fv_turbulence(tmp_path / "nowhere.sh")
+
+    cfg = _minimal_cfg(tmp_path)
+    cfg.hydrodynamics.finite_volumes = True
+    liquids = [LiquidBoundary(index=1, kind="inflow", n_nodes=10),
+               LiquidBoundary(index=2, kind="outflow", n_nodes=10)]
+    for script, model in ((stock, 1), (patched, 3)):
+        cfg.telemac.pysource = script
+        fv = write_cas(cfg, liquids, inflow_q=47.0, outflow_wse=373.8,
+                       turbulence_model=3).read_text()
+        assert f"TURBULENCE MODEL : {model}" in fv
+    # a case on the GPU is decided by the TELEMAC built for it
+    cfg.telemac.device = "gpu"
+    cfg.telemac.gpu_pysource = stock
+    assert "TURBULENCE MODEL : 1" in write_cas(cfg, liquids, inflow_q=47.0, outflow_wse=373.8,
+                                               turbulence_model=3).read_text()

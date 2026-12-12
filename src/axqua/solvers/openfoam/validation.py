@@ -139,7 +139,10 @@ def run_validation(backend, cfg, situation: Mapping[str, Any], *,
                                mesh=built.mesh, state=state)
         except Exception as exc:  # noqa: BLE001 - the placer rebuilds if this is absent
             log.debug("column cache not written (%s: %s)", type(exc).__name__, exc)
-        backend.run(run, None, ctx=ctx, n_processors=run.openfoam.n_processors)
+        # on the processor cores, as the calibration whose values it checks: the same
+        # installation and the same linear solvers as the runs HydroBayesCal compared
+        backend.run(run, None, ctx=ctx, n_processors=run.openfoam.n_processors,
+                    device="cpu")
     elif not (case_dir / "constant" / "polyMesh").is_dir():
         raise ConfigError(f"no earlier OpenFOAM validation run in {case_dir}",
                           subject=str(case_dir), remedy="Run the validation first.")

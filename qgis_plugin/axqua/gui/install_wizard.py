@@ -30,11 +30,12 @@ import shutil
 from pathlib import Path
 
 from qgis.PyQt.QtCore import QTimer
-from qgis.PyQt.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog,
-                                 QFileDialog, QFormLayout, QGroupBox, QHBoxLayout,
-                                 QLabel, QLineEdit, QMessageBox, QPlainTextEdit,
-                                 QPushButton, QScrollArea, QSpinBox, QTabWidget,
-                                 QVBoxLayout, QWidget)
+from qgis.PyQt.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
+                                 QDialog, QFileDialog, QFormLayout, QGroupBox,
+                                 QHBoxLayout, QLabel, QLineEdit, QMessageBox,
+                                 QPlainTextEdit, QPushButton, QRadioButton,
+                                 QScrollArea, QSpinBox, QTabWidget, QVBoxLayout,
+                                 QWidget)
 
 from ..compat import enum_value, exec_dialog, question
 from ..core.runner_client import NATIVE_ROUTES, user_text
@@ -53,8 +54,43 @@ SCOPE_HINT = ("For all users, an administrator creates the folder before the bui
               "hands it over to root at its end; the desktop asks for the password "
               "both times. The build itself runs as you.")
 
+GPU_HINT = ("Every case computes on the processor cores until it says openfoam.device: gpu. "
+            "Yes also builds the GPU branch of OpenFOAM, with Olsen's sediment solvers and the "
+            "outflow boundary of the BAW, for one NVIDIA graphics card, into the folder gpu of "
+            "this installation. It needs the NVIDIA HPC SDK in a folder of your own; the wizard "
+            "Compiler for the GPU on the Configuration tab installs it there. aXqua never "
+            "installs or changes the driver of the card. The build for the GPU "
+            "has not been tried on a real computer yet.")
+NVHPC_HINT = ("The folder you installed the NVIDIA HPC SDK into, for example ~/opt/nvidia/hpc_sdk. "
+              "aXqua looks for nvc++ and nvcc in it.")
+#: TELEMAC: aXqua's changes and the build for the GPU (the user's order of 2026-12-11).
+TELEMAC_GPU_HINT = ("TELEMAC is installed with aXqua's changes: its finite volumes run every "
+                    "turbulence model and wall friction, and they can compute on an NVIDIA or "
+                    "AMD graphics card. The build for the GPU is made when such a card and a "
+                    "compiler for it (the NVIDIA HPC SDK, or AMD's amdflang) are found; the "
+                    "wizard Compiler for the GPU on the Configuration tab installs a missing "
+                    "compiler and then builds TELEMAC for the GPU. TELEMAC computes on the "
+                    "processor cores, in parallel, by default: a case computes on the GPU only "
+                    "when it says telemac.device: gpu.")
+TELEMAC_COMPILER_HINT = ("Optional: the folder of the compiler, when it is not in ~/opt/nvidia/"
+                         "hpc_sdk, ~/nvidia/hpc_sdk or /opt/nvidia/hpc_sdk (NVIDIA), or in "
+                         "~/opt/amd or /opt/rocm (AMD).")
+STOCK_HINT = ("TELEMAC as released: its finite volumes then accept only a constant "
+              "viscosity and no wall friction, and there is no build for the GPU.")
+#: The wizard that installs the compiler for the GPU into the user's own folder.
+COMPILER_FOLDER_HINT = ("The compiler goes into nvidia/hpc_sdk (NVIDIA HPC SDK, 6 to 15 GB "
+                        "download) or amd (AMD's amdflang, 2.4 GB download) inside this "
+                        "folder, for you alone. aXqua detects the graphics card and never "
+                        "installs or changes its driver. Afterwards, the TELEMAC installed by "
+                        "aXqua is built for the GPU as well.")
+LICENSE_HINT = ("NVIDIA's license of the HPC SDK: https://docs.nvidia.com/hpc-sdk/eula/index.html; "
+                "AMD calls its drops of amdflang pre-production software: "
+                "https://repo.radeon.com/rocm/misc/flang/README.txt. Nothing is downloaded "
+                "before the license is accepted.")
+
 #: ``(option, label, kind, hint)`` per program. Kinds: folder, file, text, int, bool,
-#: choice (one of CHOICES), openfoam (an installed OpenFOAM, or compiling one).
+#: choice (one of CHOICES), openfoam (an installed OpenFOAM, or compiling one), gpu
+#: (:class:`GpuQuestion`, two answers and no default).
 FIELDS = {
     "telemac": (
         ("scope", "Install for", "choice", SCOPE_HINT),
@@ -70,16 +106,26 @@ FIELDS = {
         ("salome", "SALOME archive", "file",
          "Optional: a downloaded SALOME archive. aXqua uses Gmsh and does not need "
          "SALOME."),
+        ("telemac_gpu", "Build for the GPU", "choice", TELEMAC_GPU_HINT),
+        ("nvhpc", "NVIDIA HPC SDK", "folder", TELEMAC_COMPILER_HINT),
+        ("amdflang", "AMD amdflang", "folder", ""),
+        ("stock", "Install TELEMAC as released, without aXqua's changes", "bool", STOCK_HINT),
     ),
     "openfoam": (
         ("scope", "Install for", "choice", SCOPE_HINT),
         ("folder", "Installation folder", "folder",
          "A folder that does not exist yet, or an empty one. The sediment solvers, the outflow boundary and VisIt are installed in it. Browse... selects the folder in which it is created: a selected folder that is not empty gets a new folder inside it. A path can also be typed."),
         ("reuse_openfoam", "OpenFOAM v2406", "openfoam", ""),
+        ("gpu", "Use the GPU", "gpu", GPU_HINT),
+        ("nvhpc", "NVIDIA HPC SDK", "folder", NVHPC_HINT),
         ("jobs", "Processes for compiling", "int", ""),
         ("viewers", "Postprocessors", "choice", VIEWERS_HINT),
         ("examples", "Download the example case of the sediment solver", "bool", ""),
         ("smoke_test", "Run a short test at the end", "bool", ""),
+    ),
+    "gpu-compiler": (
+        ("folder", "Installation folder", "folder", COMPILER_FOLDER_HINT),
+        ("accept_license", "I accept the license of the compiler", "bool", LICENSE_HINT),
     ),
     "postprocessors": (
         ("scope", "Install for", "choice", SCOPE_HINT),
@@ -90,8 +136,23 @@ FIELDS = {
     ),
 }
 
-#: The settings an installation cannot do without, marked in aXqua purple.
-REQUIRED = ("folder",)
+#: The settings an installation cannot do without, marked in aXqua purple. Whether
+#: OpenFOAM is also built for the GPU has no default answer: the wizard does not check
+#: or install before the user has answered it (the user's order of 2026-12-09).
+REQUIRED = ("folder", "gpu")
+
+#: The answers to *Use the GPU*. The first is the default of aXqua, and still not
+#: chosen for the user.
+GPU_CHOICES = (
+    ("no", "No: OpenFOAM computes on the processor cores (the default)"),
+    ("yes", "Yes: also build OpenFOAM for an NVIDIA graphics card (several hours more)"),
+)
+#: Shown on the Check tab while *Use the GPU* is not answered.
+GPU_UNANSWERED = ("Answer the question Use the GPU on the Settings tab first. No is the default: "
+                  "OpenFOAM then computes on the processor cores.")
+#: The settings that are shown only when OpenFOAM is also built for the GPU (TELEMAC's
+#: wizard has no question *Use the GPU*: its folders of the compilers are always shown).
+ONLY_WITH_GPU = ("nvhpc",)
 
 #: The switches that are on unless the user turns them off.
 ON_BY_DEFAULT = ("smoke_test", "bind")
@@ -137,6 +198,11 @@ CHOICES = {
         ("all", "Everything, with reference results and manuals (1,500 files, 1.65 GB)"),
         ("none", "Steering files only"),
     ),
+    "telemac_gpu": (
+        ("auto", "When a graphics card and its compiler are found (default)"),
+        ("yes", "Yes: stop when it cannot be built"),
+        ("no", "No: for the processor cores only"),
+    ),
     "viewers": (
         ("both", "ParaView and VisIt (recommended)"),
         ("paraview", "ParaView only"),
@@ -160,7 +226,7 @@ ROUTE_HINT = ("In Windows itself, TELEMAC is compiled in your user folder with c
 MODULES_HINT = ("TELEMAC-2D with GAIA is the build that has been tested on Windows. All modules add TELEMAC-3D "
                 "and take longer to compile.")
 #: The settings of TELEMAC that a build in Windows itself does not have, and the one it has alone.
-NOT_IN_WINDOWS = ("scope", "telemac_examples", "salome")
+NOT_IN_WINDOWS = ("scope", "telemac_examples", "salome", "telemac_gpu", "nvhpc", "amdflang")
 ONLY_IN_WINDOWS = ("modules",)
 
 #: ``(program, option) -> answers that are not offered there``. The installation of the
@@ -484,6 +550,10 @@ class InstallWizard(QDialog):
                     continue            # no WSL distribution: TELEMAC is built in Windows itself
                 widget.addItem(text, value)
             line.addWidget(widget, 1)
+        elif kind == "gpu":
+            widget = GpuQuestion()
+            widget.changed = self._gpu_changed
+            line.addWidget(widget, 1)
         elif kind == "openfoam":
             widget = QComboBox()
             widget.addItem(USE_INSTALLED, "installed")
@@ -554,6 +624,11 @@ class InstallWizard(QDialog):
             self._widgets["openfoam_path"].setText(found)
             # without an OpenFOAM to build on, compiling is what will happen
             self._widgets["reuse_openfoam"].setCurrentIndex(0 if found else 1)
+        if "nvhpc" in self._widgets:
+            self._widgets["nvhpc"].setText(str(self.overview.get("nvhpc_found") or ""))
+            self._widgets["nvhpc"].setPlaceholderText("the folder of the NVIDIA HPC SDK")
+        if "gpu" in self._widgets:
+            self._gpu_changed()
         if self.reinstall:
             self._reinstall_changed()
         if "route" in self._widgets:
@@ -562,6 +637,18 @@ class InstallWizard(QDialog):
             route.setCurrentIndex(max(0, route.findData("wsl" if self._distro_of_overview() else "windows-mpi")))
             route.currentIndexChanged.connect(lambda _=0: self._route_changed())
             self._route_changed()
+
+    def _gpu(self) -> str:
+        """The answer to *Use the GPU*: ``"yes"``, ``"no"`` or ``""`` (not answered)."""
+        question = self._widgets.get("gpu")
+        return question.value() if isinstance(question, GpuQuestion) else "no"
+
+    def _gpu_changed(self) -> None:
+        """The folder of the SDK is asked only for a build for the GPU."""
+        shown = self._gpu() == "yes"
+        for key in ONLY_WITH_GPU:
+            for widget in self._rows.get(key, ()):
+                widget.setVisible(shown)
 
     def _browse(self, key: str, folder: bool) -> None:
         edit = self._widgets[key]
@@ -723,7 +810,9 @@ class InstallWizard(QDialog):
         for key, widget in self._widgets.items():
             if key == "openfoam_path":
                 continue
-            if isinstance(widget, QCheckBox):
+            if isinstance(widget, GpuQuestion):
+                out[key] = widget.value()
+            elif isinstance(widget, QCheckBox):
                 out[key] = widget.isChecked()
             elif isinstance(widget, QSpinBox):
                 out[key] = widget.value()
@@ -751,6 +840,12 @@ class InstallWizard(QDialog):
         self.recheck_button.setEnabled(False)
         options = self.options()
         self._planned_with = dict(options)
+        if options.get("gpu") == "":
+            # no answer, no check: the check of an answer not given would be one aXqua chose
+            self.plan_label.setText(GPU_UNANSWERED)
+            self.recheck_button.setEnabled(True)
+            self.install_button.setToolTip(GPU_UNANSWERED)
+            return
         run_async(f"aXqua: checking the installation of {self.target}",
                   lambda: self.client.install_plan(self.target, options),
                   on_success=self.show_plan,
@@ -930,8 +1025,11 @@ class InstallWizard(QDialog):
         return str(self.status.get("state") or "") in ACTIVE
 
     def start(self) -> None:
-        self.install_button.setEnabled(False)
         options = self.options()
+        if options.get("gpu") == "":
+            self.show_page(0)
+            return
+        self.install_button.setEnabled(False)
         run_async(f"aXqua: starting the installation of {self.target}",
                   lambda: self.client.install_start(self.target, options),
                   on_success=self.attach, on_error=self._start_failed, owner=self)
@@ -1055,6 +1153,36 @@ class InstallWizard(QDialog):
 
 
 _FIELD_ROLE = enum_value(QFormLayout, "ItemRole.FieldRole", "FieldRole")
+
+
+class GpuQuestion(QWidget):
+    """*Use the GPU*: two answers, neither chosen when the wizard opens.
+
+    A question with a default would be answered for the user, and the build for the GPU
+    is one to decide on: it takes hours and needs the NVIDIA HPC SDK. *changed* is
+    called with every answer.
+    """
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        column = QVBoxLayout(self)
+        column.setContentsMargins(0, 0, 0, 0)
+        self.group = QButtonGroup(self)
+        self.group.setExclusive(True)
+        self.buttons: dict[str, QRadioButton] = {}
+        for value, text in GPU_CHOICES:
+            button = QRadioButton(text)
+            self.group.addButton(button)
+            self.buttons[value] = button
+            column.addWidget(button)
+            button.toggled.connect(lambda on, _v=value: on and self.changed())
+        self.changed = lambda: None
+
+    def value(self) -> str:
+        return next((value for value, button in self.buttons.items() if button.isChecked()), "")
+
+    def choose(self, value: str) -> None:
+        self.buttons[value].setChecked(True)
 
 
 def _note(text: str) -> QLabel:

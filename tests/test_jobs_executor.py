@@ -252,6 +252,10 @@ def test_the_process_count_of_the_job_reaches_the_backend(fake_case, fake_backen
     fake_backend.calls.clear()
     executor.execute(_create(fake_case, JobKind.PREPROCESSING, np=3))
     assert "ncsize" not in fake_backend.calls[0][2]                      # a kind without a count gets none
+    fake_backend.calls.clear()
+    # a calibration runs every simulation on the job's count too (it had no ncsize until 1.7.1)
+    executor.execute(_create(fake_case, JobKind.CALIBRATION, np=32))
+    assert fake_backend.calls[0][2]["ncsize"] == 32
 
 
 # --------------------------------------------------------------------------- failure

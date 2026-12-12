@@ -223,6 +223,42 @@ def execute(job_dir: JobDir | str | os.PathLike, *, sink: Any = None,
             return _run(jd, sink=sink)
 
 
+def _apply_device(cfg: Any, spec: JobSpec) -> None:
+    """Where the job computes, as ``openfoam.device`` and ``telemac.device`` of its case.
+
+    Before the check of the environment, which then checks the installation the job
+    will run with. The option ``device`` of a job replaces the case's; a job of a kind
+    that never computes on the GPU of that code (for OpenFOAM the calibration, the
+    validation and the builds; for TELEMAC the build and the 3D kinds) runs with the
+    case set to the processor cores, whatever the case says, or its check would enter
+    the installation for the GPU and refuse the job on a computer that has none (code
+    review of 2026-12-09).
+    """
+    kind = str(getattr(spec.kind, "value", spec.kind) or "")
+    for name, kinds in (("openfoam", workspace.OPENFOAM_GPU_JOB_KINDS),
+                        ("telemac", workspace.TELEMAC_GPU_JOB_KINDS)):
+        block = getattr(cfg, name, None)
+        if block is None:
+            continue
+        if kind not in kinds:
+            if getattr(block, "device", "cpu") != "cpu":
+                log.info("%s runs on the processor cores, whatever %s.device says",
+                         kind, name)
+                block.device = "cpu"
+            continue
+        device = getattr(spec.options, "device", None)
+        if device is None:
+            continue
+        previous = block.device
+        block.device = device
+        try:
+            # the choice only: the installation is checked with the environment
+            (block.validate_choice if name == "telemac" else block.validate)()
+        except ValueError as exc:
+            block.device = previous
+            raise errors.ConfigError(str(exc), subject="options.device") from exc
+
+
 def _run(jd: JobDir, *, sink: Any = None) -> int:
     from axqua.config import load_config
 
@@ -254,6 +290,7 @@ def _run(jd: JobDir, *, sink: Any = None) -> int:
 
             cfg = load_config(jd.frozen_config)
             apply_workspace(cfg, spec, jd)
+            _apply_device(cfg, spec)
             # a result file carries no CRS of its own; whoever opens it needs the case's
             manifest.crs_epsg = results._epsg(getattr(cfg, "crs_epsg", None))
             logs.require_free_space(jd.root, spec.resources.min_free_bytes)
@@ -265,6 +302,9 @@ def _run(jd: JobDir, *, sink: Any = None) -> int:
             # waits for it, still QUEUED, and says whom it waits for.
             held.enter_context(workspace.held_for(cfg.model_dir, spec, cancel=cancel,
                                                   sink=combined, job_dir=jd.root))
+            # and for the GPU, where it computes there: one run at a time on the card
+            held.enter_context(workspace.held_device(spec, cfg, cancel=cancel,
+                                                     sink=combined))
 
             status.transition(JobState.STARTING)
             status_sink.state_changed()
@@ -487,6 +527,8 @@ def _check_environment(backend: Any, cfg: Any, spec: JobSpec) -> None:
     """Fail before the solver, not during it."""
     try:
         ok = backend.check_environment(cfg)
+    except errors.EnvironmentError:
+        raise                                       # names the installation and the remedy
     except Exception as exc:                        # noqa: BLE001
         raise errors.EnvironmentError(
             f"the {spec.solver} environment could not be checked",

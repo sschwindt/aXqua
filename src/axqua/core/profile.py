@@ -19,6 +19,8 @@ hand on a machine without QGIS::
     installations:
       telemac: /opt/telemac-mascaret
       openfoam: /usr/lib/openfoam/openfoam2406
+      openfoam_gpu: /opt/openfoam-gpu-v2606     # optional: the build for the GPU
+      telemac_gpu: /opt/telemac-fv              # optional: TELEMAC's finite volumes on the GPU
       paraview: /opt/ParaView
       visit: /opt/visit
     solvers:
@@ -96,7 +98,13 @@ DEFAULT_NAME = "default" + SUFFIX
 SCHEMA_VERSION = 1
 
 #: The codes a profile can bind, and the programs it can name for figures.
-SOLVERS = ("telemac", "openfoam")
+#: ``openfoam_gpu`` is the OpenFOAM built for the GPU, a second installation beside
+#: ``openfoam`` (:data:`axqua.core.installation.OPENFOAM_GPU`); ``telemac_gpu`` the same
+#: for TELEMAC (:data:`axqua.core.installation.TELEMAC_GPU`).
+SOLVERS = ("telemac", "openfoam", "openfoam_gpu", "telemac_gpu")
+
+#: Codes most computers do not have: an entry left empty is no finding.
+OPTIONAL_SOLVERS = ("openfoam_gpu", "telemac_gpu")
 POSTPROCESSORS = ("paraview", "visit")
 PROGRAMS = SOLVERS + POSTPROCESSORS
 
@@ -109,9 +117,26 @@ LAYOUT = {
     "telemac": ("configs/pysource.*.bat", "configs/pysource.*.sh") if os.name == "nt"
                else ("configs/pysource.*.sh",),
     "openfoam": ("shell-rc.sh", "etc/bashrc"),
+    "openfoam_gpu": ("shell-rc.sh", "etc/bashrc"),
+    # the pysource of the build for the GPU, beside the one for the processor
+    "telemac_gpu": ("configs/pysource.*gpu*.sh", "configs/pysource.*amd*.sh"),
     "paraview": ("bin/paraview",),
     "visit": ("bin/visit",),
 }
+
+#: Files a pattern of LAYOUT matches that belong to another program: TELEMAC built for
+#: the GPU puts its environment script beside the one for the processor cores
+#: (``configs/pysource.mint22-gpu.sh`` beside ``pysource.mint22.sh``, since 2026-12-11).
+NOT_FOR = {"telemac": ("pysource.*gpu*.sh", "pysource.*amd*.sh")}
+
+
+def belongs_elsewhere(key: str, path: str | os.PathLike) -> bool:
+    """Whether *path* matches a pattern of *key* but is the file of another program."""
+    import fnmatch
+
+    name = Path(path).name
+    return any(fnmatch.fnmatch(name, pattern) for pattern in NOT_FOR.get(key, ()))
+
 
 #: Sub-folders that are searched when the folder itself holds none of these files: the
 #: folder an installation wizard was given holds the installation one level below.
@@ -138,7 +163,7 @@ LAUNCHERS = ("auto", "systemd", "posix", "windows", "wsl")
 #: it does not understand, and fails far from the cause.
 from axqua.core.installation import OPENFOAM_RELEASE  # noqa: E402,F401  (one value, kept here for its users)
 
-__all__ = ["AxquaProfile", "SolverBinding", "active_path", "candidates", "check",
+__all__ = ["AxquaProfile", "SolverBinding", "active_path", "belongs_elsewhere", "candidates", "check",
            "default_path", "detect", "file_path", "installation_of", "load",
            "load_active", "locate", "save"]
 
@@ -204,7 +229,8 @@ def candidates(key: str, folder: str | os.PathLike) -> list[Path]:
             try:
                 found = sorted(path for path in folder.glob(f"{prefix}/{pattern}"
                                                            if prefix else pattern)
-                               if path.is_file() and "template" not in path.name)
+                               if path.is_file() and "template" not in path.name
+                               and not belongs_elsewhere(key, path))
             except OSError:
                 found = []
             if found:
@@ -846,6 +872,8 @@ def _check_binding(profile: AxquaProfile, solver: str, *, probe: bool, timeout: 
     script = profile.script(solver)
     if script is None:
         folder = profile.installations.get(solver)
+        if folder is None and solver in OPTIONAL_SOLVERS:
+            return []                   # no GPU on most computers: nothing to report
         found = candidates(solver, folder) if folder is not None else []
         if len(found) > 1:
             message = (f"the installation folder of {solver} holds several environment "

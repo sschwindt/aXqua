@@ -2534,7 +2534,12 @@ def _overview(running=None):
             {"target": "postprocessors", "title": "ParaView and VisIt",
              "installed": {}, "running": None, "last": {"state": "failed"},
              "default_folder": "/home/x/.local/axqua-postprocessors"},
+            {"target": "gpu-compiler",
+             "title": "A compiler for the GPU (NVIDIA HPC SDK or AMD amdflang)",
+             "installed": {}, "running": None, "last": None, "default_folder": "/home/x/opt"},
         ],
+        "gpu": {"vendor": "nvidia", "usable": True, "arch": "cc86",
+                "description": "NVIDIA GeForce RTX 3060 Laptop GPU (cc86)", "compiler": ""},
     }
 
 
@@ -2606,8 +2611,16 @@ def test_the_wizard_starts_from_what_aXqua_found_and_sends_what_was_chosen(
     telemac = install_wizard.InstallWizard(_InstallClient(), "telemac", _overview())
     assert telemac.options() == {"scope": "user", "folder": "/home/x/opt", "tag": "",
                                  "salome": "",
-                                 "telemac_examples": "inputs", "bind": True,
+                                 "telemac_examples": "inputs", "telemac_gpu": "auto",
+                                 "nvhpc": "", "amdflang": "", "stock": False, "bind": True,
                                  "base": "", "installers": ""}
+    # aXqua's changes and the build for the GPU when a card and its compiler are found;
+    # the processor cores stay the default and the wizard says so (2026-12-11)
+    gpu = telemac._widgets["telemac_gpu"]
+    assert [gpu.itemData(i) for i in range(gpu.count())] == ["auto", "yes", "no"]
+    hints = " ".join(w.text() for row in telemac._rows.values() for w in row
+                     if hasattr(w, "text") and not callable(getattr(w, "isChecked", None)))
+    assert "processor cores, in parallel, by default" in hints
     # of the example cases, only what a run reads is downloaded unless asked otherwise
     examples = telemac._widgets["telemac_examples"]
     assert [examples.itemData(i) for i in range(examples.count())] == \
@@ -2658,6 +2671,51 @@ def test_the_wizard_starts_from_what_aXqua_found_and_sends_what_was_chosen(
     assert [viewers.itemData(i) for i in range(viewers.count())] == ["both", "paraview"]
     assert programs.options()["viewers"] == "both"
     programs.deleteLater()
+
+
+def test_the_wizard_of_openfoam_asks_about_the_gpu_and_waits_for_the_answer(
+        qgis_app, monkeypatch):
+    """The user's order of 2026-12-09: the processor cores stay the default, and the
+    question whether OpenFOAM is also built for the GPU must be answered."""
+    install_wizard = _wizard_now(monkeypatch)
+    client = _InstallClient(_plan())
+    overview = dict(_overview(), nvhpc_found="/home/x/nvidia/hpc_sdk")
+    wizard = install_wizard.InstallWizard(client, "openfoam", overview)
+    question = wizard._widgets["gpu"]
+    assert [button.text() for button in question.buttons.values()][0].startswith("No")
+    assert "(the default)" in question.buttons["no"].text()
+    assert not any(button.isChecked() for button in question.buttons.values())
+    assert wizard.options()["gpu"] == ""
+    assert all(widget.isHidden() for widget in wizard._rows["nvhpc"])
+    label = wizard._rows["gpu"][0]
+    assert "#2e014b" in label.styleSheet()                     # required, in aXqua purple
+
+    wizard.go_next()                                           # no answer, no check
+    assert not any(call[0] == "plan" for call in client.calls)
+    assert wizard.plan_label.text() == install_wizard.GPU_UNANSWERED
+    assert not wizard.install_button.isEnabled()
+    wizard.start()
+    assert wizard.pages.currentIndex() == 0
+    assert not any(call[0] == "start" for call in client.calls)
+
+    question.choose("yes")
+    assert not any(widget.isHidden() for widget in wizard._rows["nvhpc"])
+    assert wizard.options()["nvhpc"] == "/home/x/nvidia/hpc_sdk"
+    wizard.go_next()
+    sent = [call for call in client.calls if call[0] == "plan"][-1][2]
+    assert (sent["gpu"], sent["nvhpc"]) == ("yes", "/home/x/nvidia/hpc_sdk")
+    assert wizard.install_button.isEnabled()
+
+    wizard.go_back()
+    question.choose("no")
+    assert all(widget.isHidden() for widget in wizard._rows["nvhpc"])
+    wizard.go_next()
+    assert [call for call in client.calls if call[0] == "plan"][-1][2]["gpu"] == "no"
+    wizard.deleteLater()
+
+    telemac = install_wizard.InstallWizard(_InstallClient(_plan()), "telemac", _overview())
+    assert "gpu" not in telemac.options()                      # a question of OpenFOAM
+    telemac.deleteLater()
 
 
 def test_missing_packages_are_shown_with_their_command_and_do_not_block(
@@ -2979,6 +3037,20 @@ def test_a_wizard_for_an_installed_program_says_what_happens_to_it(qgis_app,
     foreign.deleteLater()
 
 
+def test_the_compiler_wizard_asks_for_the_license_before_anything(qgis_app, monkeypatch):
+    install_wizard = _wizard_now(monkeypatch)
+    client = _InstallClient()
+    wizard = install_wizard.InstallWizard(client, "gpu-compiler", _overview())
+    assert wizard.options() == {"folder": "/home/x/opt", "accept_license": False,
+                                "bind": True, "base": "", "installers": ""}
+    assert "docs.nvidia.com/hpc-sdk/eula" in " ".join(
+        w.text() for w in wizard._rows["accept_license"] if hasattr(w, "text"))
+    wizard._widgets["accept_license"].setChecked(True)
+    from axqua_plugin.core.runner_client import install_flags
+    assert install_flags(wizard.options()) == ["--folder", "/home/x/opt", "--accept-license"]
+    wizard.deleteLater()
+
+
 def test_the_configuration_tab_says_what_is_installed_and_what_is_running(dock):
     from axqua_plugin.gui.configuration_tab import describe_program
 
@@ -2994,6 +3066,7 @@ def test_the_configuration_tab_says_what_is_installed_and_what_is_running(dock):
     assert tab._program_labels["openfoam"].text().endswith("openfoam2406/etc/bashrc")
     assert tab._program_buttons["openfoam"].text() == "Setup Wizard..."
     assert tab._program_buttons["postprocessors"].text() == "Install ParaView and VisIt..."
+    assert tab._program_buttons["gpu-compiler"].text() == "Install Compiler for the GPU..."
     assert "failed" in tab._program_labels["postprocessors"].text()
     assert tab.install_timer.isActive()                          # it keeps looking
     tab.show_software(_overview())

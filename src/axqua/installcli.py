@@ -75,6 +75,32 @@ def _parser() -> argparse.ArgumentParser:
                    help="OpenFOAM: also download the example case of the solver")
     p.add_argument("--no-smoke-test", action="store_true",
                    help="OpenFOAM: skip the short test run at the end")
+    p.add_argument("--gpu", action="store_true",
+                   help="OpenFOAM: also build it for one NVIDIA GPU, into the folder gpu of the "
+                        "installation (several hours more). Without it, OpenFOAM computes on the "
+                        "processor cores, the default. TELEMAC: build it for the graphics card "
+                        "or stop with the reason (by default it is built when a card and a "
+                        "compiler for it are found)")
+    p.add_argument("--no-gpu", action="store_true",
+                   help="TELEMAC: do not build it for the graphics card")
+    p.add_argument("--gpu-only", action="store_true",
+                   help="TELEMAC: build only the variant for the graphics card into the "
+                        "installation in --folder (after the compiler was installed)")
+    p.add_argument("--stock", action="store_true",
+                   help="TELEMAC: as released, without aXqua's changes (finite volumes with "
+                        "every turbulence model and wall friction, the kernels for the GPU)")
+    p.add_argument("--amdflang", type=Path, metavar="FOLDER",
+                   help="TELEMAC for an AMD card: the folder of AMD's amdflang (default: "
+                        "searched in ~/opt/amd and /opt/rocm)")
+    p.add_argument("--accept-license", action="store_true",
+                   help="gpu-compiler: you accept NVIDIA's license of the HPC SDK or AMD's "
+                        "notice of its pre-production compiler")
+    p.add_argument("--nvhpc", type=Path, metavar="FOLDER",
+                   help="OpenFOAM with --gpu: the folder of the NVIDIA HPC SDK, installed by you; "
+                        "aXqua installs nothing of NVIDIA")
+    p.add_argument("--gpu-arch", default="", metavar="ccNN",
+                   help="the GPU to build for: cc86 (NVIDIA) or gfx1100 (AMD, TELEMAC only) "
+                        "(default: read from the card)")
     p.add_argument("--installers", type=Path,
                    help="a local copy of the installer scripts, instead of a download")
     p.add_argument("--ref", default="",
@@ -125,7 +151,14 @@ def _options(args):
         smoke_test=not args.no_smoke_test, installers=args.installers,
         ref=args.ref or "", base=args.base or "", bind=not args.no_bind,
         reinstall=args.reinstall or "", native=bool(getattr(args, "native", False)),
-        modules=getattr(args, "modules", "2d") or "2d", mpi=bool(getattr(args, "mpi", False)))
+        modules=getattr(args, "modules", "2d") or "2d", mpi=bool(getattr(args, "mpi", False)),
+        gpu=bool(getattr(args, "gpu", False)), nvhpc=getattr(args, "nvhpc", None),
+        gpu_arch=str(getattr(args, "gpu_arch", "") or "").strip().lower(),
+        telemac_gpu=("no" if getattr(args, "no_gpu", False)
+                     else "yes" if getattr(args, "gpu", False) else "auto"),
+        stock=bool(getattr(args, "stock", False)), amdflang=getattr(args, "amdflang", None),
+        gpu_only=bool(getattr(args, "gpu_only", False)),
+        accept_license=bool(getattr(args, "accept_license", False)))
 
 
 def _need_target(args) -> str:
@@ -256,7 +289,8 @@ def run_install(argv: list[str]) -> int:
 # ------------------------------------------------------------------------- reporting
 
 
-KEYS = {"telemac": ("telemac",), "openfoam": ("openfoam",), "postprocessors": ("paraview", "visit")}
+KEYS = {"telemac": ("telemac",), "openfoam": ("openfoam",), "postprocessors": ("paraview", "visit"),
+        "gpu-compiler": ()}
 
 
 def _installed_here() -> dict[str, str]:
@@ -285,9 +319,12 @@ def _overview(installed_all: dict[str, str] | None = None) -> dict:
 
     here = host.detect()
     found_all = _installed_here() if installed_all is None else installed_all
+    card = _gpu_overview()
     targets = []
     for target in recipes.TARGETS:
         installed = {key: found_all[key] for key in KEYS[target] if key in found_all}
+        if target == "gpu-compiler" and card.get("compiler"):
+            installed = {"compiler": card["compiler"]}      # not an entry of the profile
         targets.append({
             "target": target, "title": recipes.TITLES[target], "installed": installed,
             "running": runner.latest(target, active_only=True),
@@ -300,7 +337,21 @@ def _overview(installed_all: dict[str, str] | None = None) -> dict:
     return {"host": here.as_dict(), "targets": targets,
             "repository": recipes.REPOSITORY, "ref": recipes.PINNED,
             "openfoam_found": str(recipes.find_openfoam() or ""),
+            "nvhpc_found": str(recipes.find_nvhpc() or ""),
+            "gpu": card,
             "default_jobs": recipes.default_jobs()}
+
+
+def _gpu_overview() -> dict:
+    """The graphics card and the compiler found for it, for the wizards (read only)."""
+    from axqua.install import gpu
+
+    try:
+        card = gpu.detect()
+        compiler = gpu.find_compiler(card.vendor) if card.vendor in (gpu.NVIDIA, gpu.AMD) else None
+    except Exception as exc:                # noqa: BLE001 - an overview never fails on it
+        return {"vendor": "none", "usable": False, "why": str(exc), "compiler": ""}
+    return {**card.as_dict(), "description": card.describe(), "compiler": str(compiler or "")}
 
 
 def _overview_lines(data: dict) -> list[str]:
@@ -389,7 +440,7 @@ def _without(argv: list[str], *names: str) -> list[str]:
 
 
 #: Options whose value is a path: a Windows dialog gives C:\... or \\wsl.localhost\..., the distribution needs its Linux spelling.
-PATH_OPTIONS = ("--folder", "--salome", "--installers", "--reuse-openfoam")
+PATH_OPTIONS = ("--folder", "--salome", "--installers", "--reuse-openfoam", "--nvhpc", "--amdflang")
 
 
 def _linux_paths(argv: list[str]) -> list[str]:

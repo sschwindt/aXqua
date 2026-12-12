@@ -57,7 +57,7 @@ import numpy as np
 import pandas as pd
 
 from axqua import campaigns, hbc
-from axqua.config import Config
+from axqua.config import Config, telemac_processes
 from axqua.ground_truth import compile_ground_truth, read_tidy
 from axqua.rating import synthesize_outflow_rating
 
@@ -116,8 +116,11 @@ def _telemac_environment(cfg: Config):
     what a caller may pass for no gain (``from_config(None, ...)`` already falls
     back to a POSIX environment against the legacy script).
     """
-    return hbc.solver_environment(getattr(cfg.telemac, "environment", None),
-                                  cfg.telemac.pysource)
+    telemac = cfg.telemac
+    if getattr(telemac, "on_gpu", False):
+        # telemac.device: gpu - every run enters the TELEMAC built for the GPU
+        return hbc.solver_environment(telemac.gpu_environment, telemac.gpu_pysource)
+    return hbc.solver_environment(getattr(telemac, "environment", None), telemac.pysource)
 
 
 def launch(cfg: Config, driver: Path, config_path: Path, *, env: str | None = None,
@@ -130,6 +133,9 @@ def launch(cfg: Config, driver: Path, config_path: Path, *, env: str | None = No
     if env:
         print(f"note: env={env!r} ignored - HydroBayesCal now runs in axqua's own "
               "environment (it is a dependency), so no separate env is needed")
+    from axqua.env import raise_stack_limit
+
+    raise_stack_limit()          # the TELEMAC runs HydroBayesCal starts inherit it
     return hbc.launch_driver(_telemac_environment(cfg), driver, config_path, note=note)
 
 
@@ -1293,7 +1299,7 @@ def run_multiflow_smoke(cfg: Config, flows: list[FlowSpec], multiflow_dir: Path,
                          [f"steady2d-{f.name}.cas" for f in flows], model_dir=model,
                          settle=False)
     config_path = emit_multiflow_config(
-        cfg, smoke, model, flows, csv_paths, n_cpus=2, init_runs=init_runs,
+        cfg, smoke, model, flows, csv_paths, n_cpus=telemac_processes(cfg, 2), init_runs=init_runs,
         max_runs=init_runs, complete_bal_mode=False,
         # the plumbing checks below assert exactly init_runs rows; the adaptive
         # ladder may stop at a different size, so pin the design for the smoke test
@@ -1376,7 +1382,7 @@ def run_multiflow_calibration(
         max_runs = init_runs + default_iterations()
     config_path = emit_multiflow_config(
         cfg, multiflow_dir, cfg.model_dir, flows, csv_paths,
-        n_cpus=cfg.telemac.n_processors, init_runs=init_runs,
+        n_cpus=telemac_processes(cfg), init_runs=init_runs,
         max_runs=max_runs, only_bal_mode=resume, parameters=parameters)
     print(f"multiflow config -> {config_path}"
           + (" (only_bal_mode: reusing completed initial designs)" if resume else ""))
@@ -1611,7 +1617,7 @@ def run_situation_calibration(cfg: Config, *, calibration_quantities=None,
     def emit(complete: bool, only_bal: bool, budget=None) -> Path:
         init_runs, max_runs, adaptive = budget or (runs[0], runs[1], None)
         return emit_multiflow_config(
-            cfg, folder, cfg.model_dir, flows, csvs, n_cpus=cfg.telemac.n_processors,
+            cfg, folder, cfg.model_dir, flows, csvs, n_cpus=telemac_processes(cfg),
             init_runs=init_runs, max_runs=max_runs,
             complete_bal_mode=complete, only_bal_mode=only_bal, parameters=parameters,
             adaptive_init_runs=adaptive)

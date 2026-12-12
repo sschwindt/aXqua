@@ -26,7 +26,17 @@ axqua.sortie were re-derived from the FORTRAN FORMAT statements in TELEMAC
 v9.1.1 (`sources/gaia/mass_balance.f`, `sources/telemac3d/bil3d.f`).
 
 TELEMAC-MASCARET (http://www.opentelemac.org) is a separate program, invoked by
-axqua as an external solver; none of its source is included or linked here.
+axqua as an external solver; none of it is linked here.
+
+axqua.install / vendor/telemac-axqua
+---------------------------------------------
+axqua-fv-v9.1.2.patch is a change to the sources of TELEMAC v9.1.2 (finite volumes
+with every turbulence model and with wall friction, the finite-volume kernels on the
+GPU, TBORD of TELEMAC-3D, the build with nvfortran and amdflang). As a change to
+TELEMAC it is distributed under TELEMAC's license, the GNU General Public License
+v3.0, whose text is LICENSE.txt in the same folder. The installation of TELEMAC
+applies it to the sources it downloads; aXqua itself neither imports nor links any
+of it and runs the TELEMAC built from it as a separate program.
 
 docs/img/active-layer.jpg
 -------------------------

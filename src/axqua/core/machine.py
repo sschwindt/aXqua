@@ -49,6 +49,10 @@ log = logging.getLogger("axqua")
 ENV_VARS = {
     "telemac": "AXQUA_TELEMAC_PYSOURCE",
     "openfoam": "AXQUA_OPENFOAM_BASHRC",
+    # the OpenFOAM built for the GPU, a second installation beside the first
+    "openfoam_gpu": "AXQUA_OPENFOAM_GPU_BASHRC",
+    # the TELEMAC whose finite volumes compute on the GPU (aXqua's patched TELEMAC)
+    "telemac_gpu": "AXQUA_TELEMAC_GPU_PYSOURCE",
     "visit": "AXQUA_VISIT",
     "paraview": "AXQUA_PARAVIEW",
 }
@@ -80,6 +84,20 @@ DISCOVERY = {
         "OpenFOAM-*/etc/bashrc",
         "*/OpenFOAM-*/etc/bashrc",
     ),
+    # the GPU stack of `install.py --gpu` of aXqua's OpenFOAM installer; never an
+    # etc/bashrc of its own, so the build for the CPU is not mistaken for it
+    "openfoam_gpu": (
+        "/opt/openfoam-gpu*/shell-rc.sh",
+        # the folder gpu of `axqua install openfoam --gpu --for-all-users`
+        "/opt/openfoam-sediment*/gpu/shell-rc.sh",
+        "openfoam-gpu*/shell-rc.sh",
+    ),
+    # aXqua's patched TELEMAC built for the GPU: a pysource of its own beside the one
+    # for the processor (configs/pysource.axqua-fv-gpu.sh), never the latter
+    "telemac_gpu": (
+        "/opt/telemac*/configs/pysource.*gpu*.sh",
+        "telemac*/configs/pysource.*gpu*.sh",
+    ),
     "visit": ("/opt/visit*/bin/visit", "/opt/*/apps/visit*/bin/visit",
               "visit*/bin/visit", "*/visit*/bin/visit"),
     "paraview": ("/opt/ParaView*/bin/paraview", "ParaView*/bin/paraview",
@@ -90,7 +108,16 @@ DISCOVERY = {
 WSL_HOME_DISCOVERY = {
     "telemac": ("opt/telemac-mascaret/configs/pysource.*.sh",),
     "openfoam": (".local/openfoam-sediment*/shell-rc.sh",),
+    "openfoam_gpu": (".local/openfoam-gpu*/shell-rc.sh", ".local/openfoam-sediment*/gpu/shell-rc.sh"),
+    "telemac_gpu": ("opt/telemac*/configs/pysource.*gpu*.sh",),
 }
+
+
+def belongs_elsewhere(key: str, path: Path) -> bool:
+    """:func:`axqua.core.profile.belongs_elsewhere` (the GPU build's script is not TELEMAC's)."""
+    from axqua.core.profile import belongs_elsewhere as rule
+
+    return rule(key, path)
 
 
 def _wsl_distros() -> list[str]:
@@ -129,7 +156,8 @@ def _discover_in_wsl(key: str) -> Path | None:
         groups = [[root.glob(p.lstrip("/"))] for p in DISCOVERY.get(key, ()) if p.startswith("/")]
         groups += [[home.glob(p) for home in homes] for p in WSL_HOME_DISCOVERY[key]]
         for group in groups:
-            readable = sorted(m for matches in group for m in matches if m.is_file() and "template" not in m.name)
+            readable = sorted(m for matches in group for m in matches if m.is_file() and "template" not in m.name
+                              and not belongs_elsewhere(key, m))
             if readable:
                 found = readable[-1]
                 break
@@ -206,10 +234,11 @@ def _discover(key: str) -> Path | None:
                 for root in roots:
                     if root.is_dir():
                         matches += sorted(root.glob(pattern))
-            readable = [m for m in matches if m.is_file()]
+            readable = [m for m in matches if m.is_file() and not belongs_elsewhere(key, m)]
             if readable:
                 return readable[-1]     # the highest-sorting, i.e. newest version
     return _discover_in_wsl(key)
+
 
 
 @dataclass(frozen=True)

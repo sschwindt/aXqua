@@ -631,3 +631,32 @@ def test_the_parallel_configure_starts_from_a_fresh_cache(tmp_path):
     _tools(env)
     assert wt.configure_argv(tmp_path / "telemac-mascaret", env, mpi=True)[1] == "--fresh"
     assert "--fresh" not in wt.configure_argv(tmp_path / "telemac-mascaret", env)
+
+
+def test_the_build_in_windows_applies_axquas_changes_unless_stock(tmp_path, conda):
+    """aXqua's changes to TELEMAC (finite volumes with every turbulence model and wall
+    friction) reach the build in Windows too; the GPU build is Linux and WSL only."""
+    source = _windows_plan(tmp_path / "opt" / "telemac").steps[1].argv
+    assert source[source.index("--patch") + 1] == str(recipes.telemac_patch(wt.TAG))
+    source = _windows_plan(tmp_path / "opt" / "telemac", stock=True).steps[1].argv
+    assert "--patch" not in source
+
+
+def test_axquas_changes_are_applied_once_and_never_break_the_sources(tmp_path, monkeypatch):
+    import shutil
+    if shutil.which("git") is None:
+        pytest.skip("Git is not installed")
+    monkeypatch.setattr(wt, "_git", lambda env: shutil.which("git"))
+    home, env = tmp_path / "telemac-mascaret", tmp_path / "env"
+    (home / "sources").mkdir(parents=True)
+    kernel = home / "sources" / "init_fv.f"
+    kernel.write_text("      PRINT *, 'RELEASED'\n")
+    patch = tmp_path / "axqua-fv-v9.1.2.patch"
+    patch.write_text("diff --git a/sources/init_fv.f b/sources/init_fv.f\n"
+                     "--- a/sources/init_fv.f\n+++ b/sources/init_fv.f\n@@ -1 +1 @@\n"
+                     "-      PRINT *, 'RELEASED'\n+      PRINT *, 'AXQUA'\n")
+    assert wt.apply_patch(home, env, patch) == 0 and "AXQUA" in kernel.read_text()
+    assert wt.apply_patch(home, env, patch) == 0 and "AXQUA" in kernel.read_text()  # kept
+    kernel.write_text("      PRINT *, 'ANOTHER VERSION'\n")
+    assert wt.apply_patch(home, env, patch) == 0                    # does not fit: as released
+    assert "ANOTHER VERSION" in kernel.read_text()

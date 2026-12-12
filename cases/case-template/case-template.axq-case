@@ -231,18 +231,21 @@ hydrodynamics:
   # stop_criteria: "1.E-4;1.E-4;1.E-4"   # absolute per-step change: H; (U,V); tracers
   graphic_printout_period: 500
   listing_printout_period: 500
-  # Numerics: the classic finite-element kernel is the default (it supports the
-  # turbulence closures auto-selected below). Set finite_volumes: true for the HLLC
-  # finite-volume kernel - robust for transcritical wetting/drying flow, but it
-  # accepts ONLY turbulence model 1 (constant viscosity).
-  finite_volumes: false
+  # Numerics: a new case computes with the HLLC finite-volume kernel, on the processor
+  # cores in parallel: robust for transcritical wetting/drying flow, mass-exact. With
+  # TELEMAC installed by aXqua's installer (aXqua's changes, applied by default) it
+  # runs every turbulence model and wall friction; TELEMAC as released accepts only
+  # model 1 (constant viscosity) there, and aXqua then writes model 1 with a warning.
+  # Set finite_volumes: false for the classic finite-element kernel (needed for heat).
+  # telemac.device: gpu computes the finite volumes on the graphics card instead.
+  finite_volumes: true
   # finite_volume_scheme: 5    # 5 = HLLC (default); 0 Roe, 1 kinetic, 6 WAF
   # fv_space_order: 2          # 2 = MUSCL (2nd order); 1 = 1st order
   # Turbulence: "auto" picks k-epsilon (3) where the channel cells are larger than the
   # flow depth, and Smagorinski LES (4) with the turbulence generated at the bed (a
   # generated user_fortran/smagor.f) where they are finer. A literal int/name
   # overrides; Spalart-Allmaras (6) suits a flume, not a river (no bed turbulence).
-  # (Finite volumes force model 1 regardless.)
+  # (The finite volumes of TELEMAC as released force model 1.)
   turbulence_model: auto       # auto | 1 const | 3 k-epsilon | 4 Smagorinski | 5 mixing length | 6 Spalart-Allmaras
   initial_velocity_guess: 1.0  # assumed mean flow [m/s]; sizes the eddy viscosity of model 1
   # turbulence_length_scale: 0.9  # flow depth [m] for the model choice; default: the

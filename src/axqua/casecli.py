@@ -179,7 +179,11 @@ def run_case(argv: list[str]) -> int:
                                   remedy="Choose another name, or edit this case.")
             data = {"project": {"name": args.name or target.name.split(".")[0],
                                 "crs_epsg": int(args.crs), "sim_dir": "axqua-case"},
-                    "telemac": {"solver": "telemac2d"}}
+                    "telemac": {"solver": "telemac2d"},
+                    # the user's decision of 2026-12-11: a new case computes in finite
+                    # volumes, on the processor cores in parallel (Config keeps False, so
+                    # a case that does not say keeps finite elements)
+                    "hydrodynamics": {"finite_volumes": True}}
             _write(target, data)
             return emit(command, {"path": str(target), "data": data,
                                   **_checked(target)},

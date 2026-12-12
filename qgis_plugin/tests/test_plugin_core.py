@@ -1050,8 +1050,8 @@ def test_every_tab_and_sub_tab_opens_a_label_that_exists_on_its_page():
     from axqua_plugin.gui import sections
 
     keys = sections.help_keys()
-    # 7 tabs, 8 sub-tabs, 3 installation wizards, 2 Setup Wizards and the windows of the example case, of the import of a TELEMAC case, of Clean Up, of the hydrology data wizard, of the sediment transport wizard, of the survey planner and of the calibration parameters
-    assert len(keys) == len({key for key, _, _ in keys}) == 7 + 8 + 3 + 2 + 7
+    # 7 tabs, 8 sub-tabs, 4 installation wizards (the compiler for the GPU since 2026-12-11), 2 Setup Wizards and the windows of the example case, of the import of a TELEMAC case, of Clean Up, of the hydrology data wizard, of the sediment transport wizard, of the survey planner and of the calibration parameters
+    assert len(keys) == len({key for key, _, _ in keys}) == 7 + 8 + 4 + 2 + 7
     for key, page, label in keys:
         text = (DOCS / f"{page}.rst").read_text(encoding="utf-8")
         assert f".. _{label}:" in text, f"{key}: {label} is not on {page}"
@@ -1222,6 +1222,22 @@ def test_the_choices_of_a_wizard_become_the_flags_of_the_install_command():
     assert install_flags({"viewers": "paraview"}) == ["--no-visit"]
     assert install_flags({"viewers": "none"}) == ["--no-visualization"]
     assert install_flags({"visit": False}) == ["--no-visit"]          # what a script sends
+    # OpenFOAM for the GPU only on a yes: no and no answer leave the cores, the default
+    assert install_flags({"gpu": "no", "nvhpc": "/home/x/nvidia/hpc_sdk"}) == []
+    assert install_flags({"gpu": "", "nvhpc": "/home/x/nvidia/hpc_sdk"}) == []
+    assert install_flags({"gpu": "yes", "nvhpc": "/home/x/nvidia/hpc_sdk"}) == [
+        "--gpu", "--nvhpc", "/home/x/nvidia/hpc_sdk"]
+    # TELEMAC: aXqua's changes and the build for the GPU when possible ("auto") send
+    # nothing; the folders of the compilers go along as hints whatever the answer
+    assert install_flags({"telemac_gpu": "auto", "nvhpc": "", "amdflang": "",
+                          "stock": False}) == []
+    assert install_flags({"telemac_gpu": "no"}) == ["--no-gpu"]
+    assert install_flags({"telemac_gpu": "yes", "amdflang": "/home/x/opt/amd"}) == [
+        "--gpu", "--amdflang", "/home/x/opt/amd"]
+    assert install_flags({"telemac_gpu": "auto", "nvhpc": "/home/x/opt/nvidia/hpc_sdk"}) == [
+        "--nvhpc", "/home/x/opt/nvidia/hpc_sdk"]
+    assert install_flags({"stock": True}) == ["--stock"]
+    assert install_flags({"accept_license": True}) == ["--accept-license"]
 
 
 def test_the_client_asks_for_an_example_with_its_name_and_folder(monkeypatch):

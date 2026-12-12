@@ -15,6 +15,7 @@ the OpenFOAM ones.
 
 from __future__ import annotations
 
+import logging
 import os
 import queue
 import shlex
@@ -29,6 +30,8 @@ from axqua.config import TelemacEnv
 from axqua.core.environment import (
     EnvironmentKind, SolverEnvironment, output_encoding, process_args,
 )
+
+log = logging.getLogger("axqua")
 
 
 class ShellRuntime:
@@ -274,11 +277,57 @@ def _terminate_tree(proc: subprocess.Popen, *, grace: float = 20.0) -> None:
         pass
 
 
+def raise_stack_limit() -> None:
+    """Lift the soft stack limit of this process to its hard limit, for the solvers it starts.
+
+    TELEMAC built with nvfortran (the build for the GPU) keeps large arrays on the stack
+    and stops with a segmentation fault in ``LECDON_TELEMAC2D`` at the usual 8 MB. Its
+    environment script raises the limit with ``ulimit -s``, but a job enters a captured
+    environment instead of sourcing the script, and a limit is not a variable: the first
+    steady job on the GPU failed so (2026-12-11). Limits pass to every child process
+    (the launcher, ``mpiexec``, HydroBayesCal), so raising them here covers them all.
+    Nothing happens where the operating system has no such limit (Windows).
+    """
+    try:
+        import resource
+    except ImportError:
+        return
+    try:
+        soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
+        if soft != hard and soft != resource.RLIM_INFINITY:
+            resource.setrlimit(resource.RLIMIT_STACK, (hard, hard))
+    except (ValueError, OSError) as exc:
+        log.debug("stack limit not raised: %s", exc)
+
+
 class TelemacRuntime(ShellRuntime):
     def __init__(self, env: TelemacEnv):
+        # telemac.device: gpu enters the TELEMAC built for the GPU for every run
+        on_gpu = bool(getattr(env, "on_gpu", False))
         super().__init__(environment=SolverEnvironment.from_config(
-            getattr(env, "environment", None), legacy_script=env.pysource))
+            env.gpu_environment if on_gpu else getattr(env, "environment", None),
+            legacy_script=env.gpu_pysource if on_gpu else env.pysource))
         self.env = env
+
+    def computes_on_gpu(self, cas_file: str | Path, cwd: str | Path | None,
+                        launcher: str | None = None) -> bool:
+        """Whether the run of *cas_file* computes on the GPU (one process then).
+
+        :meth:`axqua.config.TelemacEnv.computes_on_gpu` on the steering file as written:
+        TELEMAC-2D in finite volumes with ``telemac.device: gpu``. ``False`` where the
+        file cannot be read.
+        """
+        decide = getattr(self.env, "computes_on_gpu", None)
+        if not callable(decide) or not getattr(self.env, "on_gpu", False):
+            return False
+        path = Path(cas_file)
+        if not path.is_absolute() and cwd is not None:
+            path = Path(cwd) / path
+        try:
+            text = path.read_text(errors="replace")
+        except OSError:
+            return False
+        return bool(decide(text, launcher))
 
     @property
     def pysource(self) -> Path:
@@ -344,9 +393,18 @@ class TelemacRuntime(ShellRuntime):
         a run that is already marching.
         """
         ncsize = ncsize or self.env.n_processors
+        launcher = solver or self.env.solver
+        if ncsize and ncsize > 1 and self.computes_on_gpu(cas_file, cwd, launcher):
+            # the GPU kernels compute on one process only; in a parallel run they are off
+            log.info("finite volumes of TELEMAC-2D on the GPU: one process instead of %d",
+                     ncsize)
+            ncsize = 1
+        elif ncsize and ncsize > 1 and getattr(self.env, "gpu_without_mpi", False):
+            log.info("the TELEMAC built for the GPU has no MPI: one process instead of %d",
+                     ncsize)
+            ncsize = 1
         parallel = f" --ncsize={ncsize}" if ncsize and ncsize > 1 else ""
         sortie_flags = " -s --nozip" if sortie else ""
-        launcher = solver or self.env.solver
         # The TELEMAC launcher (telemac2d/3d.py) imports numpy, which the bare
         # pysource shell does not necessarily provide. Run it with an interpreter
         # that has it - by default the one axqua itself runs in, which has numpy
@@ -377,6 +435,7 @@ class TelemacRuntime(ShellRuntime):
         else:
             cmd = (f'{shlex.quote(python)} "$(command -v {launcher}.py)" '
                    f"{shlex.quote(cas)}{parallel}{sortie_flags}")
+        raise_stack_limit()
         return self.run(cmd, cwd=cwd, check=check, on_line=on_line,
                         should_stop=should_stop)
 

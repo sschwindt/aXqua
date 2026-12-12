@@ -164,6 +164,20 @@ def test_paths_from_a_windows_dialog_reach_the_distribution_as_linux_paths():
         "--reuse-openfoam", "auto"]
 
 
+def test_the_folder_of_the_nvidia_sdk_reaches_the_distribution_as_a_linux_path():
+    argv = ["start", "openfoam", "--gpu", "--nvhpc", r"\\wsl.localhost\Ubuntu\srv\stud\nvidia\hpc_sdk"]
+    assert installcli._linux_paths(argv)[-1] == "/srv/stud/nvidia/hpc_sdk"
+
+
+def test_the_gpu_is_a_choice_of_the_command_line_and_off_by_default(tmp_path):
+    parse = installcli._parser().parse_args
+    plain = installcli._options(parse(["plan", "openfoam", "--folder", str(tmp_path)]))
+    assert (plain.gpu, plain.nvhpc, plain.gpu_arch) == (False, None, "")
+    asked = installcli._options(parse(["plan", "openfoam", "--folder", str(tmp_path), "--gpu",
+                                       "--nvhpc", str(tmp_path / "sdk"), "--gpu-arch", "CC86"]))
+    assert (asked.gpu, asked.nvhpc, asked.gpu_arch) == (True, tmp_path / "sdk", "cc86")
+
+
 def test_a_flag_is_removed_without_the_option_after_it():
     """`--json --folder D:\\tm` lost the folder with the flag (review of 2026-11-06)."""
     assert installcli._without(["start", "telemac", "--json", "--folder", "D:\\tm", "--distro", "Ubuntu"],

@@ -184,6 +184,20 @@ def test_the_calibration_job_runs_the_situations(built, monkeypatch):
         0.05, 0.02, True)
 
 
+def test_the_calibration_runs_on_the_processes_of_the_job(built, monkeypatch):
+    """HydroBayesCal reads telemac.n_processors; until 1.7.1 a job's --np never got there (a calibration trial, 2026-12-10)."""
+    from axqua.solvers.telemac.backend import TelemacBackend
+
+    used = []
+    monkeypatch.setattr(bayescal, "run_situation_calibration",
+                        lambda cfg, **_: used.append(cfg.telemac.n_processors) or 0)
+    built.telemac.n_processors = 16
+    TelemacBackend()._calibration(built, ncsize=32)
+    built.telemac.n_processors = 16
+    TelemacBackend()._calibration(built, ncsize=None)          # unset keeps the case's count
+    assert used == [32, 16]
+
+
 def test_every_calibration_target_is_extracted(built):
     targets = bayescal._set_quantities(built, ["WATER DEPTH", "SCALAR VELOCITY"],
                                        ["WATER DEPTH"])

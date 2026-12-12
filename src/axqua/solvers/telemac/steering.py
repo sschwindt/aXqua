@@ -400,6 +400,40 @@ def _friction_rows(cfg: Config) -> list[tuple[int, int, float, str]]:
     return [(1, cfg.friction.default_law, cfg.friction.default_coefficient, "default")]
 
 
+def _telemac_script(cfg: Config):
+    """The script a run of the case enters, as :meth:`SolverEnvironment.from_config`."""
+    telemac = getattr(cfg, "telemac", None)
+    gpu = getattr(telemac, "on_gpu", False)
+    environment = getattr(telemac, "gpu_environment" if gpu else "environment", None)
+    return (getattr(environment, "setup_script", None)
+            or getattr(telemac, "gpu_pysource" if gpu else "pysource", None))
+
+
+def fv_turbulence(cfg: Config) -> bool:
+    """Whether the case's TELEMAC runs every turbulence model in finite volumes.
+
+    TELEMAC as released accepts only constant viscosity there; aXqua's changes run them
+    all (:func:`axqua.core.installation.telemac_fv_turbulence`); ``False`` when unknown.
+    """
+    from axqua.core.installation import telemac_fv_turbulence
+
+    return telemac_fv_turbulence(_telemac_script(cfg))
+
+
+def fv_wall_friction(cfg: Config) -> bool:
+    """Whether the case's TELEMAC applies friction on lateral boundaries with finite volumes.
+
+    Every TELEMAC release refuses it; the fork of aXqua (branch ``axqua-fv``) applies the
+    log-law wall stress of the finite elements in its finite-volume kernels. Told from the
+    sources of the installation whose script a run enters, ``telemac.environment.setup_script``
+    or else ``telemac.pysource`` as in :meth:`SolverEnvironment.from_config`
+    (:func:`axqua.core.installation.telemac_fv_wall_friction`); ``False`` when unknown.
+    """
+    from axqua.core.installation import telemac_fv_wall_friction
+
+    return telemac_fv_wall_friction(_telemac_script(cfg))
+
+
 def _global_friction(cfg: Config) -> tuple[int, float]:
     """Effective (LAW OF BOTTOM FRICTION, FRICTION COEFFICIENT) for the .cas.
 
@@ -1260,15 +1294,17 @@ def write_cas(cfg: Config, liquids: list[LiquidBoundary],
     regime = regime_label or ("unsteady" if unsteady else "steady")
     if turbulence_model is None:
         turbulence_model = select_turbulence_model(cfg, None)[0]
-    # finalize the turbulence model up front (finite volumes accept only model 1) so
-    # the graphic-printout list and every block below agree on the same model.
+    # finalize the turbulence model up front (the finite volumes of TELEMAC as released
+    # accept only model 1) so the graphic-printout list and every block below agree on
+    # the same model.
     turb_model = turbulence_model
-    if fv and turb_model != 1:
-        # FV's init_fv.f rejects ITURB>=2 ('TURBULENCE MODEL NOT TAKEN INTO ACCOUNT');
-        # k-epsilon (3) / Smagorinski (4) / Spalart-Allmaras (6) need finite elements.
+    if fv and turb_model != 1 and not fv_turbulence(cfg):
+        # init_fv.f of every release rejects ITURB>=2 ('TURBULENCE MODEL NOT TAKEN INTO
+        # ACCOUNT'); aXqua's changes to TELEMAC (installed by default) run them all.
         log.warning("finite volumes accept only TURBULENCE MODEL 1 (constant "
-                    "viscosity); overriding the selected model %d (%s)",
-                    turb_model, TURB_NAMES.get(turb_model, "?"))
+                    "viscosity) in TELEMAC as released; overriding the selected model %d "
+                    "(%s). TELEMAC installed with aXqua's changes runs every model in "
+                    "finite volumes", turb_model, TURB_NAMES.get(turb_model, "?"))
         turb_model = 1
     # K (TKE) and E (its dissipation) only exist for the k-epsilon model (3); request
     # them as graphic outputs there so the results carry the turbulence fields too.
@@ -1522,12 +1558,12 @@ def write_cas(cfg: Config, liquids: list[LiquidBoundary],
         f"FRICTION COEFFICIENT : {_global_friction(cfg)[1]}",
         "FRICTION DATA : YES",
         f"FRICTION DATA FILE : {cfg.friction_tbl}",
-        # lateral-boundary (wall) friction is a finite-element feature; the FV kernel
-        # ignores it and then aborts ('WALL FRICTION NOT TAKEN INTO ACCOUNT'), so
-        # emit it only for finite elements.
+        # lateral-boundary (wall) friction: the finite-volume kernel of every TELEMAC
+        # release aborts on it ('WALL FRICTION NOT TAKEN INTO ACCOUNT'), so with finite
+        # volumes it is written only for an installation that applies it (aXqua's fork)
         *([f"LAW OF FRICTION ON LATERAL BOUNDARIES : {cfg.friction.boundary_law}",
            f"ROUGHNESS COEFFICIENT OF BOUNDARIES : {cfg.friction.boundary_coefficient}"]
-          if not fv else []),
+          if not fv or fv_wall_friction(cfg) else []),
         "/",
         "/ INITIAL CONDITIONS",
         *initial_conditions,
@@ -1536,7 +1572,7 @@ def write_cas(cfg: Config, liquids: list[LiquidBoundary],
         "DIFFUSION OF VELOCITY : YES",
         # turbulence closure resolved by select_turbulence_model (or configured).
         # VELOCITY DIFFUSIVITY is the constant eddy viscosity for model 1 (the only
-        # model finite volumes accept); for model 1 it defaults to the velocity-guess
+        # model the finite volumes of TELEMAC as released accept); for model 1 it defaults to the velocity-guess
         # estimate when not set explicitly.
         f"TURBULENCE MODEL : {turb_model}",
         # loosen the turbulence-transport solver accuracy from TELEMAC's 1e-9 default

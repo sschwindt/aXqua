@@ -462,6 +462,10 @@ class TelemacBackend(BaseBackend):
                      design_only: bool = False, **_ignored):
         from axqua import bayescal
 
+        if ncsize:
+            # HydroBayesCal runs every simulation on telemac.n_processors; the job's count
+            # (--np, the profile's mpi_processes) never reached it before 1.7.2
+            cfg.telemac.n_processors = int(ncsize)
         if validate:
             return self._validation(cfg, ctx=ctx, situation=situation,
                                     compare_only=compare_only, ncsize=ncsize)

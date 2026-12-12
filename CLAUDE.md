@@ -65,7 +65,7 @@ The release procedure (version in four places, changelog, auto-release, trusted 
 
 ## Installing the simulation programs (`axqua/install/`, `axqua install`) and what an installation can do (`core/installation.py`)
 
-Documented in `src/axqua/install/CLAUDE.md`. aXqua carries no installer except the vendored OpenFOAM one; the user's repository `/srv/private/numerical-software-installers` is read and run, never edited. **Never run the admin (`system` scope) steps with a real password.**
+Documented in `src/axqua/install/CLAUDE.md`. aXqua carries no installer except the vendored OpenFOAM one, plus its patch of TELEMAC (`install/vendor/telemac-axqua/`, applied by default since 2026-12-11, with the build for the GPU and the `gpu-compiler` wizard); the user's repository `numerical-software-installers` is edited only on the user's order (the TELEMAC helper of 2026-12-11), otherwise read and run. **Never run the admin (`system` scope) steps with a real password, and never install NVIDIA or CUDA software on the system.**
 
 ## Validation: the calibrated model in another flow situation (`axqua/validation.py`)
 

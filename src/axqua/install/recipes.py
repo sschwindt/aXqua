@@ -60,7 +60,7 @@ __all__ = ["BUNDLED", "ENV_INSTALLERS", "PINNED", "REPOSITORY", "SCOPES", "SYSTE
 
 #: Where the installer scripts are published, and the commit this release was tested with.
 REPOSITORY = "https://github.com/Ecohydraulics/numerical-software-installers"
-PINNED = "12fcb7e8b19d355a63d983ddcbd25d10b3abc398"
+PINNED = "c8d5867443da3e59578dde60e92ef579856fe497"
 
 #: A local copy of the installer scripts, used instead of downloading them.
 ENV_INSTALLERS = "AXQUA_INSTALLERS"
@@ -68,7 +68,16 @@ ENV_INSTALLERS = "AXQUA_INSTALLERS"
 #: The folder that holds aXqua's own copy of ``OpenFOAM-installer`` (see the module text).
 BUNDLED = Path(__file__).resolve().parent / "vendor"
 
-TARGETS = ("telemac", "openfoam", "postprocessors")
+TARGETS = ("telemac", "openfoam", "postprocessors", "gpu-compiler")
+
+#: TELEMAC: whether it is also built for the graphics card (Options.telemac_gpu). ``auto``
+#: builds it when a usable NVIDIA or AMD card and a compiler for it are found (the user's
+#: order of 2026-12-11), ``yes`` builds it or says why not, ``no`` never.
+TELEMAC_GPU_CHOICES = ("auto", "yes", "no")
+
+#: In the installer scripts: aXqua's changes to TELEMAC and the build for the GPU, shared
+#: by both TELEMAC installers. Scripts without it install TELEMAC as released.
+TELEMAC_HELPER = "telemac-axqua/axqua_telemac.sh"
 
 #: For whom a program is installed. ``user``: in the home folder, by the user alone, no
 #: administrator rights. ``system``: in a folder below /opt that every user of the
@@ -82,6 +91,7 @@ TITLES = {
     "telemac": "TELEMAC",
     "openfoam": "OpenFOAM v2406 with the sediment solvers",
     "postprocessors": "ParaView and VisIt",
+    "gpu-compiler": "A compiler for the GPU (NVIDIA HPC SDK or AMD amdflang)",
 }
 
 #: What can be downloaded of the example cases of TELEMAC (Options.telemac_examples).
@@ -124,7 +134,20 @@ UNUSED_PACKAGES = {
 }
 
 #: Free space below which a plan warns, in GiB.
-DISK_GB = {"telemac": 10, "openfoam": 4, "openfoam-source": 20, "postprocessors": 4}
+DISK_GB = {"telemac": 10, "openfoam": 4, "openfoam-source": 20, "postprocessors": 4,
+           "openfoam-gpu": 25, "telemac-gpu": 4,
+           # the archive, NVIDIA's unpacked installer and the installed SDK at once
+           "gpu-compiler-nvidia": 30, "gpu-compiler-amd": 18}
+
+#: The folder of the OpenFOAM installation that the build for the GPU goes into, so that
+#: it is removed, continued and handed over to all users with the rest of it.
+GPU_FOLDER = "gpu"
+
+#: Where the NVIDIA HPC SDK keeps ``nvc++`` below the folder a user selects: the SDK
+#: itself, ``Linux_x86_64/<version>``, its ``compilers`` folder or that folder's
+#: ``bin`` (the patterns of the installer's own ``gpu.nvhpc_tools``).
+NVHPC_PATTERNS = ("nvc++", "bin/nvc++", "compilers/bin/nvc++", "*/compilers/bin/nvc++",
+                  "Linux_x86_64/*/compilers/bin/nvc++")
 
 #: What a person can expect, per target.
 ESTIMATES = {
@@ -137,7 +160,11 @@ ESTIMATES = {
     "telemac-windows-mpi-all": "one to two hours; the compilers are a download of several hundred MB",
     "openfoam": "a few minutes with an existing OpenFOAM v2406",
     "openfoam-source": "several hours; OpenFOAM v2406 is compiled from its source code",
+    "openfoam-gpu": "several hours more for the build for the GPU, which compiles the GPU "
+                    "branch of OpenFOAM from its source code",
     "postprocessors": "a few minutes; VisIt is a download of 600 MB",
+    "telemac-gpu": "10 to 30 minutes more for the build for the GPU",
+    "gpu-compiler": "the download of several GB and about 10 minutes to unpack it",
     "postprocessors-paraview": "a moment",
 }
 
@@ -238,6 +265,27 @@ class Options:
     modules: str = "2d"
     #: TELEMAC built on Windows: with parallel runs, MS-MPI and METIS in the installation folder (still no administrator).
     mpi: bool = False
+    #: OpenFOAM: also build it for one NVIDIA GPU (``install.py --gpu``), into the folder
+    #: :data:`GPU_FOLDER` of the installation. Off unless asked: OpenFOAM computes on the
+    #: processor cores, and every case does until it says ``openfoam.device: gpu``.
+    gpu: bool = False
+    #: OpenFOAM for the GPU: the folder of the NVIDIA HPC SDK, which the user installed.
+    #: aXqua installs nothing of NVIDIA (the user, 2026-12-08).
+    nvhpc: Path | None = None
+    #: OpenFOAM for the GPU: its compute capability (``cc86``), where ``nvidia-smi``
+    #: cannot tell it. TELEMAC: also ``gfx1100`` for an AMD card.
+    gpu_arch: str = ""
+    #: TELEMAC: also built for the graphics card (:data:`TELEMAC_GPU_CHOICES`).
+    telemac_gpu: str = "auto"
+    #: TELEMAC: as released, without aXqua's changes (and so without the build for the GPU).
+    stock: bool = False
+    #: TELEMAC for an AMD card: the folder of amdflang (default: searched).
+    amdflang: Path | None = None
+    #: TELEMAC: build only the variant for the GPU into the installation in ``folder``.
+    gpu_only: bool = False
+    #: The compiler for the GPU: the user accepted its license (NVIDIA's license, AMD's
+    #: notice of pre-production software), which the wizard shows.
+    accept_license: bool = False
 
     @classmethod
     def from_dict(cls, data: dict[str, Any] | None) -> "Options":
@@ -251,11 +299,12 @@ class Options:
                               remedy="Known options: " + ", ".join(sorted(known)))
         out = cls()
         for key, value in data.items():
-            if key in ("folder", "salome", "installers"):
+            if key in ("folder", "salome", "installers", "nvhpc", "amdflang"):
                 value = Path(value).expanduser() if value not in (None, "") else None
             elif key == "jobs":
                 value = int(value) if value not in (None, "") else None
-            elif key in ("visualization", "visit", "examples", "smoke_test", "bind", "native", "mpi"):
+            elif key in ("visualization", "visit", "examples", "smoke_test", "bind", "native", "mpi",
+                         "gpu", "stock", "gpu_only", "accept_license"):
                 value = bool(value)
             elif key == "scope":
                 value = str(value or "user").strip().lower()
@@ -275,6 +324,19 @@ class Options:
                     from axqua.core.errors import ConfigError
                     raise ConfigError(f"modules must be one of {', '.join(MODULES)}, got {value!r}",
                                       subject="modules")
+            elif key == "gpu_arch":
+                value = str(value or "").strip().lower()
+                if value and not re.fullmatch(r"cc[0-9]{2,3}|gfx[0-9]{2,4}[0-9a-f]?", value):
+                    from axqua.core.errors import ConfigError
+                    raise ConfigError("gpu_arch is a compute capability such as cc86 (NVIDIA) or an "
+                                      f"architecture such as gfx1100 (AMD), got {value!r}",
+                                      subject="gpu_arch")
+            elif key == "telemac_gpu":
+                value = str(value or "auto").strip().lower()
+                if value not in TELEMAC_GPU_CHOICES:
+                    from axqua.core.errors import ConfigError
+                    raise ConfigError(f"telemac_gpu must be one of {', '.join(TELEMAC_GPU_CHOICES)}, "
+                                      f"got {value!r}", subject="telemac_gpu")
             elif key == "telemac_examples":
                 if isinstance(value, bool):         # the switch this setting once was
                     value = "inputs" if value else "none"
@@ -312,6 +374,14 @@ class Options:
             "native": self.native,
             "modules": self.modules,
             "mpi": self.mpi,
+            "gpu": self.gpu,
+            "nvhpc": str(self.nvhpc) if self.nvhpc else "",
+            "gpu_arch": self.gpu_arch,
+            "telemac_gpu": self.telemac_gpu,
+            "stock": self.stock,
+            "amdflang": str(self.amdflang) if self.amdflang else "",
+            "gpu_only": self.gpu_only,
+            "accept_license": self.accept_license,
         }
 
 
@@ -356,9 +426,12 @@ def default_folder(target: str, scope: str = "user") -> Path:
             "telemac": Path("/opt/telemac"),
             "openfoam": Path("/opt/openfoam-sediment-v2406"),
             "postprocessors": Path("/opt/axqua-postprocessors"),
+            # a compiler for the GPU is always the user's own (gpu-compiler refuses system)
+            "gpu-compiler": Path.home() / "opt",
         }[target]
     home = Path.home()
     return {
+        "gpu-compiler": home / "opt",
         "telemac": home / "opt",
         "openfoam": home / ".local" / "openfoam-sediment-v2406",
         "postprocessors": home / ".local" / "axqua-postprocessors",
@@ -422,6 +495,9 @@ def _removal(target: str, folder: Path) -> tuple[list[Path], str]:
             return [], (f"{folder} was not made by the OpenFOAM installer of aXqua, so "
                         "aXqua does not remove it")
         return [folder], ""
+    if target == "gpu-compiler":
+        return [], ("aXqua does not remove a compiler; it installs a missing one and keeps "
+                    "one that is there")
     found = sorted(p for p in (folder / "apps").glob("visit*") if p.is_dir()) \
         if (folder / "apps").is_dir() else []
     if not found:
@@ -1121,6 +1197,11 @@ def plan(target: str, options: Options | None = None, *,
         if any(f.severity == ERROR for f in out.findings):
             out.steps = []
         return out
+    if target == "gpu-compiler" and host.system != "windows":
+        _plan_gpu_compiler(out, add)
+        if any(f.severity == ERROR for f in out.findings):
+            out.steps = []
+        return out
     if host.system == "windows":
         add(ERROR, "axqua.install.windows_needs_wsl",
             "TELEMAC and OpenFOAM run in the Windows Subsystem for Linux (WSL 2), which is not set up on this computer" + (f" ({host.pretty})" if host.pretty else ""),
@@ -1240,10 +1321,14 @@ def plan(target: str, options: Options | None = None, *,
             "Install the system packages listed here, then check again.",
             where=f"{subject}.packages")
     free = _free_gb(folder)
-    if out.steps and free is not None and free < DISK_GB[key]:
+    needed = DISK_GB[key] + (DISK_GB["openfoam-gpu"]
+                             if target == "openfoam" and options.gpu else 0) \
+        + (DISK_GB["telemac-gpu"] if target == "telemac"
+           and any(step.name == "Build TELEMAC for the GPU" for step in out.steps) else 0)
+    if out.steps and free is not None and free < needed:
         add(WARNING, "axqua.install.little_space",
             f"{free:.0f} GiB are free in {folder}; the installation needs about "
-            f"{DISK_GB[key]} GiB", "Select a folder on a drive with more free space.",
+            f"{needed} GiB", "Select a folder on a drive with more free space.",
             where=f"{subject}.folder")
     if any(f.severity == ERROR for f in out.findings):
         out.steps = []
@@ -1348,6 +1433,21 @@ def _plan_telemac(out: Plan, checkout: Path, add) -> None:
         return
     root = out.folder
     home = root / "telemac-mascaret"
+    tag = out.options.tag or TELEMAC_TAG
+    helper = (checkout / TELEMAC_HELPER).is_file()
+    if out.options.gpu_only:
+        if not (home / "sources").is_dir():
+            add(ERROR, "axqua.install.nothing_to_replace",
+                f"there is no TELEMAC installation in {home} to build for the GPU",
+                "Select the folder that holds telemac-mascaret.", where=f"{subject}.folder")
+            return
+        if out.options.reinstall == "replace":
+            add(ERROR, "axqua.install.gpu_only_replace",
+                "only the build for the GPU is made, so nothing is removed and installed again",
+                "Leave out --reinstall replace.", where=f"{subject}.reinstall")
+            return
+        _plan_telemac_gpu(out, checkout, script, add, helper=helper, only=True)
+        return
     if out.options.salome and not Path(out.options.salome).is_file():
         add(ERROR, "axqua.install.file_missing",
             f"the SALOME archive {out.options.salome} does not exist",
@@ -1364,9 +1464,23 @@ def _plan_telemac(out: Plan, checkout: Path, add) -> None:
         out.steps.append(Step("Prepare Git for large files", ["git", "lfs", "install"]))
     # Always named: the scripts' own default is an older version than aXqua installs.
     argv = ["/bin/bash", str(checkout / script[0]), "--root", str(root), "--skip-apt",
-            "--tag", out.options.tag or TELEMAC_TAG]
+            "--tag", tag]
     if out.options.salome:
         argv += ["--salome-tar", str(out.options.salome)]
+    patch = telemac_patch(tag)
+    if helper:
+        if out.options.stock:
+            argv += ["--stock"]
+        elif patch.is_file():
+            # the patch this aXqua was tested with, not the one of the scripts
+            argv += ["--fv-patch", str(patch)]
+        argv += ["--gpu", "off"]            # the build for the GPU is a step of its own
+    elif out.options.telemac_gpu == "yes":
+        add(ERROR, "axqua.install.no_installer",
+            "these installer scripts install TELEMAC as released and cannot build it for "
+            "the GPU", "Leave the installer scripts and their version empty.",
+            where=f"{subject}.gpu")
+        return
     # The binary files of the example cases and the manuals are 1,500 files in Git LFS,
     # 1.65 GB, which Git fetches one by one at the checkout: on the development
     # computer more than an hour of an installation whose build takes minutes. Nothing
@@ -1378,7 +1492,22 @@ def _plan_telemac(out: Plan, checkout: Path, add) -> None:
                           env={} if choice == "all" else {"GIT_LFS_SKIP_SMUDGE": "1"}))
     out.outputs["solvers.telemac.setup_script"] = str(home / "configs" / script[1])
     out.expects.append(str(home / "builds" / "*" / "bin" / "telemac2d"))
-    out.notes.append(f"TELEMAC {out.options.tag or TELEMAC_TAG} is installed in {home}.")
+    out.notes.append(f"TELEMAC {tag} is installed in {home}.")
+    if not helper:
+        out.notes.append("These installer scripts install TELEMAC as released, without "
+                         "aXqua's changes and without the build for the GPU.")
+    elif out.options.stock:
+        out.notes.append("TELEMAC is installed as released (--stock): its finite volumes run "
+                         "with constant viscosity and without wall friction, and there is no "
+                         "build for the GPU.")
+    elif patch.is_file():
+        out.notes.append(f"aXqua's changes to TELEMAC {tag} are applied: the finite volumes "
+                         "of TELEMAC-2D with every turbulence model and with wall friction, "
+                         "and their kernels for the GPU (the file " + patch.name + "; "
+                         "--stock installs TELEMAC as released).")
+    else:
+        out.notes.append(f"aXqua's changes are made for TELEMAC {TELEMAC_TAG}; {tag} is "
+                         "installed as released.")
     if choice == "inputs":
         out.steps.append(Step(
             "Download the input files of the example cases",
@@ -1400,6 +1529,238 @@ def _plan_telemac(out: Plan, checkout: Path, add) -> None:
                          "are downloaded (1,500 files, 1.65 GB).")
     if not out.options.salome:
         out.notes.append("SALOME is not installed. aXqua does not need it.")
+    if helper and not out.options.stock and patch.is_file():
+        base = out.estimate or ESTIMATES["telemac"]
+        if _plan_telemac_gpu(out, checkout, script, add, helper=helper, only=False):
+            out.estimate = base + "; " + ESTIMATES["telemac-gpu"]
+    out.notes.append(TELEMAC_DEFAULT_NOTE)
+
+
+#: Told with every installation of TELEMAC (the user's order of 2026-12-11: users must be
+#: informed that the default stays the processor cores).
+TELEMAC_DEFAULT_NOTE = ("TELEMAC computes on the processor cores, in parallel, by default; a "
+                        "new case of aXqua computes there in finite volumes. A case computes "
+                        "its finite volumes on the GPU only when it says telemac.device: gpu, "
+                        "and only with a build for the GPU.")
+
+
+def telemac_patch(tag: str) -> Path:
+    """aXqua's changes to TELEMAC *tag*, shipped with aXqua (absent for other versions)."""
+    return BUNDLED / "telemac-axqua" / f"axqua-fv-{tag}.patch"
+
+
+def telemac_gpu_script(home: Path, script_name: str) -> Path:
+    """The environment script the installer writes for the build for the GPU."""
+    return Path(home) / "configs" / script_name.replace(".sh", "-gpu.sh")
+
+
+def _plan_telemac_gpu(out: Plan, checkout: Path, script: tuple[str, str], add, *,
+                      helper: bool, only: bool) -> bool:
+    """The build of TELEMAC for the graphics card, after the one for the processor cores.
+
+    A step of its own (``--gpu-only``), as for OpenFOAM: optional after the build for the
+    cores, so a failure leaves that build in place and bound, and the only step with
+    ``only`` (``--gpu-only``). Planned when a usable NVIDIA or AMD card and a compiler for
+    it are found here; otherwise the plan says why not and what to do (the compiler
+    wizard), and with ``telemac_gpu: yes`` that is an error. Whether a step was planned.
+    """
+    from axqua.install import gpu
+
+    subject = "install.telemac"
+    options = out.options
+    home = out.folder / "telemac-mascaret"
+    choice = "yes" if only else options.telemac_gpu
+    if choice == "no":
+        out.notes.append("TELEMAC is not built for the GPU (--no-gpu).")
+        return False
+
+    def without(message: str, remedy: str = "") -> bool:
+        if choice == "yes":
+            add(ERROR, "axqua.install.no_gpu", message, remedy, where=f"{subject}.gpu")
+        else:
+            out.notes.append(f"TELEMAC is not built for the GPU: {message}."
+                             + (f" {remedy}" if remedy else ""))
+        return False
+
+    if not helper:
+        return without("these installer scripts cannot build it",
+                       "Leave the installer scripts and their version empty.")
+    if only and not (home / "sources" / "telemac2d" / "fv_gpu.f").is_file():
+        return without(f"{home} has no kernels for the GPU, because it was installed "
+                       "without aXqua's changes",
+                       "Install TELEMAC again: Remove the existing installation and install "
+                       "it again in its folder.")
+    card = gpu.detect()
+    if card.vendor not in (gpu.NVIDIA, gpu.AMD):
+        return without(card.why or "this computer has no NVIDIA or AMD graphics card")
+    if not card.usable:
+        return without(card.why, "The driver of the graphics card is installed by an "
+                       "administrator; aXqua never installs or changes it.")
+    nvidia = card.vendor == gpu.NVIDIA
+    named = options.nvhpc if nvidia else options.amdflang
+    compiler = gpu.find_compiler(card.vendor, named)
+    what = "the NVIDIA HPC SDK" if nvidia else "AMD's amdflang"
+    if compiler is None:
+        return without(f"no compiler for the {card.describe()} is found ({what}"
+                       + (f" in {named}" if named else "") + ")",
+                       "The wizard Install, GPU compiler (axqua install start gpu-compiler) "
+                       "installs it into a folder of your own and then builds TELEMAC for "
+                       "the GPU.")
+    arch = options.gpu_arch or card.arch
+    argv = ["/bin/bash", str(checkout / script[0]), "--root", str(out.folder), "--skip-apt",
+            "--gpu-only", "--gpu", card.vendor, "--nvhpc" if nvidia else "--amdflang",
+            str(compiler), "--gpu-arch", arch]
+    out.steps.append(Step("Build TELEMAC for the GPU", argv, optional=not only))
+    target = telemac_gpu_script(home, script[1])
+    output = "solvers.telemac_gpu.setup_script"
+    out.outputs[output] = str(target)
+    if only:
+        out.expects.append(str(home / "builds" / "*-gpu" / "bin" / "telemac2d"))
+        out.estimate = ESTIMATES["telemac-gpu"].replace(" more", "")
+    else:
+        out.optional_outputs.append(output)
+    out.notes.append(f"TELEMAC is also built for the GPU, the {card.describe()}, with {what} "
+                     f"in {compiler}; its environment script is {target}."
+                     + ("" if only else " If this build fails, the build for the processor "
+                        "cores is kept."))
+    if not nvidia:
+        out.notes.append("AMD's drop of amdflang brings no MPI, so every run with this build "
+                         "computes on one process. AMD calls the drop pre-production "
+                         "software, and TELEMAC's kernels were compiled for AMD cards but "
+                         "never run on one.")
+    return True
+
+
+def _telemac_home() -> Path | None:
+    """The folder ``telemac-mascaret`` of the TELEMAC aXqua uses here, if it has one."""
+    try:
+        from axqua.core import machine
+
+        found = machine.resolve("telemac")
+    except Exception:                       # noqa: BLE001 - a hint, never fatal
+        return None
+    if not found:
+        return None
+    home = Path(found.path).parent.parent           # configs/pysource.*.sh
+    return home if home.name == "telemac-mascaret" else None
+
+
+def _plan_gpu_compiler(out: Plan, add) -> None:
+    """Install the compiler TELEMAC's GPU kernels need, then build TELEMAC for the GPU.
+
+    The wizard the user asked for on 2026-12-11: the card is detected (NVIDIA: the HPC
+    SDK, AMD: amdflang; anything else: nothing to install), its driver checked (never
+    installed), the license accepted, the pinned archive downloaded and checked into a
+    folder of the user's own, and the TELEMAC in the profile built for the GPU with it.
+    """
+    from axqua.install import gpu
+
+    subject = "install.gpu-compiler"
+    options = out.options
+    out.estimate = ESTIMATES["gpu-compiler"]
+    if not out.host.x86_64:
+        add(ERROR, "axqua.install.unsupported_system",
+            "the compilers for the GPU are installed on x86-64 computers; this is "
+            f"{out.host.machine or 'another architecture'}")
+        return
+    if options.scope == "system":
+        add(ERROR, "axqua.install.compiler_for_you",
+            "a compiler for the GPU is installed for you alone, into a folder of your own",
+            "Install it for yourself; other users install their own.",
+            where=f"{subject}.scope")
+        return
+    card = gpu.detect()
+    out.notes.append("Graphics card: " + card.describe()
+                     + ("" if card.usable else f" ({card.why})") + ".")
+    if card.vendor not in (gpu.NVIDIA, gpu.AMD):
+        add(ERROR, "axqua.install.no_gpu",
+            card.why or "this computer has no NVIDIA or AMD graphics card",
+            "TELEMAC and OpenFOAM compute on the processor cores; there is nothing to "
+            "install.", where=f"{subject}.gpu")
+        return
+    if not card.usable:
+        add(ERROR, "axqua.install.gpu_driver", card.why,
+            "The driver of the graphics card is installed by an administrator; aXqua never "
+            "installs or changes it. Check again afterwards.", where=f"{subject}.gpu")
+        return
+    nvidia = card.vendor == gpu.NVIDIA
+    named = options.nvhpc if nvidia else options.amdflang
+    folder = Path(named).expanduser() if named else \
+        out.folder / ("nvidia/hpc_sdk" if nvidia else "amd")
+    found = gpu.find_compiler(card.vendor, named) or (
+        gpu.find_compiler(card.vendor, folder) if folder.exists() else None)
+    if found is not None:
+        out.estimate = "a moment"
+        out.notes.append(f"The compiler is there already: {found}. Nothing is downloaded.")
+    else:
+        download, why = gpu.compiler_download(card)
+        if download is None:
+            add(ERROR, "axqua.install.no_compiler_download", why,
+                "TELEMAC computes on the processor cores.", where=f"{subject}.gpu")
+            return
+        if not options.accept_license:
+            if nvidia:
+                add(ERROR, "axqua.install.license",
+                    "the NVIDIA HPC SDK comes with NVIDIA's license, which you accept "
+                    f"before it is downloaded: {gpu.NVHPC_LICENSE}",
+                    "Read the license, then tick I accept the license (axqua install ... "
+                    "--accept-license).", where=f"{subject}.accept_license")
+            else:
+                add(ERROR, "axqua.install.license",
+                    "AMD calls its drops of amdflang pre-production software, which may not "
+                    f"be fully functional; read its notice first: {gpu.AMD_NOTICE}",
+                    "Tick I accept the license (axqua install ... --accept-license).",
+                    where=f"{subject}.accept_license")
+        free = _free_gb(folder)
+        needed = DISK_GB["gpu-compiler-" + card.vendor]
+        if free is not None and free < needed:
+            add(WARNING, "axqua.install.little_space",
+                f"{free:.0f} GiB are free in {folder}; the download and the installation "
+                f"need about {needed} GiB at once", "Select a folder on a drive with more "
+                "free space.", where=f"{subject}.folder")
+        out.steps.append(Step(
+            f"Download and install {download.what}",
+            [sys.executable, "-B", "-m", gpu.__name__, "install", card.vendor,
+             "--folder", str(folder), "--url", download.url, "--md5", download.md5,
+             "--size", str(download.size)]))
+        out.notes.append(f"{download.what[0].upper() + download.what[1:]} is downloaded "
+                         f"from {download.url} ({download.gigabytes:.1f} GB, checked against "
+                         f"its published MD5 sum) and installed into {folder}, for you alone. "
+                         "Nothing is installed for other users, and the driver of the card "
+                         "is not changed.")
+        found = folder
+    # ---- then TELEMAC for the GPU, if TELEMAC with aXqua's changes is installed here
+    home = _telemac_home()
+    script = TELEMAC_SCRIPTS.get(out.host.base)
+    if home is None:
+        out.notes.append("No TELEMAC installed by the installer of aXqua was found. Its "
+                         "installation (Install, TELEMAC) builds TELEMAC for the GPU with "
+                         "this compiler.")
+    elif not (home / "sources" / "telemac2d" / "fv_gpu.f").is_file():
+        out.notes.append(f"The TELEMAC in {home} was installed without aXqua's changes and "
+                         "has no kernels for the GPU. Install TELEMAC again; its "
+                         "installation then builds it for the GPU with this compiler.")
+    elif script is not None:
+        try:
+            checkout = fetch_installers(options)
+        except Exception as exc:            # noqa: BLE001 - the compiler is still useful
+            out.notes.append(f"TELEMAC is not built for the GPU here: {exc}")
+            checkout = None
+        if checkout is not None and (checkout / TELEMAC_HELPER).is_file():
+            out.installers = checkout
+            argv = ["/bin/bash", str(checkout / script[0]), "--root", str(home.parent),
+                    "--skip-apt", "--gpu-only", "--gpu", card.vendor,
+                    "--nvhpc" if nvidia else "--amdflang", str(found),
+                    "--gpu-arch", options.gpu_arch or card.arch]
+            out.steps.append(Step("Build TELEMAC for the GPU", argv, optional=True))
+            output = "solvers.telemac_gpu.setup_script"
+            out.outputs[output] = str(telemac_gpu_script(home, script[1]))
+            out.optional_outputs.append(output)
+            out.estimate = (ESTIMATES["telemac-gpu"].replace(" more", "") if out.estimate == "a moment"
+                            else out.estimate + "; " + ESTIMATES["telemac-gpu"])
+            out.notes.append(f"Then the TELEMAC in {home} is built for the GPU and entered "
+                             "in the profile as telemac_gpu.")
+    out.notes.append(TELEMAC_DEFAULT_NOTE)
 
 
 def _plan_telemac_windows(out: Plan, add) -> None:
@@ -1445,8 +1806,17 @@ def _plan_telemac_windows(out: Plan, add) -> None:
         out.steps.append(Step("Download the compilers (conda-forge)",
                               [str(conda), "create", "-y", "--override-channels", "-c", "conda-forge",
                                "--prefix", str(env), *WINDOWS_PACKAGES]))
+    tag = options.tag or wt.TAG
+    patch = telemac_patch(tag)
+    changes = [] if options.stock or not patch.is_file() else ["--patch", str(patch)]
     out.steps.append(Step("Download the source code of TELEMAC",
-                          [*python, "source", *where, "--tag", options.tag or wt.TAG]))
+                          [*python, "source", *where, "--tag", tag, *changes]))
+    if changes:
+        out.notes.append(f"aXqua's changes to TELEMAC {tag} are applied after the download: the "
+                         "finite volumes of TELEMAC-2D with every turbulence model and with wall "
+                         "friction (--stock builds TELEMAC as released). The build for the GPU is "
+                         "made on Linux and inside WSL only.")
+    out.notes.append(TELEMAC_DEFAULT_NOTE)
     mpi = ["--mpi"] if options.mpi else []
     jobs = str(options.jobs or default_jobs())
     if options.mpi:
@@ -1535,14 +1905,14 @@ def _plan_openfoam(out: Plan, checkout: Path, add) -> None:
     jobs = out.options.jobs or default_jobs()
     shadowed = shadowed_tools()
     if shadowed:
-        argv = [python, "-I", "-B", "-c", OPENFOAM_DRIVER, str(checkout / OPENFOAM_DIR)]
+        head = [python, "-I", "-B", "-c", OPENFOAM_DRIVER, str(checkout / OPENFOAM_DIR)]
         out.notes.append(
             "The build uses the compilers of the operating system. The folder "
             "/usr/local/bin holds other versions of " + ", ".join(shadowed)
             + ", with which the solvers cannot be linked to a packaged OpenFOAM.")
     else:
-        argv = [python, "-B", str(checkout / OPENFOAM_DIR / "install.py")]
-    argv += ["--prefix", str(prefix), "--jobs", str(jobs)]
+        head = [python, "-B", str(checkout / OPENFOAM_DIR / "install.py")]
+    argv = head + ["--prefix", str(prefix), "--jobs", str(jobs)]
     reuse = _reuse(out.options)
     if reuse is not None:
         if not reuse.is_file():
@@ -1600,6 +1970,153 @@ def _plan_openfoam(out: Plan, checkout: Path, add) -> None:
         out.notes.append("VisIt is not installed, as selected. " + VISIT_RECOMMENDED
                          + " It can be added at any time with the installation of "
                          "ParaView and VisIt.")
+    if out.options.gpu:
+        _plan_gpu(out, checkout, head, jobs, add)
+
+
+def _one_per_version(paths) -> list[Path]:
+    """One path per file, through the version folder (the installer's ``one_per_version``)."""
+    kept: dict[Path, Path] = {}
+    for path in sorted(paths, key=lambda p: not (len(p.parents) > 2 and p.parents[2].is_symlink())):
+        kept[path.resolve()] = path
+    return sorted(kept.values())
+
+
+def nvhpc_compiler(root: Path | str) -> tuple[Path | None, str]:
+    """``nvc++`` of the NVIDIA HPC SDK at or below *root*, or ``(None, why not)``.
+
+    The same search as the installer's own (``gpu.nvhpc_tools``), so that the plan
+    says before anything runs what the build would stop at: exactly one ``nvc++``, and
+    ``nvcc`` of the same version, which Umpire's memory pool is compiled with.
+    """
+    root = Path(root).expanduser()
+    if not root.is_dir():
+        return None, f"the folder {root} does not exist"
+    found: list[Path] = []
+    for pattern in NVHPC_PATTERNS:
+        # one version, two paths: NVIDIA links Linux_x86_64/2025 to 25.11
+        found = _one_per_version(path for path in root.glob(pattern) if path.is_file())
+        if found:
+            break
+    if not found:
+        return None, f"there is no nvc++ in {root}, so it is not a folder of the NVIDIA HPC SDK"
+    if len(found) > 1:
+        return None, (f"{root} holds several versions of the NVIDIA HPC SDK ("
+                      + ", ".join(str(path.parent.parent.parent.name) for path in found)
+                      + ")")
+    binary = found[0].parent
+    version = binary.parent.parent
+    if not any(path.is_file() for path in (binary / "nvcc", *version.glob("cuda/*/bin/nvcc"),
+                                           version / "cuda" / "bin" / "nvcc")):
+        return None, f"there is no nvcc beside {found[0]}; the SDK was installed without CUDA"
+    return found[0], ""
+
+
+def find_nvhpc() -> Path | None:
+    """The NVIDIA HPC SDK in one of the folders its own installer suggests, or ``None``.
+
+    Read only: what the wizard fills in, for the user to confirm. ``~/opt/nvidia/hpc_sdk``
+    (where the compiler wizard installs it) and ``~/nvidia/hpc_sdk`` first (an SDK of the
+    user's own), then ``/opt/nvidia/hpc_sdk``.
+    """
+    for root in (Path.home() / "opt" / "nvidia" / "hpc_sdk", Path.home() / "nvidia" / "hpc_sdk",
+                 Path("/opt/nvidia/hpc_sdk")):
+        try:
+            if root.is_dir() and nvhpc_compiler(root)[0] is not None:
+                return root
+        except OSError:
+            continue
+    return None
+
+
+def gpu_visible(timeout: float = 15.0) -> tuple[bool, str]:
+    """Whether ``nvidia-smi`` lists an NVIDIA GPU, and what it says otherwise. Read only."""
+    smi = shutil.which("nvidia-smi") or next(
+        (path for path in ("/usr/lib/wsl/lib/nvidia-smi",) if os.path.isfile(path)), None)
+    if smi is None:
+        return False, "nvidia-smi, which comes with the driver of the GPU, is not installed"
+    try:
+        done = subprocess.run([smi, "-L"], capture_output=True, text=True, timeout=timeout,
+                              check=False)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return False, f"nvidia-smi did not answer ({exc})"
+    listed = [line for line in done.stdout.splitlines() if line.startswith("GPU ")]
+    if done.returncode != 0 or not listed:
+        said = (done.stderr or done.stdout).strip().splitlines()
+        return False, "nvidia-smi lists no GPU" + (f": {said[0]}" if said else "")
+    return True, listed[0]
+
+
+def _plan_gpu(out: Plan, checkout: Path, head: list[str], jobs: int, add) -> None:
+    """The build of OpenFOAM for one NVIDIA GPU, after the one for the processor cores.
+
+    ``install.py --gpu`` of the vendored installer (change 8 of its ``VENDORED.md``):
+    the GPU branch of OpenFOAM, Umpire, Olsen's solvers and the outflow boundary of the
+    BAW compiled with ``nvc++`` of the SDK the user installed. It is an addition: a
+    failure leaves the installation for the processor cores in place, so the step is
+    optional, and its script is entered in the profile as ``openfoam_gpu``.
+    """
+    subject = "install.openfoam"
+    if not (checkout / OPENFOAM_DIR / "sediment_installer" / "gpu.py").is_file():
+        add(ERROR, "axqua.install.no_installer",
+            "these installer scripts cannot build OpenFOAM for the GPU; the copy that "
+            "comes with aXqua can",
+            "Leave the installer scripts and their version empty, or answer No to the "
+            "question about the GPU.", where=f"{subject}.gpu")
+        return
+    root = out.options.nvhpc
+    if root is None:
+        add(ERROR, "axqua.install.nvhpc_missing",
+            "the build for the GPU needs the NVIDIA HPC SDK, and no folder of it is "
+            "selected",
+            "Install the NVIDIA HPC SDK into a folder of your own and select that "
+            "folder; aXqua installs nothing of NVIDIA. Or answer No to the question "
+            "about the GPU: OpenFOAM then computes on the processor cores.",
+            where=f"{subject}.nvhpc")
+        return
+    compiler, why = nvhpc_compiler(root)
+    if compiler is None:
+        add(ERROR, "axqua.install.nvhpc_missing", why,
+            "Select the folder the NVIDIA HPC SDK was installed into (it holds "
+            "Linux_x86_64/<version>/compilers/bin/nvc++), or the folder of one of its "
+            "versions.", where=f"{subject}.nvhpc")
+        return
+    visible, what = gpu_visible()
+    arch = out.options.gpu_arch
+    if not visible and not arch:
+        add(ERROR, "axqua.install.no_gpu",
+            f"no NVIDIA GPU can be seen on this computer: {what}",
+            "The driver of the GPU is installed by an administrator, never by aXqua. "
+            "Without a GPU, answer No: OpenFOAM computes on the processor cores.",
+            where=f"{subject}.gpu")
+        return
+    if not visible:
+        add(WARNING, "axqua.install.no_gpu",
+            f"no NVIDIA GPU can be seen on this computer ({what}); OpenFOAM is built "
+            f"for {arch} as given, but runs on the GPU need one",
+            "Check that the driver of the GPU works (nvidia-smi lists the GPU).",
+            where=f"{subject}.gpu")
+    prefix = out.folder / GPU_FOLDER
+    argv = head + ["--gpu", "--nvhpc", str(root), "--prefix", str(prefix),
+                   "--jobs", str(jobs)]
+    if arch:
+        argv += ["--gpu-arch", arch]
+    out.steps.append(Step("Build OpenFOAM for the GPU", argv, optional=True))
+    output = "solvers.openfoam_gpu.setup_script"
+    out.outputs[output] = str(prefix / "shell-rc.sh")
+    out.optional_outputs.append(output)
+    out.estimate = (ESTIMATES["openfoam" if _reuse(out.options) else "openfoam-source"]
+                    + "; " + ESTIMATES["openfoam-gpu"])
+    out.notes.append(
+        f"OpenFOAM is also built for the GPU ({what if visible else arch}) into {prefix}, "
+        f"with nvc++ of {compiler.parent.parent.parent} and the GPU branch of OpenFOAM "
+        "(interFoam, Olsen's solvers and the outflow boundary of the BAW). Cases still "
+        "compute on the processor cores until they say openfoam.device: gpu. If this "
+        "build fails, the installation for the processor cores is kept.")
+    if (prefix / ".sediment-installer.json").is_file() and out.options.reinstall != "replace":
+        out.notes.append(f"The build for the GPU in {prefix} is continued. Built with "
+                         "another SDK or for another GPU, it is refused there: remove the "
+                         "existing installation first.")
 
 
 def _visit_libraries(out: Plan, prefix: Path) -> None:

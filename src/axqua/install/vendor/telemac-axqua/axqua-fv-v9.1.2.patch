@@ -1,0 +1,3841 @@
+aXqua's changes to TELEMAC v9.1.2: finite volumes with every turbulence model and with
+wall friction, the finite-volume kernels on the GPU (OpenMP offload, NVIDIA and AMD), a
+partition-independent TBORD, the tracer limiter of parallel runs, and the build of TELEMAC with nvfortran and amdflang.
+
+Base: TELEMAC v9.1.2 (https://gitlab.pam-retd.fr/otm/telemac-mascaret, tag v9.1.2)
+Made from: branch axqua-fv at c5285f878f2e, with
+  git diff --binary --full-index v9.1.2 axqua-fv -- CMakeLists.txt sources scripts
+(the example case and the manual pages of the backported k-epsilon commits are left out)
+Apply in the folder of a v9.1.2 checkout with:  git apply <this file>
+Commits:
+  c3996e389 k-epsilon turbulence model for finite volumes in TELEMAC-2D
+  d0a4aa608 [fix #1095] TELEMAC-2D: clean up finite volume allocations
+  de6a5bfc2 [FV] Fix memory out-of-bounds, Roe zero-divisions and boundary viscosity
+  2e7d44e8f [FV] Fix boundary conditions and dimensional consistency for k-epsilon model
+  c0edcab98 [FV] Fix tracer boundary flux parallel assembly and mass balance reductions
+  cc9e1017d [FV] All turbulence models in the finite volume kernel of TELEMAC-2D
+  622ffbd76 [FV] Finite volume kernels on the GPU with OpenMP offload (NVIDIA and AMD)
+  2e1d7c69e [FV] GPU kernels only together with the flux kernel; truthful processor mode
+  84e43ca25 [FV] Wall friction in the finite volume kernel of TELEMAC-2D
+  887492d46 [3D] TBORD takes the speed at the wall node, also in parallel
+  c5285f878 [FV] FLUX_TRAC: the limiter term of the second node once on subdomain interface edges
+
+TELEMAC is free software under the GNU General Public License v3 (GPL-3.0); so are these
+changes. No warranty.
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 6a7aafb29107ab42af103937d6de5eb74a316469..e2f9f8711f7cb10b388b77a3c407970023068560 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -20,6 +20,15 @@ elseif(CMAKE_Fortran_COMPILER_ID MATCHES "Intel")
+     set(CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} -O0")
+     set(CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -O0")
+   endif()
++elseif(CMAKE_Fortran_COMPILER_ID MATCHES "LLVMFlang|Flang")
++  # axqua-fv-gpu: LLVM flang (amdflang of AMD, flang of LLVM), big-endian files;
++  # CMake 3.28 knows no position-independent flag for LLVMFlang, so it is given here
++  set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -fconvert=big-endian -fPIC")
++  set(CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -g")
++elseif(CMAKE_Fortran_COMPILER_ID MATCHES "NVHPC|PGI")
++  # axqua-fv-gpu: big-endian files like the other compilers, backslash as a character
++  set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -byteswapio -Mbackslash")
++  set(CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -g -Mbounds -traceback")
+ elseif(CMAKE_Fortran_COMPILER_ID MATCHES "NAG")
+   set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -kind=byte -convert=BIG_ENDIAN -quiet -w=obs")
+   set(CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG} -g -gline -C=alias -C=array -C=bits \
+diff --git a/scripts/python3/build/generate_build_commands.py b/scripts/python3/build/generate_build_commands.py
+index a23931af50e4ffe45b7f42e83196ca16a1f3bd60..4bd75257da3ad28186e232e59a786b2f7491e28f 100644
+--- a/scripts/python3/build/generate_build_commands.py
++++ b/scripts/python3/build/generate_build_commands.py
+@@ -68,14 +68,22 @@ def process_compile_arg(
+ 
+     @return Tuple[str, str] Updated (compile_command, prev_arg).
+     """
+-    if prev_arg in ["-mdir", "-module"]:
+-        # For ifort, convert -module <dir> to -I<dir>
+-        if prev_arg == "-module":
++    if prev_arg in ["-mdir", "-module", "-module-dir"]:
++        # For ifort and LLVM flang, convert -module <dir> to -I<dir>
++        if prev_arg in ["-module", "-module-dir"]:
+             normalized = os.path.normpath(os.path.join(directory, arg))
+             compile_command += f" -I{normalized}"
+         return compile_command, ""
+ 
+-    if arg.startswith("-J"):
++    if arg.startswith("-module-dir"):
++        # Modules output directory for LLVM flang (amdflang), written
++        # -module-dir<dir> or -module-dir <dir>: replace with -I (axqua-fv-gpu)
++        path = arg[len("-module-dir"):].lstrip("=")
++        if not path:
++            return compile_command, "-module-dir"
++        normalized = os.path.normpath(os.path.join(directory, path))
++        compile_command += f" -I{normalized}"
++    elif arg.startswith("-J"):
+         # Modules output directory for gfortran, replace with -I
+         normalized = os.path.normpath(os.path.join(directory, arg[2:]))
+         compile_command += f" -I{normalized}"
+diff --git a/sources/telemac2d/CMakeLists.txt b/sources/telemac2d/CMakeLists.txt
+index 53bbb668fdbe90368838745d75b94d71d95607cf..a48bd3999e1e6fef6aab1981587ada7eb1abd16d 100644
+--- a/sources/telemac2d/CMakeLists.txt
++++ b/sources/telemac2d/CMakeLists.txt
+@@ -52,6 +52,7 @@ set(telemac2d_sources
+   def_zones.f
+   diff_dt.f
+   diffusion_flux_fv.f
++  diffusion_flux_fv_tensor.f
+   diffusion_fv.f
+   difsou.f
+   dis_sta_cur.f
+@@ -109,6 +110,7 @@ set(telemac2d_sources
+   homere_adj_t2d.f
+   hpropa.f
+   href.f
++  fv_gpu.f
+   hyd_fv.f
+   init_fv.f
+   init_trac.f
+@@ -120,6 +122,7 @@ set(telemac2d_sources
+   isitok.f
+   kepscl.f
+   kepsil.f
++  kepsil_fv.f
+   kepsin.f
+   lagran.f
+   lambert93.f
+@@ -201,6 +204,7 @@ set(telemac2d_sources
+   spalallcl.f
+   spalallin.f
+   spalart_allmaras.F
++  spalart_allmaras_fv.f
+   spectre.f
+   sta_dis_cur.f
+   steady.f
+diff --git a/sources/telemac2d/bilant1.f b/sources/telemac2d/bilant1.f
+index 5774791e914d697f4f1c2d7aeecd46f603391fb8..3fbdcd7e3d026380ce04bd089d909d64dcafdbf7 100644
+--- a/sources/telemac2d/bilant1.f
++++ b/sources/telemac2d/bilant1.f
+@@ -38,7 +38,7 @@
+       USE BIEF
+ !
+       USE DECLARATIONS_SPECIAL
+-      USE INTERFACE_PARALLEL, ONLY : P_SUM
++      USE INTERFACE_PARALLEL, ONLY : P_SUM,P_SUM_ARRAY
+       IMPLICIT NONE
+ !
+ !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+@@ -59,6 +59,7 @@
+       DOUBLE PRECISION PERDUE
+       DOUBLE PRECISION FLUXT,MASBOR
+       DOUBLE PRECISION FLTDIR,FLTDDL,FLTOND
++      DOUBLE PRECISION FLT(3),FLT_SUM(3)
+       DOUBLE PRECISION RELATI,DENOM
+ !
+ !
+@@ -123,7 +124,7 @@
+ !   CALCULATES IMPOSED FLUXES (DISCHARGE IMPOSED OR VELOCITY IMPOSED)
+ !
+       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
+-        FLTDIR = DT * FLUENT
++        FLT(1) = DT * FLUENT
+       ELSE
+         CALL OS('X=0     ', X=WORK2)
+         CALL VECTOR(WORK2,'=','FLUBDF          ',IELBOR(IELMT,1),
+@@ -133,8 +134,7 @@
+         CALL CPSTVC(WORK2,WORK3)
+         CALL OSBD( 'X=CY    ' , WORK3 , T  ,  T , TETAT      , MESH )
+         CALL OSBD( 'X=X+CY  ' , WORK3 , TN ,  T , 1.D0-TETAT , MESH )
+-        FLTDIR=DOTS(WORK2,WORK3)
+-        IF(NCSIZE.GT.1) FLTDIR=P_SUM(FLTDIR)
++        FLT(1) = DOTS(WORK2,WORK3)
+       ENDIF
+ !
+ !=======================================================================
+@@ -142,7 +142,7 @@
+ !   CALCULATES FREE FLUXES
+ !
+       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
+-        FLTDDL = DT * FLUSOR
++        FLT(2) = DT * FLUSOR
+       ELSE
+         CALL OS('X=0     ', X=WORK2)
+         CALL VECTOR(WORK2,'=','FLUBDF          ',IELBOR(IELMT,1),
+@@ -151,27 +151,38 @@
+         CALL CPSTVC(WORK2,WORK3)
+         CALL OSBD( 'X=CY    ' , WORK3 , T  ,  T , TETAT      , MESH )
+         CALL OSBD( 'X=X+CY  ' , WORK3 , TN ,  T , 1.D0-TETAT , MESH )
+-        FLTDDL=DOTS(WORK2,WORK3)
+-        IF(NCSIZE.GT.1) FLTDDL=P_SUM(FLTDDL)
++        FLT(2) = DOTS(WORK2,WORK3)
+       ENDIF
+ !
+ !=======================================================================
+ !
+ !   CALCULATES FLUXES BY INCIDENTAL WAVE
+ !
+-      CALL OS('X=0     ', X=WORK2)
+-      CALL VECTOR(WORK2,'=','FLUBDF          ',IELBOR(IELMT,1),
+-     &            1.D0,WORK5,H,H,UCONV,VCONV,VCONV,
+-     &            MESH,.TRUE.,MASKTR%ADR(OND)%P)
+-      CALL CPSTVC(WORK2,WORK3)
+-      CALL OSBD( 'X=CY    ' , WORK3 , T  ,  T , TETAT      , MESH )
+-      CALL OSBD( 'X=X+CY  ' , WORK3 , TN ,  T , 1.D0-TETAT , MESH )
+-      FLTOND=DOTS(WORK2,WORK3)
+-      IF(NCSIZE.GT.1) FLTOND=P_SUM(FLTOND)
++      IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
++        FLT(3) = 0.D0
++      ELSE
++        CALL OS('X=0     ', X=WORK2)
++        CALL VECTOR(WORK2,'=','FLUBDF          ',IELBOR(IELMT,1),
++     &              1.D0,WORK5,H,H,UCONV,VCONV,VCONV,
++     &              MESH,.TRUE.,MASKTR%ADR(OND)%P)
++        CALL CPSTVC(WORK2,WORK3)
++        CALL OSBD( 'X=CY    ' , WORK3 , T  ,  T , TETAT      , MESH )
++        CALL OSBD( 'X=X+CY  ' , WORK3 , TN ,  T , 1.D0-TETAT , MESH )
++        FLT(3) = DOTS(WORK2,WORK3)
++      ENDIF
+ !
+ !=======================================================================
+ !
+ !   CALCULATES FLUXES AT THE LIQUID BOUNDARIES
++!
++      IF(NCSIZE.GT.1) THEN
++        CALL P_SUM_ARRAY(FLT, 3, FLT_SUM)
++        FLT(1:3) = FLT_SUM(1:3)
++      ENDIF
++!
++      FLTDIR = FLT(1)
++      FLTDDL = FLT(2)
++      FLTOND = FLT(3)
+ !
+       FLUXT = FLTDIR + FLTDDL + FLTOND
+       MASTEN_BT1(ITRAC) = MASTEN_BT1(ITRAC) - FLUXT
+diff --git a/sources/telemac2d/caldt.f b/sources/telemac2d/caldt.f
+index 78918d40b1c7f2a2f0f00054f9271a1f3e4d630e..53f3cd79b8842e9de53729fc99b9dd12bb797d55 100644
+--- a/sources/telemac2d/caldt.f
++++ b/sources/telemac2d/caldt.f
+@@ -12,7 +12,8 @@
+      &                                U,V,CFLWTD,AT,TMAX,MESH,DTVARI,
+      &                                ENTET,DTCAS,LIMPRO,IKLE,MVISUV,
+      &                                VISC,NTRAC,DIFNU,MVIST,DTMIN_FV,
+-     &                                EPS_DIV0,ADAPT_DT_TO_LEOPRD
++     &                                EPS_DIV0,ADAPT_DT_TO_LEOPRD,ITURB,
++     &                                PROPNU,VISCSA
+       USE INTERFACE_TELEMAC2D, EX_CALDT => CALDT
+       USE DECLARATIONS_SPECIAL
+       USE INTERFACE_PARALLEL, ONLY : P_MIN
+@@ -25,10 +26,11 @@
+ !
+ !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+ !
+-      INTEGER IS,ITRAC
++      INTEGER IS,ITRAC,NPX
+       LOGICAL DEJA,THEEND
+       DOUBLE PRECISION RA3,SIGMAX,UA2,UA3,UNORM,DTT,DTV
+       DOUBLE PRECISION RESTE0,RESTE1,GPRDTIME,DT2
++      DOUBLE PRECISION, ALLOCATABLE :: VISSA(:)
+ !
+       INTRINSIC MIN,CEILING
+ !
+@@ -75,17 +77,66 @@
+       CALL CDL_DT(DT,LIMPRO%I)
+     
+ !     UPDATE DT FROM DIFFUSION (FOURIER CONDITION)
++      IF(ITURB.EQ.2) THEN
++!       ELDER: THE LARGEST EIGENVALUE OF THE TENSOR XX, YY, XY
++        ALLOCATE(VISSA(NPOIN))
++        NPX = VISC%MAXDIM1
++        DO IS=1,NPOIN
++          VISSA(IS) = 0.5D0*(VISC%R(IS)+VISC%R(IS+NPX))
++     &      + SQRT(0.25D0*(VISC%R(IS)-VISC%R(IS+NPX))**2
++     &             + VISC%R(IS+2*NPX)**2)
++        ENDDO
++        CALL DIFF_DT(DT,IKLE%I,MESH%NUBO%I,MESH%ELTSEG%I,
++     &               MESH%IFABOR%I,MESH%VNOIN%R,MESH%COORDR%R,MVISUV,
++     &               VISSA)
++        IF(NTRAC.GT.0) THEN
++          DO ITRAC=1,NTRAC
++            CALL DIFF_DT(DT,IKLE%I,MESH%NUBO%I,MESH%ELTSEG%I,
++     &                   MESH%IFABOR%I,MESH%VNOIN%R,MESH%COORDR%R,
++     &                   MVIST(ITRAC),VISSA)
++          ENDDO
++        ENDIF
++        DEALLOCATE(VISSA)
++      ELSE
+       CALL DIFF_DT(DT,IKLE%I,MESH%NUBO%I,MESH%ELTSEG%I,MESH%IFABOR%I,
+      &             MESH%VNOIN%R,MESH%COORDR%R,MVISUV,VISC%R)
+       IF(NTRAC.GT.0) THEN
+-        DO ITRAC=1,NTRAC
+-          CALL DIFF_DT(DT,IKLE%I,MESH%NUBO%I,MESH%ELTSEG%I,
+-     &                 MESH%IFABOR%I,
+-     &                 MESH%VNOIN%R,MESH%COORDR%R,MVIST(ITRAC),VISC%R,
+-     &                 DIFNU(ITRAC))
++!       CONSTANT VISCOSITY: THE TRACER DIFFUSIVITY IS DIFNU. WITH A
++!       TURBULENCE MODEL IT FOLLOWS THE EDDY VISCOSITY VISC.
++        IF(ITURB.EQ.1) THEN
++          DO ITRAC=1,NTRAC
++            CALL DIFF_DT(DT,IKLE%I,MESH%NUBO%I,MESH%ELTSEG%I,
++     &                   MESH%IFABOR%I,
++     &                   MESH%VNOIN%R,MESH%COORDR%R,MVIST(ITRAC),VISC%R,
++     &                   DIFNU(ITRAC))
++          ENDDO
++        ELSE
++          DO ITRAC=1,NTRAC
++            CALL DIFF_DT(DT,IKLE%I,MESH%NUBO%I,MESH%ELTSEG%I,
++     &                   MESH%IFABOR%I,
++     &                   MESH%VNOIN%R,MESH%COORDR%R,MVIST(ITRAC),VISC%R)
++          ENDDO
++        ENDIF
++      ELSEIF(ITURB.EQ.3) THEN
++        CALL DIFF_DT(DT,IKLE%I,MESH%NUBO%I,MESH%ELTSEG%I,
++     &               MESH%IFABOR%I,
++     &               MESH%VNOIN%R,MESH%COORDR%R,1,VISC%R)
++      ENDIF
++      ENDIF
++!
++!     SPALART-ALLMARAS: NU TILDE DIFFUSES WITH (PROPNU+NU TILDE)*3/2,
++!     WHICH CAN EXCEED VISC (SEE DIFFUSION_FV)
++      IF(ITURB.EQ.6) THEN
++        ALLOCATE(VISSA(NPOIN))
++        DO IS=1,NPOIN
++          VISSA(IS) = 1.5D0*(PROPNU+VISCSA%R(IS))
+         ENDDO
++        CALL DIFF_DT(DT,IKLE%I,MESH%NUBO%I,MESH%ELTSEG%I,
++     &               MESH%IFABOR%I,
++     &               MESH%VNOIN%R,MESH%COORDR%R,1,VISSA)
++        DEALLOCATE(VISSA)
+       ENDIF
+-      
++
+ !     FOR NEWMARK SCHEME
+       IF (TORDER.EQ.2) THEN
+         IF (LT.GT.1) THEN
+diff --git a/sources/telemac2d/cdl_cin.f b/sources/telemac2d/cdl_cin.f
+index aa53f6e98ee884b32b658cb50ea27d76a5361f8b..88339aa32077252c2f2b958dcdb13771d8ff4e7c 100644
+--- a/sources/telemac2d/cdl_cin.f
++++ b/sources/telemac2d/cdl_cin.f
+@@ -92,13 +92,13 @@
+ !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ !     LOOP OVER BOUNDARY NODES
+ !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
++      FLUENT  = 0.D0
++      FLUSORT = 0.D0
+       IF(NPTFR.GT.0)THEN ! USEFUL FOR PARALLEL
+         DO K=1,NPTFR
+           IS=MESH%NBOR%I(K)
+ !
+ !         INITIALIZATION
+-          FLUENT  = 0.D0
+-          FLUSORT = 0.D0
+           FLX(K,1)= 0.D0
+           FLX(K,2)= 0.D0
+           FLX(K,3)= 0.D0
+diff --git a/sources/telemac2d/cdl_fv.f b/sources/telemac2d/cdl_fv.f
+index 8d48a4cb75b9b95964072b2bb5c0eed73a8ab90c..7ae8c1f68fced95dbc0b4e5ae58e83d6fe3f9add 100644
+--- a/sources/telemac2d/cdl_fv.f
++++ b/sources/telemac2d/cdl_fv.f
+@@ -85,14 +85,14 @@
+ !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ !     LOOP OVER BOUNDARY NODES
+ !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
++      FLUENT     = 0.D0
++      FLUSORT    = 0.D0
+       IF(NPTFR.GT.0)THEN    ! FOR PARALLEL CASES
+       DO K=1,NPTFR
+         IS=MESH%NBOR%I(K)
+ !
+ !       INITIALIZATION
+         FLBOR%R(K) = 0.D0
+-        FLUENT     = 0.D0
+-        FLUSORT    = 0.D0
+         OUTFLOW    = 0.D0
+         FLX(K,1)   = 0.D0
+         FLX(K,2)   = 0.D0
+diff --git a/sources/telemac2d/cosake.f b/sources/telemac2d/cosake.f
+index ec23abe76a19f25377a665e62d8c86f3638a6113..e1834802c4aeda81c73c55ea02b086b873c81eac 100644
+--- a/sources/telemac2d/cosake.f
++++ b/sources/telemac2d/cosake.f
+@@ -16,6 +16,7 @@
+      &(KARMAN,CMU,C1,C2,SIGMAK,SIGMAE,ESTAR,SCHMIT,KMIN,KMAX,EMIN,EMAX)
+ !
+       USE DECLARATIONS_SPECIAL
++      USE DECLARATIONS_TELEMAC2D, ONLY: EQUA
+       IMPLICIT NONE
+ !
+ !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+@@ -45,7 +46,11 @@
+ !
+       KMIN = 1.D-8
+       EMIN = 1.D-8
+-      KMAX = 1.D10
++      IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
++        KMAX = 1.D10
++      ELSE
++        KMAX = 5.D-1
++      ENDIF
+       EMAX = 1.D10
+ !
+ !-----------------------------------------------------------------------
+diff --git a/sources/telemac2d/deall_telemac2d.f b/sources/telemac2d/deall_telemac2d.f
+index 544e82f17251a5f05c6fec01e2137c4317495a84..92fcc857aa1f3e2aa7b7cfc994c524aef296043b 100644
+--- a/sources/telemac2d/deall_telemac2d.f
++++ b/sources/telemac2d/deall_telemac2d.f
+@@ -348,12 +348,18 @@
+ !
+       CALL BIEF_DEALLOBJ(QU       )
+       CALL BIEF_DEALLOBJ(QV       )
+-      CALL BIEF_DEALLOBJ(HSTOK    )
+-      CALL BIEF_DEALLOBJ(HCSTOK   )
+       CALL BIEF_DEALLOBJ(LOGFR    )
+       CALL BIEF_DEALLOBJ(HC       )
+       CALL BIEF_DEALLOBJ(DSZ      )
+       CALL BIEF_DEALLOBJ(FLUX_OLD )
++      CALL BIEF_DEALLOBJ(FLUXAK   )
++      CALL BIEF_DEALLOBJ(FLUXEP   )
++      CALL BIEF_DEALLOBJ(FLUXAK_OLD)
++      CALL BIEF_DEALLOBJ(FLUXEP_OLD)
++      CALL BIEF_DEALLOBJ(SPK      )
++      CALL BIEF_DEALLOBJ(SPE      )
++      CALL BIEF_DEALLOBJ(DK       )
++      CALL BIEF_DEALLOBJ(DE       )
+       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
+         CALL BIEF_DEALLOBJ(NEISEG )
+         CALL BIEF_DEALLOBJ(CORR_I )
+diff --git a/sources/telemac2d/declarations_telemac2d.f b/sources/telemac2d/declarations_telemac2d.f
+index 0a2423e6b26ed2bc42cbaec87e0a93de0e1a95a8..3f1e0698b0caa3a16ab1de5d6c520bac151bebd2 100644
+--- a/sources/telemac2d/declarations_telemac2d.f
++++ b/sources/telemac2d/declarations_telemac2d.f
+@@ -309,10 +309,6 @@
+ !
+       TYPE(BIEF_OBJ), TARGET :: QU,QV
+ !
+-!     STORED WATER DEPTH, AND CORRECTED STORED WATER DEPTH
+-!
+-      TYPE(BIEF_OBJ), TARGET :: HSTOK,HCSTOK
+-!
+ !     SOURCE TERMS OF TRACERS
+ !
+       TYPE(BIEF_OBJ), TARGET :: SMTR
+@@ -329,10 +325,22 @@
+ !
+       TYPE(BIEF_OBJ), TARGET :: FLUXT
+ !
++!     K AND EPSILON FLUXES IN FV
++!
++      TYPE(BIEF_OBJ), TARGET :: FLUXAK,FLUXEP
++!
++!     K AND EPSILON SOURCE TERMS IN FV
++!
++      TYPE(BIEF_OBJ), TARGET :: SPK,SPE,DK,DE
++!
+ !     TRACER FLUX OF LAST ITERATION (FOR SECOND ORDER)
+ !
+       TYPE(BIEF_OBJ), TARGET :: FLUXT_OLD
+ !
++!     K-EPS FLUX OF LAST ITERATION (FOR SECOND ORDER)
++!
++      TYPE(BIEF_OBJ), TARGET :: FLUXAK_OLD,FLUXEP_OLD
++!
+ !     FLUX OF MASS FOR TRACER
+ !
+       TYPE(BIEF_OBJ), TARGET :: FLUHTEMP
+diff --git a/sources/telemac2d/diff_dt.f b/sources/telemac2d/diff_dt.f
+index cce216140c23f35a0f8f5f11e94326e2b8625654..f2583bd6448df87a66fb54901a8b4a86067dc6d6 100644
+--- a/sources/telemac2d/diff_dt.f
++++ b/sources/telemac2d/diff_dt.f
+@@ -197,7 +197,7 @@
+               VNY=MESH%YNEBOR%R(K+NPTFR)
+               VNL(K)=SQRT(VNX**2+VNY**2)
+ !
+-              AUX = VISC(K)*VNL(K)/(SQRT(V2DPAR%R(IS))*RELAX)
++              AUX = VISC(IS)*VNL(K)/(SQRT(V2DPAR%R(IS))*RELAX)
+ !             FOR LIMITATION OF THE TIME STEP
+               SAUX(IS) = SAUX(IS) + AUX
+             ENDIF
+diff --git a/sources/telemac2d/diffusion_flux_fv.f b/sources/telemac2d/diffusion_flux_fv.f
+index c1662eabb708b22cc74d6bf31bc4c411431c2af5..922dd807ecc042b60815df84e128c83bd5dcfcb5 100644
+--- a/sources/telemac2d/diffusion_flux_fv.f
++++ b/sources/telemac2d/diffusion_flux_fv.f
+@@ -410,7 +410,7 @@
+               VNY=MESH%YNEBOR%R(K+NPTFR)
+               VNL(K)=SQRT(VNX**2+VNY**2)
+ !
+-              AUX = VISC(K)*VNL(K)/(SQRT(V2DPAR%R(IS))*RELAX)
++              AUX = VISC(IS)*VNL(K)/(SQRT(V2DPAR%R(IS))*RELAX)
+               CE(IS) = CE(IS) + AUX*H%R(IS)*(VBORD(K)-VARD(IS))
+ !             FOR LIMITATION OF THE TIME STEP
+             ENDIF
+diff --git a/sources/telemac2d/diffusion_flux_fv_tensor.f b/sources/telemac2d/diffusion_flux_fv_tensor.f
+new file mode 100644
+index 0000000000000000000000000000000000000000..c02543d6d6857896bcb41afb4448dab42c83e4cb
+--- /dev/null
++++ b/sources/telemac2d/diffusion_flux_fv_tensor.f
+@@ -0,0 +1,129 @@
++!> @brief Diffusion terms with a tensor diffusivity (Elder's model),
++!!        explicit P1 finite element scheme of DIFFUSION_FLUX_FV
++!!
++!! DIFFUSION_FLUX_FV takes one diffusivity per node. Elder's model
++!! (DISPER) gives a tensor per node, with a longitudinal and a
++!! transverse coefficient along the flow. This routine is the explicit
++!! P1 scheme of DIFFUSION_FLUX_FV (scheme 1, the default of
++!! FINITE VOLUME SCHEME FOR VELOCITY DIFFUSION) with the flux
++!! (K grad VAR) . grad(PHI_I) in place of NU grad VAR . grad(PHI_I).
++!! With KXX = KYY and KXY = 0 it gives DIFFUSION_FLUX_FV scheme 1.
++!!
++!! @param[in]     IKLE    NUMBERING OF NODES IN THE TRIANGLE
++!! @param[in]     VAR     PRIMITIVE VARIABLE FOR DIFFUSION
++!! @param[in]     DPX     GRADIENTS OF THE BASIS FUNCTIONS PER ELEMENT
++!! @param[in]     DPY     GRADIENTS OF THE BASIS FUNCTIONS PER ELEMENT
++!! @param[in,out] CE      FLUX AT TIME N
++!! @param[in]     KXX     DIFFUSIVITY, XX COMPONENT
++!! @param[in]     KYY     DIFFUSIVITY, YY COMPONENT
++!! @param[in]     KXY     DIFFUSIVITY, XY COMPONENT
++!! @param[in]     LIVAR   TYPE OF BOUNDARY CONDITIONS
++!! @param[in]     VBORD   IMPOSED BOUNDARY VALUE FOR DIRICHLET BC
++      SUBROUTINE DIFFUSION_FLUX_FV_TENSOR
++     &(IKLE,VAR,DPX,DPY,CE,KXX,KYY,KXY,LIVAR,VBORD)
++!
++      USE BIEF
++      USE BIEF_DEF, ONLY: NCSIZE
++      USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,MESH,V2DPAR,
++     &                                 NPTFR,H,EPS_FV,BNDTYP
++      USE INTERFACE_TELEMAC2D, EX_DIFFUSION_FLUX_FV_TENSOR =>
++     &                         DIFFUSION_FLUX_FV_TENSOR
++      USE DECLARATIONS_TELEMAC, ONLY: KDIR
++      USE DECLARATIONS_SPECIAL
++      IMPLICIT NONE
++!
++!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
++!
++      INTEGER, INTENT(IN)             :: IKLE(NELEM,3)
++      INTEGER, INTENT(IN)             :: LIVAR(NPTFR)
++      DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN)
++      DOUBLE PRECISION, INTENT(IN)    :: DPX(3,NELEM),DPY(3,NELEM)
++      DOUBLE PRECISION, INTENT(IN)    :: VAR(NPOIN)
++      DOUBLE PRECISION, INTENT(IN)    :: KXX(NPOIN),KYY(NPOIN)
++      DOUBLE PRECISION, INTENT(IN)    :: KXY(NPOIN)
++      DOUBLE PRECISION, INTENT(IN)    :: VBORD(NPTFR)
++!
++!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
++!
++      INTEGER :: JT,N1,N2,N3,IS,K
++      DOUBLE PRECISION :: AIRJ,DJX,DJY,AXX,AYY,AXY,FX,FY,AUX,VNX,VNY
++      DOUBLE PRECISION :: H12,H23,H31
++      DOUBLE PRECISION :: VARD(NPOIN),TMPF(NPOIN)
++      DOUBLE PRECISION, PARAMETER :: RELAX = 0.25D0
++!
++!-----------------------------------------------------------------------
++!
++      CALL OV('X=0     ',X=CE, DIM1=NPOIN)
++      VARD(:) = VAR(:)
++      TMPF(:) = 1.D0
++!
++!     DIRICHLET VALUES IN THE GRADIENT (BNDTYP 2), AS IN
++!     DIFFUSION_FLUX_FV
++!
++      IF(BNDTYP.EQ.2) THEN
++        DO K=1,NPTFR
++          IS = MESH%NBOR%I(K)
++          IF(LIVAR(K).EQ.KDIR) THEN
++            VARD(IS) = VBORD(K)
++            TMPF(IS) = 0.D0
++          ENDIF
++        ENDDO
++      ENDIF
++!
++      DO JT=1,NELEM
++        N1 = IKLE(JT,1)
++        N2 = IKLE(JT,2)
++        N3 = IKLE(JT,3)
++        IF((H%R(N1).GT.EPS_FV).AND.
++     &     (H%R(N2).GT.EPS_FV).AND.
++     &     (H%R(N3).GT.EPS_FV)) THEN
++          AIRJ = MESH%SURFAC%R(JT)
++!         GRADIENT OF VAR ON THE TRIANGLE
++          DJX = VARD(N1)*DPX(1,JT)+VARD(N2)*DPX(2,JT)
++     &         +VARD(N3)*DPX(3,JT)
++          DJY = VARD(N1)*DPY(1,JT)+VARD(N2)*DPY(2,JT)
++     &         +VARD(N3)*DPY(3,JT)
++!         INTEGRAL OF H * K ON THE TRIANGLE, SAME QUADRATURE AS
++!         DIFFUSION_FLUX_FV FOR EACH COMPONENT
++          H12 = H%R(N1)+H%R(N2)
++          H23 = H%R(N2)+H%R(N3)
++          H31 = H%R(N3)+H%R(N1)
++          AXX = (H12*(KXX(N1)+KXX(N2))+H23*(KXX(N2)+KXX(N3))
++     &          +H31*(KXX(N3)+KXX(N1)))*AIRJ/12.D0
++          AYY = (H12*(KYY(N1)+KYY(N2))+H23*(KYY(N2)+KYY(N3))
++     &          +H31*(KYY(N3)+KYY(N1)))*AIRJ/12.D0
++          AXY = (H12*(KXY(N1)+KXY(N2))+H23*(KXY(N2)+KXY(N3))
++     &          +H31*(KXY(N3)+KXY(N1)))*AIRJ/12.D0
++!         FLUX VECTOR (H K GRAD VAR) INTEGRATED ON THE TRIANGLE
++          FX = AXX*DJX+AXY*DJY
++          FY = AXY*DJX+AYY*DJY
++          CE(N1) = CE(N1) - TMPF(N1)*(FX*DPX(1,JT)+FY*DPY(1,JT))
++          CE(N2) = CE(N2) - TMPF(N2)*(FX*DPX(2,JT)+FY*DPY(2,JT))
++          CE(N3) = CE(N3) - TMPF(N3)*(FX*DPX(3,JT)+FY*DPY(3,JT))
++        ENDIF
++      ENDDO
++!
++!     WEAK DIRICHLET CONDITION (BNDTYP 1), AS IN DIFFUSION_FLUX_FV,
++!     WITH THE MEAN OF THE TWO DIAGONAL COMPONENTS
++!
++      IF(BNDTYP.EQ.1) THEN
++        DO K=1,NPTFR
++          IS = MESH%NBOR%I(K)
++          IF(LIVAR(K).EQ.KDIR) THEN
++            VNX = MESH%XNEBOR%R(K+NPTFR)
++            VNY = MESH%YNEBOR%R(K+NPTFR)
++            AUX = 0.5D0*(KXX(IS)+KYY(IS))*SQRT(VNX**2+VNY**2)
++     &            /(SQRT(V2DPAR%R(IS))*RELAX)
++            CE(IS) = CE(IS) + AUX*H%R(IS)*(VBORD(K)-VARD(IS))
++          ENDIF
++        ENDDO
++      ENDIF
++!
++      IF(NCSIZE.GT.1) THEN
++        CALL PARCOM2(CE,CE,CE,NPOIN,1,2,1,MESH)
++      ENDIF
++!
++!-----------------------------------------------------------------------
++!
++      RETURN
++      END
+diff --git a/sources/telemac2d/diffusion_fv.f b/sources/telemac2d/diffusion_fv.f
+index b956485fbf687b4a736678ef0f7afdbe0d6516c3..89a2d137fc0f0270b43200ea7caa318999681e23 100644
+--- a/sources/telemac2d/diffusion_fv.f
++++ b/sources/telemac2d/diffusion_fv.f
+@@ -1,21 +1,24 @@
+ !> @brief PARSER TO CALL THE DIFFUSION ROUTINE.
+ !!
+-!! @param[in,out] CE    FLUX AT TIME N
+-!! @param[in,out] FLUXT FLUX FOR TRACER AT TIME N
+-!! @param[in]     IVIS  OPTION FOR THE DIFFUSION OF VELOCITIES
+-!! @param[in]     FLBOR BOUNDARY MASS FLUXES
+-!! @param[in]     W     WORKING TABLE
+-!! @param[in,out] DJX   GRADIENT PER TRIANGLE
+-!! @param[in,out] DJY   GRADIENT PER TRIANGLE
+-!! @param[in,out] DX    GRADIENTS AT NODES
+-!! @param[in,out] DY    GRADIENTS AT NODES
+-!! @param[in,out] DJXT  TRACER GRADIENTS PER TRIANGLES
+-!! @param[in,out] DJYT  TRACER GRADIENTS PER TRIANGLES
+-!! @param[in,out] DXT   TRACER GRADIENTS AT THE NODES
+-!! @param[in,out] DYT   TRACER GRADIENTS AT THE NODES
++!! @param[in,out] CE     FLUX AT TIME N
++!! @param[in,out] FLUXT  FLUX FOR TRACER AT TIME N
++!! @param[in]     IVIS   OPTION FOR THE DIFFUSION OF VELOCITIES
++!! @param[in]     FLBOR  BOUNDARY MASS FLUXES
++!! @param[in]     W      WORKING TABLE
++!! @param[in,out] DJX    GRADIENT PER TRIANGLE
++!! @param[in,out] DJY    GRADIENT PER TRIANGLE
++!! @param[in,out] DX     GRADIENTS AT NODES
++!! @param[in,out] DY     GRADIENTS AT NODES
++!! @param[in,out] DJXT   TRACER GRADIENTS PER TRIANGLES
++!! @param[in,out] DJYT   TRACER GRADIENTS PER TRIANGLES
++!! @param[in,out] DXT    TRACER GRADIENTS AT THE NODES
++!! @param[in,out] DYT    TRACER GRADIENTS AT THE NODES
++!! @param[in,out] FLUXAK K FLUX
++!! @param[in,out] FLUXEP EPSILON FLUX
++!! @param[in]     LIMKEP TYPES OF BOUNDARY CONDITIONS ON K AND EPSILON
+       SUBROUTINE DIFFUSION_FV
+-     &(CE,FLUXT,IVIS,FLBOR,
+-     & W,DJX,DJY,DX,DY,DJXT,DJYT,DXT,DYT)
++     &(CE,FLUXT,IVIS,FLBOR,W,DJX,DJY,DX,DY,DJXT,DJYT,DXT,DYT,FLUXAK,
++     & FLUXEP,LIMKEP)
+ !
+       USE BIEF
+       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KDDL,KLOG,KSORT,
+@@ -24,7 +27,9 @@
+      &                                 PROPNU,MVISUV,MVIST,NTRAC,DIFNU,
+      &                                 DIFT,LIMTRA,LITBOR,LIUBOR,
+      &                                 TBOR,UBOR,VBOR,VISC,ALRTPF,
+-     &                                 V2DPAR,NELMAX,OPTRTPF,NELEM
++     &                                 V2DPAR,NELMAX,OPTRTPF,NELEM,
++     &                                 ITURB,AK,EP,KBOR,EBOR,SIGMAK,
++     &                                 SIGMAE,VISCT,VISCSA,LIMSA,NUBOR
+       USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS,KIN_MICROPOL,IND_SF,
+      &                               IND_CSF, IND_CSF2
+       USE INTERFACE_TELEMAC2D, EX_DIFF_FV => DIFFUSION_FV
+@@ -40,22 +45,27 @@
+       DOUBLE PRECISION, INTENT(INOUT) :: DXT(NPOIN),DYT(NPOIN)
+       DOUBLE PRECISION, INTENT(INOUT) :: DJXT(NELEM),DJYT(NELEM)
+       DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN,3)
+-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUXT
++      INTEGER, INTENT(INOUT)          :: LIMKEP(NPTFR,2)
++      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUXT,FLUXAK,FLUXEP
+       TYPE(BIEF_OBJ), INTENT(IN)      :: FLBOR
+ !
+ !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+ !
+-      INTEGER I,ITRAC,K,IS
++      INTEGER I,ITRAC,K,IS,NPX
+       INTEGER CLT(NPTFR),LIDU(NPTFR),LIDV(NPTFR)
+       DOUBLE PRECISION FLUX(NPOIN)
+       DOUBLE PRECISION TDBOR(NPTFR),DIFNUT(NPOIN)
++      DOUBLE PRECISION KDBOR(NPTFR),EDBOR(NPOIN)
+       DOUBLE PRECISION DXUTEMP(NPOIN),DYUTEMP(NPOIN)
+       DOUBLE PRECISION DXVTEMP(NPOIN),DYVTEMP(NPOIN)
++      DOUBLE PRECISION VISC_K(NPOIN),VISC_E(NPOIN)
+ !
+ !     ********************
+ !     DIFFUSION ON U AND V
+ !     ********************
+-      IF(IVIS.NE.0.AND.PROPNU.NE.0.D0) THEN
++!     WITH A TURBULENCE MODEL, VISC HOLDS THE EDDY VISCOSITY EVEN
++!     WHEN THE MOLECULAR VISCOSITY PROPNU IS ZERO
++      IF(IVIS.NE.0.AND.(PROPNU.NE.0.D0.OR.ITURB.NE.1)) THEN
+ !
+ !       SET BOUNDARY CONDITION FOR THE DIFFUSION OF VELOCITY
+         DO K=1,NPTFR
+@@ -82,6 +92,25 @@
+           DYVTEMP(I) = DY(3,I)
+         ENDDO
+ !
++!       ELDER (ITURB 2): VISC IS A TENSOR XX, YY, XY (DISPER),
++!       DIFFUSED WITH THE EXPLICIT P1 SCHEME (INIT_FV CHECKS MVISUV)
++        IF(ITURB.EQ.2) THEN
++          NPX = VISC%MAXDIM1
++          CALL DIFFUSION_FLUX_FV_TENSOR(IKLE%I,U%R,MESH%DPX%R,
++     &         MESH%DPY%R,FLUX,VISC%R(1:NPOIN),
++     &         VISC%R(NPX+1:NPX+NPOIN),VISC%R(2*NPX+1:2*NPX+NPOIN),
++     &         LIDU,UBOR%R)
++          DO I=1,NPOIN
++            CE(I,2) = CE(I,2) + FLUX(I)
++          ENDDO
++          CALL DIFFUSION_FLUX_FV_TENSOR(IKLE%I,V%R,MESH%DPX%R,
++     &         MESH%DPY%R,FLUX,VISC%R(1:NPOIN),
++     &         VISC%R(NPX+1:NPX+NPOIN),VISC%R(2*NPX+1:2*NPX+NPOIN),
++     &         LIDV,VBOR%R)
++          DO I=1,NPOIN
++            CE(I,3) = CE(I,3) + FLUX(I)
++          ENDDO
++        ELSE
+ !       COMPUTE DIFFUSION FLUX ON U
+         CALL DIFFUSION_FLUX_FV(IKLE%I,U%R,MESH%DPX%R,MESH%DPY%R,FLUX,
+      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
+@@ -100,11 +129,18 @@
+         DO I=1,NPOIN
+           CE(I,3) = CE(I,3) + FLUX(I)
+         ENDDO
++        ENDIF
+       ENDIF
+ !
+ !     **************
+ !     DIFFUSION ON T
+ !     **************
++      IF(ITURB.EQ.3) THEN
++        DO I=1,NPOIN
++          DIFNUT(I) = VISC%R(I)
++        ENDDO
++      ENDIF
++!
+       IF(NTRAC.GT.0.AND.DIFT) THEN
+         DO ITRAC=1,NTRAC
+ !
+@@ -120,9 +156,17 @@
+             ENDIF
+           ENDIF
+ !
+-          DO I=1,NPOIN
+-            DIFNUT(I) = DIFNU(ITRAC)
+-          ENDDO
++          IF(ITURB.EQ.1) THEN
++            DO I=1,NPOIN
++              DIFNUT(I) = DIFNU(ITRAC)
++            ENDDO
++          ELSEIF(ITURB.NE.3.AND.ITURB.NE.2) THEN
++!           SMAGORINSKY, MIXING LENGTH, SPALART-ALLMARAS: VISCT FROM
++!           TELEMAC2D_FV, EDDY VISCOSITY + DIFNU - PROPNU (PRANDTL 1)
++            DO I=1,NPOIN
++              DIFNUT(I) = VISCT%ADR(ITRAC)%P%R(I)
++            ENDDO
++          ENDIF
+ 
+ !         SET BOUNDARY CONDITION FOR THE DIFFUSION OF TRACERS
+           DO K=1,NPTFR
+@@ -166,12 +210,22 @@
+ !
+ !         FOR SECOND ORDER
+           IF(OPTRTPF.EQ.2) THEN
+-            CALL GRADNODT(NPOIN,NELMAX,IKLE%I,MESH%SURFAC%R,V2DPAR%R,
++            CALL GRADNODT(NPOIN,NELEM,IKLE%I,MESH%SURFAC%R,V2DPAR%R,
+      &                    TN%ADR(ITRAC)%P%R,MESH%DPX%R,MESH%DPY%R,
+      &                    DJXT,DJYT,DXT,DYT,MESH)
+           ENDIF
+ !
+ !         COMPUTE DIFFUSION FLUX ON TRACER
++          IF(ITURB.EQ.2) THEN
++!           ELDER: VISCT IS A TENSOR XX, YY, XY
++            NPX = VISCT%ADR(ITRAC)%P%MAXDIM1
++            CALL DIFFUSION_FLUX_FV_TENSOR(IKLE%I,TN%ADR(ITRAC)%P%R,
++     &           MESH%DPX%R,MESH%DPY%R,FLUX,
++     &           VISCT%ADR(ITRAC)%P%R(1:NPOIN),
++     &           VISCT%ADR(ITRAC)%P%R(NPX+1:NPX+NPOIN),
++     &           VISCT%ADR(ITRAC)%P%R(2*NPX+1:2*NPX+NPOIN),
++     &           LIMTRA%I,TDBOR)
++          ELSE
+           CALL DIFFUSION_FLUX_FV(IKLE%I,TN%ADR(ITRAC)%P%R,MESH%DPX%R,
+      &                           MESH%DPY%R,FLUX,MESH%VNOIN%R,
+      &                           MESH%ELTSEG%I,MESH%NUBO%I,
+@@ -179,11 +233,72 @@
+      &                           MVIST(ITRAC),DIFNUT,
+      &                           MESH%COORDR%R,ALRTPF%R,
+      &                           LIMTRA%I,TDBOR,DXT,DYT)
++          ENDIF
+           DO I=1,NPOIN
+             FLUXT%ADR(ITRAC)%P%R(I) = FLUXT%ADR(ITRAC)%P%R(I) + FLUX(I)
+           ENDDO
+         ENDDO
+       ENDIF
++!
++      IF(ITURB.EQ.3) THEN
++!       DIFFUSION FOR K
++        IF(OPTRTPF.EQ.2) THEN
++          CALL GRADNODT(NPOIN,NELEM,IKLE%I,MESH%SURFAC%R,V2DPAR%R,
++     &                  AK%R,MESH%DPX%R,MESH%DPY%R,
++     &                  DJXT,DJYT,DXT,DYT,MESH)
++        ENDIF
++        DO I=1,NPOIN
++          VISC_K(I) = VISC%R(I)/SIGMAK
++        ENDDO
++        CALL DIFFUSION_FLUX_FV(IKLE%I,AK%R,MESH%DPX%R,MESH%DPY%R,FLUX,
++     &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
++     &                         MESH%IFABOR%I,1,VISC_K,MESH%COORDR%R,
++     &                         ALRTPF%R,LIMKEP(:,1),KBOR%R,DXT,DYT)
++        DO I=1,NPOIN
++          FLUXAK%R(I) = FLUXAK%R(I) + FLUX(I)
++        ENDDO
++!       DIFFUSION FOR EPSILON
++        IF(OPTRTPF.EQ.2) THEN
++          CALL GRADNODT(NPOIN,NELEM,IKLE%I,MESH%SURFAC%R,V2DPAR%R,
++     &                  EP%R,MESH%DPX%R,MESH%DPY%R,
++     &                  DJXT,DJYT,DXT,DYT,MESH)
++        ENDIF
++        DO I=1,NPOIN
++          VISC_E(I) = VISC%R(I)/SIGMAE
++        ENDDO
++        CALL DIFFUSION_FLUX_FV(IKLE%I,EP%R,MESH%DPX%R,MESH%DPY%R,FLUX,
++     &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
++     &                         MESH%IFABOR%I,1,VISC_E,MESH%COORDR%R,
++     &                         ALRTPF%R,LIMKEP(:,2),EBOR%R,DXT,DYT)
++        DO I=1,NPOIN
++          FLUXEP%R(I) = FLUXEP%R(I) + FLUX(I)
++        ENDDO
++      ENDIF
++!
++!     ********************************************
++!     DIFFUSION OF NU TILDE (SPALART-ALLMARAS)
++!     ********************************************
++!     COEFFICIENT (PROPNU + NU TILDE)/SIGMA, 1/SIGMA = 3/2 AS IN
++!     SPALART_ALLMARAS. FLUXAK CARRIES THE FLUX OF NU TILDE.
++!
++      IF(ITURB.EQ.6) THEN
++        IF(OPTRTPF.EQ.2) THEN
++          CALL GRADNODT(NPOIN,NELEM,IKLE%I,MESH%SURFAC%R,V2DPAR%R,
++     &                  VISCSA%R,MESH%DPX%R,MESH%DPY%R,
++     &                  DJXT,DJYT,DXT,DYT,MESH)
++        ENDIF
++        DO I=1,NPOIN
++          VISC_K(I) = 1.5D0*(PROPNU+VISCSA%R(I))
++        ENDDO
++        CALL DIFFUSION_FLUX_FV(IKLE%I,VISCSA%R,MESH%DPX%R,MESH%DPY%R,
++     &                         FLUX,MESH%VNOIN%R,MESH%ELTSEG%I,
++     &                         MESH%NUBO%I,MESH%IFABOR%I,1,VISC_K,
++     &                         MESH%COORDR%R,ALRTPF%R,LIMSA%I(1:NPTFR),
++     &                         NUBOR%R,DXT,DYT)
++        DO I=1,NPOIN
++          FLUXAK%R(I) = FLUXAK%R(I) + FLUX(I)
++        ENDDO
++      ENDIF
+ !
+ !-----------------------------------------------------------------------
+ !
+diff --git a/sources/telemac2d/flusrc.f b/sources/telemac2d/flusrc.f
+index e349574b45562374396fece3e65329c39ec3c976..db32f5ad8d01e4713fe9314c1292e7fdb206ae37 100644
+--- a/sources/telemac2d/flusrc.f
++++ b/sources/telemac2d/flusrc.f
+@@ -18,7 +18,8 @@
+      &(IEL1,IEL2,ISEGIN,VNOIN,W,HDZ1,HDZ2,HDXZ1,HDYZ1,HDXZ2,HDYZ2,EPS)
+ !
+       USE DECLARATIONS_SPECIAL
+-      USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NSEG,GRAV,ZF,X,Y
++      USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NSEG,GRAV,ZF,X,Y,
++     &                                  EPS_FV
+       IMPLICIT NONE
+ !
+ !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+@@ -329,12 +330,21 @@
+ !       TESTEST
+       ENDIF
+ !       TESTEST
+-      HDZ1 =HDZ1 *A1/CT2
+-      HDXZ1=HDXZ1*A1/CT2
+-      HDYZ1=HDYZ1*A1/CT2
+-      HDZ2 =HDZ2 *A2/CT2
+-      HDXZ2=HDXZ2*A2/CT2
+-      HDYZ2=HDYZ2*A2/CT2
++      IF(CT2.GT.EPS_FV) THEN
++        HDZ1 =HDZ1 *A1/CT2
++        HDXZ1=HDXZ1*A1/CT2
++        HDYZ1=HDYZ1*A1/CT2
++        HDZ2 =HDZ2 *A2/CT2
++        HDXZ2=HDXZ2*A2/CT2
++        HDYZ2=HDYZ2*A2/CT2
++      ELSE
++        HDZ1 = 0.D0
++        HDXZ1= 0.D0
++        HDYZ1= 0.D0
++        HDZ2 = 0.D0
++        HDXZ2= 0.D0
++        HDYZ2= 0.D0
++      ENDIF
+ !
+ !!++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ !
+diff --git a/sources/telemac2d/flux_roe.f b/sources/telemac2d/flux_roe.f
+index 771cedb598ac65e2a5c9330e6f5319b9ec01514b..83f01e67fddf4bf402234fbb4bb7a9b6d7753125 100644
+--- a/sources/telemac2d/flux_roe.f
++++ b/sources/telemac2d/flux_roe.f
+@@ -128,11 +128,12 @@
+ !   --->    COMPUTES TOTAL LOCAL FLUX
+ !           --------------------------
+ !
+-          SA = PS * RLAMBM / (2.D0 * CT2 )
+-          FLX(1)= FLX(1)+SA*T(1)
+-          FLX(2)= FLX(2)+SA*T(2)
+-          FLX(3)= FLX(3)+SA*T(3)
+-!
++          IF (CT2.GT.EPS_FV) THEN
++            SA = PS * RLAMBM / (2.D0 * CT2 )
++            FLX(1)= FLX(1)+SA*T(1)
++            FLX(2)= FLX(2)+SA*T(2)
++            FLX(3)= FLX(3)+SA*T(3)
++          ENDIF
+ !
+         ENDIF
+ !           -----
+@@ -203,10 +204,12 @@
+ !   --->    COMPUTES TOTAL LOCAL FLUX
+ !           --------------------------
+ !
+-          SA = - PS * RLAMBP / (2.D0 * CT2 )
+-          FLX(1)= FLX(1)+SA*T(1)
+-          FLX(2)= FLX(2)+SA*T(2)
+-          FLX(3)= FLX(3)+SA*T(3)
++          IF (CT2.GT.EPS_FV) THEN
++            SA = - PS * RLAMBP / (2.D0 * CT2 )
++            FLX(1)= FLX(1)+SA*T(1)
++            FLX(2)= FLX(2)+SA*T(2)
++            FLX(3)= FLX(3)+SA*T(3)
++          ENDIF
+ !
+         ENDIF
+ !           -----
+diff --git a/sources/telemac2d/flux_trac.f b/sources/telemac2d/flux_trac.f
+index f932a58738f0734b912f79eb749279f9f6090fbe..8a25ed06a3c484da586ad364c3727712f543bde7 100644
+--- a/sources/telemac2d/flux_trac.f
++++ b/sources/telemac2d/flux_trac.f
+@@ -1,28 +1,34 @@
+ !> @brief COMPUTES TRACER FLUXES.
+ !!
+-!! @param[in]     NUBO    GLOBAL INDICES OF EDGE EXTREMITIES
+-!! @param[in]     IKLE    NUMBERING OF NODES IN THE TRIANGLES
+-!! @param[in,out] FLUTENT TRACER FLUX AT THE INLET
+-!! @param[in,out] FLUTSOR TRACER FLUX AT THE OUTLET
+-!! @param[in]     CMI     COORDINATES OF MIDDLE PONTS OF EDGES
+-!! @param[in,out] DJXT    GRADIENTS PER TRIANGLES
+-!! @param[in,out] DJYT    GRADIENTS PER TRIANGLES
+-!! @param[in,out] DXT     GRADIENTS AT THE NODES
+-!! @param[in,out] DYT     GRADIENTS AT THE NODES
+-!! @param[in]     DPX     GRADIENTS OF P1 BASE FUNCTIONS
+-!! @param[in]     DPY     GRADIENTS OF P1 BASE FUNCTIONS
+-!! @param[in,out] BETA    COEFFICIENT OF EXTRAPOLATION FOR ORDRE2
+-!! @param[in]     DSZ     VARIATION OF Z FOR ORDRE 2
+-!! @param[in]     AIRST   AREA OF SUB-TRIANGLES (SECOND ORDER)
+-!! @param[in]     HC      STOCKED H RECONSTRUCTED FOR ORDRE 2
+-!! @param[in,out] FLUXT   FLUX FOR TRACER AT TIME N
+-!! @param[in]     ELTSEG  SEGMENT CONPOSING AN ELEMENT
+-!! @param[in]     IFABOR  ELEMENTS BEHIND THE EDGES OF A TRIANGLE
+-!! @param[in]     VNOCL   NORMAL VECTOR TO THE INTERFACE
+-!! @param[in]     FLBOR   BOUNDARY MASS FLUXES
++!! @param[in]     NUBO     GLOBAL INDICES OF EDGE EXTREMITIES
++!! @param[in]     IKLE     NUMBERING OF NODES IN THE TRIANGLES
++!! @param[in,out] FLUTENT  TRACER FLUX AT THE INLET
++!! @param[in,out] FLUTSOR  TRACER FLUX AT THE OUTLET
++!! @param[in]     CMI      COORDINATES OF MIDDLE PONTS OF EDGES
++!! @param[in,out] DJXT     GRADIENTS PER TRIANGLES
++!! @param[in,out] DJYT     GRADIENTS PER TRIANGLES
++!! @param[in,out] DXT      GRADIENTS AT THE NODES
++!! @param[in,out] DYT      GRADIENTS AT THE NODES
++!! @param[in]     DPX      GRADIENTS OF P1 BASE FUNCTIONS
++!! @param[in]     DPY      GRADIENTS OF P1 BASE FUNCTIONS
++!! @param[in,out] BETA     COEFFICIENT OF EXTRAPOLATION FOR ORDRE2
++!! @param[in]     DSZ      VARIATION OF Z FOR ORDRE 2
++!! @param[in]     AIRST    AREA OF SUB-TRIANGLES (SECOND ORDER)
++!! @param[in]     HC       STOCKED H RECONSTRUCTED FOR ORDRE 2
++!! @param[in,out] FLUXT    FLUX FOR TRACER AT TIME N
++!! @param[in]     ELTSEG   SEGMENT CONPOSING AN ELEMENT
++!! @param[in]     IFABOR   ELEMENTS BEHIND THE EDGES OF A TRIANGLE
++!! @param[in]     VNOCL    NORMAL VECTOR TO THE INTERFACE
++!! @param[in]     FLBOR    BOUNDARY MASS FLUXES
++!! @param[in]     ITRAC    TRACER INDEX
++!! @param[in]     TN       TRACER AT TIME N
++!! @param[in]     FLUHTEMP FLUX OF MASS FOR TRACER
++!! @param[in]     LITBOR   TYPES OF BOUNDARY CONDITIONS ON TRACERS
++!! @param[in]     TBOR     PRESCRIBED VALUES ON BOUNDARIES FOR TRACERS
+       SUBROUTINE FLUX_TRAC
+      &(NUBO,IKLE,FLUTENT,FLUTSOR,CMI,DJXT,DJYT,DXT,DYT,DPX,DPY,BETA,
+-     & DSZ,AIRST,HC,FLUXT,ELTSEG,IFABOR,VNOCL,FLBOR)
++     & DSZ,AIRST,HC,FLUXT,ELTSEG,IFABOR,VNOCL,FLBOR,ITRAC,TN,FLUHTEMP,
++     & LITBOR,TBOR)
+ !
+       USE BIEF
+       USE INTERFACE_TELEMAC2D, EX_FLUX_TRAC => FLUX_TRAC
+@@ -31,32 +37,33 @@
+      &                                 DSM_MT,CORRT_MT,GRADI_MT,SORDER,
+      &                                 GRADJ_MT,GRADJI_MT,GRADIJ_MT,
+      &                                 DEJA_MT,NPOIN,NELMAX,NTRAC,ILIMT,
+-     &                                 LITBOR,X,Y,V2DPAR,MESH,ZF,
+-     &                                 H,TN,TBOR,FLUHTEMP
++     &                                 X,Y,V2DPAR,MESH,ZF,H,NELEM
+       USE DECLARATIONS_TELEMAC, ONLY: KENT,COUPLING
+       USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS,KIN_MICROPOL,IND_SF,
+      &                               IND_CSF, IND_CSF2
+       USE DECLARATIONS_SPECIAL
++      USE FV_GPU
+       IMPLICIT NONE
+ !
+ !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+ !
+-      INTEGER, INTENT(IN) :: NUBO(2,NSEG),IKLE(NELMAX,3)
++      INTEGER, INTENT(IN) :: NUBO(2,NSEG),IKLE(NELMAX,3),ITRAC
+       INTEGER, INTENT(IN)             :: ELTSEG(NELMAX,3)
+       INTEGER, INTENT(IN)             :: IFABOR(NELMAX,3)
+-      DOUBLE PRECISION, INTENT(INOUT) :: FLUTENT(*),FLUTSOR(*)
++      DOUBLE PRECISION, INTENT(INOUT) :: FLUTENT,FLUTSOR
+       DOUBLE PRECISION, INTENT(IN)    :: DSZ(2,*)
+       DOUBLE PRECISION, INTENT(IN)    :: DPX(3,NELMAX),DPY(3,NELMAX)
+       DOUBLE PRECISION, INTENT(IN)    :: CMI(2,*),AIRST(2,*)
+       DOUBLE PRECISION, INTENT(INOUT) :: DJXT(*),DJYT(*),DXT(*),DYT(*)
+       DOUBLE PRECISION, INTENT(INOUT) :: BETA
+       DOUBLE PRECISION, INTENT(IN)    :: VNOCL(3,NSEG),HC(2,*)
++      INTEGER, INTENT(IN)             :: LITBOR(*)
+       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUXT
+-      TYPE(BIEF_OBJ), INTENT(IN)      :: FLBOR
++      TYPE(BIEF_OBJ), INTENT(IN)      :: FLBOR,TN,FLUHTEMP,TBOR
+ !
+ !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+ !
+-      INTEGER IS,K,NSG,NUBO1,NUBO2,J,ERR,I,IEL,ITRAC
++      INTEGER IS,K,NSG,NUBO1,NUBO2,J,ERR,I,IEL
+ !
+       DOUBLE PRECISION ZF1,ZF2,FLUT,HI0,HJ0,AIX,AIY,AJX,AJY,AMDS
+       DOUBLE PRECISION FLU11,FLU41,UAS41,UAS42,DSZ1,DSZ2
+@@ -67,20 +74,16 @@
+       LOGICAL, ALLOCATABLE ::   YESNO(:)
+ !
+ !-----------------------------------------------------------------------
+-!     LOOP ON TRACERS
+-      DO ITRAC=1,NTRAC
+ !
+-!-----------------------------------------------------------------------
+-!
+-        IF(INCLUS(COUPLING,'WAQTEL')) THEN
+-          IF(7*INT(WAQPROCESS/7).EQ.WAQPROCESS) THEN
+-            IF(ITRAC.EQ.IND_SF.OR.ITRAC.EQ.IND_CSF.OR.
+-     &         (KIN_MICROPOL.EQ.2.AND.ITRAC.EQ.IND_CSF2)) THEN
+-              CALL OS('X=0     ', X=FLUXT%ADR(ITRAC)%P)
+-              CYCLE
+-            ENDIF
++      IF(INCLUS(COUPLING,'WAQTEL')) THEN
++        IF(7*INT(WAQPROCESS/7).EQ.WAQPROCESS) THEN
++          IF(ITRAC.EQ.IND_SF.OR.ITRAC.EQ.IND_CSF.OR.
++     &       (KIN_MICROPOL.EQ.2.AND.ITRAC.EQ.IND_CSF2)) THEN
++            CALL OS('X=0     ', X=FLUXT)
++            RETURN
+           ENDIF
+         ENDIF
++      ENDIF
+ !
+ !-----------------------------------------------------------------------
+ !
+@@ -124,11 +127,32 @@
+         YESNO(I)=.FALSE.
+       ENDDO
+ !
++!     THE KERNEL OF FV_GPU ON ONE PROCESS, axqua-fv-gpu
++!
++      IF(.NOT.FVG_DONE) CALL FVG_INIT(ELTSEG,IFABOR,NELEM,NSEG)
++      IF(.NOT.FVG_MESH) CALL FVG_PIN_MESH
++      IF(FVG_ON.AND.NCSIZE.LE.1) THEN
++        IF(.NOT.FVG_TRPIN) THEN
++          FVG_TRPIN = .TRUE.
++          CALL FVG_PIN_R(DST_MT,2*NSEG,.FALSE.)
++          CALL FVG_PIN_R(DSP_MT,NPOIN,.FALSE.)
++          CALL FVG_PIN_R(DSM_MT,NPOIN,.FALSE.)
++          CALL FVG_PIN_R(CORRT_MT,NPOIN,.FALSE.)
++        ENDIF
++        CALL FVG_FLUX_TRAC(NPOIN,NELEM,NSEG,SORDER,ILIMT,IKLE,TN%R,
++     &       ZF%R,H%R,X,Y,MESH%SURFAC%R,V2DPAR%R,DPX,DPY,DJXT,DJYT,DXT,
++     &       DYT,NUBO,VNOCL,CMI,AIRST,HC,DSZ,MESH%JMI%I,FLUHTEMP%R,
++     &       DST_MT,DSP_MT,DSM_MT,CORRT_MT,FLUXT%R)
++        IF(SORDER.EQ.2) BETA = 1.D0/3.D0
++        GOTO 4000
++      ENDIF
++!
+ !     COMPUTES THE TRACER GRADIENTS BY TRIANGLE AND BY NODE
+ !     COMPUTES THE DIFFUSION TERM
+-      IF(SORDER.EQ.2) CALL GRADNODT(NPOIN,NELMAX,IKLE,
+-     &MESH%SURFAC%R,V2DPAR%R,TN%ADR(ITRAC)%P%R,DPX,DPY,DJXT,DJYT,
+-     &DXT,DYT,MESH)
++      IF(SORDER.EQ.2) THEN
++        CALL GRADNODT(NPOIN,NELEM,IKLE,MESH%SURFAC%R,V2DPAR%R,TN%R,
++     &                DPX,DPY,DJXT,DJYT,DXT,DYT,MESH)
++      ENDIF
+ !
+ !     *****************************
+ !     REBUILDS 2ND ORDER FOR TRACER
+@@ -245,13 +269,6 @@
+      &                   DEMI*AIRST(2,NSG)*HC(2,NSG)*DST_MT(2,NSG)
+               ELSE
+                 DSM_MT(NUBO2) = DSM_MT(NUBO2) -
+-     &                   DEMI*AIRST(2,NSG)*HC(2,NSG)*DST_MT(2,NSG)
+-              ENDIF
+-              IF(DST_MT(2,NSG).GE.0.D0) THEN
+-                DSP_MT(NUBO2) = DSP_MT(NUBO2) +
+-     &                   DEMI*AIRST(2,NSG)*HC(2,NSG)*DST_MT(2,NSG)
+-              ELSE
+-                DSM_MT(NUBO2) = DSM_MT(NUBO2) -
+      &                   DEMI*AIRST(2,NSG)*HC(2,NSG)*DST_MT(2,NSG)
+               ENDIF
+             ELSE ! NO PARALLELILSM OR NO INTERFACE EDGE
+@@ -342,10 +359,10 @@
+               ENDIF
+             ENDIF
+ !
+-            UAS41 = TN%ADR(ITRAC)%P%R(NUBO1)
+-            UAS42 = TN%ADR(ITRAC)%P%R(NUBO2)
++            UAS41 = TN%R(NUBO1)
++            UAS42 = TN%R(NUBO2)
+ !
+-            FLU11 = FLUHTEMP%ADR(ITRAC)%P%R(NSG)
++            FLU11 = FLUHTEMP%R(NSG)
+ !
+             IF (FLU11.GE.0.) THEN
+               IF(SORDER.EQ.2) THEN
+@@ -359,60 +376,53 @@
+               FLU41 =  UAS42 * FLU11
+             ENDIF
+ !
+-            FLUXT%ADR(ITRAC)%P%R(NUBO1) = FLUXT%ADR(ITRAC)%P%R(NUBO1)
+-     &                                  - FLU41
+-            FLUXT%ADR(ITRAC)%P%R(NUBO2) = FLUXT%ADR(ITRAC)%P%R(NUBO2)
+-     &                                  + FLU41
++            FLUXT%R(NUBO1) = FLUXT%R(NUBO1) - FLU41
++            FLUXT%R(NUBO2) = FLUXT%R(NUBO2) + FLU41
+ !
+             YESNO(NSG)=.TRUE.
+           ENDIF
+         ENDDO
+       ENDDO
+ !
+-!     FOR PARALLELILSM
+-      IF(NCSIZE.GT.1)THEN
+-        CALL PARCOM2(FLUXT%ADR(ITRAC)%P%R,
+-     &               FLUXT%ADR(ITRAC)%P%R,
+-     &               FLUXT%ADR(ITRAC)%P%R,NPOIN,1,2,1,MESH)
+-      ENDIF
+-!
+ !     *********************************
+ !     COMPUTES BOUNDARY FLUXES
+ !     *********************************
+ !
++4000  CONTINUE
+       IF(NPTFR.GT.0)THEN  ! USEFUL FOR PARALLEL CASE
+         DO K=1,NPTFR
+           IS=MESH%NBOR%I(K)
+ !
+ !         OUTLET
+           IF(FLBOR%R(K).GT.0.D0) THEN
+-            FLUT = TN%ADR(ITRAC)%P%R(IS)*FLBOR%R(K)
+-            FLUTSOR(ITRAC) = FLUTSOR(ITRAC) + FLUT
+-
+-!         INTLET
++            FLUT = TN%R(IS)*FLBOR%R(K)
++            FLUTSOR = FLUTSOR + FLUT
++!         INLET
+           ELSE
+ !           IMPOSED TRACER VALUE
+-            IF (LITBOR%ADR(ITRAC)%P%I(K).EQ.KENT) THEN
+-              FLUT = TBOR%ADR(ITRAC)%P%R(K)*FLBOR%R(K)
++            IF(LITBOR(K).EQ.KENT) THEN
++              FLUT = TBOR%R(K)*FLBOR%R(K)
+ !           FREE TRACER VALUE, TRACER IMPOSED AT THE LAST VALUE
+             ELSE
+-              FLUT = TN%ADR(ITRAC)%P%R(IS)*FLBOR%R(K)
++              FLUT = TN%R(IS)*FLBOR%R(K)
+             ENDIF
+-            FLUTENT(ITRAC) = FLUTENT(ITRAC) + FLUT
++            FLUTENT = FLUTENT + FLUT
+           ENDIF
+ !
+ !         FINAL UPDATE OF BOUNDARY FLUX
+-          FLUXT%ADR(ITRAC)%P%R(IS) = FLUXT%ADR(ITRAC)%P%R(IS) - FLUT
++          FLUXT%R(IS) = FLUXT%R(IS) - FLUT
+ !
+         ENDDO
+       ENDIF
++!
++!     FOR PARALLELISM
++      IF(NCSIZE.GT.1) THEN
++        CALL PARCOM2(FLUXT%R,FLUXT%R,FLUXT%R,NPOIN,1,2,1,MESH)
++      ENDIF
+ !
+       DEALLOCATE(YESNO)
+ !
+ !-----------------------------------------------------------------------
+-!     END OF LOOP ON TRACERS
+-      ENDDO
+-!-----------------------------------------------------------------------
+ !
+       RETURN
+       END
+diff --git a/sources/telemac2d/fv_gpu.f b/sources/telemac2d/fv_gpu.f
+new file mode 100644
+index 0000000000000000000000000000000000000000..76fdc5c113adfabab3ebfdab67d814b7a4347cf6
+--- /dev/null
++++ b/sources/telemac2d/fv_gpu.f
+@@ -0,0 +1,1172 @@
++!                   *************
++                    MODULE FV_GPU
++!                   *************
++!
++!***********************************************************************
++! TELEMAC2D
++!***********************************************************************
++!
++!brief    Finite volume kernels for graphics processors (axqua-fv-gpu).
++!+
++!+        Loops over segments instead of elements, written with OpenMP
++!+        target offload, so the same source compiles for NVIDIA
++!+        (nvfortran -mp=gpu), AMD (amdflang -fopenmp
++!+        --offload-arch=gfx...) and Intel (ifx -fiopenmp
++!+        -fopenmp-targets=spir64) graphics processors. Without OpenMP
++!+        the directives are comments and the kernels run on the
++!+        processor, which tests them with any compiler.
++!+
++!+        The kernels are used when FVG_ON is true: OpenMP finds a
++!+        device and AXQUA_FV_GPU is not 0, or AXQUA_FV_GPU is "host"
++!+        (the kernels on the processor, for testing). Otherwise the
++!+        original routines run unchanged.
++!
++!history  aXqua fork, 2026-12-10
++!+        First kernel: HYD_FV with the HLLC flux and the hydrostatic
++!+        reconstruction HROPT 1.
++!+        SECOND_ORDER (ICIN not 1) and FLUX_TRAC on one process.
++!+        The mesh, the corrections and the work arrays stay on the
++!+        device (FVG_PIN_MESH); only the state and what the host
++!+        reads afterwards cross per call.
++!+        Off in a parallel run (NCSIZE > 1), and unless the fluxes
++!+        are those of the segment kernel (HLLC, HROPT 1): with the
++!+        fluxes on the processor the other kernels would read
++!+        corrections and fluxes of the previous step. AXQUA_FV_GPU=host
++!+        asks for the processor also where a device is found; the
++!+        listing says where the kernels run (nvfortran needs
++!+        OMP_TARGET_OFFLOAD=DISABLED as well).
++!
++!***********************************************************************
++!
++      IMPLICIT NONE
++!
++!     ON: use the kernels; DONE: decided; IFACE: 1 for a segment on a
++!     subdomain interface (IFABOR -2 where HYD_FV meets it first)
++!
++      LOGICAL :: FVG_ON = .FALSE.
++      LOGICAL :: FVG_DONE = .FALSE.
++      INTEGER, ALLOCATABLE, TARGET :: FVG_IFACE(:)
++!     MESH: the mesh arrays are on the device; SYNC: the host reads
++!     the segment fluxes and interface depths (Spalart-Allmaras)
++      LOGICAL :: FVG_MESH = .FALSE.
++      LOGICAL :: FVG_SYNC = .FALSE.
++!     TRPIN: the work arrays of FLUX_TRAC are on the device
++      LOGICAL :: FVG_TRPIN = .FALSE.
++      LOGICAL :: FVG_SOPIN = .FALSE.
++!
++      CONTAINS
++!
++!                   *******************
++                    SUBROUTINE FVG_INIT
++!                   *******************
++!
++     &(ELTSEG,IFABOR,NELEM,NSEG)
++!
++!***********************************************************************
++!brief    Decides whether the kernels run and builds the segment flags.
++!***********************************************************************
++!
++      USE DECLARATIONS_SPECIAL
++      USE BIEF_DEF, ONLY: NCSIZE,IPID
++      USE DECLARATIONS_TELEMAC2D, ONLY: ICIN,HROPT
++!$    USE OMP_LIB
++      IMPLICIT NONE
++      INTEGER, INTENT(IN) :: NELEM,NSEG
++      INTEGER, INTENT(IN) :: ELTSEG(NELEM,3),IFABOR(NELEM,3)
++!
++      INTEGER IEL,I,NSG,NDEV
++      LOGICAL ONHOST
++      LOGICAL, ALLOCATABLE :: YESNO(:)
++      CHARACTER(LEN=16) :: ENV
++!
++      IF(FVG_DONE) RETURN
++      FVG_DONE = .TRUE.
++      ENV = ' '
++      CALL GET_ENVIRONMENT_VARIABLE('AXQUA_FV_GPU',ENV)
++      NDEV = 0
++!$    NDEV = OMP_GET_NUM_DEVICES()
++      FVG_ON = (NDEV.GT.0.AND.ENV.NE.'0').OR.ENV.EQ.'host'
++      IF(.NOT.FVG_ON) RETURN
++!     THE KERNELS SHARE THEIR ARRAYS ON THE DEVICE (CORRECTIONS, SEGMENT
++!     FLUXES), SO THEY RUN TOGETHER OR NOT AT ALL: ONLY WHERE THE SEGMENT
++!     KERNEL COMPUTES THE FLUXES (HLLC, HYDROSTATIC RECONSTRUCTION 1)
++      IF(ICIN.NE.4.OR.HROPT.NE.1) THEN
++        FVG_ON = .FALSE.
++        IF(IPID.EQ.0) WRITE(LU,*) 'FV_GPU: THE KERNELS NEED THE HLLC',
++     &    ' SCHEME (5) AND HYDROSTATIC RECONSTRUCTION 1: OFF'
++        RETURN
++      ENDIF
++!     THE KERNELS KEEP ARRAYS ON THE DEVICE THAT THE ROUTINES OF A
++!     PARALLEL RUN WOULD EXCHANGE BETWEEN SUBDOMAINS: ONE PROCESS ONLY
++      IF(NCSIZE.GT.1) THEN
++        FVG_ON = .FALSE.
++        IF(IPID.EQ.0) WRITE(LU,*) 'FV_GPU: ',NCSIZE,' PROCESSES, THE',
++     &    ' KERNELS RUN ON ONE PROCESS ONLY: OFF'
++        RETURN
++      ENDIF
++!
++      ALLOCATE(FVG_IFACE(NSEG),YESNO(NSEG))
++      DO NSG=1,NSEG
++        YESNO(NSG) = .FALSE.
++        FVG_IFACE(NSG) = 0
++      ENDDO
++      DO IEL=1,NELEM
++        DO I=1,3
++          NSG = ELTSEG(IEL,I)
++          IF(.NOT.YESNO(NSG)) THEN
++            IF(IFABOR(IEL,I).EQ.-2) FVG_IFACE(NSG) = 1
++            YESNO(NSG) = .TRUE.
++          ENDIF
++        ENDDO
++      ENDDO
++      DEALLOCATE(YESNO)
++!     ON THE PROCESSOR ALSO WHERE A DEVICE IS FOUND
++!$    IF(ENV.EQ.'host') CALL OMP_SET_DEFAULT_DEVICE(
++!$   &                       OMP_GET_INITIAL_DEVICE())
++!$omp target enter data map(to: FVG_IFACE)
++      IF(ENV.EQ.'host') THEN
++!       WHERE A TARGET REGION RUNS: NVFORTRAN IGNORES THE DEFAULT DEVICE
++!       AND OFFLOADS ALL THE SAME, ONLY OMP_TARGET_OFFLOAD=DISABLED HELPS
++        ONHOST = .TRUE.
++!$omp target map(from: ONHOST)
++!$      ONHOST = OMP_IS_INITIAL_DEVICE()
++!$omp end target
++        IF(ONHOST) THEN
++          WRITE(LU,*) 'FV_GPU: FINITE VOLUME KERNELS ON THE PROCESSOR'
++        ELSE
++          WRITE(LU,*) 'FV_GPU: AXQUA_FV_GPU=host, BUT THE KERNELS RUN',
++     &      ' ON THE GPU WITH THIS COMPILER; SET ALSO',
++     &      ' OMP_TARGET_OFFLOAD=DISABLED FOR THE PROCESSOR'
++        ENDIF
++      ELSE
++        WRITE(LU,*) 'FV_GPU: FINITE VOLUME KERNELS ON ',NDEV,
++     &              ' GRAPHICS PROCESSOR(S)'
++      ENDIF
++!
++      RETURN
++      END SUBROUTINE FVG_INIT
++!
++!                   ********************
++                    SUBROUTINE FVG_PIN_R
++!                   ********************
++!
++     &(A,N,COPY)
++!
++!***********************************************************************
++!brief    Keeps a real array on the device for the rest of the run,
++!+        copied there (COPY) or only allocated.
++!***********************************************************************
++!
++      IMPLICIT NONE
++      INTEGER, INTENT(IN) :: N
++      LOGICAL, INTENT(IN) :: COPY
++      DOUBLE PRECISION, INTENT(IN) :: A(N)
++      IF(COPY) THEN
++!$omp target enter data map(to: A)
++      ELSE
++!$omp target enter data map(alloc: A)
++      ENDIF
++      RETURN
++      END SUBROUTINE FVG_PIN_R
++!
++!                   ********************
++                    SUBROUTINE FVG_PIN_I
++!                   ********************
++!
++     &(A,N)
++!
++!***********************************************************************
++!brief    Keeps an integer array on the device for the rest of the run.
++!***********************************************************************
++!
++      IMPLICIT NONE
++      INTEGER, INTENT(IN) :: N
++      INTEGER, INTENT(IN) :: A(N)
++!$omp target enter data map(to: A)
++      RETURN
++      END SUBROUTINE FVG_PIN_I
++!
++!                   ***********************
++                    SUBROUTINE FVG_PIN_MESH
++!                   ***********************
++!
++!***********************************************************************
++!brief    Puts the arrays that do not change during a run on the
++!+        device once: the mesh, the bottom slopes of the
++!+        reconstruction (GRADZ at the first time step, before this),
++!+        the corrections, the segment fluxes and interface depths.
++!+        Kernels mapping them later find them present and copy
++!+        nothing.
++!***********************************************************************
++!
++      USE DECLARATIONS_TELEMAC2D, ONLY: MESH,X,Y,IKLE,V2DPAR,NPOIN,
++     &                            NELEM,NSEG,DSZ,HC,FLUHTEMP,ITURB,
++     &                            CORR_I,CORR_J,CORR_HL,CORR_HR,
++     &                            CORR_UL,CORR_UR,CORR_VL,CORR_VR,
++     &                            CORR_ZL,CORR_ZR,NELMAX
++      USE DECLARATIONS_SPECIAL
++      IMPLICIT NONE
++      IF(FVG_MESH.OR..NOT.FVG_ON) RETURN
++      FVG_MESH = .TRUE.
++      IF(NELMAX.NE.NELEM) THEN
++        WRITE(LU,*) 'FV_GPU: NELMAX DIFFERS FROM NELEM, NO KERNELS'
++        FVG_ON = .FALSE.
++        RETURN
++      ENDIF
++      FVG_SYNC = ITURB.EQ.6
++      CALL FVG_PIN_I(MESH%NUBO%I,2*NSEG)
++      CALL FVG_PIN_I(MESH%JMI%I,NSEG)
++      CALL FVG_PIN_I(IKLE%I,3*NELEM)
++      CALL FVG_PIN_R(MESH%VNOIN%R,3*NSEG,.TRUE.)
++      CALL FVG_PIN_R(X,NPOIN,.TRUE.)
++      CALL FVG_PIN_R(Y,NPOIN,.TRUE.)
++      CALL FVG_PIN_R(V2DPAR%R,NPOIN,.TRUE.)
++      CALL FVG_PIN_R(MESH%SURFAC%R,NELEM,.TRUE.)
++      CALL FVG_PIN_R(MESH%DPX%R,3*NELEM,.TRUE.)
++      CALL FVG_PIN_R(MESH%DPY%R,3*NELEM,.TRUE.)
++      CALL FVG_PIN_R(MESH%CMI%R,2*NSEG,.TRUE.)
++      CALL FVG_PIN_R(MESH%AIRST%R,2*NSEG,.TRUE.)
++      CALL FVG_PIN_R(DSZ%R,2*NSEG,.TRUE.)
++      CALL FVG_PIN_R(HC%R,2*NSEG,.TRUE.)
++      CALL FVG_PIN_R(FLUHTEMP%R,NSEG,.TRUE.)
++      CALL FVG_PIN_R(CORR_I%R,NSEG,.TRUE.)
++      CALL FVG_PIN_R(CORR_J%R,NSEG,.TRUE.)
++      CALL FVG_PIN_R(CORR_HL%R,NSEG,.TRUE.)
++      CALL FVG_PIN_R(CORR_HR%R,NSEG,.TRUE.)
++      CALL FVG_PIN_R(CORR_UL%R,NSEG,.TRUE.)
++      CALL FVG_PIN_R(CORR_UR%R,NSEG,.TRUE.)
++      CALL FVG_PIN_R(CORR_VL%R,NSEG,.TRUE.)
++      CALL FVG_PIN_R(CORR_VR%R,NSEG,.TRUE.)
++      CALL FVG_PIN_R(CORR_ZL%R,NSEG,.TRUE.)
++      CALL FVG_PIN_R(CORR_ZR%R,NSEG,.TRUE.)
++      RETURN
++      END SUBROUTINE FVG_PIN_MESH
++!
++!                   *******************
++                    SUBROUTINE FVG_HLLC
++!                   *******************
++!
++     &(H1,H2,U1,U2,V1,V2,XNN,YNN,GRAV,EPS_FV,F1,F2,F3)
++!
++!***********************************************************************
++!brief    FLUX_HLLC with ROT, every quantity an argument, for a device.
++!+        Same operations in the same order as FLUX_HLLC.
++!***********************************************************************
++!
++      IMPLICIT NONE
++!$omp declare target
++      DOUBLE PRECISION, INTENT(IN)  :: H1,H2,U1,U2,V1,V2,XNN,YNN
++      DOUBLE PRECISION, INTENT(IN)  :: GRAV,EPS_FV
++      DOUBLE PRECISION, INTENT(OUT) :: F1,F2,F3
++!
++      DOUBLE PRECISION HL,UL,VL,HR,UR,VR,AL,AR,HSTAR,USTAR
++      DOUBLE PRECISION PQL,PQR,SSL,SR,SSTAR,DENOM,POND,U0,GSUR2
++      DOUBLE PRECISION QSL1,QSL2,QSL3,QSR1,QSR2,QSR3
++      DOUBLE PRECISION FL1,FL2,FL3,FR1,FR2,FR3,X1,X2,X3
++!
++      GSUR2 = GRAV/2.0D0
++      PQL   = 0.0D0
++      PQR   = 0.0D0
++      USTAR = 0.0D0
++      HSTAR = 0.0D0
++      AL    = 0.0D0
++      AR    = 0.0D0
++      HL    = H1
++      HR    = H2
++      U0 = U1
++      UL = XNN*U0+YNN*V1
++      VL =-YNN*U0+XNN*V1
++      U0 = U2
++      UR = XNN*U0+YNN*V2
++      VR =-YNN*U0+XNN*V2
++      IF(.NOT.(HL.LT.EPS_FV.AND.HR.LT.EPS_FV)) THEN
++        AL = SQRT(GRAV*HL)
++        AR = SQRT(GRAV*HR)
++        HSTAR = 0.5D0*(HL+HR)-0.25D0*(UR-UL)*(HL+HR)/(AL+AR)
++        USTAR = 0.5D0*(UL+UR)-       (HR-HL)*(AL+AR)/(HL+HR)
++        IF(HSTAR.LT.HL)THEN
++          PQL = 1.0D0
++        ELSEIF(HL.GT.EPS_FV)THEN
++          PQL = SQRT(0.5D0*(HSTAR+HL)*HSTAR/HL**2)
++        ELSE
++          PQL = 0.0D0
++        ENDIF
++        IF(HSTAR.LT.HR)THEN
++          PQR = 1.0D0
++        ELSEIF(HR.GT.EPS_FV)THEN
++          PQR = SQRT(0.5D0*(HSTAR+HR)*HSTAR/HR**2)
++        ELSE
++          PQR = 0.0D0
++        ENDIF
++      ENDIF
++      IF(HL.GT.EPS_FV)THEN
++        SSL = UL-AL*PQL
++        IF(HR.GT.EPS_FV)THEN
++          SR = UR + AR*PQR
++        ELSE
++          SSL = UL - AL
++          SR = UL + 2.0D0*AL
++        ENDIF
++      ELSE
++        SSL = UR - 2.0D0*AR
++        SR = UR + AR
++      ENDIF
++      DENOM = HR*(UR-SR)-HL*(UL-SSL)
++      IF(ABS(DENOM).LT.EPS_FV)THEN
++        SSTAR = USTAR
++      ELSE
++        SSTAR = (SSL*HR*(UR-SR)-SR*HL*(UL-SSL))/DENOM
++      ENDIF
++      IF(ABS(SSL-SSTAR).GT.EPS_FV)THEN
++        POND = HL*(SSL-UL)/(SSL-SSTAR)
++      ELSE
++        POND = 0.0D0
++      ENDIF
++      QSL1 = POND
++      QSL2 = POND*SSTAR
++      QSL3 = POND*VL
++      IF(ABS(SR-SSTAR).GT.EPS_FV)THEN
++        POND = HR*(SR-UR)/(SR-SSTAR)
++      ELSE
++        POND = 0.0D0
++      ENDIF
++      QSR1 = POND
++      QSR2 = POND*SSTAR
++      QSR3 = POND*VR
++      FL1 = HL*UL
++      FL2 = HL*UL**2 +GSUR2*HL**2
++      FL3 = HL*UL*VL
++      FR1 = HR*UR
++      FR2 = HR*UR**2 +GSUR2*HR**2
++      FR3 = HR*UR*VR
++      IF(SSL.GT.0.D0)THEN
++        X1 = FL1
++        X2 = FL2
++        X3 = FL3
++      ELSEIF(SSTAR.GT.0.D0.AND.SSL.LT.0.D0) THEN
++        X1 = FL1 + SSL*(QSL1-HL)
++        X2 = FL2 + SSL*(QSL2-HL*UL)
++        X3 = FL3 + SSL*(QSL3-HL*VL)
++      ELSEIF(SSTAR.LT.0.D0.AND.SR.GT.0.D0) THEN
++        X1 = FR1 + SR*(QSR1-HR)
++        X2 = FR2 + SR*(QSR2-HR*UR)
++        X3 = FR3 + SR*(QSR3-HR*VR)
++      ELSE
++        X1 = FR1
++        X2 = FR2
++        X3 = FR3
++      ENDIF
++      F1 = X1
++      F2 = XNN*X2 - YNN*X3
++      F3 = YNN*X2 + XNN*X3
++!
++      RETURN
++      END SUBROUTINE FVG_HLLC
++!
++!                   *********************
++                    SUBROUTINE FVG_HYD_SEG
++!                   *********************
++!
++     &(NSG,NSEG,NPOIN,NUBO,W,VNOCL,X,Y,ZF,CHL,CHR,CUL,CUR,CVL,CVR,
++     & CZL,CZR,CI,CJ,IFACE,CE,FLUH,GRAV,EPS_FV,NCSIZE)
++!
++!***********************************************************************
++!brief    The body of the segment loop of HYD_FV for ICIN 4 (HLLC) and
++!+        HROPT 1, for one segment. The node sums are atomic.
++!***********************************************************************
++!
++      IMPLICIT NONE
++!$omp declare target
++      INTEGER, INTENT(IN) :: NSG,NSEG,NPOIN,NCSIZE
++      INTEGER, INTENT(IN) :: NUBO(2,NSEG),IFACE(NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: W(3,NPOIN),VNOCL(3,NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN),ZF(NPOIN)
++      DOUBLE PRECISION, INTENT(IN) :: CHL(NSEG),CHR(NSEG),CUL(NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: CUR(NSEG),CVL(NSEG),CVR(NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: CZL(NSEG),CZR(NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: CI(NSEG),CJ(NSEG)
++      DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN,3),FLUH(NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: GRAV,EPS_FV
++!
++      INTEGER NUBO1,NUBO2,IDRY
++      DOUBLE PRECISION ZF1,ZF2,XNN,YNN,RNN,H1,H2,V21,V22,V31,V32
++      DOUBLE PRECISION DZIJ,DZJI,HIJ,HJI,HGZI,HGZJ,F1,F2,F3
++      DOUBLE PRECISION HDXZ1,HDYZ1,HDXZ2,HDYZ2,A1,A2,A3,B1,B2,B3
++!
++      IDRY = 0
++      NUBO1 = NUBO(1,NSG)
++      NUBO2 = NUBO(2,NSG)
++      IF(((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+
++     &    (Y(NUBO2)-Y(NUBO1))*VNOCL(2,NSG)).LT.0.D0) THEN
++        NUBO1 = NUBO(2,NSG)
++        NUBO2 = NUBO(1,NSG)
++      ENDIF
++      ZF1 = ZF(NUBO1)
++      ZF2 = ZF(NUBO2)
++      XNN = VNOCL(1,NSG)
++      YNN = VNOCL(2,NSG)
++      RNN = VNOCL(3,NSG)
++      H1 = W(1,NUBO1)
++      H2 = W(1,NUBO2)
++      IF(H1.GT.EPS_FV)THEN
++        V21 = W(2,NUBO1)/H1
++        V31 = W(3,NUBO1)/H1
++      ELSE
++        V21 = 0.D0
++        V31 = 0.D0
++        IDRY = IDRY+1
++      ENDIF
++      IF(H2.GT.EPS_FV)THEN
++        V22 = W(2,NUBO2)/H2
++        V32 = W(3,NUBO2)/H2
++      ELSE
++        V22 = 0.D0
++        V32 = 0.D0
++        IDRY = IDRY+1
++      ENDIF
++      IF(IDRY.GE.2) RETURN
++      H1 = H1 + CHL(NSG)
++      H2 = H2 + CHR(NSG)
++      V21 = V21 + CUL(NSG)
++      V22 = V22 + CUR(NSG)
++      V31 = V31 + CVL(NSG)
++      V32 = V32 + CVR(NSG)
++      ZF1 = ZF1 + CZL(NSG)
++      ZF2 = ZF2 + CZR(NSG)
++      IF(H1.LE.0.D0) THEN
++        H1 = 0.D0
++        V21 = 0.D0
++        V31 = 0.D0
++      ENDIF
++      IF(H2.LE.0.D0) THEN
++        H2 = 0.D0
++        V22 = 0.D0
++        V32 = 0.D0
++      ENDIF
++      DZIJ = MAX(0.D0,ZF2-ZF1 )
++      HIJ  = MAX(0.D0,H1 -DZIJ)
++      DZJI = MAX(0.D0,ZF1-ZF2 )
++      HJI  = MAX(0.D0,H2 -DZJI)
++      CALL FVG_HLLC(HIJ,HJI,V21,V22,V31,V32,XNN,YNN,GRAV,EPS_FV,
++     &              F1,F2,F3)
++      HGZI = 0.5D0*RNN*(HIJ+H1)*(HIJ-H1)+CI(NSG)
++      HGZJ = 0.5D0*RNN*(HJI+H2)*(HJI-H2)+CJ(NSG)
++      HDXZ1 = GRAV*XNN*HGZI
++      HDYZ1 = GRAV*YNN*HGZI
++      HDXZ2 = GRAV*XNN*HGZJ
++      HDYZ2 = GRAV*YNN*HGZJ
++      IF(NCSIZE.GT.1.AND.IFACE(NSG).EQ.1) THEN
++        F1 = 0.5D0*F1
++        F2 = 0.5D0*F2
++        F3 = 0.5D0*F3
++        HDXZ1 = 0.5D0*HDXZ1
++        HDYZ1 = 0.5D0*HDYZ1
++        HDXZ2 = 0.5D0*HDXZ2
++        HDYZ2 = 0.5D0*HDYZ2
++      ENDIF
++      FLUH(NSG) = RNN*F1
++!     THE SAME TERMS AS HYD_FV (HGZ1 = HGZ2 = 0 FOR HROPT 1)
++      A1 = - RNN*F1 + 0.D0
++      A2 = - RNN*F2 + HDXZ1
++      A3 = - RNN*F3 + HDYZ1
++      B1 =   RNN*F1 - 0.D0
++      B2 =   RNN*F2 - HDXZ2
++      B3 =   RNN*F3 - HDYZ2
++!$omp atomic update
++      CE(NUBO1,1) = CE(NUBO1,1) + A1
++!$omp atomic update
++      CE(NUBO1,2) = CE(NUBO1,2) + A2
++!$omp atomic update
++      CE(NUBO1,3) = CE(NUBO1,3) + A3
++!$omp atomic update
++      CE(NUBO2,1) = CE(NUBO2,1) + B1
++!$omp atomic update
++      CE(NUBO2,2) = CE(NUBO2,2) + B2
++!$omp atomic update
++      CE(NUBO2,3) = CE(NUBO2,3) + B3
++!
++      RETURN
++      END SUBROUTINE FVG_HYD_SEG
++!
++!                   ******************
++                    SUBROUTINE FVG_HYD
++!                   ******************
++!
++     &(NSEG,NPOIN,NUBO,W,VNOCL,X,Y,ZF,CHL,CHR,CUL,CUR,CVL,CVR,
++     & CZL,CZR,CI,CJ,CE,FLUH,GRAV,EPS_FV,NCSIZE)
++!
++!***********************************************************************
++!brief    HYD_FV for ICIN 4 (HLLC) and HROPT 1 over all segments.
++!***********************************************************************
++!
++      IMPLICIT NONE
++      INTEGER, INTENT(IN) :: NSEG,NPOIN,NCSIZE
++      INTEGER, INTENT(IN) :: NUBO(2,NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: W(3,NPOIN),VNOCL(3,NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN),ZF(NPOIN)
++      DOUBLE PRECISION, INTENT(IN) :: CHL(NSEG),CHR(NSEG),CUL(NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: CUR(NSEG),CVL(NSEG),CVR(NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: CZL(NSEG),CZR(NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: CI(NSEG),CJ(NSEG)
++      DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN,3),FLUH(NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: GRAV,EPS_FV
++!
++      INTEGER NSG
++!
++!$omp target teams distribute parallel do
++!$omp& map(to: NUBO,W,VNOCL,X,Y,ZF,CHL,CHR,CUL,CUR,CVL,CVR,CZL,CZR,
++!$omp& CI,CJ,FVG_IFACE) map(tofrom: CE,FLUH)
++      DO NSG=1,NSEG
++        CALL FVG_HYD_SEG(NSG,NSEG,NPOIN,NUBO,W,VNOCL,X,Y,ZF,CHL,CHR,
++     &                   CUL,CUR,CVL,CVR,CZL,CZR,CI,CJ,FVG_IFACE,CE,
++     &                   FLUH,GRAV,EPS_FV,NCSIZE)
++      ENDDO
++!$omp end target teams distribute parallel do
++      IF(FVG_SYNC) THEN
++!$omp target update from(FLUH)
++      ENDIF
++!
++      RETURN
++      END SUBROUTINE FVG_HYD
++!
++!
++!                   ****************************
++                    DOUBLE PRECISION FUNCTION FVG_EXLIM
++!                   ****************************
++!
++     &(ILIM,BETA,GRI,GRIJ)
++!
++!***********************************************************************
++!brief    EXLIM for a device.
++!***********************************************************************
++!
++      IMPLICIT NONE
++!$omp declare target
++      INTEGER, INTENT(IN) :: ILIM
++      DOUBLE PRECISION, INTENT(IN) :: GRI,GRIJ,BETA
++      DOUBLE PRECISION GRI1,GRI2,GRIJ2,AUX1,AUX2,THETA
++      DOUBLE PRECISION, PARAMETER :: E2 = 1.D-12
++!
++      FVG_EXLIM = 0.D0
++      GRI1 = (1.D0+BETA)*GRI - BETA*GRIJ
++      IF(ILIM.EQ.1) THEN
++        FVG_EXLIM=0.5D0*(SIGN(1.D0,GRI1)+SIGN(1.D0,GRIJ))
++     &   *MIN(ABS(GRI1),ABS(GRIJ))
++      ELSEIF (ILIM.EQ.2) THEN
++        AUX1 = 0.5D0*(1.D0+SIGN(1.D0,GRI1*GRIJ))
++        GRI2  = GRI1*GRI1  + E2
++        GRIJ2 = GRIJ*GRIJ  + E2
++        FVG_EXLIM  = AUX1*(GRI2*GRIJ+GRIJ2*GRI)/(GRI2+GRIJ2)
++      ELSEIF (ILIM.EQ.3) THEN
++        AUX1 = SIGN(1.D0, GRIJ)
++        AUX2 = MIN(2.D0*GRI1*AUX1,
++     &         MIN(0.5D0*(ABS(GRIJ)+GRI1*AUX1), 2.D0*ABS(GRIJ)))
++        FVG_EXLIM = AUX1*MAX(0.D0, AUX2)
++      ELSEIF (ILIM.EQ.4) THEN
++        THETA = 2.D0
++        AUX1 = SIGN(1.D0, GRIJ)
++        AUX2 = MIN(THETA*GRI1*AUX1,
++     &         MIN(0.5D0*(ABS(GRIJ)+GRI1*AUX1), THETA*ABS(GRIJ)))
++        FVG_EXLIM = AUX1*MAX(0.D0, AUX2)
++      ENDIF
++!
++      RETURN
++      END FUNCTION FVG_EXLIM
++!
++!                   ***************************
++                    SUBROUTINE FVG_SECOND_ORDER
++!                   ***************************
++!
++     &(NPOIN,NELEM,NSEG,IKLE,UA,ZF,X,Y,SURFAC,V2DPAR,DPX,DPY,DJX,DJY,
++     & DX,DY,NUBO,VNOIN,CMI,AIRST,JMI,DSZ0,ILIMHZ,ILIMUV,EPS_FV,GRAV,
++     & CFLWTD,EPS_DIV0,DSH,DSU,DSV,DSP,DSM,CORR,DTLL,CHL,CHR,CUL,CUR,
++     & CVL,CVR,CZL,CZR,CI,CJ,HC,DT)
++!
++!***********************************************************************
++!brief    SECOND_ORDER from GRADNOD to the Courant limit of the
++!+        segments, one process (NCSIZE 1), ICIN not 1. The node
++!+        sums are atomic, DTLL an atomic minimum, DT a reduction.
++!+        The corrections start at zero (INIT_FV), so a skipped
++!+        segment gets zeros as in SECOND_ORDER.
++!***********************************************************************
++!
++      IMPLICIT NONE
++      INTEGER, INTENT(IN) :: NPOIN,NELEM,NSEG,ILIMHZ,ILIMUV
++      INTEGER, INTENT(IN) :: IKLE(NELEM,3),NUBO(2,NSEG),JMI(NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: UA(3,NPOIN),ZF(NPOIN)
++      DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN),V2DPAR(NPOIN)
++      DOUBLE PRECISION, INTENT(IN) :: SURFAC(NELEM)
++      DOUBLE PRECISION, INTENT(IN) :: DPX(3,NELEM),DPY(3,NELEM)
++      DOUBLE PRECISION, INTENT(IN) :: VNOIN(3,NSEG),CMI(2,NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: AIRST(2,NSEG),DSZ0(2,NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: EPS_FV,GRAV,CFLWTD,EPS_DIV0
++      DOUBLE PRECISION, INTENT(INOUT) :: DJX(3,NELEM),DJY(3,NELEM)
++      DOUBLE PRECISION, INTENT(INOUT) :: DX(3,NPOIN),DY(3,NPOIN)
++      DOUBLE PRECISION, INTENT(INOUT) :: DSH(2,NSEG),DSU(2,NSEG)
++      DOUBLE PRECISION, INTENT(INOUT) :: DSV(2,NSEG)
++      DOUBLE PRECISION, INTENT(INOUT) :: DSP(NPOIN),DSM(NPOIN)
++      DOUBLE PRECISION, INTENT(INOUT) :: CORR(NPOIN),DTLL(NPOIN)
++      DOUBLE PRECISION, INTENT(INOUT) :: CHL(NSEG),CHR(NSEG),CUL(NSEG)
++      DOUBLE PRECISION, INTENT(INOUT) :: CUR(NSEG),CVL(NSEG),CVR(NSEG)
++      DOUBLE PRECISION, INTENT(INOUT) :: CZL(NSEG),CZR(NSEG)
++      DOUBLE PRECISION, INTENT(INOUT) :: CI(NSEG),CJ(NSEG),HC(2,NSEG)
++      DOUBLE PRECISION, INTENT(INOUT) :: DT
++!
++      INTEGER IS,JT,NSG,N1,N2,N3,IVAR,J
++      DOUBLE PRECISION AIRJ,U1,U2,U3,AIS,TEMPOR,DTMIN
++!
++      DTMIN = DT
++!$omp target data map(to: UA,ZF,X,Y,SURFAC,V2DPAR,DPX,DPY,IKLE,
++!$omp& NUBO,VNOIN,CMI,AIRST,JMI,DSZ0)
++!$omp& map(from: DJX,DJY,DX,DY,HC,CHL,CHR,CUL,CUR,CVL,CVR,CZL,CZR,
++!$omp& CI,CJ,DTLL)
++!$omp& map(alloc: DSH,DSU,DSV,DSP,DSM,CORR)
++!
++!     GRADNOD
++!
++!$omp target teams distribute parallel do
++      DO IS=1,NPOIN
++        DO IVAR=1,3
++          DX(IVAR,IS) = 0.D0
++          DY(IVAR,IS) = 0.D0
++        ENDDO
++        DSP(IS) = 0.D0
++        DSM(IS) = 0.D0
++        DTLL(IS) = 1.D10
++      ENDDO
++!$omp end target teams distribute parallel do
++!$omp target teams distribute parallel do
++!$omp& private(N1,N2,N3,AIRJ,U1,U2,U3,TEMPOR,IVAR)
++      DO JT=1,NELEM
++        N1 = IKLE(JT,1)
++        N2 = IKLE(JT,2)
++        N3 = IKLE(JT,3)
++        AIRJ = SURFAC(JT)
++        DO IVAR=1,3
++          IF(IVAR.EQ.1) THEN
++            U1 = UA(1,N1) + ZF(N1)
++            U2 = UA(1,N2) + ZF(N2)
++            U3 = UA(1,N3) + ZF(N3)
++          ELSE
++            U1 = 0.D0
++            U2 = 0.D0
++            U3 = 0.D0
++            IF(UA(1,N1).GE.EPS_FV) U1 = UA(IVAR,N1)/UA(1,N1)
++            IF(UA(1,N2).GE.EPS_FV) U2 = UA(IVAR,N2)/UA(1,N2)
++            IF(UA(1,N3).GE.EPS_FV) U3 = UA(IVAR,N3)/UA(1,N3)
++          ENDIF
++          DJX(IVAR,JT) = U1*DPX(1,JT)+U2*DPX(2,JT)+U3*DPX(3,JT)
++          DJY(IVAR,JT) = U1*DPY(1,JT)+U2*DPY(2,JT)+U3*DPY(3,JT)
++          TEMPOR = AIRJ*DJX(IVAR,JT)
++!$omp atomic update
++          DX(IVAR,N1) = DX(IVAR,N1) + TEMPOR
++!$omp atomic update
++          DX(IVAR,N2) = DX(IVAR,N2) + TEMPOR
++!$omp atomic update
++          DX(IVAR,N3) = DX(IVAR,N3) + TEMPOR
++          TEMPOR = AIRJ*DJY(IVAR,JT)
++!$omp atomic update
++          DY(IVAR,N1) = DY(IVAR,N1) + TEMPOR
++!$omp atomic update
++          DY(IVAR,N2) = DY(IVAR,N2) + TEMPOR
++!$omp atomic update
++          DY(IVAR,N3) = DY(IVAR,N3) + TEMPOR
++        ENDDO
++      ENDDO
++!$omp end target teams distribute parallel do
++!$omp target teams distribute parallel do private(AIS,IVAR)
++      DO IS=1,NPOIN
++        AIS = (1.0D0/3.0D0)/V2DPAR(IS)
++        DO IVAR=1,3
++          DX(IVAR,IS) = DX(IVAR,IS)*AIS
++          DY(IVAR,IS) = DY(IVAR,IS)*AIS
++        ENDDO
++      ENDDO
++!$omp end target teams distribute parallel do
++!
++!     GRADIENTS AT THE INTERFACES AND LIMITERS
++!
++!$omp target teams distribute parallel do
++      DO NSG=1,NSEG
++        CALL FVG_SO_LIMIT(NSG,NPOIN,NELEM,NSEG,UA,ZF,X,Y,DJX,DJY,DX,
++     &                    DY,NUBO,VNOIN,CMI,AIRST,JMI,DSZ0,ILIMHZ,
++     &                    ILIMUV,DSH,DSU,DSV,DSP,DSM)
++      ENDDO
++!$omp end target teams distribute parallel do
++!$omp target teams distribute parallel do private(AIS)
++      DO IS=1,NPOIN
++        CORR(IS) = DSM(IS) - DSP(IS)
++        AIS = MAX(DSP(IS),DSM(IS))
++        IF(AIS.GT.EPS_FV) CORR(IS) = CORR(IS)/AIS
++      ENDDO
++!$omp end target teams distribute parallel do
++!
++!     CORRECTIONS, DEPTHS AT THE INTERFACES AND COURANT LIMIT
++!
++!$omp target teams distribute parallel do reduction(min:DTMIN)
++      DO NSG=1,NSEG
++        CALL FVG_SO_CORR(NSG,NPOIN,NSEG,UA,ZF,X,Y,NUBO,VNOIN,AIRST,
++     &                   DSZ0,DSH,DSU,DSV,CORR,DTLL,CHL,CHR,CUL,CUR,
++     &                   CVL,CVR,CZL,CZR,CI,CJ,HC,EPS_FV,GRAV,CFLWTD,
++     &                   EPS_DIV0,DTMIN)
++      ENDDO
++!$omp end target teams distribute parallel do
++      IF(FVG_SYNC) THEN
++!$omp target update from(HC)
++      ENDIF
++!$omp end target data
++      DT = DTMIN
++!
++      RETURN
++      END SUBROUTINE FVG_SECOND_ORDER
++!
++!                   ***********************
++                    SUBROUTINE FVG_SO_LIMIT
++!                   ***********************
++!
++     &(NSG,NPOIN,NELEM,NSEG,UA,ZF,X,Y,DJX,DJY,DX,DY,NUBO,VNOIN,CMI,
++     & AIRST,JMI,DSZ0,ILIMHZ,ILIMUV,DSH,DSU,DSV,DSP,DSM)
++!
++!***********************************************************************
++!brief    The first two segment loops of SECOND_ORDER for one segment.
++!***********************************************************************
++!
++      IMPLICIT NONE
++!$omp declare target
++      INTEGER, INTENT(IN) :: NSG,NPOIN,NELEM,NSEG,ILIMHZ,ILIMUV
++      INTEGER, INTENT(IN) :: NUBO(2,NSEG),JMI(NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: UA(3,NPOIN),ZF(NPOIN)
++      DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN)
++      DOUBLE PRECISION, INTENT(IN) :: DJX(3,NELEM),DJY(3,NELEM)
++      DOUBLE PRECISION, INTENT(IN) :: DX(3,NPOIN),DY(3,NPOIN)
++      DOUBLE PRECISION, INTENT(IN) :: VNOIN(3,NSEG),CMI(2,NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: AIRST(2,NSEG),DSZ0(2,NSEG)
++      DOUBLE PRECISION, INTENT(INOUT) :: DSH(2,NSEG),DSU(2,NSEG)
++      DOUBLE PRECISION, INTENT(INOUT) :: DSV(2,NSEG)
++      DOUBLE PRECISION, INTENT(INOUT) :: DSP(NPOIN),DSM(NPOIN)
++!
++      INTEGER N1,N2,J,IVAR
++      DOUBLE PRECISION ZF1,ZF2,HI0,HJ0,XNN,YNN,AIX,AIY,AJX,AJY,T
++      DOUBLE PRECISION GI(3),GJ(3),GIJ(3),GJI(3),D1,D2
++!
++      DSH(1,NSG) = 0.D0
++      DSH(2,NSG) = 0.D0
++      DSU(1,NSG) = 0.D0
++      DSU(2,NSG) = 0.D0
++      DSV(1,NSG) = 0.D0
++      DSV(2,NSG) = 0.D0
++      J  = JMI(NSG)
++      N1 = NUBO(1,NSG)
++      N2 = NUBO(2,NSG)
++      ZF1 = ZF(N1)
++      ZF2 = ZF(N2)
++      HI0 = UA(1,N1)
++      HJ0 = UA(1,N2)
++      IF(ZF1.GE. (HJ0+ZF2) .OR. ZF2.GE. (HI0+ZF1)
++     &   .OR. 2.*ABS(DSZ0(1,NSG)).GE.HI0
++     &   .OR. 2.*ABS(DSZ0(1,NSG)).GE.HJ0
++     &   .OR. 2.*ABS(DSZ0(2,NSG)).GE.HI0
++     &   .OR. 2.*ABS(DSZ0(2,NSG)).GE.HJ0) RETURN
++      XNN = VNOIN(1,NSG)
++      YNN = VNOIN(2,NSG)
++      AIX = CMI(1,NSG)-X(N1)
++      AIY = CMI(2,NSG)-Y(N1)
++      AJX = CMI(1,NSG)-X(N2)
++      AJY = CMI(2,NSG)-Y(N2)
++      DO IVAR = 1,3
++        GI(IVAR)  = AIX*DX(IVAR,N1)+AIY*DY(IVAR,N1)
++        GJ(IVAR)  = AJX*DX(IVAR,N2)+AJY*DY(IVAR,N2)
++        GIJ(IVAR) = AIX*DJX(IVAR,J) + AIY*DJY(IVAR,J)
++        GJI(IVAR) = AJX*DJX(IVAR,J) + AJY*DJY(IVAR,J)
++      ENDDO
++      T = GI(2)
++      GI(2) = XNN*T+YNN*GI(3)
++      GI(3) =-YNN*T+XNN*GI(3)
++      T = GIJ(2)
++      GIJ(2)= XNN*T+YNN*GIJ(3)
++      GIJ(3)=-YNN*T+XNN*GIJ(3)
++      T = GJ(2)
++      GJ(2) = XNN*T+YNN*GJ(3)
++      GJ(3) =-YNN*T+XNN*GJ(3)
++      T = GJI(2)
++      GJI(2)= XNN*T+YNN*GJI(3)
++      GJI(3)=-YNN*T+XNN*GJI(3)
++      D1 = FVG_EXLIM(ILIMHZ,1.D0,GI(1),GIJ(1))
++      D2 = FVG_EXLIM(ILIMHZ,1.D0,GJ(1),GJI(1))
++      DSH(1,NSG) = D1
++      DSH(2,NSG) = D2
++      IF(D1.GE.0.D0) THEN
++!$omp atomic update
++        DSP(N1) = DSP(N1) + AIRST(1,NSG)*D1
++      ELSE
++!$omp atomic update
++        DSM(N1) = DSM(N1) - AIRST(1,NSG)*D1
++      ENDIF
++      IF(D2.GE.0.D0) THEN
++!$omp atomic update
++        DSP(N2) = DSP(N2) + AIRST(2,NSG)*D2
++      ELSE
++!$omp atomic update
++        DSM(N2) = DSM(N2) - AIRST(2,NSG)*D2
++      ENDIF
++      DSU(1,NSG) = FVG_EXLIM(ILIMUV,0.3333D0,GI(2),GIJ(2))
++      DSU(2,NSG) = FVG_EXLIM(ILIMUV,0.3333D0,GJ(2),GJI(2))
++      DSV(1,NSG) = FVG_EXLIM(ILIMUV,0.3333D0,GI(3),GIJ(3))
++      DSV(2,NSG) = FVG_EXLIM(ILIMUV,0.3333D0,GJ(3),GJI(3))
++!
++      RETURN
++      END SUBROUTINE FVG_SO_LIMIT
++!
++!                   **********************
++                    SUBROUTINE FVG_SO_CORR
++!                   **********************
++!
++     &(NSG,NPOIN,NSEG,UA,ZF,X,Y,NUBO,VNOIN,AIRST,DSZ0,DSH,DSU,DSV,
++     & CORR,DTLL,CHL,CHR,CUL,CUR,CVL,CVR,CZL,CZR,CI,CJ,HC,EPS_FV,GRAV,
++     & CFLWTD,EPS_DIV0,DTMIN)
++!
++!***********************************************************************
++!brief    The last segment loop of SECOND_ORDER for one segment.
++!***********************************************************************
++!
++      IMPLICIT NONE
++!$omp declare target
++      INTEGER, INTENT(IN) :: NSG,NPOIN,NSEG
++      INTEGER, INTENT(IN) :: NUBO(2,NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: UA(3,NPOIN),ZF(NPOIN)
++      DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN),CORR(NPOIN)
++      DOUBLE PRECISION, INTENT(IN) :: VNOIN(3,NSEG),AIRST(2,NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: DSZ0(2,NSEG),DSH(2,NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: DSU(2,NSEG),DSV(2,NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: EPS_FV,GRAV,CFLWTD,EPS_DIV0
++      DOUBLE PRECISION, INTENT(INOUT) :: DTLL(NPOIN),DTMIN
++      DOUBLE PRECISION, INTENT(INOUT) :: CHL(NSEG),CHR(NSEG),CUL(NSEG)
++      DOUBLE PRECISION, INTENT(INOUT) :: CUR(NSEG),CVL(NSEG),CVR(NSEG)
++      DOUBLE PRECISION, INTENT(INOUT) :: CZL(NSEG),CZR(NSEG)
++      DOUBLE PRECISION, INTENT(INOUT) :: CI(NSEG),CJ(NSEG),HC(2,NSEG)
++!
++      INTEGER N1,N2
++      DOUBLE PRECISION DSH1,DSH2,DSU1,DSU2,DSV1,DSV2,DZ1,DZ2,T
++      DOUBLE PRECISION ZF1,ZF2,DSZ1,DSZ2,XNN,YNN,RNN,HI0,HJ0
++      DOUBLE PRECISION UAS11,UAS12,UAS21,UAS22,UAS31,UAS32,UAS0
++      DOUBLE PRECISION SIGMAX,DTL
++!
++      CHL(NSG) = 0.D0
++      CHR(NSG) = 0.D0
++      CUL(NSG) = 0.D0
++      CUR(NSG) = 0.D0
++      CVL(NSG) = 0.D0
++      CVR(NSG) = 0.D0
++      CZL(NSG) = 0.D0
++      CZR(NSG) = 0.D0
++      N1 = NUBO(1,NSG)
++      N2 = NUBO(2,NSG)
++      DSH1 = DSH(1,NSG)
++      DSH2 = DSH(2,NSG)
++      DSH1 = DSH1 + MIN(0.D0,CORR(N1))*MAX(0.D0,DSH1)+
++     &              MAX(0.D0,CORR(N1))*MAX(0.D0,-DSH1)
++      DSH2 = DSH2 + MIN(0.D0,CORR(N2))*MAX(0.D0,DSH2)+
++     &              MAX(0.D0,CORR(N2))*MAX(0.D0,-DSH2)
++      DSU1 = DSU(1,NSG)
++      DSU2 = DSU(2,NSG)
++      DSV1 = DSV(1,NSG)
++      DSV2 = DSV(2,NSG)
++      IF(((X(N2)-X(N1))*VNOIN(1,NSG)+
++     &    (Y(N2)-Y(N1))*VNOIN(2,NSG)).LT.0.D0) THEN
++        N1 = NUBO(2,NSG)
++        N2 = NUBO(1,NSG)
++        DZ1 = DSZ0(2,NSG)
++        DZ2 = DSZ0(1,NSG)
++        T = DSH1
++        DSH1 = DSH2
++        DSH2 = T
++        T = DSU1
++        DSU1 = DSU2
++        DSU2 = T
++        T = DSV1
++        DSV1 = DSV2
++        DSV2 = T
++      ELSE
++        DZ1 = DSZ0(1,NSG)
++        DZ2 = DSZ0(2,NSG)
++      ENDIF
++      ZF1  = ZF(N1)
++      ZF2  = ZF(N2)
++      DSZ1 = 0.D0
++      DSZ2 = 0.D0
++      XNN  = VNOIN(1,NSG)
++      YNN  = VNOIN(2,NSG)
++      RNN  = VNOIN(3,NSG)
++      UAS11 = UA(1,N1)
++      UAS12 = UA(1,N2)
++      IF(UAS11.GE.EPS_FV) THEN
++        UAS21 = UA(2,N1)/UAS11
++        UAS31 = UA(3,N1)/UAS11
++      ELSE
++        UAS21 = 0.D0
++        UAS31 = 0.D0
++      ENDIF
++      IF(UAS12.GE.EPS_FV) THEN
++        UAS22 = UA(2,N2)/UAS12
++        UAS32 = UA(3,N2)/UAS12
++      ELSE
++        UAS22 = 0.D0
++        UAS32 = 0.D0
++      ENDIF
++      HI0 = UAS11
++      HJ0 = UAS12
++      HC(1,NSG) = UAS11
++      HC(2,NSG) = UAS12
++      UAS0  = UAS21
++      UAS21 = XNN*UAS0+YNN*UAS31
++      UAS31 =-YNN*UAS0+XNN*UAS31
++      UAS0  = UAS22
++      UAS22 = XNN*UAS0+YNN*UAS32
++      UAS32 =-YNN*UAS0+XNN*UAS32
++      IF(.NOT.(ZF1.GE. (HJ0+ZF2) .OR. ZF2.GE. (HI0+ZF1)
++     &   .OR. 2.*ABS(DZ1).GE.HI0
++     &   .OR. 2.*ABS(DZ1).GE.HJ0
++     &   .OR. 2.*ABS(DZ2).GE.HI0
++     &   .OR. 2.*ABS(DZ2).GE.HJ0)) THEN
++        CHL(NSG) = DSH1 - DZ1
++        UAS11 = UAS11 + CHL(NSG)
++        CUL(NSG) = DSU1
++        UAS21 = UAS21 + CUL(NSG)
++        CVL(NSG) = DSV1
++        UAS31 = UAS31 + CVL(NSG)
++        DSZ1 = DZ1
++        CZL(NSG) = DSZ1
++        CHR(NSG) = DSH2 - DZ2
++        UAS12 = UAS12 + CHR(NSG)
++        CUR(NSG) = DSU2
++        UAS22 = UAS22 + CUR(NSG)
++        CVR(NSG) = DSV2
++        UAS32 = UAS32 + CVR(NSG)
++        DSZ2 = DZ2
++        CZR(NSG) = DSZ2
++        T = CUL(NSG)
++        CUL(NSG) = XNN*T - YNN*CVL(NSG)
++        CVL(NSG) = YNN*T + XNN*CVL(NSG)
++        T = CUR(NSG)
++        CUR(NSG) = XNN*T - YNN*CVR(NSG)
++        CVR(NSG) = YNN*T + XNN*CVR(NSG)
++        IF(UAS11.LE.0.D0) THEN
++          UAS11 = 0.D0
++          UAS21 = 0.D0
++          UAS31 = 0.D0
++        ENDIF
++        IF(UAS12.LE.0.D0)  THEN
++          UAS12 = 0.D0
++          UAS22 = 0.D0
++          UAS32 = 0.D0
++        ENDIF
++        SIGMAX = MAX(EPS_DIV0, SQRT(GRAV*UAS11) + ABS(UAS21))
++        DTL = CFLWTD*AIRST(1,NSG)/(RNN*SIGMAX)
++!$omp atomic update
++        DTLL(N1) = MIN(DTLL(N1), DTL)
++        DTMIN = MIN(DTMIN, DTL)
++        SIGMAX = MAX(EPS_DIV0, SQRT(GRAV*UAS12) + ABS(UAS22))
++        DTL = CFLWTD*AIRST(2,NSG)/(RNN*SIGMAX)
++!$omp atomic update
++        DTLL(N2) = MIN(DTLL(N2), DTL)
++        DTMIN = MIN(DTMIN, DTL)
++      ENDIF
++      CI(NSG) = - 0.5D0*RNN*(HI0+UAS11)*DSZ1
++      CJ(NSG) = - 0.5D0*RNN*(HJ0+UAS12)*DSZ2
++!
++      RETURN
++      END SUBROUTINE FVG_SO_CORR
++!
++!                   ************************
++                    SUBROUTINE FVG_FLUX_TRAC
++!                   ************************
++!
++     &(NPOIN,NELEM,NSEG,SORDER,ILIMT,IKLE,TN,ZF,H,X,Y,SURFAC,V2DPAR,
++     & DPX,DPY,DJXT,DJYT,DXT,DYT,NUBO,VNOCL,CMI,AIRST,HC,DSZ,JMI,FLUH,
++     & DST,DSP,DSM,CORRT,FLUXT)
++!
++!***********************************************************************
++!brief    FLUX_TRAC from GRADNODT to the advective fluxes, one process
++!+        (NCSIZE 1). The boundary fluxes stay in FLUX_TRAC.
++!***********************************************************************
++!
++      IMPLICIT NONE
++      INTEGER, INTENT(IN) :: NPOIN,NELEM,NSEG,SORDER,ILIMT
++      INTEGER, INTENT(IN) :: IKLE(NELEM,3),NUBO(2,NSEG),JMI(NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: TN(NPOIN),ZF(NPOIN),H(NPOIN)
++      DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN),V2DPAR(NPOIN)
++      DOUBLE PRECISION, INTENT(IN) :: SURFAC(NELEM)
++      DOUBLE PRECISION, INTENT(IN) :: DPX(3,NELEM),DPY(3,NELEM)
++      DOUBLE PRECISION, INTENT(IN) :: VNOCL(3,NSEG),CMI(2,NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: AIRST(2,NSEG),HC(2,NSEG)
++      DOUBLE PRECISION, INTENT(IN) :: DSZ(2,NSEG),FLUH(NSEG)
++      DOUBLE PRECISION, INTENT(INOUT) :: DJXT(NELEM),DJYT(NELEM)
++      DOUBLE PRECISION, INTENT(INOUT) :: DXT(NPOIN),DYT(NPOIN)
++      DOUBLE PRECISION, INTENT(INOUT) :: DST(2,NSEG)
++      DOUBLE PRECISION, INTENT(INOUT) :: DSP(NPOIN),DSM(NPOIN)
++      DOUBLE PRECISION, INTENT(INOUT) :: CORRT(NPOIN),FLUXT(NPOIN)
++!
++      INTEGER IS,JT,NSG,N1,N2,N3,J
++      DOUBLE PRECISION AIRJ,TEMPOR,AIS,AMDS,ZF1,ZF2,HI0,HJ0
++      DOUBLE PRECISION AIX,AIY,AJX,AJY,GI,GJ,GIJ,GJI,D1,D2,T
++      DOUBLE PRECISION U41,U42,F11,F41,BETA
++!
++      BETA = 1.D0/3.D0
++!$omp target data map(to: TN,ZF,H,X,Y,SURFAC,V2DPAR,DPX,DPY,IKLE,
++!$omp& NUBO,VNOCL,CMI,AIRST,HC,DSZ,JMI,FLUH)
++!$omp& map(tofrom: DJXT,DJYT,DXT,DYT,FLUXT)
++!$omp& map(alloc: DST,DSP,DSM,CORRT)
++      IF(SORDER.EQ.2) THEN
++!
++!       GRADNODT
++!
++!$omp target teams distribute parallel do
++        DO IS=1,NPOIN
++          DXT(IS) = 0.D0
++          DYT(IS) = 0.D0
++          DSP(IS) = 0.D0
++          DSM(IS) = 0.D0
++        ENDDO
++!$omp end target teams distribute parallel do
++!$omp target teams distribute parallel do
++!$omp& private(N1,N2,N3,AIRJ,TEMPOR)
++        DO JT=1,NELEM
++          N1 = IKLE(JT,1)
++          N2 = IKLE(JT,2)
++          N3 = IKLE(JT,3)
++          AIRJ = SURFAC(JT)
++          DJXT(JT) = TN(N1)*DPX(1,JT) +
++     &               TN(N2)*DPX(2,JT) + TN(N3)*DPX(3,JT)
++          DJYT(JT) = TN(N1)*DPY(1,JT) +
++     &               TN(N2)*DPY(2,JT) + TN(N3)*DPY(3,JT)
++          TEMPOR = AIRJ*DJXT(JT)
++!$omp atomic update
++          DXT(N1) = DXT(N1) + TEMPOR
++!$omp atomic update
++          DXT(N2) = DXT(N2) + TEMPOR
++!$omp atomic update
++          DXT(N3) = DXT(N3) + TEMPOR
++          TEMPOR = AIRJ*DJYT(JT)
++!$omp atomic update
++          DYT(N1) = DYT(N1) + TEMPOR
++!$omp atomic update
++          DYT(N2) = DYT(N2) + TEMPOR
++!$omp atomic update
++          DYT(N3) = DYT(N3) + TEMPOR
++        ENDDO
++!$omp end target teams distribute parallel do
++!$omp target teams distribute parallel do private(AIS)
++        DO IS=1,NPOIN
++          AIS = (1.0D0/3.0D0)/V2DPAR(IS)
++          DXT(IS) = DXT(IS)*AIS
++          DYT(IS) = DYT(IS)*AIS
++        ENDDO
++!$omp end target teams distribute parallel do
++!
++!       LIMITED SLOPES AND THEIR NODE SUMS
++!
++!$omp target teams distribute parallel do
++!$omp& private(J,N1,N2,ZF1,ZF2,HI0,HJ0,AIX,AIY,AJX,AJY,GI,GJ,GIJ,
++!$omp& GJI,D1,D2)
++        DO NSG=1,NSEG
++          J  = JMI(NSG)
++          N1 = NUBO(1,NSG)
++          N2 = NUBO(2,NSG)
++          ZF1 = ZF(N1)
++          ZF2 = ZF(N2)
++          HI0 = H(N1)
++          HJ0 = H(N2)
++          GI  = 0.D0
++          GJ  = 0.D0
++          GIJ = 0.D0
++          GJI = 0.D0
++          IF(.NOT.(ZF1.GE. (HJ0+ZF2) .OR. ZF2.GE. (HI0+ZF1)
++     &       .OR. 2.*ABS(DSZ(1,NSG)).GE.HI0
++     &       .OR. 2.*ABS(DSZ(1,NSG)).GE.HJ0
++     &       .OR. 2.*ABS(DSZ(2,NSG)).GE.HI0
++     &       .OR. 2.*ABS(DSZ(2,NSG)).GE.HJ0)) THEN
++            AIX = CMI(1,NSG)-X(N1)
++            AIY = CMI(2,NSG)-Y(N1)
++            AJX = CMI(1,NSG)-X(N2)
++            AJY = CMI(2,NSG)-Y(N2)
++            GI  = AIX*DXT(N1) + AIY*DYT(N1)
++            GJ  = AJX*DXT(N2) + AJY*DYT(N2)
++            GIJ = AIX*DJXT(J) + AIY*DJYT(J)
++            GJI = AJX*DJXT(J) + AJY*DJYT(J)
++          ENDIF
++          D1 = FVG_EXLIM(ILIMT,BETA,GI,GIJ)
++          D2 = FVG_EXLIM(ILIMT,BETA,GJ,GJI)
++          DST(1,NSG) = D1
++          DST(2,NSG) = D2
++          IF(D1.GE.0.D0) THEN
++!$omp atomic update
++            DSP(N1) = DSP(N1) + AIRST(1,NSG)*HC(1,NSG)*D1
++          ELSE
++!$omp atomic update
++            DSM(N1) = DSM(N1) - AIRST(1,NSG)*HC(1,NSG)*D1
++          ENDIF
++          IF(D2.GE.0.D0) THEN
++!$omp atomic update
++            DSP(N2) = DSP(N2) + AIRST(2,NSG)*HC(2,NSG)*D2
++          ELSE
++!$omp atomic update
++            DSM(N2) = DSM(N2) - AIRST(2,NSG)*HC(2,NSG)*D2
++          ENDIF
++        ENDDO
++!$omp end target teams distribute parallel do
++!$omp target teams distribute parallel do private(AMDS)
++        DO IS=1,NPOIN
++          CORRT(IS) = DSM(IS) - DSP(IS)
++          AMDS = MAX(DSP(IS),DSM(IS))
++          IF(AMDS.GT.0.D0) CORRT(IS) = CORRT(IS)/AMDS
++        ENDDO
++!$omp end target teams distribute parallel do
++      ENDIF
++!
++!     ADVECTIVE FLUXES
++!
++!$omp target teams distribute parallel do
++!$omp& private(N1,N2,D1,D2,T,U41,U42,F11,F41)
++      DO NSG=1,NSEG
++        N1 = NUBO(1,NSG)
++        N2 = NUBO(2,NSG)
++        D1 = 0.D0
++        D2 = 0.D0
++        IF(SORDER.EQ.2) THEN
++          D1 = DST(1,NSG)
++          D2 = DST(2,NSG)
++          D1 = D1 + MIN(0.D0,CORRT(N1))*MAX(0.D0,D1)+
++     &              MAX(0.D0,CORRT(N1))*MAX(0.D0,-D1)
++          D2 = D2 + MIN(0.D0,CORRT(N2))*MAX(0.D0,D2)+
++     &              MAX(0.D0,CORRT(N2))*MAX(0.D0,-D2)
++        ENDIF
++        IF(((X(N2)-X(N1))*VNOCL(1,NSG)+
++     &      (Y(N2)-Y(N1))*VNOCL(2,NSG)).LT.0.D0) THEN
++          N1 = NUBO(2,NSG)
++          N2 = NUBO(1,NSG)
++          T  = D1
++          D1 = D2
++          D2 = T
++        ENDIF
++        U41 = TN(N1)
++        U42 = TN(N2)
++        F11 = FLUH(NSG)
++        IF(F11.GE.0.D0) THEN
++          IF(SORDER.EQ.2) U41 = U41 + D1
++          F41 = U41*F11
++        ELSE
++          IF(SORDER.EQ.2) U42 = U42 + D2
++          F41 = U42*F11
++        ENDIF
++!$omp atomic update
++        FLUXT(N1) = FLUXT(N1) - F41
++!$omp atomic update
++        FLUXT(N2) = FLUXT(N2) + F41
++      ENDDO
++!$omp end target teams distribute parallel do
++!$omp end target data
++!
++      RETURN
++      END SUBROUTINE FVG_FLUX_TRAC
++!
++      END MODULE FV_GPU
+diff --git a/sources/telemac2d/gradz.f b/sources/telemac2d/gradz.f
+index 55fef524d2adf83a186d5755e29aa6af2c4ca956..f96d76cf5264d9501b27e96e764620bf4d0f37a1 100644
+--- a/sources/telemac2d/gradz.f
++++ b/sources/telemac2d/gradz.f
+@@ -75,7 +75,7 @@
+ !************************************************************************
+ !     THIS LOOP IS TO COMPUTE GRAD(Z) WITH EQUATION 5.2
+ !************************************************************************
+-      DO JT=1,NELMAX
++      DO JT=1,NELEM
+ !
+         I1 = IKLE(JT,1)
+         I2 = IKLE(JT,2)
+diff --git a/sources/telemac2d/hyd_fv.f b/sources/telemac2d/hyd_fv.f
+index a1dfd2e7edc120f048d62d0ded70911e46e71078..d787e99d78cd6da75e085890c8b91deec1a5d7cc 100644
+--- a/sources/telemac2d/hyd_fv.f
++++ b/sources/telemac2d/hyd_fv.f
+@@ -19,6 +19,7 @@
+      &                            CORR_HR
+ !
+       USE DECLARATIONS_SPECIAL
++      USE FV_GPU
+       IMPLICIT NONE
+ !
+ !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+@@ -50,6 +51,18 @@
+ !
+       DEMI=0.5D0
+ !
++!     THE SEGMENT KERNEL OF FV_GPU (HLLC, HROPT 1), axqua-fv-gpu
++!
++      IF(.NOT.FVG_DONE) CALL FVG_INIT(ELTSEG,IFABOR,NELEM,NSEG)
++      IF(.NOT.FVG_MESH) CALL FVG_PIN_MESH
++      IF(FVG_ON.AND.ICIN.EQ.4.AND.HROPT.EQ.1) THEN
++        CALL FVG_HYD(NSEG,NPOIN,NUBO,W,VNOCL,X,Y,ZF%R,CORR_HL%R,
++     &               CORR_HR%R,CORR_UL%R,CORR_UR%R,CORR_VL%R,
++     &               CORR_VR%R,CORR_ZL%R,CORR_ZR%R,CORR_I%R,
++     &               CORR_J%R,CE,FLUHTEMP%R,GRAV,EPS_FV,NCSIZE)
++        RETURN
++      ENDIF
++!
+ !-----------------------------------------------------------------------
+ !
+ !     INITIALIZATION OF YESNO
+@@ -308,11 +321,9 @@
+ !             ************************
+ !             TRACERS FLUX COMPUTATION
+ !             ************************
+-              IF(NTRAC.GT.0) THEN
+-                DO ITRAC=1,NTRAC
+-                  FLUHTEMP%ADR(ITRAC)%P%R(NSG)=RNN*FLXG(1)
+-                ENDDO
+-              ENDIF
++
++              FLUHTEMP%R(NSG)=RNN*FLXG(1)
++
+ !
+ !             **************
+ !             FLUX INCREMENT
+diff --git a/sources/telemac2d/init_fv.f b/sources/telemac2d/init_fv.f
+index bc7d64512de0e0363c7bf0299909796467017652..4746e3dfd05ee338e119f8ce8cdbd0ec39109d3c 100644
+--- a/sources/telemac2d/init_fv.f
++++ b/sources/telemac2d/init_fv.f
+@@ -1,33 +1,39 @@
+ !> @brief Initializes variables for finite volume computation
+ !!
+-!! @param[in,out] GPRDTIME TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
+-!! @param[in,out] ICIN     WHICH SCHEME
+-!! @param[in,out] QU       FLOW COMPONENTS AT TIME N
+-!! @param[in,out] QV       FLOW COMPONENTS AT TIME N
+-!! @param[in,out] FLUX     FLUX INCREMENT AT INTERFACES
+-!! @param[in,out] FLUX_OLD FLUX AT TN
+-!! @param[in,out] W        WORKING TABLE
+-!! @param[in,out] IVIS     OPTION FOR THE DIFFUSION OF VELOCITIES
+-!! @param[in,out] NEISEG   NEIGHBORS OF SEGMENT (FOR LIMITER)
+-!! @param[in,out] CORR_I   SECOND ORDER CORRECTION FOR SLOPE ALONG X
+-!! @param[in,out] CORR_J   SECOND ORDER CORRECTION FOR SLOPE ALONG Y
+-!! @param[in,out] CORR_HL  SECOND ORDER CORRECTION FOR LEFT DEPTH
+-!! @param[in,out] CORR_HR  SECOND ORDER CORRECTION FOR RIGHT DEPTH
+-!! @param[in,out] CORR_UL  SECOND ORDER CORRECTION FOR LEFT X-VEL
+-!! @param[in,out] CORR_UR  SECOND ORDER CORRECTION FOR RIGHT X-VEL
+-!! @param[in,out] CORR_VL  SECOND ORDER CORRECTION FOR LEFT Y-VEL
+-!! @param[in,out] CORR_VR  SECOND ORDER CORRECTION FOR RIGHT Y-VEL
+-!! @param[in,out] CORR_ZL  SECOND ORDER CORRECTION FOR LEFT BOTTOM
+-!! @param[in,out] CORR_ZR  SECOND ORDER CORRECTION FOR RIGHT BOTTOM
++!! @param[in,out] GPRDTIME   TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
++!! @param[in,out] ICIN       WHICH SCHEME
++!! @param[in,out] QU         FLOW COMPONENTS AT TIME N
++!! @param[in,out] QV         FLOW COMPONENTS AT TIME N
++!! @param[in,out] FLUX       FLUX INCREMENT AT INTERFACES
++!! @param[in,out] FLUX_OLD   FLUX AT TIME N
++!! @param[in,out] W          WORKING TABLE
++!! @param[in,out] IVIS       OPTION FOR THE DIFFUSION OF VELOCITIES
++!! @param[in,out] NEISEG     NEIGHBORS OF SEGMENT (FOR LIMITER)
++!! @param[in,out] CORR_I     SECOND ORDER CORRECTION FOR SLOPE ALONG X
++!! @param[in,out] CORR_J     SECOND ORDER CORRECTION FOR SLOPE ALONG Y
++!! @param[in,out] CORR_HL    SECOND ORDER CORRECTION FOR LEFT DEPTH
++!! @param[in,out] CORR_HR    SECOND ORDER CORRECTION FOR RIGHT DEPTH
++!! @param[in,out] CORR_UL    SECOND ORDER CORRECTION FOR LEFT X-VEL
++!! @param[in,out] CORR_UR    SECOND ORDER CORRECTION FOR RIGHT X-VEL
++!! @param[in,out] CORR_VL    SECOND ORDER CORRECTION FOR LEFT Y-VEL
++!! @param[in,out] CORR_VR    SECOND ORDER CORRECTION FOR RIGHT Y-VEL
++!! @param[in,out] CORR_ZL    SECOND ORDER CORRECTION FOR LEFT BOTTOM
++!! @param[in,out] CORR_ZR    SECOND ORDER CORRECTION FOR RIGHT BOTTOM
++!! @param[in,out] FLUXT_OLD  TRACER FLUX AT TIME N
++!! @param[in,out] FLUXAK_OLD K FLUX AT TIME N
++!! @param[in,out] FLUXEP_OLD EPSILON FLUX AT TIME N
+       SUBROUTINE INIT_FV
+      & (GPRDTIME,ICIN,QU,QV,FLUX,FLUX_OLD,W,IVIS,NEISEG,CORR_I,CORR_J,
+-     &  CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
++     &  CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR,
++     &  FLUXT_OLD,FLUXAK_OLD,FLUXEP_OLD)
+ !
+       USE BIEF
+       USE INTERFACE_TELEMAC2D, EX_INIT_FV => INIT_FV
+       USE DECLARATIONS_TELEMAC2D, ONLY: DIFVIT,LEOPRD,NPOIN,ITURB,
+      &                            NELMAX,IKLE,NELEM,DTCAS,U,V,HN,X,Y,
+-     &                            AT,LT,SORDER,MXPTVS,NSEG,VERTIC
++     &                            AT,LT,SORDER,MXPTVS,NSEG,VERTIC,
++     &                            FLUXT,FLUXAK,FLUXEP,MVISUV,MVIST,
++     &                            NTRAC,DIFT
+ !
+ !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+ !
+@@ -37,6 +43,7 @@
+       DOUBLE PRECISION, INTENT(INOUT) :: QU(NPOIN),QV(NPOIN)
+       DOUBLE PRECISION, INTENT(INOUT) :: FLUX(NPOIN,3)
+       DOUBLE PRECISION, INTENT(INOUT) :: FLUX_OLD(NPOIN,3),W(3,NPOIN)
++      TYPE(BIEF_OBJ), INTENT(INOUT) :: FLUXAK_OLD,FLUXEP_OLD,FLUXT_OLD
+       TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_I
+       TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_J
+       TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_HL
+@@ -93,6 +100,18 @@
+         FLUX(I,2) = 0.D0
+         FLUX(I,3) = 0.D0
+       ENDDO
++      CALL OS('X=Y     ', X=FLUXT_OLD, Y=FLUXT)
++      CALL OS('X=0     ', X=FLUXT)
++      IF(ITURB.EQ.3) THEN
++        CALL OS('X=Y     ', X=FLUXAK_OLD, Y=FLUXAK)
++        CALL OS('X=0     ', X=FLUXAK)
++        CALL OS('X=Y     ', X=FLUXEP_OLD, Y=FLUXEP)
++        CALL OS('X=0     ', X=FLUXEP)
++      ELSEIF(ITURB.EQ.6) THEN
++!       SPALART-ALLMARAS: FLUXAK CARRIES THE FLUX OF NU TILDE
++        CALL OS('X=Y     ', X=FLUXAK_OLD, Y=FLUXAK)
++        CALL OS('X=0     ', X=FLUXAK)
++      ENDIF
+ !
+ !     ==================================================================
+ !     LISTING FOR 1ST TIME STEP
+@@ -130,15 +149,45 @@
+ !     ==================================================================
+ !     INITIALIZATION FOR DIFFUSION
+ !     ==================================================================
++!
++!     TURBULENCE MODELS WITH FINITE VOLUMES: 1 CONSTANT VISCOSITY,
++!     3 K-EPSILON, 4 SMAGORINSKY, 5 MIXING LENGTH, 6 SPALART-ALLMARAS.
++!     THE VISCOSITY VISC IS COMPUTED BY TELEMAC2D_FV FOR EVERY MODEL.
++!     ELDER (2) GIVES A TENSOR, DIFFUSED BY DIFFUSION_FLUX_FV_TENSOR
++!     WITH THE EXPLICIT P1 SCHEME ONLY.
+ !
+       IVIS=0
+-      IF(DIFVIT.AND.ITURB.EQ.1) IVIS=1
+-      IF (ITURB.GE.2) THEN
++      IF(ITURB.GE.1.AND.ITURB.LE.6) THEN
++        IF(DIFVIT) IVIS=1
++      ELSE
+         WRITE(LU,*) 'WITH FINITE VOLUME'
+-        WRITE(LU,*) 'TURBULENCE MODEL NOT TAKEN INTO ACCOUNT'
++        WRITE(LU,*) 'TURBULENCE MODEL NOT IMPLEMENTED FOR ITURB =',ITURB
++        WRITE(LU,*) 'SUPPORTED: 1 (CONSTANT VISCOSITY), 2 (ELDER),'
++        WRITE(LU,*) '3 (K-EPSILON), 4 (SMAGORINSKY), 5 (MIXING LENGTH),'
++        WRITE(LU,*) '6 (SPALART-ALLMARAS)'
+         CALL PLANTE(1)
+         STOP
+       ENDIF
++      IF(ITURB.EQ.2) THEN
++        IF(DIFVIT.AND.MVISUV.NE.1) THEN
++          WRITE(LU,*) 'WITH FINITE VOLUME AND ELDER''S MODEL'
++          WRITE(LU,*) 'FINITE VOLUME SCHEME FOR VELOCITY DIFFUSION'
++          WRITE(LU,*) 'MUST BE 1 (EXPLICIT P1 FINITE ELEMENT)'
++          CALL PLANTE(1)
++          STOP
++        ENDIF
++        IF(DIFT) THEN
++          DO I=1,NTRAC
++            IF(MVIST(I).NE.1) THEN
++              WRITE(LU,*) 'WITH FINITE VOLUME AND ELDER''S MODEL'
++              WRITE(LU,*) 'FINITE VOLUME SCHEME FOR TRACER DIFFUSION'
++              WRITE(LU,*) 'MUST BE 1 (EXPLICIT P1 FINITE ELEMENT)'
++              CALL PLANTE(1)
++              STOP
++            ENDIF
++          ENDDO
++        ENDIF
++      ENDIF
+ !
+ !     ==================================================================
+ !     WAF SCHEME - INIT FOR NEISEG
+diff --git a/sources/telemac2d/init_trac.f b/sources/telemac2d/init_trac.f
+index 2381116a7703c40a625bf562d0de5baa9c74d3a2..54e41de286e2d3467d438b6d5f161bf62fb8cdd4 100644
+--- a/sources/telemac2d/init_trac.f
++++ b/sources/telemac2d/init_trac.f
+@@ -2,23 +2,20 @@
+ !!
+ !! @param[in,out] HT       TRACER*DEPTH
+ !! @param[in,out] SMTR     SOURCE TERMS FOR TRACEUR
+-!! @param[in,out] FLUXT    FLUX FOR TRACER AT TIME N
+-!! @param[in,out] FLUHTEMP FLUX FOR TRACER
+ !! @param[in,out] MASSOU   ADDED TRACER MASS BY SOURCE TERM
+ !! @param[in,out] FLUTENT  FLUX TRACER INLET
+ !! @param[in,out] FLUTSOR  FLUX TRACER OUTLET
+ !! @param[in,out] FLBOR    BOUNDARY MASS FLUXES
+ !! @param[in,out] MESH
+       SUBROUTINE INIT_TRAC
+-     &(HT,SMTR,FLUXT,FLUHTEMP,MASSOU,FLUTENT,FLUTSOR,
+-     & FLBOR,MESH)
++     &(HT,SMTR,MASSOU,FLUTENT,FLUTSOR,FLBOR,MESH)
+ !
+       USE BIEF
+       USE DECLARATIONS_GAIA, ONLY: FLUER_ADV,FLUDPT_ADV,NSUSP_TEL
+       USE DECLARATIONS_TELEMAC2D, ONLY: IND_SED,LITBOR,HN,U,V,TEXP,T1,S,
+      &                                  MARTIM,MARDAT,LAMBD0,TIMP,CF,
+      &                                  T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,
+-     &                                  T12,PHI0,NPOIN,NSEG,LT,
++     &                                  T12,PHI0,NPOIN,LT,
+      &                                  NTRAC,NREJET,ISCE,NREG,MSKOBS,
+      &                                  TNP,PT_IN_POLY,TSCE2,SMH,H,DT,
+      &                                  AT,V2DPAR,T,TN,TBOR,NBUSE,
+@@ -44,13 +41,13 @@
+       DOUBLE PRECISION, INTENT(INOUT) :: MASSOU(*)
+       DOUBLE PRECISION, INTENT(INOUT) :: FLUTENT(*),FLUTSOR(*)
+       TYPE(BIEF_OBJ), INTENT(INOUT)   :: HT
+-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR,FLUXT,FLUHTEMP
++      TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR
+       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
+       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
+ !
+ !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+ !
+-      INTEGER IS,I,II,TTL,IREG,NSG,ITRAC,ISUSP,IR,J
++      INTEGER IS,I,II,TTL,IREG,ITRAC,ISUSP,IR,J
+       DOUBLE PRECISION SMTRAC,EMPT
+ !
+       DO ITRAC=1,NTRAC
+@@ -266,13 +263,6 @@
+             ENDDO
+           ENDIF
+         ENDIF
+-!
+-!       INIT FLUXES
+-!       ***********
+-        DO NSG=1,NSEG
+-          FLUXT%ADR(ITRAC)%P%R(NSG)=0.D0
+-          FLUHTEMP%ADR(ITRAC)%P%R(NSG)=0.D0
+-        ENDDO
+ !
+         CALL OS('X=Y     ',X=T%ADR(ITRAC)%P,Y=TN%ADR(ITRAC)%P)
+ !
+diff --git a/sources/telemac2d/interface_telemac2d.f b/sources/telemac2d/interface_telemac2d.f
+index 46a272c029f588af393b74e12e6e9e9bbecc3948..9d913c52e20730789bfec8ba9a86483cbee31001 100644
+--- a/sources/telemac2d/interface_telemac2d.f
++++ b/sources/telemac2d/interface_telemac2d.f
+@@ -683,10 +683,10 @@
+ !
+       INTERFACE
+         SUBROUTINE DIFFUSION_FV
+-     &(CE,FLUXT,IVIS,FLBOR,
+-     & W,DJX,DJY,DX,DY,DJXT,DJYT,DXT,DYT)
++     &(CE,FLUXT,IVIS,FLBOR,W,DJX,DJY,DX,DY,DJXT,DJYT,DXT,DYT,FLUXAK,
++     & FLUXEP,LIMKEP)
+       USE BIEF_DEF
+-      USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN
++      USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NPTFR
+       IMPLICIT NONE
+       INTEGER, INTENT(IN)             :: IVIS
+       DOUBLE PRECISION, INTENT(IN)    :: W(3,NPOIN)
+@@ -695,7 +695,8 @@
+       DOUBLE PRECISION, INTENT(INOUT) :: DXT(NPOIN),DYT(NPOIN)
+       DOUBLE PRECISION, INTENT(INOUT) :: DJXT(NPOIN),DJYT(NPOIN)
+       DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN,3)
+-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUXT
++      INTEGER, INTENT(INOUT)          :: LIMKEP(NPTFR,2)
++      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUXT,FLUXAK,FLUXEP
+       TYPE(BIEF_OBJ), INTENT(IN)      :: FLBOR
+         END SUBROUTINE
+       END INTERFACE
+@@ -1361,7 +1362,8 @@
+       INTERFACE
+         SUBROUTINE INIT_FV
+      & (GPRDTIME,ICIN,QU,QV,FLUX,FLUX_OLD,W,IVIS,NEISEG,CORR_I,CORR_J,
+-     &  CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
++     &  CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR,
++     &  FLUXT_OLD,FLUXAK_OLD,FLUXEP_OLD)
+       USE DECLARATIONS_TELEMAC2D, ONLY: MESH,NPOIN
+       USE BIEF_DEF
+       IMPLICIT NONE
+@@ -1370,6 +1372,7 @@
+       DOUBLE PRECISION, INTENT(INOUT) :: QU(NPOIN),QV(NPOIN)
+       DOUBLE PRECISION, INTENT(INOUT) :: FLUX(NPOIN,3)
+       DOUBLE PRECISION, INTENT(INOUT) :: FLUX_OLD(NPOIN,3),W(3,NPOIN)
++      TYPE(BIEF_OBJ), INTENT(INOUT) :: FLUXAK_OLD,FLUXEP_OLD,FLUXT_OLD
+       TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_I
+       TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_J
+       TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_HL
+@@ -1461,6 +1464,47 @@
+       END INTERFACE
+ !
+ !-----------------------------------------------------------------------
++!
++      INTERFACE
++      SUBROUTINE KEPSIL_FV
++     &(SPK,SPE,DK,DE)
++      USE BIEF
++      IMPLICIT NONE
++      TYPE(BIEF_OBJ), INTENT(INOUT) :: SPK,SPE
++      TYPE(BIEF_OBJ), INTENT(INOUT) :: DK,DE
++        END SUBROUTINE
++      END INTERFACE
++!
++!-----------------------------------------------------------------------
++!
++      INTERFACE
++        SUBROUTINE SPALART_ALLMARAS_FV
++     &(SPNU,DNU,FLUXNU)
++      USE BIEF
++      IMPLICIT NONE
++      TYPE(BIEF_OBJ), INTENT(INOUT) :: SPNU,DNU,FLUXNU
++        END SUBROUTINE
++      END INTERFACE
++!
++!-----------------------------------------------------------------------
++!
++      INTERFACE
++        SUBROUTINE DIFFUSION_FLUX_FV_TENSOR
++     &(IKLE,VAR,DPX,DPY,CE,KXX,KYY,KXY,LIVAR,VBORD)
++      USE DECLARATIONS_TELEMAC2D, ONLY : NELEM,NPOIN,NPTFR
++      IMPLICIT NONE
++      INTEGER, INTENT(IN)             :: IKLE(NELEM,3)
++      INTEGER, INTENT(IN)             :: LIVAR(NPTFR)
++      DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN)
++      DOUBLE PRECISION, INTENT(IN)    :: DPX(3,NELEM),DPY(3,NELEM)
++      DOUBLE PRECISION, INTENT(IN)    :: VAR(NPOIN)
++      DOUBLE PRECISION, INTENT(IN)    :: KXX(NPOIN),KYY(NPOIN)
++      DOUBLE PRECISION, INTENT(IN)    :: KXY(NPOIN)
++      DOUBLE PRECISION, INTENT(IN)    :: VBORD(NPTFR)
++        END SUBROUTINE
++      END INTERFACE
++!
++!-----------------------------------------------------------------------
+ !
+       INTERFACE
+         SUBROUTINE KEPSIL
+@@ -1658,32 +1702,33 @@
+ !-----------------------------------------------------------------------
+ !
+       INTERFACE
+-        SUBROUTINE FLUX_TRAC
++      SUBROUTINE FLUX_TRAC
+      &(NUBO,IKLE,FLUTENT,FLUTSOR,CMI,DJXT,DJYT,DXT,DYT,DPX,DPY,BETA,
+-     & DSZ,AIRST,HC,FLUXT,ELTSEG,IFABOR,VNOCL,FLBOR)
++     & DSZ,AIRST,HC,FLUXT,ELTSEG,IFABOR,VNOCL,FLBOR,ITRAC,TN,FLUHTEMP,
++     & LITBOR,TBOR)
++!
++      USE BIEF
+       USE BIEF_DEF
++      USE DECLARATIONS_SPECIAL
+       USE DECLARATIONS_TELEMAC2D,ONLY: DST_MT,DSP_MT,NSEG,NPTFR,
+      &                                 DSM_MT,CORRT_MT,GRADI_MT,SORDER,
+      &                                 GRADJ_MT,GRADJI_MT,GRADIJ_MT,
+      &                                 DEJA_MT,NPOIN,NELMAX,NTRAC,ILIMT,
+-     &                                 LITBOR,X,Y,V2DPAR,MESH,ZF,
+-     &                                 H,TN,TBOR,FLUHTEMP
+-      USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KDDL,KENT
+-      USE INTERFACE_PARALLEL, ONLY : P_SUM
++     &                                 X,Y,V2DPAR,MESH,ZF,H
+       IMPLICIT NONE
+-      INTEGER, INTENT(IN) :: NUBO(2,NSEG),IKLE(NELMAX,3)
++      INTEGER, INTENT(IN) :: NUBO(2,NSEG),IKLE(NELMAX,3),ITRAC
+       INTEGER, INTENT(IN)             :: ELTSEG(NELMAX,3)
+       INTEGER, INTENT(IN)             :: IFABOR(NELMAX,3)
+-      DOUBLE PRECISION, INTENT(INOUT) :: FLUTENT(*),FLUTSOR(*)
++      DOUBLE PRECISION, INTENT(INOUT) :: FLUTENT,FLUTSOR
+       DOUBLE PRECISION, INTENT(IN)    :: DSZ(2,*)
+       DOUBLE PRECISION, INTENT(IN)    :: DPX(3,NELMAX),DPY(3,NELMAX)
+       DOUBLE PRECISION, INTENT(IN)    :: CMI(2,*),AIRST(2,*)
+       DOUBLE PRECISION, INTENT(INOUT) :: DJXT(*),DJYT(*),DXT(*),DYT(*)
+       DOUBLE PRECISION, INTENT(INOUT) :: BETA
+       DOUBLE PRECISION, INTENT(IN)    :: VNOCL(3,NSEG),HC(2,*)
++      INTEGER, INTENT(IN)             :: LITBOR(*)
+       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUXT
+-      TYPE(BIEF_OBJ), INTENT(IN)      :: FLBOR
+-!
++      TYPE(BIEF_OBJ), INTENT(IN)      :: FLBOR,TN,FLUHTEMP,TBOR
+         END SUBROUTINE
+       END INTERFACE
+ !
+@@ -1708,7 +1753,7 @@
+ !
+       INTERFACE
+         SUBROUTINE MAJZZ
+-     &  (W,HT,FLUX,FLUX_OLD,QU,QV,LIMPRO)
++     &  (W,HT,FLUX,FLUX_OLD,QU,QV,LIMPRO,AK,EP)
+       USE BIEF_DEF
+       USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NPTFR
+       IMPLICIT NONE
+@@ -1716,7 +1761,7 @@
+       DOUBLE PRECISION, INTENT(INOUT) :: W(3,NPOIN),FLUX(NPOIN,3)
+       DOUBLE PRECISION, INTENT(IN)    :: FLUX_OLD(NPOIN,3)
+       DOUBLE PRECISION, INTENT(INOUT) :: QU(NPOIN),QV(NPOIN)
+-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: HT
++      TYPE(BIEF_OBJ), INTENT(INOUT)   :: HT,AK,EP
+         END SUBROUTINE
+       END INTERFACE
+ !
+@@ -2376,14 +2421,13 @@
+ !
+       INTERFACE
+         SUBROUTINE INIT_TRAC
+-     &(HT,SMTR,FLUXT,FLUHTEMP,MASSOU,FLUTENT,FLUTSOR,
+-     & FLBOR,MESH)
++     &(HT,SMTR,MASSOU,FLUTENT,FLUTSOR,FLBOR,MESH)
+       USE BIEF_DEF
+       IMPLICIT NONE
+       DOUBLE PRECISION, INTENT(INOUT) :: MASSOU(*)
+       DOUBLE PRECISION, INTENT(INOUT) :: FLUTENT(*),FLUTSOR(*)
+       TYPE(BIEF_OBJ), INTENT(INOUT)   :: HT
+-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR,FLUXT,FLUHTEMP
++      TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR
+       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
+       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
+         END SUBROUTINE
+diff --git a/sources/telemac2d/kepsil_fv.f b/sources/telemac2d/kepsil_fv.f
+new file mode 100644
+index 0000000000000000000000000000000000000000..296d3964a609a08edea1218c4352a1a4e5f3dcbb
+--- /dev/null
++++ b/sources/telemac2d/kepsil_fv.f
+@@ -0,0 +1,85 @@
++!> @brief K-EPS SOURCE TERMS COMPUTATION FOR FV
++!!
++!! @param[in,out] SPK      EXPLICIT TERM FOR K
++!! @param[in,out] SPE      EXPLICIT TERM FOR EPS
++!! @param[in,out] DK       IMPLICIT TERM FOR K
++!! @param[in,out] DE       IMPLICIT TERM FOR EPS
++      SUBROUTINE KEPSIL_FV
++     &(SPK,SPE,DK,DE)
++!
++      USE BIEF
++      USE BIEF_DEF, ONLY: NCSIZE
++      USE DECLARATIONS_TELEMAC2D, ONLY: AK,EP,U,V,HN,CF,KMIN,EMIN,EMAX,
++     &                                  SCHMIT,ESTAR,DT,CMU,C1,C2,MESH,
++     &                                  NPOIN,IELMK,S,T1,T2,T3,VISC,
++     &                                  V2DPAR
++      IMPLICIT NONE
++!
++!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
++!
++      TYPE(BIEF_OBJ), INTENT(INOUT) :: SPK,SPE
++      TYPE(BIEF_OBJ), INTENT(INOUT) :: DK,DE
++!
++!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
++!
++      DOUBLE PRECISION CEPS,USTAR,HMIN
++      INTEGER N
++!
++!-----------------------------------------------------------------------
++!
++      ! INIT
++      HMIN = 0.02D0
++      CALL OS('X=0     ', X=SPK)
++      CALL OS('X=0     ', X=SPE)
++      CALL OS('X=0     ', X=DK)
++      CALL OS('X=0     ', X=DE)
++
++      CEPS = C2*SQRT(CMU)/SQRT(ESTAR*SCHMIT)
++!
++!     -----------------------------------
++!     CREATION TERM - SHEAR
++!     -----------------------------------
++!
++      CALL VECTOR(T1,'=','PRODF           ',IELMK,
++     &            1.D0,S,S,S,U,V,S, MESH,.FALSE.,S)
++      CALL OS('X=XY    ', X=T1, Y=VISC)
++
++      DO N=1,NPOIN
++        IF(HN%R(N).LT.HMIN) T1%R(N) = 0.D0
++      ENDDO
++
++      CALL VECTOR(T2,'=','PRODF           ',IELMK,
++     &            CMU*C1,S,S,S,U,V,S,MESH,.FALSE.,S)
++      CALL OS('X=XY    ', X=T2, Y=AK)
++
++      IF(NCSIZE.GT.1) THEN
++        CALL PARCOM(T1,2,MESH)
++        CALL PARCOM(T2,2,MESH)
++      ENDIF
++
++      DO N=1,NPOIN
++        USTAR = SQRT( 0.5D0*CF%R(N) * (U%R(N)**2 + V%R(N)**2) )
++        T3%R(N) = USTAR**3 / MAX( SQRT(0.5D0*CF%R(N))*HN%R(N), 1.D-6 )
++        T3%R(N) = MIN( T3%R(N), EP%R(N) + 0.5D0*AK%R(N)/DT )
++!
++        SPE%R(N) = CEPS * USTAR**4 / 
++     &             MAX( (0.5D0*CF%R(N))**0.75D0 * HN%R(N)**2, 1.D-6 )
++        SPE%R(N) = MIN( SPE%R(N), C2*EP%R(N)**2 
++     &             / MAX(AK%R(N),KMIN) + 0.5D0*EP%R(N)/DT )
++      ENDDO
++!
++      DO N=1,NPOIN
++!        T1%R(N) = T1%R(N) * ( MIN(HN%R(N),HMIN) / HMIN )**2
++        SPK%R(N) = HN%R(N) * ( T1%R(N) + T3%R(N) * V2DPAR%R(N) )
++        SPE%R(N) = HN%R(N) * ( SPE%R(N) * V2DPAR%R(N) + T2%R(N) )
++      ENDDO
++!
++!     IMPLICIT TERMS
++!
++      CALL OS('X=Y/Z   ',X=DK,Y=EP,Z=AK,IOPT=2,INFINI=0.D0,ZERO=KMIN)
++      CALL OS('X=CY    ', X=DE, Y=DK, C=C2)
++!
++!-----------------------------------------------------------------------
++!
++      RETURN
++      END
+diff --git a/sources/telemac2d/lecdon_telemac2d.f b/sources/telemac2d/lecdon_telemac2d.f
+index 9cb9ee5f881b7d34a75d6a584e6fb4d38944ed30..438723fdab70b0b63ebed4e84b8500531fe124df 100644
+--- a/sources/telemac2d/lecdon_telemac2d.f
++++ b/sources/telemac2d/lecdon_telemac2d.f
+@@ -2113,6 +2113,18 @@
+       ENDIF
+ !
+ !-----------------------------------------------------------------------
++!  No convergence study with finite volumes
++!-----------------------------------------------------------------------
++!
++      IF(EQUA(1:15).EQ.'SAINT-VENANT VF'.AND.CONVERGENCE) THEN
++        WRITE(LU,*) REPEAT('+',50)
++        WRITE(LU,*) 'CONVERGENCE STUDY NOT AVAILABLE IN FINITE VOLUMES'
++        WRITE(LU,*) REPEAT('+',50)
++        CALL PLANTE(1)
++        STOP
++      ENDIF
++!
++!-----------------------------------------------------------------------
+ !  NAME OF THE VARIABLES FOR THE RESULTS AND GEOMETRY FILES:
+ !-----------------------------------------------------------------------
+ !
+diff --git a/sources/telemac2d/majzz.f b/sources/telemac2d/majzz.f
+index 8a120082d92cfc21cf5e3b8e562eac77c258e10c..6dcf47e510258ede170ad3c8cb88704e6c5e84af 100644
+--- a/sources/telemac2d/majzz.f
++++ b/sources/telemac2d/majzz.f
+@@ -12,8 +12,10 @@
+ !! @param[in,out] QU       HU AT TIME TN
+ !! @param[in,out] QV       HV AT TIME TN
+ !! @param[in]     LIMPRO   BC TYPE
++!! @param[in,out] AK       K IN K-EPS MODEL
++!! @param[in,out] EP       EPS IN K-EPS MODEL
+       SUBROUTINE MAJZZ
+-     &  (W,HT,FLUX,FLUX_OLD,QU,QV,LIMPRO)
++     &(W,HT,FLUX,FLUX_OLD,QU,QV,LIMPRO,AK,EP)
+ !
+       USE BIEF_DEF
+       USE BIEF
+@@ -21,7 +23,10 @@
+       USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,LT,NPTFR,NTRAC,ICIN,
+      &                            TORDER,MESH,RAIN,DT,GAMMA,V2DPAR,HN,
+      &                            GRAV,PLUIE,H,FLUXT_OLD,SMTR,FLUXT,
+-     &                            SMH,EPS_FV,DTN
++     &                            SMH,EPS_FV,DTN,FLUXAK,FLUXEP,SPK,
++     &                            SPE,DK,DE,ITURB,KMAX,EMIN,EMAX,
++     &                            FLUXAK_OLD,FLUXEP_OLD,VISCSA,NUMIN,
++     &                            NUMAX
+       USE DECLARATIONS_TELEMAC, ONLY: KNEU
+       USE DECLARATIONS_SPECIAL
+       IMPLICIT NONE
+@@ -32,7 +37,7 @@
+       DOUBLE PRECISION, INTENT(INOUT) :: W(3,NPOIN),FLUX(NPOIN,3)
+       DOUBLE PRECISION, INTENT(IN)    :: FLUX_OLD(NPOIN,3)
+       DOUBLE PRECISION, INTENT(INOUT) :: QU(NPOIN),QV(NPOIN)
+-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: HT
++      TYPE(BIEF_OBJ), INTENT(INOUT)   :: HT,AK,EP
+ !
+ !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+ !
+@@ -79,25 +84,59 @@
+ !---- EULER EXPLICIT SCHEME
+ !==========================
+ !
++!       HYDRO UPDATE
+         DO I=1,NPOIN
+-          FACT=DT/V2DPAR%R(I)
+-!
+-!         HYDRO UPDATE
++          FACT = DT/V2DPAR%R(I)
+           W(1,I) = HN%R(I) + FACT*(FLUX(I,1)+SMH%R(I))
+-          IF(RAIN)W(1,I)=W(1,I)+DT*PLUIE%R(I)
++          IF(RAIN) W(1,I) = W(1,I)+DT*PLUIE%R(I)
+           W(2,I) = QU(I) + FACT*FLUX(I,2)
+           W(3,I) = QV(I) + FACT*FLUX(I,3)
+-
+-!         TRACER UPDATE
+-          IF (NTRAC.GT.0) THEN
+-            DO ITRAC=1,NTRAC
++        ENDDO
++!
++!       TRACER UPDATE
++        IF(NTRAC.GT.0) THEN
++          DO ITRAC=1,NTRAC
++            DO I=1,NPOIN
++              FACT = DT/V2DPAR%R(I)
+               HT%ADR(ITRAC)%P%R(I) = HT%ADR(ITRAC)%P%R(I)
+-     &            + FACT*(FLUXT%ADR(ITRAC)%P%R(I)
+-     &                   +SMTR%ADR(ITRAC)%P%R(I))
++     &                             + FACT*(FLUXT%ADR(ITRAC)%P%R(I)
++     &                                     +SMTR%ADR(ITRAC)%P%R(I))
+             ENDDO
+-          ENDIF
++          ENDDO
++        ENDIF
+ !
+-        ENDDO
++!       K-EPS UPDATE
++        IF(ITURB.EQ.3) THEN
++          DO I=1,NPOIN
++            FACT = DT/V2DPAR%R(I)
++            AK%R(I) = (AK%R(I)*HN%R(I)+FACT*(FLUXAK%R(I)+SPK%R(I)))
++     &               /(1.D0 + DT*DK%R(I))
++            EP%R(I) = (EP%R(I)*HN%R(I)+FACT*(FLUXEP%R(I)+SPE%R(I)))
++     &               /(1.D0 + DT*DE%R(I))
++!
++            IF(W(1,I).GT.EPS_FV) THEN
++              AK%R(I) = AK%R(I) / W(1,I)
++              EP%R(I) = EP%R(I) / W(1,I)
++            ELSE
++              AK%R(I) = 0.D0
++              EP%R(I) = 0.D0
++            ENDIF
++          ENDDO
++        ENDIF
++        IF(ITURB.EQ.6) THEN
++!          SPALART-ALLMARAS: FLUXAK, SPK AND DK CARRY NU TILDE
++          DO I=1,NPOIN
++            FACT = DT/V2DPAR%R(I)
++            VISCSA%R(I) = (VISCSA%R(I)*HN%R(I)
++     &                   +FACT*(FLUXAK%R(I)+SPK%R(I)))
++     &                   /(1.D0 + DT*DK%R(I))
++            IF(W(1,I).GT.EPS_FV) THEN
++              VISCSA%R(I) = VISCSA%R(I) / W(1,I)
++            ELSE
++              VISCSA%R(I) = NUMIN
++            ENDIF
++          ENDDO
++        ENDIF
+ !
+       ELSEIF(TORDER.EQ.2) THEN
+ !
+@@ -118,50 +157,132 @@
+ !         THE SCHEME IS UNCONDITIALLY STABLE
+ !       - FOR USER WHO PREFERS (EULER) EXPLICIT SCHEME,
+ !         YOU HAVE TO PUT GAMMA=1
+-        DO I=1,NPOIN
+-          FACT=DT/V2DPAR%R(I)
+ !
+-!         FIRST TIME STEP
+-!         ---------------
+-          IF(LT.EQ.1)THEN
+-!           HYDRO UPDATE
++!       FIRST TIME STEP
++!       ---------------
++        IF(LT.EQ.1) THEN
++!         HYDRO UPDATE
++          DO I=1,NPOIN
++            FACT = DT/V2DPAR%R(I)
+             W(1,I) = HN%R(I) + FACT*(FLUX(I,1)+SMH%R(I) )
+-            IF(RAIN)W(1,I)=W(1,I)+DT*PLUIE%R(I)
+-            W(2,I) = QU(I) + FACT* FLUX(I,2)
+-            W(3,I) = QV(I) + FACT* FLUX(I,3)
++            IF(RAIN) W(1,I) = W(1,I)+DT*PLUIE%R(I)
++            W(2,I) = QU(I) + FACT*FLUX(I,2)
++            W(3,I) = QV(I) + FACT*FLUX(I,3)
++          ENDDO
+ !
+-!           TRACER UPDATE
+-            IF (NTRAC.GT.0) THEN
+-              DO ITRAC=1,NTRAC
++!         TRACER UPDATE
++          IF(NTRAC.GT.0) THEN
++            DO ITRAC=1,NTRAC
++              DO I=1,NPOIN
++                FACT = DT/V2DPAR%R(I)
+                 HT%ADR(ITRAC)%P%R(I) = HT%ADR(ITRAC)%P%R(I)
+-     &              + FACT*(FLUXT%ADR(ITRAC)%P%R(I)
+-     &                     +SMTR%ADR(ITRAC)%P%R(I))
++     &                               + FACT*(FLUXT%ADR(ITRAC)%P%R(I)
++     &                                       +SMTR%ADR(ITRAC)%P%R(I))
+               ENDDO
+-            ENDIF
++            ENDDO
++          ENDIF
++!
++!         K-EPS UPDATE
++          IF(ITURB.EQ.3) THEN
++            DO I=1,NPOIN
++              FACT = DT/V2DPAR%R(I)
++              AK%R(I) = (AK%R(I)*HN%R(I)+FACT*(FLUXAK%R(I)+SPK%R(I)))
++     &                 /(1.D0 + DT*DK%R(I))
++              EP%R(I) = (EP%R(I)*HN%R(I)+FACT*(FLUXEP%R(I)+SPE%R(I)))
++     &                 /(1.D0 + DT*DE%R(I))
++!
++              IF(W(1,I).GT.EPS_FV) THEN
++                AK%R(I) = AK%R(I) / W(1,I)
++                EP%R(I) = EP%R(I) / W(1,I)
++              ELSE
++                AK%R(I) = 0.D0
++                EP%R(I) = 0.D0
++              ENDIF
++            ENDDO
++          ENDIF
++          IF(ITURB.EQ.6) THEN
++!            SPALART-ALLMARAS: FLUXAK, SPK AND DK CARRY NU TILDE
++            DO I=1,NPOIN
++              FACT = DT/V2DPAR%R(I)
++              VISCSA%R(I) = (VISCSA%R(I)*HN%R(I)
++     &                   +FACT*(FLUXAK%R(I)+SPK%R(I)))
++     &                   /(1.D0 + DT*DK%R(I))
++              IF(W(1,I).GT.EPS_FV) THEN
++                VISCSA%R(I) = VISCSA%R(I) / W(1,I)
++              ELSE
++                VISCSA%R(I) = NUMIN
++              ENDIF
++            ENDDO
++          ENDIF
++!
++!       ----------------
++        ELSE
++!         HYDRO UPDATE
++          DO I=1,NPOIN
++            FACT = DT/V2DPAR%R(I)
++            W(1,I) = HN%R(I) + FACT*( UNMGAMMA*FLUX_OLD(I,1)
++     &                               +GAMMA*FLUX(I,1)+SMH%R(I) )
++            IF(RAIN) W(1,I) = W(1,I)+DT*PLUIE%R(I)
++            W(2,I) = QU(I) + FACT*( UNMGAMMA*FLUX_OLD(I,2)
++     &                             +GAMMA*FLUX(I,2) )
++            W(3,I) = QV(I) + FACT*( UNMGAMMA*FLUX_OLD(I,3)
++     &                             +GAMMA*FLUX(I,3) )
++          ENDDO
+ !
+-!         ----------------
+-          ELSE
+-!           HYDRO UPDATE
+-            W(1,I) = HN%R(I) + FACT*(UNMGAMMA*FLUX_OLD(I,1) +
+-     &                             GAMMA*FLUX(I,1)+SMH%R(I))
+-            IF(RAIN)W(1,I)=W(1,I)+DT*PLUIE%R(I)
+-            W(2,I) = QU(I) + FACT*(UNMGAMMA*FLUX_OLD(I,2) +
+-     &                       GAMMA*FLUX(I,2))
+-            W(3,I) = QV(I) + FACT*(UNMGAMMA*FLUX_OLD(I,3) +
+-     &                       GAMMA*FLUX(I,3))
+-!
+-!           TRACER UPDATE
+-            IF (NTRAC.GT.0) THEN
+-              DO ITRAC=1,NTRAC
++!         TRACER UPDATE
++          IF(NTRAC.GT.0) THEN
++            DO ITRAC=1,NTRAC
++              DO I=1,NPOIN
++                FACT = DT/V2DPAR%R(I)
+                 HT%ADR(ITRAC)%P%R(I) = HT%ADR(ITRAC)%P%R(I)
+-     &              + FACT*(UNMGAMMA*FLUXT_OLD%ADR(ITRAC)%P%R(I)
+-     &                     +GAMMA*FLUXT%ADR(ITRAC)%P%R(I)
+-     &                     +SMTR%ADR(ITRAC)%P%R(I))
++     &              + FACT*( UNMGAMMA*FLUXT_OLD%ADR(ITRAC)%P%R(I)
++     &                      +GAMMA*FLUXT%ADR(ITRAC)%P%R(I)
++     &                      +SMTR%ADR(ITRAC)%P%R(I) )
+               ENDDO
+-            ENDIF
++            ENDDO
++          ENDIF
+ !
++!         K-EPS UPDATE
++          IF(ITURB.EQ.3) THEN
++            DO I=1,NPOIN
++              FACT = DT/V2DPAR%R(I)
++              AK%R(I) = ( AK%R(I)*HN%R(I)
++     &           + FACT*( UNMGAMMA*FLUXAK_OLD%R(I) + GAMMA*FLUXAK%R(I)
++     &                    + GAMMA*SPK%R(I) )
++     &           + DT * UNMGAMMA*( -DK%R(I)*AK%R(I)*HN%R(I) ) )
++     &                  / ( 1.D0 + DT*GAMMA*DK%R(I) )
++              EP%R(I) = ( EP%R(I)*HN%R(I)
++     &           + FACT*( UNMGAMMA*FLUXEP_OLD%R(I) + GAMMA*FLUXEP%R(I)
++     &                    + GAMMA*SPE%R(I) )
++     &           + DT * UNMGAMMA*( -DE%R(I)*EP%R(I)*HN%R(I) ) )
++     &                  / ( 1.D0 + DT*GAMMA*DE%R(I) )
++!
++              IF(W(1,I).GT.EPS_FV) THEN
++                AK%R(I) = AK%R(I) / W(1,I)
++                EP%R(I) = EP%R(I) / W(1,I)
++              ELSE
++                AK%R(I) = 0.D0
++                EP%R(I) = 0.D0
++              ENDIF
++            ENDDO
+           ENDIF
+-        ENDDO
++          IF(ITURB.EQ.6) THEN
++!            SPALART-ALLMARAS: FLUXAK, SPK AND DK CARRY NU TILDE
++            DO I=1,NPOIN
++              FACT = DT/V2DPAR%R(I)
++              VISCSA%R(I) = ( VISCSA%R(I)*HN%R(I)
++     &           + FACT*( UNMGAMMA*FLUXAK_OLD%R(I) + GAMMA*FLUXAK%R(I)
++     &                    + GAMMA*SPK%R(I) )
++     &           + DT * UNMGAMMA*( -DK%R(I)*VISCSA%R(I)*HN%R(I) ) )
++     &                  / ( 1.D0 + DT*GAMMA*DK%R(I) )
++              IF(W(1,I).GT.EPS_FV) THEN
++                VISCSA%R(I) = VISCSA%R(I) / W(1,I)
++              ELSE
++                VISCSA%R(I) = NUMIN
++              ENDIF
++            ENDDO
++          ENDIF
++        ENDIF
+       ENDIF
+ !
+ !     PROJECTION ON THE SLIPPING BOUNDARY CONDITIONS
+@@ -199,6 +320,12 @@
+ !     *************
+       DTN = DT
+ !
++!     CLIPPING FOR K-EPS
++!     ******************
++      CALL CLIP( AK, 0.D0, .TRUE., KMAX, .TRUE., 0 )
++      CALL CLIP( EP, EMIN, .TRUE., EMAX, .FALSE., 0 )
++      IF(ITURB.EQ.6) CALL CLIP(VISCSA,NUMIN,.TRUE.,NUMAX,.TRUE.,0)
++!
+ !-----------------------------------------------------------------------
+ !
+       RETURN
+diff --git a/sources/telemac2d/point_telemac2d.f b/sources/telemac2d/point_telemac2d.f
+index dc4665aa5f650083871c2bb9e57237ffc4b4839e..7c36c4bce292d9bdfb5de8aeec112329618519aa 100644
+--- a/sources/telemac2d/point_telemac2d.f
++++ b/sources/telemac2d/point_telemac2d.f
+@@ -1336,29 +1336,30 @@
+       CALL ALLBLO(SMTR     ,'SMTR  ')
+       CALL ALLBLO(FLUXT    ,'FLUXT ')
+       CALL ALLBLO(FLUXT_OLD,'FLUTOL')
+-      CALL ALLBLO(FLUHTEMP ,'FLUHTE')
+       CALL ALLBLO(HT       ,'HT    ')
+       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
+         CALL BIEF_ALLVEC(1,QU       ,'QU    ',IELM1,1        ,1,MESH)
+         CALL BIEF_ALLVEC(1,QV       ,'QV    ',IELM1,1        ,1,MESH)
+-        CALL BIEF_ALLVEC(1,HSTOK    ,'HSTOK ',IELM1,1        ,1,MESH)
+-        CALL BIEF_ALLVEC(1,HCSTOK   ,'HCSTOK',2    ,MESH%NSEG,0,MESH)
+         CALL BIEF_ALLVEC(2,LOGFR    ,'LOGFR ',IELM1,1        ,1,MESH)
+-        CALL BIEF_ALLVEC(1,HC       ,'HC    ',2    ,
+-     &                   MESH%NSEG*4**REF,0,MESH)
+-        CALL BIEF_ALLVEC(1,DSZ      ,'DSZ   ',2    ,MESH%NSEG*4**REF,
+-     &                   0,MESH)
++        CALL BIEF_ALLVEC(1,HC       ,'HC    ',2    ,MESH%NSEG,0,MESH)
++        CALL BIEF_ALLVEC(1,DSZ      ,'DSZ   ',2    ,MESH%NSEG,0,MESH)
+         CALL BIEF_ALLVEC(1,FLUX_OLD ,'FLUOLD',IELM1,3        ,1,MESH)
+-        CALL BIEF_ALLVEC(2,NEISEG   ,'NEISEG',2    ,
+-     &                   MESH%NSEG*4**REF,0,MESH)
+-        CALL BIEF_ALLVEC(1,FLUX,'FLUX  ',6*NPOIN+1,1,0,MESH)
++        CALL BIEF_ALLVEC(2,NEISEG   ,'NEISEG',2    ,MESH%NSEG,0,MESH)
++        CALL BIEF_ALLVEC(1,FLUX     ,'FLUX  ',IELM1,3        ,1,MESH)
++        CALL BIEF_ALLVEC(1,FLUXAK   ,'FLUXAK',IELM1,1        ,1,MESH)
++        CALL BIEF_ALLVEC(1,FLUXEP   ,'FLUXEP',IELM1,1        ,1,MESH)
++        CALL BIEF_ALLVEC(1,FLUXAK_OLD,'FLUAOL',IELM1,1        ,1,MESH)
++        CALL BIEF_ALLVEC(1,FLUXEP_OLD,'FLUEOL',IELM1,1        ,1,MESH)
++        CALL BIEF_ALLVEC(1,SPK      ,'SPK   ',IELM1,1        ,1,MESH)
++        CALL BIEF_ALLVEC(1,SPE      ,'SPE   ',IELM1,1        ,1,MESH)
++        CALL BIEF_ALLVEC(1,DK       ,'DK    ',IELM1,1        ,1,MESH)
++        CALL BIEF_ALLVEC(1,DE       ,'DE    ',IELM1,1        ,1,MESH)
++        CALL BIEF_ALLVEC(1,FLUHTEMP ,'FLUHTE',NSEG,1,0,MESH)
+         IF(NTRAC.GT.0) THEN
+           CALL BIEF_ALLVEC_IN_BLOCK(FLUXT    ,NTRAC,1,'FLUXT ',
+-     &                              MESH%NSEG*4**REF,1,0,MESH)
++     &                              IELM1    ,1,1,MESH)
+           CALL BIEF_ALLVEC_IN_BLOCK(FLUXT_OLD,NTRAC,1,'FLUTOL',
+-     &                              MESH%NSEG*4**REF,1,0,MESH)
+-          CALL BIEF_ALLVEC_IN_BLOCK(FLUHTEMP ,NTRAC,1,'FLUHTE',
+-     &                              MESH%NSEG*4**REF,1,0,MESH)
++     &                              IELM1    ,1,1,MESH)
+           CALL BIEF_ALLVEC_IN_BLOCK(HT       ,NTRAC,1,'HT    ',
+      &                              IELM1    ,1,1,MESH)
+           CALL BIEF_ALLVEC_IN_BLOCK(SMTR     ,NTRAC,1,'SMTR  ',
+@@ -1366,24 +1367,29 @@
+         ELSE
+           CALL BIEF_ALLVEC_IN_BLOCK(FLUXT    ,1,1,'FLUXT ',0,1,0,MESH)
+           CALL BIEF_ALLVEC_IN_BLOCK(FLUXT_OLD,1,1,'FLUTOL',0,1,0,MESH)
+-          CALL BIEF_ALLVEC_IN_BLOCK(FLUHTEMP ,1,1,'FLUHTE',0,1,0,MESH)
+           CALL BIEF_ALLVEC_IN_BLOCK(HT       ,1,1,'HT    ',0,1,1,MESH)
+           CALL BIEF_ALLVEC_IN_BLOCK(SMTR     ,1,1,'SMTR  ',0,1,1,MESH)
+         ENDIF
+       ELSE
+         CALL BIEF_ALLVEC(1,QU       ,'QU    ',0 , 1,0,MESH)
+         CALL BIEF_ALLVEC(1,QV       ,'QV    ',0 , 1,0,MESH)
+-        CALL BIEF_ALLVEC(1,HSTOK    ,'HSTOK ',0 , 1,0,MESH)
+-        CALL BIEF_ALLVEC(1,HCSTOK   ,'HCSTOK',0 , 1,0,MESH)
+         CALL BIEF_ALLVEC(2,LOGFR    ,'LOGFR ',0 , 1,0,MESH)
+         CALL BIEF_ALLVEC(1,HC       ,'HC    ',0 , 1,0,MESH)
+         CALL BIEF_ALLVEC(1,DSZ      ,'DSZ   ',0 , 1,0,MESH)
++        CALL BIEF_ALLVEC(1,FLUHTEMP ,'FLUHTE',0 , 1,0,MESH)
+         CALL BIEF_ALLVEC_IN_BLOCK(FLUXT    ,1,1,'FLUXT ',0,1,0,MESH)
+         CALL BIEF_ALLVEC_IN_BLOCK(FLUXT_OLD,1,1,'FLUTOL',0,1,0,MESH)
+-        CALL BIEF_ALLVEC_IN_BLOCK(FLUHTEMP ,1,1,'FLUHTE',0,1,0,MESH)
+         CALL BIEF_ALLVEC_IN_BLOCK(HT       ,1,1,'HT    ',0,1,1,MESH)
+         CALL BIEF_ALLVEC_IN_BLOCK(SMTR     ,1,1,'SMTR  ',0,1,1,MESH)
+-        CALL BIEF_ALLVEC(1,FLUX_OLD ,'FLUOLD',0 , 1,0,MESH)
++        CALL BIEF_ALLVEC(1,FLUX_OLD ,'FLUOLD',0 ,1,0,MESH)
++        CALL BIEF_ALLVEC(1,FLUXAK   ,'FLUXAK',0 ,1,0,MESH)
++        CALL BIEF_ALLVEC(1,FLUXEP   ,'FLUXEP',0 ,1,0,MESH)
++        CALL BIEF_ALLVEC(1,FLUXAK_OLD,'FLUKOL',0 ,1,0,MESH)
++        CALL BIEF_ALLVEC(1,FLUXEP_OLD,'FLUEOL',0 ,1,0,MESH)
++        CALL BIEF_ALLVEC(1,SPK      ,'SPK   ',0 ,1,0,MESH)
++        CALL BIEF_ALLVEC(1,SPE      ,'SPE   ',0 ,1,0,MESH)
++        CALL BIEF_ALLVEC(1,DK       ,'DK    ',0 ,1,0,MESH)
++        CALL BIEF_ALLVEC(1,DE       ,'DE    ',0 ,1,0,MESH)
+       ENDIF
+ !
+       IF(EQUA(1:10).EQ.'BOUSSINESQ'.OR.SORLEO(47).OR.SORIMP(47)
+diff --git a/sources/telemac2d/second_order.f b/sources/telemac2d/second_order.f
+index 5f9d0ed350f353a8526fa5fe0e07b192b8c87221..a6c2d20660ad44e16e4772704a9bdb942da64e1f 100644
+--- a/sources/telemac2d/second_order.f
++++ b/sources/telemac2d/second_order.f
+@@ -54,6 +54,7 @@
+       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU
+       USE DECLARATIONS_SPECIAL
+       USE INTERFACE_PARALLEL, ONLY : P_MIN
++      USE FV_GPU
+       USE INTERFACE_TELEMAC2D, EX_SECOND_ORDER => SECOND_ORDER
+       USE BIEF_DEF
+ !
+@@ -171,6 +172,34 @@
+ !  ************************
+ !
+ !    INITIALIZATION
++!
++!     THE KERNELS OF FV_GPU ON ONE PROCESS, axqua-fv-gpu
++!
++      IF(.NOT.FVG_DONE) CALL FVG_INIT(ELTSEG,IFABOR,NELEM,NSEG)
++      IF(.NOT.FVG_MESH) CALL FVG_PIN_MESH
++      IF(FVG_ON.AND.NCSIZE.LE.1.AND.ICIN.NE.1) THEN
++        IF(.NOT.FVG_SOPIN) THEN
++!         WORK ARRAYS ONLY THE KERNELS READ STAY ON THE DEVICE
++          FVG_SOPIN = .TRUE.
++          CALL FVG_PIN_R(DJX,3*NELEM,.FALSE.)
++          CALL FVG_PIN_R(DJY,3*NELEM,.FALSE.)
++          CALL FVG_PIN_R(DSH_FC,2*NSEG,.FALSE.)
++          CALL FVG_PIN_R(DSU_FC,2*NSEG,.FALSE.)
++          CALL FVG_PIN_R(DSV_FC,2*NSEG,.FALSE.)
++          CALL FVG_PIN_R(DSP_FC,NPOIN,.FALSE.)
++          CALL FVG_PIN_R(DSM_FC,NPOIN,.FALSE.)
++          CALL FVG_PIN_R(CORR_FC,NPOIN,.FALSE.)
++        ENDIF
++        CALL FVG_SECOND_ORDER(NPOIN,NELEM,NSEG,IKLE%I,UA,ZF%R,X,Y,
++     &       MESH%SURFAC%R,V2DPAR%R,MESH%DPX%R,MESH%DPY%R,DJX,DJY,DX,
++     &       DY,NUBO,VNOIN,CMI,AIRST,MESH%JMI%I,DSZ0,ILIMHZ,ILIMUV,
++     &       EPS_FV,GRAV,CFLWTD,EPS_DIV0,DSH_FC,DSU_FC,DSV_FC,DSP_FC,
++     &       DSM_FC,CORR_FC,DTLL_FC,CORR_HL%R,CORR_HR%R,CORR_UL%R,
++     &       CORR_UR%R,CORR_VL%R,CORR_VR%R,CORR_ZL%R,CORR_ZR%R,
++     &       CORR_I%R,CORR_J%R,HC,DT)
++        BETA = 0.3333D0
++        GOTO 4000
++      ENDIF
+       DTLL_FC(:)=(/(1.D10,I=1,NPOIN)/)
+       DSP_FC (:)=(/(0.D0,I=1,NPOIN)/)
+       DSM_FC (:)=(/(0.D0,I=1,NPOIN)/)
+@@ -593,6 +622,7 @@
+         ENDDO
+       ENDDO
+ !
++4000  CONTINUE
+       DEALLOCATE(YESNO)
+ !
+ !     ******************************************************************
+diff --git a/sources/telemac2d/source_moment.f b/sources/telemac2d/source_moment.f
+index 3214079844631529a6580bc452495df03e31b9d0..f155ea4d728b548f9a173187a759ae5d26297bef 100644
+--- a/sources/telemac2d/source_moment.f
++++ b/sources/telemac2d/source_moment.f
+@@ -15,7 +15,9 @@
+       USE DECLARATIONS_TELEMAC2D, ONLY:CF,NPOIN,LT,NKFROT,SPHERI,
+      &                            CORIOL,DT,FCOR,HN,QU,QV,
+      &                            MESH,FU,FV,NONNEWTMODEL,
+-     &                            IMPCOR
++     &                            IMPCOR,KFROTL,UETUTA,NPTFR,
++     &                            LIHBOR,LIUBOR,V2DPAR
++      USE DECLARATIONS_TELEMAC, ONLY: KLOG,KADH
+       IMPLICIT NONE
+ !
+ !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+@@ -30,6 +32,10 @@
+       DOUBLE PRECISION                :: WROT,CORIOLIS_PARAM
+       DOUBLE PRECISION                :: QUN,QVN
+       DOUBLE PRECISION                :: MATQ_II,MATQ_IJ,MATQ_DET    
++!     (AXQUA BRANCH) LATERAL WALL FRICTION
++      INTEGER                         :: K
++      DOUBLE PRECISION, ALLOCATABLE   :: WALLF(:)
++      DOUBLE PRECISION, ALLOCATABLE, SAVE :: VNLW(:)
+ !
+ !-----------------------------------------------------------------------
+ !
+@@ -59,6 +65,38 @@
+       ENDIF
+ !
+ !     LOOP ON FINITE VOLUME CELLS
++!
++!     (AXQUA BRANCH) LATERAL WALL FRICTION, IMPLICIT LIKE THE BED
++!     FRICTION: THE DEPTH-INTEGRATED WALL STRESS H*AUBOR*U, WITH
++!     AUBOR = -UETUTA**2*|U| AS IN WALL_FRICTION, ACTS ON THE WALL FACE
++!     OF THE DUAL CELL, WHOSE LENGTH IS THAT OF THE BOUNDARY NORMAL
++!     (COMPLETE OVER THE SUBDOMAINS AFTER NORMAB AND CORNOR, SO NO
++!     EXCHANGE IS NEEDED). AUBOR ITSELF IS NOT USED: IT IS
++!     ZERO WHERE THE FOLLOWING BOUNDARY SEGMENT IS NOT A WALL, WHICH
++!     DIFFERS BETWEEN SUBDOMAINS AT THEIR INTERFACES.
++!
++      ALLOCATE(WALLF(NPOIN))
++      WALLF=0.D0
++      IF(KFROTL.GT.0.AND.NPTFR.GT.0) THEN
++        IF(.NOT.ALLOCATED(VNLW)) THEN
++          ALLOCATE(VNLW(NPTFR))
++          DO K=1,NPTFR
++            VNLW(K)=SQRT(MESH%XNEBOR%R(K+NPTFR)**2
++     &                  +MESH%YNEBOR%R(K+NPTFR)**2)
++          ENDDO
++        ENDIF
++        DO K=1,NPTFR
++          IF(LIHBOR%I(K).EQ.KLOG.AND.LIUBOR%I(K).EQ.KLOG) THEN
++            IS=MESH%NBOR%I(K)
++            IF(HN%R(IS).GT.1.D-12) THEN
++              WALLF(IS)=UETUTA%R(K)**2
++     &                 *SQRT(QU%R(IS)**2+QV%R(IS)**2)/HN%R(IS)
++     &                 *VNLW(K)/V2DPAR%R(IS)
++            ENDIF
++          ENDIF
++        ENDDO
++      ENDIF
++!
+       DO IS =1,NPOIN
+ !
+ !       INITIALIZE QUN AND QVN
+@@ -92,6 +130,7 @@
+ !
+ !       3- NON NEWTONIAN, SEMI-IMPLICIT
+ !       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
++        IF(UA(1,IS).GT.1.D-12) MATQ_II = MATQ_II + DT*WALLF(IS)
+         IF(NONNEWTMODEL.NE.0) THEN
+           CALL NONNEWT_FV(IS,UA,MATQ_II)
+         ENDIF
+@@ -131,6 +170,21 @@
+       ENDDO
+ !
+ !-----------------------------------------------------------------------
++!
++!
++!     (AXQUA BRANCH) NO-SLIP WALLS: ZERO VELOCITY AT THE NODE, AS WITH
++!     FINITE ELEMENTS (BEFORE, THEY WERE SLIP WALLS)
++!
++      IF(NPTFR.GT.0) THEN
++        DO K=1,NPTFR
++          IF(LIHBOR%I(K).EQ.KLOG.AND.LIUBOR%I(K).EQ.KADH) THEN
++            IS=MESH%NBOR%I(K)
++            UA(2,IS)=0.D0
++            UA(3,IS)=0.D0
++          ENDIF
++        ENDDO
++      ENDIF
++      DEALLOCATE(WALLF)
+ !
+       RETURN
+       END
+diff --git a/sources/telemac2d/spalart_allmaras_fv.f b/sources/telemac2d/spalart_allmaras_fv.f
+new file mode 100644
+index 0000000000000000000000000000000000000000..cbbf7f220e7352116f5a6a5ed910f3bfd1491b00
+--- /dev/null
++++ b/sources/telemac2d/spalart_allmaras_fv.f
+@@ -0,0 +1,166 @@
++!                   ******************************
++                    SUBROUTINE SPALART_ALLMARAS_FV
++!                   ******************************
++!
++     &(SPNU,DNU,FLUXNU)
++!
++!***********************************************************************
++! TELEMAC2D
++!***********************************************************************
++!
++!> @brief Advection and source terms of the Spalart-Allmaras model
++!!        (nu tilde) for the finite volume kernel
++!!
++!! The finite element routine SPALART_ALLMARAS advects nu tilde with
++!! the characteristics or a distributive scheme and solves a linear
++!! system. The finite volume kernel transports h * nu tilde like a
++!! tracer instead, as it does for k and epsilon (KEPSIL_FV): the
++!! upwind flux of FLUX_TRAC, the diffusion of DIFFUSION_FV, and the
++!! time update of MAJZZ with an implicit destruction term. The source
++!! terms and constants are those of SPALART_ALLMARAS.
++!!
++!! @param[in,out] SPNU   EXPLICIT SOURCE TERM, INTEGRATED ON THE CELL
++!!                       AND MULTIPLIED BY THE DEPTH (LIKE SPK)
++!! @param[in,out] DNU    IMPLICIT DESTRUCTION COEFFICIENT (1/S)
++!! @param[in,out] FLUXNU ADVECTIVE FLUX OF H * NU TILDE, ADDED TO THE
++!!                       DIFFUSIVE FLUX ALREADY IN IT
++!
++      USE BIEF
++      USE BIEF_DEF, ONLY: NCSIZE
++      USE DECLARATIONS_TELEMAC, ONLY: KDIR,KENT
++      USE DECLARATIONS_TELEMAC2D, ONLY: VISCSA,NUBOR,LIMSA,U,V,HN,
++     &                                  WDIST,PROPNU,NPOIN,NPTFR,MESH,
++     &                                  IELMNU,S,T1,T2,T3,T4,V2DPAR,
++     &                                  MSK,MASKEL,IKLE,TE1,TE2,TB,
++     &                                  BETA,DSZ,HC,FLBOR,FLUHTEMP
++      USE INTERFACE_TELEMAC2D, EX_SPALART_ALLMARAS_FV =>
++     &                         SPALART_ALLMARAS_FV
++      USE INTERFACE_PARALLEL, ONLY : P_SUM
++      USE DECLARATIONS_SPECIAL
++!
++      IMPLICIT NONE
++!
++!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
++!
++      TYPE(BIEF_OBJ), INTENT(INOUT) :: SPNU,DNU,FLUXNU
++!
++!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
++!
++      INTEGER          :: I,K,NBTOT
++      INTEGER, ALLOCATABLE :: LITSA(:)
++      DOUBLE PRECISION :: CB1,CB2,KAP,CW1,CW2,CW3,CV1,SIG,CT3,CT4
++      DOUBLE PRECISION :: CV13,KAP2,UNSS,PCW,CW6,CBK,DISTB
++      DOUBLE PRECISION :: D,CHI,CHI3,FT2,FV1,FV2,BS,R,G,FW,TS,VORT
++      DOUBLE PRECISION :: PROD,DAMP
++      DOUBLE PRECISION, PARAMETER :: PROPNU2=1.D-6
++      DOUBLE PRECISION, PARAMETER :: HDAMP=0.01D0
++!
++      INTRINSIC MAX,MIN,EXP,SQRT
++!
++!-----------------------------------------------------------------------
++!
++!     CONSTANTS, AS IN SPALART_ALLMARAS
++!
++      KAP=0.41D0
++      SIG=3.D0/2.D0
++      CB1=0.1355D0
++      CB2=0.622D0
++      CW1=CB1/KAP**2+(1.D0+CB2)*SIG
++      CW2=0.3D0
++      CW3=2.D0
++      CV1=7.1D0
++      CT3=1.2D0
++      CT4=0.5D0
++      CV13=CV1**3
++      KAP2=KAP**2
++      UNSS=1.D0/6.D0
++      PCW =(1.D0+CW3**6)**UNSS
++      CW6 =CW3**6
++      CBK =CB1/KAP2
++!
++!-----------------------------------------------------------------------
++!
++!     ADVECTION OF H * NU TILDE. FLUX_TRAC TAKES THE BOUNDARY VALUE
++!     NUBOR AT AN INFLOW POINT WHOSE TYPE IS KENT: LIMSA MARKS THE
++!     DIRICHLET POINTS WITH KDIR, WHICH IS NOT KENT.
++!
++      ALLOCATE(LITSA(MAX(NPTFR,1)))
++      DO K=1,NPTFR
++        IF(LIMSA%I(K).EQ.KDIR) THEN
++          LITSA(K) = KENT
++        ELSE
++          LITSA(K) = 0
++        ENDIF
++      ENDDO
++      CALL FLUX_TRAC(MESH%NUBO%I,IKLE%I,T1%R(1),T1%R(2),MESH%CMI%R,
++     &               TE1%R,TE2%R,TB%ADR(3)%P%R,TB%ADR(4)%P%R,
++     &               MESH%DPX%R,MESH%DPY%R,BETA,DSZ%R,MESH%AIRST%R,
++     &               HC%R,FLUXNU,MESH%ELTSEG%I,MESH%IFABOR%I,
++     &               MESH%VNOIN%R,FLBOR,0,VISCSA,FLUHTEMP,
++     &               LITSA,NUBOR)
++      DEALLOCATE(LITSA)
++!
++!-----------------------------------------------------------------------
++!
++!     VORTICITY: T4 = SQRT( INTEGRAL OF THE PRODUCTION / CELL AREA )
++!
++      CALL CPSTVC(U,T4)
++      CALL VECTOR(T4,'=','PRSAF           ',IELMNU,
++     &            1.D0,S,S,S,U,V,S,MESH,MSK,MASKEL)
++!
++!     CB2 TERM: T3 = CB2/SIGMA * INTEGRAL OF GRAD(NU TILDE)**2
++!
++      CALL CPSTVC(U,T3)
++      CALL VECTOR(T3,'=','TRSAF           ',IELMNU,
++     &            CB2*SIG,S,S,S,VISCSA,VISCSA,S,MESH,MSK,MASKEL)
++!
++      IF(NCSIZE.GT.1) THEN
++        CALL PARCOM(T4,2,MESH)
++        CALL PARCOM(T3,2,MESH)
++      ENDIF
++!
++!     MEAN DISTANCE OF THE FIRST NODE TO THE BOUNDARY, ADDED TO THE
++!     WALL DISTANCE AS IN SPALART_ALLMARAS (OVER ALL SUBDOMAINS)
++!
++      DISTB = 0.D0
++      DO K=1,NPTFR
++        DISTB = DISTB + MESH%DISBOR%R(K)
++      ENDDO
++      NBTOT = NPTFR
++      IF(NCSIZE.GT.1) THEN
++        DISTB = P_SUM(DISTB)
++        NBTOT = P_SUM(NBTOT)
++      ENDIF
++      IF(NBTOT.GT.0) DISTB = DISTB/DBLE(NBTOT)
++!
++!-----------------------------------------------------------------------
++!
++!     SOURCE TERMS PER NODE
++!
++      DO I=1,NPOIN
++        VORT = SQRT(MAX(T4%R(I),0.D0)/MAX(V2DPAR%R(I),1.D-12))
++        D    = WDIST%R(I)+DISTB
++        CHI  = VISCSA%R(I)/PROPNU2
++        FT2  = CT3*EXP(-CT4*CHI**2)
++        CHI3 = CHI**3
++        FV1  = CHI3/MAX(CHI3+CV13,1.D-12)
++        FV2  = 1.D0-CHI/(1.D0+CHI*FV1)
++        BS   = VISCSA%R(I)*FV2/(KAP*MAX(D,1.D-12))**2
++!       PRODUCTION PER UNIT AREA
++        PROD = CB1*(BS+VORT)*VISCSA%R(I)*(1.D0-FT2)
++!       DESTRUCTION COEFFICIENT, TREATED IMPLICITLY
++        TS   = MAX(VORT+BS,1.D-12)
++        R    = MIN(VISCSA%R(I)/(TS*KAP2*MAX(D,1.D-12)**2),10.D0)
++        G    = R+CW2*(R**6-R)
++        FW   = G*PCW/(G**6+CW6)**UNSS
++        DNU%R(I) = MAX((CW1*FW-CBK*FT2)*VISCSA%R(I)
++     &                 /MAX(D,1.D-12)**2,1.D-6)
++!       SOURCES DAMPED IN VERY SHALLOW WATER, AS IN SPALART_ALLMARAS
++        DAMP = (MIN(HN%R(I),HDAMP)/HDAMP)**2
++        SPNU%R(I) = HN%R(I)*DAMP*(PROD*V2DPAR%R(I)+T3%R(I))
++      ENDDO
++!
++!-----------------------------------------------------------------------
++!
++      RETURN
++      END
+diff --git a/sources/telemac2d/telemac2d_fv.F b/sources/telemac2d/telemac2d_fv.F
+index 60622a053b89acfc45ec1dc81e9e8a89e92de776..e9b3cd99a673e2d9f43390ef9a629803b6dfe21d 100644
+--- a/sources/telemac2d/telemac2d_fv.F
++++ b/sources/telemac2d/telemac2d_fv.F
+@@ -483,7 +483,8 @@
+ !
+       CALL INIT_FV(GPRDTIME,ICIN,QU%R,QV%R,FLUX%R,FLUX_OLD%R,W2%R,IVIS,
+      &             NEISEG%I,CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,
+-     &             CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
++     &             CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR,FLUXT_OLD,
++     &             FLUXAK_OLD,FLUXEP_OLD)
+ !
+       CALL CALDT(DT,DTN,LEO)
+ !
+@@ -583,21 +584,15 @@
+ !
+ ! PREPARING THE FRICTION ON THE LATERAL BOUNDARIES
+ !
+-      IF(KFROTL.GT.0) THEN
+-        WRITE(LU,*) 'WITH FINITE VOLUME'
+-        WRITE(LU,*) 'WALL FRICTION NOT TAKEN INTO ACCOUNT'
+-        CALL PLANTE(1)
+-        STOP
+-      ENDIF
++!     (AXQUA BRANCH) WALL FRICTION IS APPLIED IN SOURCE_MOMENT
+ 
+-!TODO
+-!      IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING WALL_FRICTION'
+-!      CALL WALL_FRICTION(UETUTA%R,AUBOR%R,CFBOR%R,
+-!     &                   MESH%DISBOR%R,UN%R,VN%R,LIMPRO%I,
+-!     &                   MESH%NBOR%I,NPTFR,KARMAN,PROPNU,
+-!     &                   LISRUG,KNEU,
+-!     &                   IELMU,MESH%IKLBOR%I,MESH%NELEB,MESH%NELEBX)
+-!      IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM WALL_FRICTION'
++      IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING WALL_FRICTION'
++      CALL WALL_FRICTION(UETUTA%R,AUBOR%R,CFBOR%R,
++     &                   MESH%DISBOR%R,UN%R,VN%R,LIMPRO%I,
++     &                   MESH%NBOR%I,NPTFR,KARMAN,PROPNU,
++     &                   LISRUG,KNEU,
++     &                   IELMU,MESH%IKLBOR%I,MESH%NELEB,MESH%NELEBX)
++      IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM WALL_FRICTION'
+ !
+ ! K-EPSILON BOUNDARY CONDITIONS: KBOR,EBOR AND AUBOR
+ !
+@@ -764,8 +759,7 @@
+ !=======================================================================
+ !
+       IF(NTRAC.GT.0) THEN
+-        CALL INIT_TRAC(HT,SMTR,FLUXT,FLUHTEMP,MASSOU,FLUTENT,
+-     &                 FLUTSOR,FLBOR,MESH)
++        CALL INIT_TRAC(HT,SMTR,MASSOU,FLUTENT,FLUTSOR,FLBOR,MESH)
+       ENDIF
+ !
+       CALL FLUX_FV(W2%R,LIMPRO%I,MESH%NUBO%I,MESH%VNOIN%R,FLUX%R,
+@@ -773,16 +767,49 @@
+      &             FLUHTEMP,NEISEG%I,UBOR,VBOR)
+ !
+       IF(NTRAC.GT.0) THEN
+-        CALL FLUX_TRAC(MESH%NUBO%I,IKLE%I,FLUTENT,FLUTSOR,
+-     &                 MESH%CMI%R,TE1%R,TE2%R,TB%ADR(3)%P%R,
+-     &                 TB%ADR(4)%P%R,MESH%DPX%R,MESH%DPY%R,BETA,DSZ%R,
+-     &                 MESH%AIRST%R,HC%R,FLUXT,MESH%ELTSEG%I,
+-     &                 MESH%IFABOR%I,MESH%VNOIN%R,FLBOR)
++        DO ITRAC=1,NTRAC
++          CALL FLUX_TRAC(MESH%NUBO%I,IKLE%I,FLUTENT(ITRAC),
++     &                   FLUTSOR(ITRAC),MESH%CMI%R,TE1%R,TE2%R,
++     &                   TB%ADR(3)%P%R,TB%ADR(4)%P%R,MESH%DPX%R,
++     &                   MESH%DPY%R,BETA,DSZ%R,MESH%AIRST%R,HC%R,
++     &                   FLUXT%ADR(ITRAC)%P,MESH%ELTSEG%I,
++     &                   MESH%IFABOR%I,MESH%VNOIN%R,FLBOR,ITRAC,
++     &                   TN%ADR(ITRAC)%P,FLUHTEMP,
++     &                   LITBOR%ADR(ITRAC)%P%I,TBOR%ADR(ITRAC)%P)
++        ENDDO
++      ENDIF
++
++      IF(ITURB.EQ.3) THEN
++        IF(ENTET) CALL ENTETE(4,AT,LT)
++        CALL FLUX_TRAC(MESH%NUBO%I,IKLE%I,T1%R(1),T1%R(2),MESH%CMI%R,
++     &                 TE1%R,TE2%R,TB%ADR(3)%P%R,TB%ADR(4)%P%R,
++     &                 MESH%DPX%R,MESH%DPY%R,BETA,DSZ%R,MESH%AIRST%R,
++     &                 HC%R,FLUXAK,MESH%ELTSEG%I,MESH%IFABOR%I,
++     &                 MESH%VNOIN%R,FLBOR,0,AK,FLUHTEMP,
++     &                 LIMKEP%I(1:),KBOR)
++        CALL FLUX_TRAC(MESH%NUBO%I,IKLE%I,T1%R(1),T1%R(2),MESH%CMI%R,
++     &                 TE1%R,TE2%R,TB%ADR(3)%P%R,TB%ADR(4)%P%R,
++     &                 MESH%DPX%R,MESH%DPY%R,BETA,DSZ%R,MESH%AIRST%R,
++     &                 HC%R,FLUXEP,MESH%ELTSEG%I,MESH%IFABOR%I,
++     &                 MESH%VNOIN%R,FLBOR,0,EP,FLUHTEMP,
++     &                 LIMKEP%I(NPTFR+1:),EBOR)
+       ENDIF
+ !
+       CALL DIFFUSION_FV(FLUX%R,FLUXT,IVIS,FLBOR,W2%R,CM1%X%R,CM2%X%R,
+      &                  BM1%X%R,BM2%X%R,TE1%R,TE2%R,TB%ADR(3)%P%R,
+-     &                  TB%ADR(4)%P%R)
++     &                  TB%ADR(4)%P%R,FLUXAK,FLUXEP,LIMKEP%I)
++!
++      IF(ITURB.EQ.3) CALL KEPSIL_FV(SPK,SPE,DK,DE)
++!
++!     SPALART-ALLMARAS IN FINITE VOLUMES: ADVECTION OF H * NU TILDE AND
++!     ITS SOURCES; FLUXAK, SPK AND DK CARRY NU TILDE, MAJZZ UPDATES IT
++!
++      IF(ITURB.EQ.6) THEN
++        IF(ENTET) CALL ENTETE(14,AT,LT)
++        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING SPALART_ALLMARAS_FV'
++        CALL SPALART_ALLMARAS_FV(SPK,DK,FLUXAK)
++        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SPALART_ALLMARAS_FV'
++      ENDIF
+ !
+       IF(ENTET) WRITE(LU,*) 'TIME-STEP: ',DT
+ !
+@@ -793,7 +820,7 @@
+ !
+ !=======================================================================
+ !
+-      CALL MAJZZ(W2%R,HT,FLUX%R,FLUX_OLD%R,QU%R,QV%R,LIMPRO%I)
++      CALL MAJZZ(W2%R,HT,FLUX%R,FLUX_OLD%R,QU%R,QV%R,LIMPRO%I,AK,EP)
+ !
+       CALL SOURCE_MOMENT(W2%R,YASMO)
+ !
+@@ -853,42 +880,9 @@
+ !
+ !
+ !=======================================================================
+-!           DIFFUSION AND SOURCE TERMS FOR K-EPSILON MODEL OR SA MODELS
++!     SPALART-ALLMARAS: NU TILDE IS ADVANCED WITH THE FLOW IN MAJZZ
++!     (SEE SPALART_ALLMARAS_FV), NOT BY THE FINITE ELEMENT SOLVER
+ !=======================================================================
+-!
+-      IF(ITURB.EQ.3) THEN
+-!
+-        IF (ENTET) CALL ENTETE(4,AT,LT)
+-!
+-! BEWARE THE MATRIX STRUCTURE (SYMMETRICAL OR NOT)
+-! WHEN CONSIDERING THE COUPLED SYSTEM K-E
+-!
+-        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING KEPSIL'
+-        CALL KEPSIL(AK,EP,AKTILD,EPTILD,AKN,EPN,VISC,CF,U,V,H,
+-     &              UCONV,VCONV,KBOR,EBOR,LIMKEP%I,IELMK,IELME,
+-     &              CV1,CV2,TM1,BM1,BM2,CM2,TE1,TE2,NPTFR,DT,MESH,
+-     &              T1,T2,T3,TB,CMU,C1,C2,SIGMAK,SIGMAE,ESTAR,SCHMIT,
+-     &              KMIN,KMAX,EMIN,EMAX,INFOKE.AND.ENTET,MSK,MASKEL,
+-     &              MASKPT,S,SLVK,SLVEP,ICONVF(4),YASMH,
+-     &              YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE)
+-        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM KEPSIL'
+-!
+-      ELSEIF(ITURB.EQ.6) THEN
+-!
+-        IF (ENTET) CALL ENTETE(14,AT,LT)
+-!
+-        IF (DEBUG.GT.0) WRITE(LU,*) 'CALLING SPALART_ALLMARAS'
+-        CALL SPALART_ALLMARAS(U, V, VISCSA, DT, NUN, NUTILD, PROPNU,
+-     &                        IELMNU,SLVNU,
+-     &                        INFONU.AND.ENTET,
+-     &                        MSK,MASKEL,MASKPT,NPTFR,LIMSA%I,
+-     &                        NUBOR,S,UCONV,VCONV,ICONVF(4),
+-     &                        BM1,TM1,CV1,CM2,T3,T1,T2,MESH,TB,
+-     &                        T4,WDIST,NUMIN,NUMAX,
+-     &                        YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,
+-     &                        TE1,TE2,YASMH)
+-        IF(DEBUG.GT.0) WRITE(LU, *) 'BACK FROM SPALART_ALLMARAS'
+-      ENDIF
+ !
+ !=======================================================================
+ !
+diff --git a/sources/telemac3d/tbord.f b/sources/telemac3d/tbord.f
+index eb740eb0c8e11a24c212ed291a3ce19e3f5a4241..f6809bc4acbd76f520ee20deacfff38bcaa4b5ae 100644
+--- a/sources/telemac3d/tbord.f
++++ b/sources/telemac3d/tbord.f
+@@ -114,18 +114,15 @@
+         DO IPTFR=1,NPTFR
+ !         TANGENTIAL VELOCITY AT POINT 3 (IT IS ASSUMED THAT THE POINT IS
+ !         CLOSE ENOUGH TO THE BOUNDARY SO THAT THE VELOCITY IS TANGENTIAL)
+-          IELEM=NELBOR(IPTFR)
+-          IF(IELEM.GT.0) THEN
+-!           UTANG IS THE TANGENTIAL VELOCITY INSIDE THE DOMAIN,
+-!           ASSUMED TO BE CLOSE ENOUGH TO THE BOUNDARY THAT IT CAN BE
+-!           CONSIDERED TANGENTIAL
+-            I3 = IKLE(IELEM,MOD(NULONE(IPTFR)+2,3)+1)
+-            UTANG(IPTFR)=SQRT( U(I3,IPLAN)**2
+-     &                        +V(I3,IPLAN)**2
+-     &                        +W(I3,IPLAN)**2 )
+-          ELSE
+-            UTANG(IPTFR)=0.D0
+-          ENDIF
++!         (AXQUA BRANCH) THE SPEED AT THE BOUNDARY POINT ITSELF, WHICH
++!         IKLE(IELEM,MOD(NULONE(IPTFR)+2,3)+1) GAVE IN SCALAR MODE (THE MOD
++!         IS THE IDENTITY, SO NEVER POINT 3). IN PARALLEL ELEBD NUMBERS
++!         NELBOR AND NULONE BY BOUNDARY SEGMENT, AND THE FORMULA PICKED
++!         ANOTHER POINT, SO THE RESULT DEPENDED ON THE PARTITION
++          I3 = NBOR(IPTFR)
++          UTANG(IPTFR)=SQRT( U(I3,IPLAN)**2
++     &                      +V(I3,IPLAN)**2
++     &                      +W(I3,IPLAN)**2 )
+         ENDDO
+ !       FINDS THE TRUE VALUE OF UTANG IF IN ANOTHER
+ !       SUBDOMAIN
+@@ -181,15 +178,15 @@
+ !
+         DO IPLAN=1,NPLAN
+           DO IPTFR=1,NPTFR
+-            IELEM=NELBOR(IPTFR)
+-            IF(IELEM.GT.0) THEN
+-              I3 = IKLE(IELEM,MOD(NULONE(IPTFR)+2,3)+1)
+-              UTANG(IPTFR)=SQRT( U(I3,IPLAN)**2
+-     &                          +V(I3,IPLAN)**2
+-     &                          +W(I3,IPLAN)**2 )
+-            ELSE
+-              UTANG(IPTFR)=0.D0
+-            ENDIF
++!           (AXQUA BRANCH) THE SPEED AT THE BOUNDARY POINT ITSELF, WHICH
++!           IKLE(IELEM,MOD(NULONE(IPTFR)+2,3)+1) GAVE IN SCALAR MODE (THE MOD
++!           IS THE IDENTITY, SO NEVER POINT 3). IN PARALLEL ELEBD NUMBERS
++!           NELBOR AND NULONE BY BOUNDARY SEGMENT, AND THE FORMULA PICKED
++!           ANOTHER POINT, SO THE RESULT DEPENDED ON THE PARTITION
++            I3 = NBOR(IPTFR)
++            UTANG(IPTFR)=SQRT( U(I3,IPLAN)**2
++     &                        +V(I3,IPLAN)**2
++     &                        +W(I3,IPLAN)**2 )
+           ENDDO
+           IF(NCSIZE.GT.1) THEN
+             CALL PARCOM_BORD(UTANG,3,MESH2D)

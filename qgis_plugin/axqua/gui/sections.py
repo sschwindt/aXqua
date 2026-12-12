@@ -99,6 +99,7 @@ WINDOWS: dict[str, tuple[str, str]] = {
     "setup-telemac": ("installation/simulation-software", "setup-existing-telemac"),
     "setup-openfoam": ("installation/simulation-software", "setup-existing-openfoam"),
     "install-postprocessors": ("installation/postprocessors", "help-postprocessors"),
+    "install-gpu-compiler": ("installation/simulation-software", "install-gpu-compiler"),
     "example-case": ("usage/case-setup", "help-example-case"),
     "import-case": ("usage/case-setup", "help-import-case"),
     "cleanup": ("troubleshooting/tips-logfiles", "help-cleanup"),

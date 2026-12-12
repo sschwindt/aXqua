@@ -276,7 +276,12 @@ def from_plugin_profile(plugin: Any, solver: str = "telemac", cfg: Any = None
 
     # A profile that names the installation folder only has no entry for the code.
     binding = plugin.solvers.get(solver) or SolverBinding()
-    configured = getattr(getattr(cfg, solver, None), "n_processors", None)
+    # telemac_gpu counts the processes of the case's telemac block: its runs other than
+    # those in finite volumes of TELEMAC-2D compute on the processor cores
+    block = "telemac" if solver == "telemac_gpu" else solver
+    configured = getattr(getattr(cfg, block, None), "n_processors", None)
+    if solver == "openfoam_gpu":
+        configured = 1          # one process on one GPU, whatever the binding counts
     return Profile(
         name=f"{plugin.name or 'profile'}:{solver}",
         solver=solver,
@@ -286,7 +291,7 @@ def from_plugin_profile(plugin: Any, solver: str = "telemac", cfg: Any = None
         distro=binding.distro,
         config_name=binding.config_name,
         mpi_launcher=binding.mpi_launcher,
-        mpi_processes=int(binding.mpi_processes or configured or 1),
+        mpi_processes=1 if solver == "openfoam_gpu" else int(binding.mpi_processes or configured or 1),
         working_root=Path(plugin.job_root) if plugin.job_root else None,
         launcher=plugin.launcher or "auto",
         overrides=dict(binding.overrides),
@@ -334,6 +339,19 @@ def from_config(cfg: Any, solver: str = "telemac") -> Profile:
         block = getattr(cfg, "openfoam", None)
         env = getattr(block, "environment", None)
         script = getattr(block, "bashrc", None)
+        processes = getattr(block, "n_processors", None)
+    elif solver == "openfoam_gpu":
+        # the OpenFOAM built for the GPU: a script and a way in of its own, one process
+        block = getattr(cfg, "openfoam", None)
+        env = getattr(block, "gpu_environment", None)
+        script = getattr(block, "gpu_bashrc", None)
+        processes = 1
+    elif solver == "telemac_gpu":
+        # the TELEMAC built for the GPU: a script and a way in of its own; the runs in
+        # finite volumes of TELEMAC-2D take one process when they start (axqua.env)
+        block = getattr(cfg, "telemac", None)
+        env = getattr(block, "gpu_environment", None)
+        script = getattr(block, "gpu_pysource", None)
         processes = getattr(block, "n_processors", None)
     else:
         block = getattr(cfg, "telemac", None)

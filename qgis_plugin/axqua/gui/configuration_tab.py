@@ -71,7 +71,10 @@ NOT_FOUND = "Not found on this computer."
 
 #: What the wizards install: ``(target, name on the button)``.
 PROGRAMS = (("telemac", "TELEMAC"), ("openfoam", "OpenFOAM"),
-            ("postprocessors", "ParaView and VisIt"))
+            ("postprocessors", "ParaView and VisIt"),
+            # the user's order of 2026-12-11: a wizard for the compiler TELEMAC's GPU
+            # kernels need, for the graphics card it detects
+            ("gpu-compiler", "Compiler for the GPU"))
 
 #: The programs whose button opens the Setup Wizard rather than the installation.
 SETUP = ("telemac", "openfoam")

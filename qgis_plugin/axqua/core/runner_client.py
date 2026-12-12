@@ -936,6 +936,29 @@ def install_flags(options: dict | None, version: str | None = None) -> list[str]
         flags.append("--no-smoke-test")
     if options.get("bind") is False:
         flags.append("--no-bind")
+    # OpenFOAM for the GPU: only on a "yes". "no" and no answer send nothing, because
+    # the processor cores are the default; the wizard does not start without an answer.
+    if options.get("gpu") in (True, "yes"):
+        flags.append("--gpu")
+        if options.get("nvhpc"):
+            flags += ["--nvhpc", str(options["nvhpc"])]
+        if options.get("gpu_arch"):
+            flags += ["--gpu-arch", str(options["gpu_arch"])]
+    # TELEMAC: aXqua's changes and the build for the GPU ("auto", the default, sends
+    # nothing); the folders of the compilers are sent whatever the answer, as hints
+    if options.get("telemac_gpu") == "yes":
+        flags.append("--gpu")
+    elif options.get("telemac_gpu") == "no":
+        flags.append("--no-gpu")
+    if options.get("telemac_gpu") is not None:
+        for key in ("nvhpc", "amdflang"):
+            if options.get(key):
+                flags += [f"--{key}", str(options[key])]
+    if options.get("stock"):
+        flags.append("--stock")
+    # the wizard Compiler for the GPU: nothing is downloaded before the license is accepted
+    if options.get("accept_license"):
+        flags.append("--accept-license")
     # TELEMAC on Windows: built in Windows itself (on one core or in parallel), and which modules
     if options.get("route") in NATIVE_ROUTES:
         flags.append("--native")

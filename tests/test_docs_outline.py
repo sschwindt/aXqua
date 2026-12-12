@@ -69,6 +69,8 @@ OUTLINE: list[tuple[str, str, list[tuple[str, str, list[str] | None]]]] = [
           "Quality analysis"]),
         ("Postprocessing", "postprocessing", ["QGIS map generation", "ParaView", "VisIt"]),
         ("Batch-processing (visual automation)", "batch-processing", None),
+        # what aXqua adds to each engine, the user's order of 2026-12-10
+        ("Simulation engines", "simulation-engines", ["TELEMAC", "OpenFOAM"]),
     ]),
     ("Automation & Terminal Usage", "automation/index", [
         ("Terminal syntax", "terminal-syntax", None),

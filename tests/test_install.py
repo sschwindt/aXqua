@@ -106,10 +106,21 @@ def main(argv=None):
     parser.add_argument("--examples", action="store_true")
     parser.add_argument("--smoke-test", action="store_true")
     parser.add_argument("--install-system-packages", action="store_true")
+    parser.add_argument("--gpu", action="store_true")
+    parser.add_argument("--nvhpc", type=Path)
+    parser.add_argument("--gpu-arch")
     args = parser.parse_args(argv)
     if args.install_system_packages:
         print("would have asked for a password")
         return 9
+    if args.gpu:
+        if "broken" in str(args.nvhpc):
+            print("nvc++: error: the GPU branch does not compile")
+            return 2
+        args.prefix.mkdir(parents=True)
+        (args.prefix / "shell-rc.sh").write_text('source "@BASHRC@"\n')
+        print("GPU build complete.")
+        return 0
     for tool in ("git", "gcc"):
         pass
     prefix = args.prefix
@@ -171,6 +182,7 @@ def installers(tmp_path, fake_pysource, fake_bashrc) -> Path:
                                                                str(fake_bashrc)))
     (package / "visualization.py").write_text(VISUALIZATION_PY)
     (package / "core.py").write_text(CORE_PY)
+    (package / "gpu.py").write_text("")
     (root / "OpenFOAM-installer" / "install.py").write_text(
         "from sediment_installer.installer import main\n"
         "raise SystemExit(main())\n")
@@ -1210,6 +1222,119 @@ def test_openfoam_enters_its_own_environment_script_and_both_postprocessors(
     assert "--install-system-packages" not in receipt["argv"]
 
 
+def _nvhpc(root: Path) -> Path:
+    """A folder laid out like the NVIDIA HPC SDK: nvc++ and the nvcc of its CUDA."""
+    version = root / "Linux_x86_64" / "26.1"
+    for tool in (version / "compilers" / "bin" / "nvc++", version / "cuda" / "12.9" / "bin" / "nvcc"):
+        tool.parent.mkdir(parents=True, exist_ok=True)
+        tool.write_text("")
+    return root
+
+
+def _a_gpu(monkeypatch, visible=True):
+    monkeypatch.setattr(recipes, "gpu_visible", lambda timeout=15.0: (
+        (True, "GPU 0: NVIDIA GeForce RTX 3060 Laptop GPU") if visible
+        else (False, "nvidia-smi, which comes with the driver of the GPU, is not installed")))
+
+
+def test_openfoam_is_built_for_the_gpu_only_when_asked(tmp_path, monkeypatch, debian):
+    """The processor cores are the default; --gpu adds a build of its own, after the
+    one for the cores, into the folder gpu of the installation (2026-12-09)."""
+    monkeypatch.delenv(recipes.ENV_INSTALLERS, raising=False)
+    _a_gpu(monkeypatch)
+    folder = tmp_path / "openfoam-sediment-v2406"
+    cores = recipes.plan("openfoam", recipes.Options(folder=folder, reuse_openfoam="no"),
+                         host=debian, check_packages=False)
+    assert not any("--gpu" in step.argv for step in cores.steps)
+    assert "solvers.openfoam_gpu.setup_script" not in cores.outputs
+
+    sdk = _nvhpc(tmp_path / "nvidia" / "hpc_sdk")
+    plan = recipes.plan("openfoam", recipes.Options(folder=folder, reuse_openfoam="no", gpu=True,
+                                                    nvhpc=sdk, jobs=4),
+                        host=debian, check_packages=False)
+    assert plan.ready, plan.findings
+    assert [step.name for step in plan.steps] == ["Build the OpenFOAM sediment stack",
+                                                  "Build OpenFOAM for the GPU"]
+    build = plan.steps[1]
+    assert build.optional                                   # the build for the cores stays
+    assert build.argv[0] == plan.steps[0].argv[0]           # the same installer
+    assert build.argv[build.argv.index("--nvhpc") + 1] == str(sdk)
+    assert build.argv[build.argv.index("--prefix") + 1] == str(folder / "gpu")
+    assert "--gpu-arch" not in build.argv                   # nvidia-smi tells it
+    assert plan.outputs["solvers.openfoam_gpu.setup_script"] == str(folder / "gpu" / "shell-rc.sh")
+    assert "solvers.openfoam_gpu.setup_script" in plan.optional_outputs
+    assert "GPU" in plan.estimate and any("RTX 3060" in note for note in plan.notes)
+    assert recipes.Options.from_dict(plan.options.as_dict()) == plan.options
+
+
+def test_a_build_for_the_gpu_needs_the_sdk_and_a_gpu(tmp_path, monkeypatch, debian):
+    monkeypatch.delenv(recipes.ENV_INSTALLERS, raising=False)
+    _a_gpu(monkeypatch)
+    options = dict(folder=tmp_path / "t", reuse_openfoam="no", gpu=True)
+
+    def plan(**more):
+        return recipes.plan("openfoam", recipes.Options(**{**options, **more}),
+                            host=debian, check_packages=False)
+
+    def gpu(made):          # what the plan says about the GPU (compiling v2406 aside)
+        return [f for f in made.findings if f.code != "axqua.install.compiles_openfoam"]
+
+    nothing = plan()
+    assert [f.code for f in gpu(nothing)] == ["axqua.install.nvhpc_missing"]
+    assert gpu(nothing)[0].subject == "install.openfoam.nvhpc" and not nothing.steps
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    assert "no nvc++" in gpu(plan(nvhpc=empty))[0].message
+    sdk = _nvhpc(tmp_path / "sdk")
+    (sdk / "Linux_x86_64" / "26.1" / "cuda" / "12.9" / "bin" / "nvcc").unlink()
+    assert "nvcc" in gpu(plan(nvhpc=sdk))[0].message
+    twice = _nvhpc(tmp_path / "two")
+    (twice / "Linux_x86_64" / "25.9" / "compilers" / "bin").mkdir(parents=True)
+    (twice / "Linux_x86_64" / "25.9" / "compilers" / "bin" / "nvc++").write_text("")
+    assert "several versions" in gpu(plan(nvhpc=twice))[0].message
+
+    _a_gpu(monkeypatch, visible=False)
+    good = _nvhpc(tmp_path / "good")
+    blind = plan(nvhpc=good)
+    assert [f.code for f in gpu(blind)] == ["axqua.install.no_gpu"] and not blind.ready
+    named = plan(nvhpc=good, gpu_arch="cc86")              # a build for another computer
+    assert named.ready and [f.code for f in gpu(named)] == ["axqua.install.no_gpu"]
+    assert named.steps[1].argv[-2:] == ["--gpu-arch", "cc86"]
+    with pytest.raises(Exception, match="compute capability"):
+        recipes.Options.from_dict({"gpu_arch": "8.6"})
+
+
+def test_the_build_for_the_gpu_is_entered_as_its_own_installation(
+        installers, debian, tmp_path, monkeypatch):
+    from axqua.core import profile as profiles
+
+    _a_gpu(monkeypatch)
+    plan = _plan("openfoam", installers, debian, tmp_path, reuse_openfoam="no", gpu=True,
+                 nvhpc=_nvhpc(tmp_path / "sdk"))
+    status = runner.start(plan, detach=False)
+    assert status["state"] == "succeeded", status
+    profile = profiles.load_active(strict=True)
+    target = tmp_path / "target"
+    assert profile.solvers["openfoam"].setup_script == target / "shell-rc.sh"
+    assert profile.solvers["openfoam_gpu"].setup_script == target / "gpu" / "shell-rc.sh"
+    assert profile.installations["openfoam_gpu"] == target / "gpu"
+
+
+def test_a_failed_build_for_the_gpu_keeps_the_installation_for_the_cores(
+        installers, debian, tmp_path, monkeypatch):
+    from axqua.core import profile as profiles
+
+    _a_gpu(monkeypatch)
+    plan = _plan("openfoam", installers, debian, tmp_path, reuse_openfoam="no", gpu=True,
+                 nvhpc=_nvhpc(tmp_path / "broken-sdk"))
+    status = runner.start(plan, detach=False)
+    assert status["state"] == "succeeded", status
+    assert "axqua.install.step_incomplete" in _codes(status["findings"])
+    profile = profiles.load_active(strict=True)
+    assert profile.solvers["openfoam"].setup_script == tmp_path / "target" / "shell-rc.sh"
+    assert profile.script("openfoam_gpu") is None
+
+
 def test_openfoam_without_visit_enters_paraview_alone(installers, debian, tmp_path,
                                                       monkeypatch):
     from axqua.core import machine
@@ -1769,3 +1894,167 @@ def test_installer_steps_run_in_english_whatever_the_computer_is_set_to(monkeypa
     env = recipes.clean_environment()
     assert env["LANG"] == env["LC_ALL"] == "C.UTF-8"
     assert "LANGUAGE" not in env
+
+
+# ---- aXqua's changes to TELEMAC and its build for the GPU (2026-12-11) ----------------
+@pytest.fixture
+def helper(installers):
+    """The installer repository since 2026-12-11: both TELEMAC installers source
+    telemac-axqua/axqua_telemac.sh, which applies aXqua's changes and builds for the GPU."""
+    (installers / "telemac-axqua").mkdir()
+    (installers / "telemac-axqua" / "axqua_telemac.sh").write_text("# sourced\n")
+    return installers
+
+
+def _graphics(monkeypatch, vendor="nvidia", usable=True, arch="cc86", compiler=None):
+    from axqua.install import gpu
+    card = gpu.Card(vendor=vendor, name="Test GPU", driver="nvidia" if vendor == "nvidia" else "amdgpu",
+                    usable=usable, arch=arch, driver_version="580.82.07",
+                    why="" if usable else "it cannot compute")
+    monkeypatch.setattr(gpu, "detect", lambda **kw: card)
+    monkeypatch.setattr(gpu, "find_compiler",
+                        lambda vendor, folder=None: Path(compiler) if compiler else None)
+    return card
+
+
+def test_aXquas_changes_to_telemac_ship_with_axqua():
+    """The patch is aXqua's (GPL-3.0, as TELEMAC), made for the TELEMAC it installs."""
+    from axqua.install import TELEMAC_TAG
+    patch = recipes.telemac_patch(TELEMAC_TAG)
+    head = patch.read_text(encoding="utf-8")[:3000]
+    assert patch.is_file() and "v9.1.2" in head and "GPL" in head
+    assert (patch.parent / "LICENSE.txt").is_file()
+
+
+def test_telemac_is_installed_with_axquas_changes_and_tells_where_it_computes(
+        helper, debian, tmp_path, monkeypatch):
+    _graphics(monkeypatch, vendor="none", usable=False)
+    plan = _plan("telemac", helper, debian, tmp_path)
+    build = plan.steps[-1].argv
+    assert plan.ready and not plan.findings
+    assert build[build.index("--fv-patch") + 1] == str(recipes.telemac_patch("v9.1.2"))
+    assert build[build.index("--gpu") + 1] == "off"
+    assert not any(step.name == "Build TELEMAC for the GPU" for step in plan.steps)
+    assert recipes.TELEMAC_DEFAULT_NOTE in plan.notes
+    assert any("not built for the GPU" in note for note in plan.notes)
+
+
+def test_telemac_is_built_for_the_gpu_when_a_card_and_a_compiler_are_there(
+        helper, debian, tmp_path, monkeypatch):
+    sdk = tmp_path / "hpc_sdk" / "Linux_x86_64" / "25.11"
+    _graphics(monkeypatch, compiler=sdk)
+    plan = _plan("telemac", helper, debian, tmp_path)
+    step = plan.steps[-1]
+    assert step.name == "Build TELEMAC for the GPU" and step.optional
+    assert step.argv[step.argv.index("--gpu-only"):] == [
+        "--gpu-only", "--gpu", "nvidia", "--nvhpc", str(sdk), "--gpu-arch", "cc86"]
+    script = tmp_path / "target" / "telemac-mascaret" / "configs" / "pysource.debian12-gpu.sh"
+    assert plan.outputs["solvers.telemac_gpu.setup_script"] == str(script)
+    assert "solvers.telemac_gpu.setup_script" in plan.optional_outputs
+    assert recipes.TELEMAC_DEFAULT_NOTE in plan.notes
+
+
+def test_an_amd_build_is_said_to_run_on_one_process(helper, debian, tmp_path, monkeypatch):
+    _graphics(monkeypatch, vendor="amd", arch="gfx1100", compiler=tmp_path / "amd" / "drop")
+    plan = _plan("telemac", helper, debian, tmp_path)
+    step = plan.steps[-1]
+    assert step.argv[step.argv.index("--gpu-only"):] == [
+        "--gpu-only", "--gpu", "amd", "--amdflang", str(tmp_path / "amd" / "drop"),
+        "--gpu-arch", "gfx1100"]
+    assert any("one process" in note for note in plan.notes)
+
+
+def test_without_a_compiler_the_plan_names_the_wizard_and_with_yes_it_refuses(
+        helper, debian, tmp_path, monkeypatch):
+    _graphics(monkeypatch)
+    plan = _plan("telemac", helper, debian, tmp_path)
+    assert plan.ready and any("gpu-compiler" in note for note in plan.notes)
+    plan = _plan("telemac", helper, debian, tmp_path, telemac_gpu="yes")
+    assert not plan.ready and [f.code for f in plan.findings] == ["axqua.install.no_gpu"]
+
+
+def test_no_gpu_and_stock_leave_the_card_alone(helper, debian, tmp_path, monkeypatch):
+    from axqua.install import gpu
+    monkeypatch.setattr(gpu, "detect", lambda **kw: pytest.fail("the card was asked"))
+    plan = _plan("telemac", helper, debian, tmp_path, telemac_gpu="no")
+    assert "--fv-patch" in plan.steps[-1].argv and plan.ready
+    plan = _plan("telemac", helper, debian, tmp_path, stock=True)
+    assert "--stock" in plan.steps[-1].argv and "--fv-patch" not in plan.steps[-1].argv
+    assert plan.ready and any("as released" in note for note in plan.notes)
+
+
+def test_scripts_without_the_helper_install_telemac_as_released(installers, debian, tmp_path):
+    plan = _plan("telemac", installers, debian, tmp_path)
+    assert plan.ready and "--fv-patch" not in plan.steps[-1].argv
+    plan = _plan("telemac", installers, debian, tmp_path, telemac_gpu="yes")
+    assert not plan.ready and plan.findings[0].code == "axqua.install.no_installer"
+
+
+def test_the_build_for_the_gpu_is_added_to_an_installation_with_axquas_changes(
+        helper, debian, tmp_path, monkeypatch):
+    sdk = tmp_path / "sdk"
+    _graphics(monkeypatch, compiler=sdk)
+    home = tmp_path / "target" / "telemac-mascaret"
+    (home / "sources" / "telemac2d").mkdir(parents=True)
+    plan = _plan("telemac", helper, debian, tmp_path, gpu_only=True)
+    assert not plan.ready and "without aXqua's changes" in plan.findings[0].message
+    (home / "sources" / "telemac2d" / "fv_gpu.f").write_text("")
+    plan = _plan("telemac", helper, debian, tmp_path, gpu_only=True)
+    assert plan.ready and [s.name for s in plan.steps] == ["Build TELEMAC for the GPU"]
+    assert not plan.steps[0].optional and plan.expects == [
+        str(home / "builds" / "*-gpu" / "bin" / "telemac2d")]
+    plan = _plan("telemac", helper, debian, tmp_path, gpu_only=True, reinstall="replace")
+    assert plan.findings[0].code == "axqua.install.gpu_only_replace"
+
+
+def test_the_compiler_wizard_installs_into_the_users_folder_after_the_license(
+        debian, tmp_path, monkeypatch):
+    _graphics(monkeypatch)
+    folder = tmp_path / "sdk"
+    plan = _plan("gpu-compiler", None, debian, tmp_path, nvhpc=folder)
+    assert not plan.ready and [f.code for f in plan.findings] == ["axqua.install.license"]
+    assert "docs.nvidia.com/hpc-sdk/eula" in plan.findings[0].message
+    plan = _plan("gpu-compiler", None, debian, tmp_path, nvhpc=folder, accept_license=True)
+    assert plan.ready
+    argv = plan.steps[0].argv
+    assert argv[1:6] == ["-B", "-m", "axqua.install.gpu", "install", "nvidia"]
+    assert argv[argv.index("--folder") + 1] == str(folder)
+    assert "cuda_13.0" in argv[argv.index("--url") + 1]
+    assert not any("sudo" in word or "pkexec" in word for word in argv)
+
+
+def test_the_compiler_wizard_refuses_what_it_cannot_do(debian, tmp_path, monkeypatch):
+    _graphics(monkeypatch)
+    plan = _plan("gpu-compiler", None, debian, tmp_path, scope="system", accept_license=True)
+    assert plan.findings[0].code == "axqua.install.compiler_for_you"
+    _graphics(monkeypatch, vendor="intel", usable=False)
+    plan = _plan("gpu-compiler", None, debian, tmp_path, accept_license=True)
+    assert not plan.ready and plan.findings[0].code == "axqua.install.no_gpu"
+    _graphics(monkeypatch, usable=False)
+    plan = _plan("gpu-compiler", None, debian, tmp_path, accept_license=True)
+    assert plan.findings[0].code == "axqua.install.gpu_driver"
+
+
+def test_a_compiler_that_is_there_is_not_downloaded_again(debian, tmp_path, monkeypatch):
+    _graphics(monkeypatch, compiler=tmp_path / "hpc_sdk" / "Linux_x86_64" / "25.11")
+    plan = _plan("gpu-compiler", None, debian, tmp_path)
+    assert not plan.steps and not plan.findings          # nothing to do, and no error
+    assert any("there already" in note for note in plan.notes)
+
+
+def test_the_command_chooses_the_build_for_the_gpu_and_the_changes():
+    from axqua import installcli
+
+    parser = installcli._parser()
+
+    def options(*words):
+        return installcli._options(parser.parse_args(["plan", "telemac", *words]))
+
+    assert (options().telemac_gpu, options().stock) == ("auto", False)
+    assert options("--no-gpu").telemac_gpu == "no"
+    assert options("--gpu").telemac_gpu == "yes"
+    assert options("--stock").stock is True
+    assert options("--gpu-only").gpu_only is True
+    assert str(options("--amdflang", "/opt/amd").amdflang) == "/opt/amd"
+    assert installcli._options(parser.parse_args(
+        ["plan", "gpu-compiler", "--accept-license"])).accept_license is True

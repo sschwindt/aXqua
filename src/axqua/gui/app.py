@@ -24,7 +24,8 @@ import streamlit as st
 SOLVERS = ["telemac2d", "telemac3d"]
 LAWS = {0: "NOFR", 1: "HAAL", 2: "CHEZ", 3: "STRI", 4: "MANN", 5: "NIKU", 6: "COWH"}
 # turbulence model: "auto" picks from the mesh resolution + velocity guess; the
-# integers are the TELEMAC-2D model numbers (finite volumes accept only 1).
+# integers are the TELEMAC-2D model numbers (the finite volumes of TELEMAC as released
+# accept only 1; aXqua's changes to TELEMAC run every model).
 TURB_OPTIONS = ["auto", 1, 3, 4, 6]
 TURB_LABELS = {
     "auto": "auto (from mesh resolution + U guess)", 1: "1 - constant viscosity",
@@ -60,7 +61,7 @@ TEMPLATE: dict = {
              "growth_ratio": 1.2, "channel_anisotropy": 4.0, "max_aspect_ratio": 4.0},
     "friction": {"default_law": 4, "default_coefficient": 0.03, "roughness_law": 5,
                  "boundary_law": 4, "boundary_coefficient": 0.03, "zones": []},
-    "hydrodynamics": {"regime": "steady", "finite_volumes": False,
+    "hydrodynamics": {"regime": "steady", "finite_volumes": True,
                       "turbulence_model": "auto", "initial_velocity_guess": 1.0,
                       "time_step": 1.0,
                       "n_time_steps": 15000, "desired_courant": 0.6,
@@ -533,8 +534,9 @@ with tabs[6]:
     h["finite_volumes"] = c1.checkbox(
         "Use finite volumes (HLLC) instead of finite elements",
         value=bool(_get(cfg, "hydrodynamics", "finite_volumes", default=False)),
-        help="Finite elements are the default; finite volumes accept only "
-             "turbulence model 1 (constant viscosity).")
+        help="New cases use finite volumes; TELEMAC as released accepts only "
+             "turbulence model 1 (constant viscosity) there, TELEMAC installed with "
+             "aXqua's changes every model.")
     tm = _get(cfg, "hydrodynamics", "turbulence_model", default="auto")
     try:
         tm = int(tm)

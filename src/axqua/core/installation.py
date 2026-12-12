@@ -9,6 +9,8 @@ A profile names the environment script of a simulation code. Entering that scrip
 
 This is what the *Setup Wizard* of the plugin shows for an existing installation, and what *Check* of the profile reports (:func:`axqua.core.profile.check` calls it).
 
+The OpenFOAM that runs on the GPU is a second installation (``openfoam_gpu``, :data:`OPENFOAM_GPU`): OpenFOAM's GPU branch is an architecture of its own (``WM_COMPILER=Nvidia-gpu``), and what aXqua's installer compiles for it (Olsen's solvers, the library of the BAW) is only usable there when compiled with that compiler. Its required parts are ``interFoam``, ``checkMesh`` and the build for the GPU itself; Olsen's solver, the library of the BAW in a folder of that architecture and a GPU this computer shows are optional, so a computer without a GPU can build it and be told why it cannot run it.
+
 The files are looked for on this computer, with the ``PATH`` and the variables the script set. A script inside a WSL distribution cannot be looked into from Windows, so there the parts are reported as not checked. Nothing here imports a solver backend (the rule of :mod:`axqua.core`): the names of the files it looks for are kept here, and a test compares them with the backends that use them.
 """
 
@@ -25,7 +27,11 @@ from typing import Any
 
 from axqua.core.diagnostics import ERROR, WARNING, Finding
 
-__all__ = ["BAW_LIBRARY", "FINE_SEDIMENT_SOLVER", "Inspection", "Module", "SCRIPT_PATTERNS",
+__all__ = ["BAW_LIBRARY", "FINE_SEDIMENT_SOLVER", "FV_GPU_SOURCE", "FV_WALL_FRICTION_MARKER",
+           "FV_WALL_FRICTION_REFUSAL", "FV_TURBULENCE_REFUSAL", "GPU_COMPILERS", "OPENFOAM_GPU",
+           "TELEMAC_GPU", "built_for", "telemac_fv_turbulence", "telemac_fv_wall_friction",
+           "telemac_offload", "telemac_without_mpi", "NO_MPI_MARK",
+           "Inspection", "Module", "SCRIPT_PATTERNS", "gpu_build", "gpu_visible",
            "inspect", "which_file"]
 
 #: The OpenFOAM release aXqua writes dictionaries for (also in :mod:`axqua.core.profile`).
@@ -38,6 +44,32 @@ FINE_SEDIMENT_SOLVER = "sediDriftFoam2"
 #: (``axqua.solvers.openfoam.dicts.BAW_LIBRARY``).
 BAW_LIBRARY = "lib_BAW_public_BCs_v2412_20260813.so"
 
+#: The key of the OpenFOAM installation that runs on the GPU, in a profile and here. It
+#: is a second installation beside ``openfoam``: the GPU build is an architecture of its
+#: own (``WM_COMPILER=Nvidia-gpu``), and everything compiled for it, Olsen's solvers and
+#: the library of the BAW included, has to be compiled with the same compiler.
+OPENFOAM_GPU = "openfoam_gpu"
+
+#: The key of the TELEMAC installation whose finite volumes compute on the GPU, in a
+#: profile and here: aXqua's patched TELEMAC (branch ``axqua-fv``) compiled with OpenMP
+#: offload (nvfortran ``-mp=gpu`` for NVIDIA, amdflang ``--offload-arch`` for AMD). A
+#: second installation beside ``telemac``, which it can replace for every other run.
+TELEMAC_GPU = "telemac_gpu"
+
+#: The module of that TELEMAC with the GPU kernels, relative to ``HOMETEL``.
+FV_GPU_SOURCE = "sources/telemac2d/fv_gpu.f"
+
+#: What an OpenMP offload compiler names the device code of a kernel in a library:
+#: LLVM (amdflang, flang, ifx) ``__omp_offloading_<id>_<routine>_l<line>``, the NVIDIA
+#: HPC compilers (nvfortran ``-mp=gpu``) ``nvkernel_<module>_<routine>_...`` and nothing
+#: of the other (code review of 2026-12-11: the NVIDIA build was taken for one for the
+#: processor).
+OFFLOAD_MARKS = (b"__omp_offloading_", b"nvkernel_")
+
+#: The values of ``WM_COMPILER`` of OpenFOAM's GPU branch (``wmake/rules/linux64Nvidia-gpu``
+#: and ``linux64Amd-gpu``; https://gitlab.com/openfoam/gpu/openfoam-ecse, wiki "build").
+GPU_COMPILERS = ("Nvidia-gpu", "Amd-gpu")
+
 #: What the environment script of each code is called, relative to its installation,
 #: for the text of the wizard and for the hint about a file of another name.
 SCRIPT_PATTERNS = {
@@ -45,6 +77,9 @@ SCRIPT_PATTERNS = {
     "telemac": ("configs/pysource.*.bat", "configs/pysource.*.sh") if os.name == "nt"
                else ("configs/pysource.*.sh",),
     "openfoam": ("shell-rc.sh", "etc/bashrc"),
+    OPENFOAM_GPU: ("shell-rc.sh", "etc/bashrc"),
+    # the pysource of the build for the GPU, beside the one for the processor
+    TELEMAC_GPU: ("configs/pysource.*gpu*.sh", "configs/pysource.*amd*.sh"),
 }
 
 #: ``(name, what it is, what does not work without it)`` of the optional parts.
@@ -117,7 +152,8 @@ class Inspection:
 
     def verdict(self) -> str:
         """One sentence for a person."""
-        name = {"telemac": "TELEMAC", "openfoam": "OpenFOAM"}.get(self.solver, self.solver)
+        name = {"telemac": "TELEMAC", "openfoam": "OpenFOAM",
+                OPENFOAM_GPU: "OpenFOAM for the GPU"}.get(self.solver, self.solver)
         if not self.valid:
             return (f"This is not a usable installation of {name}: " + self.detail
                     if self.detail else f"This is not a usable installation of {name}.")
@@ -210,12 +246,22 @@ def inspect(solver: str, script: str | os.PathLike, *, binding=None,
     variables = dict(status.variables)
     if in_wsl and look:
         variables = seen_from_windows(variables, distro)
-    if solver == "telemac":
+    if solver in ("telemac", TELEMAC_GPU):
         out.version = _telemac_version(variables)
         out.modules = _telemac_modules(variables, checked=look)
+        if solver == TELEMAC_GPU:
+            out.modules += _telemac_gpu_modules(variables, checked=look)
+    elif solver == OPENFOAM_GPU:
+        out.version = str(variables.get("WM_PROJECT_VERSION", ""))
+        out.modules = _openfoam_gpu_modules(variables, checked=look)
     else:
         out.version = str(variables.get("WM_PROJECT_VERSION", ""))
         out.modules = _openfoam_modules(variables, checked=look)
+        if look and gpu_build(variables):
+            add(WARNING, "axqua.environment.gpu_build_for_cpu",
+                f"this OpenFOAM is a build for the GPU ({variables.get('WM_OPTIONS', '')}), "
+                "bound as the installation that runs on processor cores",
+                f"Bind it as {OPENFOAM_GPU} and an OpenFOAM v{OPENFOAM_RELEASE} as openfoam.")
 
     lacking = [m for m in out.modules if m.required and m.available is False]
     out.valid = not lacking
@@ -245,6 +291,17 @@ def inspect(solver: str, script: str | os.PathLike, *, binding=None,
 
 
 def _remedy(solver: str, name: str) -> str:
+    if solver == OPENFOAM_GPU and name in ("sediment", "rating"):
+        return ("It has to be compiled for the GPU build itself, with the same compiler: "
+                "the OpenFOAM installer of aXqua does that with --gpu, and the "
+                "shell-rc.sh of that installation sets it up.")
+    if solver == TELEMAC_GPU and name in ("kernels", "offload"):
+        return ("Bind the environment script of aXqua's patched TELEMAC (branch axqua-fv) "
+                "built for the GPU: nvfortran -mp=gpu for NVIDIA, amdflang -fopenmp "
+                "--offload-arch for AMD.")
+    if solver in (OPENFOAM_GPU, TELEMAC_GPU) and name == "device":
+        return ("Runs on the GPU need a GPU and its driver on this computer. The "
+                "installation can still be built here.")
     if solver == "openfoam" and name in ("sediment", "rating"):
         return ("The OpenFOAM installation of the Setup Wizard compiles it; its "
                 "shell-rc.sh sets it up.")
@@ -316,6 +373,103 @@ def telemac_build(variables: dict[str, str]) -> Path | None:
         return builds / config
     found = sorted(p for p in builds.glob("*") if p.is_dir()) if builds.is_dir() else []
     return found[0] if len(found) == 1 else None
+
+
+#: The line with which the finite-volume kernel of TELEMAC-2D refuses friction on lateral
+#: boundaries (``telemac2d_fv.F``; v9.1.1, v9.1.2 and the main branch of 2026-12).
+FV_WALL_FRICTION_REFUSAL = "WALL FRICTION NOT TAKEN INTO ACCOUNT"
+
+#: The line the fork of aXqua (branch ``axqua-fv``) carries in its place in
+#: ``telemac2d_fv.F``, where it applies the wall stress.
+FV_WALL_FRICTION_MARKER = "WALL FRICTION IS APPLIED IN SOURCE_MOMENT"
+
+
+#: The line with which ``init_fv.f`` of every TELEMAC release refuses a turbulence model
+#: other than constant viscosity with finite volumes.
+FV_TURBULENCE_REFUSAL = "TURBULENCE MODEL NOT TAKEN INTO ACCOUNT"
+
+#: The finite-volume Spalart-Allmaras model of aXqua's changes (commit cc9e1017d of the
+#: branch ``axqua-fv``), the last of the models it added.
+FV_TURBULENCE_SOURCE = "sources/telemac2d/spalart_allmaras_fv.f"
+
+
+def _telemac_sources(script: str | os.PathLike | None) -> Path | None:
+    if not script:
+        return None
+    from axqua.core.profile import installation_of
+
+    try:
+        return installation_of("telemac", script)
+    except (OSError, ValueError):
+        return None
+
+
+#: The line by which the environment script that the installer of aXqua writes for a
+#: build for the GPU says that the build has no MPI (AMD's amdflang brings none).
+NO_MPI_MARK = '_AXQUA_MPI_ROOT=""'
+
+
+def telemac_without_mpi(script: str | os.PathLike | None) -> bool:
+    """Whether the TELEMAC of *script* was built without MPI by aXqua's installer.
+
+    Its build for an AMD card (``configs/pysource.<system>-gpu.sh`` with
+    :data:`NO_MPI_MARK`) computes every run on one process. ``False`` for any other
+    script and whenever the script cannot be read.
+    """
+    if not script:
+        return False
+    try:
+        text = Path(script).expanduser().read_text(errors="replace")
+    except OSError:
+        return False
+    return any(line.strip() == NO_MPI_MARK for line in text.splitlines())
+
+
+def telemac_fv_turbulence(script: str | os.PathLike | None) -> bool:
+    """Whether the TELEMAC entered by *script* runs every turbulence model in finite volumes.
+
+    Read from the sources, as :func:`telemac_fv_wall_friction`: aXqua's changes (the
+    patch the installer applies by default since 2026-12-11) bring
+    :data:`FV_TURBULENCE_SOURCE` and take :data:`FV_TURBULENCE_REFUSAL` out of
+    ``init_fv.f``. ``False`` whenever that cannot be told, so an installation aXqua does
+    not know keeps the constant viscosity every TELEMAC release accepts.
+    """
+    folder = _telemac_sources(script)
+    if folder is None:
+        return False
+    try:
+        text = (folder / "sources" / "telemac2d" / "init_fv.f").read_text(errors="replace")
+    except OSError:
+        return False
+    return (folder / FV_TURBULENCE_SOURCE).is_file() and FV_TURBULENCE_REFUSAL not in text
+
+
+def telemac_fv_wall_friction(script: str | os.PathLike | None) -> bool:
+    """Whether the TELEMAC entered by *script* applies wall friction with finite volumes.
+
+    Read from the sources of the installation the script belongs to, without entering
+    it: ``sources/telemac2d/telemac2d_fv.F`` must carry :data:`FV_WALL_FRICTION_MARKER`
+    and not :data:`FV_WALL_FRICTION_REFUSAL`. Asking for the fork's own line, not only for
+    the absence of the refusal, keeps a release that words or places its refusal
+    otherwise on the safe side. ``False`` whenever that cannot be told (no script, a
+    script outside of an installation, no sources), so an installation aXqua does not
+    know keeps the finite volumes without wall friction that every TELEMAC release runs.
+    The sources are read, not the build: a fork whose sources were changed and not
+    built again is taken for what its sources say.
+    """
+    if not script:
+        return False
+    from axqua.core.profile import installation_of
+
+    try:
+        folder = installation_of("telemac", script)
+        if folder is None:
+            return False
+        text = (folder / "sources" / "telemac2d" / "telemac2d_fv.F").read_text(
+            errors="replace")
+        return FV_WALL_FRICTION_MARKER in text and FV_WALL_FRICTION_REFUSAL not in text
+    except OSError:
+        return False
 
 
 def _has(build: Path, patterns) -> bool:
@@ -442,5 +596,177 @@ def _openfoam_modules(variables: dict[str, str], *, checked: bool) -> list[Modul
                           if f and (Path(f) / BAW_LIBRARY).is_file()), None)
             module.available = found is not None
             module.detail = found or f"no {BAW_LIBRARY} in the library folders"
+        modules.append(module)
+    return modules
+
+
+# ------------------------------------------------------------------ OpenFOAM, GPU
+
+
+#: The programs of OpenFOAM that a run on the GPU uses: it runs as one process, so
+#: decomposePar and reconstructPar are not among them.
+OPENFOAM_GPU_REQUIRED = ("interFoam", "checkMesh")
+
+#: ``(name, what it is, what does not work without it)`` of the optional parts of the
+#: GPU installation.
+OPENFOAM_GPU_OPTIONAL = (
+    ("sediment", f"Olsen's {FINE_SEDIMENT_SOLVER} compiled for the GPU",
+     "the fine sediment simulation on the GPU"),
+    ("rating", "the stage-discharge outflow boundary of the BAW compiled for the GPU",
+     "an outflow on a stage-discharge (rating) curve on the GPU"),
+    ("device", "a GPU this computer shows", "runs on the GPU on this computer"),
+)
+
+
+def gpu_build(variables: dict[str, str]) -> bool:
+    """Whether the OpenFOAM environment *variables* is the build for the GPU.
+
+    The GPU branch is packaged as an architecture of its own: ``WM_COMPILER`` is
+    ``Nvidia-gpu`` or ``Amd-gpu``, and ``WM_OPTIONS`` carries the same word
+    (``linux64Nvidia-gpuDPInt32Opt``).
+    """
+    compiler = str(variables.get("WM_COMPILER", ""))
+    options = str(variables.get("WM_OPTIONS", ""))
+    return compiler in GPU_COMPILERS or any(name in options for name in GPU_COMPILERS)
+
+
+def gpu_visible(timeout: float = 15.0) -> tuple[bool | None, str]:
+    """Whether this computer shows a GPU, and which: ``nvidia-smi -L`` (NVIDIA) or ``rocm-smi`` (AMD).
+
+    ``None`` where neither program is there, which says nothing either way (a computer
+    that only builds). Never raises.
+    """
+    import subprocess
+
+    for program, argv in (("nvidia-smi", ["-L"]), ("rocm-smi", ["--showproductname"])):
+        path = _find(program)
+        if path is None:
+            continue
+        try:
+            done = subprocess.run([path, *argv], capture_output=True, text=True,
+                                  timeout=timeout)
+        except (OSError, subprocess.SubprocessError) as exc:
+            return False, f"{program} failed: {exc}"
+        lines = [line.strip() for line in done.stdout.splitlines() if line.strip()]
+        if done.returncode == 0 and lines:
+            return True, lines[0]
+        return False, (done.stderr.strip() or done.stdout.strip()
+                       or f"{program} lists no GPU")
+    return None, "neither nvidia-smi nor rocm-smi is installed"
+
+
+def built_for(path: str, variables: dict[str, str]) -> bool:
+    """Whether *path* lies in a folder of the architecture of *variables*.
+
+    A library or a program that aXqua's installer compiles lands in
+    ``<prefix>/user/platforms/$WM_OPTIONS/...``. The CPU and the GPU installation build
+    files of the same name (the BAW library is ``lib_BAW_public_BCs_v2412_20260813.so``
+    in both), and one compiled with GCC for the CPU, loaded into the GPU build, hands
+    memory the GPU cannot reach to code that runs there.
+    """
+    options = str(variables.get("WM_OPTIONS", ""))
+    return bool(options) and options in Path(path).parts
+
+
+def telemac_offload(variables: dict[str, str]) -> bool | None:
+    """Whether the TELEMAC-2D library of the build of *variables* carries GPU kernels.
+
+    Read from ``lib/libtelemac2d.so`` (``.dll`` on Windows) of :func:`telemac_build`:
+    an OpenMP offload compiler leaves the device code of every kernel there under one of
+    :data:`OFFLOAD_MARKS`, a build for the processor has none. ``None`` where the build or
+    its library cannot be found, which says nothing either way.
+    """
+    build = telemac_build(variables)
+    if build is None:
+        return None
+    for name in ("libtelemac2d.so", "libtelemac2d.dll", "libtelemac2d.dylib"):
+        library = build / "lib" / name
+        if library.is_file():
+            break
+    else:
+        return None
+    import mmap
+
+    try:
+        with open(library, "rb") as handle, \
+                mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as data:
+            return any(data.find(mark) >= 0 for mark in OFFLOAD_MARKS)
+    except (OSError, ValueError):
+        return None
+
+
+def _telemac_gpu_modules(variables: dict[str, str], *, checked: bool) -> list[Module]:
+    """The parts that make a TELEMAC the installation for the GPU (:data:`TELEMAC_GPU`)."""
+    what = "the finite volumes of TELEMAC-2D on the GPU"
+    if not checked:
+        note = "not checked: the installation is inside WSL"
+        return [Module("kernels", "the finite-volume kernels for the GPU", None,
+                       required=True, needed_for=what, detail=note),
+                Module("offload", "the build for the GPU", None, required=True,
+                       needed_for=what, detail=note),
+                Module("device", "a GPU this computer shows", None,
+                       needed_for="runs on the GPU on this computer", detail=note)]
+    home = variables.get("HOMETEL", "")
+    source = Path(home) / FV_GPU_SOURCE if home else None
+    has_kernels = source is not None and source.is_file()
+    offload = telemac_offload(variables)
+    device = Module("device", "a GPU this computer shows", None,
+                    needed_for="runs on the GPU on this computer")
+    device.available, device.detail = gpu_visible()
+    return [
+        Module("kernels", "the finite-volume kernels for the GPU", has_kernels,
+               required=True, needed_for=what,
+               detail=str(source) if has_kernels else
+               f"no {FV_GPU_SOURCE} in {home or 'HOMETEL (not set)'}: not aXqua's patched "
+               "TELEMAC"),
+        # None (no library found) is not held against it: the kernels decide
+        Module("offload", "the build for the GPU", offload, required=offload is False,
+               needed_for=what,
+               detail={True: "libtelemac2d carries OpenMP offload kernels",
+                       False: "libtelemac2d has no OpenMP offload kernels: a build for "
+                              "the processor",
+                       None: "the library libtelemac2d of the build was not found"}[offload]),
+        device,
+    ]
+
+
+def _openfoam_gpu_modules(variables: dict[str, str], *, checked: bool) -> list[Module]:
+    if not checked:
+        note = "not checked: the installation is inside WSL"
+        return ([Module("solvers", "the OpenFOAM solvers", None, required=True,
+                        needed_for="every OpenFOAM simulation on the GPU", detail=note),
+                 Module("offload", "the build for the GPU", None, required=True,
+                        needed_for="every OpenFOAM simulation on the GPU", detail=note)]
+                + [Module(name, title, None, needed_for=what, detail=note)
+                   for name, title, what in OPENFOAM_GPU_OPTIONAL])
+    absent = [name for name in OPENFOAM_GPU_REQUIRED if _which(name, variables) is None]
+    options = str(variables.get("WM_OPTIONS", ""))
+    modules = [
+        Module("solvers", "the OpenFOAM solvers", not absent, required=True,
+               needed_for="every OpenFOAM simulation on the GPU",
+               detail=("missing: " + ", ".join(absent)) if absent
+               else ", ".join(OPENFOAM_GPU_REQUIRED)),
+        Module("offload", "the build for the GPU", gpu_build(variables), required=True,
+               needed_for="every OpenFOAM simulation on the GPU",
+               detail=(f"WM_OPTIONS {options}" if options else "WM_OPTIONS is not set")
+               + ("" if gpu_build(variables) else
+                  f"; a build for the GPU has WM_COMPILER {' or '.join(GPU_COMPILERS)}")),
+    ]
+    for name, title, what in OPENFOAM_GPU_OPTIONAL:
+        module = Module(name, title, None, needed_for=what)
+        if name == "sediment":
+            found = _which(FINE_SEDIMENT_SOLVER, variables)
+            module.available = found is not None
+            module.detail = found or f"no {FINE_SEDIMENT_SOLVER} on the PATH"
+        elif name == "rating":
+            folders = [variables.get("FOAM_USER_LIBBIN", ""), variables.get("FOAM_LIBBIN", "")]
+            found = next((str(Path(f) / BAW_LIBRARY) for f in folders
+                          if f and (Path(f) / BAW_LIBRARY).is_file()), None)
+            module.available = found is not None and built_for(found, variables)
+            module.detail = (found if module.available else
+                             f"{found} is not in a folder of {options}" if found else
+                             f"no {BAW_LIBRARY} in FOAM_USER_LIBBIN or FOAM_LIBBIN")
+        elif name == "device":
+            module.available, module.detail = gpu_visible()
         modules.append(module)
     return modules

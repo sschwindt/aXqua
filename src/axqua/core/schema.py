@@ -101,8 +101,9 @@ SHARED_FIELDS: dict[str, tuple[str, ...]] = {
 # (config.dump_config(portable=True)); a case file that still carries them keeps
 # loading, with the profile taking precedence.
 MACHINE_FIELDS: dict[str, tuple[str, ...]] = {
-    "telemac": ("pysource", "environment", "version", "solver_python"),
-    "openfoam": ("bashrc", "environment"),
+    "telemac": ("pysource", "gpu_pysource", "environment", "gpu_environment", "version",
+                "solver_python"),
+    "openfoam": ("bashrc", "gpu_bashrc", "environment", "gpu_environment"),
     "postproc": ("visit", "environment"),
 }
 

@@ -346,7 +346,9 @@ def _prespin_template(case_dir: Path, cfg: Config) -> None:
 
     log.info("pre-spinning the two-phase template for %g s (once for the whole "
              "campaign)", of.spinup_time)
-    runtime = OpenFoamRuntime(of)
+    # on the processor cores: HydroBayesCal starts the runs that follow from this
+    # template with openfoam.bashrc, which does not know the smoother of the GPU
+    runtime = OpenFoamRuntime(of, device="cpu")
     nprocs = int(getattr(of, "n_processors", 1) or 1)
     proc = runtime.run_stage(case_dir, "spinup", end_time=of.spinup_time, cfg=cfg)  # splits the case for nprocs
     if getattr(proc, "returncode", 0) != 0:

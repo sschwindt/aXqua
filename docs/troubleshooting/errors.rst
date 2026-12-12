@@ -136,6 +136,43 @@ The *Check* tab of an installation wizard, the *Installation* tab of a failed in
 ``the installer scripts could not be downloaded``
     aXqua downloads the TELEMAC installer scripts before it checks the computer and did not reach the repository. The OpenFOAM installer and the source code of Olsen's solvers are shipped with aXqua and are not downloaded. Verify the internet connection. For a computer without a connection, copy the `installer repository <https://github.com/Ecohydraulics/numerical-software-installers>`_ onto it and select its folder under *Further settings* (in a terminal: the environment variable ``AXQUA_INSTALLERS``).
 
+.. _axqua-install-nvhpc-missing:
+
+``the build for the GPU needs the NVIDIA HPC SDK, and no folder of it is selected`` or ``there is no nvc++ in ...``
+    *Use the GPU* is answered with *Yes*, and the field *NVIDIA HPC SDK* names no folder of the NVIDIA HPC SDK, a folder with several versions of it, or one without its CUDA compiler ``nvcc``. aXqua installs nothing of NVIDIA. Install the NVIDIA HPC SDK into a folder of your own, for example ``~/nvidia/hpc_sdk``, and select that folder or the folder of one of its versions (``Linux_x86_64/<version>``). Or answer *No*: OpenFOAM then computes on the processor cores, which is the default.
+
+.. _axqua-install-no-gpu:
+
+``no NVIDIA GPU can be seen on this computer``, ``this computer has no NVIDIA or AMD graphics card`` or ``no compiler for the ... graphics card is found``
+    OpenFOAM: *Use the GPU* is answered with *Yes*, but ``nvidia-smi`` lists no NVIDIA graphics card. The driver of the graphics card comes with ``nvidia-smi`` and is installed by an administrator, never by aXqua. Inside WSL, the driver of Windows provides the graphics card. On a computer without an NVIDIA graphics card, answer *No*. As a warning, the message means that the compute capability was given with ``--gpu-arch``: OpenFOAM is built for it, and a run on the graphics card needs a computer that has one.
+
+    TELEMAC and *GPU compiler*: the build of TELEMAC for the GPU needs an NVIDIA or an AMD graphics card that can compute, and a compiler for it (the NVIDIA HPC SDK or AMD's amdflang). By default, the installation of TELEMAC leaves the build for the GPU out when one of them is missing and says why; with ``--gpu`` (build it or stop), it stops. A missing compiler is installed with the wizard *GPU compiler* (``axqua install start gpu-compiler``), which then builds TELEMAC for the GPU as well. TELEMAC computes on the processor cores without it.
+
+.. _axqua-install-gpu-driver:
+
+``the NVIDIA graphics card runs the open nouveau driver, which cannot compute`` or ``the AMD graphics card cannot compute``
+    The graphics card is there, but its driver cannot run computations: an NVIDIA card needs NVIDIA's own driver (with ``nvidia-smi``), an AMD card the ``amdgpu`` driver with its compute part ``/dev/kfd``. The driver is installed by an administrator; aXqua never installs or changes it. Check again afterwards.
+
+.. _axqua-install-license:
+
+``the NVIDIA HPC SDK comes with NVIDIA's license, which you accept before it is downloaded`` or ``AMD calls its drops of amdflang pre-production software``
+    The wizard *GPU compiler* downloads the compiler only after you accepted its terms. Read NVIDIA's license, or AMD's notice that its drops of amdflang are pre-production software, and tick *I accept the license* (in a terminal: ``--accept-license``).
+
+.. _axqua-install-no-compiler-download:
+
+``NVIDIA's driver ... is older than 525`` or ``AMD's drop ... of amdflang has no build for ...``
+    There is no compiler that aXqua can install for this graphics card: the NVIDIA HPC SDK needs a driver from version 525 on (an administrator updates it), and AMD publishes its amdflang for the families gfx103X, gfx110X, gfx1150, gfx1151, gfx120X, gfx90a, gfx94X and gfx950 only. TELEMAC computes on the processor cores.
+
+.. _axqua-install-compiler-for-you:
+
+``a compiler for the GPU is installed for you alone, into a folder of your own``
+    The wizard *GPU compiler* installs into a folder of your own only, never for all users. Set *Install for* to yourself; other users install their own compiler.
+
+.. _axqua-install-gpu-only-replace:
+
+``only the build for the GPU is made, so nothing is removed and installed again``
+    ``--gpu-only`` adds the build for the GPU to an installation of TELEMAC that exists, so ``--reinstall replace`` contradicts it. Leave one of the two out.
+
 .. _axqua-install-python-too-old:
 
 ``the OpenFOAM installer does not run with any Python on this computer``

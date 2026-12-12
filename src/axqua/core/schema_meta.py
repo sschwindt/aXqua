@@ -619,6 +619,19 @@ CURATED: dict[str, dict[str, Any]] = {
     "openfoam.end_time": _c("Simulated time", "number", "s",
                             help="End of the OpenFOAM run, counted from its start."),
     "openfoam.n_processors": _c("Processor cores", "int"),
+    "telemac.device": _c(
+        "Compute on", "choice", choices=("cpu", "gpu"),
+        help="cpu: on the processor cores of the job. gpu: the finite volumes of TELEMAC-2D "
+             "compute on the graphics card, on one process, with aXqua's patched TELEMAC "
+             "built for it (telemac_gpu in the profile of the computer); every other run "
+             "keeps the processor cores. Not yet available as a tested feature: the "
+             "patched TELEMAC is not distributed yet."),
+    "openfoam.device": _c(
+        "Compute on", "choice", choices=("cpu", "gpu"),
+        help="cpu: on the processor cores above. gpu: one process on the graphics card, "
+             "with the OpenFOAM installation built for it (openfoam_gpu in the profile "
+             "of the computer). Not yet available as a tested feature: the GPU build of "
+             "OpenFOAM is a development branch."),
     "hydrodynamics.regime": _c(
         "Steady or unsteady", "choice", choices=("steady", "unsteady"),
         help="unsteady runs the hydrograph given on the page Liquid boundaries."),

@@ -61,8 +61,9 @@ WAIT_POLL = 3.0
 #: the submission was interrupted between writing the ticket and starting the runner.
 TICKET_GRACE = 120.0
 
-__all__ = ["LOCK_NAME", "QUEUE_NAME", "QUEUED_WITH_THE_CASE", "FolderLock", "applies",
-           "enqueue", "held_for", "holder_of", "waiting_in"]
+__all__ = ["GPU_JOB_KINDS", "OPENFOAM_GPU_JOB_KINDS", "TELEMAC_GPU_JOB_KINDS", "LOCK_NAME", "QUEUE_NAME", "QUEUED_WITH_THE_CASE",
+           "DeviceLock", "FolderLock", "applies", "device_folder", "enqueue",
+           "held_device", "held_for", "holder_of", "on_the_gpu", "waiting_in"]
 
 
 class FolderLock(JobLock):
@@ -105,6 +106,205 @@ def holder_of(folder: str | os.PathLike) -> str:
     if record is None or lock.is_stale()[0]:
         return ""
     return record.purpose or "another job"
+
+
+# ----------------------------------------------------------------------------- the GPU
+
+#: Job kinds that compute on the GPU where ``openfoam.device`` (or their option) says so.
+OPENFOAM_GPU_JOB_KINDS = frozenset({"openfoam-run", "openfoam-sediment",
+                                    "openfoam-mesh-convergence"})
+
+#: Job kinds whose TELEMAC-2D runs in finite volumes compute on the GPU where
+#: ``telemac.device`` says so. The calibration and the validation are among them:
+#: HydroBayesCal starts its runs with the environment script aXqua hands it
+#: (:attr:`axqua.config.TelemacEnv.active_pysource`). Not the 3D kinds and not the build:
+#: they have nothing to compute there.
+TELEMAC_GPU_JOB_KINDS = frozenset({"steady", "unsteady", "hydrology", "mesh-convergence",
+                                   "calibration", "calibration-multiflow", "validation"})
+
+#: Every job kind that may compute on the GPU.
+GPU_JOB_KINDS = OPENFOAM_GPU_JOB_KINDS | TELEMAC_GPU_JOB_KINDS
+
+
+def device_folder() -> Path:
+    """A folder of this computer that every user can write: ``/tmp/axqua-devices``.
+
+    Not the data folder of the user (code review of 2026-12-09): the GPU belongs to the
+    computer, so the jobs of every user of it take turns, and a home folder shared
+    between computers must not make the jobs of one wait for the GPU of another. On
+    Windows ``%ProgramData%\\axqua-devices``.
+    """
+    if os.name == "nt":
+        import tempfile
+
+        return Path(os.environ.get("ProgramData") or tempfile.gettempdir()) / "axqua-devices"
+    return Path("/tmp") / "axqua-devices"
+
+
+def _host() -> str:
+    from axqua.jobs import procs
+
+    return "".join(c if c.isalnum() or c in "-_." else "_" for c in procs.host_id()) or "host"
+
+
+class DeviceLock:
+    """The lock of one device of this computer, held by the operating system.
+
+    A file in :func:`device_folder` named for the device and the computer, locked with
+    ``flock`` (``msvcrt.locking`` on Windows). The system releases the lock when the
+    process that holds it ends, however it ends, so no lock outlives its job and none
+    needs to be judged stale; the file stays and is never deleted (another user could
+    not delete it in a folder with the sticky bit). It is opened without following a
+    link and made writable for everyone, so that the job that holds it can name itself
+    for the jobs that wait. Every user of the computer can therefore also make the GPU
+    wait; they share the card anyway.
+    """
+
+    def __init__(self, device: str = "gpu", *, folder: str | os.PathLike | None = None) -> None:
+        self.folder = Path(folder) if folder is not None else device_folder()
+        self.path = self.folder / f"{device}-{_host()}.lock"
+        self._fd: int | None = None
+        self._writable = False
+
+    def _open(self) -> int:
+        self.folder.mkdir(parents=True, exist_ok=True)
+        if os.name != "nt":
+            try:
+                os.chmod(self.folder, 0o1777)       # every user, none removes another's file
+            except OSError:
+                pass                                # created by another user: theirs to set
+        flags = getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+        try:
+            fd = os.open(self.path, os.O_RDWR | os.O_CREAT | flags, 0o666)
+            self._writable = True
+        except PermissionError:
+            fd = os.open(self.path, os.O_RDONLY | flags)     # a lock needs no writing
+            self._writable = False
+        if os.name != "nt" and self._writable:
+            try:
+                os.fchmod(fd, 0o666)
+            except OSError:
+                pass                                # not ours: its owner made it so
+        return fd
+
+    def acquire(self, purpose: str) -> bool:
+        """Take the lock without waiting; ``False`` while another process holds it."""
+        if self._fd is not None:
+            return True
+        fd = self._open()
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                os.lseek(fd, 1 << 20, os.SEEK_SET)   # a byte past the name of the holder
+                msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            os.close(fd)
+            return False
+        self._fd = fd
+        if self._writable:
+            import getpass
+
+            try:
+                user = getpass.getuser()
+            except Exception:  # noqa: BLE001 - a user without a name still computes
+                user = ""
+            text = f"{purpose}\t{user}\n".encode()
+            os.lseek(fd, 0, os.SEEK_SET)
+            os.write(fd, text)
+            os.ftruncate(fd, len(text))
+        return True
+
+    def holder(self) -> str:
+        """Who holds the lock, as the holder wrote it: ``"<job>"`` or ``"<job> of <user>"``."""
+        try:
+            with open(self.path, encoding="utf-8", errors="replace") as stream:
+                line = stream.readline().rstrip("\n")
+        except OSError:
+            return ""
+        job, _, user = line.partition("\t")
+        import getpass
+
+        try:
+            me = getpass.getuser()
+        except Exception:  # noqa: BLE001
+            me = ""
+        return f"{job} of {user}" if user and user != me else job
+
+    def release(self) -> None:
+        if self._fd is None:
+            return
+        fd, self._fd = self._fd, None
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                os.lseek(fd, 1 << 20, os.SEEK_SET)
+                msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(fd, fcntl.LOCK_UN)
+        except OSError:
+            pass
+        finally:
+            os.close(fd)
+
+
+def on_the_gpu(spec: Any, cfg: Any) -> bool:
+    """Whether the job *spec* computes on the GPU, with the case *cfg* as the job sees it."""
+    kind = getattr(spec, "kind", None)
+    kind = str(getattr(kind, "value", kind) or "")
+    if kind in OPENFOAM_GPU_JOB_KINDS:
+        block = getattr(cfg, "openfoam", None)
+    elif kind in TELEMAC_GPU_JOB_KINDS:
+        block = getattr(cfg, "telemac", None)
+    else:
+        return False
+    device = getattr(getattr(spec, "options", None), "device", None)
+    return (device or getattr(block, "device", None) or "cpu") == "gpu"
+
+
+@contextmanager
+def held_device(spec: Any, cfg: Any, *, cancel: Any = None, sink: Any = None,
+                poll: float | None = None,
+                folder: str | os.PathLike | None = None) -> Iterator[DeviceLock | None]:
+    """Hold the GPU of this computer for one job, waiting while another job has it.
+
+    OpenFOAM's GPU branch runs one process on one GPU, and a second run on the same card
+    shares its memory and its time with the first: on the 6 GB of a laptop GPU the two
+    together end in an allocation failure, which reads like a fault of the case. So the
+    jobs of every case and every user of this computer that compute on the GPU take
+    turns (:class:`DeviceLock`). Jobs on the processor cores are not held (``None``).
+    """
+    if not on_the_gpu(spec, cfg):
+        yield None
+        return
+    poll = WAIT_POLL if poll is None else poll
+    lock = DeviceLock("gpu", folder=folder)
+    announced = ""
+    while not lock.acquire(spec.job_id):
+        who = lock.holder() or "another job"
+        if cancel is not None:
+            cancel.check()
+        if who != announced:
+            log.info("waiting for %s, which computes on the GPU", who)
+            if sink is not None:
+                sink.step(f"waiting for {who} (GPU)")
+            announced = who
+        time.sleep(poll)
+    if announced:
+        log.info("%s has left the GPU; starting", announced)
+        if sink is not None:
+            sink.step("", done=True)
+    try:
+        yield lock
+    finally:
+        lock.release()
 
 
 # ----------------------------------------------------------------------------- tickets

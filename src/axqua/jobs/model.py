@@ -358,6 +358,8 @@ class OpenFoamRunOptions(Options):
     reconstruct: bool = True
     to_vtk: bool | None = None
     check_mesh: bool = True
+    #: ``cpu`` | ``gpu``: replaces ``openfoam.device`` of the case for this job.
+    device: str | None = None
 
 
 @dataclass
@@ -379,6 +381,8 @@ class OpenFoamSedimentRunOptions(Options):
 
     iterations: int | None = None
     check_mesh: bool = True
+    #: ``cpu`` | ``gpu``: replaces ``openfoam.device`` of the case for this job.
+    device: str | None = None
 
 
 @dataclass
@@ -404,6 +408,11 @@ class CalibrationOptions(Options):
     sensitivity: bool = False
     #: With *heat*: the surrogate model of the initial design, without active learning.
     design_only: bool = False
+    #: MPI processes of every simulation of the calibration; unset takes the job's count
+    #: (``--np``, then the profile, then the case). Until 1.7.1 a calibration had no such
+    #: option, and HydroBayesCal ran on the case's ``telemac.n_processors`` whatever the
+    #: job said (a calibration trial on a 16-core workstation, 2026-12-10).
+    ncsize: int | None = None
 
 
 @dataclass
@@ -477,6 +486,8 @@ class MultiflowCalibrationOptions(Options):
     flows: list[dict[str, Any]] = field(default_factory=list)
     launch_mode: str = "run"              # prepare | smoke | run | resume
     force: bool = False
+    #: MPI processes of every simulation; unset takes the job's count (see CalibrationOptions)
+    ncsize: int | None = None
 
 
 # -------------------------------------------------------------------------- progress
