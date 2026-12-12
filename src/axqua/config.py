@@ -2516,16 +2516,23 @@ class OpenFoam:
     # collapsing the time step. None -> 5x the expected water velocity.
     air_velocity_cap: float | None = None
 
-    def validate(self) -> None:
-        self.pre_run.validate()
+    def validate_choice(self, *, free_surface: bool = True) -> None:
+        """The device the case chooses, without the installation, which the check of a
+        job's environment asks about. The rule on the solver holds for the free-surface
+        model only (*free_surface*): the fine sediment run computes with sediDriftFoam2,
+        whatever ``solver`` says (code review of 2026-12-12)."""
         if self.device not in DEVICES:
             raise ValueError(f"openfoam.device must be 'cpu' or 'gpu', got {self.device!r}")
-        if self.device == "gpu" and self.solver != "interFoam":
+        if free_surface and self.device == "gpu" and self.solver != "interFoam":
             raise ValueError(
                 f"openfoam.device: gpu runs interFoam only, not {self.solver}: OpenFOAM's "
                 "GPU branch offloads MULES, the interface algorithm of interFoam, and "
                 "neither isoAdvector nor potentialFreeSurfaceFoam. Use solver: interFoam, "
                 "or device: cpu.")
+
+    def validate(self) -> None:
+        self.pre_run.validate()
+        self.validate_choice()
         if self.mode not in ("vof", "rigid-lid"):
             raise ValueError(
                 f"openfoam.mode must be 'vof' or 'rigid-lid', got {self.mode!r}")

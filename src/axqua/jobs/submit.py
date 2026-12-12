@@ -328,8 +328,8 @@ def gpu_profile(cfg: Any, kind: Any, options: Any,
     ``None`` for every other job. The OpenFOAM of ``openfoam_gpu`` for the OpenFOAM
     kinds, the TELEMAC of ``telemac_gpu`` for the TELEMAC kinds
     (:data:`axqua.jobs.workspace.TELEMAC_GPU_JOB_KINDS`). A named profile of that
-    installation is used as it is; otherwise the binding of this computer
-    (:func:`profiles.implicit`).
+    installation is used as it is, a named profile file gives its binding of it;
+    otherwise the binding of this computer (:func:`profiles.implicit`).
     """
     from types import SimpleNamespace
 
@@ -341,6 +341,16 @@ def gpu_profile(cfg: Any, kind: Any, options: Any,
     solver = TELEMAC_GPU if name in _workspace.TELEMAC_GPU_JOB_KINDS else OPENFOAM_GPU
     if profile is not None and profile.solver == solver:
         return profile
+    source = getattr(profile, "source", None)
+    if source is not None:
+        # `--profile <file>` names the computer: its build for the GPU, not the one of
+        # the active profile (code review of 2026-12-12)
+        from axqua.core import profile as plugin_profile
+
+        found = profiles.from_plugin_profile(plugin_profile.load(source), solver, cfg)
+        if found is not None:
+            found.source = Path(source)
+            return found
     return profiles.implicit(cfg, solver)
 
 

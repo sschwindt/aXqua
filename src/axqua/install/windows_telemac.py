@@ -215,8 +215,13 @@ def source(home: Path, env: Path, tag: str, patch: Path | None = None) -> int:
         print("Git was not found in the compiler environment " + str(env), flush=True)
         return 2
     home.parent.mkdir(parents=True, exist_ok=True)
-    argv = [git, "-c", "core.longpaths=true", "clone", "--depth", "1", "--branch", tag or TAG, REPOSITORY,
-            str(home)]
+    # LF as in the repository, whatever Git's autocrlf says (true is the usual setting of Git
+    # for Windows): the patch has LF lines and does not fit sources checked out with CRLF, and
+    # TELEMAC would then be built as released (code review of 2026-12-12); gfortran, CMake and
+    # Python read either
+    argv = [git, "-c", "core.longpaths=true", "-c", "core.autocrlf=false", "clone",
+            "--config", "core.autocrlf=false", "--config", "core.eol=lf",
+            "--depth", "1", "--branch", tag or TAG, REPOSITORY, str(home)]
     print("$ " + " ".join(argv), flush=True)
     # the 1,500 large files of the example cases and manuals are not needed to build or run TELEMAC
     code = subprocess.run(argv, env={**compiler_env(env), "GIT_LFS_SKIP_SMUDGE": "1"}).returncode

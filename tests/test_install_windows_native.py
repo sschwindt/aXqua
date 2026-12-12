@@ -180,7 +180,10 @@ def test_the_source_code_is_downloaded_once(tmp_path, monkeypatch):
     monkeypatch.setattr(wt.subprocess, "run", clone)
     assert wt.source(home, env, "v9.1.1") == 0
     argv, skip = cloned[0]
-    assert argv[:4] == ["git", "-c", "core.longpaths=true", "clone"] and skip == "1"
+    assert argv[:6] == ["git", "-c", "core.longpaths=true", "-c", "core.autocrlf=false", "clone"] \
+        and skip == "1"
+    # LF whatever Git's autocrlf says, or the patch of LF lines would not fit (review of 2026-12-12)
+    assert argv[argv.index("clone"):].count("core.autocrlf=false") == 1 and "core.eol=lf" in argv
     assert argv[argv.index("--branch") + 1] == "v9.1.1" and argv[-2:] == [wt.REPOSITORY, str(home)]
     assert wt.source(home, env, "v9.1.1") == 0 and len(cloned) == 1          # continued: kept
 

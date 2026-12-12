@@ -375,3 +375,98 @@ def test_a_build_for_the_gpu_without_mpi_runs_everything_on_one_process(tmp_path
     gpu.write_text('_AXQUA_GPU_VENDOR="nvidia"\n_AXQUA_MPI_ROOT="/sdk/comm_libs/mpi"\n')
     assert not runtime.env.gpu_without_mpi and telemac_processes(cfg, 8) == 8
     assert not _telemac(tmp_path, gpu_pysource=gpu).gpu_without_mpi
+
+
+# --------------------------------------------------------------------------- #
+# the code review of 2026-12-12
+# --------------------------------------------------------------------------- #
+
+
+def test_the_build_of_a_case_on_the_gpu_writes_its_steering_files_for_the_gpu_build(tmp_path):
+    """The build job checked and wrote a case set to the GPU against the TELEMAC for the
+    cores: the turbulence model and the wall friction the GPU runs read were those of
+    the other installation, and a computer with only the GPU build could not build."""
+    from axqua.jobs import executor
+    from axqua.solvers.telemac import steering
+
+    gpu = _script(tmp_path, "gpu")
+    cfg = SimpleNamespace(telemac=_telemac(tmp_path, device="gpu", gpu_pysource=gpu))
+    executor._apply_device(cfg, _spec("a", kind="preprocessing"))
+    assert cfg.telemac.device == "gpu" and steering._telemac_script(cfg) == gpu
+    assert not workspace.on_the_gpu(_spec("a", kind="preprocessing"), cfg)   # no GPU lock
+    # without that build here, the build stays on the cores as before
+    cfg = SimpleNamespace(telemac=_telemac(tmp_path, device="gpu",
+                                           gpu_pysource=tmp_path / "gone.sh"))
+    executor._apply_device(cfg, _spec("a", kind="preprocessing"))
+    assert cfg.telemac.device == "cpu"
+
+
+def test_a_profile_file_named_for_a_job_on_the_gpu_gives_its_own_gpu_build(tmp_path):
+    """`axqua submit --profile workstation.axq-profile` on a case set to the GPU took the
+    GPU build of the active profile, not the one of the named file."""
+    from axqua.jobs import profiles, submit
+
+    cpu, gpu = _script(tmp_path, "cpu"), _script(tmp_path, "gpu")
+    file = tmp_path / "workstation.axq-profile"
+    file.write_text("schema_version: 1\nname: workstation\nsolvers:\n"
+                    f"  telemac:\n    setup_script: {cpu}\n"
+                    f"  telemac_gpu:\n    setup_script: {gpu}\n"
+                    f"jobs:\n  root: {tmp_path / 'jobs'}\n")
+    cfg = SimpleNamespace(telemac=_telemac(tmp_path, device="gpu"))
+    named = profiles.resolve(str(file), solver="telemac", cfg=cfg)
+    assert named.source == file and "source" not in named.as_dict()
+    found = submit.gpu_profile(cfg, "steady", SimpleNamespace(device=None), named)
+    assert (found.solver, found.setup_script, found.working_root) == \
+        ("telemac_gpu", gpu, tmp_path / "jobs")
+    assert submit.gpu_profile(cfg, "preprocessing", SimpleNamespace(device=None), named) is None
+
+
+def test_a_systel_configuration_with_amd_in_its_name_is_the_telemac_for_the_cores(tmp_path):
+    """`*amd*` kept pysource.ubuntu-amd64.sh, a build for the processor, out of the TELEMAC
+    of a folder and offered it as the build for the GPU."""
+    from axqua.core import profile
+
+    configs = tmp_path / "telemac-mascaret" / "configs"
+    configs.mkdir(parents=True)
+    (configs / "pysource.ubuntu-amd64.sh").write_text("#!/bin/bash\n")
+    assert profile.locate("telemac", tmp_path / "telemac-mascaret") == \
+        configs / "pysource.ubuntu-amd64.sh"
+    assert profile.locate("telemac_gpu", tmp_path / "telemac-mascaret") is None
+    (configs / "pysource.axqua-fv-amd.sh").write_text("#!/bin/bash\n")      # the fork's
+    assert profile.locate("telemac_gpu", tmp_path / "telemac-mascaret") == \
+        configs / "pysource.axqua-fv-amd.sh"
+
+
+def test_the_check_of_the_gpu_build_names_it_for_a_person():
+    found = installation.Inspection(solver=installation.TELEMAC_GPU, script="s", valid=False,
+                                    detail="no kernels")
+    verdict = found.verdict() if callable(found.verdict) else found.verdict
+    assert "TELEMAC for the GPU" in verdict and "telemac_gpu" not in verdict
+
+
+def test_the_status_of_a_case_on_the_gpu_checks_the_gpu_build(tmp_path, monkeypatch):
+    """`axqua case-status --check-env` probed telemac.pysource whatever the device."""
+    from axqua.core import environment, registry
+
+    seen = []
+
+    def from_config(block, legacy_script=None):
+        seen.append(legacy_script)
+        return SimpleNamespace(setup_script=None)
+
+    monkeypatch.setattr(environment.SolverEnvironment, "from_config", staticmethod(from_config))
+    gpu = _script(tmp_path, "gpu")
+    cfg = SimpleNamespace(telemac=_telemac(tmp_path, device="gpu", gpu_pysource=gpu))
+    assert registry.get("telemac").check_environment(cfg) is None and seen == [gpu]
+    cfg.telemac.device = "cpu"
+    registry.get("telemac").check_environment(cfg)
+    assert seen[-1] == cfg.telemac.pysource
+
+
+def test_the_gpu_lock_forgets_its_holder_when_it_is_released(tmp_path):
+    """A user who can only read the lock file takes it without writing a name; the jobs
+    waiting were then told of the previous holder, which had ended long ago."""
+    lock = workspace.DeviceLock(folder=tmp_path)
+    assert lock.acquire("job-a") and lock.holder() == "job-a"
+    lock.release()
+    assert lock.path.read_text() == "" and lock.holder() == ""

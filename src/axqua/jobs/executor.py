@@ -232,13 +232,21 @@ def _apply_device(cfg: Any, spec: JobSpec) -> None:
     validation and the builds; for TELEMAC the build and the 3D kinds) runs with the
     case set to the processor cores, whatever the case says, or its check would enter
     the installation for the GPU and refuse the job on a computer that has none (code
-    review of 2026-12-09).
+    review of 2026-12-09). The exception is the TELEMAC build of a case on the GPU where
+    that installation is there: its steering files are written for it.
     """
     kind = str(getattr(spec.kind, "value", spec.kind) or "")
     for name, kinds in (("openfoam", workspace.OPENFOAM_GPU_JOB_KINDS),
                         ("telemac", workspace.TELEMAC_GPU_JOB_KINDS)):
         block = getattr(cfg, name, None)
         if block is None:
+            continue
+        if name == "telemac" and kind == "preprocessing" and _gpu_build_there(block):
+            # The build writes the steering files the runs on the GPU read, so it asks the
+            # sources of that installation what the finite volumes can do (the turbulence
+            # model, the wall friction), and a computer with only the build for the GPU
+            # builds too. It computes nothing and takes no GPU (code review of 2026-12-12).
+            log.info("the build writes the case for the TELEMAC built for the GPU")
             continue
         if kind not in kinds:
             if getattr(block, "device", "cpu") != "cpu":
@@ -253,10 +261,19 @@ def _apply_device(cfg: Any, spec: JobSpec) -> None:
         block.device = device
         try:
             # the choice only: the installation is checked with the environment
-            (block.validate_choice if name == "telemac" else block.validate)()
+            if name == "telemac":
+                block.validate_choice()
+            else:
+                block.validate_choice(free_surface=kind != "openfoam-sediment")
         except ValueError as exc:
             block.device = previous
             raise errors.ConfigError(str(exc), subject="options.device") from exc
+
+
+def _gpu_build_there(telemac: Any) -> bool:
+    """Whether the case computes on the GPU and the TELEMAC built for it is named and there."""
+    script = getattr(telemac, "gpu_pysource", None)
+    return bool(getattr(telemac, "on_gpu", False) and script and Path(script).is_file())
 
 
 def _run(jd: JobDir, *, sink: Any = None) -> int:

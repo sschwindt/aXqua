@@ -650,3 +650,28 @@ def test_a_profile_entry_of_the_gpu_installation_runs_one_process():
     found = profiles.from_plugin_profile(plugin, "openfoam_gpu", SimpleNamespace(openfoam=OpenFoam()))
     assert (found.solver, found.environment, found.distro, found.mpi_processes) == \
         ("openfoam_gpu", "wsl", "Ubuntu", 1)
+
+
+# --------------------------------------------------------------------------- #
+# the code review of 2026-12-12
+# --------------------------------------------------------------------------- #
+
+
+def test_the_fine_sediment_run_on_the_gpu_ignores_the_free_surface_solver():
+    """sediDriftFoam2 computes the fine sediment, whatever openfoam.solver says, and the
+    job was refused with "runs interFoam only" for a case set to interIsoFoam."""
+    from axqua.jobs import executor
+
+    cfg = SimpleNamespace(openfoam=OpenFoam(solver="interIsoFoam"))
+    executor._apply_device(cfg, _spec("a", kind="openfoam-sediment", device="gpu"))
+    assert cfg.openfoam.device == "gpu"
+
+
+def test_the_device_of_a_job_is_checked_without_the_installation(tmp_path):
+    """A removed installation for the cores made a GPU run fail with a raw
+    FileNotFoundError (axqua.unexpected); the environment check is where it belongs."""
+    from axqua.jobs import executor
+
+    cfg = SimpleNamespace(openfoam=OpenFoam(bashrc=tmp_path / "gone" / "bashrc"))
+    executor._apply_device(cfg, _spec("a", device="gpu"))
+    assert cfg.openfoam.device == "gpu"

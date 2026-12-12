@@ -156,9 +156,15 @@ class BackendSpec:
         try:
             from axqua.core.environment import SolverEnvironment
 
-            block = getattr(getattr(cfg, self.config_key, None), "environment", None)
-            legacy = (getattr(cfg.telemac, "pysource", None) if self.name == "telemac"
-                      else getattr(cfg.openfoam, "bashrc", None))
+            # the installation the runs of the case enter: the build for the GPU on
+            # device: gpu, as the check of a job (code review of 2026-12-12)
+            section = getattr(cfg, self.config_key, None)
+            gpu = getattr(section, "device", "cpu") == "gpu"
+            block = getattr(section, "gpu_environment" if gpu else "environment", None)
+            if self.name == "telemac":
+                legacy = getattr(section, "gpu_pysource" if gpu else "pysource", None)
+            else:
+                legacy = getattr(section, "gpu_bashrc" if gpu else "bashrc", None)
             env = SolverEnvironment.from_config(block, legacy_script=legacy)
             if env.setup_script is None:
                 return None                      # nothing configured: not an answer

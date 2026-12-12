@@ -1321,7 +1321,9 @@ def plan(target: str, options: Options | None = None, *,
             "Install the system packages listed here, then check again.",
             where=f"{subject}.packages")
     free = _free_gb(folder)
-    needed = DISK_GB[key] + (DISK_GB["openfoam-gpu"]
+    # --gpu-only builds into an installation that is there: the GPU build alone
+    needed = (0 if target == "telemac" and options.gpu_only else DISK_GB[key]) \
+        + (DISK_GB["openfoam-gpu"]
                              if target == "openfoam" and options.gpu else 0) \
         + (DISK_GB["telemac-gpu"] if target == "telemac"
            and any(step.name == "Build TELEMAC for the GPU" for step in out.steps) else 0)
@@ -1475,6 +1477,17 @@ def _plan_telemac(out: Plan, checkout: Path, add) -> None:
             # the patch this aXqua was tested with, not the one of the scripts
             argv += ["--fv-patch", str(patch)]
         argv += ["--gpu", "off"]            # the build for the GPU is a step of its own
+        if out.options.telemac_gpu == "yes" and (out.options.stock or not patch.is_file()):
+            # asked for and impossible: an error, not a build that leaves it out without
+            # a word (code review of 2026-12-12)
+            add(ERROR, "axqua.install.no_gpu",
+                "TELEMAC as released has no kernels for the GPU" if out.options.stock
+                else f"aXqua's changes, which carry the kernels for the GPU, are made for "
+                     f"TELEMAC {TELEMAC_TAG}, not {tag}",
+                "Leave out --stock (Install as released), or --gpu." if out.options.stock
+                else f"Install TELEMAC {TELEMAC_TAG}, or leave out --gpu.",
+                where=f"{subject}.gpu")
+            return
     elif out.options.telemac_gpu == "yes":
         add(ERROR, "axqua.install.no_installer",
             "these installer scripts install TELEMAC as released and cannot build it for "

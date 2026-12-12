@@ -79,7 +79,7 @@ SCRIPT_PATTERNS = {
     "openfoam": ("shell-rc.sh", "etc/bashrc"),
     OPENFOAM_GPU: ("shell-rc.sh", "etc/bashrc"),
     # the pysource of the build for the GPU, beside the one for the processor
-    TELEMAC_GPU: ("configs/pysource.*gpu*.sh", "configs/pysource.*amd*.sh"),
+    TELEMAC_GPU: ("configs/pysource.*gpu*.sh", "configs/pysource.*-amd.sh"),
 }
 
 #: ``(name, what it is, what does not work without it)`` of the optional parts.
@@ -153,7 +153,8 @@ class Inspection:
     def verdict(self) -> str:
         """One sentence for a person."""
         name = {"telemac": "TELEMAC", "openfoam": "OpenFOAM",
-                OPENFOAM_GPU: "OpenFOAM for the GPU"}.get(self.solver, self.solver)
+                OPENFOAM_GPU: "OpenFOAM for the GPU",
+                TELEMAC_GPU: "TELEMAC for the GPU"}.get(self.solver, self.solver)
         if not self.valid:
             return (f"This is not a usable installation of {name}: " + self.detail
                     if self.detail else f"This is not a usable installation of {name}.")

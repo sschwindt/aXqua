@@ -143,10 +143,10 @@ The *Check* tab of an installation wizard, the *Installation* tab of a failed in
 
 .. _axqua-install-no-gpu:
 
-``no NVIDIA GPU can be seen on this computer``, ``this computer has no NVIDIA or AMD graphics card`` or ``no compiler for the ... graphics card is found``
+``no NVIDIA GPU can be seen on this computer``, ``this computer has no NVIDIA or AMD graphics card``, ``no compiler for the ... graphics card is found`` or ``TELEMAC as released has no kernels for the GPU``
     OpenFOAM: *Use the GPU* is answered with *Yes*, but ``nvidia-smi`` lists no NVIDIA graphics card. The driver of the graphics card comes with ``nvidia-smi`` and is installed by an administrator, never by aXqua. Inside WSL, the driver of Windows provides the graphics card. On a computer without an NVIDIA graphics card, answer *No*. As a warning, the message means that the compute capability was given with ``--gpu-arch``: OpenFOAM is built for it, and a run on the graphics card needs a computer that has one.
 
-    TELEMAC and *GPU compiler*: the build of TELEMAC for the GPU needs an NVIDIA or an AMD graphics card that can compute, and a compiler for it (the NVIDIA HPC SDK or AMD's amdflang). By default, the installation of TELEMAC leaves the build for the GPU out when one of them is missing and says why; with ``--gpu`` (build it or stop), it stops. A missing compiler is installed with the wizard *GPU compiler* (``axqua install start gpu-compiler``), which then builds TELEMAC for the GPU as well. TELEMAC computes on the processor cores without it.
+    TELEMAC and *GPU compiler*: the build of TELEMAC for the GPU needs an NVIDIA or an AMD graphics card that can compute, and a compiler for it (the NVIDIA HPC SDK or AMD's amdflang). By default, the installation of TELEMAC leaves the build for the GPU out when one of them is missing and says why; with ``--gpu`` (build it or stop), it stops. It also stops when ``--gpu`` comes with *Install as released* (``--stock``) or with a TELEMAC version for which aXqua has no changes, because the kernels for the GPU are part of those changes. A missing compiler is installed with the wizard *GPU compiler* (``axqua install start gpu-compiler``), which then builds TELEMAC for the GPU as well. TELEMAC computes on the processor cores without it.
 
 .. _axqua-install-gpu-driver:
 

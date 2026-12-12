@@ -68,13 +68,16 @@ class Profile:
     launcher: str = "auto"                 # auto | systemd | posix | windows | wsl
     postprocess: list[str] = field(default_factory=list)
     overrides: dict[str, str] = field(default_factory=dict)
+    #: The ``*.axq-profile`` this binding was read from (``--profile <file>``), so that a
+    #: job on the GPU takes that file's binding of the build for the GPU; never written.
+    source: Path | None = field(default=None, compare=False)
 
     # -- construction -------------------------------------------------------------
     @classmethod
     def from_dict(cls, name: str, data: dict[str, Any], *, base: Path | None = None
                   ) -> "Profile":
         data = dict(data or {})
-        known = {f.name for f in fields(cls)} - {"name"}
+        known = {f.name for f in fields(cls)} - {"name", "source"}
         unknown = sorted(set(data) - known)
         if unknown:
             raise ConfigError(
@@ -257,6 +260,7 @@ def _from_profile_file(name: str, solver: str | None, cfg: Any) -> Profile:
             f"{name} has no binding for {solver or 'telemac'}",
             subject=f"solvers.{solver or 'telemac'}",
             remedy="Add the environment script of that code to the profile.")
+    found.source = Path(name)
     return found
 
 

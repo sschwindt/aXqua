@@ -1983,6 +1983,36 @@ def test_no_gpu_and_stock_leave_the_card_alone(helper, debian, tmp_path, monkeyp
     assert plan.ready and any("as released" in note for note in plan.notes)
 
 
+def test_a_gpu_build_that_cannot_be_made_is_an_error_when_asked_for(
+        helper, debian, tmp_path, monkeypatch):
+    """--gpu with --stock, or with a version that has no patch of aXqua, installed the
+    build for the cores and dropped the one for the GPU without a word (review of
+    2026-12-12)."""
+    _graphics(monkeypatch, compiler=tmp_path / "sdk")
+    plan = _plan("telemac", helper, debian, tmp_path, stock=True, telemac_gpu="yes")
+    assert not plan.ready and [f.code for f in plan.findings] == ["axqua.install.no_gpu"]
+    assert "--stock" in plan.findings[0].remedy
+    plan = _plan("telemac", helper, debian, tmp_path, tag="v9.1.1", telemac_gpu="yes")
+    assert not plan.ready and [f.code for f in plan.findings] == ["axqua.install.no_gpu"]
+    plan = _plan("telemac", helper, debian, tmp_path, tag="v9.1.1")
+    assert plan.ready                                   # auto: as released, as before
+
+
+def test_the_build_for_the_gpu_alone_needs_the_space_of_that_build(
+        helper, debian, tmp_path, monkeypatch):
+    _graphics(monkeypatch, compiler=tmp_path / "sdk")
+    home = tmp_path / "target" / "telemac-mascaret"
+    (home / "sources" / "telemac2d").mkdir(parents=True)
+    (home / "sources" / "telemac2d" / "fv_gpu.f").write_text("")
+    monkeypatch.setattr(recipes, "_free_gb", lambda folder: 8.0)
+    plan = _plan("telemac", helper, debian, tmp_path, gpu_only=True)
+    assert plan.ready and not plan.findings
+    monkeypatch.setattr(recipes, "_free_gb", lambda folder: 2.0)
+    plan = _plan("telemac", helper, debian, tmp_path, gpu_only=True)
+    assert [f.code for f in plan.findings] == ["axqua.install.little_space"]
+    assert "about 4 GiB" in plan.findings[0].message
+
+
 def test_scripts_without_the_helper_install_telemac_as_released(installers, debian, tmp_path):
     plan = _plan("telemac", installers, debian, tmp_path)
     assert plan.ready and "--fv-patch" not in plan.steps[-1].argv

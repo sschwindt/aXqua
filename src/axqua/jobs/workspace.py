@@ -239,6 +239,15 @@ class DeviceLock:
         if self._fd is None:
             return
         fd, self._fd = self._fd, None
+        if self._writable:
+            # the name goes with the lock: a user who can only read the file takes it
+            # without writing a name, and the jobs waiting then would be told of this
+            # finished one for as long as that user computes (review of 2026-12-12);
+            # an empty file is "another job"
+            try:
+                os.ftruncate(fd, 0)
+            except OSError:
+                pass
         try:
             if os.name == "nt":
                 import msvcrt
