@@ -2,7 +2,7 @@
 
 This example runs the complete TELEMAC workflow of aXqua from the QGIS plugin: build a two-dimensional (2D) model from geodata, run it to a steady state, load the result into QGIS, calibrate two roughness values against measured flow velocities and water depths with HydroBayesCal, and validate the calibrated model against measurements of another discharge. Every step is a button in the plugin. The same steps are listed as terminal commands at the end.
 
-The example is a fast version of a research case. It uses the same input data and a mesh that is three times coarser, so that the whole workflow takes about 40 minutes instead of more than a day.
+The example is a small version of a research case. It uses the same input data and a mesh that is three times coarser. Like every new case of aXqua, it computes with finite volumes on the processor cores, and the whole workflow takes about 13 hours on 8 processor cores of a laptop, most of them for the calibration. To try the workflow in less than an hour, set `finite_volumes: false` in the block `hydrodynamics` of the case file: TELEMAC then computes with finite elements, which give nearly the same results in this example (section *Finite volumes or finite elements* below).
 
 ## What the example computes
 
@@ -14,7 +14,8 @@ The model covers a braided reach of the Isar River of about 6.6 ha. The terrain 
 | Mesh | about 26,500 nodes and 52,600 triangles, edge length about 0.9 m across the channel |
 | Bed roughness | equivalent sand roughness k_s in six zones, from 0.004 m (sand) to 0.5 m (vegetation) |
 | Turbulence model | k-epsilon, selected by aXqua because the cells are wider than the flow is deep |
-| Simulated time | 6000 s; inflow and outflow balance to within 0.1 % after about 3400 s |
+| Numerical method | finite volumes (HLLC scheme, second order in space) on 8 processor cores |
+| Simulated time | 6000 s; inflow and outflow balance to within 0.1 % after about 3000 s |
 | Calibration data | 33 verticals of a SonTek FlowTracker2, measured on November 24 and 25, 2025 at 2.6 m³/s; the velocity of each vertical is taken at 0.6 of the water depth above the riverbed, from a logarithmic profile fitted to its readings; the calibration uses this velocity and the water depth of each vertical |
 | Calibration parameters | k_s of roughness zone 4 (coarse gravel, 17 verticals) and of zone 5 (coarse gravel with cobbles, 11 verticals) |
 | Calibration runs | 8 initial simulations and 4 simulations selected by Bayesian active learning |
@@ -24,16 +25,16 @@ The model covers a braided reach of the Isar River of about 6.6 ha. The terrain 
 
 All measurements of one campaign are calibration data. aXqua does not hold a part of them back for a validation, because the points of one survey in one flow field are not independent of each other (documentation, section *Bayesian calibration & validation setup*).
 
-Measured run times with 8 processor cores on a workstation with 16 cores:
+Measured run times with 8 processor cores of a laptop with finite volumes, and with 8 processor cores of a workstation with 16 cores with finite elements (`finite_volumes: false`):
 
-| Step | Button in the plugin | Run time |
-| --- | --- | --- |
-| Build the model | *Preprocessing* > *Build* | 1 min |
-| Steady simulation | *Simulations* > *Baseline (Telemac)* > *Steady 2D* > *Submit* | 2.5 min |
-| Bayesian calibration | *Calibration & validation* > *Submit* | 30 min |
-| Validation | *Calibration & validation* > *Validate* | 2.5 min |
-| Mesh convergence study (optional) | *Mesh convergence* > *Submit* | 30 min |
-| Three-dimensional model (optional) | *Simulations* > *Baseline (Telemac)* > *Steady 3D* > *Build*, then *Submit* | 19 min |
+| Step | Button in the plugin | Finite volumes (laptop) | Finite elements (workstation) |
+| --- | --- | --- | --- |
+| Build the model | *Preprocessing* > *Build* | 1 min | 1 min |
+| Steady simulation | *Simulations* > *Baseline (Telemac)* > *Steady 2D* > *Submit* | 55 min | 2.5 min |
+| Bayesian calibration | *Calibration & validation* > *Submit* | 11 h | 30 min |
+| Validation | *Calibration & validation* > *Validate* | 1 h | 2.5 min |
+| Mesh convergence study (optional) | *Mesh convergence* > *Submit* | not measured | 30 min |
+| Three-dimensional model (optional) | *Simulations* > *Baseline (Telemac)* > *Steady 3D* > *Build*, then *Submit* | the same (TELEMAC-3D always computes with finite elements) | 19 min |
 
 ## Requirements
 
@@ -76,7 +77,7 @@ Jobs of one case run one after the other. A job that is submitted while another 
 ## Step 3: Run the steady simulation and load the result
 
 1. Go to the tab *Simulations*, sub-tab *Baseline (Telemac)*. In the box *Steady 2D*, click *Submit*.
-2. In the list of jobs, the column *Progress* shows the simulated share of the 6000 s and the number of time steps. The run is complete after about 2.5 min.
+2. In the list of jobs, the column *Progress* shows the simulated share of the 6000 s and the number of time steps. The run is complete after about 55 min on a laptop.
 3. Select the completed job in the list and click *Load results* below the list.
 
 QGIS adds three layers in the group `axqua` of the layer panel:
@@ -102,13 +103,13 @@ A steady simulation is only useful when the discharge that leaves the model equa
 | `wetting-report.csv` | wetted area split into flowing water, stagnant film, and isolated puddles |
 | `outlet-profile.csv` | water surface, depth, and Froude number in bands upstream of the outflow line |
 
-In this example, the difference between inflow and outflow falls below 0.1 % after about 3400 s of simulated time and stays there; a repeated build may need a few hundred seconds more, which the 6000 s of the run leave room for. The button *View logs* below the list of jobs shows the same numbers in the log of the selected job.
+In this example, the difference between inflow and outflow falls below 0.1 % after about 3000 s of simulated time and stays there (after about 3400 s with finite elements); a repeated build may need a few hundred seconds more, which the 6000 s of the run leave room for. The button *View logs* below the list of jobs shows the same numbers in the log of the selected job.
 
 ## Step 5: Calibrate the roughness
 
 1. Go to the tab *Calibration & validation* and click *Submit*. Leave the option *Prepare only* as it is.
 2. aXqua first checks which roughness zones the measurement points can calibrate and asks in the window *Calibration: roughness zones*. In both zones, the median measured water depth lies below the largest ks of the case file: 0.29 m in zone 4 (17 points) and 0.30 m in zone 5 (11 points). In water shallower than the roughness elements, the logarithmic friction law does not apply, so aXqua lowers the largest ks of each zone to that depth. Click *Calibrate only zones 4, 5*. The other button, *Abort and check the ground truth in QGIS*, submits nothing and adds the roughness zones and the measurement points to the map.
-3. The list of jobs shows the number of the current simulation in the column *Progress*, for example `iter 5/12`. The calibration takes about 30 min.
+3. The list of jobs shows the number of the current simulation in the column *Progress*, for example `iter 5/12`. The calibration takes about 11 h on a laptop, because each of its 12 simulations takes about as long as the steady simulation.
 
 The calibration first writes the measurements into the table `axqua-case/calibration-validation/measurements-calibration.csv`, with one row per vertical inside the model. HydroBayesCal then proceeds in two stages. It runs the model for eight combinations of the two roughness values that cover the ranges given in the case file, with the largest values lowered as above (0.02 to 0.285 m for zone 4 and 0.05 to 0.303 m for zone 5), and trains a surrogate model on the results. A surrogate model is a fast statistical approximation of the simulation, here a Gaussian process. In the second stage, Bayesian active learning selects four additional combinations, one after the other, at which a simulation improves the estimate of the roughness values the most.
 
@@ -132,7 +133,7 @@ aXqua adds a report in `axqua-case/calibration-validation/report/`: `posteriors.
 
 Read the result in the order of the section *Quality analysis* of the documentation. In this example, it reads as follows:
 
-1. **The model remains too slow and too shallow, whatever the roughness.** In all 12 simulations, the modeled velocities are lower than the measured ones at 70 to 76 % of the verticals. The mean velocity at the verticals lies 12 to 36 % below the measured 0.64 m/s. The mean water depth is 0.17 to 0.24 m, against 0.28 m measured. Five to nine verticals of one cross section are dry in every simulation, although 0.19 to 0.35 m of water were measured there. HydroBayesCal reports for the velocity a mean difference of -31 % before the calibration and -37 % after it, and a root mean square error over both quantities that decreases only from 0.34 to 0.33.
+1. **The model remains too slow and too shallow, whatever the roughness.** In all 12 simulations, the modeled velocities are lower than the measured ones at 70 to 76 % of the verticals. The mean velocity at the verticals lies 17 to 37 % below the measured 0.64 m/s. The mean water depth is 0.18 to 0.24 m, against 0.28 m measured. Seven or eight verticals of one cross section are dry in every simulation, although 0.19 to 0.35 m of water were measured there. HydroBayesCal reports for the velocity a mean difference of -31 % before the calibration and -38 % after it, and a root mean square error over both quantities that decreases only from 0.33 to 0.32.
 2. **The roughness cannot correct both quantities.** A rougher bed raises the water and slows the flow, so it brings the modeled depth closer to the measurements and the modeled velocity farther away. HydroBayesCal states this in its log: the depth and velocity residuals are correlated, and the optimum of the roughness will lie at a limit of its range. Of 5000 roughness combinations that HydroBayesCal draws from the prior ranges, only one remains plausible. aXqua takes it as the calibrated values: 0.28 m in zone 4 and 0.30 m in zone 5, close to the upper limits of both ranges.
 
 A systematic difference that no tested combination removes, together with parameter values close to a limit, indicates a deviation that the roughness cannot compensate. The discharge is not the cause here, because the calibration data were measured at the discharge of the model. The correction of the DGPS positions in October 2026 did not change the positions of these two campaigns. The dry cross section points to the terrain model, which stems from a survey earlier in 2025 and may not represent the channels of November in this braided reach, and with it to the distribution of the discharge among the channels. Wider roughness ranges would not solve this. The example therefore demonstrates the workflow and its diagnostics, and it does not yield roughness values for the reach.
@@ -142,7 +143,7 @@ A systematic difference that no tested combination removes, together with parame
 A validation examines whether the calibrated roughness values also hold in another flow situation. The case file names the measurements of September 30, 2025 as validation data, with the discharges of that day: 5.1 m³/s in the main channel and 0.2 m³/s in the side channel (block `calibration.validation`).
 
 1. On the tab *Calibration & validation*, the box *Validation with data of another flow situation* shows the validation layer and the two inflows of the model, each with the discharge that it carries in the calibrated case (0.8 and 1.6 m³/s) and the discharge of the validation situation (0.2 and 5.1 m³/s).
-2. Click *Validate*. The job takes about 2.5 min.
+2. Click *Validate*. The job takes about 1 h on a laptop.
 3. When the job has ended, the box summarizes the result. *Open the figure* shows the modeled against the measured values. *Load results* in the job list also shows a warning: 29 of the 83 September verticals lie less than 15 mesh nodes from the outflow and are not used, because the flow there is what the outflow boundary prescribes. The remedy the warning names, *Increase ROI beyond the concerned liquid boundary.*, would mean a model outline that reaches further downstream than the measurements.
 
 The validation runs the calibrated model with the discharges of the validation situation. aXqua derives the water level at the outflow for 5.3 m³/s in the same way as for the discharge of the case. The steering file `validation-september-2025.cas` in `axqua-case/simulation/` differs from that of the built case only in the discharges, the water level at the outflow, the names of its own result and friction files, and the two calibrated roughness values. The results are written to `axqua-case/calibration-validation/validation/`:
@@ -153,15 +154,15 @@ The validation runs the calibrated model with the discharges of the validation s
 | `validation-september-2025.json` | the statistics, and the boundary values and roughness values of the run |
 | `validation-september-2025.png` | modeled against measured values with the errors of the measurements |
 
-In this example, the calibrated model underestimates the flow velocity of the validation situation by 0.27 m/s on average (27 %) and overestimates the water depth by 0.01 m (3 %). The root mean square errors are 0.33 m/s and 0.11 m. Every vertical is wet in the model. Inflow and outflow differ by 0.01 % at the end of the run.
+In this example, the calibrated model underestimates the flow velocity of the validation situation by 0.27 m/s on average (27 %) and overestimates the water depth by 0.02 m (4 %). The root mean square errors are 0.34 m/s and 0.10 m. Every vertical is wet in the model. Inflow and outflow differ by less than 0.01 % at the end of the run.
 
-Away from the outflow, the model reproduces the pattern of the flow well: modeled and measured values correlate at 0.91 for the velocity and 0.84 for the depth. Yet the model is too slow throughout, and only 20 % of the velocities and 19 % of the depths lie within one measurement error of the measured value. With both roughness values close to the limits of their ranges, this systematic deviation is no matter of roughness: the calibration has adjusted the roughness to a deviation of another origin. Showing this is the purpose of a validation with independent data. A validation with a part of the calibration data would not have shown it.
+Away from the outflow, the model reproduces the pattern of the flow well: modeled and measured values correlate at 0.90 for the velocity and 0.85 for the depth. Yet the model is too slow throughout, and only 19 % of the velocities and 17 % of the depths lie within one measurement error of the measured value. With both roughness values close to the limits of their ranges, this systematic deviation is no matter of roughness: the calibration has adjusted the roughness to a deviation of another origin. Showing this is the purpose of a validation with independent data. A validation with a part of the calibration data would not have shown it.
 
 The numbers of a repeated run differ slightly from those above, because the mesh generator does not reproduce a mesh node by node.
 
 ## Optional steps
 
-**Mesh convergence.** On the tab *Simulations*, sub-tab *Mesh convergence*, with the simulation program *TELEMAC*, the box *Mesh convergence* repeats the steady simulation on four meshes with a refinement ratio of 1.3 (edge lengths of 1.17, 0.90, 0.69, and 0.53 m across the channel) and compares water depth and flow velocity at the 33 calibration verticals inside the model. The study takes about 30 min and writes its report into `axqua-case/postprocessing/mesh-convergence/` as a workbook (`mesh-convergence.xlsx`) and as text (`mesh-convergence.txt`). The report states the grid convergence index and recommends a cell size. In this example, the verdict is `NOT converged`: between the two finest meshes, the water depth at the verticals still changes by 5.0 % and the flow velocity by 9.1 %, against a tolerance of 5 %. The mesh of this example is therefore too coarse for a final model, which is the price of its short run time. With the option *Refine automatically until converged*, the study continues with finer meshes until the tolerance is met. The column *Progress* of the list of jobs shows the number of completed meshes, for example `level 2/4`.
+**Mesh convergence.** On the tab *Simulations*, sub-tab *Mesh convergence*, with the simulation program *TELEMAC*, the box *Mesh convergence* repeats the steady simulation on four meshes with a refinement ratio of 1.3 (edge lengths of 1.17, 0.90, 0.69, and 0.53 m across the channel) and compares water depth and flow velocity at the 33 calibration verticals inside the model. The study takes about 30 min with finite elements and writes its report into `axqua-case/postprocessing/mesh-convergence/` as a workbook (`mesh-convergence.xlsx`) and as text (`mesh-convergence.txt`). The report states the grid convergence index and recommends a cell size. In this example, computed with finite elements, the verdict is `NOT converged`: between the two finest meshes, the water depth at the verticals still changes by 5.0 % and the flow velocity by 9.1 %, against a tolerance of 5 %. The mesh of this example is therefore too coarse for a final model, which is the price of its short run time. With the option *Refine automatically until converged*, the study continues with finer meshes until the tolerance is met. The column *Progress* of the list of jobs shows the number of completed meshes, for example `level 2/4`.
 
 **Three-dimensional model.** On the tab *Simulations*, sub-tab *Baseline (Telemac)*, the box *Steady 3D* becomes active as soon as a 2D result exists, because the 3D simulation starts from it. *Build* writes the TELEMAC-3D steering files within seconds. *Submit* runs the variant that is selected under *Variant*: the hydrostatic simulation, which verifies the discharge balance in 3D and takes about 19 min, or the non-hydrostatic simulation, which takes about 10 min. *Load results* then adds the depth-averaged result to the map. For the coarse mesh of this example, aXqua selects only two vertical levels, so that the 3D result adds little to the 2D result. The step demonstrates the workflow. The box *Vertical convergence* on the sub-tab *Mesh convergence* repeats the 3D simulation with different numbers of vertical levels. It was not run for this guide.
 
@@ -197,9 +198,13 @@ axqua status <job id> --watch
 
 `axqua submit` prints the identifier of the job and returns at once. The four jobs can be submitted in direct succession, because a job waits for the previous job of the same case. `axqua status <job id> --watch` follows a job until it ends.
 
+## Finite volumes or finite elements
+
+The example computes with finite volumes (`finite_volumes: true` in the block `hydrodynamics`), as every new case of aXqua. With `finite_volumes: false`, TELEMAC computes with finite elements, which take about a tenth of the time in this example: one steady simulation took 7 min instead of 55 min on the same laptop. The results hardly differ. The calibration gives the same roughness values with both methods (0.28 m in zone 4 and 0.30 m in zone 5), and in the validation, the mean differences between model and measurements differ by less than 0.01 m/s for the velocity and by 0.01 m for the water depth. The finite volumes conserve the water volume exactly and suit flows that change between subcritical and supercritical conditions and fronts that run over dry ground (documentation, section *Simulation engines*). Whichever method is chosen, use the same one for the calibration and the validation.
+
 ## Run the resolution of the research case
 
-Set `size_scale: 1.0` in the block `mesh` of the case file and `duration: 5000.0` in the block `hydrodynamics`, and repeat the steps. The mesh then has about 230,000 nodes. The build takes about 13 min and one steady simulation about 1.5 h with 16 processor cores, so that a calibration with 12 simulations takes most of a day.
+Set `size_scale: 1.0` in the block `mesh` of the case file, `duration: 5000.0` and `finite_volumes: false` in the block `hydrodynamics`, and repeat the steps. The mesh then has about 230,000 nodes. The build takes about 13 min and one steady simulation with finite elements about 1.5 h with 16 processor cores, so that a calibration with 12 simulations takes most of a day. With finite volumes, each simulation takes many times longer.
 
 ## Start over
 

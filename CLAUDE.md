@@ -93,7 +93,7 @@ Documented in `qgis_plugin/CLAUDE.md`.
 
 ## The example cases (`cases/example-isar/`, `cases/example-agrohydrology/`, `axqua example`)
 
-Documented in `cases/CLAUDE.md` (what the fast example found, how examples are packaged and indexed, the FlowTracker campaigns). "The example cases" means the user's own examples (Isar, Inn), never TELEMAC's. **Use `cases/example-isar/` whenever a change has to be tried through the whole chain** (build 1 min, steady run 1.5 min, calibration 16 min); the research case costs a day. Editing an example's guide or case file needs `scripts/build_example_data.py --index`, or every download refuses that file.
+Documented in `cases/CLAUDE.md` (what the fast example found, how examples are packaged and indexed, the FlowTracker campaigns). "The example cases" means the user's own examples (Isar, Inn), never TELEMAC's. **Use `cases/example-isar/` whenever a change has to be tried through the whole chain**; the research case costs a day. Since 1.8.0 it computes in finite volumes (steady run 55 min, calibration 11 h on the laptop); for a quick trial run a copy of its case file with `hydrodynamics.finite_volumes: false` (build 1 min, steady run 2.5 min, calibration 30 min on 8 cores of a workstation), unless the change concerns the finite volumes. Editing an example's guide or case file needs `scripts/build_example_data.py --index`, or every download refuses that file.
 
 ## Package structure: solver-agnostic core + pluggable backends
 

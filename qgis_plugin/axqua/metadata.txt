@@ -4,7 +4,7 @@ qgisMinimumVersion=3.44
 qgisMaximumVersion=4.99
 description=Guides you through the entire modeling of rivers, lakes, reservoirs, hydraulic structures and catchments with TELEMAC and OpenFOAM, from the geodata to the calibrated, validated and post-processed model, with jobs that keep running after QGIS is closed.
 about=aXqua walks hydraulic engineers through the entire modeling procedure. It prepares and organizes the geodata and the field measurements, plans field surveys, and pre-processes the model, from the terrain and the meshing to the boundary conditions and the steering files. It runs mesh convergence studies, calibrates hydrodynamic and morphodynamic models with Bayesian inference assisted by supervised learning (HydroBayesCal: a Gaussian-process surrogate model trained by Bayesian active learning), and validates the calibrated model in another flow situation. The models are TELEMAC-2D and TELEMAC-3D with the sediment transport module GAIA, and OpenFOAM free-surface flow, including fine sediment over a fixed bed. A hydrology mode simulates rainfall-runoff in catchments together with their rivers and lakes in one physics-based model (TELEMAC with Green-Ampt infiltration, wind and evaporation). Post-processing draws maps in QGIS, exports results to ParaView and VisIt, and renders movies. Simulations run as detached system jobs, so they survive closing QGIS, and are found again with their live state when QGIS reopens. The plugin drives the aXqua command-line tool, installed separately with 'pip install axqua', and needs a working TELEMAC and/or OpenFOAM installation.
-version=1.7.1
+version=1.8.0
 author=Sebastian Schwindt
 email=schwindt.water@gmail.com
 
@@ -25,7 +25,38 @@ deprecated=False
 server=False
 hasProcessingProvider=yes
 
-changelog=1.7.1
+changelog=1.8.0
+    - New: the installation of TELEMAC applies aXqua's changes to
+      TELEMAC v9.1.2 by default. The finite volumes of TELEMAC-2D then
+      compute with every turbulence model (k-epsilon, Smagorinsky,
+      Elder, mixing length, Spalart-Allmaras) and with friction on the
+      walls, where TELEMAC as released accepts only a constant eddy
+      viscosity and no wall friction. The changes also correct the wall
+      friction of TELEMAC-3D and the tracer fluxes in parallel runs.
+      Install as released (--stock) leaves them out.
+    - New: on a computer with an NVIDIA or AMD graphics card, the
+      installation adds a second build of TELEMAC that computes the
+      finite volumes of TELEMAC-2D on the graphics card. The new wizard
+      Compiler for the GPU (axqua install gpu-compiler) installs the
+      NVIDIA HPC SDK or AMD's amdflang into the user's folder, without
+      administrator rights. TELEMAC still computes on the processor
+      cores by default; telemac.device: gpu in a case selects the
+      graphics card.
+    - New: new cases (the template, axqua case new and the plugin)
+      compute with finite volumes on the processor cores in parallel.
+      A case file that does not set hydrodynamics.finite_volumes keeps
+      computing with finite elements.
+    - New: the Isar example computes with finite volumes. Its
+      calibration gives the same roughness values as with finite
+      elements and its validation nearly the same agreement, but the
+      workflow takes about 13 hours on 8 processor cores of a laptop.
+      Its guide explains how to run it with finite elements
+      (finite_volumes: false) in less than an hour.
+    - New: the documentation explains what aXqua adds to TELEMAC and
+      OpenFOAM and which setting controls it (Usage > Simulation
+      engines), and how the finite volumes compare with the finite
+      elements on the Isar example.
+    1.7.1
     - Fix: TELEMAC jobs failed with "the telemac environment is not
       available on this machine" on systems without a program called
       python, such as Ubuntu 26.04 without the package
