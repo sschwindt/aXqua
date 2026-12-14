@@ -490,6 +490,10 @@ def _convergence_text(state: dict) -> str:
     return f"Not converged: {ranges}; more active learning could still change the result."
 
 
+#: Characters per line of the verdict under the evidence figure, 11 inches wide at 10 pt.
+VERDICT_WIDTH = 130
+
+
 def plot_evidence(summary: dict, path: Path) -> Path | None:
     """Log Bayesian model evidence and relative entropy over the training runs."""
     from matplotlib.ticker import MaxNLocator
@@ -518,8 +522,13 @@ def plot_evidence(summary: dict, path: Path) -> Path | None:
         ax.grid(color=GRID, lw=0.8)
         for side in ("top", "right"):
             ax.spines[side].set_visible(False)
-    fig.text(0.01, 0.01, _convergence_text(state), color=INK2, fontsize=10, va="bottom")
-    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    # the verdict wrapped to the width of the figure: on one line, a verdict of a
+    # calibration that has not converged ran past the right edge (the trial of Inn KB15,
+    # 2026-12-14)
+    verdict = textwrap.fill(_convergence_text(state), VERDICT_WIDTH)
+    lines = verdict.count("\n") + 1
+    fig.text(0.01, 0.01, verdict, color=INK2, fontsize=10, va="bottom")
+    fig.tight_layout(rect=(0, 0.02 + 0.05 * lines, 1, 1))
     fig.savefig(path, dpi=150, facecolor=SURFACE)
     plt.close(fig)
     return path

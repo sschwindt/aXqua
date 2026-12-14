@@ -220,3 +220,33 @@ def test_the_report_of_an_openfoam_calibration_has_no_zone_map(tmp_path):
         assert entry["value"] == pytest.approx(marginal_peak(posterior[:, k])[0])
     from axqua.calibration_report import _value_text
     assert _value_text(0.104, False, "ks") == "10 cm"
+
+
+def test_the_verdict_under_the_evidence_figure_stays_inside_it(tmp_path, monkeypatch):
+    """The verdict of a calibration that has not converged ran past the right edge of
+    evidence.png (the Inn KB15 trial, 2026-12-14); it is wrapped to the figure's width."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from matplotlib import pyplot as plt
+
+    from axqua import calibration_report as cr
+
+    runs = list(range(64, 109))
+    wander = [-70.0 + (0.6 if k % 2 else -0.6) for k in range(len(runs))]
+    summary = {"evidence": {"runs": runs, "log_bme": wander,
+                            "relative_entropy": [5.0 + w + 70.0 for w in wander]}}
+    texts = []
+    original = plt.Figure.savefig
+
+    def keep(fig, *args, **kwargs):
+        renderer = fig.canvas.get_renderer()
+        width = fig.bbox.width
+        texts.extend((t.get_text(), t.get_window_extent(renderer).x1 <= width)
+                     for t in fig.texts)
+        return original(fig, *args, **kwargs)
+
+    monkeypatch.setattr(plt.Figure, "savefig", keep)
+    assert cr.plot_evidence(summary, tmp_path / "evidence.png").is_file()
+    assert texts and texts[0][0].startswith("Not converged") and "\n" in texts[0][0]
+    assert all(inside for _, inside in texts)
