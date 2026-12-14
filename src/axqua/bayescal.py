@@ -149,7 +149,7 @@ def build_velocity_csv(cfg: Config, *, vel_err_floor: float = campaigns.VELOCITY
 
     The velocity target is the horizontal FlowTracker speed at 0.6 of the depth
     above the riverbed (profile rule ``log-profile``) with propagated, floored error; water depth is
-    carried alongside. Reads ``ground_truth.sources`` via
+    kept alongside. Reads ``ground_truth.sources`` via
     :func:`axqua.ground_truth.compile_ground_truth`.
 
     With *positional*, a declared ``ground_truth.position_quality`` (or
@@ -827,7 +827,7 @@ def _patch_cas(text: str, key: str, value: str) -> str:
 
 def _set_cas(text: str, key: str, value: str) -> str:
     """Like :func:`_patch_cas` but appends the keyword when the base case has no
-    such line (a hotstart adds keywords a pre-wet start never carried)."""
+    such line (a hotstart adds keywords a pre-wet start never had)."""
     from axqua.solvers.telemac.steering import set_keyword
 
     return set_keyword(text, key, value, append=True)

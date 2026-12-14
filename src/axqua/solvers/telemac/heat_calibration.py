@@ -2,7 +2,7 @@
 
 The flow is calibrated first, against depths and velocities, as in every case. This calibration then keeps it and varies what governs the temperature (``heat.calibrate``): the factor on the wind function, the thermal diffusivity of the bed, the temperature of the water that a porous body returns. Every run is the unsteady heat run of the case, in a steering file of its own (:data:`CAS`), and the targets are the mean, the highest and the lowest temperature of every logger over the window of ``heat.statistics_from`` (:mod:`axqua.heat.observations`), which the generated routine writes as fields of the last frame.
 
-The initial design is not simulated set by set: one run carries ``heat.sets_per_run`` of its sets (:mod:`axqua.solvers.telemac.heat_ensemble`), and HydroBayesCal continues from their results with the active learning, one run per set.
+The initial design is not simulated set by set: one run computes ``heat.sets_per_run`` of its sets (:mod:`axqua.solvers.telemac.heat_ensemble`), and HydroBayesCal continues from their results with the active learning, one run per set.
 
 Everything is written to ``calibration-validation/heat/``, so that a calibration of the flow in the same case is not touched.
 """

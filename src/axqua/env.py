@@ -382,7 +382,7 @@ class TelemacRuntime(ShellRuntime):
         cases (e.g. the vertical convergence study) can report which one failed.
 
         *sortie* (default True) adds ``-s --nozip`` so TELEMAC writes a plain-text
-        ``<cas>_<timestamp>.sortie`` listing next to the case. That listing carries
+        ``<cas>_<timestamp>.sortie`` listing next to the case. That listing contains
         the per-boundary cumulated flowrates and volume balance that the flux-
         convergence analysis (axqua.sortie) reads; ``--nozip`` keeps it unzipped in
         parallel runs so the parser can find it.

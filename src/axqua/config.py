@@ -92,7 +92,7 @@ def _only_known(cls, data: dict[str, Any]) -> dict[str, Any]:
 class Environment:
     """How to enter a solver's installation on *this* machine.
 
-    Optional everywhere: a config that only carries ``telemac.pysource`` (every case
+    Optional everywhere: a config that only has ``telemac.pysource`` (every case
     written before this existed) resolves to a POSIX environment against that script,
     so nothing has to be migrated. See :mod:`axqua.core.environment`.
 
@@ -367,7 +367,7 @@ class CalibrationTargets:
     joined by their unique ``join_key`` (default ``ID``) to the per-category
     point layers in ``user-sources/geodata/`` - ``hydraulics_positions`` and
     ``sediment_positions`` (reprojected to the project CRS on ingest); rows may
-    instead carry explicit x/y, which win over the layer.
+    instead have explicit x/y, which win over the layer.
     """
 
     file: Path | None = None                  # filled calibration-target-data.xlsx
@@ -523,8 +523,8 @@ class SurfacePart:
     ``bed`` parts are rasterised into the DEM; ``wall`` parts become
     :class:`Structures` footprints with a crest; ``inflow`` / ``outflow`` parts become
     the lines of the liquid-boundary layer; ``roi`` overrides the domain outline that
-    is otherwise the bed's own coverage; ``ignore`` is for the parts a CFD export
-    carries that are not geometry at all - the air-phase bounding patches of a VOF
+    is otherwise the bed's own coverage; ``ignore`` is for the parts of a CFD export
+    that are not geometry at all - the air-phase bounding patches of a VOF
     case being the usual ones.
     """
 
@@ -819,7 +819,7 @@ class GainLose:
     simpler, no compiler needed, but a fixed-rate sink diverges as the local depth
     approaches zero (rungs T2/T3 of the test ladder on the isar-2025 research case).
 
-    The zone layer may carry a porous-depth attribute (``depth_field``) and a name
+    The zone layer may have a porous-depth attribute (``depth_field``) and a name
     (``name_field``).
     """
 
@@ -1445,7 +1445,7 @@ class Morphodynamics:
       the suspended sediment classes as TELEMAC **tracers** (no manual NUMBER OF
       TRACERS on the hydro side - GAIA declares them through the coupling).
 
-    When ``enabled`` the hydrodynamic ``.cas`` gets ``COUPLING WITH : 'GAIA'`` + ``GAIA STEERING FILE``. GAIA runs at every hydraulic step: TELEMAC v9.1.1 has no ``COUPLING PERIOD FOR GAIA``, so ``coupling_period`` is kept for old case files and ignored with a warning when it is not 1. The coupling is wired into **every** hydrodynamic run that can carry it - the steady ``steady2d.cas`` and, most usefully for morphodynamics, the hydrograph-driven ``unsteady2d.cas`` and its 3D twin ``unsteady3d.cas`` (a flood wave is what actually reworks the bed), so the same GAIA steering file drives 2D and 3D bed evolution.
+    When ``enabled`` the hydrodynamic ``.cas`` gets ``COUPLING WITH : 'GAIA'`` + ``GAIA STEERING FILE``. GAIA runs at every hydraulic step: TELEMAC v9.1.1 has no ``COUPLING PERIOD FOR GAIA``, so ``coupling_period`` is kept for old case files and ignored with a warning when it is not 1. The coupling is wired into **every** hydrodynamic run that can take it - the steady ``steady2d.cas`` and, most usefully for morphodynamics, the hydrograph-driven ``unsteady2d.cas`` and its 3D twin ``unsteady3d.cas`` (a flood wave is what actually reworks the bed), so the same GAIA steering file drives 2D and 3D bed evolution.
 
     Beyond the two transport switches, the block exposes the bed-process capacities a
     real river morphodynamic run needs, all mapped to verified GAIA keywords:
@@ -1470,12 +1470,12 @@ class Morphodynamics:
       ``CO`` cohesive), ``mass_balance`` -> ``MASS-BALANCE`` (log the sediment
       budget), ``graphic_printouts`` -> the GAIA ``VARIABLES FOR GRAPHIC PRINTOUTS``.
 
-    For a soil (the hydrology mode, written by its sediment transport wizard, :mod:`axqua.hydrology.sediment`) a class of ``sediment_classes`` may carry its own ``type`` (``NCO``/``CO``, else ``sediment_type``) and ``fraction`` (``CLASSES INITIAL FRACTION``), and the block the layer of soil that can erode:
+    For a soil (the hydrology mode, written by its sediment transport wizard, :mod:`axqua.hydrology.sediment`) a class of ``sediment_classes`` may have its own ``type`` (``NCO``/``CO``, else ``sediment_type``) and ``fraction`` (``CLASSES INITIAL FRACTION``), and the block the layer of soil that can erode:
 
     * ``suspension_formula`` -> ``SUSPENSION TRANSPORT FORMULA FOR ALL SANDS`` (3 = van Rijn); ``None`` leaves GAIA's default.
     * ``layer_thickness`` -> ``LAYERS INITIAL THICKNESS`` [m], the erodible soil above a bed that does not erode (for a field, the plough layer).
     * ``mud_erosion_shear`` / ``partheniades`` / ``mud_concentration`` -> ``LAYERS CRITICAL EROSION SHEAR STRESS OF THE MUD`` [N/m2], ``LAYERS PARTHENIADES CONSTANT`` [kg/m2/s] and ``LAYERS MUD CONCENTRATION`` [g/l], the erosion of a cohesive soil after Partheniades.
-    * ``equilibrium_inflow`` -> ``EQUILIBRIUM INFLOW CONCENTRATION``: the water of an inflow line carries the suspended sediment it can carry.
+    * ``equilibrium_inflow`` -> ``EQUILIBRIUM INFLOW CONCENTRATION``: the water of an inflow line brings the suspended sediment it can transport.
     * ``soil``: what the wizard was given, to start from when it is opened again.
     """
 
@@ -1539,7 +1539,7 @@ class Morphodynamics:
 
     @property
     def suspended_classes(self) -> int:
-        """How many classes GAIA carries in suspension, which is how many tracers TELEMAC has: the cohesive classes always, the others with ``suspended_load``; 0 when off."""
+        """How many classes GAIA transports in suspension, which is how many tracers TELEMAC has: the cohesive classes always, the others with ``suspended_load``; 0 when off."""
         return len(self.tracer_names)
 
     @property
@@ -1558,7 +1558,7 @@ class Morphodynamics:
 
 @dataclass
 class FineSediment:
-    """Fine sediment that the flow carries over a bed which stays in place.
+    """Fine sediment transported by the flow over a bed which stays in place.
 
     The transport of one grain size in suspension, its settling onto the bed and its
     pick-up from the bed, computed in three dimensions. The bed elevation does not
@@ -1657,7 +1657,7 @@ class FineSediment:
 class Hydrology:
     """Rainfall-runoff over a catchment with TELEMAC-2D: the hydrology mode.
 
-    Rain falls on every node, part of it infiltrates after Green-Ampt, part of the surface water evaporates, and the rest runs off to the outlet. The outline of the case is the drainage divide, a solid wall by definition, and the outflow lines of ``boundaries.liquid_boundaries`` are where water leaves; inflow lines are optional and carry the hydrographs of catchments upstream that are not in the model.
+    Rain falls on every node, part of it infiltrates after Green-Ampt, part of the surface water evaporates, and the rest runs off to the outlet. The outline of the case is the drainage divide, a solid wall by definition, and the outflow lines of ``boundaries.liquid_boundaries`` are where water leaves; inflow lines are optional and bring in the hydrographs of catchments upstream that are not in the model.
 
     The mode changes the mesh too: triangles of near-equal sides everywhere, sized by the mesh zones, with no channel centerline (see :mod:`axqua.solvers.telemac.mesh`). TELEMAC only; the infiltration routine is generated by aXqua (:mod:`axqua.solvers.telemac.greenampt`).
     """
@@ -1799,7 +1799,7 @@ HEAT_PARAMETERS = ("wind_factor", "bed_diffusivity", "groundwater_temperature")
 class Heat:
     """Water temperature in the unsteady TELEMAC-2D run: a tracer with the heat exchange of :mod:`axqua.heat`.
 
-    The unsteady run carries the temperature from the inflow lines (a temperature column per line in ``boundaries.inflow``) through the reach and exchanges heat with the sun, the sky, the air and the bed. The steady run is not affected: it gives the flow the unsteady run starts from.
+    The unsteady run transports the temperature from the inflow lines (a temperature column per line in ``boundaries.inflow``) through the reach and exchanges heat with the sun, the sky, the air and the bed. The steady run is not affected: it gives the flow the unsteady run starts from.
     """
 
     # Simulate the water temperature in the unsteady run (TELEMAC-2D only).
@@ -2049,7 +2049,7 @@ class ValidationSituation:
     prescribed_flowrate: float | None = None
     #: Discharge per inflow boundary [m3/s], by the number of the liquid boundary
     #: (as TELEMAC numbers them; ``axqua validation`` lists them). For a reach
-    #: whose branches carry another share of the flow in this situation.
+    #: whose branches convey another share of the flow in this situation.
     inflows: dict[int, float] = field(default_factory=dict)
     #: Outflow water level [m], where the case prescribes one
     #: (``boundaries.outflow_condition: elevation``). With a rating curve the level
@@ -2279,7 +2279,7 @@ class OpenFoam:
     The defaults are tuned for a small gravel-bed reach hotstarted from a converged
     TELEMAC 2D result. The two that matter most:
 
-    * ``freeboard`` sets how much air the domain carries. The lid is clamped this far
+    * ``freeboard`` sets how much air the domain contains. The lid is clamped this far
       above the 2D free surface instead of being a flat plane over the terrain, which
       is what keeps the air phase from dominating the Courant number - but it must
       stay well above any surface rise the 3D run can produce, or the flow hits the
@@ -3192,7 +3192,7 @@ def _load_gain_lose(raw: dict, cfg_dir: Path) -> GainLose:
       now ``faces: lines`` (``patch`` mapped to the zone, i.e. ``water-table``);
     * everything else keeps its name.
 
-    A config carrying both blocks is a mistake worth surfacing rather than resolving
+    A config with both blocks is a mistake worth surfacing rather than resolving
     silently.
     """
     new = dict(raw.get("gain_lose") or {})

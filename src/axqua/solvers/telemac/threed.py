@@ -573,7 +573,7 @@ def build_3d_cases(cfg: Config,
        hydrostatic solver), constant in-file Q/H, marching *hydrostatic_steps*
        (default :data:`HYDROSTATIC_N_STEPS`) fixed steps with a short listing period
        (*hydrostatic_listing*, default :data:`HYDROSTATIC_LISTING_PERIOD`) so the
-       sortie carries enough ``FLUX BOUNDARY`` printouts to check **when the boundary
+       sortie contains enough ``FLUX BOUNDARY`` printouts to check **when the boundary
        fluxes converge** in a steady telemac3d run.
     2. ``hotstart3d_hydrodyn.cas`` - the steady **non-hydrostatic** run with the same
        in-file prescribed Q (inflow) and H (outflow).

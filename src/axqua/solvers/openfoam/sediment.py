@@ -3,7 +3,7 @@
 What is computed
 ----------------
 ``sediDriftFoam2`` (Nils Reidar B. Olsen, NTNU) is ``simpleFoam`` with one more
-equation: the concentration of one grain size, which is carried with the flow, settles
+equation: the concentration of one grain size, which is transported by the flow, settles
 with its fall velocity and is exchanged with the bed. The flow is steady and has one
 phase under a fixed water surface, so the case is built on the mesh of
 ``openfoam.mode: rigid-lid`` whatever mode the free-surface case of the reach uses.
@@ -78,7 +78,7 @@ SOLVER = FINE_SEDIMENT_SOLVER
 BED_PATCH = "bedWall"
 SURFACE_PATCH = "freeSurface"
 
-#: Density of the grains [kg/m3]. Not a setting: the formulas of the solver carry the
+#: Density of the grains [kg/m3]. Not a setting: the formulas of the solver contain the
 #: submerged density 1650 kg/m3 and the density of water 1000 kg/m3 as numbers.
 GRAIN_DENSITY = 2650.0
 WATER_DENSITY = 1000.0
@@ -509,7 +509,7 @@ def write_fields(of_mesh, cfg, case_dir: Path, *, state, discharges: dict[str, f
                  concentrations: dict[str, float], roughness: float) -> list[Path]:
     """Write the nine fields of ``0/``.
 
-    *concentrations* are by mass [kg/m3]; the solver carries the share of the volume.
+    *concentrations* are by mass [kg/m3]; the solver computes the share of the volume.
     The flow starts from the velocity of the 2D result, the same in all layers, and the
     concentration from the mean of what enters.
 

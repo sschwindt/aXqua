@@ -12,7 +12,7 @@ nobody.
 
 What each outflow condition prescribes at the outflow lines (:data:`OUTLET_LEVELS`) is here as well, for the same reason: the case settings, the TELEMAC build and the hydrology build each ask it, and a list of condition names in each of them missed the ``overfall`` outlet twice when it was added.
 
-**An outflow line may carry its own condition** in a hydrology case, in a column ``Outlet`` of the layer (:func:`line_conditions`). The case's ``hydrology.outlet_condition`` holds for every line that leaves it empty. This is how a river flows through a catchment: its inflow line carries the discharge it brings (``Target flow``), its outflow line takes ``normal_depth`` (or ``elevation``), and the edges of a field over which the runoff leaves keep ``overfall``. Every code that writes an outlet asks :func:`line_condition`, never the case's condition alone. A river case has one outflow condition and ignores the column.
+**An outflow line may have its own condition** in a hydrology case, in a column ``Outlet`` of the layer (:func:`line_conditions`). The case's ``hydrology.outlet_condition`` holds for every line that leaves it empty. This is how a river flows through a catchment: its inflow line sets the discharge it brings (``Target flow``), its outflow line takes ``normal_depth`` (or ``elevation``), and the edges of a field over which the runoff leaves keep ``overfall``. Every code that writes an outlet asks :func:`line_condition`, never the case's condition alone. A river case has one outflow condition and ignores the column.
 """
 
 from __future__ import annotations
@@ -101,7 +101,7 @@ def _flow_column(gdf) -> str | None:
 
     Matches a column whose name mentions flow/discharge/Q (so the Isar layer's
     ``Target flow`` is picked up), excluding the type column. Returns None when the
-    layer carries no per-line discharge (then the total reach Q is split by node
+    layer has no per-line discharge (then the total reach Q is split by node
     share, the historical single-inflow behavior).
     """
     type_col = _type_column(gdf)

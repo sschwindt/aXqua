@@ -7,7 +7,7 @@ calibration-points CSV in the HydroBayesCal schema (first four columns
 ``id, x, y, z`` read by position, then ``<QTY>_DATA`` / ``<QTY>_ERROR`` read by
 name).
 
-Per vertical it takes the velocity at **0.6 of the depth above the riverbed**, read off a logarithmic profile fitted to the vertical's readings (the ``log-profile`` rule of :func:`axqua.ground_truth.select_profile_rows`), which TELEMAC-2D ``SCALAR VELOCITY`` = sqrt(U^2+V^2) is compared to, and forms the target from the **horizontal** components only. ``WATER DEPTH`` (the vertical's total depth) is carried alongside.
+Per vertical it takes the velocity at **0.6 of the depth above the riverbed**, read off a logarithmic profile fitted to the vertical's readings (the ``log-profile`` rule of :func:`axqua.ground_truth.select_profile_rows`), which TELEMAC-2D ``SCALAR VELOCITY`` = sqrt(U^2+V^2) is compared to, and forms the target from the **horizontal** components only. ``WATER DEPTH`` (the vertical's total depth) is kept alongside.
 
 Three source layouts are handled (``kind`` on :class:`~axqua.config`-level
 flow specs, or the ``compile_*`` helpers directly):
@@ -229,8 +229,8 @@ def compile_points(layer, crs_epsg: int, vel_err_floor=VELOCITY_ERROR_FLOOR,
                    label: str = "pt", profile: str = "log-profile") -> pd.DataFrame:
     """A point layer with one point per reading -> one calibration point per vertical.
 
-    The layer carries no component errors, so every point gets ``vel_err_floor``. It
-    carries no elevation either, so ``z`` is 0, which the 2D calibration ignores.
+    The layer has no component errors, so every point gets ``vel_err_floor``. It
+    has no elevation either, so ``z`` is 0, which the 2D calibration ignores.
     """
     from axqua.ground_truth import read_points, select_point_profiles
 

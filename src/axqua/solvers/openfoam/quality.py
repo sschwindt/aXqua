@@ -83,7 +83,7 @@ class MeshReport:
         """True when the mesh is structurally sound enough to run on.
 
         Deliberately **not** the same as passing every ``checkMesh`` check. A mesh
-        derived from a real DEM will occasionally carry a handful of marginal faces
+        derived from a real DEM will occasionally have a handful of marginal faces
         where the survey has a seam or a step - the isar reach produces exactly one
         skew face over the limit in 4.9 million, and no amount of lid smoothing moves
         it because it comes from the bathymetry, not from the meshing. Refusing to

@@ -500,7 +500,7 @@ def _finish(jd: JobDir, status: JobStatus, target: JobState, sink: Any, *,
     throttles and only writes when it believes something changed, and the fields set here
     - ``error``, ``exit_code``, the final transition - are assigned on the status object
     directly, so the sink would consider itself clean and skip the write. The job would
-    then finish with the runner log carrying the real failure while ``status.json`` still
+    then finish with the runner log holding the real failure while ``status.json`` still
     said RUNNING, and the reaper would later relabel it as abandoned - losing the actual
     error. This is the one write that must never be skipped.
     """

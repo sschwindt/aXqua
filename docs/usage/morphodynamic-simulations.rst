@@ -31,7 +31,7 @@ Concept
 
    The active layer at the surface of the riverbed is in contact with the flow. The substratum layers below can have different grain size compositions. Figure by Schwindt (`hydro-informatics.com <https://hydro-informatics.com>`_, CC BY-NC-ND), conceptually after du Boys (1879) and Church and Haschenburger (2017).
 
-**Fine sediment in a stable bed.** Between floods, the gravel of a riverbed does not move, and two terrain surveys show no bed change. The bed nevertheless changes: sand and silt that the flow carries settle onto it and into its pores, and faster flow removes them again. The quantity that describes this change is the share of fine sediment in the bed material, not the bed elevation.
+**Fine sediment in a stable bed.** Between floods, the gravel of a riverbed does not move, and two terrain surveys show no bed change. The bed nevertheless changes: sand and silt transported by the flow settle onto it and into its pores, and faster flow removes them again. The quantity that describes this change is the share of fine sediment in the bed material, not the bed elevation.
 
 **Reference data.** A model of a moving bed is assessed against measured bed changes, which are obtained as the difference of two terrain surveys (:ref:`case-morphodynamics`). A model of fine sediment over a stable bed is assessed against the share of fines in bed samples that were taken at two dates.
 
@@ -77,7 +77,7 @@ TELEMAC-GAIA Setup
    * - ``layer_thickness``, ``mud_erosion_shear``, ``partheniades``, ``mud_concentration``
      - The erodible layer of the bed and the erosion of a cohesive bed. The *Sediment transport wizard* of the hydrology mode sets them for a soil (:ref:`hydrology-sediment`).
 
-A class of ``sediment_classes`` may carry its own ``type`` (``CO`` cohesive or ``NCO`` non-cohesive) and ``fraction``. GAIA computes the transport at every time step of the flow; the setting ``coupling_period`` of earlier versions of aXqua is ignored, because TELEMAC v9.1.1 has no such keyword and stopped at it.
+A class of ``sediment_classes`` may have its own ``type`` (``CO`` cohesive or ``NCO`` non-cohesive) and ``fraction``. GAIA computes the transport at every time step of the flow; the setting ``coupling_period`` of earlier versions of aXqua is ignored, because TELEMAC v9.1.1 has no such keyword and stopped at it.
 
 **In the hydrology mode**, GAIA is coupled into the hydrology run, and the *Sediment transport wizard...* on the sub-tab *Simulations > Hydrology* recommends the classes and formulas for the soil and the slope of the catchment (:ref:`hydrology-sediment`).
 
@@ -90,7 +90,7 @@ Significant bed changes occur during floods. A morphodynamic simulation is there
 
 The GAIA results are written next to the hydraulic results. The variable for the bed change is the cumulated bed evolution.
 
-**Suspended sediment at the inflow.** Where GAIA carries a class in suspension (a cohesive class, or a non-cohesive one with ``suspended_load``), the time series may give the concentration of the inflowing water in a column ``SSC`` whose name holds its unit: ``SSC [g/m3]``, ``SSC [mg/l]``, ``SSC [kg/m3]`` or ``SSC [g/l]``, for example the record of a gauge upstream moved by the travel time to the reach. aXqua converts it to the kg/m³ of GAIA and prescribes it at every inflow line, or with ``SSC <name of the line>`` per line, and the water of the reach holds the first value at the start of the run. A column without a unit is refused, because the two units of gauge records and of GAIA differ by a factor of 1000. Without the column, GAIA takes the inflow concentration from its own keywords. The concentration in the reach is written to the results file of TELEMAC-2D, one variable per suspended class (``COH SEDIMENT1`` for the first cohesive class), because GAIA computes the suspended classes as tracers of TELEMAC-2D. One column for several suspended classes is not yet available in this version.
+**Suspended sediment at the inflow.** Where GAIA transports a class in suspension (a cohesive class, or a non-cohesive one with ``suspended_load``), the time series may give the concentration of the inflowing water in a column ``SSC`` whose name holds its unit: ``SSC [g/m3]``, ``SSC [mg/l]``, ``SSC [kg/m3]`` or ``SSC [g/l]``, for example the record of a gauge upstream moved by the travel time to the reach. aXqua converts it to the kg/m³ of GAIA and prescribes it at every inflow line, or with ``SSC <name of the line>`` per line, and the water of the reach holds the first value at the start of the run. A column without a unit is refused, because the two units of gauge records and of GAIA differ by a factor of 1000. Without the column, GAIA takes the inflow concentration from its own keywords. The concentration in the reach is written to the results file of TELEMAC-2D, one variable per suspended class (``COH SEDIMENT1`` for the first cohesive class), because GAIA computes the suspended classes as tracers of TELEMAC-2D. One column for several suspended classes is not yet available in this version.
 
 .. code-block:: text
 
@@ -109,7 +109,7 @@ A measured bed change (``geodata.dem_target`` or ``geodata.dem_of_difference``, 
 OpenFOAM Setup
 --------------
 
-With OpenFOAM, aXqua simulates **fine sediment over a riverbed that stays in place**. The simulation shows where sand or silt that the flow carries settles onto the bed, and where the flow picks it up again. The bed elevation does not change. Use this simulation where surveys show no measurable bed change while the share of fine sediment in the bed differs from one sampling date to the next. Use TELEMAC and GAIA where the bed moves.
+With OpenFOAM, aXqua simulates **fine sediment over a riverbed that stays in place**. The simulation shows where sand or silt transported by the flow settles onto the bed, and where the flow picks it up again. The bed elevation does not change. Use this simulation where surveys show no measurable bed change while the share of fine sediment in the bed differs from one sampling date to the next. Use TELEMAC and GAIA where the bed moves.
 
 The simulation uses the solver ``sediDriftFoam2`` of Nils Reidar B. Olsen (`documentation <https://www.pvv.ntnu.no/~nilsol/sediDriftFoam/>`_). The solver computes a steady, three-dimensional flow below a fixed water surface, and the concentration of one grain size in that flow. The grains travel with the water, sink with their settling velocity and are mixed by turbulence. At the bed, two processes exchange sediment:
 
@@ -140,7 +140,7 @@ The solver is not part of OpenFOAM. It is built by the OpenFOAM installation of 
    * - Entry in ``fine_sediment``
      - Meaning
    * - ``grain_size``
-     - Diameter of the grains [m]. The simulation carries one grain size, up to 0.002 m.
+     - Diameter of the grains [m]. The simulation computes one grain size, up to 0.002 m.
    * - ``fall_velocity``
      - Settling velocity of the grains in still water [m/s]. If empty, it is computed from the grain size (Ferguson and Church 2004).
    * - ``inflow_concentration``

@@ -11,7 +11,7 @@ explicit that QGIS must never parse human-readable console logs to obtain state,
 is what makes that possible.
 
 **Exit codes that mean something.** A uniform ``1`` forces a GUI to parse text to find
-out what went wrong. The ``AxquaError`` categories already carry stable codes, so they
+out what went wrong. The ``AxquaError`` categories already have stable codes, so they
 map onto distinct exit codes here.
 
 The ``status`` collision, resolved by a rule

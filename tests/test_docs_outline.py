@@ -77,15 +77,12 @@ OUTLINE: list[tuple[str, str, list[tuple[str, str, list[str] | None]]]] = [
     # own with a subsection per engine since the user's order of 2026-12-14
     ("Simulation Engines", "engines/index", [
         ("TELEMAC", "telemac",
-         ["Finite elements and finite volumes", "The finite-volume scheme",
-          "TELEMAC as released and the patched TELEMAC",
-          "Turbulence models in finite volumes", "Wall friction in finite volumes",
-          "2D and 3D", "Finite volumes on the GPU", "Hydrology mode",
-          "Green-Ampt infiltration"]),
+         ["Finite elements and finite volumes", "The finite-volume scheme", "2D and 3D",
+          "Finite volumes (FV) extensions", "Hydrology / Green-Ampt extensions"]),
         ("OpenFOAM", "openfoam",
          ["A mesh that follows the riverbed", "Inflow and outflow boundaries",
-          "The stage-discharge outflow of the BAW", "The rigid lid",
-          "Olsen's sediment solvers", "OpenFOAM releases", "interFoam on the GPU"]),
+          "BAW stage-discharge outflow", "The rigid lid",
+          "Olsen's sediment solvers", "OpenFOAM releases", "interFoam on GPUs"]),
     ]),
     ("Automation & Terminal Usage", "automation/index", [
         ("Terminal syntax", "terminal-syntax", None),
@@ -172,6 +169,31 @@ _PINNED = [(f"{index.rsplit('/', 1)[0]}/{document}", subsubsections)
 @pytest.mark.parametrize("document, subsubsections", _PINNED, ids=[p[0] for p in _PINNED])
 def test_a_subsection_has_its_subsubsections_in_order(document, subsubsections):
     assert _headings(document, "-") == subsubsections
+
+
+#: The extensions of TELEMAC, one heading each below the subsubsection of its group (the
+#: user's order of 2026-12-14: one "Finite volumes (FV) extensions" and one "Hydrology /
+#: Green-Ampt extensions" that list every change).
+ENGINE_EXTENSIONS = {
+    "Finite volumes (FV) extensions": [
+        "TELEMAC as released and the patched TELEMAC", "Turbulence models in finite volumes",
+        "Wall friction in finite volumes", "Multilayer finite volumes in TELEMAC-3D",
+        "Finite volumes on GPUs"],
+    "Hydrology / Green-Ampt extensions": ["Hydrology mode", "Green-Ampt infiltration"],
+}
+
+
+def test_every_extension_of_telemac_is_a_heading_of_its_group():
+    lines = (DOCS / "engines/telemac.rst").read_text(encoding="utf-8").splitlines()
+    groups, current = {}, None
+    for title, rule in zip(lines, lines[1:]):
+        if not (title.strip() and rule and len(rule) >= len(title.strip())):
+            continue
+        if set(rule) == {"-"}:
+            current = title.strip()
+        elif set(rule) == {"~"}:
+            groups.setdefault(current, []).append(title.strip())
+    assert groups == ENGINE_EXTENSIONS
 
 
 def test_every_page_is_reachable_from_the_menu():
@@ -303,4 +325,42 @@ def test_a_fishway_is_never_called_a_fish_pass():
              for path in paths
              for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
              if wrong.search(line)]
+    assert not found, found
+
+
+def test_nothing_in_the_documentation_carries_anything():
+    """The user's rule of 2026-12-14: never write "<...> carries <...>", a metaphor that
+    is no good for engineers. A file has or contains a value, the flow transports
+    sediment, a river conveys a discharge.
+
+    The pages are checked, and the docstrings that the reference of the code shows
+    (module, class and function docstrings and ``#:`` comments of ``src/axqua``). The
+    vendored OpenFOAM installer is left as published: every change to it changes its
+    identity, and an existing OpenFOAM folder would then need to be installed again.
+    """
+    import ast
+
+    word = re.compile(r"\bcarr(y|ies|ied|ying)\b", re.IGNORECASE)
+    root = DOCS.parent
+    found = [f"{path.relative_to(root)}:{number}"
+             for path in DOCS.rglob("*.rst") if "_build" not in path.parts
+             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+             if word.search(line)]
+    package = root / "src" / "axqua"
+    for path in package.rglob("*.py"):
+        if "vendor" in path.relative_to(package).parts:
+            continue
+        text = path.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        documented = set()
+        for node in ast.walk(ast.parse(text)):
+            if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef,
+                                 ast.AsyncFunctionDef)) and node.body:
+                first = node.body[0]
+                if (isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant)
+                        and isinstance(first.value.value, str)):
+                    documented.update(range(first.lineno, first.end_lineno + 1))
+        documented.update(n for n, line in enumerate(lines, 1) if line.lstrip().startswith("#:"))
+        found += [f"{path.relative_to(root)}:{n}" for n in sorted(documented)
+                  if word.search(lines[n - 1])]
     assert not found, found

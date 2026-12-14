@@ -354,7 +354,7 @@ def _write_hydrology(cfg: Config, the_mesh, liquids, inflow, art: Artifacts) -> 
 
 
 def _has_hydrograph(inflow) -> bool:
-    """True when the inflow carries a genuinely varying time series (a hydrograph),
+    """True when the inflow has a genuinely varying time series (a hydrograph),
     not a single value or a constant-Q placeholder; the hydrograph of one inflow line
     counts even where the total stays constant (:attr:`hydraulics.Inflow.varies`, which
     :func:`unsteady.load_hydrograph` asks too)."""

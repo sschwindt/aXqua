@@ -27,7 +27,7 @@ and shows up as a standing wave a few cells downstream.
 **The inlet prescribes the mass that enters, not the volume.** One velocity for the
 whole patch, the mass flow of the water divided by the mass per length that stands on
 the patch (``flowRateInletVelocity`` with ``massFlowRate`` and the density field).
-Whatever part of the patch is wet then carries the discharge, and the air above it
+Whatever part of the patch is wet then conveys the discharge, and the air above it
 enters at the speed of the water, which nothing notices. The condition written for
 this purpose, ``variableHeightFlowRateInletVelocity``, sets the velocity in
 proportion to ``alpha`` and scales it so that water and air together make up the
@@ -47,7 +47,7 @@ identically and their results are comparable. ``boundaries.outflow_condition: fr
 still selects the free outfall.
 
 **The air on the outlet is at rest, like the air under the open top.** The solver
-carries ``p_rgh = p + rho g (z - hRef)``, and ``totalPressure 0`` on the open top says
+solves for ``p_rgh = p + rho g (z - hRef)``, and ``totalPressure 0`` on the open top says
 ``p_rgh = 0`` there, which is air at rest at any elevation. The outlet prescribes
 ``p``, so above the stage it has to prescribe the pressure of that same air,
 ``-rho_air g (z - hRef)``, and the water below the stage hangs on the air pressure at
@@ -174,7 +174,7 @@ def initial_velocity(of_mesh, alpha: np.ndarray, state=None) -> np.ndarray:
     its own elevation instead. That is the one case where prescribing vertical
     structure is better than starting flat.
 
-    Scaling by ``alpha`` keeps an interface cell from carrying a full-strength
+    Scaling by ``alpha`` keeps an interface cell from getting a full-strength
     velocity into the air.
     """
     out = np.zeros((of_mesh.n_cells, 3))
@@ -210,7 +210,7 @@ def turbulence_scales(state, cfg) -> tuple[float, float, float]:
 def _wall_entries(of_mesh, cfg, patch: str, *, uniform: bool = False) -> dict[str, str]:
     r"""``nut`` entry for a wall patch, with per-face ``Ks`` on the bed.
 
-    *uniform* forces a single ``Ks uniform <value>`` even where the mesh carries a
+    *uniform* forces a single ``Ks uniform <value>`` even where the mesh has a
     per-face roughness. That is what a **calibration template** needs: HydroBayesCal
     perturbs ``ks`` by rewriting the one line matching ``^\s*Ks\s+`` with
     ``Ks uniform <v>;``, and it has no skip logic for a multi-line list - so against

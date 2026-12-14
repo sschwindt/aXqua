@@ -181,7 +181,7 @@ def compare(reference, modelled, *, length_scale: float = 1.0,
 
     *modeled* is the output of
     :func:`~axqua.solvers.telemac.sections.section_statistics` for the same sections,
-    carrying a ``name`` that matches the reference ``section``. The scales are recorded
+    with a ``name`` that matches the reference ``section``. The scales are recorded
     in the result so a table can never be read without knowing which convention the
     measurements were in.
     """
@@ -259,7 +259,7 @@ def _velocity_columns(header) -> dict[str, int]:
     """Map the sheet's column titles onto the names this module uses.
 
     Case is **load-bearing** here and the matching is case-sensitive because of it: the
-    published sheet carries both ``u time avg. max``, the streamwise *component*, and
+    published sheet has both ``u time avg. max``, the streamwise *component*, and
     ``U time avg. max``, the resultant horizontal speed, and they differ only by that
     capital. Matching case-insensitively silently compares a model's speed against a
     measured component - a difference of a fifth on the sections where the flow turns.

@@ -86,7 +86,7 @@ class ResultManifest:
     objective: float | None = None
     entries: list[ResultEntry] = field(default_factory=list)
     summary: dict[str, Any] = field(default_factory=dict)
-    #: The coordinate reference system of the case. A SELAFIN file carries none, so a
+    #: The coordinate reference system of the case. A SELAFIN file has none, so a
     #: result opened in QGIS had no CRS at all and did not line up with a base map
     #: unless the project happened to use the same one.
     crs_epsg: int | None = None

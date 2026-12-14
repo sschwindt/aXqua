@@ -41,7 +41,7 @@ Preprocessing
     The finite volume method was selected together with another turbulence model, and the TELEMAC of the case was installed without aXqua's changes, whose finite volumes run every turbulence model. aXqua uses the constant viscosity model instead. Install TELEMAC again with the installer of aXqua, which applies the changes by default (:ref:`simulation-engines`), or select finite elements (:ref:`preprocessing-telemac-choices`).
 
 ``morphodynamics.enabled but neither bedload nor suspended_load is on``
-    The morphodynamic simulation would not transport any sediment: no class is cohesive, which GAIA always carries in suspension, and neither transport mode is on. Enable at least one transport mode (:ref:`help-morphodynamics-telemac`).
+    The morphodynamic simulation would not transport any sediment: no class is cohesive, which GAIA always transports in suspension, and neither transport mode is on. Enable at least one transport mode (:ref:`help-morphodynamics-telemac`).
 
 Simulations
 -----------
@@ -152,12 +152,12 @@ The hydrology checkup of a case in hydrology mode reports the following warnings
 .. _axqua-hydrology-river-without-outlet:
 
 ``Water flows into the catchment through an inflow line, but every outflow line is free or an overfall``
-    The case has a river that flows through the catchment: an inflow line carries a discharge into the model. A free outflow line or an overfall holds no level, so the river leaves the model as over a brink, and its water level drops toward the outflow line far more than in nature. Give the outflow line of the river its own outlet in the column ``Outlet`` of the liquid boundaries: ``normal_depth``, or ``elevation`` where the river flows into a lake or a larger river. The other outflow lines, for example the edges of a field, keep the outlet of the case (:ref:`hydrology-outlet`).
+    The case has a river that flows through the catchment: an inflow line brings a discharge into the model. A free outflow line or an overfall holds no level, so the river leaves the model as over a brink, and its water level drops toward the outflow line far more than in nature. Give the outflow line of the river its own outlet in the column ``Outlet`` of the liquid boundaries: ``normal_depth``, or ``elevation`` where the river flows into a lake or a larger river. The other outflow lines, for example the edges of a field, keep the outlet of the case (:ref:`hydrology-outlet`).
 
 .. _axqua-hydrology-sediment-undecided:
 
 ``The case does not transport sediment``
-    The case in hydrology mode has no block ``morphodynamics``, so the hydrology run computes water only. The runoff of a catchment carries soil, and how much of it reaches the outlet or a river is often the question of the study, so aXqua strongly recommends sediment transport in the hydrology mode. Open the *Sediment transport wizard...* on the sub-tab *Simulations > Hydrology*, which recommends a setup for the soil and the slope of the catchment (:ref:`hydrology-sediment`). To keep the case hydraulic only, untick *Transport sediment* in the wizard and save: the case then says ``enabled: false`` and the checkup no longer asks.
+    The case in hydrology mode has no block ``morphodynamics``, so the hydrology run computes water only. The runoff of a catchment transports soil, and how much of it reaches the outlet or a river is often the question of the study, so aXqua strongly recommends sediment transport in the hydrology mode. Open the *Sediment transport wizard...* on the sub-tab *Simulations > Hydrology*, which recommends a setup for the soil and the slope of the catchment (:ref:`hydrology-sediment`). To keep the case hydraulic only, untick *Transport sediment* in the wizard and save: the case then says ``enabled: false`` and the checkup no longer asks.
 
 .. _axqua-hydrology-sediment-out-of-range:
 
@@ -255,7 +255,7 @@ The check of the profile (*Check* on the *Configuration* tab, or ``axqua profile
 .. _axqua-environment-gpu-build-for-cpu:
 
 ``this OpenFOAM is a build for the GPU (...), bound as the installation that runs on processor cores``
-    The profile names an OpenFOAM that was compiled for the graphics card (its ``WM_COMPILER`` is ``Nvidia-gpu`` or ``Amd-gpu``) as the installation for runs on the processor cores. The build for the GPU belongs in the entry ``openfoam_gpu`` of the profile and runs one process only, so a run on several cores, the calibration and the validation need an OpenFOAM v2406 or v2606 under ``openfoam``. Runs on the GPU are not yet available as a tested feature.
+    The profile names an OpenFOAM that was compiled for the graphics card (its ``WM_COMPILER`` is ``Nvidia-gpu`` or ``Amd-gpu``) as the installation for runs on the processor cores. The build for GPUs belongs in the entry ``openfoam_gpu`` of the profile and runs one process only, so a run on several cores, the calibration and the validation need an OpenFOAM v2406 or v2606 under ``openfoam``. Runs on GPUs are not yet available as a tested feature.
 
 .. _axqua-environment-unusual-script:
 
@@ -277,7 +277,7 @@ The *Check* tab of an installation wizard, the *Installation* tab of a finished 
 .. _axqua-install-newer-system:
 
 ``... is newer than the releases the installers were written for, so the installer of ... is used``
-    The operating system is a newer release of Debian, Ubuntu or Linux Mint than the installer scripts were written for, for example Debian 13, Ubuntu 26.04 or Linux Mint 23. aXqua then uses the installer of the newest release of the same family: the one of Debian 12 for Debian and Linux Mint Debian Edition, and the one of Ubuntu 24.04 for Ubuntu and Linux Mint. The installer scripts check no release themselves, and the package lists of the scripts were compared with Debian 13 and Ubuntu 26.04 (December 2026): the only package these releases no longer offer and the TELEMAC installation names is ParMETIS, which TELEMAC does not use, so the *Check* tab mentions it in a note. On Ubuntu 26.04 and Debian testing, VisIt's build lacks the library ``libxml2.so.2``, which aXqua adds to VisIt's own folder during the installation, without changing the system. It takes the library from the latest security update of Ubuntu 24.04 or Debian 12. The installations themselves were not tested on these releases. If one stops with an error, *Report issue* on the *Installation* tab sends the end of its log.
+    The operating system is a newer release of Debian, Ubuntu or Linux Mint than the installer scripts were written for, for example Debian 14, Ubuntu 26.04 or Linux Mint 23. aXqua then uses the installer of the newest release of the same family: the one of Debian 13 for Debian and Linux Mint Debian Edition, and the one of Ubuntu 24.04 for Ubuntu and Linux Mint. The installer scripts check no release themselves, and the package lists of the scripts were compared with Ubuntu 26.04 (December 2026): the only package these releases no longer offer and the TELEMAC installation names is ParMETIS, which TELEMAC does not use, so the *Check* tab mentions it in a note. On Ubuntu 26.04 and Debian testing, VisIt's build lacks the library ``libxml2.so.2``, which aXqua adds to VisIt's own folder during the installation, without changing the system. It takes the library from the latest security update of Ubuntu 24.04 or Debian 12. The installations themselves were not tested on these releases. If one stops with an error, *Report issue* on the *Installation* tab sends the end of its log.
 
 .. _axqua-install-packages-unavailable:
 

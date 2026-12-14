@@ -366,7 +366,7 @@ def _remove_processor_sorties(model_dir: Path, cas_name: str) -> int:
     """Delete the per-processor listing copies of a parallel run.
 
     A parallel run leaves one ``<cas>_<timestamp>_p0000N.sortie`` per MPI rank next
-    to the merged main listing; only the main ``.sortie`` carries the flux printouts
+    to the merged main listing; only the main ``.sortie`` contains the flux printouts
     analyzed here, so the per-rank copies are just clutter."""
     removed = 0
     for p in processor_sorties(model_dir, cas_name):

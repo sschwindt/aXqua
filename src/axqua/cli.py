@@ -601,7 +601,7 @@ def _run_migrate(argv: list[str]) -> int:
 
 
 def _raw_config(path: Path) -> dict:
-    """The config as written, to report which machine settings a case file carried."""
+    """The config as written, to report which machine settings a case file contained."""
     import yaml
     with open(path, encoding="utf-8") as handle:
         return yaml.safe_load(handle) or {}

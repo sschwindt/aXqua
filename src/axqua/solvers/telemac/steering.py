@@ -1,7 +1,7 @@
 """Stage 4 - steering files: friction ``.tbl`` and the TELEMAC ``.cas`` (+ GAIA stub).
 
 The friction table lists one row per MATID zone (``<id> <LAW> <coef> NULL``,
-terminated by ``END``); node-to-zone linkage is carried by the ``FRIC_ID``
+terminated by ``END``); node-to-zone linkage is given by the ``FRIC_ID``
 variable in the geometry SELAFIN (written in stage 2). HydroBayesCal perturbs the
 coefficient column of this table during calibration.
 
@@ -29,7 +29,7 @@ log = logging.getLogger("axqua")
 # Colebrook-White is law 6 in TELEMAC-2D (telemac2d.dico; it was listed as 7 here, so
 # a law-6 zone was written as MANN and its ks read as a Manning n)
 LAW_NAMES = {0: "NOFR", 1: "HAAL", 2: "CHEZ", 3: "STRI", 4: "MANN", 5: "NIKU", 6: "COWH"}
-#: Manning value a Colebrook-White row carries in its Mdef column (TELEMAC's default of
+#: Manning value a Colebrook-White row has in its Mdef column (TELEMAC's default of
 #: MANNING DEFAULT VALUE FOR COLEBROOK-WHITE LAW); friction_read.f reads that column
 #: for COWH rows only, and a row without it fails to read.
 COLEBROOK_WHITE_MDEF = 0.02
@@ -581,7 +581,7 @@ def _centerline_arclength(cfg: Config, mesh):
 def _node_roughness(cfg: Config, mesh):
     """Per-node Nikuradse ``ks`` [m], from the roughness zones when available.
 
-    ``mesh.roughness`` carries the ``geodata.roughness_table`` value of the zone each
+    ``mesh.roughness`` holds the ``geodata.roughness_table`` value of the zone each
     node falls in (set by :func:`axqua.mesh.interpolate_roughness`). Without
     roughness zones the lateral-boundary roughness is converted to an equivalent ks,
     the same fallback :func:`axqua.rating.synthesize_outflow_rating_from_section`
@@ -733,7 +733,7 @@ def _normal_depth_prewet_depth(cfg: Config, mesh, mask, discharge):
     seeded surface lands above the surface the run converges to and floods bar tops
     and bank shelves. That water then has nowhere to go - a 2D model has neither
     infiltration nor evaporation - and it survives as immobile film for the whole run.
-    Referencing the stage that actually carries the discharge removes the cause.
+    Referencing the stage that actually conveys the discharge removes the cause.
     """
     import numpy as np
 
@@ -814,7 +814,7 @@ def write_initial_conditions(cfg: Config, mesh) -> Path:
       which diverges at t=0 on steep terrain.
 
     Whatever the mode, nodes that would receive less than
-    ``initialization.prewet_min_depth`` are left dry: a feathered seed margin carries
+    ``initialization.prewet_min_depth`` are left dry: a feathered seed margin has
     no flow worth hotstarting and is exactly what turns into stagnant film.
 
     **Drainable seeding** (``initialization.drainable_prewet``, on by default): the
@@ -1005,7 +1005,7 @@ def _drop_plug_on_structures(cfg: Config, mesh, plug):
 
     The seed is a uniform *depth*, so a node whose bed has been raised to a crest gets
     that depth on top of the crest. Measured on munich-vsf the moment the wall
-    footprints became solid: 142 plug nodes lifted to bed 3.70-3.80 m carried a free
+    footprints became solid: 142 plug nodes lifted to bed 3.70-3.80 m had a free
     surface at 3.90-4.00 m while the plug beside them sat at 2.46 m. Releasing a 1.5 m
     perched column at t = 0 diverged the propagation step inside the first time step,
     with GRACJG residuals climbing from 1e-5 to NaN.
@@ -1088,7 +1088,7 @@ def _prescribed_arrays(cfg: Config, liquids: list[LiquidBoundary],
     A free (Neumann) outflow prescribes nothing, so its elevation slot is a
     placeholder; ``stage_discharge`` / ``elevation`` instead prescribe *outflow_wse*.
 
-    *inflow_q* is the **total** reach discharge. When each inflow boundary carries
+    *inflow_q* is the **total** reach discharge. When each inflow boundary has
     its **own** ``LiquidBoundary.discharge`` (per-line values from the layer's flow
     column, e.g. two upstream inflows of 1.6 and 0.8 m3/s), those are prescribed
     directly. Otherwise *inflow_q* is distributed across the inflow boundaries in
@@ -1130,8 +1130,8 @@ def write_liquid_boundaries(cfg: Config, liquids: list[LiquidBoundary],
     line where the table has one, ``inflow.lines``) and ``SL(i)`` for
     prescribed-elevation outflows (``outflow_wse_fn(Q)`` - the rating-curve stage at
     that discharge). A free (Neumann) outflow prescribes nothing and gets no column.
-    Where the series carries water temperatures (``inflow.temperatures``), one column
-    ``TR(i,1)`` per inflow line follows (``TR(i,m)`` for each of *n_tracers* temperatures, which all enter alike). Where it carries suspended sediment (``inflow.concentrations``, kg/m3), the column of GAIA's suspended class follows, the tracer after those of the steering file. The first column is the time ``T`` in seconds. *outflow_wse_fn* may be ``{index:
+    Where the series has water temperatures (``inflow.temperatures``), one column
+    ``TR(i,1)`` per inflow line follows (``TR(i,m)`` for each of *n_tracers* temperatures, which all enter alike). Where it has suspended sediment (``inflow.concentrations``, kg/m3), the column of GAIA's suspended class follows, the tracer after those of the steering file. The first column is the time ``T`` in seconds. *outflow_wse_fn* may be ``{index:
     callable}`` where the outflow lines of a hydrology case have conditions of their own.
     """
     import numpy as np
@@ -1261,7 +1261,7 @@ def write_cas(cfg: Config, liquids: list[LiquidBoundary],
     run to ``cfg.cas_file`` (``steady2d.cas``). With ``unsteady=True`` and a
     ``liquid_boundaries_file`` it writes a hydrograph-driven run (Q(t)/SL(t) read
     from that file, total time from ``duration``) - the pipeline emits it as
-    ``unsteady2d.cas`` when the inflow carries a varying series, and
+    ``unsteady2d.cas`` when the inflow has a varying series, and
     :mod:`axqua.solvers.telemac.unsteady` writes the recommended one hotstarted from the steady
     result.
 
@@ -1660,7 +1660,7 @@ def write_hotstart_cas(cfg: Config, duration: float,
     ``DURATION`` is capped at *duration* - the simulated time the initial run needed
     to reach a sustained boundary-flux balance (``flux_convergence.find_steady_window``).
     Everything else - notably the constant ``PRESCRIBED FLOWRATES`` /
-    ``PRESCRIBED ELEVATIONS`` - is carried over unchanged, so the hotstart drives the
+    ``PRESCRIBED ELEVATIONS`` - is kept unchanged, so the hotstart drives the
     same steady Q and downstream H as the initial run. *results_name* names the
     results file (default ``<results stem>-hotstart.slf``).
     """
@@ -1876,7 +1876,7 @@ def gaia_cas_lines(cfg: Config, *, start_file: str | None = None,
 
     *start_file* names the file of the bed of every node (:mod:`axqua.solvers.telemac.gaia_bed`, the soil zones of a hydrology case); GAIA then takes the thickness, the masses and the cohesive parameters of its layers from it instead of from the layer keywords.
 
-    *initial_concentration* (kg/m3) is the suspended sediment the water holds at the start, the first value of the inflow's series in a hydrograph run: the steady result it starts from carries none, and a model of clear water would first have to fill with sediment from the inflow.
+    *initial_concentration* (kg/m3) is the suspended sediment the water holds at the start, the first value of the inflow's series in a hydrograph run: the steady result it starts from contains none, and a model of clear water would first have to fill with sediment from the inflow.
     """
     if not cfg.morphodynamics.enabled:
         return None

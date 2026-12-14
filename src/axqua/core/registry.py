@@ -263,7 +263,7 @@ class SolverBackend(Protocol):
         Returns :class:`axqua.postproc.dataset.Dataset` values.
 
         This is the seam that keeps ``postproc`` from importing a solver: the
-        knowledge of where a result lives and what fields and patches it carries is
+        knowledge of where a result lives and what fields and patches it contains is
         the backend's, and it is handed over as data. Returning ``[]`` means
         "nothing to draw yet", never an error.
         """

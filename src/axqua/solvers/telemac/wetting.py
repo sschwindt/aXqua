@@ -4,7 +4,7 @@ A steady run can balance its boundary fluxes perfectly and still be wrong about
 *where* the water is. The two failure modes this module measures are:
 
 **Stagnant film.** A 2D model has neither infiltration nor evaporation, so any water
-that ends up somewhere the flow cannot carry it away from stays there for the rest of
+that ends up somewhere the flow cannot transport it away from stays there for the rest of
 the run. That happens when the initial condition seeds a water surface above the one
 the run converges to: the excess drains only where it can flow, and on flat ground
 over coarse gravel it stops as a one-to-five-centimetre immobile film. The film does

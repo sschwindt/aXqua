@@ -30,7 +30,7 @@ its flux balance could not be judged at all::
 
 Three things differ and each is handled explicitly. (1) There is no
 ``VOLUME IN THE DOMAIN`` line; the domain volume is ``VOLUME AT THE PRESENT TIME
-STEP``. (2) **The block carries no time.** TELEMAC-3D prints it only in the
+STEP``. (2) **The block has no time.** TELEMAC-3D prints it only in the
 ``ITERATION ... TIME ... ( N S)`` header that immediately precedes the block, so that
 header's time is attached to the block that follows it - still a single-pass
 association made while reading, not two sequences zipped afterwards, so it cannot
@@ -60,7 +60,7 @@ one, because axqua needs exactly one thing from the listing:
   blocks written so far instead of raising.
 
 Parallel runs write one main listing plus a ``*_p0000N.sortie`` per processor; only
-the main one carries the merged balance. :func:`latest_sortie` returns it.
+the main one contains the merged balance. :func:`latest_sortie` returns it.
 """
 
 from __future__ import annotations
@@ -120,7 +120,7 @@ def _to_float(text: str) -> float:
 def _iteration_time(rest: str) -> float | None:
     """Simulated time [s] out of the tail of an ``ITERATION ... TIME`` header.
 
-    TELEMAC-3D is the only caller that needs this: its balance block carries no time
+    TELEMAC-3D is the only caller that needs this: its balance block has no time
     of its own. Both printed forms are read - the cumulated ``( 250.0000 S)`` that
     follows the breakdown, and the ``0 D  0 H  4 MN  10.0000 S`` breakdown itself as a
     fallback for a listing that omits the total. Returns ``None`` rather than a guess
@@ -211,7 +211,7 @@ class Sortie:
 def read_sortie(path: str | Path) -> Sortie:
     """Parse the water-volume balance history out of a ``.sortie`` listing.
 
-    Reads both the TELEMAC-2D and the TELEMAC-3D balance block (see the module docstring); which one a listing carried is reported as :attr:`Sortie.dimension`.
+    Reads both the TELEMAC-2D and the TELEMAC-3D balance block (see the module docstring); which one a listing contained is reported as :attr:`Sortie.dimension`.
 
     Raises :class:`ValueError` when the listing holds no complete balance block - normally because the run was launched without ``-s`` or without ``PRINTING CUMULATED FLOWRATES : YES``. Blocks without any boundary flux are complete only when the listing itself says the run had no liquid boundary (a closed catchment of the hydrology mode): the domain of that run decides, not the case as it is built now.
     """
@@ -373,7 +373,7 @@ def latest_sortie(model_dir: str | Path, cas_name: str) -> Path | None:
     """Newest **main** listing for *cas_name* in *model_dir*.
 
     TELEMAC names it ``<cas>_<YYYY-MM-DD-HHhMMminSSs>.sortie``; a parallel run adds a
-    ``_p0000N`` copy per processor, which carries only that subdomain's balance and
+    ``_p0000N`` copy per processor, which contains only that subdomain's balance and
     is skipped here.
     """
     model_dir = Path(model_dir)
@@ -582,7 +582,7 @@ def tracer_mass_profile(path: str | Path) -> dict[int, dict[str, np.ndarray]]:
     """Tracer mass balance per tracer over the run.
 
     Returns ``{tracer_number: {"total": array, "error": array}}``, one entry per
-    listing printout. GAIA carries suspended sediment as TELEMAC tracers, so this is
+    listing printout. GAIA computes suspended sediment as TELEMAC tracers, so this is
     how a suspended-load run is mass-checked. The listing's ``WATER`` balance block
     uses the same wording and is skipped.
     """

@@ -9,7 +9,7 @@ per-step cost for 1.5x the cells**. Resolving the air better is the expensive
 direction. This solver deletes it.
 
 HOW IT WORKS. The domain is water only, as under aXqua's rigid lid, and the mesh
-top is a real boundary. The free surface is not meshed: it is carried as a
+top is a real boundary. The free surface is not meshed: it is represented as a
 displacement field ``zeta`` on that boundary, entering the pressure equation
 through ``waveSurfacePressure`` as ``p_gh = -(g & zeta)``. So the surface moves
 while the mesh does not - which is the whole difference from ``mode: rigid-lid``,

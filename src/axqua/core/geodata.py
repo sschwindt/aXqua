@@ -381,7 +381,7 @@ def read_roughness_zones(path) -> dict[int, ZoneRoughness]:
     * **legacy** - ``zone_id, ks``: one value per zone, no bounds, no flag.
 
     Header names are matched case-insensitively after stripping whitespace (the
-    hand-edited CSVs carry ``, ks_max`` with a leading space), and a headerless
+    hand-edited CSVs have ``, ks_max`` with a leading space), and a headerless
     file falls back to positional columns.
     """
     import pandas as pd

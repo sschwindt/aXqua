@@ -9,7 +9,7 @@ The rule this package exists to enforce: **nothing in ``axqua.core`` imports a
 solver.** Backends depend on core; core never depends on a backend. That is what makes
 a second (or third) simulation code an addition rather than a rewrite.
 
-:mod:`axqua.core.capabilities` and :mod:`axqua.core.registry` carry a stricter
+:mod:`axqua.core.capabilities` and :mod:`axqua.core.registry` follow a stricter
 rule still - standard library only - so that asking what a case can do never drags in
 gmsh, rasterio or a solver's Python.
 """

@@ -167,7 +167,7 @@ def read_line_series(path: Path, liquids, *, temperatures: bool = False,
 
     A line is named by the column ``Name`` of the liquid-boundary layer or by its number in TELEMAC (``liquid-boundaries.json``). Either every inflow line has a discharge column or the table holds the discharge of the reach; with *temperatures*, every inflow line needs a temperature, its own or one for all lines. The one column of a kind that names no inflow line (``Q_Oberaudorf``) is of the reach where there is one inflow line or the lines have no names; elsewhere it may be a misspelled name and is an error. Missing values are interpolated in time.
 
-    With *concentrations* (GAIA carries a suspended class), a column ``SSC`` with its unit (``SSC [g/m3]``, ``SSC <name of the line> [mg/l]``) gives the suspended sediment of the inflow, converted to kg/m3; every inflow line needs one, its own or one for all, where the table has any. A table without one leaves the inflow concentration to GAIA's keywords.
+    With *concentrations* (GAIA has a suspended class), a column ``SSC`` with its unit (``SSC [g/m3]``, ``SSC <name of the line> [mg/l]``) gives the suspended sediment of the inflow, converted to kg/m3; every inflow line needs one, its own or one for all, where the table has any. A table without one leaves the inflow concentration to GAIA's keywords.
 
     *utc_offset* is the offset of the table's clock from UTC in hours (``heat.inflow_utc_offset``), the clock of ``origin``; it moves stamps with a zone of their own into that clock (:func:`axqua.heat.forcing.parse_times`).
 

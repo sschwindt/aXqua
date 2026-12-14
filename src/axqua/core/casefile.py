@@ -2,7 +2,7 @@
 
 A case file is the YAML that :func:`axqua.config.load_config` has always read. What the
 file type adds is a name a file dialog can filter on and a rule about content: a case
-file written by aXqua carries **no machine settings**. Where TELEMAC is installed is a
+file written by aXqua contains **no machine settings**. Where TELEMAC is installed is a
 fact about a computer and lives in its profile (:mod:`axqua.core.profile`), so a case
 can be copied to another computer, or attached to a publication, without naming
 anybody's home directory.

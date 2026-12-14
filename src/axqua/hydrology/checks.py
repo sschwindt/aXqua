@@ -403,7 +403,7 @@ def _check_soil_sediment(cfg, found: list[Finding]) -> None:
 
 
 def _check_river(cfg, found: list[Finding]) -> None:
-    """The outlet column of the liquid boundaries, and a river that flows through the catchment: an inflow line carries a discharge into the domain, which needs an outflow line that holds a level for it."""
+    """The outlet column of the liquid boundaries, and a river that flows through the catchment: an inflow line brings a discharge into the domain, which needs an outflow line that holds a level for it."""
     if cfg.boundaries.liquid_boundaries is None:
         return
     try:

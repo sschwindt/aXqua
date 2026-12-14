@@ -1,6 +1,6 @@
 """Deriving the transform that puts CAD-local geometry on the map.
 
-An STL carries no coordinate system - the format has no field for one. The drawing the
+An STL has no coordinate system - the format has no field for one. The drawing the
 STL was exported from usually does, because a construction drawing is set out in the
 national grid. So the transform is recoverable by matching the two: the same structure,
 drawn twice, once in meters of the map and once in whatever the CAD file used.

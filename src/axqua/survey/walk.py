@@ -1,6 +1,6 @@
 """Walking through a river: how long it takes from one point to another, and along which line.
 
-Wading is not symmetric. With the current a surveyor is carried along; against it every step costs more the deeper the water is, and above the wading limit there is no way at all. On a dry bank one walks at ease. The plan therefore does not connect its points by straight lines. It lays a raster over the reach, gives every step between two neighboring cells the time it takes in that direction, and finds the fastest walk with Dijkstra's algorithm on the directed graph of those steps:
+Wading is not symmetric. With the current a surveyor is pushed along; against it every step costs more the deeper the water is, and above the wading limit there is no way at all. On a dry bank one walks at ease. The plan therefore does not connect its points by straight lines. It lays a raster over the reach, gives every step between two neighboring cells the time it takes in that direction, and finds the fastest walk with Dijkstra's algorithm on the directed graph of those steps:
 
 * a step on land at the land speed, where land can be walked on: within the bank strip along the wetted edge (1 m by default) and inside the walkable areas the user draws;
 * a step in water with the current, or across it, at the speed with the current;

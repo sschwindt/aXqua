@@ -28,7 +28,7 @@ class Scene:
     #: Alternative requirement sets, tried in order when ``requires`` is unmet.
     #: This is how one scene covers both the two-phase and the rigid-lid case:
     #: under a rigid lid there is no ``alpha.water`` to contour, but there IS a lid
-    #: patch carrying the (prescribed) surface.
+    #: patch with the (prescribed) surface.
     fallbacks: tuple[tuple[str, ...], ...] = ()
 
 

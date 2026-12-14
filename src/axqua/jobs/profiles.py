@@ -206,7 +206,7 @@ def resolve(name: str | None, *, solver: str | None = None, cfg: Any = None,
             path: str | os.PathLike | None = None) -> Profile:
     """Find the profile to use, or synthesize one from the case config.
 
-    The fallback matters: every existing case already carries ``telemac.pysource`` (or
+    The fallback matters: every existing case already has ``telemac.pysource`` (or
     ``openfoam.bashrc``), so a user who has never written a ``profiles.yml`` can still
     submit a job. The profile system is an addition, not a new prerequisite.
     """

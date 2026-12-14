@@ -62,7 +62,7 @@ def case_extras(cfg) -> list[str]:
 def measurement_points(cfg) -> list[dict]:
     """The verticals the ``profiles`` scene samples along.
 
-    Each carries the bed elevation and the measured depth, so the lineout spans
+    Each has the bed elevation and the measured depth, so the lineout spans
     the actual water column rather than a guessed range.
     """
     from axqua.ground_truth import read_tidy

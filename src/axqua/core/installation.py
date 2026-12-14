@@ -5,7 +5,7 @@ A profile names the environment script of a simulation code. Entering that scrip
 :func:`inspect` enters the script once and then looks, in the environment it produced, for each part aXqua uses (:class:`Module`). The parts are of two kinds:
 
 * **required**: without them aXqua cannot run the code at all (TELEMAC-2D, the solvers of OpenFOAM that every simulation uses). A missing one makes the installation invalid, the error ``axqua.environment.solver_incomplete``.
-* **optional**: without them one aXqua module does not work and everything else does (GAIA, TELEMAC-3D, parallel runs, user Fortran; sediDriftFoam2, the stage-discharge outflow of the BAW, the release v2406). Each missing one is the warning ``axqua.environment.module_missing``, which names what will not work.
+* **optional**: without them one aXqua module does not work and everything else does (GAIA, TELEMAC-3D, parallel runs, user Fortran; sediDriftFoam2, the BAW stage-discharge outflow, the release v2406). Each missing one is the warning ``axqua.environment.module_missing``, which names what will not work.
 
 This is what the *Setup Wizard* of the plugin shows for an existing installation, and what *Check* of the profile reports (:func:`axqua.core.profile.check` calls it).
 
@@ -53,7 +53,7 @@ def openfoam_releases() -> str:
 #: Olsen's solver of the fine sediment (``axqua.solvers.openfoam.sediment.SOLVER``).
 FINE_SEDIMENT_SOLVER = "sediDriftFoam2"
 
-#: The library of the stage-discharge outflow of the BAW
+#: The library of the BAW stage-discharge outflow
 #: (``axqua.solvers.openfoam.dicts.BAW_LIBRARY``).
 BAW_LIBRARY = "lib_BAW_public_BCs_v2412_20260813.so"
 
@@ -120,7 +120,7 @@ OPENFOAM_OPTIONAL = (
 #: The programs of OpenFOAM that every aXqua simulation uses.
 OPENFOAM_REQUIRED = ("interFoam", "checkMesh", "decomposePar", "reconstructPar")
 
-#: Each module code of the TELEMAC build, by the names its files carry.
+#: Each module code of the TELEMAC build, by the names of its files.
 _TELEMAC_FILES = {
     "telemac2d": ("bin/telemac2d*", "lib/libtelemac2d.*", "lib/telemac2d/*"),
     "telemac3d": ("bin/telemac3d*", "lib/libtelemac3d.*", "lib/telemac3d/*"),
@@ -393,7 +393,7 @@ def telemac_build(variables: dict[str, str]) -> Path | None:
 #: boundaries (``telemac2d_fv.F``; v9.1.1, v9.1.2 and the main branch of 2026-12).
 FV_WALL_FRICTION_REFUSAL = "WALL FRICTION NOT TAKEN INTO ACCOUNT"
 
-#: The line the fork of aXqua (branch ``axqua-fv``) carries in its place in
+#: The line the fork of aXqua (branch ``axqua-fv``) has in its place in
 #: ``telemac2d_fv.F``, where it applies the wall stress.
 FV_WALL_FRICTION_MARKER = "WALL FRICTION IS APPLIED IN SOURCE_MOMENT"
 
@@ -462,7 +462,7 @@ def telemac_fv_wall_friction(script: str | os.PathLike | None) -> bool:
     """Whether the TELEMAC entered by *script* applies wall friction with finite volumes.
 
     Read from the sources of the installation the script belongs to, without entering
-    it: ``sources/telemac2d/telemac2d_fv.F`` must carry :data:`FV_WALL_FRICTION_MARKER`
+    it: ``sources/telemac2d/telemac2d_fv.F`` must contain :data:`FV_WALL_FRICTION_MARKER`
     and not :data:`FV_WALL_FRICTION_REFUSAL`. Asking for the fork's own line, not only for
     the absence of the refusal, keeps a release that words or places its refusal
     otherwise on the safe side. ``False`` whenever that cannot be told (no script, a
@@ -636,7 +636,7 @@ def gpu_build(variables: dict[str, str]) -> bool:
     """Whether the OpenFOAM environment *variables* is the build for the GPU.
 
     The GPU branch is packaged as an architecture of its own: ``WM_COMPILER`` is
-    ``Nvidia-gpu`` or ``Amd-gpu``, and ``WM_OPTIONS`` carries the same word
+    ``Nvidia-gpu`` or ``Amd-gpu``, and ``WM_OPTIONS`` contains the same word
     (``linux64Nvidia-gpuDPInt32Opt``).
     """
     compiler = str(variables.get("WM_COMPILER", ""))
@@ -683,7 +683,7 @@ def built_for(path: str, variables: dict[str, str]) -> bool:
 
 
 def telemac_offload(variables: dict[str, str]) -> bool | None:
-    """Whether the TELEMAC-2D library of the build of *variables* carries GPU kernels.
+    """Whether the TELEMAC-2D library of the build of *variables* contains GPU kernels.
 
     Read from ``lib/libtelemac2d.so`` (``.dll`` on Windows) of :func:`telemac_build`:
     an OpenMP offload compiler leaves the device code of every kernel there under one of

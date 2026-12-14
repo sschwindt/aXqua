@@ -54,7 +54,7 @@ The *Check* tab of an installation wizard, the *Installation* tab of a failed in
 .. _axqua-install-unsupported-system:
 
 ``there is no installer for this system``
-    The installer scripts exist for Debian 12, Ubuntu 22.04, Ubuntu 24.04 and Linux Mint 22, and the TELEMAC installer does not cover Ubuntu 22.04. A newer release of Debian, Ubuntu or Linux Mint uses the installer of the newest of these (:ref:`axqua-install-newer-system`), so this error means an older release or a system that aXqua does not recognize. The OpenFOAM installer and the VisIt installer additionally require an x86-64 processor. On a system that is built on one of the supported systems, select the base system under *Further settings* on the *Settings* tab of the wizard. Otherwise install the program by hand and enter it in the profile editor (:doc:`../installation/simulation-software`).
+    The installer scripts exist for Debian 12 and 13, Ubuntu 22.04, Ubuntu 24.04 and Linux Mint 22, and the TELEMAC installer does not cover Ubuntu 22.04. A newer release of Debian, Ubuntu or Linux Mint uses the installer of the newest of these (:ref:`axqua-install-newer-system`), so this error means an older release or a system that aXqua does not recognize. The OpenFOAM installer and the VisIt installer additionally require an x86-64 processor. On a system that is built on one of the supported systems, select the base system under *Further settings* on the *Settings* tab of the wizard. Otherwise install the program by hand and enter it in the profile editor (:doc:`../installation/simulation-software`).
 
 .. _axqua-install-windows-needs-wsl:
 
@@ -151,7 +151,7 @@ The *Check* tab of an installation wizard, the *Installation* tab of a failed in
 ``no NVIDIA GPU can be seen on this computer``, ``this computer has no NVIDIA or AMD graphics card``, ``no compiler for the ... graphics card is found`` or ``TELEMAC as released has no kernels for the GPU``
     OpenFOAM: *Use the GPU* is answered with *Yes*, but ``nvidia-smi`` lists no NVIDIA graphics card. The driver of the graphics card comes with ``nvidia-smi`` and is installed by an administrator, never by aXqua. Inside WSL, the driver of Windows provides the graphics card. On a computer without an NVIDIA graphics card, answer *No*. As a warning, the message means that the compute capability was given with ``--gpu-arch``: OpenFOAM is built for it, and a run on the graphics card needs a computer that has one.
 
-    TELEMAC and *GPU compiler*: the build of TELEMAC for the GPU needs an NVIDIA or an AMD graphics card that can compute, and a compiler for it (the NVIDIA HPC SDK or AMD's amdflang). By default, the installation of TELEMAC leaves the build for the GPU out when one of them is missing and says why; with ``--gpu`` (build it or stop), it stops. It also stops when ``--gpu`` comes with *Install as released* (``--stock``) or with a TELEMAC version for which aXqua has no changes, because the kernels for the GPU are part of those changes. A missing compiler is installed with the wizard *GPU compiler* (``axqua install start gpu-compiler``), which then builds TELEMAC for the GPU as well. TELEMAC computes on the processor cores without it.
+    TELEMAC and *GPU compiler*: the build of TELEMAC for GPUs needs an NVIDIA or an AMD graphics card that can compute, and a compiler for it (the NVIDIA HPC SDK or AMD's amdflang). By default, the installation of TELEMAC leaves the build for GPUs out when one of them is missing and says why; with ``--gpu`` (build it or stop), it stops. It also stops when ``--gpu`` comes with *Install as released* (``--stock``) or with a TELEMAC version for which aXqua has no changes, because the kernels for GPUs are part of those changes. A missing compiler is installed with the wizard *GPU compiler* (``axqua install start gpu-compiler``), which then builds TELEMAC for GPUs as well. TELEMAC computes on the processor cores without it.
 
 .. _axqua-install-gpu-driver:
 
@@ -176,7 +176,7 @@ The *Check* tab of an installation wizard, the *Installation* tab of a failed in
 .. _axqua-install-gpu-only-replace:
 
 ``only the build for the GPU is made, so nothing is removed and installed again``
-    ``--gpu-only`` adds the build for the GPU to an installation of TELEMAC that exists, so ``--reinstall replace`` contradicts it. Leave one of the two out.
+    ``--gpu-only`` adds the build for GPUs to an installation of TELEMAC that exists, so ``--reinstall replace`` contradicts it. Leave one of the two out.
 
 .. _axqua-install-python-too-old:
 

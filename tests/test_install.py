@@ -236,14 +236,16 @@ UBUNTU26 = 'PRETTY_NAME="Ubuntu 26.04 LTS"\nID=ubuntu\nID_LIKE=debian\n' \
     (UBUNTU26, "ubuntu24", True),
     ('ID=ubuntu\nVERSION_ID="24.10"\nVERSION_CODENAME=oracular\n', "ubuntu24", True),
     ('ID=ubuntu\nVERSION_ID="23.10"\nVERSION_CODENAME=mantic\n', "ubuntu22", True),
-    ('ID=debian\nVERSION_ID="13"\nVERSION_CODENAME=trixie\n', "debian12", True),
-    ('ID=debian\nVERSION_CODENAME=forky\n', "debian12", True),        # testing
-    ('ID=debian\nVERSION_CODENAME=nonesuch\n', "debian12", True),     # unstable
+    # Debian 13 is a base of its own since 2026-12-14; Debian 14 and testing get it
+    ('ID=debian\nVERSION_ID="13"\nVERSION_CODENAME=trixie\n', "debian13", False),
+    ('ID=debian\nVERSION_ID="14"\nVERSION_CODENAME=forky\n', "debian13", True),
+    ('ID=debian\nVERSION_CODENAME=forky\n', "debian13", True),        # testing
+    ('ID=debian\nVERSION_CODENAME=nonesuch\n', "debian13", True),     # unstable
     ('ID=linuxmint\nVERSION_ID="23"\nUBUNTU_CODENAME=resolute\n', "ubuntu24", True),
     ('ID=linuxmint\nVERSION_ID="22.2"\nUBUNTU_CODENAME=noble\n', "ubuntu24", False),
     ('ID=linuxmint\nVERSION_ID="21.3"\nUBUNTU_CODENAME=jammy\n', "ubuntu22", False),
     ('ID=linuxmint\nVERSION_ID="6"\nDEBIAN_CODENAME=bookworm\n', "debian12", False),
-    ('ID=linuxmint\nVERSION_ID="7"\nDEBIAN_CODENAME=trixie\n', "debian12", True),
+    ('ID=linuxmint\nVERSION_ID="7"\nDEBIAN_CODENAME=trixie\n', "debian13", False),
     # older than the oldest base: still nothing
     ('ID=linuxmint\nVERSION_ID="20.3"\nUBUNTU_CODENAME=focal\n', "", False),
     ('ID=debian\nVERSION_ID="11"\nVERSION_CODENAME=bullseye\n', "", False),
@@ -475,11 +477,14 @@ def test_the_packages_of_openfoam_come_from_the_lists_in_its_installer(
     with_gui = recipes.packages_needed("openfoam", installers, debian, recipes.Options())
     without = recipes.packages_needed("openfoam", installers, debian,
                                       recipes.Options(visualization=False))
+    # cpio is aXqua's addition for VisIt's own install script (recipes.VISIT_INSTALL_PACKAGES)
     assert with_gui == ["build-essential", "cmake", "flex", "bison", "libopenmpi-dev",
-                        "paraview", "libsm6"]
+                        "paraview", "libsm6", "cpio"]
     assert without == with_gui[:5]
     assert recipes.packages_needed("postprocessors", installers, debian,
-                                   recipes.Options()) == ["paraview", "libsm6"]
+                                   recipes.Options()) == ["paraview", "libsm6", "cpio"]
+    assert recipes.packages_needed("postprocessors", installers, debian,
+                                   recipes.Options(visit=False)) == ["paraview"]
 
 
 class _Done:
@@ -589,6 +594,26 @@ def _plan(target, installers, host, tmp_path, **options):
     options.setdefault("telemac_examples", "none")
     return recipes.plan(target, recipes.Options(installers=installers, **options),
                         host=host, check_packages=False)
+
+
+def test_debian_13_is_a_base_of_its_own_with_the_debian_script_and_visit_of_debian_12(
+        installers, tmp_path):
+    """The user's order of 2026-12-14, "make sure all installer scripts natively work with
+    Debian 13 and later": the Debian script installed TELEMAC v9.1.2 with aXqua's patch on
+    Debian 13.8, so Debian 13 is no newer release that borrows a base. VisIt publishes no
+    build for it and gets the one of Debian 12."""
+    trixie = hosts.detect(os_release='PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\n'
+                          'VERSION_ID="13"\nVERSION_CODENAME=trixie\n', system="linux",
+                          release="6.12.0", machine="x86_64")
+    assert (trixie.base, trixie.newer) == ("debian13", False)
+    plan = _plan("telemac", installers, trixie, tmp_path)
+    assert plan.ready and not plan.findings
+    assert plan.steps[-1].argv[:2] == ["/bin/bash", str(installers / "debian12"
+                                                        / "telemac_debian12_installer.sh")]
+    visit = _plan("postprocessors", installers, trixie, tmp_path)
+    assert "axqua.install.newer_system" not in _codes(visit.findings)
+    assert visit.steps[0].argv[-1] == "debian12"
+    assert visit.outputs["postprocessors.visit"].endswith("visit-*-debian12/bin/visit")
 
 
 def test_a_telemac_plan_never_asks_for_a_password(installers, debian, tmp_path):

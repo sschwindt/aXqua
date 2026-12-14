@@ -243,7 +243,7 @@ def _positional_errors(cfg, df, quantities) -> dict:
     return out
 
 
-#: Calibration target -> the SELAFIN variable whose spatial variation carries
+#: Calibration target -> the SELAFIN variable whose spatial variation sets
 #: the positional uncertainty. A component velocity varies like the speed does.
 _SELAFIN_VARIABLE = {
     "U_x": "VELOCITY U", "U_y": "VELOCITY V", "U_z": "SCALAR VELOCITY",
@@ -378,7 +378,7 @@ def roughness_zone_parameters(cfg: Config) -> list:
     - they still get a ``.tbl`` row and still influence the flow, they are just not
     inferred.
 
-    Returns an empty list for the legacy single-``ks`` schema, which carries no
+    Returns an empty list for the legacy single-``ks`` schema, which has no
     bounds; there the config's ``calibration.parameters`` remains the only source.
     """
     from axqua.config import CalibrationParameter

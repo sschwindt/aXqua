@@ -17,8 +17,8 @@ snapping them to wherever the model happens to agree would manufacture agreement
 and calibrate nothing. The fix is to state the uncertainty honestly: if the point
 is known only to within sigma, then the model value at that point is uncertain by
 however much the model varies over sigma. That uncertainty is added in quadrature
-to the measurement error, so a target sitting on a steep gradient carries wide
-error bars and a target in a uniform patch carries narrow ones - which is exactly
+to the measurement error, so a target sitting on a steep gradient gets wide
+error bars and a target in a uniform patch gets narrow ones - which is exactly
 the weighting a likelihood should give them.
 
 The spread is measured by **sampling**, not by a gradient. A gradient is a local
@@ -104,7 +104,7 @@ def telemac_sampler(geometry, results, variable: str
     """A nearest-node sampler for one SELAFIN variable.
 
     Nearest-node rather than P1: a result merged from a parallel run is not a clean
-    triangulation (it carries coincident nodes and zero-area triangles at the
+    triangulation (it has coincident nodes and zero-area triangles at the
     subdomain interfaces), and the question here is how much the field varies over
     meters - which nearest-node answers perfectly well on a sub-metre mesh.
     """

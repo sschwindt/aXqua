@@ -24,7 +24,7 @@ Notes following standard practice (Celik et al. 2008, ASME J. Fluids Eng. 130):
   model consistency) - refinement is only meaningful while the closures hold.
 
 The study can **resume** from completed per-level results (each level folder
-carries a ``level.json``) and can **extend** the ladder one finer mesh at a time
+has a ``level.json``) and can **extend** the ladder one finer mesh at a time
 after showing a runtime estimate + validity check (interactive prompt; in a
 non-interactive session it stops and reports instead).
 
@@ -1129,7 +1129,7 @@ def _next_finer(levels: list[tuple[str, float, float]],
 
 
 def _slug(label: str) -> str:
-    """Filesystem-safe per-level folder name (labels carry spaces/%/x/+/- that
+    """Filesystem-safe per-level folder name (labels contain spaces/%/x/+/- that
     TELEMAC and shells dislike in paths)."""
     return "".join(c if c.isalnum() else "_" for c in label).strip("_") or "level"
 
@@ -1537,7 +1537,7 @@ def estimate_next_runtime(levels: list[LevelResult],
     """Estimated wall-clock [s] of a run at *next_cell_size*, with its basis.
 
     Fits ``log(runtime) = a + b log(cell_size)`` over the completed levels; when
-    fewer than two distinct sizes carry runtimes, or the fitted exponent is
+    fewer than two distinct sizes have runtimes, or the fitted exponent is
     implausible, falls back to the theoretical ``t ~ dx**-3`` scaling from the
     finest level (elements ~ dx**-2, CFL-bound steps ~ dx**-1). ``(None, ...)``
     when no runtimes were recorded (e.g. an injected test simulator).

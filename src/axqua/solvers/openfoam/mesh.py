@@ -376,7 +376,7 @@ class OpenFoamMesh:
         Read off the mesh that was actually built rather than listed as a constant,
         because `structures` exists only when the case has solid structures to blank.
         The top patch is excluded even under a rigid lid, where it IS a wall: an
-        air-water interface carries negligible shear, so it takes slip.
+        air-water interface transmits negligible shear, so it takes slip.
         """
         top = self.top_patch
         return [p.name for p in self.polymesh.patches
@@ -858,7 +858,7 @@ def resolve_lid(cfg: Config, grid: PlanGrid, bed: np.ndarray,
     * **``lid: follow`` with a 2D seed** - a freeboard above that same surface, then
       smoothed, so most air cells never exist but the surface can still move;
     * **``lid: flat``, or no seed at all** - a horizontal plane over the whole reach,
-      which is correct and carries the full air column;
+      which is correct and contains the full air column;
     * **``lid_elevation``** - pinned where the case says, in any mode.
 
     The floor keeps the column from closing onto the bed: ``min_water_depth`` under a
@@ -899,7 +899,7 @@ def resolve_layers(cfg: Config, bed_ks: np.ndarray | None,
     """Sigma layers per column, after the rigid-lid roughness check.
 
     Under a rigid lid the layers span the WATER only (isar: 0.2-1.0 m), not water plus
-    freeboard (0.7-1.8 m), so a count carried over from a two-phase case gives cells
+    freeboard (0.7-1.8 m), so a count taken over from a two-phase case gives cells
     three to four times thinner. Past a point they are thinner than the grains on the
     bed - meaningless, and thin enough that the bed's variation within one plan cell
     folds them, which ``checkMesh`` rejects as incorrectly oriented face pyramids.
@@ -963,7 +963,7 @@ def _with_submodel_boundaries(cfg: Config) -> Config:
     """*cfg*, with the sub-model's own liquid lines in place of the case's.
 
     A cropped OpenFOAM domain no longer touches the boundaries the reach enters and
-    leaves by, so it carries its own - swapped in here rather than in the case config,
+    leaves by, so it has its own - swapped in here rather than in the case config,
     which the 2D run is converged against.
     """
     override = getattr(cfg.openfoam, "liquid_boundaries", None)

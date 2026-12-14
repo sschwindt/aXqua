@@ -298,7 +298,7 @@ def _sorted_section(station, bed, ks, slope):
 def stage_for_discharge(discharge, *, station, bed, ks, slope, freeboard=10.0):
     """Water level [m] at which a **surveyed cross-section** conveys *discharge*.
 
-    Inverts the section conveyance (:func:`_section_conveyance`) by bisection between the section thalweg and its highest point plus *freeboard*, raised by *freeboard* at a time until the section carries the discharge. This is the normal (uniform-flow) stage of the section: the level at which the friction slope equals the bed *slope*.
+    Inverts the section conveyance (:func:`_section_conveyance`) by bisection between the section thalweg and its highest point plus *freeboard*, raised by *freeboard* at a time until the section conveys the discharge. This is the normal (uniform-flow) stage of the section: the level at which the friction slope equals the bed *slope*.
 
     Used both by :func:`section_rating` (one stage per requested discharge, written to
     a rating CSV) and by the pre-wet initial condition, which needs the normal stage of
@@ -361,7 +361,7 @@ def section_rating(out, discharges, *, station, bed, ks, slope, log_label=""):
 
 
 def _valid(z, dem):
-    """Samples that carry a real elevation.
+    """Samples that have a real elevation.
 
     ``np.isfinite`` alone is not that test: rasterio returns the raster's nodata fill
     where nothing covers a cell, and a fill of -9999 passes ``isfinite``.
@@ -378,7 +378,7 @@ def _valid(z, dem):
 def _dem_points(cfg, dem, points):
     """Coordinates of *points* in the DEM's own frame.
 
-    A case built from a CAD assembly runs in local coordinates: the DEM has no CRS even where ``crs_epsg`` names the grid the drawing is set out in, because the two have never been tied together (see `axqua georef`). Reprojecting into ``None`` raises, so when the DEM carries no CRS the points are already in its frame and are sampled as they stand.
+    A case built from a CAD assembly runs in local coordinates: the DEM has no CRS even where ``crs_epsg`` names the grid the drawing is set out in, because the two have never been tied together (see `axqua georef`). Reprojecting into ``None`` raises, so when the DEM has no CRS the points are already in its frame and are sampled as they stand.
     """
     from rasterio.warp import transform as warp_transform
 

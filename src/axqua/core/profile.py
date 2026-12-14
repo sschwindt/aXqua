@@ -127,7 +127,7 @@ LAYOUT = {
 #: Files a pattern of LAYOUT matches that belong to another program: TELEMAC built for
 #: the GPU puts its environment script beside the one for the processor cores
 #: (``configs/pysource.mint22-gpu.sh`` beside ``pysource.mint22.sh``, since 2026-12-11).
-#: ``-amd.sh`` and not ``*amd*``: a systel configuration for the processor may carry the
+#: ``-amd.sh`` and not ``*amd*``: a systel configuration for the processor may have the
 #: word in its name (``pysource.ubuntu-amd64.sh``; code review of 2026-12-12).
 NOT_FOR = {"telemac": ("pysource.*gpu*.sh", "pysource.*-amd.sh")}
 

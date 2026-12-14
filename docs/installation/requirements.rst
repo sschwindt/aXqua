@@ -19,10 +19,10 @@ This page lists what a computer needs before aXqua and its simulation software a
      - a Python environment in the home folder (:doc:`qgis-plugin`)
      - a Miniforge environment in the user folder
    * - TELEMAC v9.1.2
-     - Debian 12, Ubuntu 24.04, Linux Mint 22 and their newer releases
+     - Debian 12 and 13, Ubuntu 24.04, Linux Mint 22 and their newer releases
      - inside WSL 2, or built in Windows itself
    * - OpenFOAM v2406 or v2606 (optional)
-     - Debian 12, Ubuntu 22.04, Ubuntu 24.04, Linux Mint 22 and their newer releases
+     - Debian 12 and 13, Ubuntu 22.04, Ubuntu 24.04, Linux Mint 22 and their newer releases
      - inside WSL 2 only
    * - ParaView and VisIt (optional)
      - installed by a wizard
@@ -78,6 +78,10 @@ Linux
      - yes
      - yes
      - yes
+   * - Debian 13
+     - yes
+     - yes
+     - yes (the VisIt build of Debian 12)
    * - Ubuntu 24.04 and Linux Mint 22
      - yes
      - yes
@@ -87,7 +91,7 @@ Linux
      - yes
      - yes
 
-A newer release of Debian, Ubuntu or Linux Mint, such as Debian 13, Ubuntu 26.04 or Linux Mint 23, uses the scripts of the newest of these base systems of its family, and the *Check* tab of the wizard says so (:ref:`axqua-install-newer-system`). The package lists have been checked against Debian 13 and Ubuntu 26.04. Another distribution built on one of these selects its base system under *Further settings* on the *Settings* tab. Distributions outside the Debian family (Fedora, openSUSE, Arch) have no installer scripts: there, aXqua uses an existing installation of TELEMAC or OpenFOAM (:ref:`existing TELEMAC <setup-existing-telemac>`, :ref:`existing OpenFOAM <setup-existing-openfoam>`).
+Debian 13 is a base system of its own: it uses the installer scripts of Debian 12, which serve both releases, and the VisIt build of Debian 12, because VisIt publishes none for Debian 13. On Debian 13.8, every installation was tested in December 2026: TELEMAC v9.1.2 with the changes of aXqua (its example case gouttedo on two processes gave the reference result), Olsen's solvers and the outflow boundary of the BAW on the OpenFOAM v2406 package of OpenCFD with the short test, and VisIt, which drew a picture without a window. A newer release of Debian, Ubuntu or Linux Mint, such as Debian 14, Ubuntu 26.04 or Linux Mint 23, uses the scripts of the newest of these base systems of its family, and the *Check* tab of the wizard says so (:ref:`axqua-install-newer-system`). The package lists have been checked against Ubuntu 26.04. Another distribution built on one of these selects its base system under *Further settings* on the *Settings* tab. Distributions outside the Debian family (Fedora, openSUSE, Arch) have no installer scripts: there, aXqua uses an existing installation of TELEMAC or OpenFOAM (:ref:`existing TELEMAC <setup-existing-telemac>`, :ref:`existing OpenFOAM <setup-existing-openfoam>`).
 
 **What needs an administrator on Linux** (the complete list):
 
@@ -117,79 +121,101 @@ Windows
 #. Setting up WSL 2 once, which only OpenFOAM and TELEMAC inside WSL need: ``wsl --install -d Ubuntu-24.04`` in a terminal with administrator rights, then a restart, then *Ubuntu* from the Start menu to create a Linux user.
 #. Optionally, the driver of the graphics card.
 
-Inside WSL, the system packages that a wizard lists are installed as the root of the distribution, which needs neither a password nor an administrator of Windows: *Run fixes* does it.
+The system packages inside WSL are on the *Windows* tab of :ref:`install-system-packages`.
 
 .. _install-system-packages:
 
 System packages for administrators
 ----------------------------------
 
-The packages below are those of the installer scripts in the version with which this release of aXqua was tested. The *Check* tab of each wizard compares them with the computer and shows one command with **only the missing packages** below *REQUIRED USER ACTIONS in TERMINAL:*. *Run fixes* runs that command with the password dialog of the desktop, and *Copy the command* copies it, for example to send it to an administrator. The commands below install the complete lists, for an administrator who prepares a computer in advance. On a computer with a desktop, most of the libraries are installed already.
+The packages below are those of the installer scripts in the version with which this release of aXqua was tested. The *Check* tab of each wizard compares them with the computer and shows one command with **only the missing packages** below *REQUIRED USER ACTIONS in TERMINAL:*. *Run fixes* runs that command with the password dialog of the desktop, and *Copy the command* copies it, for example to send it to an administrator. The commands below install the complete lists, for an administrator who prepares a computer in advance.
 
-**The aXqua program.** ``pip`` installs everything aXqua needs into its Python environment. Three packages of the operating system are needed in particular cases only:
+.. tab-set::
 
-* ``python3-venv``, for an environment made with ``python3 -m venv`` instead of Miniforge.
-* ``git``, for installing aXqua from its source code.
-* the graphics libraries of the mesh generator gmsh, on a computer without a desktop (a server, WSL), where the first meshing otherwise stops with ``libGLU.so.1: cannot open shared object file``:
+   .. tab-item:: Linux
 
-.. packages: gmsh
+      On a computer with a desktop, most of the libraries are installed already.
 
-.. code-block:: bash
+      **The aXqua program.** ``pip`` installs everything aXqua needs into its Python environment. Three packages of the operating system are needed in particular cases only:
 
-   sudo apt-get update
-   sudo apt-get install --no-install-recommends libglu1-mesa libgl1 libxrender1 libxcursor1 libxfixes3 libxext6 libxft2 libfontconfig1 libxinerama1 libgomp1
+      * ``python3-venv``, for an environment made with ``python3 -m venv`` instead of Miniforge.
+      * ``git``, for installing aXqua from its source code.
+      * the graphics libraries of the mesh generator gmsh, on a computer without a desktop (a server, WSL), where the first meshing otherwise stops with ``libGLU.so.1: cannot open shared object file``:
 
-**TELEMAC on Debian 12** (compilers, MPI, MED, METIS, MUMPS and the Python of the TELEMAC scripts):
+      .. packages: gmsh
 
-.. packages: telemac-debian12
+      .. code-block:: bash
 
-.. code-block:: bash
+         sudo apt-get update
+         sudo apt-get install --no-install-recommends libglu1-mesa libgl1 libxrender1 libxcursor1 libxfixes3 libxext6 libxft2 libfontconfig1 libxinerama1 libgomp1
 
-   sudo apt-get update
-   sudo apt-get install git git-lfs build-essential gfortran g++ make m4 python3 python3-dev python3-venv python3-pip python3-numpy python3-scipy python3-matplotlib python3-mpi4py python3-h5py cmake openmpi-bin libopenmpi-dev libhdf5-dev hdf5-tools libmedc-dev libmed-dev libmedimport-dev libmed-tools libmetis-dev libmumps-dev libscalapack-openmpi-dev libblas-dev liblapack-dev wget curl
+      **TELEMAC** (compilers, MPI, MED, METIS, MUMPS and the Python of the TELEMAC scripts). Debian 12 and Debian 13 use the same installer script and the same list:
 
-**TELEMAC on Ubuntu 24.04 and Linux Mint 22**:
+      .. tab-set::
 
-.. packages: telemac-ubuntu24
+         .. tab-item:: Debian 12 and 13
 
-.. code-block:: bash
+            .. packages: telemac-debian12
 
-   sudo apt-get update
-   sudo apt-get install git git-lfs build-essential gfortran g++ make m4 python3 python3-dev python3-venv python3-pip python3-numpy python3-scipy python3-matplotlib python3-mpi4py python3-h5py cmake file openmpi-bin libopenmpi-dev libhdf5-openmpi-dev libmedc-dev libmed-dev libmedimport-dev libmed-tools libmetis-dev libmumps-dev libscalapack-openmpi-dev libblas-dev liblapack-dev wget curl
+            .. code-block:: bash
 
-SALOME, which aXqua does not need, has a list of about 90 packages of its own; the wizard adds it only when a SALOME archive is selected. The build of TELEMAC for a graphics card needs no further package: its compiler goes into the home folder (:ref:`Compiler for the GPU <install-gpu-compiler>`).
+               sudo apt-get update
+               sudo apt-get install git git-lfs build-essential gfortran g++ make m4 python3 python3-dev python3-venv python3-pip python3-numpy python3-scipy python3-matplotlib python3-mpi4py python3-h5py cmake openmpi-bin libopenmpi-dev libhdf5-dev hdf5-tools libmedc-dev libmed-dev libmedimport-dev libmed-tools libmetis-dev libmumps-dev libscalapack-openmpi-dev libblas-dev liblapack-dev wget curl
 
-**OpenFOAM compiled from its source code** (OpenFOAM, its third-party libraries, Olsen's solvers and the outflow boundary of the BAW):
+         .. tab-item:: Ubuntu 24.04 and Linux Mint 22
 
-.. packages: openfoam-build
+            .. packages: telemac-ubuntu24
 
-.. code-block:: bash
+            .. code-block:: bash
 
-   sudo apt-get update
-   sudo apt-get install --no-install-recommends build-essential autoconf autotools-dev cmake gawk gnuplot flex bison libfl-dev git wget ca-certificates libreadline-dev libncurses-dev zlib1g-dev libopenmpi-dev openmpi-bin libscotch-dev libptscotch-dev libfftw3-dev libboost-system-dev libboost-thread-dev libcgal-dev libgmp-dev libmpfr-dev libmpc-dev libmetis-dev
+               sudo apt-get update
+               sudo apt-get install git git-lfs build-essential gfortran g++ make m4 python3 python3-dev python3-venv python3-pip python3-numpy python3-scipy python3-matplotlib python3-mpi4py python3-h5py cmake file openmpi-bin libopenmpi-dev libhdf5-openmpi-dev libmedc-dev libmed-dev libmedimport-dev libmed-tools libmetis-dev libmumps-dev libscalapack-openmpi-dev libblas-dev liblapack-dev wget curl
 
-**OpenFOAM that is installed already** (a package of OpenCFD or an earlier build): only Olsen's solvers and the library of the BAW are compiled. The installer then checks for ``git``, ``gcc``, ``g++``, ``make``, ``flex``, ``bison``, ``cmake`` and ``mpirun``, which these packages provide:
+      SALOME, which aXqua does not need, has a list of about 90 packages of its own; the wizard adds it only when a SALOME archive is selected. The build of TELEMAC for a graphics card needs no further package: its compiler goes into the home folder (:ref:`Compiler for the GPU <install-gpu-compiler>`).
 
-.. code-block:: bash
+      **OpenFOAM compiled from its source code** (OpenFOAM, its third-party libraries, Olsen's solvers and the outflow boundary of the BAW):
 
-   sudo apt-get update
-   sudo apt-get install --no-install-recommends build-essential flex bison cmake git openmpi-bin libopenmpi-dev
+      .. packages: openfoam-build
 
-The *Check* tab still lists the packages of the compilation of OpenFOAM in this case and says that most of them are not needed.
+      .. code-block:: bash
 
-**ParaView and VisIt** (ParaView of the distribution, and the libraries the VisIt build needs):
+         sudo apt-get update
+         sudo apt-get install --no-install-recommends build-essential autoconf autotools-dev cmake gawk gnuplot flex bison libfl-dev git wget ca-certificates libreadline-dev libncurses-dev zlib1g-dev libopenmpi-dev openmpi-bin libscotch-dev libptscotch-dev libfftw3-dev libboost-system-dev libboost-thread-dev libcgal-dev libgmp-dev libmpfr-dev libmpc-dev libmetis-dev
 
-.. packages: postprocessors
+      **OpenFOAM that is installed already** (a package of OpenCFD or an earlier build): only Olsen's solvers and the library of the BAW are compiled. The installer then checks for ``git``, ``gcc``, ``g++``, ``make``, ``flex``, ``bison``, ``cmake`` and ``mpirun``, which these packages provide:
 
-.. code-block:: bash
+      .. code-block:: bash
 
-   sudo apt-get update
-   sudo apt-get install --no-install-recommends paraview libsm6 libice6 fontconfig libfreetype6 libxrender1 libxcb-render0 libxcb-render-util0 libxcb-shape0 libxcb-randr0 libxcb-xfixes0 libxcb-xkb1 libxcb-sync1 libxcb-shm0 libxcb-icccm4 libxcb-keysyms1 libxcb-image0 libxcb-util1 libxcb-cursor0 libxkbcommon0 libxkbcommon-x11-0 libx11-6 libx11-xcb1 libxext6 libxfixes3 libxi6 libegl1 libgl1 libxml2
+         sudo apt-get update
+         sudo apt-get install --no-install-recommends build-essential flex bison cmake git openmpi-bin libopenmpi-dev
 
-With *ParaView only*, the package ``paraview`` alone is needed. On Ubuntu 26.04, ``libxml2`` is called ``libxml2-16`` and lacks the library ``libxml2.so.2`` that the VisIt build of Ubuntu 24.04 needs; aXqua adds that library to the folder of VisIt itself, without an administrator.
+      The *Check* tab still lists the packages of the compilation of OpenFOAM in this case and says that most of them are not needed.
 
-**A packaged OpenFOAM** (optional, instead of compiling OpenFOAM), after adding the repository of OpenCFD as its instructions describe:
+      **ParaView and VisIt** (ParaView of the distribution, and the libraries the VisIt build needs):
 
-.. code-block:: bash
+      .. packages: postprocessors
 
-   sudo apt-get install openfoam2406-default    # or: openfoam2606-default
+      .. code-block:: bash
+
+         sudo apt-get update
+         sudo apt-get install --no-install-recommends paraview libsm6 libice6 fontconfig libfreetype6 libxrender1 libxcb-render0 libxcb-render-util0 libxcb-shape0 libxcb-randr0 libxcb-xfixes0 libxcb-xkb1 libxcb-sync1 libxcb-shm0 libxcb-icccm4 libxcb-keysyms1 libxcb-image0 libxcb-util1 libxcb-cursor0 libxkbcommon0 libxkbcommon-x11-0 libx11-6 libx11-xcb1 libxext6 libxfixes3 libxi6 libegl1 libgl1 libxml2 cpio
+
+      VisIt's own install script unpacks its archive with ``cpio``, which a full installation of Debian or Ubuntu has and a minimal one (a server, a container) may lack. With *ParaView only*, the package ``paraview`` alone is needed. On Ubuntu 26.04, ``libxml2`` is called ``libxml2-16`` and lacks the library ``libxml2.so.2`` that the VisIt build of Ubuntu 24.04 needs; aXqua adds that library to the folder of VisIt itself, without an administrator.
+
+      **A packaged OpenFOAM** (optional, instead of compiling OpenFOAM), after adding the repository of OpenCFD as its instructions describe (OpenCFD publishes the packages for Debian 12 and 13 and for Ubuntu 22.04 and 24.04):
+
+      .. code-block:: bash
+
+         sudo apt-get install openfoam2406-default    # or: openfoam2606-default
+
+   .. tab-item:: Windows
+
+      Windows itself needs no system package for aXqua: the aXqua program, TELEMAC built in Windows and its compilers are installed into the user folder (:ref:`TELEMAC built on Windows <setup-telemac-windows-native>`). The wizard downloads the compilers from conda-forge, and for parallel runs MS-MPI and METIS, into the installation folder; nothing is registered in Windows. The administrator steps of Windows are listed in the section Windows above.
+
+      **Inside WSL 2**, the distribution is Ubuntu 24.04 (``wsl --install -d Ubuntu-24.04``), so OpenFOAM and TELEMAC inside WSL need the packages of Ubuntu 24.04 on the *Linux* tab. They are installed as the root of the distribution, which needs neither a password nor an administrator of Windows: *Run fixes* in the wizard does it. By hand, open a root shell of the distribution in a terminal of Windows and enter the ``apt-get`` commands of the *Linux* tab without ``sudo``:
+
+      .. code-block:: powershell
+
+         wsl -d Ubuntu-24.04 -u root
+
+      **ParaView and VisIt** are Windows programs on Windows: install them from their websites (the ZIP archive of ParaView needs no administrator) and enter them in the profile (:doc:`postprocessors`).

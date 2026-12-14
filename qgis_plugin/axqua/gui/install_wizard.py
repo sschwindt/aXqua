@@ -256,8 +256,8 @@ ONLY_IN_WINDOWS = ("modules",)
 #: postprocessors installs at least one of them.
 NOT_OFFERED = {("postprocessors", "viewers"): ("none",)}
 
-BASES = (("", "as detected"), ("debian12", "Debian 12"), ("ubuntu22", "Ubuntu 22.04"),
-         ("ubuntu24", "Ubuntu 24.04"))
+BASES = (("", "as detected"), ("debian12", "Debian 12"), ("debian13", "Debian 13"),
+         ("ubuntu22", "Ubuntu 22.04"), ("ubuntu24", "Ubuntu 24.04"))
 
 USE_INSTALLED = "Use the OpenFOAM that is installed on this computer"
 COMPILE = "Compile OpenFOAM from its source code (several hours)"

@@ -1,6 +1,6 @@
 """Several parameter sets of the water temperature in one TELEMAC-2D run.
 
-The temperature does not act on the flow, so the flow is the same for every set of heat parameters, and it is what takes the time of a run. An ensemble run carries one temperature tracer per set through one flow: on the Isar (26,553 nodes, 8 processes), eight further tracers made a run 1.7 times as long instead of nine times. Tracer 1 is set 1 and WAQTEL's own temperature; the routine is the one of :mod:`axqua.solvers.telemac.heat` with a loop over the sets, and every set has a bed of its own.
+The temperature does not act on the flow, so the flow is the same for every set of heat parameters, and it is what takes the time of a run. An ensemble run transports one temperature tracer per set through one flow: on the Isar (26,553 nodes, 8 processes), eight further tracers made a run 1.7 times as long instead of nine times. Tracer 1 is set 1 and WAQTEL's own temperature; the routine is the one of :mod:`axqua.solvers.telemac.heat` with a loop over the sets, and every set has a bed of its own.
 
 The result of the sets is written for the nodes of the loggers: the temperature every few minutes and the statistics of the window (:data:`axqua.solvers.telemac.heat.STATISTICS`), both in the listing. The result file holds the temperatures of set 1.
 
@@ -70,7 +70,7 @@ def values_of(cfg: Config) -> dict[str, float | None]:
 
 
 def check(cfg: Config, sets: list[dict[str, float]]) -> None:
-    """Whether one run can carry these sets."""
+    """Whether one run can compute these sets."""
     from axqua.core.errors import ConfigError
 
     if not 1 <= len(sets) <= MOST_SETS:

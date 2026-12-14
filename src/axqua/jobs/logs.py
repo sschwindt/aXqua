@@ -19,7 +19,7 @@ always the newest and ``.1`` the most recent rollover.
 
 The disk guard is here too. "Insufficient disk space where detectable" (plan §24) is six
 lines and turns a mid-run death with a corrupt half-written result into a refusal at
-submit time carrying a remedy.
+submit time with a remedy.
 """
 
 from __future__ import annotations

@@ -57,7 +57,7 @@ CREATE INDEX IF NOT EXISTS jobs_case    ON jobs(case_name);
 
 @dataclass
 class JobRow:
-    """One row, flattened for a table view. Never carries solver field data (plan §26)."""
+    """One row, flattened for a table view. Never contains solver field data (plan §26)."""
 
     job_id: str
     root: str

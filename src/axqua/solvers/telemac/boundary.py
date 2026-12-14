@@ -856,9 +856,9 @@ def write_cli(cfg: Config, mesh: Mesh) -> tuple[Path, list[LiquidBoundary]]:
 
 
 def mend_tracer_codes(path: str | Path) -> int:
-    """Give the liquid rows of a ``.cli`` the tracer codes that carried tracers need; returns how many rows changed.
+    """Give the liquid rows of a ``.cli`` the tracer codes that transported tracers need; returns how many rows changed.
 
-    :func:`write_cli` writes them only where the case carried tracers when it was built, and the hydrograph run reuses the file of the build: a case built without GAIA's suspended classes or the water temperature, and switched to one afterwards, kept the code of a wall (2) at its inflow, so TELEMAC let no sediment in and none out, without a message. An inflow row (prescribed velocity or discharge, LIUBOR 5 or 6) gets 5, every other liquid row 4; walls (2 2 2) keep theirs.
+    :func:`write_cli` writes them only where the case had tracers when it was built, and the hydrograph run reuses the file of the build: a case built without GAIA's suspended classes or the water temperature, and switched to one afterwards, kept the code of a wall (2) at its inflow, so TELEMAC let no sediment in and none out, without a message. An inflow row (prescribed velocity or discharge, LIUBOR 5 or 6) gets 5, every other liquid row 4; walls (2 2 2) keep theirs.
     """
     path = Path(path)
     rows, changed = [], 0

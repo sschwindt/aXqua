@@ -1,13 +1,13 @@
 """A water temperature survey: fixed loggers or a mobile probe, by patches of slow, shallow and of fast, deep water.
 
-Water temperature differs most between water that stays and water that passes: a shallow, slow margin warms in the sun within an hour, the deep, fast thalweg carries the temperature of the river upstream, and a slow, deep pool may be stratified or fed by groundwater. A survey that is to say something about temperature therefore has to sample these kinds of water separately. The plan sorts the wetted reach into four classes by two thresholds, a velocity and a depth:
+Water temperature differs most between water that stays and water that passes: a shallow, slow margin warms in the sun within an hour, the deep, fast thalweg keeps the temperature of the river upstream, and a slow, deep pool may be stratified or fed by groundwater. A survey that is to say something about temperature therefore has to sample these kinds of water separately. The plan sorts the wetted reach into four classes by two thresholds, a velocity and a depth:
 
 * slow and shallow (margins, backwaters);
 * slow and deep (pools);
 * fast and shallow (riffles);
 * fast and deep (runs, the thalweg).
 
-It gives every class that exists at least one measuring point and deals the others by wetted area, places them inside the patches and away from the inflow and outflow, and, where an access point is set, plans the walk to them like that of a wading survey. With **fixed loggers** the walk installs them (and is walked again to collect them); with a **mobile probe**, such as the temperature sensor an acoustic Doppler velocimeter carries, it is one round of readings.
+It gives every class that exists at least one measuring point and deals the others by wetted area, places them inside the patches and away from the inflow and outflow, and, where an access point is set, plans the walk to them like that of a wading survey. With **fixed loggers** the walk installs them (and is walked again to collect them); with a **mobile probe**, such as the temperature sensor of an acoustic Doppler velocimeter, it is one round of readings.
 """
 
 from __future__ import annotations

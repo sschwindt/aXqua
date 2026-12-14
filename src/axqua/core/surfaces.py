@@ -168,7 +168,7 @@ class Transform:
         Two pairs determine a similarity transform exactly; more are fitted by least
         squares (the Umeyama solution, restricted to a similarity). This is how a
         georeference is normally established when bounding boxes cannot be matched -
-        a construction sheet carries plans, sections and a title block, so its extent
+        a construction sheet contains plans, sections and a title block, so its extent
         is not the structure's - and it needs only two features a person can identify
         in both the CAD and the drawing: a corner, a slot, an axis intersection.
         """
@@ -246,7 +246,7 @@ def read_stl(path: Path, *, name: str | None = None,
     path : Path
         The ``.stl`` file.
     name : str, optional
-        Label carried on the surface; defaults to the file stem.
+        Label of the surface; defaults to the file stem.
     max_triangles : int, optional
         Raise rather than read beyond this many triangles. A guard for the callers
         that hold several parts in memory at once: a CAD export of a real structure
@@ -495,7 +495,7 @@ def write_dem(grid: np.ndarray, transform, path: Path, *, crs=None,
 
 def coverage_polygon(grid: np.ndarray, transform, *, nodata: float = -9999.0,
                      simplify: float | None = None):
-    """The polygon of the cells that carry data, as the ROI of a CAD-defined case."""
+    """The polygon of the cells that hold data, as the ROI of a CAD-defined case."""
     from rasterio import features
     from shapely.geometry import shape
     from shapely.ops import unary_union
@@ -536,7 +536,7 @@ def wall_footprints(surface: Surface, *, min_slope_deg: float = WALL_MIN_SLOPE_D
     concrete wall arrived as two ribbons 3-4 cm wide with its 0.24 m core left open.
     Measured on the Munich fishway, that put 2.9 m of stagnant water *inside* the
     walls (a free surface 2 m above the channel one cell away, which is what a rigid
-    lid cannot carry) and opened a phantom conduit beside the pass carrying 15-57% of
+    lid cannot represent) and opened a phantom conduit beside the pass conveying 15-57% of
     the discharge. Casting rays across the 14 baffles, the old rule found three
     openings per baffle with the widest, 0.71 m, straight through solid concrete; the
     union finds one, at the slot, 0.353 m against a CAD truth of 0.380 m.

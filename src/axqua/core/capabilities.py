@@ -315,7 +315,7 @@ class CaseStatus:
 
     case_dir: Path
     solvers: list[SolverStatus] = field(default_factory=list)
-    #: The case's own display thresholds, for whoever draws its results. Carried here
+    #: The case's own display thresholds, for whoever draws its results. Kept here
     #: because the plugin asks this document what a case is, and these are properties
     #: of the REACH: `hydrodynamics.wet_depth` is the depth below which water is not
     #: surface flow (and is the threshold aXqua's own reports already use, so a map

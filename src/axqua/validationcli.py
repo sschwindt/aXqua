@@ -2,7 +2,7 @@
 
 ``axqua validation <case-file>`` lists the validation situations of the case
 (``calibration.validation``), the inflows of the built model with the discharge each
-carries in the calibrated case, whether a finished calibration exists, and the result of
+has in the calibrated case, whether a finished calibration exists, and the result of
 each validation that was run. The form on the *Calibration & validation* tab of the
 plugin is filled from this.
 

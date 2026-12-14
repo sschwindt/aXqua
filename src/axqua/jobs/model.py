@@ -479,7 +479,7 @@ class OpenFoamValidationOptions(Options):
 class MultiflowCalibrationOptions(Options):
     """``run_Bayes_cal_multiflow.py``.
 
-    ``flows`` carries the ``FlowSpec`` fields as plain dicts; the backend rebuilds the
+    ``flows`` holds the ``FlowSpec`` fields as plain dicts; the backend rebuilds the
     dataclasses. Keeping them dicts here is what lets ``job.json`` stay JSON.
     """
 

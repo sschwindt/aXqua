@@ -217,7 +217,7 @@ class SolverEnvironment:
 
     @property
     def assume_entered(self) -> bool:
-        """True when this process already carries the solver environment.
+        """True when this process already has the solver environment.
 
         Set explicitly on the dataclass, or inherited from the marker a detached
         launcher exports - so the child axqua discovers it without being told.
@@ -427,7 +427,7 @@ class SolverEnvironment:
     def from_config(cls, block, legacy_script=None) -> "SolverEnvironment":
         """Build from a config block, honoring the pre-environment spelling.
 
-        A config that only carries ``telemac.pysource`` (every case written before this
+        A config that only has ``telemac.pysource`` (every case written before this
         existed) resolves to a POSIX environment against that script, so nothing has to
         be migrated for it to keep working.
         """

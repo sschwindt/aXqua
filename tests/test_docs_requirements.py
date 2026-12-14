@@ -25,7 +25,7 @@ def _documented() -> dict[str, list[str]]:
     lists: dict[str, list[str]] = {}
     name = None
     for line in PAGE.read_text(encoding="utf-8").splitlines():
-        marked = re.match(r"\.\. packages: (\S+)", line)
+        marked = re.match(r"\s*\.\. packages: (\S+)", line)
         if marked:
             name = marked.group(1)
         elif name and "apt-get install" in line:
@@ -51,7 +51,8 @@ def test_the_openfoam_and_postprocessor_lists_are_those_of_the_installer():
     text = INSTALLER.read_text(encoding="utf-8")
     documented = _documented()
     assert documented["openfoam-build"] == recipes._python_list(text, "BUILD_PACKAGES")
-    assert documented["postprocessors"] == recipes._python_list(text, "GUI_PACKAGES")
+    assert documented["postprocessors"] == (recipes._python_list(text, "GUI_PACKAGES")
+                                         + list(recipes.VISIT_INSTALL_PACKAGES))
 
 
 def test_the_gmsh_libraries_are_those_the_ci_installs():

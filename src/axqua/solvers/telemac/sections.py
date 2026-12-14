@@ -199,7 +199,7 @@ def write_line_discharges(results: Path, lines, out: Path, *,
                           discharge_column: str = "discharge (m3/s)"):
     """Extract the section discharges and write the two-column CSV to *out*.
 
-    The CSV carries exactly the section name and its discharge in m3/s; the full
+    The CSV has exactly the section name and its discharge in m3/s; the full
     table (wetted width, mean depth, mean velocity) is returned for logging.
     """
     df = line_discharges(results, lines, geometry=geometry,

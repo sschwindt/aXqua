@@ -2,7 +2,7 @@
 
 The scores are per logger and over the same times: the simulated series is interpolated to the readings, so a mean, a highest and a lowest temperature are taken from the same moments on both sides.
 
-A model has to be better than no model. The reference is the temperature of the inflow, mixed by discharge, carried through the reach without any exchange and without travel time.
+A model has to be better than no model. The reference is the temperature of the inflow, mixed by discharge, transported through the reach without any exchange and without travel time.
 """
 
 from __future__ import annotations

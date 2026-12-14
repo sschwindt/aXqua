@@ -24,7 +24,7 @@ the water?*
 **The approximation this makes, stated plainly.** HydroBayesCal fixes the extraction
 coordinates for the whole experimental design, so the column has to come from one
 *reference* solution rather than from each perturbed run. Every :class:`ModelColumn`
-therefore carries a ``source`` string naming what it was built from, and it is
+therefore has a ``source`` string naming what it was built from, and it is
 written into the placement audit rather than left implicit.
 """
 
@@ -273,7 +273,7 @@ def write_column_cache(cfg, path: Path, *, mesh=None, state=None) -> Path:
     *state*, which is deterministic given the same config, DEM and seed.
 
     Deliberately **not** written inside the case template: ``_clean_template`` would
-    not strip it and every per-run copy would carry it.
+    not strip it and every per-run copy would contain it.
     """
     if mesh is not None:
         cell_xy, bed, top, dx = columns_from_openfoam_mesh(mesh)

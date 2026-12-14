@@ -364,7 +364,7 @@ class TelemacBackend(BaseBackend):
         """Read TIME STEP x NUMBER OF TIME STEPS out of a 3D steering file.
 
         TELEMAC-3D genuinely has no ``DURATION``, so the only honest span for a progress
-        bar is the product of the two keywords the file does carry.
+        bar is the product of the two keywords the file does contain.
         """
         try:
             text = cfg.model_path(cas_name).read_text(encoding="utf-8", errors="replace")

@@ -4,7 +4,7 @@ Import-light by contract (see :mod:`axqua.solvers`): nothing here imports the
 OpenFOAM extension's own modules, so a capability listing costs one small import.
 
 The support matrix is where this backend differs most from TELEMAC's, and the
-distinction between *not applicable* and *not implemented* carries real information:
+distinction between *not applicable* and *not implemented* holds real information:
 
 * ``steady2d`` / ``unsteady2d`` are **not applicable**. ``interFoam`` is a two-phase
   VOF solver; there is no depth-averaged mode to run, and reporting "not implemented"

@@ -13,7 +13,7 @@ something *else* has to act on the failure:
 * a batch of runs has to decide whether a failure is worth retrying - a solver that
   died mid-run might be; a config that names a missing file never will be.
 
-So every error carries a **stable machine-readable code**, an optional **subject**
+So every error has a **stable machine-readable code**, an optional **subject**
 (the config key, layer or path the failure is about) and an optional **remedy** (the
 one thing to try). The message is still a sentence, because a person reads it first.
 
@@ -31,7 +31,7 @@ caller does:
 ``MeshError``         the mesh could not be built or used  -> change resolution
 
 Nothing here is required to raise these: existing ``ValueError`` raises keep working, and
-this is additive. Use it where the failure has an obvious remedy worth carrying.
+this is additive. Use it where the failure has an obvious remedy worth giving.
 """
 
 from __future__ import annotations

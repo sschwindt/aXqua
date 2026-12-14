@@ -2,18 +2,26 @@
 
 The installer scripts exist per operating system release, so the first thing an
 installation needs to know is which release it runs on. The answer is the *base* of the
-system, the release whose packages it uses: ``debian12``, ``ubuntu22`` or ``ubuntu24``.
+system, the release whose packages it uses: ``debian12``, ``debian13``, ``ubuntu22`` or
+``ubuntu24``.
 Linux Mint reports its Ubuntu base in ``UBUNTU_CODENAME`` and is mapped through it. A
 derivative that is not recognized has no base, and a user who knows the base of their
 system can name it (``--base``).
 
 A release **newer** than the newest base of its family gets that base, marked as newer
-(:attr:`Host.newer`): Debian 13 and Debian testing run the installer of Debian 12,
+(:attr:`Host.newer`): Debian 14 and Debian testing run the installer of Debian 13,
 Ubuntu 26.04 and Linux Mint 23 the one of Ubuntu 24.04 (the user's order of
 2026-12-09, after the installation on an Ubuntu 26.04 workstation stopped with "there
 is no installer for this system"). The installer scripts check no release themselves,
 so the base decides alone; a plan says that the release is newer than the installers
 were tested on. A release older than the oldest base still has none.
+
+**Debian 13 is a base of its own** (the user's order of 2026-12-14, "make sure all
+installer scripts natively work with Debian 13 and later"): the Debian installer script
+serves Debian 12 and 13, and TELEMAC v9.1.2 with aXqua's patch was installed with it on
+Debian 13.8 and ran TELEMAC's gouttedo on two processes equal to its reference. VisIt
+publishes no build for Debian 13, so that base gets the build of Debian 12
+(:data:`VISIT_BUILDS`).
 
 ``ID_LIKE`` is deliberately not enough to assign a base: Ubuntu itself says it is like
 Debian, and its packages are not Debian's. The rule and the three bases are the ones of
@@ -36,20 +44,27 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Mapping
 
-__all__ = ["BASES", "Host", "base_of", "detect", "parse_os_release", "release_of"]
+__all__ = ["BASES", "VISIT_BUILDS", "Host", "base_of", "detect", "parse_os_release",
+           "release_of", "visit_build"]
 
 #: The releases the installer scripts support, with the name a person reads.
 BASES = {
     "debian12": "Debian 12",
+    "debian13": "Debian 13",
     "ubuntu22": "Ubuntu 22.04",
     "ubuntu24": "Ubuntu 24.04",
 }
+
+#: The VisIt build of a base that has none of its own: VisIt 3.5.0 is published for
+#: Debian 12, Ubuntu 22.04 and Ubuntu 24.04 only, and Debian 13 still has every library
+#: that the build of Debian 12 needs.
+VISIT_BUILDS = {"debian13": "debian12"}
 
 _UBUNTU = {"22.04": "ubuntu22", "24.04": "ubuntu24"}
 _UBUNTU_CODENAMES = {"jammy": "ubuntu22", "noble": "ubuntu24"}
 
 #: Per family, the bases from the oldest to the newest, with the release each one is.
-_DEBIAN_BASES = (((12,), "debian12"),)
+_DEBIAN_BASES = (((12,), "debian12"), ((13,), "debian13"))
 _UBUNTU_BASES = (((22, 4), "ubuntu22"), ((24, 4), "ubuntu24"))
 #: The Debian release of a codename, for Debian testing (no ``VERSION_ID``) and for
 #: Linux Mint Debian Edition (``DEBIAN_CODENAME``).
@@ -126,6 +141,11 @@ def _numbers(version: str) -> tuple[int, ...]:
         return tuple(int(part) for part in version.strip().split("."))
     except ValueError:
         return ()
+
+
+def visit_build(base: str) -> str:
+    """The VisIt build that a computer of *base* gets (:data:`VISIT_BUILDS`)."""
+    return VISIT_BUILDS.get(base, base)
 
 
 def _newest_at_most(release: tuple[int, ...], bases) -> tuple[str, bool]:

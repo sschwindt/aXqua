@@ -390,15 +390,15 @@ def extract_hotstart(results: str | Path, out: str | Path, *, frame: int = -1,
                      title: str = "axqua hotstart") -> Path:
     """Write a one-frame ``PREVIOUS COMPUTATION FILE`` from a multi-frame result.
 
-    A steady run's result carries every printout - hundreds of frames of eight
+    A steady run's result contains every printout - hundreds of frames of eight
     variables - but a continuation only reads the *last* frame's VELOCITY U,
     VELOCITY V and WATER DEPTH. Handing the full file to a fleet of calibration
     runs makes every one of them copy hundreds of megabytes into its temporary work
     directory for the sake of a few, so extract the frame once instead: on the KB15
     case this turns a 2.3 GB seed into ~11 MB with no change in what TELEMAC reads.
 
-    The mesh is carried over from *results*, so the output matches the same
-    GEOMETRY FILE. Depth is taken directly when the result carries WATER DEPTH,
+    The mesh is taken over from *results*, so the output matches the same
+    GEOMETRY FILE. Depth is taken directly when the result contains WATER DEPTH,
     else derived as FREE SURFACE - BOTTOM.
     """
     r = read_slf(Path(results), frame=frame)

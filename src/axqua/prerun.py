@@ -123,7 +123,7 @@ def _require_converged(cfg, result: SeedResult) -> None:
     fire at all.
 
     ``converged is None`` - no listing, or one this cannot read - deliberately does
-    **not** raise. A result carried in from another machine has no ``.sortie`` beside
+    **not** raise. A result brought in from another machine has no ``.sortie`` beside
     it and refusing to build on it would be obstructive; the summary says out loud
     that it could not be judged.
     """

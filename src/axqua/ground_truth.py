@@ -169,7 +169,7 @@ def read_flowtracker_values(xlsx: Path, sheet: str | int | None = None
 def _read_flowtracker_profile(xlsx: Path, sheet: str | int) -> pd.DataFrame:
     """Read a per-reading PROFILE worksheet -> one row per measurement reading.
 
-    Such a sheet carries a title row, then the header, then data - and repeats
+    Such a sheet has a title row, then the header, then data - and repeats
     the ``ID`` once per reading. A ``Site`` column, when present, may hold several
     reaches in one workbook; all are returned and the caller filters.
     """
@@ -353,7 +353,7 @@ def _canonical_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def read_points(path: Path, crs_epsg: int) -> pd.DataFrame:
-    """Read a point layer/CSV that already carries coords + quantities -> tidy.
+    """Read a point layer/CSV that already has coords + quantities -> tidy.
 
     A spatial layer (shp/gpkg/geojson) is reprojected to ``crs_epsg`` and its
     geometry becomes ``x, y``; a CSV must provide ``x``/``y`` columns (or
@@ -593,7 +593,7 @@ def select_profile_rows(df: pd.DataFrame, rule: str = "single", *,
                         group_key: str = "ID") -> pd.DataFrame:
     """Reduce a multi-depth profile table to the rows that become targets.
 
-    A FlowTracker vertical may carry several readings at different depths. Which
+    A FlowTracker vertical may have several readings at different depths. Which
     of them a calibration should see is a modeling decision, not a data
     property, so it is named explicitly:
 
@@ -610,12 +610,12 @@ def select_profile_rows(df: pd.DataFrame, rule: str = "single", *,
         ks = 0.089 m), where a wall function returns a boundary condition rather
         than a result.
     ``depth-average``
-        one row per vertical carrying the **USGS three-point** depth-averaged
+        one row per vertical with the **USGS three-point** depth-averaged
         velocity ``(u_0.2 + 2*u_0.6 + u_0.8) / 4`` where three readings allow it,
         else the plain mean. This is the quantity a depth-averaged 2D model
         actually predicts.
     ``log-profile``
-        one row per vertical carrying the velocity at :data:`PROFILE_HEIGHT` (0.6
+        one row per vertical with the velocity at :data:`PROFILE_HEIGHT` (0.6
         of the depth above the bed), read off a logarithmic profile
         ``u = a ln z + b`` fitted to the vertical's readings at their recorded
         heights where they span that height (:func:`_log_profile`); the fit is never extrapolated. Any other vertical is represented by its reading nearest that height and moved there along the log law, with the roughness length of its own fit or the median of the survey. The default of a ground-truth source (``GroundTruthSource.profile``).
@@ -848,12 +848,12 @@ def _log_profile(work: pd.DataFrame, group_key: str) -> pd.DataFrame:
 def _depth_average(work: pd.DataFrame, group_key: str) -> pd.DataFrame:
     """Collapse each vertical to one row of depth-averaged velocity components.
 
-    Applies the USGS three-point weights where the vertical carries three
+    Applies the USGS three-point weights where the vertical has three
     readings. ``% Depth`` is used directly - it is measured **from the surface**,
     which is the convention the rule itself is written in.
 
     **The weights are applied to the COMPONENTS, not to the speeds**, and the
-    distinction is not cosmetic. A depth-averaged 2D model carries depth-averaged
+    distinction is not cosmetic. A depth-averaged 2D model computes depth-averaged
     *components*: TELEMAC's ``SCALAR VELOCITY`` is ``sqrt(U^2 + V^2)`` built from
     them, i.e. the speed of the mean vector. Averaging the per-reading *speeds*
     instead answers a different question - the mean speed - and by the triangle

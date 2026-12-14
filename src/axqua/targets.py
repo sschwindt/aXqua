@@ -594,7 +594,7 @@ def _norm_id(value: object) -> str:
     """'1', 1, 1.0, ' P12 ' -> a canonical join string ('1' / 'P12').
 
     xlsx numeric cells always come back as floats, while the position layer
-    usually carries integer IDs; both sides are normalized so 1.0 joins 1.
+    usually has integer IDs; both sides are normalized so 1.0 joins 1.
     """
     s = str(value).strip()
     try:

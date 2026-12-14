@@ -11,7 +11,7 @@ calibrated. The solver-specific halves live beside their solvers:
 They are genuinely separate rather than one parameterised emitter: the two
 HydroBayesCal config schemas differ in block *names* (``simulation`` vs
 ``hydrodynamic_simulation``), in block *membership* (``n_cpus`` lives under
-``sampling`` for OpenFOAM and at top level for TELEMAC), in carrying a whole
+``sampling`` for OpenFOAM and at top level for TELEMAC), in having a whole
 extra ``interfoam`` block, and in what ``case_template_dir`` *means* - referenced
 in place for TELEMAC, **copied per run** for OpenFOAM. A single emitter would be
 an ``if solver ==`` ladder with two disjoint bodies. What they really share is

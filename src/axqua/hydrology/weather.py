@@ -22,7 +22,7 @@ from axqua.hydrology.rainfall import (RainSeries, _column, _count, _data_rows,
 #: Evaporation sources of the ``hydrology.evaporation`` setting.
 EVAPORATION_MODES = ("none", "et0", "penman", "series")
 
-#: Weather variables a table may carry, and the words that find them in a header.
+#: Weather variables a table may contain, and the words that find them in a header.
 VARIABLES = {
     "wind_speed_10m": ("wind_speed", "windspeed", "wind speed", "ff", "u10"),
     "wind_direction_10m": ("wind_direction", "winddirection", "wind direction", "dd",

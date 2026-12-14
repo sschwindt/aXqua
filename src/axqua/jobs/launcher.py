@@ -212,7 +212,7 @@ def runner_argv(job_dir: Path | str) -> list[str]:
 
     A job has to run in the environment it was submitted from. This used to start
     whichever ``axqua`` came first on ``PATH``, and that is another program as soon as
-    two environments carry aXqua: the QGIS plugin calls one by its full path while
+    two environments have aXqua: the QGIS plugin calls one by its full path while
     ``PATH`` offers the other. The job then ran with a different Python and different
     package versions than the user had chosen, and nothing said so. A calibration
     submitted from the environment that holds the required HydroBayesCal ran in the

@@ -392,7 +392,7 @@ def report_wetting(cfg: Config) -> list[str]:
     """Wetted-extent + outlet-profile report for a finished run.
 
     A balanced flux budget says nothing about **where** the water is, which is the
-    question this answers: how much of the wetted area actually carries flow, how
+    question this answers: how much of the wetted area actually conveys flow, how
     much is stagnant film, how much the initial condition put there, and whether the
     film is still draining or has plateaued (a 2D model has neither infiltration nor
     evaporation, so water perched above the converged surface never leaves). The

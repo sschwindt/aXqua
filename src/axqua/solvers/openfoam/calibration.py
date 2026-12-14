@@ -105,7 +105,7 @@ def campaign_config(cfg: Config, *, cell_size_factor: float, end_time: float,
     on a shallow reach that is most of the domain. The remaining overrides exist
     because a two-phase campaign has to be cheapened along different axes than a
     rigid-lid one (fewer layers, a tighter air cap) and those are exactly the
-    numbers a production config should not carry.
+    numbers a production config should not contain.
     """
     c = copy.deepcopy(cfg)
     c.openfoam.mode = mode
@@ -446,7 +446,7 @@ def check_turbulence(cfg: Config, parameters: Sequence[Any]) -> None:
 
     Checked here rather than in ``OpenFoam.validate()``, which runs on every
     ``load_config`` and cannot see the calibration block. The failure it prevents
-    is specific and expensive: with kOmegaSST the case carries no
+    is specific and expensive: with kOmegaSST the case has no
     ``kEpsilonCoeffs``, so HydroBayesCal raises on the first perturbed run - after
     the design has been sampled.
     """
@@ -505,7 +505,7 @@ def emit_openfoam_config(cfg: Config, *, template: Path, csv: Path,
 
     Deliberately not a parameterisation of :func:`axqua.calibration.emit_hbc_config`:
     the OpenFOAM schema uses ``simulation`` where TELEMAC uses
-    ``hydrodynamic_simulation``, puts ``n_cpus`` inside ``sampling``, carries an
+    ``hydrodynamic_simulation``, puts ``n_cpus`` inside ``sampling``, has an
     extra ``interfoam`` block, and treats ``case_template_dir`` as a directory
     **copied per run** rather than referenced in place.
     """
@@ -1162,7 +1162,7 @@ def _report(cfg: Config, folder: Path, ctx: Any = None) -> None:
 def read_posterior(campaign_dir: Path, *, statistic: str = "map") -> dict[str, float]:
     """The calibrated parameter values from a finished campaign.
 
-    Reads ``BAL_dictionary.pkl``, which carries the posterior sample of every BAL
+    Reads ``BAL_dictionary.pkl``, which holds the posterior sample of every BAL
     iteration alongside ``calibration_parameters`` and ``param_values`` - so the
     file is self-describing and the parameter order cannot be mismatched here.
 
@@ -1269,7 +1269,7 @@ def model_relative_z_resolver(campaign: Config, *, out_dir: Path,
     measurement (:func:`axqua.ground_truth.relative_height`). Nothing but ``x``,
     ``y`` and a *ratio* comes from the survey, so no vertical survey error can
     reach the target - which is the whole point, since on this reach the survey
-    carried an un-subtracted rover-pole height, the measurement height was never
+    contained an un-subtracted rover-pole height, the measurement height was never
     added, and the DEM has a depth-proportional bias.
 
     Writes ``target-placement.csv`` beside the calibration inputs so every target's

@@ -109,7 +109,7 @@ class AirborneSettings:
 
 @dataclass
 class KayakSettings:
-    """Drifting kayaks that carry a DGPS rover, after Barker et al. (2018)."""
+    """Drifting kayaks with a DGPS rover, after Barker et al. (2018)."""
 
     kayakers: int = 2
     floats: int = 1                     # how often every kayaker drifts down the reach

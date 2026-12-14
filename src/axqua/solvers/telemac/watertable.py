@@ -10,7 +10,7 @@ here as
 
 .. math:: z_{wt}(x, y) = c_0 + c_x (x - x_0) + c_y (y - y_0)
 
-fitted by least squares through sample points along the internal lines, each carrying
+fitted by least squares through sample points along the internal lines, each with
 its own water level.
 
 Two consumers need it, and they need it to agree:

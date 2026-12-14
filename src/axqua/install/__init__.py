@@ -1,6 +1,6 @@
 """Installing the simulation programs: TELEMAC, OpenFOAM, ParaView and VisIt.
 
-aXqua does not carry installers of its own. It runs the published installer scripts
+aXqua does not include installers of its own. It runs the published installer scripts
 (:data:`axqua.install.recipes.REPOSITORY`) at the version it was tested with, and adds
 what an installation started by a click needs: it detects the operating system
 (:mod:`.host`), says beforehand what will happen and what is missing (:mod:`.recipes`),

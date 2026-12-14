@@ -1,6 +1,6 @@
 """Water temperature in TELEMAC-2D: the generated thermal routine and the files of a heat run.
 
-TELEMAC-2D carries the temperature as the tracer of WAQTEL's thermal process (``WATER QUALITY PROCESS : 11``) and calls ``CALCS2D_THERMIC`` for its source term. A routine of that name in the ``FORTRAN FILE`` folder replaces the shipped one, which has neither shade nor a bed. The generated routine reads the weather from ``FORMATTED DATA FILE 1`` (:mod:`axqua.heat.forcing`) and the horizons from ``FORMATTED DATA FILE 2`` (:mod:`axqua.heat.shading`); its per-node update is line for line the one of :func:`axqua.heat.fluxes.step`, which the tests compare with a TELEMAC run on a closed basin.
+TELEMAC-2D transports the temperature as the tracer of WAQTEL's thermal process (``WATER QUALITY PROCESS : 11``) and calls ``CALCS2D_THERMIC`` for its source term. A routine of that name in the ``FORTRAN FILE`` folder replaces the shipped one, which has neither shade nor a bed. The generated routine reads the weather from ``FORMATTED DATA FILE 1`` (:mod:`axqua.heat.forcing`) and the horizons from ``FORMATTED DATA FILE 2`` (:mod:`axqua.heat.shading`); its per-node update is line for line the one of :func:`axqua.heat.fluxes.step`, which the tests compare with a TELEMAC run on a closed basin.
 
 What TELEMAC asks for and is easy to miss: the WAQTEL steering file has to name the geometry and the boundary conditions file, or a parallel run stops in PARTEL; the inflow nodes need the tracer code 5 in the ``.cli``; the source term is called once per time step with the state at its start, so the bed is committed when the step changes; the tracer scheme adds the source to the advected value as it is, per second and without the depth (``cvtrvf_nerd.f``), so it is divided by the new depth; and the scheme treats negative rain as evaporation, which leaves the tracer behind. For the heat of water that a porous body or the drying of thin films takes away this is wrong: on the Isar example, half an hour of it heated draining nodes to 1005 deg C. The routine takes back the concentration the scheme is about to add, ``T dt |rain| / h``. Water that a porous body returns is positive rain, which the scheme gives the value ``VALUES OF TRACERS IN THE RAIN`` (``TRAIN``); where it follows the river, the routine sets that value at every step from the last column of the forcing, before TELEMAC advects the tracers (``DIFSOU`` comes before ``CVDFTR``).
 """
@@ -24,7 +24,7 @@ ROUTINE = "calcs2d_thermic.f"
 MARKER = "AXQUA HEAT"
 GENERATED = "axqua-generated CALCS2D_THERMIC"
 
-#: The variable that carries the bed temperature in the result (TELEMAC's private array 1, letter N): name and unit, 16 characters each.
+#: The variable that holds the bed temperature in the result (TELEMAC's private array 1, letter N): name and unit, 16 characters each.
 BED_VARIABLE = f"{'BED TEMPERATURE':<16}{'oC':<16}"
 
 #: The temperatures of every node over the window of ``heat.statistics_from`` (private arrays 2 to 4, letters O, R and Z): result variable and statistic. HydroBayesCal reads 15 characters of a name.
@@ -44,7 +44,7 @@ def routine_text(*, albedo, emissivity, wind_factor, min_depth, bed, shaded,
 
     *bed* is ``(thickness, density, heat capacity, diffusivity)`` or None, *bed_start* its temperature at the start (None: that of the water above it). The wind factor and the diffusivity are assigned and not declared as parameters, so that HydroBayesCal can replace them (``f.HMP_WF``, ``f.HMP_ALS``).
 
-    *members* ``[(wind factor, diffusivity), ...]`` makes the routine of a run that carries several parameter sets (:mod:`axqua.solvers.telemac.heat_ensemble`): tracer *m* is the temperature of set *m*, with a bed of its own. The fields of the result (bed, statistics) and the energy budget are those of set 1. For the nodes *loggers* (global numbers from 1) the listing gets the temperature of every set every *series_step* seconds and, at every listing printout and at the time *end*, their statistics.
+    *members* ``[(wind factor, diffusivity), ...]`` makes the routine of a run that computes several parameter sets (:mod:`axqua.solvers.telemac.heat_ensemble`): tracer *m* is the temperature of set *m*, with a bed of its own. The fields of the result (bed, statistics) and the energy budget are those of set 1. For the nodes *loggers* (global numbers from 1) the listing gets the temperature of every set every *series_step* seconds and, at every listing printout and at the time *end*, their statistics.
     """
     ens = members is not None
     trac = "HMP_M" if ens else "IND_T"

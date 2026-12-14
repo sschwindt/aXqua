@@ -6,7 +6,7 @@ structure of the flow matters *and* the water surface has a gradient - the secon
 half is why ``simpleFoam`` is not an option, and why a two-phase solver (with its air
 phase) is unavoidable.
 
-Three design points carry most of the value:
+Three design points give most of the value:
 
 * **The mesh is extruded, not snapped.** A river bed is a single-valued height field,
   so it is *followed* by a structured, terrain-following, all-hexahedral lattice
@@ -14,7 +14,7 @@ Three design points carry most of the value:
   :mod:`~axqua.solvers.openfoam.polymesh` for why that avoids snappyHexMesh's
   failure modes entirely.
 * **The lid follows the water.** Air is not modeled for its own sake, so the domain
-  carries only ``freeboard`` meters of it above the free surface. This is the single
+  contains only ``freeboard`` meters of it above the free surface. This is the single
   biggest lever on interFoam's cost and stability.
 * **The wall function constrains the mesh, not the other way round.** On a gravel bed
   ``ks`` is a large fraction of the depth, so the bed layer cannot be refined freely;

@@ -129,7 +129,7 @@ class State2D:
     def _from_3d(cls, data: dict, path: Path) -> "State2D":
         """Build a state from a TELEMAC-3D result, keeping the vertical profile.
 
-        A 3D SELAFIN carries the same plan mesh on ``nplan`` sigma levels, so the
+        A 3D SELAFIN stores the same plan mesh on ``nplan`` sigma levels, so the
         depth-averaged quantities the mesh and lid need are derived here (bottom and
         surface are the lowest and highest levels; the velocity is integrated over the
         column, not simply averaged over the levels - sigma layers are not of equal
@@ -178,7 +178,7 @@ class State2D:
         rather than extrapolated: below the bed and above the surface there is no
         profile to continue, and a linear extrapolation there would invent a jet.
 
-        Falls back to the depth-averaged velocity when the seed carries no profile,
+        Falls back to the depth-averaged velocity when the seed has no profile,
         so a caller never has to ask which kind of seed it has.
         """
         xy = np.asarray(xy, dtype=float)
@@ -204,7 +204,7 @@ class State2D:
 
         Sampling is **nearest-node**, deliberately, not P1 interpolation on the
         element table. A SELAFIN merged from a parallel run is not a clean
-        triangulation - the isar result carries 4,393 coincident nodes and 66,759
+        triangulation - the isar result has 4,393 coincident nodes and 66,759
         zero-area triangles out of 460,314, artifacts of the subdomain interfaces
         that TELEMAC ignores but that make matplotlib's ``TrapezoidMapTriFinder``
         reject the mesh outright. Repairing that into something a trifinder accepts
@@ -253,7 +253,7 @@ class State2D:
 
         Used to size the ``limitVelocity`` cap and the turbulence seed. A percentile
         rather than the maximum, because a single partially-wet cell in a 2D result
-        can carry an absurd velocity that would set a useless cap.
+        can have an absurd velocity that would set a useless cap.
         """
         wet = self.wet(wet_depth)
         if not wet.any():
@@ -279,7 +279,7 @@ class State2D:
 
         * the **velocity head** ``V^2/2g`` the flow could convert at a stagnation
           point, an obstruction or the outside of a bend. Taken at the 95th
-          percentile speed, since one partially-wet 2D cell can carry an absurd
+          percentile speed, since one partially-wet 2D cell can have an absurd
           velocity;
         * a fraction of the depth (*depth_allowance*) for everything 2D cannot see
           at all - secondary currents, local surface deformation, the standing waves
@@ -340,7 +340,7 @@ class State2D:
         """``(free surface, depth, [u v])`` at the plan points of the mesh columns.
 
         Velocity is zeroed wherever the 2D depth is below *wet_depth*: a
-        depth-averaged velocity carried by a millimeter of water is numerically
+        depth-averaged velocity of a millimeter of water is numerically
         large and physically meaningless, and seeding it into a 3D run puts a
         spurious jet on the bank at t = 0.
         """
@@ -456,7 +456,7 @@ def load_hotstart(cfg, path: str | Path | None = None) -> State2D | None:
     """Best-effort 2D hotstart for *cfg*: the case's own ``r2d.slf`` unless given.
 
     Returns ``None`` (with a warning) rather than raising when no 2D result exists -
-    a case can still be meshed and run without one, it just carries a flat lid and
+    a case can still be meshed and run without one, it just has a flat lid and
     a cold start, and the caller reports that.
     """
     candidate = Path(path) if path is not None else cfg.model_path(cfg.results_slf)

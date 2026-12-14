@@ -145,7 +145,7 @@ class FlowField:
         return self._cache["outline"]
 
     def open_water_edges(self) -> tuple[np.ndarray, np.ndarray]:
-        """The outline edges split in two: those of an inflow or an outflow that carry water, beyond which the river goes on, and all the others. Without the liquid boundaries of the model no edge is of the first kind."""
+        """The outline edges split in two: those of an inflow or an outflow that convey water, beyond which the river goes on, and all the others. Without the liquid boundaries of the model no edge is of the first kind."""
         edges = self.outline_edges()
         if self.hops is None or not len(edges):
             return edges[:0], edges

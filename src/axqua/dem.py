@@ -168,7 +168,7 @@ def clip_to_roi(dem_path, boundary_path, out_path, *, target_epsg: int | None = 
 
 
 def _clip_without_crs(dem_path, boundary_path, out_path, *, all_touched, compress):
-    """Clip when neither input carries a CRS: same system by construction, no reprojection."""
+    """Clip when neither input has a CRS: same system by construction, no reprojection."""
     import geopandas as gpd
     import rasterio
     from rasterio.mask import mask

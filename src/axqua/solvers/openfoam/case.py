@@ -56,7 +56,7 @@ SURFACE_SPEED_FACTOR = 0.65
 def _describe_outflow(stage) -> str:
     """One line for the outlet prescription, scalar or per-patch.
 
-    A crop with several open faces carries a different level on each, and the
+    A crop with several open faces has a different level on each, and the
     SPREAD is the number worth seeing: it is what says whether one scalar would
     have been an acceptable approximation.
     """
@@ -132,7 +132,7 @@ def _no_liquid_patch(of_mesh, kind: str) -> "errors.GeodataError":
 def _inlet_discharges(of_mesh, cfg: Config, total: float) -> dict[str, float]:
     """Discharge per inlet patch.
 
-    Each inflow line's own ``Target flow`` when the layer carries one (isar: 1.6 and
+    Each inflow line's own ``Target flow`` when the layer has one (isar: 1.6 and
     0.8 m3/s on the two upstream branches); otherwise the total reach discharge split
     by patch face count - a width proxy, and the same rule
     :func:`axqua.steering._prescribed_arrays` applies to the TELEMAC boundaries,
@@ -338,7 +338,7 @@ def build_case(cfg: Config, *, state: State2D | None = None,
 #: Written beside ``case.foam`` so the build's own findings survive the terminal.
 #: A build-time warning that only reaches a log is the failure this exists to stop:
 #: munich-vsf ran 61 hours, balanced its discharge to -0.000%, held Courant at 0.90,
-#: and carried no trace of the warning that said the answer could not be trusted.
+#: and kept no trace of the warning that said the answer could not be trusted.
 BUILD_RECORD = "axqua-build.json"
 
 

@@ -1,6 +1,6 @@
 """Sediment transport in the hydrology mode: which GAIA setup suits the soil and the slope.
 
-The runoff of a catchment carries soil. How much, and how much of it reaches the outlet or a river, depends on what the soil is made of and how steep the terrain is. This module turns a description of the soil into the settings of the block ``morphodynamics`` (GAIA, coupled into the hydrology run) and says why. It is what the *Sediment transport wizard* of the plugin asks, through ``axqua hydrology sediment``.
+The runoff of a catchment transports soil. How much, and how much of it reaches the outlet or a river, depends on what the soil is made of and how steep the terrain is. This module turns a description of the soil into the settings of the block ``morphodynamics`` (GAIA, coupled into the hydrology run) and says why. It is what the *Sediment transport wizard* of the plugin asks, through ``axqua hydrology sediment``.
 
 The soil is described by one of: a USDA texture class (the one of the case, ``hydrology.soil_texture``, or another), *clay*, *sand*, the shares of sand, silt and clay, a median grain size d50, or the soil zones of the case (:func:`recommend_for_zones`). A texture class stands for the shares at the middle of its field in the USDA texture triangle (:data:`TEXTURE_SHARES`). The rules (:func:`recommend`):
 

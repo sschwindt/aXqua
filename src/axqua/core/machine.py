@@ -213,7 +213,7 @@ def _discover(key: str) -> Path | None:
     ``AXQUA_SOLVER_ROOT`` exists so a site can point at its own builds, and the
     absolute patterns below are ordered before the relative ones. Searching them in
     written order therefore let any system install silently outrank the variable - on
-    a machine carrying /usr/lib/openfoam/openfoam2406 the variable did nothing at all,
+    a machine with /usr/lib/openfoam/openfoam2406 the variable did nothing at all,
     which is precisely the machine someone sets it on. The relative patterns are tried
     against the explicitly named roots first; everything after that is unchanged.
     """

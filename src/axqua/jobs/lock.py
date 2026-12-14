@@ -5,7 +5,7 @@ gives ``status.json`` exactly one writer. What makes it more than a file is what
 when the holder dies: a lock nobody can break is worse than no lock, because a job that
 crashed at 3 a.m. could then never be resubmitted.
 
-So the record carries enough to judge staleness without guessing, and the checks run in
+So the record holds enough to judge staleness without guessing, and the checks run in
 order of confidence:
 
 1. **A different host** is never broken automatically. On a shared job root the PID means

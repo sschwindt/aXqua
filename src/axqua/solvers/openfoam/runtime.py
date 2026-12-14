@@ -189,7 +189,7 @@ def gpu_environment(of_config) -> SolverEnvironment:
 
 
 def gpu_process_environment(base: Mapping[str, str] | None = None) -> dict[str, str]:
-    """*base* (this process's environment) without the OpenFOAM installation it carries.
+    """*base* (this process's environment) without the OpenFOAM installation that it holds.
 
     What remains is what the GPU installation's script is sourced into: the variables
     of OpenFOAM (``WM_*``, ``FOAM_*``, the third-party paths) are dropped, and so are the
@@ -344,7 +344,7 @@ class OpenFoamRuntime(ShellRuntime):
         its own report rather than from the exit status.
 
         *usable* is **not** "passed every check". A mesh cut from a real DEM
-        routinely carries a few faces past a skewness or non-orthogonality limit
+        routinely has a few faces past a skewness or non-orthogonality limit
         where the survey has a step or a seam - the isar reach has exactly one in
         4.9 million, and it comes from the bathymetry, not from the meshing. Treating
         that as a blocking failure would mean refusing to model the terrain. Only the
@@ -388,7 +388,7 @@ class OpenFoamRuntime(ShellRuntime):
                         cwd=case_dir, check=True)
 
     def _prepare(self, case_dir: Path, n: int, layout: "Layout") -> None:
-        """Make the case ready for the stage whose controlDict is active, on *n* ranks. ``decomposePar`` carries over the one top-level time the active controlDict starts from: the start for a stage that starts afresh, the latest time for one that continues.
+        """Make the case ready for the stage whose controlDict is active, on *n* ranks. ``decomposePar`` takes over the one top-level time the active controlDict starts from: the start for a stage that starts afresh, the latest time for one that continues.
 
         A stage that starts afresh moves what earlier runs left into ``previous-run/`` (:func:`~axqua.solvers.openfoam.layout.set_aside_runs`), because a later time at the top level or in the processor folders is where the next stage would continue from; on several ranks the case is then split anew. A stage that continues runs on results that only the processor folders hold, and stops where they were split for other ranks or where it runs on one processor, which does not read them. Where the top level holds the latest time (after ``reconstructPar``), the case is split again from it.
         """

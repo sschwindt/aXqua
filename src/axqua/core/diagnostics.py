@@ -6,7 +6,7 @@ to save a half-finished file, close the window and come back, and be told everyt
 that is still wrong rather than the first item of it. So checks that serve an editor
 return a list of :class:`Finding` and never raise.
 
-A finding carries what a user interface needs to act on it without parsing prose:
+A finding holds what a user interface needs to act on it without parsing prose:
 
 ``severity``
     ``warning`` (the step can proceed, the result may be affected) or ``error`` (the

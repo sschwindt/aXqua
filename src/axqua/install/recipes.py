@@ -114,10 +114,20 @@ REINSTALL = ("", "continue", "replace")
 #: ``base -> (installer script, environment script it writes)``.
 TELEMAC_SCRIPTS = {
     "debian12": ("debian12/telemac_debian12_installer.sh", "pysource.debian12.sh"),
+    # the script of Debian 12 serves Debian 13 as well (installed on Debian 13.8, 2026-12-14)
+    "debian13": ("debian12/telemac_debian12_installer.sh", "pysource.debian12.sh"),
     "ubuntu24": ("ubuntu24-mint22/telemac_ubuntu24_installer.sh", "pysource.mint22.sh"),
 }
 OPENFOAM_DIR = "OpenFOAM-installer"
 PARAVIEW = Path("/usr/bin/paraview")
+
+#: Packages that VisIt's own install script uses and the installer's lists do not name.
+#: ``visit-install3_5_0`` unpacks its archive with cpio, which a full installation of
+#: Debian or Ubuntu has (priority "important") and a minimal one lacks: on Debian 13.8
+#: without it, VisIt was missing and the installer still ended with exit status 0
+#: (2026-12-14). Added here rather than to the vendored installer, whose identity
+#: would change with its list and send every existing OpenFOAM folder to ``replace``.
+VISIT_INSTALL_PACKAGES = ("cpio",)
 
 #: Packages an installer script names that its build does not use, per target. Where the
 #: package sources do not offer one, a plan says so in a note instead of a warning that
@@ -861,6 +871,8 @@ def packages_needed(target: str, checkout: Path, host: hosts.Host,
     if not options.visit:
         # The list is ParaView and the system libraries the VisIt download needs.
         gui = [name for name in gui if name == "paraview"]
+    else:
+        gui += [name for name in VISIT_INSTALL_PACKAGES if name not in gui]
     if target == "postprocessors":
         return gui
     return _python_list(text, "BUILD_PACKAGES") + (gui if options.visualization else [])
@@ -2064,7 +2076,7 @@ def _plan_openfoam(out: Plan, checkout: Path, add) -> None:
     viewers = out.options.visualization
     visit = viewers and out.options.visit
     if visit:
-        argv += ["--visit-platform", out.host.base]
+        argv += ["--visit-platform", hosts.visit_build(out.host.base)]
     else:
         # The installer has one switch for both programs. ParaView is the package of
         # the operating system either way, and aXqua enters it in the profile itself.
@@ -2083,7 +2095,7 @@ def _plan_openfoam(out: Plan, checkout: Path, add) -> None:
         out.optional_outputs.append("postprocessors.paraview")
     if visit:
         out.outputs["postprocessors.visit"] = str(
-            prefix / "apps" / f"visit-*-{out.host.base}" / "bin" / "visit")
+            prefix / "apps" / f"visit-*-{hosts.visit_build(out.host.base)}" / "bin" / "visit")
         out.optional_outputs.append("postprocessors.visit")
         _visit_libraries(out, prefix)
     out.notes.append("Installed are sediDriftFoam, sediDriftFoam2, the stage-discharge "
@@ -2247,17 +2259,17 @@ def _visit_libraries(out: Plan, prefix: Path) -> None:
     """After VisIt, the libraries of its base system that this newer system lacks
     (:mod:`axqua.install.visit_compat`). Optional: without them VisIt does not start,
     but the rest of the installation stands."""
-    lacking = visit_compat.lacking(out.host.base)
+    build = hosts.visit_build(out.host.base)
+    lacking = visit_compat.lacking(build)
     if not lacking:
         return
     out.steps.append(Step(
         "Add the libraries VisIt needs",
-        [sys.executable, "-B", "-m", visit_compat.__name__, str(prefix),
-         out.host.base],
+        [sys.executable, "-B", "-m", visit_compat.__name__, str(prefix), build],
         optional=True))
     out.notes.append(
         "This system no longer has " + ", ".join(lacking) + ", which VisIt's build for "
-        f"{hosts.BASES.get(out.host.base, out.host.base)} needs; the library of that "
+        f"{hosts.BASES.get(build, build)} needs; the library of that "
         "release is added to VisIt's own folder, and the system is not changed.")
 
 
@@ -2279,11 +2291,11 @@ def _plan_postprocessors(out: Plan, checkout: Path, add) -> None:
         return
     python = sys.executable
     argv = [python, "-I", "-B", "-c", VISIT_DRIVER, str(checkout / OPENFOAM_DIR),
-            str(prefix), out.host.base]
+            str(prefix), hosts.visit_build(out.host.base)]
     out.steps.append(Step("Download and install VisIt", argv))
     _visit_libraries(out, prefix)
     out.outputs["postprocessors.visit"] = str(
-        prefix / "apps" / f"visit-*-{out.host.base}" / "bin" / "visit")
+        prefix / "apps" / f"visit-*-{hosts.visit_build(out.host.base)}" / "bin" / "visit")
     # VisIt is what this target installs, so only ParaView may be missing.
     out.optional_outputs.append("postprocessors.paraview")
     out.notes.append("ParaView is the package of the operating system. VisIt is "

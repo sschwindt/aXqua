@@ -42,7 +42,7 @@ same rule for sampling). Without a geometry file the coordinates of the result a
 used, and :attr:`Export.notes` says how coarse they are. The files are written in
 double precision either way.
 
-Each file carries its time twice, as ``TimeValue`` (which ParaView reads) and as
+Each file stores its time twice, as ``TimeValue`` (which ParaView reads) and as
 ``TIME`` and ``CYCLE`` (which VisIt reads), so that a single ``.vtu`` opened by itself
 still knows when it is.
 """

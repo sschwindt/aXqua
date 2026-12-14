@@ -3,7 +3,7 @@
 The 3D analogue of :mod:`axqua.flux_convergence`, and deliberately the same
 judgment: a free-surface run is converged when the **water** entering equals the
 water leaving, measured as a relative imbalance against the prescribed inflow. The
-tolerance grades carry over unchanged (``hydrodynamics.flux_tolerance``, 1e-3 for a
+tolerance grades apply unchanged (``hydrodynamics.flux_tolerance``, 1e-3 for a
 result read as discharge/depth/velocity), so a 2D and a 3D run of the same reach are
 held to the same standard and the numbers are directly comparable.
 
@@ -552,14 +552,14 @@ LID_STEP_SEVERE = 1.0
 
 @dataclass
 class LidApplicability:
-    """The build's rigid-lid verdict, carried forward to the finished run.
+    """The build's rigid-lid verdict, passed on to the finished run.
 
     A rigid lid is a slip *wall* on the prescribed free surface, so the applicability
     question - does that surface step sharply on the scale of a cell? - can only be
     asked of the **input**, at build time. The result cannot answer it afterwards: a
     run whose lid is wrong converges, balances its discharge and looks like a river.
     munich-vsf did exactly that for 61 hours, twice, and in both cases the output
-    carried no trace of the build-time warning.
+    kept no trace of the build-time warning.
 
     So the numbers are written into the case at build time
     (:data:`axqua.solvers.openfoam.case.BUILD_RECORD`) and read back here, which is

@@ -1,6 +1,6 @@
 """A river through the catchment: the liquid-boundary lines of a hydrology case.
 
-A catchment rarely drains into nothing. The interesting case is often a river that already carries a discharge when it enters the model and takes up the runoff, and the sediment, of the slopes beside it. In aXqua that river is two lines of the liquid-boundary layer: an **inflow** line where it enters, which carries its discharge (column ``Target flow``, or ``boundaries.prescribed_flowrate``, or the hydrograph ``boundaries.inflow``), and an **outflow** line where it leaves, which carries an outlet of its own (column ``Outlet``, :func:`axqua.core.boundaries.line_conditions`), usually ``normal_depth``. The other outflow lines keep the outlet of the case, for example ``overfall`` along the edges of a field. The river is optional: a catchment without it is the ordinary hydrology case.
+A catchment rarely drains into nothing. The interesting case is often a river that already has a discharge when it enters the model and takes up the runoff, and the sediment, of the slopes beside it. In aXqua that river is two lines of the liquid-boundary layer: an **inflow** line where it enters, which gets its discharge (column ``Target flow``, or ``boundaries.prescribed_flowrate``, or the hydrograph ``boundaries.inflow``), and an **outflow** line where it leaves, which has an outlet of its own (column ``Outlet``, :func:`axqua.core.boundaries.line_conditions`), usually ``normal_depth``. The other outflow lines keep the outlet of the case, for example ``overfall`` along the edges of a field. The river is optional: a catchment without it is the ordinary hydrology case.
 
 :func:`lines` lists the lines of the layer; :func:`write_lines` writes a copy of the layer with the discharge and the outlet of the lines changed, which is what the tab *River* of the data wizard calls. The copy goes into ``user-sources/hydrology``, like every file the wizard writes, and the layer the user drew stays as it is.
 """
@@ -15,7 +15,7 @@ from axqua.core.boundaries import (HYDROLOGY_OUTLETS, _flow_column, _is_internal
                                    _normalise_kind, _outlet_column, _type_column,
                                    normalise_condition, parse_discharge)
 
-#: The columns a written layer carries for the river, where it had none.
+#: The columns a written layer has for the river, where it had none.
 FLOW_COLUMN = "Target flow"
 OUTLET_COLUMN = "Outlet"
 TYPE_COLUMN = "Type (inflow/outflow)"

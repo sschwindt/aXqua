@@ -5,7 +5,7 @@ already a PIMPLE solver, so the question is never "which solver" but "which
 settings", and the settings that matter are these four:
 
 1. **``MULESCorr yes`` (semi-implicit MULES).** With the default explicit MULES the
-   phase-fraction equation carries its own Courant limit and the tutorials run at
+   phase-fraction equation has its own Courant limit and the tutorials run at
    ``maxAlphaCo 0.2``. The semi-implicit limiter removes that constraint, so the
    time step is set by the flow rather than by the interface and ``maxCo`` /
    ``maxAlphaCo`` can go to ~0.9 - a three- to four-fold larger step for the same
@@ -919,7 +919,7 @@ def activate(case_dir: str | Path, stage: str, cfg=None, *,
 
     The patch names are read back from the written mesh
     (:func:`axqua.solvers.openfoam.polymesh.read_patch_names`), so regenerating needs no
-    remeshing and no state carried over from the build.
+    remeshing and no state taken over from the build.
 
     *device* is where the run that follows computes (:func:`fv_solution`); only the
     runtime passes ``gpu``.
