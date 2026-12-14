@@ -333,9 +333,6 @@ Case file
 ``initialization.prewet_depth needs geodata.mesh_zones``
     The pre-wetted start fills the channel zones with water and therefore requires a mesh zone layer with a zone whose name contains ``channel`` (:ref:`case-initialization`).
 
-``morphodynamics.enabled but no geodata.dem_target / dem_of_difference provided``
-    A morphodynamic case requires the measured bed change as reference. Enter a second terrain model or a DEM of difference (:ref:`case-morphodynamics`).
-
 Preprocessing and simulations
 -----------------------------
 

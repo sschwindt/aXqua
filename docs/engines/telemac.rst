@@ -31,7 +31,7 @@ With finite volumes, aXqua writes these keywords (the setting of the case in bra
      - the HLLC Riemann solver
    * - ``FINITE VOLUME SCHEME SPACE ORDER : 2`` (``hydrodynamics.fv_space_order``)
      - the MUSCL reconstruction with slope limiters
-   * - ``VARIABLE TIME-STEP : YES`` and ``DESIRED COURANT NUMBER : 0.3`` (``hydrodynamics.desired_courant``)
+   * - ``VARIABLE TIME-STEP : YES`` and ``DESIRED COURANT NUMBER : 0.7`` (``hydrodynamics.desired_courant``)
      - the time step follows the Courant number
    * - ``TURBULENCE MODEL`` (``hydrodynamics.turbulence_model``, chosen from the mesh and the depth by default)
      - any model with the patched TELEMAC; model 1 with TELEMAC as released
@@ -65,7 +65,9 @@ This section describes what TELEMAC-2D computes in one time step of the finite v
 
    \Delta t = C \, \frac{d}{\sqrt{g h} + |\mathbf{u}|}, \qquad d = \frac{A}{L},
 
-where :math:`C` is ``DESIRED COURANT NUMBER`` (``hydrodynamics.desired_courant``, 0.3 in aXqua; TELEMAC's default is 1), :math:`A` the area of the dual cell, :math:`L` the length of its boundary, :math:`g` the gravitational acceleration, :math:`h` the water depth and :math:`\mathbf{u}` the velocity. ``TIME STEP`` is then only the first and the largest time step. In a parallel run, all processes take the smallest time step of all of them. Diffusion adds a second condition, that of Fourier, from the viscosity and the size of the cells: with a turbulence model, the eddy viscosity often decides the time step in the wake of a structure. For Elder's model, the largest eigenvalue of its viscosity tensor is used, and for the Spalart-Allmaras model the diffusivity of its variable, :math:`1.5(\nu + \tilde\nu)`, which can exceed the eddy viscosity.
+where :math:`C` is ``DESIRED COURANT NUMBER`` (``hydrodynamics.desired_courant``; TELEMAC's default is 1), :math:`A` the area of the dual cell, :math:`L` the length of its boundary, :math:`g` the gravitational acceleration, :math:`h` the water depth and :math:`\mathbf{u}` the velocity. ``TIME STEP`` is then only the first and the largest time step. In a parallel run, all processes take the smallest time step of all of them. Diffusion adds a second condition, that of Fourier, from the viscosity and the size of the cells: with a turbulence model, the eddy viscosity often decides the time step in the wake of a structure. For Elder's model, the largest eigenvalue of its viscosity tensor is used, and for the Spalart-Allmaras model the diffusivity of its variable, :math:`1.5(\nu + \tilde\nu)`, which can exceed the eddy viscosity.
+
+**Courant number.** A case that does not set ``hydrodynamics.desired_courant`` runs the finite volumes at 0.7 and the finite elements at 0.3. TELEMAC's user manual recommends 0.9 for the finite volumes, and 0.7 keeps a margin below it. Because the time step is proportional to the Courant number, 0.7 takes 2.3 times fewer time steps than 0.3: on the Inn reach KB15 (128,000 nodes, 16 processes), the time step was 0.0057 s at 0.3 and 0.017 s at 0.9. Until version 1.8.1, aXqua wrote 0.3 for both kernels; a case that names its value keeps it.
 
 **Order in time.** ``FINITE VOLUME SCHEME TIME ORDER`` is 1 by default (explicit Euler), and aXqua leaves it there. A second order in time (2, a Newmark scheme with ``NEWMARK TIME INTEGRATION COEFFICIENT``) is available in TELEMAC; it halves the time step from the second step on.
 

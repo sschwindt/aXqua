@@ -346,6 +346,31 @@ def test_steering_finite_element_default_vs_finite_volume(tmp_path):
     assert "LAW OF FRICTION ON LATERAL BOUNDARIES" not in fv
 
 
+def test_the_courant_number_follows_the_kernel_unless_the_case_sets_it(tmp_path):
+    """Unset, 0.3 for the finite elements and 0.7 for the explicit finite volumes, whose time
+    step is proportional to it (the user, 2026-12-14); a value of the case wins in both."""
+    from axqua.boundary import LiquidBoundary
+    from axqua.steering import write_cas
+
+    cfg = _minimal_cfg(tmp_path)
+    liquids = [LiquidBoundary(index=1, kind="inflow", n_nodes=10),
+               LiquidBoundary(index=2, kind="outflow", n_nodes=10)]
+
+    def courant():
+        text = write_cas(cfg, liquids, inflow_q=47.0, outflow_wse=373.8,
+                         turbulence_model=1).read_text()
+        return [line for line in text.splitlines() if line.startswith("DESIRED COURANT")]
+
+    assert cfg.hydrodynamics.desired_courant is None
+    assert courant() == ["DESIRED COURANT NUMBER : 0.3"]
+    cfg.hydrodynamics.finite_volumes = True
+    assert courant() == ["DESIRED COURANT NUMBER : 0.7"]
+    cfg.hydrodynamics.desired_courant = 0.6
+    assert courant() == ["DESIRED COURANT NUMBER : 0.6"]
+    cfg.hydrodynamics.finite_volumes = False
+    assert courant() == ["DESIRED COURANT NUMBER : 0.6"]
+
+
 def _telemac_with_fv_kernel(folder, kernel_text):
     """A TELEMAC installation folder with its environment script and the FV kernel."""
     (folder / "configs").mkdir(parents=True)

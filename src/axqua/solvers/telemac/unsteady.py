@@ -99,14 +99,25 @@ def load_hydrograph(cfg: Config, liquids: list | None = None) -> hydraulics.Infl
             "needs a varying discharge; a constant Q is the steady case."
         )
     heat = cfg.heat.enabled
+    suspended = cfg.morphodynamics.suspended_classes
     inflow = None
     if liquids is not None:
         # the clock of the table is a setting of the heat, which no other run reads
         inflow = hydraulics.read_line_series(
-            Path(src), liquids, temperatures=heat,
+            Path(src), liquids, temperatures=heat, concentrations=suspended > 0,
             utc_offset=float(cfg.heat.inflow_utc_offset) if heat else 0.0)
     if inflow is None:
         inflow = hydraulics.read_inflow(Path(src), steady=False)
+    if inflow.concentrations and suspended > 1:
+        from axqua.core import errors
+
+        raise errors.ConfigError(
+            f"{Path(src).name} gives one suspended sediment concentration, and GAIA carries "
+            f"{suspended} classes in suspension ({', '.join(cfg.morphodynamics.tracer_names)}); "
+            "a concentration per class is not yet available",
+            subject="boundaries.inflow",
+            remedy="Keep one cohesive class (and suspended_load off for the sands), or remove "
+                   "the column SSC and set the inflow concentration with GAIA's keywords.")
     import numpy as np
 
     q = np.asarray(inflow.discharge, dtype=float)
@@ -119,6 +130,21 @@ def load_hydrograph(cfg: Config, liquids: list | None = None) -> hydraulics.Infl
             "supply a varying hydrograph (>=2 rows with changing Q) for an unsteady run."
         )
     return inflow
+
+
+def _first_concentration(inflow) -> float | None:
+    """The suspended sediment the inflow brings at the start (kg/m3, weighted by the discharge of its lines), None without a series."""
+    conc = getattr(inflow, "concentrations", None)
+    if not conc:
+        return None
+    import numpy as np
+
+    lines = getattr(inflow, "lines", None)
+    first = {i: float(np.asarray(c, dtype=float)[0]) for i, c in conc.items()}
+    if lines and sum(float(np.asarray(q)[0]) for q in lines.values()) > 0:
+        weights = {i: float(np.asarray(lines[i])[0]) for i in first}
+        return sum(first[i] * weights[i] for i in first) / sum(weights.values())
+    return sum(first.values()) / len(first)
 
 
 # Callable Q -> downstream WSE matching the outflow condition (None if free); one implementation for the build and the unsteady run.
@@ -323,6 +349,13 @@ def _prepare_forcing(cfg: Config, *, require_steady: bool = True, n_tracers: int
 
     liquids = _load_liquids(cfg)
     inflow = load_hydrograph(cfg, liquids)
+    if cfg.morphodynamics.suspended_classes or cfg.heat.enabled:
+        cli = cfg.model_path(cfg.boundary_cli)
+        if cli.is_file() and (mended := boundary.mend_tracer_codes(cli)):
+            log.warning("%s was built without tracers; %d liquid row(s) now prescribe the "
+                        "tracers at the inflow and let them leave at the outflow (code 5 and "
+                        "4), or no suspended sediment or temperature would enter the model",
+                        cli.name, mended)
     _warn_about_the_first_discharge(cfg, inflow)
     _synthesize_rating(cfg, inflow)
     wse_fn = _outflow_wse_fn(cfg)
@@ -360,7 +393,7 @@ def build_unsteady_case(cfg: Config, *, control_sections: bool = True,
     outflow_wse = wse_fn(q0) if wse_fn is not None else None
 
     sections = write_control_sections(cfg) if control_sections else None
-    gaia = steering.write_gaia_cas(cfg)
+    gaia = steering.write_gaia_cas(cfg, initial_concentration=_first_concentration(inflow))
     turb = _turbulence_model(cfg)
 
     # internal losing/gaining source regions (percolation) carry over to the
@@ -439,7 +472,7 @@ def build_unsteady_3d_case(cfg: Config, *,
     from axqua.solvers.telemac import threed
 
     liquids, inflow, liq, duration, _ = _prepare_forcing(cfg)
-    gaia = steering.write_gaia_cas(cfg)
+    gaia = steering.write_gaia_cas(cfg, initial_concentration=_first_concentration(inflow))
     setup = threed.build_3d_cas(
         cfg, unsteady=True, liquid_boundaries_file=liq.name, duration=duration,
         total_time_factor=total_time_factor, gaia_cas=gaia.name if gaia else None,

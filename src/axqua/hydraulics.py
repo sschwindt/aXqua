@@ -65,6 +65,8 @@ class Inflow:
     lines: "dict[int, np.ndarray] | None" = None           # m3/s
     temperatures: "dict[int, np.ndarray] | None" = None    # deg C
     origin: "pd.Timestamp | None" = None  # the first time stamp, in the clock of the table
+    # suspended sediment of each inflow line, in GAIA's unit kg/m3 (= g/l): the column SSC
+    concentrations: "dict[int, np.ndarray] | None" = None
 
     @property
     def varies(self) -> bool:
@@ -134,18 +136,38 @@ def _line_key(column) -> tuple[str, str] | None:
     words = re.split(r"[\s_]+", text.strip().lower())
     kind = {"q": "q", "discharge": "q", "abfluss": "q", "flow": "q",
             "t": "t", "temp": "t", "temperature": "t", "watertemperature": "t",
-            "tw": "t"}.get(words[0] if words else "")
+            "tw": "t", **{w: "c" for w in CONCENTRATION_WORDS}}.get(words[0] if words else "")
     if kind is None:
         return None
-    rest = [w for w in words[1:] if w not in ("m3/s", "m3s", "degc", "c", "water")]
+    rest = [w for w in words[1:] if w not in ("m3/s", "m3s", "degc", "c", "water", *CONCENTRATION_UNITS)]
     return kind, " ".join(rest)
 
 
+#: The first word of a column of suspended sediment (``SSC [g/m3]``, ``SSC Hauterive (mg/l)``).
+CONCENTRATION_WORDS = ("ssc", "conc", "concentration", "schwebstoff", "schwebstoffkonzentration")
+
+#: Units of a concentration column and their factor to GAIA's kg/m3, longest first, so that ``kg/m3`` is not read as ``g/m3``.
+CONCENTRATION_UNITS = {"kg/m3": 1.0, "kg/m³": 1.0, "mg/l": 1.0e-3, "g/m3": 1.0e-3, "g/m³": 1.0e-3,
+                       "g/l": 1.0}
+
+
+def concentration_factor(column) -> float | None:
+    """The factor from the unit a concentration column names to kg/m3, None where it names none.
+
+    A gauge reports suspended sediment in g/m3 or mg/l, GAIA computes in kg/m3 (= g/l): a factor of 1000 that nobody sees in a map of the result, so the column must say which it is.
+    """
+    text = str(column).lower().replace(" ", "")
+    return next((factor for unit, factor in CONCENTRATION_UNITS.items() if unit in text), None)
+
+
 def read_line_series(path: Path, liquids, *, temperatures: bool = False,
+                     concentrations: bool = False,
                      utc_offset: float = 0.0) -> Inflow | None:
     """The hydrograph table with columns per inflow line, or None where it has none.
 
     A line is named by the column ``Name`` of the liquid-boundary layer or by its number in TELEMAC (``liquid-boundaries.json``). Either every inflow line has a discharge column or the table holds the discharge of the reach; with *temperatures*, every inflow line needs a temperature, its own or one for all lines. The one column of a kind that names no inflow line (``Q_Oberaudorf``) is of the reach where there is one inflow line or the lines have no names; elsewhere it may be a misspelled name and is an error. Missing values are interpolated in time.
+
+    With *concentrations* (GAIA carries a suspended class), a column ``SSC`` with its unit (``SSC [g/m3]``, ``SSC <name of the line> [mg/l]``) gives the suspended sediment of the inflow, converted to kg/m3; every inflow line needs one, its own or one for all, where the table has any. A table without one leaves the inflow concentration to GAIA's keywords.
 
     *utc_offset* is the offset of the table's clock from UTC in hours (``heat.inflow_utc_offset``), the clock of ``origin``; it moves stamps with a zone of their own into that clock (:func:`axqua.heat.forcing.parse_times`).
 
@@ -187,7 +209,8 @@ def read_line_series(path: Path, liquids, *, temperatures: bool = False,
         return [column for key, column in columns.items()
                 if key[0] == kind and key[1] and column not in own]
 
-    if (not temperatures and not any(series("q", lb) for lb in inflows)
+    sediment = concentrations and any(key[0] == "c" for key in columns)
+    if (not temperatures and not sediment and not any(series("q", lb) for lb in inflows)
             and len(unmatched("q")) < 2):
         # a plain hydrograph (Q, or one column such as Q_Oberaudorf): read_inflow's table;
         # two or more columns of lines that match none are an error below, not a sum
@@ -234,7 +257,8 @@ def read_line_series(path: Path, liquids, *, temperatures: bool = False,
     # the one column of a kind that names no inflow line (Q_Oberaudorf) is of the reach, where
     # no misspelled name can be the cause: one inflow line, or lines without names
     if len(inflows) == 1 or not any(lb.name for lb in inflows):
-        for kind in ("q", "t") if temperatures else ("q",):
+        kinds = ["q"] + (["t"] if temperatures else []) + (["c"] if sediment else [])
+        for kind in kinds:
             named = [key for key in columns if key[0] == kind and key[1]]
             if ((kind, "") not in columns and len(named) == 1
                     and not any(series(kind, lb) for lb in inflows)):
@@ -273,9 +297,30 @@ def read_line_series(path: Path, liquids, *, temperatures: bool = False,
                              f"{stray('t')}")
         temps = {lb.index: values(own[lb.index], f"the temperature of {label(lb)}")
                  for lb in inflows}
+    conc = None
+    if sediment:
+        own = {lb.index: series("c", lb) or columns.get(("c", "")) for lb in inflows}
+        missing = [label(lb) for lb in inflows if own[lb.index] is None]
+        if missing:
+            raise ValueError(f"{path.name}: no suspended sediment for {', '.join(missing)}; "
+                             "add a column SSC <name of the line> [g/m3], or one column SSC "
+                             f"[g/m3] for all{stray('c')}")
+        conc = {}
+        for lb in inflows:
+            column = own[lb.index]
+            factor = concentration_factor(column)
+            if factor is None:
+                raise ValueError(f"{path.name}: the column {column!r} names no unit; write the "
+                                 "unit of the suspended sediment into its name: SSC [g/m3], "
+                                 "[mg/l], [kg/m3] or [g/l]")
+            data = values(column, f"the suspended sediment of {label(lb)}") * factor
+            if np.any(data < 0):
+                raise ValueError(f"{path.name}: the column {column!r} holds a negative "
+                                 "concentration")
+            conc[lb.index] = data
     return Inflow(times_s=seconds - seconds[0], discharge=total,
                   steady_value=float(np.mean(total)), lines=lines, temperatures=temps,
-                  origin=origin)
+                  origin=origin, concentrations=conc)
 
 
 def read_rating_pairs(path: Path):

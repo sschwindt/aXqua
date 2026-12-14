@@ -136,7 +136,7 @@ dem_of_difference:
 
 ground_truth:
   # FlowTracker2 campaigns with corrected DGPS positions (delivered 2026-10-14), one
-  # folder per campaign under user-sources/ground-truth/flowtracker/: the point layer
+  # folder per campaign under user-sources/ground-truth/hydraulics/: the point layer
   # (one point per reading, several readings per vertical, EPSG:25832) and the
   # summary workbook it was exported from (the 2025 and March 2026 workbooks hold
   # both gravel bars, KB8 and KB15). See the README there.
@@ -150,7 +150,7 @@ ground_truth:
   sources:
     - category: hydraulics
       kind: points
-      positions: user-sources/ground-truth/flowtracker/Sep25/KB8_Sep25.gpkg
+      positions: user-sources/ground-truth/hydraulics/Sep25/KB8_Sep25.gpkg
       profile: log-profile
 
 calibration:
@@ -176,19 +176,19 @@ calibration:
       sources:
         - category: hydraulics
           kind: points
-          positions: user-sources/ground-truth/flowtracker/Nov25/KB8_Nov25.gpkg
+          positions: user-sources/ground-truth/hydraulics/Nov25/KB8_Nov25.gpkg
           profile: log-profile
     - name: March 2026
       prescribed_flowrate: 47.0   # [m3/s]
       sources:
         - category: hydraulics
           kind: points
-          positions: user-sources/ground-truth/flowtracker/Mar26/KB8_Mar26.gpkg
+          positions: user-sources/ground-truth/hydraulics/Mar26/KB8_Mar26.gpkg
           profile: log-profile
     - name: August 2026
       prescribed_flowrate: 53.9   # [m3/s]
       sources:
         - category: hydraulics
           kind: points
-          positions: user-sources/ground-truth/flowtracker/Aug26/KB8_Aug26.gpkg
+          positions: user-sources/ground-truth/hydraulics/Aug26/KB8_Aug26.gpkg
           profile: log-profile

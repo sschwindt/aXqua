@@ -16,6 +16,9 @@ Case file
 ``using the pre-rename artifact folder hydromate-case/``
     The case was built with an earlier version, in which the output folder had another name. aXqua continues to use the existing folder. Rename the folder to ``axqua-case`` when no job of this case is running.
 
+``morphodynamics.enabled but no geodata.dem_target / dem_of_difference``
+    The case couples GAIA, and no measured bed change is given to compare the computed one with. The simulation runs; its bed change cannot be checked against a survey. Enter a second terrain model or a DEM of difference where the reach has a reliable one (:ref:`case-morphodynamics`). A reach whose surveyed bed change is a measurement artifact needs none.
+
 Preprocessing
 -------------
 
@@ -38,7 +41,7 @@ Preprocessing
     The finite volume method was selected together with another turbulence model, and the TELEMAC of the case was installed without aXqua's changes, whose finite volumes run every turbulence model. aXqua uses the constant viscosity model instead. Install TELEMAC again with the installer of aXqua, which applies the changes by default (:ref:`simulation-engines`), or select finite elements (:ref:`preprocessing-telemac-choices`).
 
 ``morphodynamics.enabled but neither bedload nor suspended_load is on``
-    The morphodynamic simulation would not transport any sediment. Enable at least one transport mode (:ref:`help-morphodynamics-telemac`).
+    The morphodynamic simulation would not transport any sediment: no class is cohesive, which GAIA always carries in suspension, and neither transport mode is on. Enable at least one transport mode (:ref:`help-morphodynamics-telemac`).
 
 Simulations
 -----------
@@ -51,6 +54,9 @@ Simulations
 
 ``GRACJG: EXCEEDING MAXIMUM ITERATIONS`` (in the TELEMAC listing)
     A linear solver of TELEMAC did not reach its accuracy within the allowed number of iterations. During the filling of a dry reach, this message is common and harmless, provided that it disappears once the reach is filled. If it persists until the end of the run, the result should not be used.
+
+``boundaries.cli was built without tracers; ... liquid row(s) now prescribe the tracers``
+    The case was built without GAIA's suspended classes or the water temperature, which were switched on afterwards for the unsteady run. Its boundary file declared the inflow a wall for tracers, so that no suspended sediment or heat could have entered the model. aXqua changes the tracer code of the inflow and outflow rows in ``boundaries.cli`` and keeps everything else of the file. No action is required.
 
 ``no 2D result at ...: the OpenFOAM case will use a flat lid and a cold start``
     The OpenFOAM model is built without a TELEMAC warm-up, which increases its computing time considerably. Run the steady TELEMAC simulation first (:ref:`warm-up-concept`).

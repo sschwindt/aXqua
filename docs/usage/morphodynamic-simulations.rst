@@ -90,6 +90,16 @@ Significant bed changes occur during floods. A morphodynamic simulation is there
 
 The GAIA results are written next to the hydraulic results. The variable for the bed change is the cumulated bed evolution.
 
+**Suspended sediment at the inflow.** Where GAIA carries a class in suspension (a cohesive class, or a non-cohesive one with ``suspended_load``), the time series may give the concentration of the inflowing water in a column ``SSC`` whose name holds its unit: ``SSC [g/m3]``, ``SSC [mg/l]``, ``SSC [kg/m3]`` or ``SSC [g/l]``, for example the record of a gauge upstream moved by the travel time to the reach. aXqua converts it to the kg/m³ of GAIA and prescribes it at every inflow line, or with ``SSC <name of the line>`` per line, and the water of the reach holds the first value at the start of the run. A column without a unit is refused, because the two units of gauge records and of GAIA differ by a factor of 1000. Without the column, GAIA takes the inflow concentration from its own keywords. The concentration in the reach is written to the results file of TELEMAC-2D, one variable per suspended class (``COH SEDIMENT1`` for the first cohesive class), because GAIA computes the suspended classes as tracers of TELEMAC-2D. One column for several suspended classes is not yet available in this version.
+
+.. code-block:: text
+
+   time,Q [m3/s],SSC [g/m3]
+   2026-02-24 00:00,42.2,29
+   2026-02-24 00:15,42.2,24
+
+A measured bed change (``geodata.dem_target`` or ``geodata.dem_of_difference``, :ref:`case-morphodynamics`) is the reference that a computed bed change is compared with. A simulation runs without it, and the log says that its bed change has no reference.
+
 .. note::
 
    The grain size classes are entered by hand. The automatic derivation of the classes from measured grain size distributions is not yet available in this version.

@@ -1284,10 +1284,11 @@ class Hydrodynamics:
     # run); raise it toward ~0.9 to march to steady state in fewer steps, or raise
     # n_time_steps if a run has not converged within the budget.
     variable_timestep: bool = True
-    # 0.30 is a conservative, explosion-safe Courant target for the wetting/drying
-    # steady march with k-epsilon on the fine channel mesh; raise it toward ~0.6-0.9
-    # to reach steady state in fewer steps once a case is known to be stable.
-    desired_courant: float = 0.30
+    # the target Courant number; unset, it is FE_COURANT (0.30) for the finite elements and
+    # FV_COURANT (0.70) for the finite volumes (Hydrodynamics.courant, since 2026-12-14; it was
+    # 0.30 for both). Raise it toward ~0.6-0.9 to reach steady state in fewer steps once a
+    # case is known to be stable.
+    desired_courant: float | None = None
     # discretization: the classic finite-element kernel is the DEFAULT - it supports
     # the k-epsilon / Spalart-Allmaras / Smagorinski turbulence closures auto-selected
     # by turbulence_model below (the solver/* and tidal-flats keywords then apply).
@@ -1400,6 +1401,23 @@ class Hydrodynamics:
     les_bed_coefficient: float = 0.0667
     velocity_diffusivity: float | None = None   # eddy viscosity [m2/s]; auto from U for model 1
     extra_keywords: dict[str, Any] = field(default_factory=dict)  # raw .cas overrides
+
+    @property
+    def courant(self) -> float:
+        """The ``DESIRED COURANT NUMBER`` of the runs: ``desired_courant`` where the case sets it, else :data:`FE_COURANT` for the finite elements and :data:`FV_COURANT` for the finite volumes."""
+        if self.desired_courant is not None:
+            return float(self.desired_courant)
+        return FV_COURANT if self.finite_volumes else FE_COURANT
+
+
+#: The Courant number of a finite-element run whose case sets none: a conservative target for
+#: the wetting and drying of the steady march with k-epsilon on a fine channel mesh.
+FE_COURANT = 0.30
+#: The Courant number of a finite-volume run whose case sets none. The finite volumes are
+#: explicit, so their time step is proportional to it; TELEMAC's user manual recommends 0.9 for
+#: them (TELEMAC-2D, chapter 7), and 0.7 keeps a margin below that (the user, 2026-12-14). Inn
+#: KB15, 16 processes: 0.0057 s at 0.3, 0.017 s at 0.9.
+FV_COURANT = 0.70
 
 
 def class_fractions(classes: list[dict]) -> list[float] | None:
@@ -3070,14 +3088,16 @@ class Config:
             )
 
     def _check_bed_change_data(self) -> None:
-        # a hydrology case is not calibrated, so it needs no measured bed change
+        # A note, not an error (2026-12-14): the measured bed change is a reference for the
+        # result, not an input of the run, and a GAIA run without one is a legitimate
+        # scenario (the Inn flood runs with fine sediment, a reach whose bed change is no
+        # ground truth at all, such as the Isar). A hydrology case is not calibrated.
         if self.morphodynamics.enabled and not self.hydrology_mode \
                 and self.geodata.dem_target is None \
                 and self.geodata.dem_of_difference is None:
-            raise ValueError(
-                "morphodynamics.enabled but no geodata.dem_target / dem_of_difference "
-                "provided for topographic-change calibration data."
-            )
+            log.warning("morphodynamics.enabled but no geodata.dem_target / dem_of_difference: "
+                        "the bed change of the GAIA run has no measured reference to be "
+                        "compared with")
 
     def _check_difference_data(self) -> None:
         if self.dem_of_difference.enabled and self.geodata.dem_target is None \

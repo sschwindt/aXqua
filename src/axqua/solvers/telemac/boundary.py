@@ -855,6 +855,36 @@ def write_cli(cfg: Config, mesh: Mesh) -> tuple[Path, list[LiquidBoundary]]:
     return path, liquids
 
 
+def mend_tracer_codes(path: str | Path) -> int:
+    """Give the liquid rows of a ``.cli`` the tracer codes that carried tracers need; returns how many rows changed.
+
+    :func:`write_cli` writes them only where the case carried tracers when it was built, and the hydrograph run reuses the file of the build: a case built without GAIA's suspended classes or the water temperature, and switched to one afterwards, kept the code of a wall (2) at its inflow, so TELEMAC let no sediment in and none out, without a message. An inflow row (prescribed velocity or discharge, LIUBOR 5 or 6) gets 5, every other liquid row 4; walls (2 2 2) keep theirs.
+    """
+    path = Path(path)
+    rows, changed = [], 0
+    for line in path.read_text().splitlines():
+        parts = line.split("#", 1)
+        tokens = parts[0].split()
+        if len(tokens) >= 13 and tokens[:3] != ["2", "2", "2"]:
+            want = "5" if tokens[1] in ("5", "6") else "4"
+            if tokens[7] != want:
+                # the 8th column is LITBOR; rewrite it in place and keep the rest of the row
+                fields = parts[0].split(" ")
+                seen = -1
+                for k, field in enumerate(fields):
+                    if field:
+                        seen += 1
+                        if seen == 7:
+                            fields[k] = want
+                            break
+                line = " ".join(fields) + ("#" + parts[1] if len(parts) > 1 else "")
+                changed += 1
+        rows.append(line)
+    if changed:
+        path.write_text("\n".join(rows) + "\n")
+    return changed
+
+
 # Public since the OpenFOAM extension classifies its lateral faces against the very
 # same lines that drive the .cli; the underscore spellings stay as aliases.
 _load_liquid_lines = liquid_lines
