@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/_modules/axqua/config.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=8b812af4"></script>
+      <script src="../../_static/documentation_options.js?v=3d928570"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -168,6 +168,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../usage/batch-processing.html#a-sequence-of-steps">Une séquence d’étapes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/batch-processing.html#detach-jobs-continue-without-qgis">Détachement : Les tâches se poursuivent sans QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Séquences avec le concepteur du modèle QGIS</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../usage/simulation-engines.html">Moteurs de simulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../usage/simulation-engines.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../usage/simulation-engines.html#openfoam">Ouvrir</a></li>
 </ul>
 </li>
 </ul>
@@ -379,6 +384,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">MISSING</span><span class="p">,</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">fields</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
@@ -486,6 +492,79 @@
 
 
 
+<span class="c1">#: Where a run computes (``telemac.device``, ``openfoam.device``).</span>
+<span class="n">DEVICES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"cpu"</span><span class="p">,</span> <span class="s2">"gpu"</span><span class="p">)</span>
+
+<span class="c1">#: ``EQUATIONS : 'SAINT-VENANT FV'`` in a TELEMAC-2D steering file (any spacing, ``=`` or</span>
+<span class="c1">#: ``:``, quotes or none, and the French name ``EQUATIONS : 'SAINT-VENANT VF'``).</span>
+<span class="n">_FV_EQUATIONS</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s2">"^\s*EQUATIONS\s*[:=]\s*['</span><span class="se">\"</span><span class="s2">]?\s*SAINT-VENANT\s+(FV|VF)\b"</span><span class="p">,</span>
+    <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span> <span class="o">|</span> <span class="n">re</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_steering_text</span><span class="p">(</span><span class="n">cas_text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""*cas_text* without its comments (``/`` starts one)."""</span>
+    <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">cas_text</span><span class="o">.</span><span class="n">splitlines</span><span class="p">())</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_steering_integer</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">keyword</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">found</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">rf</span><span class="s2">"^\s*</span><span class="si">{</span><span class="n">re</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">keyword</span><span class="p">)</span><span class="si">}</span><span class="s2">\s*[:=]\s*(-?\d+)\b"</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span>
+                      <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span> <span class="o">|</span> <span class="n">re</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">found</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span> <span class="k">if</span> <span class="n">found</span> <span class="k">else</span> <span class="kc">None</span>
+
+
+<div class="viewcode-block" id="finite_volume_steering">
+<a class="viewcode-back" href="../../code/configuration.html#axqua.config.finite_volume_steering">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">finite_volume_steering</span><span class="p">(</span><span class="n">cas_text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether the steering file *cas_text* runs TELEMAC-2D in finite volumes."""</span>
+    <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">_FV_EQUATIONS</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">_steering_text</span><span class="p">(</span><span class="n">cas_text</span><span class="p">)))</span></div>
+
+
+
+<div class="viewcode-block" id="gpu_kernel_steering">
+<a class="viewcode-back" href="../../code/configuration.html#axqua.config.gpu_kernel_steering">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">gpu_kernel_steering</span><span class="p">(</span><span class="n">cas_text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether the GPU kernels of aXqua's patched TELEMAC compute the run of *cas_text*.</span>
+
+<span class="sd">    Finite volumes with the HLLC scheme (``FINITE VOLUME SCHEME : 5``) and the first</span>
+<span class="sd">    hydrostatic reconstruction (``OPTION OF THE HYDROSTATIC RECONSTRUCTION`` 1, also</span>
+<span class="sd">    where the file leaves it out): the kernels share their arrays on the device and run</span>
+<span class="sd">    together or not at all, and only the flux kernel of that scheme exists</span>
+<span class="sd">    (``FVG_INIT`` of ``fv_gpu.f``). The hydrology mode, which writes the reconstruction</span>
+<span class="sd">    2, therefore keeps the processor cores.</span>
+<span class="sd">    """</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">_steering_text</span><span class="p">(</span><span class="n">cas_text</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="nb">bool</span><span class="p">(</span><span class="n">_FV_EQUATIONS</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>
+            <span class="ow">and</span> <span class="n">_steering_integer</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="s2">"FINITE VOLUME SCHEME"</span><span class="p">)</span> <span class="o">==</span> <span class="mi">5</span>
+            <span class="ow">and</span> <span class="n">_steering_integer</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="s2">"OPTION OF THE HYDROSTATIC RECONSTRUCTION"</span><span class="p">)</span>
+            <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="telemac_processes">
+<a class="viewcode-back" href="../../code/configuration.html#axqua.config.telemac_processes">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">telemac_processes</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The processes of the TELEMAC runs HydroBayesCal starts for the case *cfg*.</span>
+
+<span class="sd">    HydroBayesCal launches TELEMAC itself, not through aXqua's launcher, so the one</span>
+<span class="sd">    process of the GPU (:meth:`TelemacEnv.computes_on_gpu`) is decided here: one where</span>
+<span class="sd">    TELEMAC-2D computes the case's finite volumes on the GPU, else *count* or</span>
+<span class="sd">    ``telemac.n_processors``.</span>
+<span class="sd">    """</span>
+    <span class="n">telemac</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">telemac</span>
+    <span class="n">hydro</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="s2">"hydrodynamics"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">telemac</span><span class="p">,</span> <span class="s2">"gpu_without_mpi"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mi">1</span>                    <span class="c1"># a build for the GPU without MPI (AMD): every run</span>
+    <span class="k">if</span> <span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">telemac</span><span class="p">,</span> <span class="s2">"on_gpu"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span> <span class="ow">and</span> <span class="n">telemac</span><span class="o">.</span><span class="n">solver</span> <span class="o">==</span> <span class="s2">"telemac2d"</span>
+            <span class="ow">and</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">hydro</span><span class="p">,</span> <span class="s2">"finite_volumes"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">hydro</span><span class="p">,</span> <span class="s2">"finite_volume_scheme"</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span> <span class="o">==</span> <span class="mi">5</span>
+            <span class="ow">and</span> <span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="s2">"hydrology_mode"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)):</span>
+        <span class="c1"># the steering file of the calibration is the river case's (gpu_kernel_steering)</span>
+        <span class="k">return</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">count</span> <span class="ow">or</span> <span class="n">telemac</span><span class="o">.</span><span class="n">n_processors</span> <span class="ow">or</span> <span class="mi">1</span><span class="p">)</span></div>
+
+
+
 <div class="viewcode-block" id="TelemacEnv">
 <a class="viewcode-back" href="../../code/configuration.html#axqua.config.TelemacEnv">[docs]</a>
 <span class="nd">@dataclass</span>
@@ -514,6 +593,62 @@
     <span class="c1"># axqua runs in; ``AXQUA_TELEMAC_PYTHON`` overrides it per machine</span>
     <span class="c1"># without editing the config.</span>
     <span class="n">solver_python</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1">#: Where the finite volumes of TELEMAC-2D compute: ``cpu`` (on ``n_processors``</span>
+    <span class="c1">#: processes, with the installation of ``pysource``) or ``gpu`` (one process whose</span>
+    <span class="c1">#: finite-volume kernels run on the graphics card, with the installation of</span>
+    <span class="c1">#: ``gpu_pysource``: aXqua's patched TELEMAC compiled for the GPU). With ``gpu`` every</span>
+    <span class="c1">#: TELEMAC run of the case uses that installation; a run in finite volumes with</span>
+    <span class="c1">#: TELEMAC-2D runs on one process, any other run (finite elements, TELEMAC-3D) keeps</span>
+    <span class="c1">#: ``n_processors`` on the processor cores (:meth:`computes_on_gpu`).</span>
+    <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"cpu"</span>
+    <span class="c1">#: The environment script of the TELEMAC built for the GPU</span>
+    <span class="c1">#: (``configs/pysource.axqua-fv-gpu.sh``). A setting of the computer, like</span>
+    <span class="c1">#: ``pysource``: the profile's ``telemac_gpu`` entry outranks it.</span>
+    <span class="n">gpu_pysource</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1">#: How this computer enters the installation of ``gpu_pysource``, from the profile's</span>
+    <span class="c1">#: ``telemac_gpu`` entry where the case names none.</span>
+    <span class="n">gpu_environment</span><span class="p">:</span> <span class="n">Environment</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">Environment</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_gpu</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Whether the case asks for the GPU (``device: gpu``)."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span> <span class="o">==</span> <span class="s2">"gpu"</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">active_pysource</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The environment script every TELEMAC run of the case enters."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">gpu_pysource</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">on_gpu</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">pysource</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">active_environment</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Environment</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""How every TELEMAC run of the case enters :attr:`active_pysource`."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">gpu_environment</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">on_gpu</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">environment</span>
+
+<div class="viewcode-block" id="TelemacEnv.computes_on_gpu">
+<a class="viewcode-back" href="../../code/configuration.html#axqua.config.TelemacEnv.computes_on_gpu">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">computes_on_gpu</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cas_text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">solver</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Whether the run of the steering file *cas_text* computes on the GPU.</span>
+
+<span class="sd">        Only TELEMAC-2D in finite volumes with the HLLC scheme and the first hydrostatic</span>
+<span class="sd">        reconstruction has GPU kernels (:func:`gpu_kernel_steering`), and they compute</span>
+<span class="sd">        on one process only (they are off in a parallel run, whose subdomains would not</span>
+<span class="sd">        see each other's copies on the device). The steering file decides, not</span>
+<span class="sd">        ``hydrodynamics.finite_volumes``: the hydrology mode chooses its kernel per run.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">on_gpu</span> <span class="ow">and</span> <span class="p">(</span><span class="n">solver</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">solver</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"telemac2d"</span>
+                <span class="ow">and</span> <span class="n">gpu_kernel_steering</span><span class="p">(</span><span class="n">cas_text</span><span class="p">))</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">gpu_without_mpi</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Whether the case runs on a build for the GPU that has no MPI (AMD's amdflang</span>
+<span class="sd">        brings none): every TELEMAC run of the case then computes on one process."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">on_gpu</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.installation</span><span class="w"> </span><span class="kn">import</span> <span class="n">telemac_without_mpi</span>
+
+        <span class="k">return</span> <span class="n">telemac_without_mpi</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gpu_environment</span><span class="p">,</span> <span class="s2">"setup_script"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+                                   <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">gpu_pysource</span><span class="p">)</span>
 
 <div class="viewcode-block" id="TelemacEnv.validate">
 <a class="viewcode-back" href="../../code/configuration.html#axqua.config.TelemacEnv.validate">[docs]</a>
@@ -528,12 +663,30 @@
 <span class="w">        </span><span class="sd">"""What the case chooses. Separate from the installation, which is a fact about</span>
 <span class="sd">        the computer: an editor of the case checks this and not that."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">solver</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"telemac2d"</span><span class="p">,</span> <span class="s2">"telemac3d"</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"telemac.solver must be telemac2d|telemac3d, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">solver</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span></div>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"telemac.solver must be telemac2d|telemac3d, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">solver</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">DEVICES</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"telemac.device must be 'cpu' or 'gpu', got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="TelemacEnv.validate_installation">
 <a class="viewcode-back" href="../../code/configuration.html#axqua.config.TelemacEnv.validate_installation">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">validate_installation</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">on_gpu</span><span class="p">:</span>
+            <span class="c1"># only where it is used: a case set to the processor cores loads on a computer</span>
+            <span class="c1"># whose profile names a GPU installation that is not there (any longer)</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">gpu_pysource</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
+                    <span class="s2">"telemac.device is gpu, but no TELEMAC built for the GPU is named. "</span>
+                    <span class="s2">"Point telemac.gpu_pysource (or telemac_gpu in the profile) at the "</span>
+                    <span class="s2">"environment script of that build, e.g. "</span>
+                    <span class="s2">"~/opt/telemac-fv/configs/pysource.axqua-fv-gpu.sh, or set "</span>
+                    <span class="s2">"telemac.device: cpu."</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">Path</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gpu_pysource</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+                <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"the TELEMAC installation for the GPU was not found: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">gpu_pysource</span><span class="si">}</span><span class="s2">. "</span>
+                    <span class="s2">"Point telemac.gpu_pysource (or telemac_gpu in the profile) at the "</span>
+                    <span class="s2">"environment script of the build for the GPU."</span><span class="p">)</span>
+            <span class="k">return</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">pysource</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="c1"># Unset is its own mistake and deserves its own sentence: Path(None) raises</span>
             <span class="c1"># a TypeError from pathlib that says nothing about the configuration.</span>
@@ -1621,9 +1774,12 @@
     <span class="c1"># the k-epsilon / Spalart-Allmaras / Smagorinski turbulence closures auto-selected</span>
     <span class="c1"># by turbulence_model below (the solver/* and tidal-flats keywords then apply).</span>
     <span class="c1"># Set finite_volumes=True for the HLLC finite-volume kernel instead - robust for</span>
-    <span class="c1"># transcritical wetting/drying flow on steep terrain, but it accepts ONLY</span>
-    <span class="c1"># turbulence model 1 (constant viscosity). finite_volume_scheme 5 = HLLC Riemann</span>
-    <span class="c1"># solver, fv_space_order 2 = 2nd-order (MUSCL).</span>
+    <span class="c1"># transcritical wetting/drying flow on steep terrain. TELEMAC as released accepts</span>
+    <span class="c1"># only turbulence model 1 (constant viscosity) there; with aXqua's changes, which its</span>
+    <span class="c1"># installer applies by default, every model runs (steering.fv_turbulence). A new case</span>
+    <span class="c1"># (axqua case new, the template) sets it true (the user's decision of 2026-12-11);</span>
+    <span class="c1"># the default stays false, so a case that does not set it keeps finite elements.</span>
+    <span class="c1"># finite_volume_scheme 5 = HLLC Riemann solver, fv_space_order 2 = 2nd-order (MUSCL).</span>
     <span class="n">finite_volumes</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
     <span class="n">finite_volume_scheme</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">5</span>      <span class="c1"># 0 Roe, 1 kinetic, 3 Zokagoa, 4 Tchamen, 5 HLLC, 6 WAF</span>
     <span class="n">fv_space_order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span>
@@ -1707,7 +1863,8 @@
     <span class="c1"># A literal int or name (1 const-visc, 3 k-epsilon, 4 Smagorinski, 5 mixing length,</span>
     <span class="c1"># 6 Spalart-Allmaras) overrides the auto choice. Spalart-Allmaras is never chosen</span>
     <span class="c1"># automatically: in TELEMAC-2D it has no turbulence from the bed and suits a flume</span>
-    <span class="c1"># no wider than ten depths, not a river. NOTE: finite volumes accept ONLY model 1.</span>
+    <span class="c1"># no wider than ten depths, not a river. NOTE: the finite volumes of TELEMAC as</span>
+    <span class="c1"># released accept ONLY model 1 (aXqua's changes to TELEMAC run every model).</span>
     <span class="n">turbulence_model</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"auto"</span>
     <span class="c1"># mean-flow velocity guess [m/s], used for the constant eddy viscosity of model 1.</span>
     <span class="n">initial_velocity_guess</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
@@ -2632,6 +2789,10 @@
 
 
 
+<span class="c1">#: Where an OpenFOAM run computes (``openfoam.device``), and TELEMAC's finite volumes</span>
+<span class="c1">#: (``telemac.device``); defined above :class:`TelemacEnv`.</span>
+
+
 <div class="viewcode-block" id="OpenFoam">
 <a class="viewcode-back" href="../../code/configuration.html#axqua.config.OpenFoam">[docs]</a>
 <span class="nd">@dataclass</span>
@@ -2663,6 +2824,22 @@
     <span class="c1"># because the Foundation OpenFOAM axqua targets has no native Windows build.</span>
     <span class="n">environment</span><span class="p">:</span> <span class="n">Environment</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">Environment</span><span class="p">)</span>
     <span class="n">n_processors</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="c1">#: Where interFoam computes: ``cpu`` (on ``n_processors`` processor cores, with the</span>
+    <span class="c1">#: installation of ``bashrc``) or ``gpu`` (one process that offloads to the GPU, with</span>
+    <span class="c1">#: the installation of ``gpu_bashrc``: OpenFOAM's GPU branch, compiled for the GPU</span>
+    <span class="c1">#: together with Olsen's solvers and the library of the BAW). Honored by the</span>
+    <span class="c1">#: OpenFOAM run, the fine sediment run and the mesh study; the calibration runs on</span>
+    <span class="c1">#: the processor cores, because HydroBayesCal starts its runs with ``bashrc``.</span>
+    <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"cpu"</span>
+    <span class="c1">#: The environment script of the OpenFOAM built for the GPU (``shell-rc.sh`` of</span>
+    <span class="c1">#: ``install.py --gpu``). A setting of the computer, like ``bashrc``: the profile's</span>
+    <span class="c1">#: ``openfoam_gpu`` entry outranks it.</span>
+    <span class="n">gpu_bashrc</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1">#: How this computer enters the installation of ``gpu_bashrc`` (WSL and its</span>
+    <span class="c1">#: distribution on Windows), from the profile's ``openfoam_gpu`` entry where the case</span>
+    <span class="c1">#: names none. Its own, not that of ``environment``: the two installations may live</span>
+    <span class="c1">#: in different places.</span>
+    <span class="n">gpu_environment</span><span class="p">:</span> <span class="n">Environment</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">Environment</span><span class="p">)</span>
     <span class="c1">#: ``interFoam`` (algebraic VOF with interface compression) or ``interIsoFoam``</span>
     <span class="c1">#: (isoAdvector, geometric interface advection). ESI v2406 only for the latter.</span>
     <span class="n">solver</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"interFoam"</span>
@@ -2884,10 +3061,28 @@
     <span class="c1"># collapsing the time step. None -&gt; 5x the expected water velocity.</span>
     <span class="n">air_velocity_cap</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 
+<div class="viewcode-block" id="OpenFoam.validate_choice">
+<a class="viewcode-back" href="../../code/configuration.html#axqua.config.OpenFoam.validate_choice">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_choice</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">free_surface</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The device the case chooses, without the installation, which the check of a</span>
+<span class="sd">        job's environment asks about. The rule on the solver holds for the free-surface</span>
+<span class="sd">        model only (*free_surface*): the fine sediment run computes with sediDriftFoam2,</span>
+<span class="sd">        whatever ``solver`` says (code review of 2026-12-12)."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">DEVICES</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"openfoam.device must be 'cpu' or 'gpu', got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">free_surface</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span> <span class="o">==</span> <span class="s2">"gpu"</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">solver</span> <span class="o">!=</span> <span class="s2">"interFoam"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"openfoam.device: gpu runs interFoam only, not </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">solver</span><span class="si">}</span><span class="s2">: OpenFOAM's "</span>
+                <span class="s2">"GPU branch offloads MULES, the interface algorithm of interFoam, and "</span>
+                <span class="s2">"neither isoAdvector nor potentialFreeSurfaceFoam. Use solver: interFoam, "</span>
+                <span class="s2">"or device: cpu."</span><span class="p">)</span></div>
+
+
 <div class="viewcode-block" id="OpenFoam.validate">
 <a class="viewcode-back" href="../../code/configuration.html#axqua.config.OpenFoam.validate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">pre_run</span><span class="o">.</span><span class="n">validate</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">validate_choice</span><span class="p">()</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"vof"</span><span class="p">,</span> <span class="s2">"rigid-lid"</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"openfoam.mode must be 'vof' or 'rigid-lid', got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
@@ -2959,7 +3154,15 @@
                 <span class="sa">f</span><span class="s2">"OpenFOAM bashrc not found: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">bashrc</span><span class="si">}</span><span class="s2">. Point openfoam.bashrc at "</span>
                 <span class="s2">"the etc/bashrc of your install (e.g. "</span>
                 <span class="s2">"/opt/openfoam9/etc/bashrc)."</span>
-            <span class="p">)</span></div>
+            <span class="p">)</span>
+        <span class="c1"># only where it is used: a case set to the processor cores loads on a computer</span>
+        <span class="c1"># whose solvers.yml names a GPU installation that is not there (any longer)</span>
+        <span class="k">if</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span> <span class="o">==</span> <span class="s2">"gpu"</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">gpu_bashrc</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                <span class="ow">and</span> <span class="ow">not</span> <span class="n">Path</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gpu_bashrc</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">()):</span>
+            <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"the OpenFOAM installation for the GPU was not found: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">gpu_bashrc</span><span class="si">}</span><span class="s2">. "</span>
+                <span class="s2">"Point openfoam.gpu_bashrc (or openfoam_gpu in the profile) at the "</span>
+                <span class="s2">"shell-rc.sh of the build for the GPU."</span><span class="p">)</span></div>
 </div>
 
 
@@ -3627,6 +3830,17 @@
     <span class="n">tdict</span><span class="p">[</span><span class="s2">"pysource"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_t</span><span class="o">.</span><span class="n">path</span> <span class="k">if</span> <span class="n">_t</span> <span class="k">else</span> <span class="n">_resolve</span><span class="p">(</span><span class="n">cfg_dir</span><span class="p">,</span> <span class="n">tdict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pysource"</span><span class="p">))</span>
     <span class="n">tdict</span><span class="p">[</span><span class="s2">"environment"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_machine_environment</span><span class="p">(</span>
         <span class="s2">"telemac"</span><span class="p">,</span> <span class="n">_load_environment</span><span class="p">(</span><span class="n">tdict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"environment"</span><span class="p">),</span> <span class="n">cfg_dir</span><span class="p">),</span> <span class="n">tdict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pysource"</span><span class="p">))</span>
+    <span class="c1"># the build for the GPU, found in the same order (variable, solvers.local.yml,</span>
+    <span class="c1"># profile, solvers.yml, the case, discovery)</span>
+    <span class="k">if</span> <span class="n">tdict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"gpu_pysource"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">tdict</span><span class="p">[</span><span class="s2">"gpu_pysource"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_resolve</span><span class="p">(</span><span class="n">cfg_dir</span><span class="p">,</span> <span class="n">tdict</span><span class="p">[</span><span class="s2">"gpu_pysource"</span><span class="p">])</span>
+    <span class="n">_t_gpu</span> <span class="o">=</span> <span class="n">_machine</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="s2">"telemac_gpu"</span><span class="p">,</span> <span class="n">configured</span><span class="o">=</span><span class="n">tdict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"gpu_pysource"</span><span class="p">),</span>
+                              <span class="n">case_dir</span><span class="o">=</span><span class="n">cfg_dir</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">_t_gpu</span><span class="p">:</span>
+        <span class="n">tdict</span><span class="p">[</span><span class="s2">"gpu_pysource"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_t_gpu</span><span class="o">.</span><span class="n">path</span>
+    <span class="n">tdict</span><span class="p">[</span><span class="s2">"gpu_environment"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_machine_environment</span><span class="p">(</span>
+        <span class="s2">"telemac_gpu"</span><span class="p">,</span> <span class="n">_load_environment</span><span class="p">(</span><span class="n">tdict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"gpu_environment"</span><span class="p">),</span> <span class="n">cfg_dir</span><span class="p">),</span>
+        <span class="n">tdict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"gpu_pysource"</span><span class="p">))</span>
     <span class="n">telemac</span> <span class="o">=</span> <span class="n">TelemacEnv</span><span class="p">(</span><span class="o">**</span><span class="n">_only_known</span><span class="p">(</span><span class="n">TelemacEnv</span><span class="p">,</span> <span class="n">tdict</span><span class="p">))</span>
 
     <span class="c1"># CAD surfaces: parsed before geodata because, when present, they *supply* the</span>
@@ -3720,8 +3934,9 @@
 
     <span class="c1"># OpenFOAM extension: absent block -&gt; defaults, and nothing consults them</span>
     <span class="n">ofdict</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"openfoam"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span>
-    <span class="k">if</span> <span class="s2">"bashrc"</span> <span class="ow">in</span> <span class="n">ofdict</span> <span class="ow">and</span> <span class="n">ofdict</span><span class="p">[</span><span class="s2">"bashrc"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">ofdict</span><span class="p">[</span><span class="s2">"bashrc"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_resolve</span><span class="p">(</span><span class="n">cfg_dir</span><span class="p">,</span> <span class="n">ofdict</span><span class="p">[</span><span class="s2">"bashrc"</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"bashrc"</span><span class="p">,</span> <span class="s2">"gpu_bashrc"</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">ofdict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">ofdict</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">_resolve</span><span class="p">(</span><span class="n">cfg_dir</span><span class="p">,</span> <span class="n">ofdict</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
     <span class="c1"># The sub-model's geodata. Resolved against the preprocessing folder first - that</span>
     <span class="c1"># is where the surfaces stage and its helpers write geodata - then against the</span>
     <span class="c1"># config's own folder, so both `roi: roi-fishpass.gpkg` and a full path work.</span>
@@ -3737,8 +3952,17 @@
                            <span class="n">case_dir</span><span class="o">=</span><span class="n">cfg_dir</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">_of</span><span class="p">:</span>
         <span class="n">ofdict</span><span class="p">[</span><span class="s2">"bashrc"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_of</span><span class="o">.</span><span class="n">path</span>
+    <span class="c1"># the build for the GPU, found in the same order (variable, solvers.local.yml,</span>
+    <span class="c1"># profile, solvers.yml, the case, discovery)</span>
+    <span class="n">_of_gpu</span> <span class="o">=</span> <span class="n">_machine</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="s2">"openfoam_gpu"</span><span class="p">,</span> <span class="n">configured</span><span class="o">=</span><span class="n">ofdict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"gpu_bashrc"</span><span class="p">),</span>
+                               <span class="n">case_dir</span><span class="o">=</span><span class="n">cfg_dir</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">_of_gpu</span><span class="p">:</span>
+        <span class="n">ofdict</span><span class="p">[</span><span class="s2">"gpu_bashrc"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_of_gpu</span><span class="o">.</span><span class="n">path</span>
     <span class="n">ofdict</span><span class="p">[</span><span class="s2">"environment"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_machine_environment</span><span class="p">(</span>
         <span class="s2">"openfoam"</span><span class="p">,</span> <span class="n">_load_environment</span><span class="p">(</span><span class="n">ofdict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"environment"</span><span class="p">),</span> <span class="n">cfg_dir</span><span class="p">),</span> <span class="n">ofdict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"bashrc"</span><span class="p">))</span>
+    <span class="n">ofdict</span><span class="p">[</span><span class="s2">"gpu_environment"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_machine_environment</span><span class="p">(</span>
+        <span class="s2">"openfoam_gpu"</span><span class="p">,</span> <span class="n">_load_environment</span><span class="p">(</span><span class="n">ofdict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"gpu_environment"</span><span class="p">),</span> <span class="n">cfg_dir</span><span class="p">),</span>
+        <span class="n">ofdict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"gpu_bashrc"</span><span class="p">))</span>
     <span class="n">ofdict</span><span class="p">[</span><span class="s2">"pre_run"</span><span class="p">]</span> <span class="o">=</span> <span class="n">PreRun</span><span class="p">(</span><span class="o">**</span><span class="n">_only_known</span><span class="p">(</span><span class="n">PreRun</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="n">ofdict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pre_run"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})))</span>
     <span class="n">openfoam</span> <span class="o">=</span> <span class="n">OpenFoam</span><span class="p">(</span><span class="o">**</span><span class="n">_only_known</span><span class="p">(</span><span class="n">OpenFoam</span><span class="p">,</span> <span class="n">ofdict</span><span class="p">))</span>
     <span class="n">openfoam_dir</span> <span class="o">=</span> <span class="n">_resolve</span><span class="p">(</span><span class="n">cfg_dir</span><span class="p">,</span> <span class="n">project</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"openfoam_dir"</span><span class="p">))</span> <span class="k">if</span> \

@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/_modules/axqua/solvers/openfoam/runtime.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=030dc6f6"></script>
+      <script src="../../../../_static/documentation_options.js?v=b51e6972"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -167,6 +167,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/batch-processing.html#a-sequence-of-steps">A sequence of steps</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: jobs continue without QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequences with the QGIS model designer</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../usage/simulation-engines.html">Simulation engines</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/simulation-engines.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/simulation-engines.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
 </ul>
@@ -374,18 +379,42 @@
 <span class="sd">step has collapsed. :class:`OpenFoamProgress` renders that as a bar of simulated</span>
 <span class="sd">time with the live Courant number and time step beside it - the two numbers that say</span>
 <span class="sd">whether the air phase is behaving.</span>
+
+<span class="sd">On the GPU (``openfoam.device: gpu``)</span>
+<span class="sd">-------------------------------------</span>
+<span class="sd">A run on the GPU is started with another installation: OpenFOAM's GPU branch, built as</span>
+<span class="sd">an architecture of its own (``WM_COMPILER=Nvidia-gpu``) together with Olsen's solvers and</span>
+<span class="sd">the library of the BAW (``openfoam.gpu_bashrc``, the profile's ``openfoam_gpu``). Four</span>
+<span class="sd">things differ from a run on the processor cores, all here:</span>
+
+<span class="sd">* **The environment is the GPU installation's, entered every time.** A detached job runs</span>
+<span class="sd">  in the environment captured from the installation for the processor cores and skips</span>
+<span class="sd">  sourcing it again (``assume_entered``); a run on the GPU sources its own script anyway,</span>
+<span class="sd">  from a process environment cleared of that installation (:func:`gpu_process_environment`).</span>
+<span class="sd">  Both installations build a library called ``lib_BAW_public_BCs_v2412_20260813.so``, and</span>
+<span class="sd">  one left on ``LD_LIBRARY_PATH`` would load the one compiled with GCC for the processor</span>
+<span class="sd">  cores into the GPU build, which hands memory the GPU cannot reach to code that runs there.</span>
+<span class="sd">* **One process.** OpenFOAM's GPU branch offloads one GPU per run ("only single GPU</span>
+<span class="sd">  offload is supported", its wiki); there is no ``decomposePar`` and no ``mpirun``.</span>
+<span class="sd">* **A memory pool.** ``FOAM_MEMORY_POOL`` (:data:`GPU_MEMORY_POOL`) where the installation</span>
+<span class="sd">  sets none: managed memory, so that what still runs on the CPU (a boundary condition,</span>
+<span class="sd">  a function object, Olsen's loops over the bed) reads the fields the GPU computes.</span>
+<span class="sd">* **The linear solvers** (:func:`axqua.solvers.openfoam.dicts.linear_solvers`), written when</span>
+<span class="sd">  a stage is activated for the GPU.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">shlex</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Mapping</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">errors</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.environment</span><span class="w"> </span><span class="kn">import</span> <span class="n">SolverEnvironment</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.environment</span><span class="w"> </span><span class="kn">import</span> <span class="n">ENTERED_MARKER</span><span class="p">,</span> <span class="n">EnvironmentKind</span><span class="p">,</span> <span class="n">SolverEnvironment</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.installation</span><span class="w"> </span><span class="kn">import</span> <span class="n">OPENFOAM_GPU</span><span class="p">,</span> <span class="n">built_for</span><span class="p">,</span> <span class="n">gpu_build</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.env</span><span class="w"> </span><span class="kn">import</span> <span class="n">ShellRuntime</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam</span><span class="w"> </span><span class="kn">import</span> <span class="n">dicts</span>
 <span class="c1"># Layout and processor_count lived here, and are reachable here still</span>
@@ -476,22 +505,211 @@
 
 
 
+<span class="c1">#: ``FOAM_MEMORY_POOL`` of a run on the GPU where the installation's script sets none.</span>
+<span class="c1">#: OpenFOAM's ``MemoryPool`` (Umpire) reads ``host``, ``device`` or ``managed`` and the</span>
+<span class="c1">#: initial size and the increment in MB. ``managed``: memory both the GPU and the CPU</span>
+<span class="c1">#: reach, which a GPU without unified addressing needs for every loop that stays on the</span>
+<span class="c1">#: CPU (the RTX 3060 of the laptop reports ``Addressing Mode: None``).</span>
+<span class="n">GPU_MEMORY_POOL</span> <span class="o">=</span> <span class="s2">"managed; size=1024; incr=1024"</span>
+
+<span class="c1">#: Variables of an OpenFOAM environment beyond ``WM_*`` and ``FOAM_*`` that a run on the</span>
+<span class="c1">#: GPU does not inherit from the installation for the processor cores.</span>
+<span class="n">_OPENFOAM_VARIABLES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"MPI_ARCH_PATH"</span><span class="p">,</span> <span class="s2">"MPI_BUFFER_SIZE"</span><span class="p">,</span> <span class="s2">"ParaView_DIR"</span><span class="p">,</span>
+                       <span class="s2">"ParaView_VERSION"</span><span class="p">,</span> <span class="s2">"ParaView_INCLUDE_DIR"</span><span class="p">,</span> <span class="s2">"PV_PLUGIN_PATH"</span><span class="p">,</span>
+                       <span class="s2">"BOOST_ARCH_PATH"</span><span class="p">,</span> <span class="s2">"CGAL_ARCH_PATH"</span><span class="p">,</span> <span class="s2">"FFTW_ARCH_PATH"</span><span class="p">,</span>
+                       <span class="s2">"SCOTCH_ARCH_PATH"</span><span class="p">,</span> <span class="s2">"METIS_ARCH_PATH"</span><span class="p">,</span> <span class="s2">"KAHIP_ARCH_PATH"</span><span class="p">,</span>
+                       <span class="s2">"ADIOS2_ARCH_PATH"</span><span class="p">,</span> <span class="n">ENTERED_MARKER</span><span class="p">)</span>
+
+<span class="c1">#: The folders of an OpenFOAM environment whose entries are taken off ``PATH`` and</span>
+<span class="c1">#: ``LD_LIBRARY_PATH`` for a run on the GPU.</span>
+<span class="n">_OPENFOAM_FOLDERS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"WM_PROJECT_DIR"</span><span class="p">,</span> <span class="s2">"WM_THIRD_PARTY_DIR"</span><span class="p">,</span> <span class="s2">"WM_PROJECT_USER_DIR"</span><span class="p">,</span>
+                     <span class="s2">"FOAM_APPBIN"</span><span class="p">,</span> <span class="s2">"FOAM_LIBBIN"</span><span class="p">,</span> <span class="s2">"FOAM_USER_APPBIN"</span><span class="p">,</span> <span class="s2">"FOAM_USER_LIBBIN"</span><span class="p">,</span>
+                     <span class="s2">"FOAM_SITE_APPBIN"</span><span class="p">,</span> <span class="s2">"FOAM_SITE_LIBBIN"</span><span class="p">,</span> <span class="s2">"FOAM_EXT_LIBBIN"</span><span class="p">,</span>
+                     <span class="s2">"MPI_ARCH_PATH"</span><span class="p">)</span>
+
+<span class="n">DEVICES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"cpu"</span><span class="p">,</span> <span class="s2">"gpu"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="device_of">
+<a class="viewcode-back" href="../../../../code/openfoam.html#axqua.solvers.openfoam.runtime.device_of">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">device_of</span><span class="p">(</span><span class="n">of_config</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Where a run computes: *device* where given, else ``openfoam.device``, else ``cpu``."""</span>
+    <span class="n">chosen</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">device</span> <span class="ow">or</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">of_config</span><span class="p">,</span> <span class="s2">"device"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"cpu"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">chosen</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">DEVICES</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">ConfigError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"openfoam.device must be 'cpu' or 'gpu', got </span><span class="si">{</span><span class="n">chosen</span><span class="si">!r}</span><span class="s2">"</span><span class="p">,</span>
+                                 <span class="n">subject</span><span class="o">=</span><span class="s2">"openfoam.device"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">chosen</span></div>
+
+
+
+<div class="viewcode-block" id="gpu_environment">
+<a class="viewcode-back" href="../../../../code/openfoam.html#axqua.solvers.openfoam.runtime.gpu_environment">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">gpu_environment</span><span class="p">(</span><span class="n">of_config</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SolverEnvironment</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The environment of the OpenFOAM built for the GPU (``openfoam.gpu_bashrc``).</span>
+
+<span class="sd">    Entered by every command (``assume_entered`` off), for the reason</span>
+<span class="sd">    :func:`axqua.hbc.solver_environment` gives: a job that captured another installation</span>
+<span class="sd">    would otherwise run against whatever that one put on ``PATH``. How it is entered is</span>
+<span class="sd">    ``openfoam.gpu_environment``, the profile's ``openfoam_gpu`` entry.</span>
+<span class="sd">    """</span>
+    <span class="n">block</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">of_config</span><span class="p">,</span> <span class="s2">"gpu_environment"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="n">script</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="s2">"setup_script"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">of_config</span><span class="p">,</span> <span class="s2">"gpu_bashrc"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">script</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">EnvironmentError</span><span class="p">(</span>
+            <span class="s2">"openfoam.device is gpu, but no OpenFOAM built for the GPU is named for "</span>
+            <span class="s2">"this computer"</span><span class="p">,</span>
+            <span class="n">subject</span><span class="o">=</span><span class="sa">f</span><span class="s2">"solvers.</span><span class="si">{</span><span class="n">OPENFOAM_GPU</span><span class="si">}</span><span class="s2">.setup_script"</span><span class="p">,</span>
+            <span class="n">remedy</span><span class="o">=</span><span class="s2">"Install it with the installation wizard of OpenFOAM (Use the GPU: "</span>
+                   <span class="s2">"yes; in a terminal axqua install start openfoam --gpu), enter an "</span>
+                   <span class="sa">f</span><span class="s2">"existing one in the profile (axqua profile use </span><span class="si">{</span><span class="n">OPENFOAM_GPU</span><span class="si">}</span><span class="s2"> "</span>
+                   <span class="s2">"&lt;folder&gt;), or run on the processor cores (openfoam.device: cpu)."</span><span class="p">)</span>
+    <span class="c1"># its own entry: kind, distribution and shell of the installation for the processor</span>
+    <span class="c1"># cores say nothing about this one (code review of 2026-12-09)</span>
+    <span class="n">environment</span> <span class="o">=</span> <span class="n">SolverEnvironment</span><span class="o">.</span><span class="n">from_config</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="n">legacy_script</span><span class="o">=</span><span class="n">script</span><span class="p">)</span>
+    <span class="n">environment</span><span class="o">.</span><span class="n">assume_entered</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="n">environment</span></div>
+
+
+
+<div class="viewcode-block" id="gpu_process_environment">
+<a class="viewcode-back" href="../../../../code/openfoam.html#axqua.solvers.openfoam.runtime.gpu_process_environment">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">gpu_process_environment</span><span class="p">(</span><span class="n">base</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""*base* (this process's environment) without the OpenFOAM installation it carries.</span>
+
+<span class="sd">    What remains is what the GPU installation's script is sourced into: the variables</span>
+<span class="sd">    of OpenFOAM (``WM_*``, ``FOAM_*``, the third-party paths) are dropped, and so are the</span>
+<span class="sd">    entries of ``PATH`` and ``LD_LIBRARY_PATH`` inside that installation's folders,</span>
+<span class="sd">    including the ``bin`` of an aXqua stack (``&lt;prefix&gt;/bin`` beside ``&lt;prefix&gt;/user``),</span>
+<span class="sd">    which holds the launchers of Olsen's solvers.</span>
+<span class="sd">    """</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span> <span class="k">if</span> <span class="n">base</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">base</span><span class="p">)</span>
+    <span class="n">folders</span> <span class="o">=</span> <span class="p">[</span><span class="n">Path</span><span class="p">(</span><span class="n">base</span><span class="p">[</span><span class="n">key</span><span class="p">])</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">_OPENFOAM_FOLDERS</span> <span class="k">if</span> <span class="n">base</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)]</span>
+    <span class="n">user</span> <span class="o">=</span> <span class="n">base</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"WM_PROJECT_USER_DIR"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">user</span> <span class="ow">and</span> <span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">user</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"shell-rc.sh"</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+        <span class="n">folders</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">user</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"bin"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">inside</span><span class="p">(</span><span class="n">entry</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="n">path</span> <span class="o">==</span> <span class="n">folder</span> <span class="ow">or</span> <span class="n">folder</span> <span class="ow">in</span> <span class="n">path</span><span class="o">.</span><span class="n">parents</span> <span class="k">for</span> <span class="n">folder</span> <span class="ow">in</span> <span class="n">folders</span><span class="p">)</span>
+
+    <span class="n">out</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">base</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+           <span class="k">if</span> <span class="ow">not</span> <span class="n">key</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"WM_"</span><span class="p">,</span> <span class="s2">"FOAM_"</span><span class="p">))</span> <span class="ow">and</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_OPENFOAM_VARIABLES</span><span class="p">}</span>
+    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"PATH"</span><span class="p">,</span> <span class="s2">"LD_LIBRARY_PATH"</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">out</span><span class="p">:</span>
+            <span class="n">out</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">pathsep</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">entry</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">out</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">pathsep</span><span class="p">)</span>
+                                       <span class="k">if</span> <span class="n">entry</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">inside</span><span class="p">(</span><span class="n">entry</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">out</span></div>
+
+
+
 <div class="viewcode-block" id="OpenFoamRuntime">
 <a class="viewcode-back" href="../../../../code/openfoam.html#axqua.solvers.openfoam.runtime.OpenFoamRuntime">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">OpenFoamRuntime</span><span class="p">(</span><span class="n">ShellRuntime</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Run OpenFOAM utilities and solvers for a case."""</span>
+<span class="w">    </span><span class="sd">"""Run OpenFOAM utilities and solvers for a case.</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">of_config</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">of_config</span><span class="o">.</span><span class="n">bashrc</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"openfoam.bashrc is not set. Point it at the etc/bashrc of your "</span>
-                <span class="s2">"OpenFOAM install (e.g. "</span>
-                <span class="s2">"/opt/openfoam9/etc/bashrc), or set AXQUA_OPENFOAM_BASHRC / "</span>
-                <span class="s2">"~/.config/axqua/solvers.yml - see axqua.core.machine."</span>
-            <span class="p">)</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">environment</span><span class="o">=</span><span class="n">SolverEnvironment</span><span class="o">.</span><span class="n">from_config</span><span class="p">(</span>
-            <span class="nb">getattr</span><span class="p">(</span><span class="n">of_config</span><span class="p">,</span> <span class="s2">"environment"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="n">legacy_script</span><span class="o">=</span><span class="n">of_config</span><span class="o">.</span><span class="n">bashrc</span><span class="p">))</span>
+<span class="sd">    *device* is where the solver computes (``cpu`` or ``gpu``); without it, the case's</span>
+<span class="sd">    ``openfoam.device`` decides. See the module docstring for what the GPU changes.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">of_config</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">device</span> <span class="o">=</span> <span class="n">device_of</span><span class="p">(</span><span class="n">of_config</span><span class="p">,</span> <span class="n">device</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span> <span class="o">==</span> <span class="s2">"gpu"</span><span class="p">:</span>
+            <span class="n">environment</span> <span class="o">=</span> <span class="n">gpu_environment</span><span class="p">(</span><span class="n">of_config</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">of_config</span><span class="o">.</span><span class="n">bashrc</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="s2">"openfoam.bashrc is not set. Point it at the etc/bashrc of your "</span>
+                    <span class="s2">"OpenFOAM install (e.g. "</span>
+                    <span class="s2">"/opt/openfoam9/etc/bashrc), or set AXQUA_OPENFOAM_BASHRC / "</span>
+                    <span class="s2">"~/.config/axqua/solvers.yml - see axqua.core.machine."</span>
+                <span class="p">)</span>
+            <span class="n">environment</span> <span class="o">=</span> <span class="n">SolverEnvironment</span><span class="o">.</span><span class="n">from_config</span><span class="p">(</span>
+                <span class="nb">getattr</span><span class="p">(</span><span class="n">of_config</span><span class="p">,</span> <span class="s2">"environment"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="n">legacy_script</span><span class="o">=</span><span class="n">of_config</span><span class="o">.</span><span class="n">bashrc</span><span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">environment</span><span class="o">=</span><span class="n">environment</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">of</span> <span class="o">=</span> <span class="n">of_config</span>
+
+<div class="viewcode-block" id="OpenFoamRuntime.run">
+<a class="viewcode-back" href="../../../../code/openfoam.html#axqua.solvers.openfoam.runtime.OpenFoamRuntime.run">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">command</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">cwd</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">check</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+            <span class="n">on_line</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="kc">None</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">should_stop</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="nb">bool</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">env</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">grace</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">20.0</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">""":meth:`ShellRuntime.run`; on the GPU from a process environment without the</span>
+<span class="sd">        installation for the processor cores, and with the memory pool set."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span> <span class="o">==</span> <span class="s2">"gpu"</span><span class="p">:</span>
+            <span class="n">command</span> <span class="o">=</span> <span class="p">(</span><span class="sa">f</span><span class="s1">'export FOAM_MEMORY_POOL="$</span><span class="se">{{</span><span class="s1">FOAM_MEMORY_POOL:-</span><span class="si">{</span><span class="n">GPU_MEMORY_POOL</span><span class="si">}</span><span class="se">}}</span><span class="s1">"'</span>
+                       <span class="sa">f</span><span class="s2">" &amp;&amp; </span><span class="si">{</span><span class="n">command</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">env</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">environment</span><span class="o">.</span><span class="n">kind</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">EnvironmentKind</span><span class="o">.</span><span class="n">WSL</span><span class="p">:</span>
+                <span class="c1"># wsl.exe starts the distribution's own environment, which carries none</span>
+                <span class="n">env</span> <span class="o">=</span> <span class="n">gpu_process_environment</span><span class="p">()</span>
+        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">command</span><span class="p">,</span> <span class="n">cwd</span><span class="o">=</span><span class="n">cwd</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="n">check</span><span class="p">,</span> <span class="n">on_line</span><span class="o">=</span><span class="n">on_line</span><span class="p">,</span>
+                           <span class="n">should_stop</span><span class="o">=</span><span class="n">should_stop</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="n">env</span><span class="p">,</span> <span class="n">grace</span><span class="o">=</span><span class="n">grace</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="OpenFoamRuntime.check_gpu_build">
+<a class="viewcode-back" href="../../../../code/openfoam.html#axqua.solvers.openfoam.runtime.OpenFoamRuntime.check_gpu_build">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">check_gpu_build</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">library</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                        <span class="n">program</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Refuse a run on the GPU whose installation is not one, or lacks a part.</span>
+
+<span class="sd">        Enters the GPU installation once and checks that it is a build for the GPU</span>
+<span class="sd">        (:func:`axqua.core.installation.gpu_build`) and, where named, that *library* (the</span>
+<span class="sd">        library of the BAW) lies in ``FOAM_USER_LIBBIN`` or ``FOAM_LIBBIN`` and *program*</span>
+<span class="sd">        (Olsen's ``sediDriftFoam2``) in ``FOAM_USER_APPBIN`` or ``FOAM_APPBIN``, in folders</span>
+<span class="sd">        of that architecture (:func:`axqua.core.installation.built_for`). Without that,</span>
+<span class="sd">        OpenFOAM finds the library of the other installation, or none and stops at the</span>
+<span class="sd">        unknown boundary condition far into the run. Returns the variables it read.</span>
+<span class="sd">        A file inside WSL is not looked for from Windows.</span>
+<span class="sd">        """</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"WM_COMPILER"</span><span class="p">,</span> <span class="s2">"WM_OPTIONS"</span><span class="p">,</span> <span class="s2">"WM_PROJECT_VERSION"</span><span class="p">,</span> <span class="s2">"FOAM_USER_LIBBIN"</span><span class="p">,</span>
+                 <span class="s2">"FOAM_LIBBIN"</span><span class="p">,</span> <span class="s2">"FOAM_USER_APPBIN"</span><span class="p">,</span> <span class="s2">"FOAM_APPBIN"</span><span class="p">)</span>
+        <span class="n">probe</span> <span class="o">=</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s1">'printf "%s=%s</span><span class="se">\\</span><span class="s1">n" </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1"> "$</span><span class="se">{{</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">:-</span><span class="se">}}</span><span class="s1">"'</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">)</span>
+        <span class="n">proc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">probe</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">found</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="p">(</span><span class="n">proc</span><span class="o">.</span><span class="n">stdout</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
+            <span class="n">key</span><span class="p">,</span> <span class="n">sep</span><span class="p">,</span> <span class="n">value</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"="</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">sep</span> <span class="ow">and</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
+                <span class="n">found</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="n">script</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">env_script</span>
+        <span class="n">subject</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"solvers.</span><span class="si">{</span><span class="n">OPENFOAM_GPU</span><span class="si">}</span><span class="s2">.setup_script"</span>
+        <span class="k">if</span> <span class="n">proc</span><span class="o">.</span><span class="n">returncode</span> <span class="o">!=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">found</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"WM_OPTIONS"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">EnvironmentError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"the OpenFOAM installation for the GPU could not be entered (</span><span class="si">{</span><span class="n">script</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span>
+                <span class="n">subject</span><span class="o">=</span><span class="n">subject</span><span class="p">,</span> <span class="n">remedy</span><span class="o">=</span><span class="s2">"Check it with: axqua profile check"</span><span class="p">,</span>
+                <span class="n">cause</span><span class="o">=</span><span class="p">(</span><span class="n">proc</span><span class="o">.</span><span class="n">stderr</span> <span class="ow">or</span> <span class="n">proc</span><span class="o">.</span><span class="n">stdout</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()[</span><span class="o">-</span><span class="mi">2000</span><span class="p">:])</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">gpu_build</span><span class="p">(</span><span class="n">found</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">EnvironmentError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"the installation named for the GPU (</span><span class="si">{</span><span class="n">script</span><span class="si">}</span><span class="s2">) is a build for the processor "</span>
+                <span class="sa">f</span><span class="s2">"cores (</span><span class="si">{</span><span class="n">found</span><span class="p">[</span><span class="s1">'WM_OPTIONS'</span><span class="p">]</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span>
+                <span class="n">subject</span><span class="o">=</span><span class="n">subject</span><span class="p">,</span>
+                <span class="n">remedy</span><span class="o">=</span><span class="s2">"Name the shell-rc.sh of the build for the GPU (the folder gpu of "</span>
+                       <span class="s2">"an OpenFOAM installed with Use the GPU: yes), or run on the "</span>
+                       <span class="s2">"processor cores (openfoam.device: cpu)."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"nt"</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">environment</span><span class="o">.</span><span class="n">kind</span> <span class="ow">is</span> <span class="n">EnvironmentKind</span><span class="o">.</span><span class="n">WSL</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">found</span>
+        <span class="n">wanted</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">if</span> <span class="n">library</span><span class="p">:</span>
+            <span class="n">wanted</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">library</span><span class="p">,</span> <span class="p">(</span><span class="s2">"FOAM_USER_LIBBIN"</span><span class="p">,</span> <span class="s2">"FOAM_LIBBIN"</span><span class="p">),</span>
+                           <span class="s2">"the stage-discharge outflow boundary of the BAW "</span>
+                           <span class="s2">"(openfoam.outflow_boundary: rating-curve)"</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">program</span><span class="p">:</span>
+            <span class="n">wanted</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">program</span><span class="p">,</span> <span class="p">(</span><span class="s2">"FOAM_USER_APPBIN"</span><span class="p">,</span> <span class="s2">"FOAM_APPBIN"</span><span class="p">),</span>
+                           <span class="sa">f</span><span class="s2">"Olsen's </span><span class="si">{</span><span class="n">program</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">folders</span><span class="p">,</span> <span class="n">what</span> <span class="ow">in</span> <span class="n">wanted</span><span class="p">:</span>
+            <span class="n">paths</span> <span class="o">=</span> <span class="p">[</span><span class="n">Path</span><span class="p">(</span><span class="n">found</span><span class="p">[</span><span class="n">key</span><span class="p">])</span> <span class="o">/</span> <span class="n">name</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">folders</span> <span class="k">if</span> <span class="n">found</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)]</span>
+            <span class="n">present</span> <span class="o">=</span> <span class="p">[</span><span class="n">path</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">paths</span> <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">()]</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">built_for</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">found</span><span class="p">)</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">present</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">EnvironmentError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"the OpenFOAM installation for the GPU has no </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> compiled for "</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">found</span><span class="p">[</span><span class="s1">'WM_OPTIONS'</span><span class="p">]</span><span class="si">}</span><span class="s2">, so </span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> cannot run on the GPU"</span>
+                    <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">" (found </span><span class="si">{</span><span class="n">present</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">, which is not)"</span> <span class="k">if</span> <span class="n">present</span> <span class="k">else</span> <span class="s2">""</span><span class="p">),</span>
+                    <span class="n">subject</span><span class="o">=</span><span class="n">subject</span><span class="p">,</span>
+                    <span class="n">remedy</span><span class="o">=</span><span class="s2">"Install OpenFOAM for the GPU with the installation wizard "</span>
+                           <span class="s2">"(Use the GPU: yes; in a terminal axqua install start openfoam "</span>
+                           <span class="s2">"--gpu), which compiles it with the compiler of the GPU build, "</span>
+                           <span class="s2">"or run on the processor cores (openfoam.device: cpu)."</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">found</span></div>
+
 
     <span class="c1"># ------------------------------------------------------------------ checks</span>
 <div class="viewcode-block" id="OpenFoamRuntime.check_available">
@@ -642,8 +860,13 @@
 <span class="sd">        The case is made ready for the stage first (:meth:`_prepare`): a stage that starts afresh moves what earlier runs left into ``previous-run/`` and is split anew for its ranks, a stage that continues runs on what the stage before it left, also where only the processor folders hold it. A parallel run gets the decomposition dictionary of its ranks (a parallel solver reads it as well and refuses one that names more domains than it has ranks).</span>
 <span class="sd">        """</span>
         <span class="n">case_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">case_dir</span><span class="p">)</span>
-        <span class="n">dicts</span><span class="o">.</span><span class="n">activate</span><span class="p">(</span><span class="n">case_dir</span><span class="p">,</span> <span class="n">stage</span><span class="p">,</span> <span class="n">cfg</span><span class="p">)</span>
+        <span class="n">dicts</span><span class="o">.</span><span class="n">activate</span><span class="p">(</span><span class="n">case_dir</span><span class="p">,</span> <span class="n">stage</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
         <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="n">n_processors</span> <span class="k">if</span> <span class="n">n_processors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">of</span><span class="o">.</span><span class="n">n_processors</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span> <span class="o">==</span> <span class="s2">"gpu"</span> <span class="ow">and</span> <span class="n">n</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="c1"># one GPU per run: OpenFOAM's GPU branch does not split a case over several</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"a run on the GPU is one process; the </span><span class="si">%d</span><span class="s2"> processes asked for are not "</span>
+                     <span class="s2">"used"</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+            <span class="n">n</span> <span class="o">=</span> <span class="mi">1</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_prepare</span><span class="p">(</span><span class="n">case_dir</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">Layout</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="n">case_dir</span><span class="p">))</span>
         <span class="k">if</span> <span class="n">n</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
             <span class="n">decomposition</span> <span class="o">=</span> <span class="n">dicts</span><span class="o">.</span><span class="n">decomposition_for</span><span class="p">(</span><span class="n">case_dir</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>

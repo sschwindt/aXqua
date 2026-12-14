@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/code/openfoam.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=030dc6f6"></script>
+      <script src="../_static/documentation_options.js?v=b51e6972"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -170,6 +170,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#a-sequence-of-steps">A sequence of steps</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: jobs continue without QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequences with the QGIS model designer</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/simulation-engines.html">Simulation engines</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/simulation-engines.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/simulation-engines.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
 </ul>
@@ -925,7 +930,7 @@ distribution differs.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="axqua.solvers.openfoam.mesh.OpenFoamMesh">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.mesh.</span></span><span class="sig-name descname"><span class="pre">OpenFoamMesh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">polymesh</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_layers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bed</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_centres</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_column</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_layer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">column_bed</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">column_wse</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">column_depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">column_uv</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bed_ks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rigid_lid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lid_step_median</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lid_step_p99</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inlet_patches</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outlet_patches</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inlet_discharge</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">notes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/mesh.html#OpenFoamMesh"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.mesh.OpenFoamMesh" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.mesh.</span></span><span class="sig-name descname"><span class="pre">OpenFoamMesh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">polymesh</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_layers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bed</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_centres</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_column</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_layer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">column_bed</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">column_wse</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">column_depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">column_uv</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bed_ks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rigid_lid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lid_step_median</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lid_step_p99</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inlet_patches</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outlet_patches</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inlet_discharge</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">notes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">liquid_tolerance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lines_without_patch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/mesh.html#OpenFoamMesh"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.mesh.OpenFoamMesh" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>The built 3D mesh plus the bookkeeping the field writers need.</p>
 <dl class="field-list simple">
@@ -952,6 +957,8 @@ distribution differs.</p>
 <li><p><strong>outlet_patches</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>)</p></li>
 <li><p><strong>inlet_discharge</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em>)</p></li>
 <li><p><strong>notes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>)</p></li>
+<li><p><strong>liquid_tolerance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>lines_without_patch</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>)</p></li>
 </ul>
 </dd>
 </dl>
@@ -1062,6 +1069,18 @@ two-phase lid, where the surface is solved and the question does not arise.</p>
 <dt class="sig sig-object py" id="axqua.solvers.openfoam.mesh.OpenFoamMesh.notes">
 <span class="sig-name descname"><span class="pre">notes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#axqua.solvers.openfoam.mesh.OpenFoamMesh.notes" title="Link to this definition"></a></dt>
 <dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="axqua.solvers.openfoam.mesh.OpenFoamMesh.liquid_tolerance">
+<span class="sig-name descname"><span class="pre">liquid_tolerance</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#axqua.solvers.openfoam.mesh.OpenFoamMesh.liquid_tolerance" title="Link to this definition"></a></dt>
+<dd><p>[m] how far a lateral face may lie from a liquid line and still belong to it</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="axqua.solvers.openfoam.mesh.OpenFoamMesh.lines_without_patch">
+<span class="sig-name descname"><span class="pre">lines_without_patch</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#axqua.solvers.openfoam.mesh.OpenFoamMesh.lines_without_patch" title="Link to this definition"></a></dt>
+<dd><p>patch names (<code class="docutils literal notranslate"><span class="pre">inlet-2</span></code>) of the liquid lines no face of the lattice belongs to</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="axqua.solvers.openfoam.mesh.OpenFoamMesh.n_cells">
@@ -1204,8 +1223,30 @@ a structure happens to sit against it.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="axqua.solvers.openfoam.mesh.liquid_line_tolerance">
+<span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.mesh.</span></span><span class="sig-name descname"><span class="pre">liquid_line_tolerance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dx</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/mesh.html#liquid_line_tolerance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.mesh.liquid_line_tolerance" title="Link to this definition"></a></dt>
+<dd><p>How far [m] a lateral face may lie from a liquid line and still belong to it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">openfoam.boundary_tolerance</span></code>, else 1.5 times the spacing <em>dx</em> of the lattice
+the faces lie on: the edge of the lattice runs up to one cell from the edge of the
+domain the lines were drawn to. It was 1.5 times <code class="docutils literal notranslate"><span class="pre">openfoam.cell_size</span></code>, which
+<code class="docutils literal notranslate"><span class="pre">cell_size_factor</span></code> replaces: on a 3.6 m lattice no face came within 0.75 m of
+the outflow line of the Isar example (a student’s build, 2026-12-10).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cfg</strong> (<a class="reference internal" href="configuration.html#axqua.config.Config" title="axqua.config.Config"><em>Config</em></a>)</p></li>
+<li><p><strong>dx</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="axqua.solvers.openfoam.mesh.classify_sides">
-<span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.mesh.</span></span><span class="sig-name descname"><span class="pre">classify_sides</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">midpoints</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/mesh.html#classify_sides"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.mesh.classify_sides" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.mesh.</span></span><span class="sig-name descname"><span class="pre">classify_sides</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">midpoints</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">notes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unmatched</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/mesh.html#classify_sides"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.mesh.classify_sides" title="Link to this definition"></a></dt>
 <dd><p>Tag each exposed lateral face as an inlet, an outlet, or a bank wall.</p>
 <p>Reuses the case’s <code class="docutils literal notranslate"><span class="pre">boundaries.liquid_boundaries</span></code> layer - the same lines that
 drive the TELEMAC <code class="docutils literal notranslate"><span class="pre">.cli</span></code> - so the 2D and 3D models take their flow in and out
@@ -1213,12 +1254,18 @@ at exactly the same places. Each <em>line</em> becomes its own patch (<code clas
 <code class="docutils literal notranslate"><span class="pre">inlet-2</span></code>, …) so a reach with two feeding branches can prescribe each
 branch’s own discharge, and the per-line <code class="docutils literal notranslate"><span class="pre">Target</span> <span class="pre">flow</span></code> field (when present)
 supplies it.</p>
+<p>A line no face belongs to is no patch: a nearer line took its faces, or it lies
+away from the edge of the lattice. It is named in a warning and in <em>notes</em>, and
+its patch name is added to <em>unmatched</em>, because its discharge does not enter the
+model (until 1.7.1 that happened without a word).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>cfg</strong> (<a class="reference internal" href="configuration.html#axqua.config.Config" title="axqua.config.Config"><em>Config</em></a>)</p></li>
 <li><p><strong>midpoints</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>numpy.ndarray</em></a>)</p></li>
 <li><p><strong>tolerance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>notes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>unmatched</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>] </em><em>| </em><em>None</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -2778,12 +2825,53 @@ function. On aXqua’s own structured hex lattice - isoAdvector’s best case - 
 is the one worth having.</p>
 </dd></dl>
 
+<dl class="py data">
+<dt class="sig sig-object py" id="axqua.solvers.openfoam.dicts.GPU_SMOOTHER">
+<span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.dicts.</span></span><span class="sig-name descname"><span class="pre">GPU_SMOOTHER</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'twoStageGaussSeidel'</span></span><a class="headerlink" href="#axqua.solvers.openfoam.dicts.GPU_SMOOTHER" title="Link to this definition"></a></dt>
+<dd><p>The smoother of every linear solver of a run on the GPU. OpenFOAM’s GPU branch runs
+loops over the cells in parallel on the device; its notes call DIC, DILU,
+GaussSeidel and symGaussSeidel “explicitly serial linear solver routines”, advise
+against them and recommend GAMG with <code class="docutils literal notranslate"><span class="pre">twoStageGaussSeidel</span></code>
+(<a class="reference external" href="https://www.openfoam.com/news/main-news/openfoam-v2606/infrastructure">https://www.openfoam.com/news/main-news/openfoam-v2606/infrastructure</a>). The
+smoother takes symmetric and asymmetric matrices, so it serves the pressure, alpha,
+U and the turbulence alike. It exists only in that branch, not in v2406, v2412 or
+the v2606 release (checked in their sources on 2026-12-09), which is why these
+settings are written for a run on the GPU and never at the build: a case built
+for the GPU still runs on the processor cores.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.solvers.openfoam.dicts.linear_solvers">
+<span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.dicts.</span></span><span class="sig-name descname"><span class="pre">linear_solvers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'cpu'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/dicts.html#linear_solvers"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.dicts.linear_solvers" title="Link to this definition"></a></dt>
+<dd><p>The solver entries of <code class="docutils literal notranslate"><span class="pre">fvSolution</span></code> that depend on where the run computes.</p>
+<p>Keys: <code class="docutils literal notranslate"><span class="pre">alpha</span></code> (alpha.water, also the implicit MULES correction), <code class="docutils literal notranslate"><span class="pre">pcorr</span></code>,
+<code class="docutils literal notranslate"><span class="pre">p_rgh</span></code> and <code class="docutils literal notranslate"><span class="pre">transport</span></code> (U, k, omega, epsilon). The values are the lines of
+each block without tolerances.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.solvers.openfoam.dicts.fv_solution">
-<span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.dicts.</span></span><span class="sig-name descname"><span class="pre">fv_solution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stage</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/dicts.html#fv_solution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.dicts.fv_solution" title="Link to this definition"></a></dt>
-<dd><dl class="field-list simple">
+<span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.dicts.</span></span><span class="sig-name descname"><span class="pre">fv_solution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stage</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'cpu'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/dicts.html#fv_solution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.dicts.fv_solution" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">system/fvSolution</span></code> of one stage, for a run on the processor cores or on the GPU.</p>
+<p><em>device</em> is where the run computes, not <code class="docutils literal notranslate"><span class="pre">openfoam.device</span></code>: only the runtime knows
+which installation starts the solver (<a class="reference internal" href="#axqua.solvers.openfoam.runtime.OpenFoamRuntime" title="axqua.solvers.openfoam.runtime.OpenFoamRuntime"><code class="xref py py-class docutils literal notranslate"><span class="pre">OpenFoamRuntime</span></code></a>),
+and a calibration run of a case set to the GPU is still started by HydroBayesCal
+with the installation for the processor cores, which does not know the smoother of
+the GPU.</p>
+<dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>stage</strong> (<a class="reference internal" href="#axqua.solvers.openfoam.dicts.Stage" title="axqua.solvers.openfoam.dicts.Stage"><em>Stage</em></a>)</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>stage</strong> (<a class="reference internal" href="#axqua.solvers.openfoam.dicts.Stage" title="axqua.solvers.openfoam.dicts.Stage"><em>Stage</em></a>)</p></li>
+<li><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>)</p></li>
+</ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
@@ -2897,7 +2985,7 @@ is the one worth having.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.solvers.openfoam.dicts.activate">
-<span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.dicts.</span></span><span class="sig-name descname"><span class="pre">activate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">case_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">single</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/dicts.html#activate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.dicts.activate" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.dicts.</span></span><span class="sig-name descname"><span class="pre">activate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">case_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">single</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'cpu'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/dicts.html#activate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.dicts.activate" title="Link to this definition"></a></dt>
 <dd><p>Make one stage’s dictionaries the active <code class="docutils literal notranslate"><span class="pre">system/</span></code> set.</p>
 <p>With <em>cfg</em> the three staged files are <strong>regenerated from that config</strong> before
 being activated, so a run always honors the configuration it was launched with.
@@ -2908,12 +2996,15 @@ nothing about it looks wrong.</p>
 <p>The patch names are read back from the written mesh
 (<a class="reference internal" href="#axqua.solvers.openfoam.polymesh.read_patch_names" title="axqua.solvers.openfoam.polymesh.read_patch_names"><code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.solvers.openfoam.polymesh.read_patch_names()</span></code></a>), so regenerating needs no
 remeshing and no state carried over from the build.</p>
+<p><em>device</em> is where the run that follows computes (<a class="reference internal" href="#axqua.solvers.openfoam.dicts.fv_solution" title="axqua.solvers.openfoam.dicts.fv_solution"><code class="xref py py-func docutils literal notranslate"><span class="pre">fv_solution()</span></code></a>); only the
+runtime passes <code class="docutils literal notranslate"><span class="pre">gpu</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>case_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>Path</em></a>)</p></li>
 <li><p><strong>stage</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>)</p></li>
 <li><p><strong>single</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>)</p></li>
+<li><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -3294,6 +3385,29 @@ work, and a silent terminal gives no way to tell a healthy run from one whose ti
 step has collapsed. <a class="reference internal" href="#axqua.solvers.openfoam.runtime.OpenFoamProgress" title="axqua.solvers.openfoam.runtime.OpenFoamProgress"><code class="xref py py-class docutils literal notranslate"><span class="pre">OpenFoamProgress</span></code></a> renders that as a bar of simulated
 time with the live Courant number and time step beside it - the two numbers that say
 whether the air phase is behaving.</p>
+<section id="on-the-gpu-openfoam-device-gpu">
+<h3>On the GPU (<code class="docutils literal notranslate"><span class="pre">openfoam.device:</span> <span class="pre">gpu</span></code>)<a class="headerlink" href="#on-the-gpu-openfoam-device-gpu" title="Link to this heading"></a></h3>
+<p>A run on the GPU is started with another installation: OpenFOAM’s GPU branch, built as
+an architecture of its own (<code class="docutils literal notranslate"><span class="pre">WM_COMPILER=Nvidia-gpu</span></code>) together with Olsen’s solvers and
+the library of the BAW (<code class="docutils literal notranslate"><span class="pre">openfoam.gpu_bashrc</span></code>, the profile’s <code class="docutils literal notranslate"><span class="pre">openfoam_gpu</span></code>). Four
+things differ from a run on the processor cores, all here:</p>
+<ul class="simple">
+<li><p><strong>The environment is the GPU installation’s, entered every time.</strong> A detached job runs
+in the environment captured from the installation for the processor cores and skips
+sourcing it again (<code class="docutils literal notranslate"><span class="pre">assume_entered</span></code>); a run on the GPU sources its own script anyway,
+from a process environment cleared of that installation (<a class="reference internal" href="#axqua.solvers.openfoam.runtime.gpu_process_environment" title="axqua.solvers.openfoam.runtime.gpu_process_environment"><code class="xref py py-func docutils literal notranslate"><span class="pre">gpu_process_environment()</span></code></a>).
+Both installations build a library called <code class="docutils literal notranslate"><span class="pre">lib_BAW_public_BCs_v2412_20260813.so</span></code>, and
+one left on <code class="docutils literal notranslate"><span class="pre">LD_LIBRARY_PATH</span></code> would load the one compiled with GCC for the processor
+cores into the GPU build, which hands memory the GPU cannot reach to code that runs there.</p></li>
+<li><p><strong>One process.</strong> OpenFOAM’s GPU branch offloads one GPU per run (“only single GPU
+offload is supported”, its wiki); there is no <code class="docutils literal notranslate"><span class="pre">decomposePar</span></code> and no <code class="docutils literal notranslate"><span class="pre">mpirun</span></code>.</p></li>
+<li><p><strong>A memory pool.</strong> <code class="docutils literal notranslate"><span class="pre">FOAM_MEMORY_POOL</span></code> (<a class="reference internal" href="#axqua.solvers.openfoam.runtime.GPU_MEMORY_POOL" title="axqua.solvers.openfoam.runtime.GPU_MEMORY_POOL"><code class="xref py py-data docutils literal notranslate"><span class="pre">GPU_MEMORY_POOL</span></code></a>) where the installation
+sets none: managed memory, so that what still runs on the CPU (a boundary condition,
+a function object, Olsen’s loops over the bed) reads the fields the GPU computes.</p></li>
+<li><p><strong>The linear solvers</strong> (<a class="reference internal" href="#axqua.solvers.openfoam.dicts.linear_solvers" title="axqua.solvers.openfoam.dicts.linear_solvers"><code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.solvers.openfoam.dicts.linear_solvers()</span></code></a>), written when
+a stage is activated for the GPU.</p></li>
+</ul>
+</section>
 <dl class="py class">
 <dt class="sig sig-object py" id="axqua.solvers.openfoam.runtime.OpenFoamProgress">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.runtime.</span></span><span class="sig-name descname"><span class="pre">OpenFoamProgress</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">end_time</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sink</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">echo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/runtime.html#OpenFoamProgress"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.runtime.OpenFoamProgress" title="Link to this definition"></a></dt>
@@ -3339,11 +3453,121 @@ orders of magnitude with the simulated clock barely advancing.</p>
 
 </dd></dl>
 
+<dl class="py data">
+<dt class="sig sig-object py" id="axqua.solvers.openfoam.runtime.GPU_MEMORY_POOL">
+<span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.runtime.</span></span><span class="sig-name descname"><span class="pre">GPU_MEMORY_POOL</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'managed;</span> <span class="pre">size=1024;</span> <span class="pre">incr=1024'</span></span><a class="headerlink" href="#axqua.solvers.openfoam.runtime.GPU_MEMORY_POOL" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">FOAM_MEMORY_POOL</span></code> of a run on the GPU where the installation’s script sets none.
+OpenFOAM’s <code class="docutils literal notranslate"><span class="pre">MemoryPool</span></code> (Umpire) reads <code class="docutils literal notranslate"><span class="pre">host</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code> or <code class="docutils literal notranslate"><span class="pre">managed</span></code> and the
+initial size and the increment in MB. <code class="docutils literal notranslate"><span class="pre">managed</span></code>: memory both the GPU and the CPU
+reach, which a GPU without unified addressing needs for every loop that stays on the
+CPU (the RTX 3060 of the laptop reports <code class="docutils literal notranslate"><span class="pre">Addressing</span> <span class="pre">Mode:</span> <span class="pre">None</span></code>).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.solvers.openfoam.runtime.device_of">
+<span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.runtime.</span></span><span class="sig-name descname"><span class="pre">device_of</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">of_config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/runtime.html#device_of"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.runtime.device_of" title="Link to this definition"></a></dt>
+<dd><p>Where a run computes: <em>device</em> where given, else <code class="docutils literal notranslate"><span class="pre">openfoam.device</span></code>, else <code class="docutils literal notranslate"><span class="pre">cpu</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.solvers.openfoam.runtime.gpu_environment">
+<span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.runtime.</span></span><span class="sig-name descname"><span class="pre">gpu_environment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">of_config</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/runtime.html#gpu_environment"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.runtime.gpu_environment" title="Link to this definition"></a></dt>
+<dd><p>The environment of the OpenFOAM built for the GPU (<code class="docutils literal notranslate"><span class="pre">openfoam.gpu_bashrc</span></code>).</p>
+<p>Entered by every command (<code class="docutils literal notranslate"><span class="pre">assume_entered</span></code> off), for the reason
+<a class="reference internal" href="workflow.html#axqua.hbc.solver_environment" title="axqua.hbc.solver_environment"><code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.hbc.solver_environment()</span></code></a> gives: a job that captured another installation
+would otherwise run against whatever that one put on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>. How it is entered is
+<code class="docutils literal notranslate"><span class="pre">openfoam.gpu_environment</span></code>, the profile’s <code class="docutils literal notranslate"><span class="pre">openfoam_gpu</span></code> entry.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="configuration.html#axqua.core.environment.SolverEnvironment" title="axqua.core.environment.SolverEnvironment"><em>SolverEnvironment</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.solvers.openfoam.runtime.gpu_process_environment">
+<span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.runtime.</span></span><span class="sig-name descname"><span class="pre">gpu_process_environment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/runtime.html#gpu_process_environment"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.runtime.gpu_process_environment" title="Link to this definition"></a></dt>
+<dd><p><em>base</em> (this process’s environment) without the OpenFOAM installation it carries.</p>
+<p>What remains is what the GPU installation’s script is sourced into: the variables
+of OpenFOAM (<code class="docutils literal notranslate"><span class="pre">WM_*</span></code>, <code class="docutils literal notranslate"><span class="pre">FOAM_*</span></code>, the third-party paths) are dropped, and so are the
+entries of <code class="docutils literal notranslate"><span class="pre">PATH</span></code> and <code class="docutils literal notranslate"><span class="pre">LD_LIBRARY_PATH</span></code> inside that installation’s folders,
+including the <code class="docutils literal notranslate"><span class="pre">bin</span></code> of an aXqua stack (<code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;/bin</span></code> beside <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;/user</span></code>),
+which holds the launchers of Olsen’s solvers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>base</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><em>Mapping</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>] </em><em>| </em><em>None</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="axqua.solvers.openfoam.runtime.OpenFoamRuntime">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.runtime.</span></span><span class="sig-name descname"><span class="pre">OpenFoamRuntime</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">of_config</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/runtime.html#OpenFoamRuntime"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.runtime.OpenFoamRuntime" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.runtime.</span></span><span class="sig-name descname"><span class="pre">OpenFoamRuntime</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">of_config</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/runtime.html#OpenFoamRuntime"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.runtime.OpenFoamRuntime" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference internal" href="configuration.html#axqua.env.ShellRuntime" title="axqua.env.ShellRuntime"><code class="xref py py-class docutils literal notranslate"><span class="pre">ShellRuntime</span></code></a></p>
 <p>Run OpenFOAM utilities and solvers for a case.</p>
+<p><em>device</em> is where the solver computes (<code class="docutils literal notranslate"><span class="pre">cpu</span></code> or <code class="docutils literal notranslate"><span class="pre">gpu</span></code>); without it, the case’s
+<code class="docutils literal notranslate"><span class="pre">openfoam.device</span></code> decides. See the module docstring for what the GPU changes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>)</p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="axqua.solvers.openfoam.runtime.OpenFoamRuntime.run">
+<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">command</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cwd</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_line</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">should_stop</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">env</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grace</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/runtime.html#OpenFoamRuntime.run"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.runtime.OpenFoamRuntime.run" title="Link to this definition"></a></dt>
+<dd><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">ShellRuntime.run()</span></code>; on the GPU from a process environment without the
+installation for the processor cores, and with the memory pool set.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>command</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>)</p></li>
+<li><p><strong>cwd</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>Path</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>check</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>)</p></li>
+<li><p><strong>on_line</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><em>Callable</em></a><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>None</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>should_stop</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><em>Callable</em></a><em>[</em><em>[</em><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>env</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>grace</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="axqua.solvers.openfoam.runtime.OpenFoamRuntime.check_gpu_build">
+<span class="sig-name descname"><span class="pre">check_gpu_build</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">library</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">program</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/runtime.html#OpenFoamRuntime.check_gpu_build"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.runtime.OpenFoamRuntime.check_gpu_build" title="Link to this definition"></a></dt>
+<dd><p>Refuse a run on the GPU whose installation is not one, or lacks a part.</p>
+<p>Enters the GPU installation once and checks that it is a build for the GPU
+(<code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.core.installation.gpu_build()</span></code>) and, where named, that <em>library</em> (the
+library of the BAW) lies in <code class="docutils literal notranslate"><span class="pre">FOAM_USER_LIBBIN</span></code> or <code class="docutils literal notranslate"><span class="pre">FOAM_LIBBIN</span></code> and <em>program</em>
+(Olsen’s <code class="docutils literal notranslate"><span class="pre">sediDriftFoam2</span></code>) in <code class="docutils literal notranslate"><span class="pre">FOAM_USER_APPBIN</span></code> or <code class="docutils literal notranslate"><span class="pre">FOAM_APPBIN</span></code>, in folders
+of that architecture (<code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.core.installation.built_for()</span></code>). Without that,
+OpenFOAM finds the library of the other installation, or none and stops at the
+unknown boundary condition far into the run. Returns the variables it read.
+A file inside WSL is not looked for from Windows.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>library</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>program</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="axqua.solvers.openfoam.runtime.OpenFoamRuntime.check_available">
 <span class="sig-name descname"><span class="pre">check_available</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/runtime.html#OpenFoamRuntime.check_available"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.runtime.OpenFoamRuntime.check_available" title="Link to this definition"></a></dt>
@@ -4771,14 +4995,18 @@ so that a slightly coarser grain would settle more slowly. The two agree within
 
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.solvers.openfoam.sediment.inflow_concentrations">
-<span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.sediment.</span></span><span class="sig-name descname"><span class="pre">inflow_concentrations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inlets</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/sediment.html#inflow_concentrations"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.sediment.inflow_concentrations" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.sediment.</span></span><span class="sig-name descname"><span class="pre">inflow_concentrations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inlets</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">without_patch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/sediment.html#inflow_concentrations"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.sediment.inflow_concentrations" title="Link to this definition"></a></dt>
 <dd><p>Concentration by mass [kg/m3] at every inlet patch.</p>
 <p>One number serves all of them. A mapping names the lines, as <code class="docutils literal notranslate"><span class="pre">inlet-1</span></code> or as the
 number alone, and has to name each of them: a line left out would get clear water
-without anybody having said so.</p>
+without anybody having said so. A value for a line of <em>without_patch</em> (no face of
+the lattice belongs to it, which the build reports) is accepted and not used.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>inlets</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>)</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inlets</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>)</p></li>
+<li><p><strong>without_patch</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>] </em><em>| </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>)</p></li>
+</ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
@@ -5119,6 +5347,40 @@ on, where one roughness lets them fall below 1e-5 within 400 iterations.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="axqua.solvers.openfoam.sediment.solution">
+<span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.sediment.</span></span><span class="sig-name descname"><span class="pre">solution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'cpu'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/sediment.html#solution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.sediment.solution" title="Link to this definition"></a></dt>
+<dd><p>The body of <code class="docutils literal notranslate"><span class="pre">system/fvSolution</span></code> for a run on the processor cores or on the GPU.</p>
+<p>On the GPU every smoother is the one OpenFOAM’s GPU branch recommends
+(<a class="reference internal" href="#axqua.solvers.openfoam.dicts.GPU_SMOOTHER" title="axqua.solvers.openfoam.dicts.GPU_SMOOTHER"><code class="xref py py-data docutils literal notranslate"><span class="pre">axqua.solvers.openfoam.dicts.GPU_SMOOTHER</span></code></a>), which only that branch has: the
+file is rewritten for the device of each run (<a class="reference internal" href="#axqua.solvers.openfoam.sediment.run_case" title="axqua.solvers.openfoam.sediment.run_case"><code class="xref py py-func docutils literal notranslate"><span class="pre">run_case()</span></code></a>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.solvers.openfoam.sediment.write_solution">
+<span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.sediment.</span></span><span class="sig-name descname"><span class="pre">write_solution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">case_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'cpu'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/sediment.html#write_solution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.sediment.write_solution" title="Link to this definition"></a></dt>
+<dd><p>Write <code class="docutils literal notranslate"><span class="pre">system/fvSolution</span></code> of the fine sediment case for <em>device</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>case_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>Path</em></a>)</p></li>
+<li><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>Path</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="axqua.solvers.openfoam.sediment.sediment_properties">
 <span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.sediment.</span></span><span class="sig-name descname"><span class="pre">sediment_properties</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">roughness</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">velocity</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/sediment.html#sediment_properties"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.sediment.sediment_properties" title="Link to this definition"></a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">constant/sedimentProperties</span></code>.</p>
@@ -5439,11 +5701,15 @@ The pores take fines that pack as the coarse grains do.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.solvers.openfoam.sediment.run_case">
-<span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.sediment.</span></span><span class="sig-name descname"><span class="pre">run_case</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">runtime</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iterations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check_mesh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sink</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show_progress</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">should_stop</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/sediment.html#run_case"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.sediment.run_case" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.sediment.</span></span><span class="sig-name descname"><span class="pre">run_case</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">runtime</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iterations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check_mesh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sink</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show_progress</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">should_stop</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/sediment.html#run_case"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.sediment.run_case" title="Link to this definition"></a></dt>
 <dd><p>Run <code class="docutils literal notranslate"><span class="pre">sediDriftFoam2</span></code> on the built case, from its first iteration.</p>
 <p>One process: Olsen’s solvers walk through the points of the mesh in the order of
 their numbers, which a mesh divided among processes does not keep, and the
 launchers of the installation refuse a parallel run.</p>
+<p><em>device</em> (<code class="docutils literal notranslate"><span class="pre">cpu</span></code> | <code class="docutils literal notranslate"><span class="pre">gpu</span></code>) replaces <code class="docutils literal notranslate"><span class="pre">openfoam.device</span></code> for this run. On the GPU
+the solver is the one compiled for the GPU build (checked first), and
+<code class="docutils literal notranslate"><span class="pre">fvSolution</span></code> is written with the smoother of that build; Olsen’s own loops over
+the bed still run on the CPU, on memory both reach.</p>
 <p>Returns the finished process. A run that ends with an error raises
 <a class="reference internal" href="configuration.html#axqua.core.errors.SolverError" title="axqua.core.errors.SolverError"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolverError</span></code></a> with what the solver said last.</p>
 <dl class="field-list simple">
@@ -5453,6 +5719,7 @@ launchers of the installation refuse a parallel run.</p>
 <li><p><strong>iterations</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>)</p></li>
 <li><p><strong>check_mesh</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>)</p></li>
 <li><p><strong>show_progress</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>)</p></li>
+<li><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
 </dl>
@@ -5515,8 +5782,13 @@ absent the case still builds - cold, under a flat lid - which is the documented
 
 <dl class="py method">
 <dt class="sig sig-object py" id="axqua.solvers.openfoam.backend.OpenFoamBackend.run">
-<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">capability</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_processors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reconstruct</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check_mesh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iterations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">_ignored</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/backend.html#OpenFoamBackend.run"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.backend.OpenFoamBackend.run" title="Link to this definition"></a></dt>
-<dd><dl class="field-list simple">
+<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">capability</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_processors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reconstruct</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check_mesh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iterations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">_ignored</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/backend.html#OpenFoamBackend.run"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.backend.OpenFoamBackend.run" title="Link to this definition"></a></dt>
+<dd><p>Run interFoam on the built case, or Olsen’s solver on the fine sediment case.</p>
+<p><em>device</em> (<code class="docutils literal notranslate"><span class="pre">cpu</span></code> | <code class="docutils literal notranslate"><span class="pre">gpu</span></code>) replaces <code class="docutils literal notranslate"><span class="pre">openfoam.device</span></code> for this run. On the
+GPU the run is one process, started with the installation built for the GPU,
+which is checked first for what this case needs of it (the library of the BAW
+for an outflow on a rating curve, Olsen’s solver for the fine sediment).</p>
+<dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>capability</strong> (<a class="reference internal" href="core.html#axqua.core.capabilities.Capability" title="axqua.core.capabilities.Capability"><em>Capability</em></a><em> | </em><em>None</em>)</p></li>
@@ -5525,6 +5797,7 @@ absent the case still builds - cold, under a flat lid - which is the documented
 <li><p><strong>reconstruct</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>)</p></li>
 <li><p><strong>check_mesh</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>)</p></li>
 <li><p><strong>iterations</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
 </dl>

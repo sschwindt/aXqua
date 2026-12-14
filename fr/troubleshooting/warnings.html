@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/troubleshooting/warnings.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=8b812af4"></script>
+      <script src="../_static/documentation_options.js?v=3d928570"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -171,6 +171,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#a-sequence-of-steps">Une séquence d’étapes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#detach-jobs-continue-without-qgis">Détachement : Les tâches se poursuivent sans QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Séquences avec le concepteur du modèle QGIS</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/simulation-engines.html">Moteurs de simulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/simulation-engines.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/simulation-engines.html#openfoam">Ouvrir</a></li>
 </ul>
 </li>
 </ul>
@@ -394,7 +399,7 @@
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">ground-truth</span> <span class="pre">data</span> <span class="pre">do</span> <span class="pre">not</span> <span class="pre">match;</span> <span class="pre">skipping</span> <span class="pre">HydroBayesCal</span> <span class="pre">setup</span></code></dt><dd><p>Le modèle a été construit, mais les tables de mesure du calage n’ont pas été écrites, car les mesures de terrain ne pouvaient pas être lues ou ne correspondaient pas à leur couche de points. La raison suit dans le même message. Corriger les fichiers de mesure et répéter le prétraitement avant de commencer un calage.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">finite</span> <span class="pre">volumes</span> <span class="pre">accept</span> <span class="pre">only</span> <span class="pre">TURBULENCE</span> <span class="pre">MODEL</span> <span class="pre">1</span> <span class="pre">(constant</span> <span class="pre">viscosity)</span></code></dt><dd><p>La méthode du volume fini a été sélectionnée avec un autre modèle de turbulence. aXqua utilise plutôt le modèle de viscosité constante. Sélectionnez des éléments finis si un modèle de turbulence est requis (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-telemac-choices"><span class="std std-ref">TELEMAC choix</span></a>).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">finite</span> <span class="pre">volumes</span> <span class="pre">accept</span> <span class="pre">only</span> <span class="pre">TURBULENCE</span> <span class="pre">MODEL</span> <span class="pre">1</span> <span class="pre">(constant</span> <span class="pre">viscosity)</span> <span class="pre">in</span> <span class="pre">TELEMAC</span> <span class="pre">as</span> <span class="pre">released</span></code></dt><dd><p>La méthode du volume fini a été sélectionnée avec un autre modèle de turbulence, et le TELEMAC du cas a été installé sans les changements d’aXqua, dont les volumes finis exécutent chaque modèle de turbulence. aXqua utilise plutôt le modèle de viscosité constante. Installez à nouveau TELEMAC avec l’installateur d’aXqua, qui applique les modifications par défaut (<a class="reference internal" href="../usage/simulation-engines.html#simulation-engines"><span class="std std-ref">Moteurs de simulation</span></a>), ou sélectionnez des éléments finis (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-telemac-choices"><span class="std std-ref">TELEMAC choix</span></a>).</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">morphodynamics.enabled</span> <span class="pre">but</span> <span class="pre">neither</span> <span class="pre">bedload</span> <span class="pre">nor</span> <span class="pre">suspended_load</span> <span class="pre">is</span> <span class="pre">on</span></code></dt><dd><p>La simulation morphodynamique ne transporterait aucun sédiment. Activer au moins un mode de transport (<a class="reference internal" href="../usage/morphodynamic-simulations.html#help-morphodynamics-telemac"><span class="std std-ref">TELEMAC-GAIA Configuration</span></a>).</p>
 </dd>
@@ -562,6 +567,10 @@
 </dl>
 <dl class="simple" id="axqua-environment-module-missing">
 <dt><code class="docutils literal notranslate"><span class="pre">...</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">...,</span> <span class="pre">so</span> <span class="pre">...</span> <span class="pre">will</span> <span class="pre">not</span> <span class="pre">work</span></code></dt><dd><p>L’installation fonctionne, mais une partie de celle-ci que l’on a besoin d’un module aXqua est manquante, par exemple GAIA ou TELEMAC-3D dans une construction TELEMAC, ou la sediDriftFoam2 d’Olsen ou la mise à disposition d’étapes frontière de sortie de la BAW dans une installation OpenFOAM. Tous les autres modules fonctionnent. Le message nomme le module qui ne le fait pas. Si nécessaire, construire TELEMAC avec le module manquant, ou installer OpenFOAM avec le <em>Setup Wizard</em> (<em>Install OpenFOAM</em>), qui compile le sédiment solveurs et le frontière de sortie et entre son <code class="docutils literal notranslate"><span class="pre">shell-rc.sh</span></code> dans le profil (<a class="reference internal" href="../installation/simulation-software.html#install-openfoam"><span class="std std-ref">Ouvrir</span></a>).</p>
+</dd>
+</dl>
+<dl class="simple" id="axqua-environment-gpu-build-for-cpu">
+<dt><code class="docutils literal notranslate"><span class="pre">this</span> <span class="pre">OpenFOAM</span> <span class="pre">is</span> <span class="pre">a</span> <span class="pre">build</span> <span class="pre">for</span> <span class="pre">the</span> <span class="pre">GPU</span> <span class="pre">(...),</span> <span class="pre">bound</span> <span class="pre">as</span> <span class="pre">the</span> <span class="pre">installation</span> <span class="pre">that</span> <span class="pre">runs</span> <span class="pre">on</span> <span class="pre">processor</span> <span class="pre">cores</span></code></dt><dd><p>Le profil donne le nom d’OpenFOAM qui a été compilé pour la carte graphique (son <code class="docutils literal notranslate"><span class="pre">WM_COMPILER</span></code> est <code class="docutils literal notranslate"><span class="pre">Nvidia-gpu</span></code> ou <code class="docutils literal notranslate"><span class="pre">Amd-gpu</span></code>) comme installation pour les opérations sur les cœurs du processeur. La construction pour le GPU appartient à l’entrée <code class="docutils literal notranslate"><span class="pre">openfoam_gpu</span></code> du profil et n’exécute qu’un seul processus, donc une exécution sur plusieurs cœurs, le calage et la validation nécessitent un OpenFOAM v2406 sous <code class="docutils literal notranslate"><span class="pre">openfoam</span></code>. Les opérations sur le GPU ne sont pas encore disponibles en tant que fonction testée.</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-environment-unusual-script">

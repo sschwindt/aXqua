@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/_modules/axqua/solvers/telemac/steering.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=8b812af4"></script>
+      <script src="../../../../_static/documentation_options.js?v=3d928570"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -168,6 +168,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/batch-processing.html#a-sequence-of-steps">Une séquence d’étapes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/batch-processing.html#detach-jobs-continue-without-qgis">Détachement : Les tâches se poursuivent sans QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Séquences avec le concepteur du modèle QGIS</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../usage/simulation-engines.html">Moteurs de simulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/simulation-engines.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/simulation-engines.html#openfoam">Ouvrir</a></li>
 </ul>
 </li>
 </ul>
@@ -795,6 +800,46 @@
         <span class="k">return</span> <span class="p">[(</span><span class="n">zid</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">friction</span><span class="o">.</span><span class="n">roughness_law</span><span class="p">,</span> <span class="n">ks</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"roughness zone </span><span class="si">{</span><span class="n">zid</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
                 <span class="k">for</span> <span class="n">zid</span><span class="p">,</span> <span class="n">ks</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">items</span><span class="p">())]</span>
     <span class="k">return</span> <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">friction</span><span class="o">.</span><span class="n">default_law</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">friction</span><span class="o">.</span><span class="n">default_coefficient</span><span class="p">,</span> <span class="s2">"default"</span><span class="p">)]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_telemac_script</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The script a run of the case enters, as :meth:`SolverEnvironment.from_config`."""</span>
+    <span class="n">telemac</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="s2">"telemac"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="n">gpu</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">telemac</span><span class="p">,</span> <span class="s2">"on_gpu"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+    <span class="n">environment</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">telemac</span><span class="p">,</span> <span class="s2">"gpu_environment"</span> <span class="k">if</span> <span class="n">gpu</span> <span class="k">else</span> <span class="s2">"environment"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">environment</span><span class="p">,</span> <span class="s2">"setup_script"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="ow">or</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">telemac</span><span class="p">,</span> <span class="s2">"gpu_pysource"</span> <span class="k">if</span> <span class="n">gpu</span> <span class="k">else</span> <span class="s2">"pysource"</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+
+
+<div class="viewcode-block" id="fv_turbulence">
+<a class="viewcode-back" href="../../../../code/telemac.html#axqua.solvers.telemac.steering.fv_turbulence">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">fv_turbulence</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether the case's TELEMAC runs every turbulence model in finite volumes.</span>
+
+<span class="sd">    TELEMAC as released accepts only constant viscosity there; aXqua's changes run them</span>
+<span class="sd">    all (:func:`axqua.core.installation.telemac_fv_turbulence`); ``False`` when unknown.</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.installation</span><span class="w"> </span><span class="kn">import</span> <span class="n">telemac_fv_turbulence</span>
+
+    <span class="k">return</span> <span class="n">telemac_fv_turbulence</span><span class="p">(</span><span class="n">_telemac_script</span><span class="p">(</span><span class="n">cfg</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="fv_wall_friction">
+<a class="viewcode-back" href="../../../../code/telemac.html#axqua.solvers.telemac.steering.fv_wall_friction">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">fv_wall_friction</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether the case's TELEMAC applies friction on lateral boundaries with finite volumes.</span>
+
+<span class="sd">    Every TELEMAC release refuses it; the fork of aXqua (branch ``axqua-fv``) applies the</span>
+<span class="sd">    log-law wall stress of the finite elements in its finite-volume kernels. Told from the</span>
+<span class="sd">    sources of the installation whose script a run enters, ``telemac.environment.setup_script``</span>
+<span class="sd">    or else ``telemac.pysource`` as in :meth:`SolverEnvironment.from_config`</span>
+<span class="sd">    (:func:`axqua.core.installation.telemac_fv_wall_friction`); ``False`` when unknown.</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.installation</span><span class="w"> </span><span class="kn">import</span> <span class="n">telemac_fv_wall_friction</span>
+
+    <span class="k">return</span> <span class="n">telemac_fv_wall_friction</span><span class="p">(</span><span class="n">_telemac_script</span><span class="p">(</span><span class="n">cfg</span><span class="p">))</span></div>
+
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_global_friction</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
@@ -1677,15 +1722,17 @@
     <span class="n">regime</span> <span class="o">=</span> <span class="n">regime_label</span> <span class="ow">or</span> <span class="p">(</span><span class="s2">"unsteady"</span> <span class="k">if</span> <span class="n">unsteady</span> <span class="k">else</span> <span class="s2">"steady"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">turbulence_model</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">turbulence_model</span> <span class="o">=</span> <span class="n">select_turbulence_model</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="kc">None</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="c1"># finalize the turbulence model up front (finite volumes accept only model 1) so</span>
-    <span class="c1"># the graphic-printout list and every block below agree on the same model.</span>
+    <span class="c1"># finalize the turbulence model up front (the finite volumes of TELEMAC as released</span>
+    <span class="c1"># accept only model 1) so the graphic-printout list and every block below agree on</span>
+    <span class="c1"># the same model.</span>
     <span class="n">turb_model</span> <span class="o">=</span> <span class="n">turbulence_model</span>
-    <span class="k">if</span> <span class="n">fv</span> <span class="ow">and</span> <span class="n">turb_model</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="c1"># FV's init_fv.f rejects ITURB&gt;=2 ('TURBULENCE MODEL NOT TAKEN INTO ACCOUNT');</span>
-        <span class="c1"># k-epsilon (3) / Smagorinski (4) / Spalart-Allmaras (6) need finite elements.</span>
+    <span class="k">if</span> <span class="n">fv</span> <span class="ow">and</span> <span class="n">turb_model</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">fv_turbulence</span><span class="p">(</span><span class="n">cfg</span><span class="p">):</span>
+        <span class="c1"># init_fv.f of every release rejects ITURB&gt;=2 ('TURBULENCE MODEL NOT TAKEN INTO</span>
+        <span class="c1"># ACCOUNT'); aXqua's changes to TELEMAC (installed by default) run them all.</span>
         <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"finite volumes accept only TURBULENCE MODEL 1 (constant "</span>
-                    <span class="s2">"viscosity); overriding the selected model </span><span class="si">%d</span><span class="s2"> (</span><span class="si">%s</span><span class="s2">)"</span><span class="p">,</span>
-                    <span class="n">turb_model</span><span class="p">,</span> <span class="n">TURB_NAMES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">turb_model</span><span class="p">,</span> <span class="s2">"?"</span><span class="p">))</span>
+                    <span class="s2">"viscosity) in TELEMAC as released; overriding the selected model </span><span class="si">%d</span><span class="s2"> "</span>
+                    <span class="s2">"(</span><span class="si">%s</span><span class="s2">). TELEMAC installed with aXqua's changes runs every model in "</span>
+                    <span class="s2">"finite volumes"</span><span class="p">,</span> <span class="n">turb_model</span><span class="p">,</span> <span class="n">TURB_NAMES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">turb_model</span><span class="p">,</span> <span class="s2">"?"</span><span class="p">))</span>
         <span class="n">turb_model</span> <span class="o">=</span> <span class="mi">1</span>
     <span class="c1"># K (TKE) and E (its dissipation) only exist for the k-epsilon model (3); request</span>
     <span class="c1"># them as graphic outputs there so the results carry the turbulence fields too.</span>
@@ -1939,12 +1986,12 @@
         <span class="sa">f</span><span class="s2">"FRICTION COEFFICIENT : </span><span class="si">{</span><span class="n">_global_friction</span><span class="p">(</span><span class="n">cfg</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="s2">"FRICTION DATA : YES"</span><span class="p">,</span>
         <span class="sa">f</span><span class="s2">"FRICTION DATA FILE : </span><span class="si">{</span><span class="n">cfg</span><span class="o">.</span><span class="n">friction_tbl</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-        <span class="c1"># lateral-boundary (wall) friction is a finite-element feature; the FV kernel</span>
-        <span class="c1"># ignores it and then aborts ('WALL FRICTION NOT TAKEN INTO ACCOUNT'), so</span>
-        <span class="c1"># emit it only for finite elements.</span>
+        <span class="c1"># lateral-boundary (wall) friction: the finite-volume kernel of every TELEMAC</span>
+        <span class="c1"># release aborts on it ('WALL FRICTION NOT TAKEN INTO ACCOUNT'), so with finite</span>
+        <span class="c1"># volumes it is written only for an installation that applies it (aXqua's fork)</span>
         <span class="o">*</span><span class="p">([</span><span class="sa">f</span><span class="s2">"LAW OF FRICTION ON LATERAL BOUNDARIES : </span><span class="si">{</span><span class="n">cfg</span><span class="o">.</span><span class="n">friction</span><span class="o">.</span><span class="n">boundary_law</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
            <span class="sa">f</span><span class="s2">"ROUGHNESS COEFFICIENT OF BOUNDARIES : </span><span class="si">{</span><span class="n">cfg</span><span class="o">.</span><span class="n">friction</span><span class="o">.</span><span class="n">boundary_coefficient</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
-          <span class="k">if</span> <span class="ow">not</span> <span class="n">fv</span> <span class="k">else</span> <span class="p">[]),</span>
+          <span class="k">if</span> <span class="ow">not</span> <span class="n">fv</span> <span class="ow">or</span> <span class="n">fv_wall_friction</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span> <span class="k">else</span> <span class="p">[]),</span>
         <span class="s2">"/"</span><span class="p">,</span>
         <span class="s2">"/ INITIAL CONDITIONS"</span><span class="p">,</span>
         <span class="o">*</span><span class="n">initial_conditions</span><span class="p">,</span>
@@ -1953,7 +2000,7 @@
         <span class="s2">"DIFFUSION OF VELOCITY : YES"</span><span class="p">,</span>
         <span class="c1"># turbulence closure resolved by select_turbulence_model (or configured).</span>
         <span class="c1"># VELOCITY DIFFUSIVITY is the constant eddy viscosity for model 1 (the only</span>
-        <span class="c1"># model finite volumes accept); for model 1 it defaults to the velocity-guess</span>
+        <span class="c1"># model the finite volumes of TELEMAC as released accept); for model 1 it defaults to the velocity-guess</span>
         <span class="c1"># estimate when not set explicitly.</span>
         <span class="sa">f</span><span class="s2">"TURBULENCE MODEL : </span><span class="si">{</span><span class="n">turb_model</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="c1"># loosen the turbulence-transport solver accuracy from TELEMAC's 1e-9 default</span>

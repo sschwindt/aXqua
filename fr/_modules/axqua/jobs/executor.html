@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/_modules/axqua/jobs/executor.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=8b812af4"></script>
+      <script src="../../../_static/documentation_options.js?v=3d928570"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -168,6 +168,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#a-sequence-of-steps">Une séquence d’étapes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#detach-jobs-continue-without-qgis">Détachement : Les tâches se poursuivent sans QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Séquences avec le concepteur du modèle QGIS</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../usage/simulation-engines.html">Moteurs de simulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/simulation-engines.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/simulation-engines.html#openfoam">Ouvrir</a></li>
 </ul>
 </li>
 </ul>
@@ -623,6 +628,59 @@
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_apply_device</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">spec</span><span class="p">:</span> <span class="n">JobSpec</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Where the job computes, as ``openfoam.device`` and ``telemac.device`` of its case.</span>
+
+<span class="sd">    Before the check of the environment, which then checks the installation the job</span>
+<span class="sd">    will run with. The option ``device`` of a job replaces the case's; a job of a kind</span>
+<span class="sd">    that never computes on the GPU of that code (for OpenFOAM the calibration, the</span>
+<span class="sd">    validation and the builds; for TELEMAC the build and the 3D kinds) runs with the</span>
+<span class="sd">    case set to the processor cores, whatever the case says, or its check would enter</span>
+<span class="sd">    the installation for the GPU and refuse the job on a computer that has none (code</span>
+<span class="sd">    review of 2026-12-09). The exception is the TELEMAC build of a case on the GPU where</span>
+<span class="sd">    that installation is there: its steering files are written for it.</span>
+<span class="sd">    """</span>
+    <span class="n">kind</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">kind</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">,</span> <span class="n">spec</span><span class="o">.</span><span class="n">kind</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">kinds</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"openfoam"</span><span class="p">,</span> <span class="n">workspace</span><span class="o">.</span><span class="n">OPENFOAM_GPU_JOB_KINDS</span><span class="p">),</span>
+                        <span class="p">(</span><span class="s2">"telemac"</span><span class="p">,</span> <span class="n">workspace</span><span class="o">.</span><span class="n">TELEMAC_GPU_JOB_KINDS</span><span class="p">)):</span>
+        <span class="n">block</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">block</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"telemac"</span> <span class="ow">and</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"preprocessing"</span> <span class="ow">and</span> <span class="n">_gpu_build_there</span><span class="p">(</span><span class="n">block</span><span class="p">):</span>
+            <span class="c1"># The build writes the steering files the runs on the GPU read, so it asks the</span>
+            <span class="c1"># sources of that installation what the finite volumes can do (the turbulence</span>
+            <span class="c1"># model, the wall friction), and a computer with only the build for the GPU</span>
+            <span class="c1"># builds too. It computes nothing and takes no GPU (code review of 2026-12-12).</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"the build writes the case for the TELEMAC built for the GPU"</span><span class="p">)</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">kind</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">kinds</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="s2">"device"</span><span class="p">,</span> <span class="s2">"cpu"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"cpu"</span><span class="p">:</span>
+                <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="si">%s</span><span class="s2"> runs on the processor cores, whatever </span><span class="si">%s</span><span class="s2">.device says"</span><span class="p">,</span>
+                         <span class="n">kind</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+                <span class="n">block</span><span class="o">.</span><span class="n">device</span> <span class="o">=</span> <span class="s2">"cpu"</span>
+            <span class="k">continue</span>
+        <span class="n">device</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">options</span><span class="p">,</span> <span class="s2">"device"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">device</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">previous</span> <span class="o">=</span> <span class="n">block</span><span class="o">.</span><span class="n">device</span>
+        <span class="n">block</span><span class="o">.</span><span class="n">device</span> <span class="o">=</span> <span class="n">device</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="c1"># the choice only: the installation is checked with the environment</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"telemac"</span><span class="p">:</span>
+                <span class="n">block</span><span class="o">.</span><span class="n">validate_choice</span><span class="p">()</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">block</span><span class="o">.</span><span class="n">validate_choice</span><span class="p">(</span><span class="n">free_surface</span><span class="o">=</span><span class="n">kind</span> <span class="o">!=</span> <span class="s2">"openfoam-sediment"</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="n">block</span><span class="o">.</span><span class="n">device</span> <span class="o">=</span> <span class="n">previous</span>
+            <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">ConfigError</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">),</span> <span class="n">subject</span><span class="o">=</span><span class="s2">"options.device"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_gpu_build_there</span><span class="p">(</span><span class="n">telemac</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether the case computes on the GPU and the TELEMAC built for it is named and there."""</span>
+    <span class="n">script</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">telemac</span><span class="p">,</span> <span class="s2">"gpu_pysource"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">telemac</span><span class="p">,</span> <span class="s2">"on_gpu"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span> <span class="ow">and</span> <span class="n">script</span> <span class="ow">and</span> <span class="n">Path</span><span class="p">(</span><span class="n">script</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">())</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_run</span><span class="p">(</span><span class="n">jd</span><span class="p">:</span> <span class="n">JobDir</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sink</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_config</span>
 
@@ -654,6 +712,7 @@
 
             <span class="n">cfg</span> <span class="o">=</span> <span class="n">load_config</span><span class="p">(</span><span class="n">jd</span><span class="o">.</span><span class="n">frozen_config</span><span class="p">)</span>
             <span class="n">apply_workspace</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">jd</span><span class="p">)</span>
+            <span class="n">_apply_device</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">spec</span><span class="p">)</span>
             <span class="c1"># a result file carries no CRS of its own; whoever opens it needs the case's</span>
             <span class="n">manifest</span><span class="o">.</span><span class="n">crs_epsg</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">_epsg</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="s2">"crs_epsg"</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
             <span class="n">logs</span><span class="o">.</span><span class="n">require_free_space</span><span class="p">(</span><span class="n">jd</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="n">spec</span><span class="o">.</span><span class="n">resources</span><span class="o">.</span><span class="n">min_free_bytes</span><span class="p">)</span>
@@ -665,6 +724,9 @@
             <span class="c1"># waits for it, still QUEUED, and says whom it waits for.</span>
             <span class="n">held</span><span class="o">.</span><span class="n">enter_context</span><span class="p">(</span><span class="n">workspace</span><span class="o">.</span><span class="n">held_for</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">model_dir</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="n">cancel</span><span class="p">,</span>
                                                   <span class="n">sink</span><span class="o">=</span><span class="n">combined</span><span class="p">,</span> <span class="n">job_dir</span><span class="o">=</span><span class="n">jd</span><span class="o">.</span><span class="n">root</span><span class="p">))</span>
+            <span class="c1"># and for the GPU, where it computes there: one run at a time on the card</span>
+            <span class="n">held</span><span class="o">.</span><span class="n">enter_context</span><span class="p">(</span><span class="n">workspace</span><span class="o">.</span><span class="n">held_device</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="n">cancel</span><span class="p">,</span>
+                                                     <span class="n">sink</span><span class="o">=</span><span class="n">combined</span><span class="p">))</span>
 
             <span class="n">status</span><span class="o">.</span><span class="n">transition</span><span class="p">(</span><span class="n">JobState</span><span class="o">.</span><span class="n">STARTING</span><span class="p">)</span>
             <span class="n">status_sink</span><span class="o">.</span><span class="n">state_changed</span><span class="p">()</span>
@@ -887,6 +949,8 @@
 <span class="w">    </span><span class="sd">"""Fail before the solver, not during it."""</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">ok</span> <span class="o">=</span> <span class="n">backend</span><span class="o">.</span><span class="n">check_environment</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">errors</span><span class="o">.</span><span class="n">EnvironmentError</span><span class="p">:</span>
+        <span class="k">raise</span>                                       <span class="c1"># names the installation and the remedy</span>
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>                        <span class="c1"># noqa: BLE001</span>
         <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">EnvironmentError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"the </span><span class="si">{</span><span class="n">spec</span><span class="o">.</span><span class="n">solver</span><span class="si">}</span><span class="s2"> environment could not be checked"</span><span class="p">,</span>
@@ -895,8 +959,11 @@
             <span class="n">cause</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">),</span>
         <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
     <span class="k">if</span> <span class="n">ok</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
+        <span class="c1"># the reason the backend found, which a job did not report (2026-12-10)</span>
+        <span class="n">problem</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">backend</span><span class="p">,</span> <span class="s2">"environment_problem"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
         <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">EnvironmentError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"the </span><span class="si">{</span><span class="n">spec</span><span class="o">.</span><span class="n">solver</span><span class="si">}</span><span class="s2"> environment is not available on this machine"</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"the </span><span class="si">{</span><span class="n">spec</span><span class="o">.</span><span class="n">solver</span><span class="si">}</span><span class="s2"> environment is not available on this machine"</span>
+            <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">" (</span><span class="si">{</span><span class="n">problem</span><span class="p">[:</span><span class="mi">400</span><span class="p">]</span><span class="si">}</span><span class="s2">)"</span> <span class="k">if</span> <span class="n">problem</span> <span class="k">else</span> <span class="s2">""</span><span class="p">),</span>
             <span class="n">subject</span><span class="o">=</span><span class="s2">"telemac.pysource"</span> <span class="k">if</span> <span class="n">spec</span><span class="o">.</span><span class="n">solver</span> <span class="o">==</span> <span class="s2">"telemac"</span> <span class="k">else</span> <span class="s2">"openfoam.bashrc"</span><span class="p">,</span>
             <span class="n">remedy</span><span class="o">=</span><span class="s2">"Check the setup script in the solver profile, then run "</span>
                    <span class="s2">"'axqua profiles validate'."</span><span class="p">,</span>

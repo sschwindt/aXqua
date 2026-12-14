@@ -18,7 +18,7 @@ aXqua prepares and starts simulations, but the numerical codes are separate soft
 Installation wizards (short version)
 ------------------------------------
 
-The wizards are opened on the *Configuration* tab, in the box *Simulation & postprocessing software* showing the operating system that the aXqua *Check* button detected. TELEMAC and OpenFOAM each have the button *Setup Wizard...*, and ParaView and VisIt the button *Install ParaView and VisIt...* (:ref:`help-postprocessors`).
+The wizards are opened on the *Configuration* tab, in the box *Simulation & postprocessing software* showing the operating system that the aXqua *Check* button detected. TELEMAC and OpenFOAM each have the button *Setup Wizard...*, ParaView and VisIt the button *Install ParaView and VisIt...* (:ref:`help-postprocessors`), and the compiler that TELEMAC needs for a graphics card the button *Install Compiler for the GPU...* (:ref:`Compiler for the GPU <install-gpu-compiler>`).
 
 .. note::
     If the aXqua program *Check* identified existing TELEMAC, OpenFOAM or postprocessor software installation, the box states for each program where it is installed or that it was not found.
@@ -93,7 +93,7 @@ TELEMAC
 
 `TELEMAC <http://www.opentelemac.org/>`_ solves the depth-averaged (2D) and 3D flows, coupled with a large variety of modules for purposes like sediment transport (Gaia), water quality analysis (WAQTEL), wave propagation (ARTEMIS and TOMAWAC). Its sediment transport module GAIA is part of the same installation. The wizard installs TELEMAC v9.1.2, the bugfix release of v9.1.1, with which aXqua was developed and tested.
 
-Click *Setup Wizard...* in the row of TELEMAC on the *Configuration* tab, and select *Install TELEMAC*. The installation wizard is available on Debian 12, Ubuntu 24.04 and Linux Mint 22 and their newer releases, and on Windows (:ref:`TELEMAC built on Windows <setup-telemac-windows-native>`). On Linux, its *Settings* tab has four settings besides *Install for*:
+Click *Setup Wizard...* in the row of TELEMAC on the *Configuration* tab, and select *Install TELEMAC*. The installation wizard is available on Debian 12, Ubuntu 24.04 and Linux Mint 22 and their newer releases, and on Windows (:ref:`TELEMAC built on Windows <setup-telemac-windows-native>`). On Linux, its *Settings* tab has these settings besides *Install for*:
 
 .. list-table::
    :header-rows: 1
@@ -109,12 +109,36 @@ Click *Setup Wizard...* in the row of TELEMAC on the *Configuration* tab, and se
      - TELEMAC is distributed with about 830 example cases. Their steering files are always installed with the source code. The setting selects how many of their large files are downloaded in addition. *Input files of examples only* (the default) downloads what a run of an example reads, which is mainly its mesh: about 360 files and 460 MB. *Everything* also downloads the reference results, with which TELEMAC validates itself, and the manuals: 1,500 files and 1.65 GB, which takes about one hour. *Steering files only* downloads none of the large example files. aXqua itself requires none of these files.
    * - *SALOME archive*
      - Optional. A downloaded archive of SALOME, which is then installed next to TELEMAC. aXqua uses `Gmsh <https://gmsh.info/>`_ (Geuzaine and Remacle 2009) and does not require SALOME, because it generates the mesh and the input files itself.
+   * - *Build for the GPU*
+     - *When a graphics card and its compiler are found* (the default) builds TELEMAC a second time for an NVIDIA or AMD graphics card, if the computer has one that can compute and a compiler for it, and otherwise says why not. *Yes* stops the installation when this build is not possible. *No* builds TELEMAC for the processor cores only.
+   * - *NVIDIA HPC SDK* and *AMD amdflang*
+     - Optional. The folder of the compiler for the graphics card, when it is not in one of the folders aXqua searches: ``~/opt/nvidia/hpc_sdk``, ``~/nvidia/hpc_sdk`` and ``/opt/nvidia/hpc_sdk`` for NVIDIA, ``~/opt/amd`` and ``/opt/rocm`` for AMD.
+   * - *Install TELEMAC as released, without aXqua's changes*
+     - Off by default. When ticked, TELEMAC is installed exactly as released: its finite volumes then accept only a constant turbulent viscosity and no wall friction, and there is no build for the GPU.
 
 The installation downloads the source code of TELEMAC and compiles it for parallel computation with the system libraries MPI, MUMPS, METIS and MED. It requires about 2.5 GB of free space with the input files of the example cases and about 5 GB with everything. On a workstation with 32 processor cores, the installation with the default setting took 11 minutes, of which the input files of the example cases took 7 minutes.
 
 The large files of the example cases are stored separately from the source code, and the download server delivers them one at a time when all of them are requested. For this reason, the default setting requests only the files that a run reads. aXqua determines these files from TELEMAC itself: the keyword dictionaries of TELEMAC state for every file whether a run reads or writes it. The missing files can be downloaded at any time afterwards: ``axqua install telemac-examples <folder>`` downloads the input files that are still missing, and ``git lfs pull`` in the folder ``telemac-mascaret`` downloads everything.
 
 The result is the file ``telemac-mascaret/configs/pysource.<system>.sh`` in the installation folder. This file is the **environment script** of TELEMAC: it sets all variables that TELEMAC requires. The wizard enters it in the profile as the solver binding of TELEMAC (:ref:`solver-bindings`).
+
+.. _install-telemac-axqua-changes:
+
+**aXqua's changes to TELEMAC.** Before it compiles TELEMAC, the installation applies aXqua's changes to TELEMAC v9.1.2. They come with aXqua as one file (``axqua-fv-v9.1.2.patch``, under the GPL-3.0 license of TELEMAC) and change the finite volumes of TELEMAC-2D only: they run every turbulence model and wall friction, and they can compute on a graphics card (:ref:`simulation-engines`). Another TELEMAC version is installed as released. **TELEMAC computes on the processor cores, in parallel, by default.** A new case computes with finite volumes (``hydrodynamics.finite_volumes: true``), and it computes on the graphics card only when it says ``telemac.device: gpu`` and a build for the graphics card exists. The wizard says the same on its *Check* tab.
+
+.. _install-telemac-gpu:
+
+**TELEMAC for the graphics card.** When the computer has an NVIDIA or AMD graphics card that can compute and a compiler for it, the installation builds TELEMAC a second time, after the build for the processor cores: with ``nvfortran`` of the NVIDIA HPC SDK for an NVIDIA card, or with AMD's ``amdflang`` for an AMD card. This build lies in ``telemac-mascaret/builds/<configuration>-gpu``, and its environment script ``telemac-mascaret/configs/pysource.<system>-gpu.sh`` is entered in the profile as ``telemac_gpu``. It took 5 minutes on a laptop with an NVIDIA RTX 3060 and 4 of its processor cores. If this build fails, the build for the processor cores is kept and the wizard reports the build for the graphics card as incomplete. Without a compiler, the *Check* tab says so and names the wizard *Compiler for the GPU*, which installs the compiler and then adds the build for the graphics card to the installation of TELEMAC. In a terminal, ``axqua install start telemac --gpu-only`` adds it to an installation that exists. The AMD compiler brings no MPI, so a build for an AMD card computes every run on one process; it has been compiled but not yet run on an AMD card.
+
+.. _install-gpu-compiler:
+
+**Compiler for the GPU.** The button *Install Compiler for the GPU...* on the *Configuration* tab opens a wizard that installs the compiler for the graphics card of the computer into a folder of your own. It first detects the graphics card:
+
+* An **NVIDIA** card with NVIDIA's driver gets the NVIDIA HPC SDK 25.11: with a driver from version 580 on, the build with CUDA 13.0 (a download of 6.2 GB); with a driver from version 525 to 579, the build with several CUDA versions (14.6 GB).
+* An **AMD** card with the ``amdgpu`` driver and its compute part ``/dev/kfd`` gets AMD's ``amdflang`` (drop 23.2.1, 2.4 GB) for the family of the card: gfx103X, gfx110X, gfx1150, gfx1151, gfx120X, gfx90a, gfx94X or gfx950. AMD calls this drop pre-production software.
+* A card without a driver that can compute (for example NVIDIA's card with the open ``nouveau`` driver), an older NVIDIA driver, an AMD card of another family, an Intel graphics unit or no graphics card at all: the wizard says so and installs nothing. The driver of a graphics card is installed by an administrator; aXqua never installs or changes it.
+
+Its *Settings* tab has two settings. *Installation folder* (default ``~/opt``) receives the compiler in its subfolder ``nvidia/hpc_sdk`` or ``amd``, for you alone; the wizard does not install for all users. *I accept the license of the compiler* must be ticked before anything is downloaded: NVIDIA's `license of the HPC SDK <https://docs.nvidia.com/hpc-sdk/eula/index.html>`_, or AMD's `notice on its drops of amdflang <https://repo.radeon.com/rocm/misc/flang/README.txt>`_. The wizard downloads the archive, checks it against its published MD5 sum, installs it (NVIDIA's own installer runs without questions) and removes the archive. The download and the installation need about 30 GB (NVIDIA) or 18 GB (AMD) of free space at once. When a compiler is found already, nothing is downloaded. Afterwards, a TELEMAC installed with aXqua's changes is built for the graphics card as well. In a terminal, the same installation is ``axqua install start gpu-compiler --accept-license``.
 
 If the installation fails, the wizard shows the last lines of the installation log and the location of the complete log. After the cause is corrected, start the wizard again with the same folder. The installer continues with what is already downloaded.
 
@@ -132,7 +156,7 @@ for example ``/opt/telemac/telemac-mascaret/configs/pysource.debian12.sh``. A TE
 
 .. _setup-telemac-windows-native:
 
-**TELEMAC built on Windows, without WSL.** On a Windows computer where WSL cannot be set up, for example without administrator rights, the *Setup Wizard* compiles TELEMAC as a Windows program in your user folder. Nothing of this needs administrator rights. The default build (MPI) runs a simulation on several cores; the one-core build runs every simulation on one processor core. What was tested on Windows 11 without administrator rights:
+**TELEMAC built on Windows, without WSL.** On a Windows computer where WSL cannot be set up, for example without administrator rights, the *Setup Wizard* compiles TELEMAC as a Windows program in your user folder. Nothing of this needs administrator rights. aXqua's changes to TELEMAC are applied here as well (:ref:`aXqua's changes to TELEMAC <install-telemac-axqua-changes>`); the build for the graphics card is made on Linux and inside WSL only. The default build (MPI) runs a simulation on several cores; the one-core build runs every simulation on one processor core. What was tested on Windows 11 without administrator rights:
 
 * The wizard built TELEMAC v9.1.1 with TELEMAC-2D on one core in about 15 minutes, and a steady simulation of the Isar example case started on that build and was cancelled from the job list.
 * A one-core build prepared by hand from the same version of the source code (a first direct download had failed) ran the steady simulation of the Isar example case to its end in 58 minutes.
@@ -207,6 +231,10 @@ Click *Setup Wizard...* in the row of OpenFOAM on the *Configuration* tab, and s
      - A folder that does not exist yet, or an empty one. The installer installs into a new folder or continues an installation of its own, and refuses any other folder. *Browse...* therefore selects the folder in which the installation folder is created: a selected folder that is not empty gets the new folder ``openfoam-sediment-v2406`` inside it, while an empty folder and an earlier installation of the wizard are used as they are. The folder dialog of Windows selects only folders that exist; a new folder can be typed into the field directly.
    * - *OpenFOAM v2406*
      - *Use the OpenFOAM v2406 that is installed on this computer* builds the solvers on an existing installation, which takes a few minutes. aXqua enters the installation that it found. Select the file ``etc/bashrc`` of another one with *Browse...*. *Compile OpenFOAM v2406 from its source code* is the choice for a computer without OpenFOAM. It takes several hours and requires about 20 GB of free space.
+   * - *Use the GPU*
+     - Whether OpenFOAM is also built for an NVIDIA graphics card. The wizard checks and installs nothing until this question is answered. *No* is the default: OpenFOAM computes on the processor cores. *Yes* also builds the GPU branch of OpenFOAM with Olsen's solvers and the outflow boundary of the BAW into the folder ``gpu`` of the installation folder, which takes several hours more and about 25 GB (see below).
+   * - *NVIDIA HPC SDK*
+     - Shown with *Use the GPU: Yes*. The folder of the NVIDIA HPC SDK, which you install yourself into a folder of your own. aXqua installs nothing of NVIDIA, neither the SDK nor a driver of the graphics card.
    * - *Processes for compiling*
      - The number of processor cores used for compiling. Each process requires about 2 GB of memory.
    * - *Postprocessors*
@@ -225,6 +253,10 @@ Click *Setup Wizard...* in the row of OpenFOAM on the *Configuration* tab, and s
 A packaged OpenFOAM v2406 saves the hours of compilation. OpenCFD provides packages for Debian and Ubuntu. An administrator installs them according to the `installation instructions of OpenCFD <https://develop.openfoam.com/Development/openfoam/-/wikis/precompiled/debian>`_, which creates the file ``/usr/lib/openfoam/openfoam2406/etc/bashrc``. The wizard finds this installation by itself.
 
 The result is the file ``shell-rc.sh`` in the installation folder. It is the **environment script** of this installation: it loads OpenFOAM v2406 and adds the compiled solvers and the boundary library. The wizard enters it in the profile as the solver binding of OpenFOAM, and enters the selected postprocessors. No existing OpenFOAM installation and no startup file of the user account is changed.
+
+.. _install-openfoam-gpu:
+
+**OpenFOAM for the graphics card.** With *Use the GPU: Yes*, the wizard adds a second build after the one for the processor cores: the GPU branch of OpenFOAM (``feature-gpu-interFoam``, release v2606), compiled with ``nvc++`` of the NVIDIA HPC SDK, together with Olsen's solvers and the outflow boundary of the BAW, so that both also work on the graphics card. Its environment script ``gpu/shell-rc.sh`` is entered in the profile as ``openfoam_gpu``. If this build fails, the installation for the processor cores is kept and the wizard reports the build for the GPU as incomplete. Every case still computes on the processor cores until it says ``openfoam.device: gpu`` (:ref:`preprocessing-openfoam-choices`). The NVIDIA HPC SDK goes into a folder of your own, where the wizard *Compiler for the GPU* installs it (:ref:`Compiler for the GPU <install-gpu-compiler>`); the driver of the graphics card is installed by an administrator, never by aXqua. In a terminal, the same installation is ``axqua install start openfoam --gpu --nvhpc <folder of the SDK>``. Runs on the graphics card are not yet available as a tested function: neither the build nor a run has been made on a real computer yet.
 
 .. _setup-existing-openfoam:
 

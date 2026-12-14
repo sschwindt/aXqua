@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/_modules/axqua/solvers/openfoam/calibration.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=8b812af4"></script>
+      <script src="../../../../_static/documentation_options.js?v=3d928570"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -168,6 +168,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/batch-processing.html#a-sequence-of-steps">Une séquence d’étapes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/batch-processing.html#detach-jobs-continue-without-qgis">Détachement : Les tâches se poursuivent sans QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Séquences avec le concepteur du modèle QGIS</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../usage/simulation-engines.html">Moteurs de simulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/simulation-engines.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/simulation-engines.html#openfoam">Ouvrir</a></li>
 </ul>
 </li>
 </ul>
@@ -716,7 +721,9 @@
 
     <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"pre-spinning the two-phase template for </span><span class="si">%g</span><span class="s2"> s (once for the whole "</span>
              <span class="s2">"campaign)"</span><span class="p">,</span> <span class="n">of</span><span class="o">.</span><span class="n">spinup_time</span><span class="p">)</span>
-    <span class="n">runtime</span> <span class="o">=</span> <span class="n">OpenFoamRuntime</span><span class="p">(</span><span class="n">of</span><span class="p">)</span>
+    <span class="c1"># on the processor cores: HydroBayesCal starts the runs that follow from this</span>
+    <span class="c1"># template with openfoam.bashrc, which does not know the smoother of the GPU</span>
+    <span class="n">runtime</span> <span class="o">=</span> <span class="n">OpenFoamRuntime</span><span class="p">(</span><span class="n">of</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">)</span>
     <span class="n">nprocs</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">of</span><span class="p">,</span> <span class="s2">"n_processors"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">1</span><span class="p">)</span>
     <span class="n">proc</span> <span class="o">=</span> <span class="n">runtime</span><span class="o">.</span><span class="n">run_stage</span><span class="p">(</span><span class="n">case_dir</span><span class="p">,</span> <span class="s2">"spinup"</span><span class="p">,</span> <span class="n">end_time</span><span class="o">=</span><span class="n">of</span><span class="o">.</span><span class="n">spinup_time</span><span class="p">,</span> <span class="n">cfg</span><span class="o">=</span><span class="n">cfg</span><span class="p">)</span>  <span class="c1"># splits the case for nprocs</span>
     <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">proc</span><span class="p">,</span> <span class="s2">"returncode"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>

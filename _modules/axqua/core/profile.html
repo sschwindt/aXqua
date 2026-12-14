@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/_modules/axqua/core/profile.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=030dc6f6"></script>
+      <script src="../../../_static/documentation_options.js?v=b51e6972"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -167,6 +167,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#a-sequence-of-steps">A sequence of steps</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: jobs continue without QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequences with the QGIS model designer</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../usage/simulation-engines.html">Simulation engines</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/simulation-engines.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/simulation-engines.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
 </ul>
@@ -382,6 +387,8 @@
 <span class="sd">    installations:</span>
 <span class="sd">      telemac: /opt/telemac-mascaret</span>
 <span class="sd">      openfoam: /usr/lib/openfoam/openfoam2406</span>
+<span class="sd">      openfoam_gpu: /opt/openfoam-gpu-v2606     # optional: the build for the GPU</span>
+<span class="sd">      telemac_gpu: /opt/telemac-fv              # optional: TELEMAC's finite volumes on the GPU</span>
 <span class="sd">      paraview: /opt/ParaView</span>
 <span class="sd">      visit: /opt/visit</span>
 <span class="sd">    solvers:</span>
@@ -459,7 +466,13 @@
 <span class="n">SCHEMA_VERSION</span> <span class="o">=</span> <span class="mi">1</span>
 
 <span class="c1">#: The codes a profile can bind, and the programs it can name for figures.</span>
-<span class="n">SOLVERS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"telemac"</span><span class="p">,</span> <span class="s2">"openfoam"</span><span class="p">)</span>
+<span class="c1">#: ``openfoam_gpu`` is the OpenFOAM built for the GPU, a second installation beside</span>
+<span class="c1">#: ``openfoam`` (:data:`axqua.core.installation.OPENFOAM_GPU`); ``telemac_gpu`` the same</span>
+<span class="c1">#: for TELEMAC (:data:`axqua.core.installation.TELEMAC_GPU`).</span>
+<span class="n">SOLVERS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"telemac"</span><span class="p">,</span> <span class="s2">"openfoam"</span><span class="p">,</span> <span class="s2">"openfoam_gpu"</span><span class="p">,</span> <span class="s2">"telemac_gpu"</span><span class="p">)</span>
+
+<span class="c1">#: Codes most computers do not have: an entry left empty is no finding.</span>
+<span class="n">OPTIONAL_SOLVERS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"openfoam_gpu"</span><span class="p">,</span> <span class="s2">"telemac_gpu"</span><span class="p">)</span>
 <span class="n">POSTPROCESSORS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"paraview"</span><span class="p">,</span> <span class="s2">"visit"</span><span class="p">)</span>
 <span class="n">PROGRAMS</span> <span class="o">=</span> <span class="n">SOLVERS</span> <span class="o">+</span> <span class="n">POSTPROCESSORS</span>
 
@@ -472,9 +485,31 @@
     <span class="s2">"telemac"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"configs/pysource.*.bat"</span><span class="p">,</span> <span class="s2">"configs/pysource.*.sh"</span><span class="p">)</span> <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"nt"</span>
                <span class="k">else</span> <span class="p">(</span><span class="s2">"configs/pysource.*.sh"</span><span class="p">,),</span>
     <span class="s2">"openfoam"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"shell-rc.sh"</span><span class="p">,</span> <span class="s2">"etc/bashrc"</span><span class="p">),</span>
+    <span class="s2">"openfoam_gpu"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"shell-rc.sh"</span><span class="p">,</span> <span class="s2">"etc/bashrc"</span><span class="p">),</span>
+    <span class="c1"># the pysource of the build for the GPU, beside the one for the processor</span>
+    <span class="s2">"telemac_gpu"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"configs/pysource.*gpu*.sh"</span><span class="p">,</span> <span class="s2">"configs/pysource.*-amd.sh"</span><span class="p">),</span>
     <span class="s2">"paraview"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"bin/paraview"</span><span class="p">,),</span>
     <span class="s2">"visit"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"bin/visit"</span><span class="p">,),</span>
 <span class="p">}</span>
+
+<span class="c1">#: Files a pattern of LAYOUT matches that belong to another program: TELEMAC built for</span>
+<span class="c1">#: the GPU puts its environment script beside the one for the processor cores</span>
+<span class="c1">#: (``configs/pysource.mint22-gpu.sh`` beside ``pysource.mint22.sh``, since 2026-12-11).</span>
+<span class="c1">#: ``-amd.sh`` and not ``*amd*``: a systel configuration for the processor may carry the</span>
+<span class="c1">#: word in its name (``pysource.ubuntu-amd64.sh``; code review of 2026-12-12).</span>
+<span class="n">NOT_FOR</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"telemac"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"pysource.*gpu*.sh"</span><span class="p">,</span> <span class="s2">"pysource.*-amd.sh"</span><span class="p">)}</span>
+
+
+<div class="viewcode-block" id="belongs_elsewhere">
+<a class="viewcode-back" href="../../../code/configuration.html#axqua.core.profile.belongs_elsewhere">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">belongs_elsewhere</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether *path* matches a pattern of *key* but is the file of another program."""</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">fnmatch</span>
+
+    <span class="n">name</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">name</span>
+    <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="n">fnmatch</span><span class="o">.</span><span class="n">fnmatch</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">pattern</span><span class="p">)</span> <span class="k">for</span> <span class="n">pattern</span> <span class="ow">in</span> <span class="n">NOT_FOR</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="p">()))</span></div>
+
+
 
 <span class="c1">#: Sub-folders that are searched when the folder itself holds none of these files: the</span>
 <span class="c1">#: folder an installation wizard was given holds the installation one level below.</span>
@@ -501,7 +536,7 @@
 <span class="c1">#: it does not understand, and fails far from the cause.</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.installation</span><span class="w"> </span><span class="kn">import</span> <span class="n">OPENFOAM_RELEASE</span>  <span class="c1"># noqa: E402,F401  (one value, kept here for its users)</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"AxquaProfile"</span><span class="p">,</span> <span class="s2">"SolverBinding"</span><span class="p">,</span> <span class="s2">"active_path"</span><span class="p">,</span> <span class="s2">"candidates"</span><span class="p">,</span> <span class="s2">"check"</span><span class="p">,</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"AxquaProfile"</span><span class="p">,</span> <span class="s2">"SolverBinding"</span><span class="p">,</span> <span class="s2">"active_path"</span><span class="p">,</span> <span class="s2">"belongs_elsewhere"</span><span class="p">,</span> <span class="s2">"candidates"</span><span class="p">,</span> <span class="s2">"check"</span><span class="p">,</span>
            <span class="s2">"default_path"</span><span class="p">,</span> <span class="s2">"detect"</span><span class="p">,</span> <span class="s2">"file_path"</span><span class="p">,</span> <span class="s2">"installation_of"</span><span class="p">,</span> <span class="s2">"load"</span><span class="p">,</span>
            <span class="s2">"load_active"</span><span class="p">,</span> <span class="s2">"locate"</span><span class="p">,</span> <span class="s2">"save"</span><span class="p">]</span>
 
@@ -569,7 +604,8 @@
             <span class="k">try</span><span class="p">:</span>
                 <span class="n">found</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">path</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">folder</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">pattern</span><span class="si">}</span><span class="s2">"</span>
                                                            <span class="k">if</span> <span class="n">prefix</span> <span class="k">else</span> <span class="n">pattern</span><span class="p">)</span>
-                               <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="s2">"template"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+                               <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="s2">"template"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">path</span><span class="o">.</span><span class="n">name</span>
+                               <span class="ow">and</span> <span class="ow">not</span> <span class="n">belongs_elsewhere</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">path</span><span class="p">))</span>
             <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
                 <span class="n">found</span> <span class="o">=</span> <span class="p">[]</span>
             <span class="k">if</span> <span class="n">found</span><span class="p">:</span>
@@ -1278,6 +1314,8 @@
     <span class="n">script</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">script</span><span class="p">(</span><span class="n">solver</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">script</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">folder</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">installations</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">solver</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">folder</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">solver</span> <span class="ow">in</span> <span class="n">OPTIONAL_SOLVERS</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[]</span>                   <span class="c1"># no GPU on most computers: nothing to report</span>
         <span class="n">found</span> <span class="o">=</span> <span class="n">candidates</span><span class="p">(</span><span class="n">solver</span><span class="p">,</span> <span class="n">folder</span><span class="p">)</span> <span class="k">if</span> <span class="n">folder</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[]</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">found</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
             <span class="n">message</span> <span class="o">=</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"the installation folder of </span><span class="si">{</span><span class="n">solver</span><span class="si">}</span><span class="s2"> holds several environment "</span>

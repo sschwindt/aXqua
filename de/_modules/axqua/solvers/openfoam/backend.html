@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/de/_modules/axqua/solvers/openfoam/backend.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=7e721dfc"></script>
+      <script src="../../../../_static/documentation_options.js?v=c861b278"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -168,6 +168,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/batch-processing.html#a-sequence-of-steps">Eine Abfolge von Schritten</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: Jobs gehen ohne QGIS weiter</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequenzen mit dem QGIS Model Designer</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../usage/simulation-engines.html">Simulationsmotoren</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/simulation-engines.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/simulation-engines.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
 </ul>
@@ -390,6 +395,19 @@
 <span class="n">log</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s2">"axqua.solvers.openfoam.backend"</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_runtime</span><span class="p">(</span><span class="n">of</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The runtime for *device*, ``openfoam.device`` where it is ``None``.</span>
+
+<span class="sd">    Where *device* is the case's own, the runtime is made as before there was a GPU</span>
+<span class="sd">    (the stand-ins of the tests are), and named only where it differs.</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam.runtime</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenFoamRuntime</span><span class="p">,</span> <span class="n">device_of</span>
+
+    <span class="k">if</span> <span class="n">device</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">device_of</span><span class="p">(</span><span class="n">of</span><span class="p">,</span> <span class="n">device</span><span class="p">)</span> <span class="o">==</span> <span class="n">device_of</span><span class="p">(</span><span class="n">of</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">OpenFoamRuntime</span><span class="p">(</span><span class="n">of</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">OpenFoamRuntime</span><span class="p">(</span><span class="n">of</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="OpenFoamBackend">
 <a class="viewcode-back" href="../../../../code/openfoam.html#axqua.solvers.openfoam.backend.OpenFoamBackend">[Doku]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">OpenFoamBackend</span><span class="p">(</span><span class="n">BaseBackend</span><span class="p">):</span>
@@ -404,9 +422,16 @@
         <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam.runtime</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenFoamRuntime</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">OpenFoamRuntime</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam</span><span class="p">)</span><span class="o">.</span><span class="n">check_available</span><span class="p">()</span>
+        <span class="k">except</span> <span class="n">errors</span><span class="o">.</span><span class="n">EnvironmentError</span><span class="p">:</span>
+            <span class="c1"># says which installation is missing and what to do (a run on the GPU on a</span>
+            <span class="c1"># computer that names no installation for it): more than False would</span>
+            <span class="k">raise</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - report, never raise</span>
             <span class="n">log</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"openfoam unavailable: </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
+            <span class="c1"># kept for the error of a job, which said only "not available" (2026-12-10)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">environment_problem</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span>
             <span class="k">return</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">environment_problem</span> <span class="o">=</span> <span class="s2">""</span>
         <span class="k">return</span> <span class="kc">True</span></div>
 
 
@@ -426,7 +451,9 @@
         <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam.hotstart</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_hotstart</span>
 
         <span class="k">if</span> <span class="n">cell_size</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># a spacing named for the job wins over cell_size_factor, as in the study</span>
             <span class="n">cfg</span><span class="o">.</span><span class="n">openfoam</span><span class="o">.</span><span class="n">cell_size</span> <span class="o">=</span> <span class="n">cell_size</span>
+            <span class="n">cfg</span><span class="o">.</span><span class="n">openfoam</span><span class="o">.</span><span class="n">cell_size_factor</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">layers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">cfg</span><span class="o">.</span><span class="n">openfoam</span><span class="o">.</span><span class="n">n_layers</span> <span class="o">=</span> <span class="n">layers</span>
         <span class="k">if</span> <span class="n">capability</span> <span class="ow">is</span> <span class="n">Capability</span><span class="o">.</span><span class="n">MORPHODYNAMICS</span><span class="p">:</span>
@@ -474,11 +501,12 @@
                        <span class="n">kind</span><span class="o">=</span><span class="s2">"file"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"open in ParaView"</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">artifacts</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_run_sediment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">iterations</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">check_mesh</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_run_sediment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">iterations</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">check_mesh</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                      <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam</span><span class="w"> </span><span class="kn">import</span> <span class="n">sediment</span>
 
         <span class="n">sediment</span><span class="o">.</span><span class="n">run_case</span><span class="p">(</span>
-            <span class="n">cfg</span><span class="p">,</span> <span class="n">iterations</span><span class="o">=</span><span class="n">iterations</span><span class="p">,</span> <span class="n">check_mesh</span><span class="o">=</span><span class="n">check_mesh</span><span class="p">,</span>
+            <span class="n">cfg</span><span class="p">,</span> <span class="n">iterations</span><span class="o">=</span><span class="n">iterations</span><span class="p">,</span> <span class="n">check_mesh</span><span class="o">=</span><span class="n">check_mesh</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span>
             <span class="n">sink</span><span class="o">=</span><span class="n">_sink_for</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">sediment</span><span class="o">.</span><span class="n">SOLVER</span><span class="p">),</span> <span class="n">show_progress</span><span class="o">=</span><span class="n">ctx</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">,</span>
             <span class="n">should_stop</span><span class="o">=</span><span class="n">ctx</span><span class="o">.</span><span class="n">should_stop</span> <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -490,13 +518,22 @@
 <a class="viewcode-back" href="../../../../code/openfoam.html#axqua.solvers.openfoam.backend.OpenFoamBackend.run">[Doku]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">capability</span><span class="p">:</span> <span class="n">Capability</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
             <span class="n">n_processors</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">reconstruct</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-            <span class="n">check_mesh</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">iterations</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">_ignored</span><span class="p">):</span>
+            <span class="n">check_mesh</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">iterations</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">_ignored</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Run interFoam on the built case, or Olsen's solver on the fine sediment case.</span>
+
+<span class="sd">        *device* (``cpu`` | ``gpu``) replaces ``openfoam.device`` for this run. On the</span>
+<span class="sd">        GPU the run is one process, started with the installation built for the GPU,</span>
+<span class="sd">        which is checked first for what this case needs of it (the library of the BAW</span>
+<span class="sd">        for an outflow on a rating curve, Olsen's solver for the fine sediment).</span>
+<span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.installation</span><span class="w"> </span><span class="kn">import</span> <span class="n">BAW_LIBRARY</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam</span><span class="w"> </span><span class="kn">import</span> <span class="n">dicts</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam.runtime</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenFoamRuntime</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam.runtime</span><span class="w"> </span><span class="kn">import</span> <span class="n">device_of</span>
 
         <span class="k">if</span> <span class="n">capability</span> <span class="ow">is</span> <span class="n">Capability</span><span class="o">.</span><span class="n">MORPHODYNAMICS</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run_sediment</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">,</span> <span class="n">iterations</span><span class="o">=</span><span class="n">iterations</span><span class="p">,</span>
-                                      <span class="n">check_mesh</span><span class="o">=</span><span class="n">check_mesh</span><span class="p">)</span>
+                                      <span class="n">check_mesh</span><span class="o">=</span><span class="n">check_mesh</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
 
         <span class="n">case_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam_case_dir</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">case_dir</span> <span class="o">/</span> <span class="s2">"constant"</span> <span class="o">/</span> <span class="s2">"polyMesh"</span> <span class="o">/</span> <span class="s2">"faces"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
@@ -505,8 +542,14 @@
                 <span class="n">subject</span><span class="o">=</span><span class="s2">"openfoam"</span><span class="p">,</span>
                 <span class="n">remedy</span><span class="o">=</span><span class="s2">"Submit an openfoam-build job first."</span><span class="p">,</span>
             <span class="p">)</span>
-        <span class="n">runtime</span> <span class="o">=</span> <span class="n">OpenFoamRuntime</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam</span><span class="p">)</span>
+        <span class="n">on</span> <span class="o">=</span> <span class="n">device_of</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam</span><span class="p">,</span> <span class="n">device</span><span class="p">)</span>
+        <span class="n">runtime</span> <span class="o">=</span> <span class="n">_runtime</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam</span><span class="p">,</span> <span class="n">device</span><span class="p">)</span>
         <span class="n">sink</span> <span class="o">=</span> <span class="n">_sink_for</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="s2">"interfoam"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">on</span> <span class="o">==</span> <span class="s2">"gpu"</span><span class="p">:</span>
+            <span class="c1"># before checkMesh: a GPU installation without the boundary condition of</span>
+            <span class="c1"># the BAW fails only when interFoam reads the outlet</span>
+            <span class="n">runtime</span><span class="o">.</span><span class="n">check_gpu_build</span><span class="p">(</span>
+                <span class="n">library</span><span class="o">=</span><span class="n">BAW_LIBRARY</span> <span class="k">if</span> <span class="n">dicts</span><span class="o">.</span><span class="n">uses_rating_outlet</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">check_mesh</span><span class="p">:</span>
             <span class="n">usable</span><span class="p">,</span> <span class="n">failed</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">runtime</span><span class="o">.</span><span class="n">check_mesh</span><span class="p">(</span><span class="n">case_dir</span><span class="p">)</span>
@@ -527,6 +570,8 @@
 
         <span class="c1"># The ranks of the job, not the number the case was built with: the decomposition has to give each rank its domain, or mpirun stops at once with "Number of processor directories = 1 is not equal to the number of ranks" (found by the mesh study of 2026-10-17, and the same for the MPI ranks option of an openfoam-run job). Each stage splits the case for them where it has to (run_stage), with a dictionary of the run's own where the case's file names another count, so the case's file is never changed.</span>
         <span class="n">nprocs</span> <span class="o">=</span> <span class="n">n_processors</span> <span class="k">if</span> <span class="n">n_processors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">cfg</span><span class="o">.</span><span class="n">openfoam</span><span class="o">.</span><span class="n">n_processors</span>
+        <span class="k">if</span> <span class="n">on</span> <span class="o">==</span> <span class="s2">"gpu"</span><span class="p">:</span>
+            <span class="n">nprocs</span> <span class="o">=</span> <span class="mi">1</span>                       <span class="c1"># one GPU per run (runtime.run_stage)</span>
 
         <span class="k">for</span> <span class="n">stage</span> <span class="ow">in</span> <span class="n">dicts</span><span class="o">.</span><span class="n">stages</span><span class="p">(</span><span class="n">cfg</span><span class="p">):</span>
             <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -568,7 +613,6 @@
 <span class="sd">        called, and a missing figure is not worth discarding hours of solver time.</span>
 <span class="sd">        """</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam</span><span class="w"> </span><span class="kn">import</span> <span class="n">report</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam.runtime</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenFoamRuntime</span>
 
         <span class="k">if</span> <span class="n">_is_sediment</span><span class="p">(</span><span class="n">ctx</span><span class="p">):</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_book_sediment</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">)</span>
@@ -616,7 +660,9 @@
 
         <span class="k">if</span> <span class="n">_wants_vtk</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">cfg</span><span class="p">):</span>
             <span class="k">try</span><span class="p">:</span>
-                <span class="n">OpenFoamRuntime</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam</span><span class="p">)</span><span class="o">.</span><span class="n">to_vtk</span><span class="p">(</span><span class="n">case_dir</span><span class="p">,</span> <span class="n">latest</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+                <span class="c1"># with the installation for the processor cores: the conversion</span>
+                <span class="c1"># needs no GPU, and a finished job must not compete with the next run</span>
+                <span class="n">_runtime</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam</span><span class="p">,</span> <span class="s2">"cpu"</span><span class="p">)</span><span class="o">.</span><span class="n">to_vtk</span><span class="p">(</span><span class="n">case_dir</span><span class="p">,</span> <span class="n">latest</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
                 <span class="n">out</span><span class="p">[</span><span class="s2">"vtk"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">case_dir</span> <span class="o">/</span> <span class="s2">"VTK"</span><span class="p">)</span>
             <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># noqa: BLE001</span>
                 <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"foamToVTK failed: </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>

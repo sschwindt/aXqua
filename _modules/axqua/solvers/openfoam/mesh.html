@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/_modules/axqua/solvers/openfoam/mesh.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=030dc6f6"></script>
+      <script src="../../../../_static/documentation_options.js?v=b51e6972"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -167,6 +167,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/batch-processing.html#a-sequence-of-steps">A sequence of steps</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: jobs continue without QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequences with the QGIS model designer</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../usage/simulation-engines.html">Simulation engines</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/simulation-engines.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/simulation-engines.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
 </ul>
@@ -737,6 +742,10 @@
     <span class="n">outlet_patches</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
     <span class="n">inlet_discharge</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
     <span class="n">notes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="c1">#: [m] how far a lateral face may lie from a liquid line and still belong to it</span>
+    <span class="n">liquid_tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1">#: patch names (``inlet-2``) of the liquid lines no face of the lattice belongs to</span>
+    <span class="n">lines_without_patch</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">n_cells</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
@@ -1034,10 +1043,26 @@
 
 
 
+<div class="viewcode-block" id="liquid_line_tolerance">
+<a class="viewcode-back" href="../../../../code/openfoam.html#axqua.solvers.openfoam.mesh.liquid_line_tolerance">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">liquid_line_tolerance</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">,</span> <span class="n">dx</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""How far [m] a lateral face may lie from a liquid line and still belong to it.</span>
+
+<span class="sd">    ``openfoam.boundary_tolerance``, else 1.5 times the spacing *dx* of the lattice</span>
+<span class="sd">    the faces lie on: the edge of the lattice runs up to one cell from the edge of the</span>
+<span class="sd">    domain the lines were drawn to. It was 1.5 times ``openfoam.cell_size``, which</span>
+<span class="sd">    ``cell_size_factor`` replaces: on a 3.6 m lattice no face came within 0.75 m of</span>
+<span class="sd">    the outflow line of the Isar example (a student's build, 2026-12-10).</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam</span><span class="o">.</span><span class="n">boundary_tolerance</span> <span class="ow">or</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">dx</span><span class="p">))</span></div>
+
+
+
 <div class="viewcode-block" id="classify_sides">
 <a class="viewcode-back" href="../../../../code/openfoam.html#axqua.solvers.openfoam.mesh.classify_sides">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">classify_sides</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">,</span> <span class="n">midpoints</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
-                   <span class="n">tolerance</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">classify_sides</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">,</span> <span class="n">midpoints</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">tolerance</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span>
+                   <span class="n">notes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">unmatched</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                   <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Tag each exposed lateral face as an inlet, an outlet, or a bank wall.</span>
 
 <span class="sd">    Reuses the case's ``boundaries.liquid_boundaries`` layer - the same lines that</span>
@@ -1046,6 +1071,11 @@
 <span class="sd">    ``inlet-2``, ...) so a reach with two feeding branches can prescribe each</span>
 <span class="sd">    branch's own discharge, and the per-line ``Target flow`` field (when present)</span>
 <span class="sd">    supplies it.</span>
+
+<span class="sd">    A line no face belongs to is no patch: a nearer line took its faces, or it lies</span>
+<span class="sd">    away from the edge of the lattice. It is named in a warning and in *notes*, and</span>
+<span class="sd">    its patch name is added to *unmatched*, because its discharge does not enter the</span>
+<span class="sd">    model (until 1.7.1 that happened without a word).</span>
 <span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">shapely</span>
 
@@ -1066,6 +1096,7 @@
     <span class="n">pts</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">points</span><span class="p">(</span><span class="n">midpoints</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">midpoints</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">])</span>
     <span class="n">best</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">midpoints</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span>
     <span class="n">counts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">every</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">n_in</span> <span class="o">=</span> <span class="n">n_out</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">details</span><span class="p">:</span>
         <span class="n">kind</span> <span class="o">=</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">]</span>
@@ -1075,16 +1106,38 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">n_out</span> <span class="o">+=</span> <span class="mi">1</span>
             <span class="n">name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">OUTLET_PREFIX</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">n_out</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">every</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">name</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"discharge"</span><span class="p">)))</span>
         <span class="n">dist</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">distance</span><span class="p">(</span><span class="n">pts</span><span class="p">,</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"geom"</span><span class="p">])</span>
         <span class="n">hit</span> <span class="o">=</span> <span class="p">(</span><span class="n">dist</span> <span class="o">&lt;=</span> <span class="n">tolerance</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">dist</span> <span class="o">&lt;</span> <span class="n">best</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">hit</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
             <span class="n">labels</span><span class="p">[</span><span class="n">hit</span><span class="p">]</span> <span class="o">=</span> <span class="n">name</span>
             <span class="n">best</span><span class="p">[</span><span class="n">hit</span><span class="p">]</span> <span class="o">=</span> <span class="n">dist</span><span class="p">[</span><span class="n">hit</span><span class="p">]</span>
             <span class="n">names</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-            <span class="n">counts</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">hit</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
             <span class="k">if</span> <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"discharge"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">discharges</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="s2">"discharge"</span><span class="p">])</span>
-    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">counts</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="c1"># Counted at the end: a later line nearer to the faces of an earlier one takes</span>
+    <span class="c1"># them over, and a line left without a face is no patch.</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
+        <span class="n">counts</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="n">labels</span> <span class="o">==</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span> <span class="k">if</span> <span class="n">counts</span><span class="p">[</span><span class="n">name</span><span class="p">]]</span>
+    <span class="n">discharges</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">q</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">discharges</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">counts</span><span class="p">[</span><span class="n">name</span><span class="p">]}</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">every</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">flow</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">" (</span><span class="si">{</span><span class="n">q</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> m3/s)"</span> <span class="k">if</span> <span class="n">q</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">""</span>
+        <span class="n">consequence</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"its water does not enter the model"</span> <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"inflow"</span>
+                       <span class="k">else</span> <span class="s2">"no water leaves the model there"</span><span class="p">)</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"no face of the lattice belongs to the </span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2"> line </span><span class="si">{</span><span class="n">name</span><span class="si">}{</span><span class="n">flow</span><span class="si">}</span><span class="s2">: "</span>
+                <span class="sa">f</span><span class="s2">"none lies within </span><span class="si">{</span><span class="n">tolerance</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> m of it, or a nearer line took them, "</span>
+                <span class="sa">f</span><span class="s2">"so </span><span class="si">{</span><span class="n">consequence</span><span class="si">}</span><span class="s2">. Check the line against the wetted area of the 2D "</span>
+                <span class="s2">"result, or set openfoam.boundary_tolerance"</span><span class="p">)</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">notes</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">unmatched</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">unmatched</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="n">counts</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
         <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"patch </span><span class="si">%s</span><span class="s2">: </span><span class="si">%d</span><span class="s2"> lateral faces within </span><span class="si">%.2f</span><span class="s2"> m of its liquid line"</span><span class="p">,</span>
                  <span class="n">name</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">tolerance</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">labels</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">discharges</span></div>
@@ -1642,8 +1695,11 @@
         <span class="n">grid</span><span class="p">,</span> <span class="n">bed</span><span class="p">,</span> <span class="n">lid</span><span class="p">,</span> <span class="n">n_layers</span><span class="p">,</span> <span class="n">bed_layer</span><span class="o">=</span><span class="n">bed_layer</span><span class="p">,</span>
         <span class="n">expansion</span><span class="o">=</span><span class="n">of</span><span class="o">.</span><span class="n">layer_expansion</span><span class="p">,</span> <span class="n">min_height</span><span class="o">=</span><span class="n">floor</span><span class="p">)</span>
 
+    <span class="n">liquid_tolerance</span> <span class="o">=</span> <span class="n">liquid_line_tolerance</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">dx</span><span class="p">)</span>
+    <span class="n">lines_without_patch</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">labels</span><span class="p">,</span> <span class="n">liquid_names</span><span class="p">,</span> <span class="n">discharges</span> <span class="o">=</span> <span class="n">classify_sides</span><span class="p">(</span>
-        <span class="n">cfg</span><span class="p">,</span> <span class="n">sides</span><span class="p">[</span><span class="s2">"midpoint"</span><span class="p">],</span> <span class="n">of</span><span class="o">.</span><span class="n">boundary_tolerance</span> <span class="ow">or</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">of</span><span class="o">.</span><span class="n">cell_size</span><span class="p">)</span>
+        <span class="n">cfg</span><span class="p">,</span> <span class="n">sides</span><span class="p">[</span><span class="s2">"midpoint"</span><span class="p">],</span> <span class="n">liquid_tolerance</span><span class="p">,</span> <span class="n">notes</span><span class="o">=</span><span class="n">notes</span><span class="p">,</span>
+        <span class="n">unmatched</span><span class="o">=</span><span class="n">lines_without_patch</span><span class="p">)</span>
 
     <span class="n">boundary</span> <span class="o">=</span> <span class="p">[(</span><span class="n">BED_PATCH</span><span class="p">,</span> <span class="s2">"wall"</span><span class="p">,</span> <span class="n">bed_owner</span><span class="p">,</span> <span class="n">bed_quads</span><span class="p">)]</span>
     <span class="n">banks</span> <span class="o">=</span> <span class="n">labels</span> <span class="o">==</span> <span class="n">BANKS_PATCH</span>
@@ -1719,7 +1775,8 @@
         <span class="n">lid_step_median</span><span class="o">=</span><span class="n">lid_step_median</span><span class="p">,</span> <span class="n">lid_step_p99</span><span class="o">=</span><span class="n">lid_step_p99</span><span class="p">,</span>
         <span class="n">inlet_patches</span><span class="o">=</span><span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">liquid_names</span> <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">INLET_PREFIX</span><span class="p">)],</span>
         <span class="n">outlet_patches</span><span class="o">=</span><span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">liquid_names</span> <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">OUTLET_PREFIX</span><span class="p">)],</span>
-        <span class="n">inlet_discharge</span><span class="o">=</span><span class="n">discharges</span><span class="p">,</span> <span class="n">notes</span><span class="o">=</span><span class="n">notes</span><span class="p">,</span>
+        <span class="n">inlet_discharge</span><span class="o">=</span><span class="n">discharges</span><span class="p">,</span> <span class="n">notes</span><span class="o">=</span><span class="n">notes</span><span class="p">,</span> <span class="n">liquid_tolerance</span><span class="o">=</span><span class="n">liquid_tolerance</span><span class="p">,</span>
+        <span class="n">lines_without_patch</span><span class="o">=</span><span class="n">lines_without_patch</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"OpenFOAM mesh: </span><span class="si">%d</span><span class="s2"> cells (</span><span class="si">%d</span><span class="s2"> columns x </span><span class="si">%d</span><span class="s2"> layers), </span><span class="si">%d</span><span class="s2"> faces"</span><span class="p">,</span>
              <span class="n">mesh</span><span class="o">.</span><span class="n">n_cells</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">n_columns</span><span class="p">,</span> <span class="n">n_layers</span><span class="p">,</span> <span class="n">mesh</span><span class="o">.</span><span class="n">n_faces</span><span class="p">)</span>

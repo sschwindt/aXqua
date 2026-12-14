@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/_modules/axqua/core/registry.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=030dc6f6"></script>
+      <script src="../../../_static/documentation_options.js?v=b51e6972"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -167,6 +167,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#a-sequence-of-steps">A sequence of steps</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: jobs continue without QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequences with the QGIS model designer</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../usage/simulation-engines.html">Simulation engines</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/simulation-engines.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/simulation-engines.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
 </ul>
@@ -530,19 +535,34 @@
 
 <span class="sd">        Probes the configured environment (:mod:`axqua.core.environment`) and</span>
 <span class="sd">        checks it yields that solver's sentinel variables - so a wrong setup script is</span>
-<span class="sd">        caught here rather than hours into a job. Only ever called when a caller asks</span>
-<span class="sd">        for it (``axqua status --check-env``), because it spawns a shell.</span>
+<span class="sd">        caught here rather than hours into a job - and then asks the implementation the</span>
+<span class="sd">        question a job asks before it starts, so both answer the same. Only ever called</span>
+<span class="sd">        when a caller asks for it (``axqua case-status --check-env``), because it spawns</span>
+<span class="sd">        a shell.</span>
 <span class="sd">        """</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.environment</span><span class="w"> </span><span class="kn">import</span> <span class="n">SolverEnvironment</span>
 
-            <span class="n">block</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">config_key</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="s2">"environment"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-            <span class="n">legacy</span> <span class="o">=</span> <span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">telemac</span><span class="p">,</span> <span class="s2">"pysource"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"telemac"</span>
-                      <span class="k">else</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam</span><span class="p">,</span> <span class="s2">"bashrc"</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+            <span class="c1"># the installation the runs of the case enter: the build for the GPU on</span>
+            <span class="c1"># device: gpu, as the check of a job (code review of 2026-12-12)</span>
+            <span class="n">section</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">config_key</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="n">gpu</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">section</span><span class="p">,</span> <span class="s2">"device"</span><span class="p">,</span> <span class="s2">"cpu"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"gpu"</span>
+            <span class="n">block</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">section</span><span class="p">,</span> <span class="s2">"gpu_environment"</span> <span class="k">if</span> <span class="n">gpu</span> <span class="k">else</span> <span class="s2">"environment"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"telemac"</span><span class="p">:</span>
+                <span class="n">legacy</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">section</span><span class="p">,</span> <span class="s2">"gpu_pysource"</span> <span class="k">if</span> <span class="n">gpu</span> <span class="k">else</span> <span class="s2">"pysource"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">legacy</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">section</span><span class="p">,</span> <span class="s2">"gpu_bashrc"</span> <span class="k">if</span> <span class="n">gpu</span> <span class="k">else</span> <span class="s2">"bashrc"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
             <span class="n">env</span> <span class="o">=</span> <span class="n">SolverEnvironment</span><span class="o">.</span><span class="n">from_config</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="n">legacy_script</span><span class="o">=</span><span class="n">legacy</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">env</span><span class="o">.</span><span class="n">setup_script</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">return</span> <span class="kc">None</span>                      <span class="c1"># nothing configured: not an answer</span>
-            <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">env</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">))</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">env</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">):</span>
+                <span class="k">return</span> <span class="kc">False</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">implementation</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">True</span>
+            <span class="c1"># The check a job makes before it starts (jobs/executor). Without it this</span>
+            <span class="c1"># said OK on two Ubuntu 26.04 workstations whose every TELEMAC job failed</span>
+            <span class="c1"># that check (2026-12-10).</span>
+            <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">load</span><span class="p">()</span><span class="o">.</span><span class="n">check_environment</span><span class="p">(</span><span class="n">cfg</span><span class="p">))</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - an absent solver is a normal answer</span>
             <span class="n">log</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"</span><span class="si">%s</span><span class="s2"> environment check failed: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
             <span class="k">return</span> <span class="kc">False</span></div>

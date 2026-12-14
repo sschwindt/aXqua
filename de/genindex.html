@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/de/genindex.html" />
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=7e721dfc"></script>
+      <script src="_static/documentation_options.js?v=c861b278"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -168,6 +168,11 @@
 <li class="toctree-l3"><a class="reference internal" href="usage/batch-processing.html#a-sequence-of-steps">Eine Abfolge von Schritten</a></li>
 <li class="toctree-l3"><a class="reference internal" href="usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: Jobs gehen ohne QGIS weiter</a></li>
 <li class="toctree-l3"><a class="reference internal" href="usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequenzen mit dem QGIS Model Designer</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="usage/simulation-engines.html">Simulationsmotoren</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="usage/simulation-engines.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="usage/simulation-engines.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
 </ul>
@@ -395,6 +400,8 @@
 <h2 id="A">A</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="code/install.html#axqua.install.recipes.Options.accept_license">accept_license (Attribut von axqua.install.recipes.Options)</a>
+</li>
       <li><a href="code/jobs.html#axqua.jobs.lock.JobLock.acquire">acquire() (Methode von axqua.jobs.lock.JobLock)</a>
 </li>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.dicts.activate">activate() (im Modul axqua.solvers.openfoam.dicts)</a>
@@ -409,9 +416,13 @@
 </li>
       <li><a href="code/telemac.html#axqua.solvers.telemac.wetting.ACTIVE_DEPTH">ACTIVE_DEPTH (in Modul axqua.solvers.telemac.wetting)</a>
 </li>
+      <li><a href="code/configuration.html#axqua.config.TelemacEnv.active_environment">active_environment (axqua.config.TelemacEnv property)</a>
+</li>
       <li><a href="code/configuration.html#axqua.config.Morphodynamics.active_layer_thickness">active_layer_thickness (Attribut von axqua.config.Morphodynamics)</a>
 </li>
       <li><a href="code/configuration.html#axqua.core.profile.active_path">active_path() (im Modul axqua.core.profile)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.TelemacEnv.active_pysource">active_pysource (axqua.config.TelemacEnv property)</a>
 </li>
       <li><a href="code/telemac.html#axqua.solvers.telemac.wetting.ACTIVE_VELOCITY">ACTIVE_VELOCITY (in Modul axqua.solvers.telemac.wetting)</a>
 </li>
@@ -444,6 +455,8 @@
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.dicts.Stage.alpha_scheme">alpha_scheme (Attribut von axqua.solvers.openfoam.dicts.Stage)</a>
 </li>
       <li><a href="code/configuration.html#axqua.core.environment.EnvStatus.ambient">ambient (Attribut von axqua.core.environment.EnvStatus)</a>
+</li>
+      <li><a href="code/install.html#axqua.install.recipes.Options.amdflang">amdflang (Attribut von axqua.install.recipes.Options)</a>
 </li>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.report.analyse">analyse() (im Modul axqua.solvers.openfoam.report)</a>
 </li>
@@ -818,6 +831,8 @@
         <li><a href="code/configuration.html#module-axqua.env">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     axqua.examplecli
 
@@ -825,8 +840,6 @@
         <li><a href="code/cli.html#module-axqua.examplecli">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     axqua.exportcli
 
@@ -1497,6 +1510,12 @@
 </li>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.sediment.BedResult">BedResult (Klasse in axqua.solvers.openfoam.sediment)</a>
 </li>
+      <li><a href="code/configuration.html#axqua.core.machine.belongs_elsewhere">belongs_elsewhere() (im Modul axqua.core.machine)</a>
+
+      <ul>
+        <li><a href="code/configuration.html#axqua.core.profile.belongs_elsewhere">(im Modul axqua.core.profile)</a>
+</li>
+      </ul></li>
       <li><a href="code/jobs.html#axqua.jobs.model.CalibrationProgress.best_objective">best_objective (Attribut von axqua.jobs.model.CalibrationProgress)</a>
 </li>
       <li><a href="code/core.html#axqua.core.surfaces.BINARY_HEADER_BYTES">BINARY_HEADER_BYTES (in Modul axqua.core.surfaces)</a>
@@ -1517,14 +1536,14 @@
 </li>
       <li><a href="code/configuration.html#axqua.core.schema_meta.BLOCKS">BLOCKS (in Modul axqua.core.schema_meta)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="code/jobs.html#axqua.jobs.launcher.LaunchHandle.boot_id">boot_id (Attribut von axqua.jobs.launcher.LaunchHandle)</a>
 
       <ul>
         <li><a href="code/jobs.html#axqua.jobs.lock.LockRecord.boot_id">(Attribut von axqua.jobs.lock.LockRecord)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="code/jobs.html#axqua.jobs.procs.boot_id">boot_id() (im Modul axqua.jobs.procs)</a>
 </li>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.hotstart.State2D.bottom">bottom (Attribut von axqua.solvers.openfoam.hotstart.State2D)</a>
@@ -1943,6 +1962,8 @@
         <li><a href="code/telemac.html#axqua.solvers.telemac.backend.TelemacBackend.check_environment">(Methode von axqua.solvers.telemac.backend.TelemacBackend)</a>
 </li>
       </ul></li>
+      <li><a href="code/openfoam.html#axqua.solvers.openfoam.runtime.OpenFoamRuntime.check_gpu_build">check_gpu_build() (Methode von axqua.solvers.openfoam.runtime.OpenFoamRuntime)</a>
+</li>
       <li><a href="code/workflow.html#axqua.ground_truth_qa.check_ground_truth_elevations">check_ground_truth_elevations() (im Modul axqua.ground_truth_qa)</a>
 </li>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.sediment.check_heights">check_heights() (im Modul axqua.solvers.openfoam.sediment)</a>
@@ -2111,6 +2132,12 @@
 </li>
       <li><a href="code/jobs.html#axqua.jobs.model.JobState.COMPLETED">COMPLETED (Attribut von axqua.jobs.model.JobState)</a>
 </li>
+      <li><a href="code/configuration.html#axqua.config.TelemacEnv.computes_on_gpu">computes_on_gpu() (Methode von axqua.config.TelemacEnv)</a>
+
+      <ul>
+        <li><a href="code/configuration.html#axqua.env.TelemacRuntime.computes_on_gpu">(Methode von axqua.env.TelemacRuntime)</a>
+</li>
+      </ul></li>
       <li><a href="code/telemac.html#axqua.solvers.telemac.boundary.LiquidBoundary.condition">condition (Attribut von axqua.solvers.telemac.boundary.LiquidBoundary)</a>
 </li>
       <li><a href="code/configuration.html#axqua.config.GainLose.conductivity">conductivity (Attribut von axqua.config.GainLose)</a>
@@ -2411,8 +2438,6 @@
 </li>
       <li><a href="code/configuration.html#axqua.core.environment.EnvStatus.detail">detail (Attribut von axqua.core.environment.EnvStatus)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="code/configuration.html#axqua.core.errors.ErrorRecord.details">details (Attribut von axqua.core.errors.ErrorRecord)</a>
 </li>
       <li><a href="code/configuration.html#axqua.core.profile.detect">detect() (im Modul axqua.core.profile)</a>
@@ -2421,6 +2446,22 @@
         <li><a href="code/install.html#axqua.install.host.detect">(im Modul axqua.install.host)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="code/configuration.html#axqua.config.OpenFoam.device">device (Attribut von axqua.config.OpenFoam)</a>
+
+      <ul>
+        <li><a href="code/configuration.html#axqua.config.TelemacEnv.device">(Attribut von axqua.config.TelemacEnv)</a>
+</li>
+        <li><a href="code/jobs.html#axqua.jobs.model.OpenFoamRunOptions.device">(Attribut von axqua.jobs.model.OpenFoamRunOptions)</a>
+</li>
+        <li><a href="code/jobs.html#axqua.jobs.model.OpenFoamSedimentRunOptions.device">(Attribut von axqua.jobs.model.OpenFoamSedimentRunOptions)</a>
+</li>
+      </ul></li>
+      <li><a href="code/openfoam.html#axqua.solvers.openfoam.runtime.device_of">device_of() (im Modul axqua.solvers.openfoam.runtime)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.DEVICES">DEVICES (in Modul axqua.config)</a>
+</li>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.case.OpenFoamArtifacts.dict_files">dict_files (Attribut von axqua.solvers.openfoam.case.OpenFoamArtifacts)</a>
 </li>
       <li><a href="code/configuration.html#axqua.config.PreRun.dimension">dimension (Attribut von axqua.config.PreRun)</a>
@@ -2957,6 +2998,8 @@
       </ul></li>
       <li><a href="code/configuration.html#axqua.config.Hydrodynamics.finite_volume_scheme">finite_volume_scheme (Attribut von axqua.config.Hydrodynamics)</a>
 </li>
+      <li><a href="code/configuration.html#axqua.config.finite_volume_steering">finite_volume_steering() (im Modul axqua.config)</a>
+</li>
       <li><a href="code/configuration.html#axqua.config.Hydrodynamics.finite_volumes">finite_volumes (Attribut von axqua.config.Hydrodynamics)</a>
 </li>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.mesh.OpenFoamMesh.first_layer_height">first_layer_height (axqua.solvers.openfoam.mesh.OpenFoamMesh property)</a>
@@ -2995,8 +3038,6 @@
 </li>
       <li><a href="code/workflow.html#axqua.bayescal.FlowSpec">FlowSpec (Klasse in axqua.bayescal)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="code/workflow.html#axqua.convergence.LevelResult.fluctuation">fluctuation (Attribut von axqua.convergence.LevelResult)</a>
 
       <ul>
@@ -3005,6 +3046,8 @@
         <li><a href="code/workflow.html#axqua.vertical_convergence.VerticalLevel.fluctuation">(Attribut von axqua.vertical_convergence.VerticalLevel)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="code/jobs.html#axqua.jobs.events.StatusFileSink.flush">flush() (Methode von axqua.jobs.events.StatusFileSink)</a>
 
       <ul>
@@ -3169,6 +3212,10 @@
       </ul></li>
       <li><a href="code/configuration.html#axqua.config.Hydrodynamics.fv_space_order">fv_space_order (Attribut von axqua.config.Hydrodynamics)</a>
 </li>
+      <li><a href="code/telemac.html#axqua.solvers.telemac.steering.fv_turbulence">fv_turbulence() (im Modul axqua.solvers.telemac.steering)</a>
+</li>
+      <li><a href="code/telemac.html#axqua.solvers.telemac.steering.fv_wall_friction">fv_wall_friction() (im Modul axqua.solvers.telemac.steering)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -3241,8 +3288,6 @@
         <li><a href="code/telemac.html#axqua.solvers.telemac.pipeline.Artifacts.geometry_slf">(Attribut von axqua.solvers.telemac.pipeline.Artifacts)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="code/core.html#axqua.core.registry.get">get() (im Modul axqua.core.registry)</a>
 
       <ul>
@@ -3256,6 +3301,38 @@
       <li><a href="code/configuration.html#axqua.config.Calibration.gp_library">gp_library (Attribut von axqua.config.Calibration)</a>
 </li>
       <li><a href="code/configuration.html#axqua.config.Calibration.gp_mean">gp_mean (Attribut von axqua.config.Calibration)</a>
+</li>
+      <li><a href="code/install.html#axqua.install.recipes.Options.gpu">gpu (Attribut von axqua.install.recipes.Options)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="code/install.html#axqua.install.recipes.Options.gpu_arch">gpu_arch (Attribut von axqua.install.recipes.Options)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.OpenFoam.gpu_bashrc">gpu_bashrc (Attribut von axqua.config.OpenFoam)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.OpenFoam.gpu_environment">gpu_environment (Attribut von axqua.config.OpenFoam)</a>
+
+      <ul>
+        <li><a href="code/configuration.html#axqua.config.TelemacEnv.gpu_environment">(Attribut von axqua.config.TelemacEnv)</a>
+</li>
+      </ul></li>
+      <li><a href="code/openfoam.html#axqua.solvers.openfoam.runtime.gpu_environment">gpu_environment() (im Modul axqua.solvers.openfoam.runtime)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.gpu_kernel_steering">gpu_kernel_steering() (im Modul axqua.config)</a>
+</li>
+      <li><a href="code/openfoam.html#axqua.solvers.openfoam.runtime.GPU_MEMORY_POOL">GPU_MEMORY_POOL (in Modul axqua.solvers.openfoam.runtime)</a>
+</li>
+      <li><a href="code/install.html#axqua.install.recipes.Options.gpu_only">gpu_only (Attribut von axqua.install.recipes.Options)</a>
+</li>
+      <li><a href="code/openfoam.html#axqua.solvers.openfoam.runtime.gpu_process_environment">gpu_process_environment() (im Modul axqua.solvers.openfoam.runtime)</a>
+</li>
+      <li><a href="code/jobs.html#axqua.jobs.submit.gpu_profile">gpu_profile() (im Modul axqua.jobs.submit)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.TelemacEnv.gpu_pysource">gpu_pysource (Attribut von axqua.config.TelemacEnv)</a>
+</li>
+      <li><a href="code/openfoam.html#axqua.solvers.openfoam.dicts.GPU_SMOOTHER">GPU_SMOOTHER (in Modul axqua.solvers.openfoam.dicts)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.TelemacEnv.gpu_without_mpi">gpu_without_mpi (axqua.config.TelemacEnv property)</a>
 </li>
       <li><a href="code/telemac.html#axqua.solvers.telemac.watertable.PhreaticPlane.gradient">gradient (axqua.solvers.telemac.watertable.PhreaticPlane property)</a>
 </li>
@@ -4029,8 +4106,6 @@
 </li>
       <li><a href="code/telemac.html#axqua.solvers.telemac.sortie.LimitStop">LimitStop (Klasse in axqua.solvers.telemac.sortie)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="code/configuration.html#axqua.core.diagnostics.Finding.line">line() (Methode von axqua.core.diagnostics.Finding)</a>
 
       <ul>
@@ -4049,6 +4124,8 @@
         <li><a href="code/jobs.html#axqua.jobs.events.TextLogSink.line">(Methode von axqua.jobs.events.TextLogSink)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="code/core.html#axqua.core.boundaries.line_condition">line_condition() (im Modul axqua.core.boundaries)</a>
 </li>
       <li><a href="code/core.html#axqua.core.boundaries.line_conditions">line_conditions() (im Modul axqua.core.boundaries)</a>
@@ -4058,6 +4135,8 @@
       <li><a href="code/core.html#axqua.core.boundaries.line_names">line_names() (im Modul axqua.core.boundaries)</a>
 </li>
       <li><a href="code/workflow.html#axqua.rating.line_section">line_section() (im Modul axqua.rating)</a>
+</li>
+      <li><a href="code/openfoam.html#axqua.solvers.openfoam.dicts.linear_solvers">linear_solvers() (im Modul axqua.solvers.openfoam.dicts)</a>
 </li>
       <li><a href="code/workflow.html#axqua.hydraulics.Inflow.lines">lines (Attribut von axqua.hydraulics.Inflow)</a>
 </li>
@@ -4081,6 +4160,8 @@
         <li><a href="code/openfoam.html#axqua.solvers.openfoam.sediment.SedimentArtifacts.lines">(Methode von axqua.solvers.openfoam.sediment.SedimentArtifacts)</a>
 </li>
       </ul></li>
+      <li><a href="code/openfoam.html#axqua.solvers.openfoam.mesh.OpenFoamMesh.lines_without_patch">lines_without_patch (Attribut von axqua.solvers.openfoam.mesh.OpenFoamMesh)</a>
+</li>
       <li><a href="code/configuration.html#axqua.config.Boundaries.liquid_boundaries">liquid_boundaries (Attribut von axqua.config.Boundaries)</a>
 
       <ul>
@@ -4109,7 +4190,11 @@
 </li>
       <li><a href="code/core.html#axqua.core.boundaries.liquid_line_details">liquid_line_details() (im Modul axqua.core.boundaries)</a>
 </li>
+      <li><a href="code/openfoam.html#axqua.solvers.openfoam.mesh.liquid_line_tolerance">liquid_line_tolerance() (im Modul axqua.solvers.openfoam.mesh)</a>
+</li>
       <li><a href="code/core.html#axqua.core.boundaries.liquid_lines">liquid_lines() (im Modul axqua.core.boundaries)</a>
+</li>
+      <li><a href="code/openfoam.html#axqua.solvers.openfoam.mesh.OpenFoamMesh.liquid_tolerance">liquid_tolerance (Attribut von axqua.solvers.openfoam.mesh.OpenFoamMesh)</a>
 </li>
       <li><a href="code/telemac.html#axqua.solvers.telemac.boundary.LiquidBoundary">LiquidBoundary (Klasse in axqua.solvers.telemac.boundary)</a>
 </li>
@@ -5004,10 +5089,14 @@
 </li>
       <li><a href="code/install.html#axqua.install.recipes.Options.native">native (Attribut von axqua.install.recipes.Options)</a>
 </li>
-      <li><a href="code/jobs.html#axqua.jobs.model.HydrologyOptions.ncsize">ncsize (Attribut von axqua.jobs.model.HydrologyOptions)</a>
+      <li><a href="code/jobs.html#axqua.jobs.model.CalibrationOptions.ncsize">ncsize (Attribut von axqua.jobs.model.CalibrationOptions)</a>
 
       <ul>
+        <li><a href="code/jobs.html#axqua.jobs.model.HydrologyOptions.ncsize">(Attribut von axqua.jobs.model.HydrologyOptions)</a>
+</li>
         <li><a href="code/jobs.html#axqua.jobs.model.MeshConvergenceOptions.ncsize">(Attribut von axqua.jobs.model.MeshConvergenceOptions)</a>
+</li>
+        <li><a href="code/jobs.html#axqua.jobs.model.MultiflowCalibrationOptions.ncsize">(Attribut von axqua.jobs.model.MultiflowCalibrationOptions)</a>
 </li>
         <li><a href="code/jobs.html#axqua.jobs.model.OpenFoamCalibrationOptions.ncsize">(Attribut von axqua.jobs.model.OpenFoamCalibrationOptions)</a>
 </li>
@@ -5110,6 +5199,8 @@
 </li>
       <li><a href="code/core.html#axqua.core.boundaries.numeric_flow_column">numeric_flow_column() (im Modul axqua.core.boundaries)</a>
 </li>
+      <li><a href="code/install.html#axqua.install.recipes.Options.nvhpc">nvhpc (Attribut von axqua.install.recipes.Options)</a>
+</li>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.mesh.PlanGrid.nx">nx (Attribut von axqua.solvers.openfoam.mesh.PlanGrid)</a>
 </li>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.mesh.PlanGrid.ny">ny (Attribut von axqua.solvers.openfoam.mesh.PlanGrid)</a>
@@ -5148,6 +5239,8 @@
         <li><a href="code/openfoam.html#axqua.solvers.openfoam.quality.MeshReport.ok">(axqua.solvers.openfoam.quality.MeshReport property)</a>
 </li>
       </ul></li>
+      <li><a href="code/configuration.html#axqua.config.TelemacEnv.on_gpu">on_gpu (axqua.config.TelemacEnv property)</a>
+</li>
       <li><a href="code/workflow.html#axqua.ground_truth.ONE_ROW_RULES">ONE_ROW_RULES (in Modul axqua.ground_truth)</a>
 </li>
       <li><a href="code/configuration.html#axqua.config.Hydrology.open_water_factor">open_water_factor (Attribut von axqua.config.Hydrology)</a>
@@ -5766,6 +5859,8 @@
 </li>
       <li><a href="code/configuration.html#axqua.config.Hydrology.rainfall_units">rainfall_units (Attribut von axqua.config.Hydrology)</a>
 </li>
+      <li><a href="code/configuration.html#axqua.env.raise_stack_limit">raise_stack_limit() (im Modul axqua.env)</a>
+</li>
       <li><a href="code/core.html#axqua.core.surfaces.rasterize">rasterize() (im Modul axqua.core.surfaces)</a>
 </li>
       <li><a href="code/telemac.html#axqua.solvers.telemac.pipeline.Artifacts.rasters">rasters (Attribut von axqua.solvers.telemac.pipeline.Artifacts)</a>
@@ -6275,6 +6370,8 @@
 </li>
         <li><a href="code/openfoam.html#axqua.solvers.openfoam.backend.OpenFoamBackend.run">(Methode von axqua.solvers.openfoam.backend.OpenFoamBackend)</a>
 </li>
+        <li><a href="code/openfoam.html#axqua.solvers.openfoam.runtime.OpenFoamRuntime.run">(Methode von axqua.solvers.openfoam.runtime.OpenFoamRuntime)</a>
+</li>
         <li><a href="code/telemac.html#axqua.solvers.telemac.backend.TelemacBackend.run">(Methode von axqua.solvers.telemac.backend.TelemacBackend)</a>
 </li>
       </ul></li>
@@ -6656,6 +6753,8 @@
 </li>
       <li><a href="code/configuration.html#axqua.config.Structures.solid_mode">solid_mode (Attribut von axqua.config.Structures)</a>
 </li>
+      <li><a href="code/openfoam.html#axqua.solvers.openfoam.sediment.solution">solution() (im Modul axqua.solvers.openfoam.sediment)</a>
+</li>
       <li><a href="code/configuration.html#axqua.config.Hydrodynamics.solver">solver (Attribut von axqua.config.Hydrodynamics)</a>
 
       <ul>
@@ -6729,6 +6828,8 @@
       <li><a href="code/configuration.html#axqua.core.machine.Resolved.source">source (Attribut von axqua.core.machine.Resolved)</a>
 
       <ul>
+        <li><a href="code/jobs.html#axqua.jobs.profiles.Profile.source">(Attribut von axqua.jobs.profiles.Profile)</a>
+</li>
         <li><a href="code/workflow.html#axqua.model_column.ModelColumn.source">(Attribut von axqua.model_column.ModelColumn)</a>
 </li>
         <li><a href="code/postprocessing.html#axqua.postproc.selafin_vtk.Export.source">(Attribut von axqua.postproc.selafin_vtk.Export)</a>
@@ -6915,6 +7016,8 @@
       <li><a href="code/install.html#axqua.install.recipes.Plan.steps">steps (Attribut von axqua.install.recipes.Plan)</a>
 </li>
       <li><a href="code/core.html#axqua.core.surfaces.stl_triangle_count">stl_triangle_count() (im Modul axqua.core.surfaces)</a>
+</li>
+      <li><a href="code/install.html#axqua.install.recipes.Options.stock">stock (Attribut von axqua.install.recipes.Options)</a>
 </li>
       <li><a href="code/configuration.html#axqua.config.Hydrodynamics.stop_criteria">stop_criteria (Attribut von axqua.config.Hydrodynamics)</a>
 </li>
@@ -7116,11 +7219,15 @@
 </li>
       <li><a href="code/install.html#axqua.install.recipes.Options.telemac_examples">telemac_examples (Attribut von axqua.install.recipes.Options)</a>
 </li>
+      <li><a href="code/install.html#axqua.install.recipes.Options.telemac_gpu">telemac_gpu (Attribut von axqua.install.recipes.Options)</a>
+</li>
       <li><a href="code/configuration.html#axqua.config.PostProcessing.telemac_maps">telemac_maps (Attribut von axqua.config.PostProcessing)</a>
 </li>
       <li><a href="code/configuration.html#axqua.config.TELEMAC_MAPS">TELEMAC_MAPS (in Modul axqua.config)</a>
 </li>
       <li><a href="code/workflow.html#axqua.calibration.telemac_parameters">telemac_parameters() (im Modul axqua.calibration)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.telemac_processes">telemac_processes() (im Modul axqua.config)</a>
 </li>
       <li><a href="code/workflow.html#axqua.positional_error.telemac_sampler">telemac_sampler() (im Modul axqua.positional_error)</a>
 </li>
@@ -7458,8 +7565,12 @@
         <li><a href="code/jobs.html#axqua.jobs.profiles.Profile.validate">(Methode von axqua.jobs.profiles.Profile)</a>
 </li>
       </ul></li>
-      <li><a href="code/configuration.html#axqua.config.TelemacEnv.validate_choice">validate_choice() (Methode von axqua.config.TelemacEnv)</a>
+      <li><a href="code/configuration.html#axqua.config.OpenFoam.validate_choice">validate_choice() (Methode von axqua.config.OpenFoam)</a>
+
+      <ul>
+        <li><a href="code/configuration.html#axqua.config.TelemacEnv.validate_choice">(Methode von axqua.config.TelemacEnv)</a>
 </li>
+      </ul></li>
       <li><a href="code/jobs.html#axqua.jobs.model.PreprocessingOptions.validate_env">validate_env (Attribut von axqua.jobs.model.PreprocessingOptions)</a>
 </li>
       <li><a href="code/configuration.html#axqua.config.TelemacEnv.validate_installation">validate_installation() (Methode von axqua.config.TelemacEnv)</a>
@@ -7823,6 +7934,8 @@
       <li><a href="code/configuration.html#axqua.core.machine.write_settings">write_settings() (im Modul axqua.core.machine)</a>
 </li>
       <li><a href="code/workflow.html#axqua.bayescal.write_situation_cas">write_situation_cas() (im Modul axqua.bayescal)</a>
+</li>
+      <li><a href="code/openfoam.html#axqua.solvers.openfoam.sediment.write_solution">write_solution() (im Modul axqua.solvers.openfoam.sediment)</a>
 </li>
       <li><a href="code/telemac.html#axqua.solvers.telemac.steering.write_source_regions">write_source_regions() (im Modul axqua.solvers.telemac.steering)</a>
 </li>

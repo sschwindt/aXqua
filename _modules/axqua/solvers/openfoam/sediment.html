@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/_modules/axqua/solvers/openfoam/sediment.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=030dc6f6"></script>
+      <script src="../../../../_static/documentation_options.js?v=b51e6972"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -167,6 +167,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/batch-processing.html#a-sequence-of-steps">A sequence of steps</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: jobs continue without QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequences with the QGIS model designer</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../usage/simulation-engines.html">Simulation engines</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/simulation-engines.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/simulation-engines.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
 </ul>
@@ -512,12 +517,14 @@
 
 <div class="viewcode-block" id="inflow_concentrations">
 <a class="viewcode-back" href="../../../../code/openfoam.html#axqua.solvers.openfoam.sediment.inflow_concentrations">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">inflow_concentrations</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">inlets</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">inflow_concentrations</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">inlets</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+                          <span class="n">without_patch</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="nb">tuple</span> <span class="o">=</span> <span class="p">())</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Concentration by mass [kg/m3] at every inlet patch.</span>
 
 <span class="sd">    One number serves all of them. A mapping names the lines, as ``inlet-1`` or as the</span>
 <span class="sd">    number alone, and has to name each of them: a line left out would get clear water</span>
-<span class="sd">    without anybody having said so.</span>
+<span class="sd">    without anybody having said so. A value for a line of *without_patch* (no face of</span>
+<span class="sd">    the lattice belongs to it, which the build reports) is accepted and not used.</span>
 <span class="sd">    """</span>
     <span class="n">given</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">fine_sediment</span><span class="o">.</span><span class="n">inflow_concentration</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">given</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
@@ -526,7 +533,7 @@
     <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">given</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">text</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
         <span class="n">by_name</span><span class="p">[</span><span class="n">text</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">text</span><span class="o">.</span><span class="n">isdigit</span><span class="p">()</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"inlet-</span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-    <span class="n">unknown</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">by_name</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">inlets</span><span class="p">))</span>
+    <span class="n">unknown</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">by_name</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">inlets</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">without_patch</span><span class="p">))</span>
     <span class="n">missing</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">inlets</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">by_name</span><span class="p">))</span>
     <span class="k">if</span> <span class="n">unknown</span> <span class="ow">or</span> <span class="n">missing</span><span class="p">:</span>
         <span class="n">parts</span> <span class="o">=</span> <span class="p">[]</span>
@@ -1059,7 +1066,7 @@
 <span class="s2">    p</span>
 <span class="s2">    {{</span>
 <span class="s2">        solver          GAMG;</span>
-<span class="s2">        smoother        GaussSeidel;</span>
+<span class="s2">        smoother        </span><span class="si">{p_smoother}</span><span class="s2">;</span>
 <span class="s2">        tolerance       1e-07;</span>
 <span class="s2">        relTol          0.1;</span>
 <span class="s2">    }}</span>
@@ -1067,7 +1074,7 @@
 <span class="s2">    "(U|k|epsilon)"</span>
 <span class="s2">    {{</span>
 <span class="s2">        solver          smoothSolver;</span>
-<span class="s2">        smoother        symGaussSeidel;</span>
+<span class="s2">        smoother        </span><span class="si">{transport_smoother}</span><span class="s2">;</span>
 <span class="s2">        tolerance       1e-07;</span>
 <span class="s2">        relTol          0.1;</span>
 <span class="s2">    }}</span>
@@ -1075,7 +1082,7 @@
 <span class="s2">    Conc</span>
 <span class="s2">    {{</span>
 <span class="s2">        solver          smoothSolver;</span>
-<span class="s2">        smoother        GaussSeidel;</span>
+<span class="s2">        smoother        </span><span class="si">{conc_smoother}</span><span class="s2">;</span>
 <span class="s2">        tolerance       1e-09;</span>
 <span class="s2">        relTol          0.01;</span>
 <span class="s2">    }}</span>
@@ -1110,6 +1117,39 @@
 
 <span class="c1">#: Initial residual of every equation below which the run counts as converged.</span>
 <span class="n">RESIDUAL</span> <span class="o">=</span> <span class="mf">1.0e-5</span>
+
+
+<div class="viewcode-block" id="solution">
+<a class="viewcode-back" href="../../../../code/openfoam.html#axqua.solvers.openfoam.sediment.solution">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">solution</span><span class="p">(</span><span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"cpu"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The body of ``system/fvSolution`` for a run on the processor cores or on the GPU.</span>
+
+<span class="sd">    On the GPU every smoother is the one OpenFOAM's GPU branch recommends</span>
+<span class="sd">    (:data:`axqua.solvers.openfoam.dicts.GPU_SMOOTHER`), which only that branch has: the</span>
+<span class="sd">    file is rewritten for the device of each run (:func:`run_case`).</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam.dicts</span><span class="w"> </span><span class="kn">import</span> <span class="n">GPU_SMOOTHER</span>
+
+    <span class="k">if</span> <span class="n">device</span> <span class="o">==</span> <span class="s2">"gpu"</span><span class="p">:</span>
+        <span class="n">smoothers</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">p_smoother</span><span class="o">=</span><span class="n">GPU_SMOOTHER</span><span class="p">,</span> <span class="n">transport_smoother</span><span class="o">=</span><span class="n">GPU_SMOOTHER</span><span class="p">,</span>
+                         <span class="n">conc_smoother</span><span class="o">=</span><span class="n">GPU_SMOOTHER</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">smoothers</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">p_smoother</span><span class="o">=</span><span class="s2">"GaussSeidel"</span><span class="p">,</span> <span class="n">transport_smoother</span><span class="o">=</span><span class="s2">"symGaussSeidel"</span><span class="p">,</span>
+                         <span class="n">conc_smoother</span><span class="o">=</span><span class="s2">"GaussSeidel"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_SOLUTION</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">residual</span><span class="o">=</span><span class="n">RESIDUAL</span><span class="p">,</span> <span class="o">**</span><span class="n">smoothers</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="write_solution">
+<a class="viewcode-back" href="../../../../code/openfoam.html#axqua.solvers.openfoam.sediment.write_solution">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">write_solution</span><span class="p">(</span><span class="n">case_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"cpu"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Write ``system/fvSolution`` of the fine sediment case for *device*."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam.dicts</span><span class="w"> </span><span class="kn">import</span> <span class="n">_dict_file</span>
+
+    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">case_dir</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"system"</span> <span class="o">/</span> <span class="s2">"fvSolution"</span>
+    <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">_dict_file</span><span class="p">(</span><span class="s2">"fvSolution"</span><span class="p">,</span> <span class="n">solution</span><span class="p">(</span><span class="n">device</span><span class="p">),</span> <span class="n">location</span><span class="o">=</span><span class="s2">"system"</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">path</span></div>
+
 
 
 <div class="viewcode-block" id="sediment_properties">
@@ -1196,8 +1236,7 @@
     <span class="n">files</span> <span class="o">=</span> <span class="p">{</span>
         <span class="n">system</span> <span class="o">/</span> <span class="s2">"controlDict"</span><span class="p">:</span> <span class="n">_dict_file</span><span class="p">(</span><span class="s2">"controlDict"</span><span class="p">,</span> <span class="n">control</span><span class="p">,</span> <span class="n">location</span><span class="o">=</span><span class="s2">"system"</span><span class="p">),</span>
         <span class="n">system</span> <span class="o">/</span> <span class="s2">"fvSchemes"</span><span class="p">:</span> <span class="n">_dict_file</span><span class="p">(</span><span class="s2">"fvSchemes"</span><span class="p">,</span> <span class="n">_SCHEMES</span><span class="p">,</span> <span class="n">location</span><span class="o">=</span><span class="s2">"system"</span><span class="p">),</span>
-        <span class="n">system</span> <span class="o">/</span> <span class="s2">"fvSolution"</span><span class="p">:</span> <span class="n">_dict_file</span><span class="p">(</span>
-            <span class="s2">"fvSolution"</span><span class="p">,</span> <span class="n">_SOLUTION</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">residual</span><span class="o">=</span><span class="n">RESIDUAL</span><span class="p">),</span> <span class="n">location</span><span class="o">=</span><span class="s2">"system"</span><span class="p">),</span>
+        <span class="n">system</span> <span class="o">/</span> <span class="s2">"fvSolution"</span><span class="p">:</span> <span class="n">_dict_file</span><span class="p">(</span><span class="s2">"fvSolution"</span><span class="p">,</span> <span class="n">solution</span><span class="p">(),</span> <span class="n">location</span><span class="o">=</span><span class="s2">"system"</span><span class="p">),</span>
         <span class="n">constant</span> <span class="o">/</span> <span class="s2">"transportProperties"</span><span class="p">:</span> <span class="n">_dict_file</span><span class="p">(</span>
             <span class="s2">"transportProperties"</span><span class="p">,</span> <span class="n">transport</span><span class="p">,</span> <span class="n">location</span><span class="o">=</span><span class="s2">"constant"</span><span class="p">),</span>
         <span class="n">constant</span> <span class="o">/</span> <span class="s2">"turbulenceProperties"</span><span class="p">:</span> <span class="n">_dict_file</span><span class="p">(</span>
@@ -1328,7 +1367,8 @@
             <span class="s2">"reaches the edge of the wetted area"</span><span class="p">,</span>
             <span class="n">subject</span><span class="o">=</span><span class="s2">"boundaries.liquid_boundaries"</span><span class="p">,</span>
             <span class="n">remedy</span><span class="o">=</span><span class="s2">"Check that the outflow line lies where the 2D result has water."</span><span class="p">)</span>
-    <span class="n">concentrations</span> <span class="o">=</span> <span class="n">inflow_concentrations</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">inlets</span><span class="p">))</span>
+    <span class="n">concentrations</span> <span class="o">=</span> <span class="n">inflow_concentrations</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">inlets</span><span class="p">),</span>
+                                           <span class="n">of_mesh</span><span class="o">.</span><span class="n">lines_without_patch</span><span class="p">)</span>
     <span class="n">velocity</span> <span class="o">=</span> <span class="n">settling_velocity</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">case_dir</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
@@ -1848,12 +1888,17 @@
 <a class="viewcode-back" href="../../../../code/openfoam.html#axqua.solvers.openfoam.sediment.run_case">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">run_case</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">case_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">runtime</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
              <span class="n">iterations</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">check_mesh</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">sink</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-             <span class="n">show_progress</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">should_stop</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+             <span class="n">show_progress</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">should_stop</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Run ``sediDriftFoam2`` on the built case, from its first iteration.</span>
 
 <span class="sd">    One process: Olsen's solvers walk through the points of the mesh in the order of</span>
 <span class="sd">    their numbers, which a mesh divided among processes does not keep, and the</span>
 <span class="sd">    launchers of the installation refuse a parallel run.</span>
+
+<span class="sd">    *device* (``cpu`` | ``gpu``) replaces ``openfoam.device`` for this run. On the GPU</span>
+<span class="sd">    the solver is the one compiled for the GPU build (checked first), and</span>
+<span class="sd">    ``fvSolution`` is written with the smoother of that build; Olsen's own loops over</span>
+<span class="sd">    the bed still run on the CPU, on memory both reach.</span>
 
 <span class="sd">    Returns the finished process. A run that ends with an error raises</span>
 <span class="sd">    :class:`~axqua.core.errors.SolverError` with what the solver said last.</span>
@@ -1865,7 +1910,10 @@
         <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">ConfigError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"no fine sediment case at </span><span class="si">{</span><span class="n">case_dir</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">subject</span><span class="o">=</span><span class="s2">"fine_sediment"</span><span class="p">,</span>
             <span class="n">remedy</span><span class="o">=</span><span class="s2">"Build the fine sediment case first."</span><span class="p">)</span>
-    <span class="n">runtime</span> <span class="o">=</span> <span class="n">runtime</span> <span class="ow">or</span> <span class="n">OpenFoamRuntime</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam</span><span class="p">)</span>
+    <span class="n">runtime</span> <span class="o">=</span> <span class="n">runtime</span> <span class="ow">or</span> <span class="n">OpenFoamRuntime</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+    <span class="n">on</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">runtime</span><span class="p">,</span> <span class="s2">"device"</span><span class="p">,</span> <span class="s2">"cpu"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">on</span> <span class="o">==</span> <span class="s2">"gpu"</span><span class="p">:</span>
+        <span class="n">runtime</span><span class="o">.</span><span class="n">check_gpu_build</span><span class="p">(</span><span class="n">program</span><span class="o">=</span><span class="n">SOLVER</span><span class="p">)</span>
     <span class="n">found</span> <span class="o">=</span> <span class="n">runtime</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="sa">f</span><span class="s2">"command -v </span><span class="si">{</span><span class="n">SOLVER</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">found</span><span class="o">.</span><span class="n">returncode</span> <span class="o">!=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">found</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
         <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">EnvironmentError</span><span class="p">(</span>
@@ -1897,6 +1945,7 @@
         <span class="p">(</span><span class="n">case_dir</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">iterations</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">set_iterations</span><span class="p">(</span><span class="n">case_dir</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">iterations</span><span class="p">))</span>
+    <span class="n">write_solution</span><span class="p">(</span><span class="n">case_dir</span><span class="p">,</span> <span class="n">on</span><span class="p">)</span>    <span class="c1"># the smoothers of the installation that runs it</span>
     <span class="n">end</span> <span class="o">=</span> <span class="n">_end_time</span><span class="p">(</span><span class="n">case_dir</span><span class="p">)</span>
 
     <span class="n">progress</span> <span class="o">=</span> <span class="p">(</span><span class="n">OpenFoamProgress</span><span class="p">(</span><span class="n">end</span><span class="p">,</span> <span class="n">sink</span><span class="o">=</span><span class="n">sink</span><span class="p">,</span> <span class="n">echo</span><span class="o">=</span><span class="n">show_progress</span><span class="p">)</span>

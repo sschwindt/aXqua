@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/de/usage/case-setup.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=7e721dfc"></script>
+      <script src="../_static/documentation_options.js?v=c861b278"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -172,6 +172,11 @@
 <li class="toctree-l3"><a class="reference internal" href="batch-processing.html#a-sequence-of-steps">Eine Abfolge von Schritten</a></li>
 <li class="toctree-l3"><a class="reference internal" href="batch-processing.html#detach-jobs-continue-without-qgis">Detach: Jobs gehen ohne QGIS weiter</a></li>
 <li class="toctree-l3"><a class="reference internal" href="batch-processing.html#sequences-with-the-qgis-model-designer">Sequenzen mit dem QGIS Model Designer</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="simulation-engines.html">Simulationsmotoren</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="simulation-engines.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="simulation-engines.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
 </ul>
@@ -387,7 +392,7 @@
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>axqua<span class="w"> </span><span class="k">case</span><span class="w"> </span>import<span class="w"> </span>my-reach.axq-case<span class="w"> </span>--steering<span class="w"> </span>run/t2d_reach.cas<span class="w"> </span>--crs<span class="w"> </span><span class="m">25832</span>
 </pre></div>
 </div>
-<p id="help-example-case"><strong>Beispielfälle.</strong> Zwei komplette Fälle stehen zur Verfügung, um jeden Schritt auszuprobieren, bevor ein eigener Fall eingerichtet wird. <code class="docutils literal notranslate"><span class="pre">example-isar</span></code> beschreibt einen geflochtenen Flussabschnitt der Isar von 6,6 ha bei einem Abfluss von 2,4 m3/s, mit einem groben Rechennetz, so dass das Modell in einer Minute gebaut wird und eine stationäre Simulation etwa zwei Minuten dauert. Es umfasst die Geschwindigkeits- und Tiefenmessungen von zwei Feldkampagnen an zwei Abflüssen, so dass auch die Kalibrierung und die Validierung ausprobiert werden können. <code class="docutils literal notranslate"><span class="pre">example-agrohydrology</span></code> ist ein Ackerfeld von 5,6 ha auf einem Hang in Niederbayern unter einem Regen von 42 mm in 7 Stunden für den Hydrologiemodus (<a class="reference internal" href="hydrology-simulations.html#help-hydrology"><span class="std std-ref">Hydrologie</span></a>): Green-Ampt-Infiltration mit zwei Böden, Blattfluss über das Feld und der Abfluss, der es über drei seiner Ränder lässt. Jedes Beispiel ist ein Ordner, der das Falldatei, die Eingabedaten im Unterordner <code class="docutils literal notranslate"><span class="pre">user-sources/</span></code> und einen Leitfaden (<code class="docutils literal notranslate"><span class="pre">README.md</span></code>) enthält, der jeden Schritt vom Build bis zum Laden des Ergebnisses in QGIS erklärt. Die Ordner haben eine Größe von wenigen Megabyte. Ihre Gelände-Modelle sind auf den Umriss des Modells zugeschnitten, was alles ist, was aXqua von einem Gelände-Modell liest.</p>
+<p id="help-example-case"><strong>Beispiel Fälle.</strong> Zwei komplette Fälle sind verfügbar, um jeden Schritt auszuprobieren, bevor eine Fall von dem eigenen eingerichtet wird. <code class="docutils literal notranslate"><span class="pre">example-isar</span></code> beschreibt eine geflochtene Flussabschnitt des Isar-Flusses von 6.6 ha bei einer Abfluss von 2.4 m3/s, mit einem groben Rechennetz, so dass das Modell in einer Minute gebaut wird. Eine stationäre Simulation dauert etwa eine Stunde mit den endlichen Volumina der Falldatei und ein paar Minuten mit endlichen Elementen. Es umfasst die Geschwindigkeits- und Tiefenmessungen von zwei Feldkampagnen unter zwei Abflüsse, so dass auch die Kalibrierung und Validierung versucht werden können. <code class="docutils literal notranslate"><span class="pre">example-agrohydrology</span></code> ist ein arables Feld von 5.6 ha auf einem Hügel in Niederbayern unter einem Regen von 42 mm in 7 Stunden, für den Hydraologie-Modus (<a class="reference internal" href="hydrology-simulations.html#help-hydrology"><span class="std std-ref">Hydrologie</span></a>): Grün-Ampt-Infiltration mit zwei Böden, Blattfluss über das Feld, und der Ablauf, der es über drei seiner Kanten lässt. Jedes Beispiel ist ein Ordner, der die Falldatei, die Eingabedaten im Unterordner <code class="docutils literal notranslate"><span class="pre">user-sources/</span></code> und einen Leitfaden (<code class="docutils literal notranslate"><span class="pre">README.md</span></code>) enthält, der jeden Schritt vom Build bis zum Laden des Ergebnisses in QGIS erklärt. Die Ordner haben eine Größe von einigen Megabytes. Die Gelände-Modelle werden an den Umriss des Modells geknüpft, das ist alles, was aXqua liess of a Gelände model.</p>
 <p>Auf der <em>Case Setup</em> Registerkarte öffnet <em>Example case…</em> ein Fenster, in dem die verfügbaren Beispiele aufgeführt sind. Wählen Sie den Ordner aus, in dem der Ordner des Beispiels erstellt werden soll, und klicken Sie auf <em>Download</em>. Das Beispiel wird dann zur Liste der Fälle hinzugefügt, und der nächste Schritt ist <em>Build</em> auf der <em>Preprocessing</em> Registerkarte. In einem Terminal macht der folgende Befehl dasselbe:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>axqua example get &lt;name&gt; --folder &lt;folder&gt;
 </pre></div>

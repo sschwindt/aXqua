@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/de/_modules/axqua/core/schema.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=7e721dfc"></script>
+      <script src="../../../_static/documentation_options.js?v=c861b278"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -168,6 +168,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#a-sequence-of-steps">Eine Abfolge von Schritten</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: Jobs gehen ohne QGIS weiter</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequenzen mit dem QGIS Model Designer</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../usage/simulation-engines.html">Simulationsmotoren</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/simulation-engines.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/simulation-engines.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
 </ul>
@@ -468,8 +473,9 @@
 <span class="c1"># (config.dump_config(portable=True)); a case file that still carries them keeps</span>
 <span class="c1"># loading, with the profile taking precedence.</span>
 <span class="n">MACHINE_FIELDS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"telemac"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"pysource"</span><span class="p">,</span> <span class="s2">"environment"</span><span class="p">,</span> <span class="s2">"version"</span><span class="p">,</span> <span class="s2">"solver_python"</span><span class="p">),</span>
-    <span class="s2">"openfoam"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"bashrc"</span><span class="p">,</span> <span class="s2">"environment"</span><span class="p">),</span>
+    <span class="s2">"telemac"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"pysource"</span><span class="p">,</span> <span class="s2">"gpu_pysource"</span><span class="p">,</span> <span class="s2">"environment"</span><span class="p">,</span> <span class="s2">"gpu_environment"</span><span class="p">,</span> <span class="s2">"version"</span><span class="p">,</span>
+                <span class="s2">"solver_python"</span><span class="p">),</span>
+    <span class="s2">"openfoam"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"bashrc"</span><span class="p">,</span> <span class="s2">"gpu_bashrc"</span><span class="p">,</span> <span class="s2">"environment"</span><span class="p">,</span> <span class="s2">"gpu_environment"</span><span class="p">),</span>
     <span class="s2">"postproc"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"visit"</span><span class="p">,</span> <span class="s2">"environment"</span><span class="p">),</span>
 <span class="p">}</span>
 

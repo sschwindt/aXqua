@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/de/_modules/axqua/core/environment.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=7e721dfc"></script>
+      <script src="../../../_static/documentation_options.js?v=c861b278"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -168,6 +168,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#a-sequence-of-steps">Eine Abfolge von Schritten</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: Jobs gehen ohne QGIS weiter</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequenzen mit dem QGIS Model Designer</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../usage/simulation-engines.html">Simulationsmotoren</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/simulation-engines.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/simulation-engines.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
 </ul>
@@ -438,6 +443,10 @@
 <span class="n">SENTINELS</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"telemac"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"HOMETEL"</span><span class="p">,),</span>
     <span class="s2">"openfoam"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"WM_PROJECT_DIR"</span><span class="p">,</span> <span class="s2">"WM_PROJECT_VERSION"</span><span class="p">,</span> <span class="s2">"FOAM_APPBIN"</span><span class="p">),</span>
+    <span class="c1"># the OpenFOAM built for the GPU (axqua.core.installation.OPENFOAM_GPU)</span>
+    <span class="s2">"openfoam_gpu"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"WM_PROJECT_DIR"</span><span class="p">,</span> <span class="s2">"WM_PROJECT_VERSION"</span><span class="p">,</span> <span class="s2">"FOAM_APPBIN"</span><span class="p">),</span>
+    <span class="c1"># the TELEMAC built for the GPU (axqua.core.installation.TELEMAC_GPU)</span>
+    <span class="s2">"telemac_gpu"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"HOMETEL"</span><span class="p">,),</span>
 <span class="p">}</span>
 
 <span class="c1"># Printed on its own before the environment dump, so anything the setup script says</span>
@@ -781,9 +790,11 @@
             <span class="n">baseline</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="n">ambient</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">sentinels</span> <span class="k">if</span> <span class="n">baseline</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">))</span>
         <span class="n">detail</span> <span class="o">=</span> <span class="s2">""</span>
-        <span class="k">if</span> <span class="n">solver</span> <span class="o">==</span> <span class="s2">"openfoam"</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">solver</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"openfoam"</span><span class="p">,</span> <span class="s2">"openfoam_gpu"</span><span class="p">):</span>
             <span class="n">detail</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"OpenFOAM </span><span class="si">{</span><span class="n">captured</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'WM_PROJECT_VERSION'</span><span class="p">,</span><span class="w"> </span><span class="s1">'?'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
-        <span class="k">elif</span> <span class="n">solver</span> <span class="o">==</span> <span class="s2">"telemac"</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">solver</span> <span class="o">==</span> <span class="s2">"openfoam_gpu"</span><span class="p">:</span>
+                <span class="n">detail</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">" (</span><span class="si">{</span><span class="n">captured</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'WM_OPTIONS'</span><span class="p">,</span><span class="w"> </span><span class="s1">'?'</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="k">elif</span> <span class="n">solver</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"telemac"</span><span class="p">,</span> <span class="s2">"telemac_gpu"</span><span class="p">):</span>
             <span class="n">detail</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"TELEMAC at </span><span class="si">{</span><span class="n">captured</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'HOMETEL'</span><span class="p">,</span><span class="w"> </span><span class="s1">'?'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
         <span class="k">if</span> <span class="n">ambient</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">ambient</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">sentinels</span><span class="p">):</span>
             <span class="n">detail</span> <span class="o">+=</span> <span class="p">(</span><span class="s2">" - NOTE: already present in the ambient environment, so this "</span>

@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/_modules/axqua/jobs/profiles.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=8b812af4"></script>
+      <script src="../../../_static/documentation_options.js?v=3d928570"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -168,6 +168,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#a-sequence-of-steps">Une séquence d’étapes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#detach-jobs-continue-without-qgis">Détachement : Les tâches se poursuivent sans QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Séquences avec le concepteur du modèle QGIS</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../usage/simulation-engines.html">Moteurs de simulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/simulation-engines.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/simulation-engines.html#openfoam">Ouvrir</a></li>
 </ul>
 </li>
 </ul>
@@ -434,6 +439,9 @@
     <span class="n">launcher</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"auto"</span>                 <span class="c1"># auto | systemd | posix | windows | wsl</span>
     <span class="n">postprocess</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
     <span class="n">overrides</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
+    <span class="c1">#: The ``*.axq-profile`` this binding was read from (``--profile &lt;file&gt;``), so that a</span>
+    <span class="c1">#: job on the GPU takes that file's binding of the build for the GPU; never written.</span>
+    <span class="n">source</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">compare</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
     <span class="c1"># -- construction -------------------------------------------------------------</span>
 <div class="viewcode-block" id="Profile.from_dict">
@@ -442,7 +450,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">from_dict</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
                   <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Profile"</span><span class="p">:</span>
         <span class="n">data</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">data</span> <span class="ow">or</span> <span class="p">{})</span>
-        <span class="n">known</span> <span class="o">=</span> <span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">(</span><span class="bp">cls</span><span class="p">)}</span> <span class="o">-</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">}</span>
+        <span class="n">known</span> <span class="o">=</span> <span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">(</span><span class="bp">cls</span><span class="p">)}</span> <span class="o">-</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"source"</span><span class="p">}</span>
         <span class="n">unknown</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">-</span> <span class="n">known</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">unknown</span><span class="p">:</span>
             <span class="k">raise</span> <span class="n">ConfigError</span><span class="p">(</span>
@@ -648,6 +656,7 @@
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> has no binding for </span><span class="si">{</span><span class="n">solver</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'telemac'</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
             <span class="n">subject</span><span class="o">=</span><span class="sa">f</span><span class="s2">"solvers.</span><span class="si">{</span><span class="n">solver</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'telemac'</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
             <span class="n">remedy</span><span class="o">=</span><span class="s2">"Add the environment script of that code to the profile."</span><span class="p">)</span>
+    <span class="n">found</span><span class="o">.</span><span class="n">source</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">found</span>
 
 
@@ -669,7 +678,12 @@
 
     <span class="c1"># A profile that names the installation folder only has no entry for the code.</span>
     <span class="n">binding</span> <span class="o">=</span> <span class="n">plugin</span><span class="o">.</span><span class="n">solvers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">solver</span><span class="p">)</span> <span class="ow">or</span> <span class="n">SolverBinding</span><span class="p">()</span>
-    <span class="n">configured</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">solver</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="s2">"n_processors"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="c1"># telemac_gpu counts the processes of the case's telemac block: its runs other than</span>
+    <span class="c1"># those in finite volumes of TELEMAC-2D compute on the processor cores</span>
+    <span class="n">block</span> <span class="o">=</span> <span class="s2">"telemac"</span> <span class="k">if</span> <span class="n">solver</span> <span class="o">==</span> <span class="s2">"telemac_gpu"</span> <span class="k">else</span> <span class="n">solver</span>
+    <span class="n">configured</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">block</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="s2">"n_processors"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">solver</span> <span class="o">==</span> <span class="s2">"openfoam_gpu"</span><span class="p">:</span>
+        <span class="n">configured</span> <span class="o">=</span> <span class="mi">1</span>          <span class="c1"># one process on one GPU, whatever the binding counts</span>
     <span class="k">return</span> <span class="n">Profile</span><span class="p">(</span>
         <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">plugin</span><span class="o">.</span><span class="n">name</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'profile'</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">solver</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="n">solver</span><span class="o">=</span><span class="n">solver</span><span class="p">,</span>
@@ -679,7 +693,7 @@
         <span class="n">distro</span><span class="o">=</span><span class="n">binding</span><span class="o">.</span><span class="n">distro</span><span class="p">,</span>
         <span class="n">config_name</span><span class="o">=</span><span class="n">binding</span><span class="o">.</span><span class="n">config_name</span><span class="p">,</span>
         <span class="n">mpi_launcher</span><span class="o">=</span><span class="n">binding</span><span class="o">.</span><span class="n">mpi_launcher</span><span class="p">,</span>
-        <span class="n">mpi_processes</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">binding</span><span class="o">.</span><span class="n">mpi_processes</span> <span class="ow">or</span> <span class="n">configured</span> <span class="ow">or</span> <span class="mi">1</span><span class="p">),</span>
+        <span class="n">mpi_processes</span><span class="o">=</span><span class="mi">1</span> <span class="k">if</span> <span class="n">solver</span> <span class="o">==</span> <span class="s2">"openfoam_gpu"</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">binding</span><span class="o">.</span><span class="n">mpi_processes</span> <span class="ow">or</span> <span class="n">configured</span> <span class="ow">or</span> <span class="mi">1</span><span class="p">),</span>
         <span class="n">working_root</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">plugin</span><span class="o">.</span><span class="n">job_root</span><span class="p">)</span> <span class="k">if</span> <span class="n">plugin</span><span class="o">.</span><span class="n">job_root</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">launcher</span><span class="o">=</span><span class="n">plugin</span><span class="o">.</span><span class="n">launcher</span> <span class="ow">or</span> <span class="s2">"auto"</span><span class="p">,</span>
         <span class="n">overrides</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">binding</span><span class="o">.</span><span class="n">overrides</span><span class="p">),</span>
@@ -731,6 +745,19 @@
         <span class="n">block</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="s2">"openfoam"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="n">env</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="s2">"environment"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="n">script</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="s2">"bashrc"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">processes</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="s2">"n_processors"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">solver</span> <span class="o">==</span> <span class="s2">"openfoam_gpu"</span><span class="p">:</span>
+        <span class="c1"># the OpenFOAM built for the GPU: a script and a way in of its own, one process</span>
+        <span class="n">block</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="s2">"openfoam"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">env</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="s2">"gpu_environment"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">script</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="s2">"gpu_bashrc"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">processes</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="k">elif</span> <span class="n">solver</span> <span class="o">==</span> <span class="s2">"telemac_gpu"</span><span class="p">:</span>
+        <span class="c1"># the TELEMAC built for the GPU: a script and a way in of its own; the runs in</span>
+        <span class="c1"># finite volumes of TELEMAC-2D take one process when they start (axqua.env)</span>
+        <span class="n">block</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="s2">"telemac"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">env</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="s2">"gpu_environment"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">script</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="s2">"gpu_pysource"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="n">processes</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="s2">"n_processors"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">block</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="s2">"telemac"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>

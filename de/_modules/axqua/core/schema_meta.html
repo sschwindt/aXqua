@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/de/_modules/axqua/core/schema_meta.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=7e721dfc"></script>
+      <script src="../../../_static/documentation_options.js?v=c861b278"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -168,6 +168,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#a-sequence-of-steps">Eine Abfolge von Schritten</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: Jobs gehen ohne QGIS weiter</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequenzen mit dem QGIS Model Designer</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../usage/simulation-engines.html">Simulationsmotoren</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/simulation-engines.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/simulation-engines.html#openfoam">OpenFOAM</a></li>
 </ul>
 </li>
 </ul>
@@ -983,6 +988,19 @@
     <span class="s2">"openfoam.end_time"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span><span class="s2">"Simulated time"</span><span class="p">,</span> <span class="s2">"number"</span><span class="p">,</span> <span class="s2">"s"</span><span class="p">,</span>
                             <span class="n">help</span><span class="o">=</span><span class="s2">"End of the OpenFOAM run, counted from its start."</span><span class="p">),</span>
     <span class="s2">"openfoam.n_processors"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span><span class="s2">"Processor cores"</span><span class="p">,</span> <span class="s2">"int"</span><span class="p">),</span>
+    <span class="s2">"telemac.device"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
+        <span class="s2">"Compute on"</span><span class="p">,</span> <span class="s2">"choice"</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">(</span><span class="s2">"cpu"</span><span class="p">,</span> <span class="s2">"gpu"</span><span class="p">),</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"cpu: on the processor cores of the job. gpu: the finite volumes of TELEMAC-2D "</span>
+             <span class="s2">"compute on the graphics card, on one process, with aXqua's patched TELEMAC "</span>
+             <span class="s2">"built for it (telemac_gpu in the profile of the computer); every other run "</span>
+             <span class="s2">"keeps the processor cores. Not yet available as a tested feature: the "</span>
+             <span class="s2">"patched TELEMAC is not distributed yet."</span><span class="p">),</span>
+    <span class="s2">"openfoam.device"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
+        <span class="s2">"Compute on"</span><span class="p">,</span> <span class="s2">"choice"</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">(</span><span class="s2">"cpu"</span><span class="p">,</span> <span class="s2">"gpu"</span><span class="p">),</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"cpu: on the processor cores above. gpu: one process on the graphics card, "</span>
+             <span class="s2">"with the OpenFOAM installation built for it (openfoam_gpu in the profile "</span>
+             <span class="s2">"of the computer). Not yet available as a tested feature: the GPU build of "</span>
+             <span class="s2">"OpenFOAM is a development branch."</span><span class="p">),</span>
     <span class="s2">"hydrodynamics.regime"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
         <span class="s2">"Steady or unsteady"</span><span class="p">,</span> <span class="s2">"choice"</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">(</span><span class="s2">"steady"</span><span class="p">,</span> <span class="s2">"unsteady"</span><span class="p">),</span>
         <span class="n">help</span><span class="o">=</span><span class="s2">"unsteady runs the hydrograph given on the page Liquid boundaries."</span><span class="p">),</span>

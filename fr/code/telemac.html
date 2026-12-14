@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/code/telemac.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=8b812af4"></script>
+      <script src="../_static/documentation_options.js?v=3d928570"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -172,6 +172,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#a-sequence-of-steps">Une séquence d’étapes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#detach-jobs-continue-without-qgis">Détachement : Les tâches se poursuivent sans QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Séquences avec le concepteur du modèle QGIS</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/simulation-engines.html">Moteurs de simulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/simulation-engines.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/simulation-engines.html#openfoam">Ouvrir</a></li>
 </ul>
 </li>
 </ul>
@@ -1661,6 +1666,41 @@ Used as the constant VELOCITY DIFFUSIVITY (model 1).</p>
 </dd>
 <dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.solvers.telemac.steering.fv_turbulence">
+<span class="sig-prename descclassname"><span class="pre">axqua.solvers.telemac.steering.</span></span><span class="sig-name descname"><span class="pre">fv_turbulence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/telemac/steering.html#fv_turbulence"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.telemac.steering.fv_turbulence" title="Lien vers cette définition"></a></dt>
+<dd><p>Whether the case’s TELEMAC runs every turbulence model in finite volumes.</p>
+<p>TELEMAC as released accepts only constant viscosity there; aXqua’s changes run them
+all (<code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.core.installation.telemac_fv_turbulence()</span></code>); <code class="docutils literal notranslate"><span class="pre">False</span></code> when unknown.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>cfg</strong> (<a class="reference internal" href="configuration.html#axqua.config.Config" title="axqua.config.Config"><em>Config</em></a>)</p>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(dans Python v3.15)">bool</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.solvers.telemac.steering.fv_wall_friction">
+<span class="sig-prename descclassname"><span class="pre">axqua.solvers.telemac.steering.</span></span><span class="sig-name descname"><span class="pre">fv_wall_friction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/telemac/steering.html#fv_wall_friction"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.telemac.steering.fv_wall_friction" title="Lien vers cette définition"></a></dt>
+<dd><p>Whether the case’s TELEMAC applies friction on lateral boundaries with finite volumes.</p>
+<p>Every TELEMAC release refuses it; the fork of aXqua (branch <code class="docutils literal notranslate"><span class="pre">axqua-fv</span></code>) applies the
+log-law wall stress of the finite elements in its finite-volume kernels. Told from the
+sources of the installation whose script a run enters, <code class="docutils literal notranslate"><span class="pre">telemac.environment.setup_script</span></code>
+or else <code class="docutils literal notranslate"><span class="pre">telemac.pysource</span></code> as in <code class="xref py py-meth docutils literal notranslate"><span class="pre">SolverEnvironment.from_config()</span></code>
+(<code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.core.installation.telemac_fv_wall_friction()</span></code>); <code class="docutils literal notranslate"><span class="pre">False</span></code> when unknown.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>cfg</strong> (<a class="reference internal" href="configuration.html#axqua.config.Config" title="axqua.config.Config"><em>Config</em></a>)</p>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(dans Python v3.15)">bool</a></p>
 </dd>
 </dl>
 </dd></dl>
