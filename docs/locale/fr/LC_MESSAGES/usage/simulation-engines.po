@@ -1,0 +1,359 @@
+# French translation of the aXqua documentation, page usage/simulation-engines.
+# Written by docs/i18n/translate.py. An entry with the comment "machine translation" is
+# translated again when its English text changes. Delete that comment after reviewing an
+# entry, and the translation is kept as long as the English text stays the same.
+msgid ""
+msgstr ""
+"Project-Id-Version: aXqua\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+# machine translation: argos 261bd30fccf4
+msgid "Simulation engines"
+msgstr "Moteurs de simulation"
+
+# machine translation: argos 160952c49fa9
+msgid "aXqua computes with two simulation engines: TELEMAC for depth-averaged (2D) and three-dimensional (3D) shallow-water models, and OpenFOAM for three-dimensional models with a free water surface. Neither engine covers everything a river or catchment study needs as it is distributed. This subsection lists what aXqua adds to each engine or changes in it, why, and which setting controls it. The other subsections of Usage describe how a model is run; this one explains what happens inside it."
+msgstr "aXqua calcule avec deux moteurs de simulation : TELEMAC pour les modèles en profondeur (2D) et en eau peu profonde (3D), et OpenFOAM pour les modèles en trois dimensions avec une surface libre. Ni l'un ni l'autre moteur ne couvre tout ce qu'une étude fluviale ou un bassin versant nécessite tel qu'il est distribué. Cette sous-section énumère ce qu'aXqua ajoute à chaque moteur ou modifie celui-ci, pourquoi et quel réglage le contrôle. Les autres sous-sections de l'utilisation décrivent comment un modèle est exécuté ; celle-ci explique ce qui se passe à l'intérieur."
+
+# machine translation: argos 5049a71e1d21
+msgid "Most changes are made through the input files that aXqua writes for an unchanged engine, for example the Fortran routines that aXqua generates for TELEMAC. A few need a patched engine. These are marked as such in their heading."
+msgstr "La plupart des changements sont effectués à travers les fichiers d'entrée qu'aXqua écrit pour un moteur inchangé, par exemple les routines Fortran qu'aXqua génère pour TELEMAC. Quelques-uns ont besoin d'un moteur corrigé. Ils sont marqués comme tels dans leur rubrique."
+
+# machine translation: argos d82d50d1e800
+msgid "TELEMAC"
+msgstr "TELEMAC"
+
+# machine translation: argos 3776bc9bd37c
+msgid "aXqua runs TELEMAC-2D for every river case and TELEMAC-3D where the vertical distribution of the velocity matters. The sequence of the runs is explained in :ref:`warm-up-concept`, the settings of a run in :ref:`help-hydraulics-telemac`."
+msgstr "aXqua exécute TELEMAC-2D pour chaque rivière cas et TELEMAC-3D où la distribution verticale de la vitesse compte. La séquence de la course est expliquée dans :ref:`warm-up-concept`, les paramètres d'une course dans :ref:`help-hydraulics-telemac`."
+
+# machine translation: argos 648a0b709485
+msgid "Finite volumes in TELEMAC-2D"
+msgstr "Volumes finis en TELEMAC-2D"
+
+# machine translation: argos be6241dae4d7
+msgid "TELEMAC-2D solves the shallow-water equations with finite elements unless told otherwise. With ``hydrodynamics.finite_volumes: true``, aXqua writes the finite-volume kernel of TELEMAC-2D instead:"
+msgstr "TELEMAC-2D résout les équations d'eau peu profonde avec des éléments finis sauf indication contraire. Avec ``hydrodynamics.finite_volumes: true``, aXqua écrit le noyau en volume fini de TELEMAC-2D à la place :"
+
+# machine translation: argos 554537792b48
+msgid "``FINITE VOLUME SCHEME : 5``, the HLLC Riemann solver (``hydrodynamics.finite_volume_scheme``), which computes the flux of water and momentum across every edge of a dual cell around each node."
+msgstr "``FINITE VOLUME SCHEME : 5``, l'HLLC Riemann solveur (``hydrodynamics.finite_volume_scheme``), qui calcule le flux d'eau et de l'élan à travers chaque bord d'une double cellule autour de chaque nœud."
+
+# machine translation: argos 99509e14f921
+msgid "``FINITE VOLUME SCHEME SPACE ORDER : 2`` (``hydrodynamics.fv_space_order``), a MUSCL reconstruction with slope limiters, which keeps the scheme from smearing out the velocity gradients the way a first-order scheme does."
+msgstr "``FINITE VOLUME SCHEME SPACE ORDER : 2`` (``hydrodynamics.fv_space_order``), une reconstruction MUSCL avec des limiteurs de pente, qui empêche le schéma d'effacer les gradients de vitesse comme le fait un schéma de premier ordre."
+
+# machine translation: argos 60c3b17c2265
+msgid "A time step that follows the desired Courant number (``hydrodynamics.desired_courant``), because the finite-volume kernel is explicit in time."
+msgstr "Un pas de temps qui suit le numéro de Courant souhaité (``hydrodynamics.desired_courant``), car le noyau en volume fini est explicite dans le temps."
+
+# machine translation: argos f3eb9272b1c8
+msgid "Finite volumes conserve the water volume to the precision of the computer (the listing reports relative volume errors around 1e-15), and they wet and dry cells without any special treatment, which is why aXqua does not write the tidal-flat keywords of the finite elements for them. They suit reaches with shallow water over a rough bed, transcritical flow and fronts that run over dry ground."
+msgstr "Les volumes finis conservent le volume d'eau à la précision de l'ordinateur (la liste rapporte des erreurs de volume relatif autour de 1e-15), et ils humide et les cellules sèches sans aucun traitement spécial, c'est pourquoi aXqua n'écrit pas les mots-clés de marée plate des éléments finis pour eux. Ils conviennent aux tronçons avec de l'eau peu profonde sur un lit rugueux, un écoulement transcritique et des fronts qui s'écoulent sur le sol sec."
+
+# machine translation: argos 6c9ea4293159
+msgid "TELEMAC v9.1 as released limits the finite volumes in three ways that aXqua takes into account when it writes the steering file:"
+msgstr "TELEMAC v9.1 tel qu'il est publié limite les volumes finis de trois manières que aXqua prend en compte lorsqu'il écrit le fichier de paramètres :"
+
+# machine translation: argos f2d33a2e49a3
+msgid "Only turbulence model 1 (a constant eddy viscosity) is accepted. With TELEMAC as released, aXqua replaces a k-epsilon or Smagorinsky model selected for the case by model 1 with a warning and estimates the constant viscosity from the velocity and the depth of the reach (an Elder-type closure) unless ``hydrodynamics.velocity_diffusivity`` is given."
+msgstr "Seul le modèle de turbulence 1 (une viscosité constante) est accepté. Avec TELEMAC tel qu'il a été libéré, aXqua remplace un modèle k-epsilon ou Smagorinsky sélectionné pour le cas par le modèle 1 par un avertissement et évalue la viscosité constante de la vitesse et de la profondeur du tronçon (une fermeture de type Aîné) sauf si ``hydrodynamics.velocity_diffusivity`` est donné."
+
+# machine translation: argos e8e5fdde0ae0
+msgid "Sources are accepted only as point sources, so the fixed-rate source regions of ``boundaries.internal_sources`` need finite elements. The exchange of ``gain_lose`` and the film infiltration of ``drying`` are computed by a Fortran routine of aXqua through TELEMAC's rain instead, which the finite volumes take: on the Isar example, the routine delivers its discharge in finite volumes and the relative volume error stays at 1e-15."
+msgstr "Les sources ne sont acceptées que comme sources ponctuelles, de sorte que les régions à taux fixe de ``boundaries.internal_sources`` ont besoin d'éléments finis. L'échange de ``gain_lose`` et l'infiltration de film de ``drying`` sont calculés par une routine Fortran de aXqua par la pluie de TELEMAC à la place, que les volumes finis prennent : sur l'exemple d'Isar, la routine livre son débit en volumes finis et l'erreur relative de volume reste à 1e-15."
+
+# machine translation: argos dbaf984178fb
+msgid "Friction on the lateral boundaries (walls) is refused. aXqua leaves its keywords out with finite volumes, except for the patched TELEMAC described next."
+msgstr "La friction sur les frontières latérales (murs) est refusée. aXqua laisse ses mots clés dehors avec des volumes finis, sauf pour le TELEMAC patché décrit ci-dessous."
+
+# machine translation: argos 7e5fcd486b84
+msgid "**A new case computes with finite volumes**, on the processor cores in parallel (``hydrodynamics.finite_volumes: true`` in the case template, in ``axqua case new`` and in a case created in the plugin). A case file that does not name the setting computes with finite elements, as every case did before. The finite volumes are explicit in time: their time step follows the Courant number of the flow velocity plus the celerity of a surface wave, on the cells around each node, while the time step of the finite elements follows the flow velocity alone. On a shallow reach with a mesh of about 1 m, the finite volumes therefore take many more time steps for the same simulated time."
+msgstr "**Un nouveau cas calcule avec des volumes finis**, sur les cœurs du processeur en parallèle (``hydrodynamics.finite_volumes: true`` dans le modèle cas, ``axqua case new`` et dans un cas créé dans l'extension). Un fichier de cas qui ne nomme pas le paramètre calcule avec des éléments finis, comme chaque cas l'a fait auparavant. Les volumes finis sont explicites dans le temps : leur pas de temps suit le nombre Courant de la vitesse d'écoulement plus la célérité d'une onde de surface, sur les cellules autour de chaque nœud, tandis que le pas de temps des éléments finis suit la vitesse d'écoulement seul. Sur un tronçon peu profond avec un maillage d'environ 1 m, les volumes finis prennent donc beaucoup plus de pas de temps pour le même temps simulé."
+
+# machine translation: argos 425ac62cd373
+msgid "On the Isar example (about 26,500 nodes, smallest triangle height 0.42 m, k-epsilon model), the time step of the finite volumes stays at 0.023 s for the whole run. A steady run over 6000 s of simulated time took 66 minutes on 8 processor cores of a laptop, against 7 minutes with finite elements on the same computer. Inflow and outflow balanced to 0.1 % after 3100 s (finite volumes) and 3900 s (finite elements) of simulated time. At the 25 calibration verticals that are wet in both runs, the velocities of the two methods differ by 0.07 m/s on average and by 0.25 m/s at most. The Isar example computes with finite volumes since aXqua 1.8.0. Its calibration with 12 such simulations took 11 hours on the same laptop and gave the same roughness values as with finite elements (0.28 m and 0.30 m). In its validation against the other flow situation, the mean differences between model and measurements differ from those of the finite elements by less than 0.01 m/s for the velocity and by 0.01 m for the water depth. The guide of the example explains how to run it with finite elements in less than an hour. On the GPU of the same laptop, the run took 61 minutes on one process (:ref:`Finite volumes on the GPU <engines-telemac-gpu>`)."
+msgstr "Sur l'exemple d'Isar (environ 26 500 nœuds, plus petite hauteur de triangle 0,42 m, modèle k-epsilon), le pas de temps des volumes finis reste à 0,023 s pour toute la course. Un essai régulier de plus de 6000 s de temps simulé a pris 66 minutes sur 8 cœurs de processeur d'un ordinateur portable, contre 7 minutes avec des éléments finis sur le même ordinateur. L'écoulement et l'écoulement se sont équilibrés à 0,1 % après 3100 s (volumes finis) et 3900 s (éléments finis) de temps simulé. Aux 25 calage verticales humides dans les deux parcours, les vitesses des deux méthodes diffèrent de 0,07 m/s en moyenne et de 0,25 m/s au plus. L'exemple Isar calcule avec des volumes finis depuis aXqua 1.8.0. Son calage avec 12 telles simulations a pris 11 heures sur le même ordinateur portable et a donné les mêmes valeurs rugosité que pour les éléments finis (0,28 m et 0,30 m). Dans sa validation par rapport à l'autre situation d'écoulement, les différences moyennes entre le modèle et les mesures diffèrent de celles des éléments finis de moins de 0,01 m/s pour la vitesse et de 0,01 m pour le hauteur d'eau. Le guide de l'exemple explique comment le faire fonctionner avec des éléments finis en moins d'une heure. Sur le GPU du même ordinateur portable, la course a duré 61 minutes sur un seul processus (:ref:`Volumes finis sur le GPU <engines-telemac-gpu>`)."
+
+# machine translation: argos a8d1b8a4efee
+msgid "Turbulence models and wall friction in finite volumes (patched TELEMAC)"
+msgstr "Modèles de turbulence et frottement mural en volumes finis (TELEMAC)"
+
+# machine translation: argos 4861517efe97
+msgid "The patched TELEMAC of aXqua (branch ``axqua-fv``, based on TELEMAC v9.1.2) removes the first and the third limit:"
+msgstr "Le TELEMAC patché de aXqua (branche ``axqua-fv``, basé sur TELEMAC v9.1.2) supprime la première et la troisième limite :"
+
+# machine translation: argos d623eda72f2a
+msgid "**All turbulence models in finite volumes.** The k-epsilon model in finite volumes comes from the development branch of TELEMAC (planned for its release 9.2) and was taken over unchanged. Elder's model, Smagorinsky's model, the mixing length model and the Spalart-Allmaras model were added to the finite-volume kernel by aXqua. The transport of k and epsilon uses the same MUSCL reconstruction as the water. On the test case of TELEMAC with a composed channel, the k-epsilon model in finite volumes reproduces the reference."
+msgstr "**Tous les modèles de turbulence en volumes finis.** Le modèle k-epsilon en volumes finis provient de la branche de développement de TELEMAC (prévue pour sa libération 9.2) et a été repris inchangé. Le modèle de l'ancien, le modèle de Smagorinsky, le modèle de longueur de mélange et le modèle Spalart-Allmaras ont été ajoutés au noyau en volume fini par aXqua. Le transport de k et d'epsilon utilise la même reconstruction MUSCL que l'eau. Sur le cas de test de TELEMAC avec un chenal composé, le modèle k-epsilon en volumes finis reproduit la référence."
+
+# machine translation: argos eaa6c2f96fe9
+msgid "**Wall friction in finite volumes.** The wall stress is the logarithmic law of the finite elements of TELEMAC-2D, applied to the momentum of every finite-volume cell on a wall. On a 200 m long, 4 m wide test channel, the water level rise caused by the wall friction differs by less than 0.4 cm between finite volumes and finite elements. aXqua recognizes the patched TELEMAC from its sources and then writes the wall friction keywords with finite volumes too."
+msgstr "**Frottement mural en volumes finis.** La contrainte murale est la loi logarithmique des éléments finis de TELEMAC-2D, appliquée à l'impulsion de chaque cellule à volume fini sur un mur. Sur un chenal de 200 m de long, 4 m de large, la montée du niveau d'eau causée par le frottement de paroi diffère de moins de 0,4 cm entre les volumes finis et les éléments finis. aXqua reconnaît le TELEMAC patché à partir de ses sources et écrit ensuite les mots clés de friction de mur avec des volumes finis aussi."
+
+# machine translation: argos f1e8151174d3
+msgid "The installer of aXqua applies these changes to TELEMAC v9.1.2 by default (:ref:`aXqua's changes to TELEMAC <install-telemac-axqua-changes>`). aXqua recognizes the patched TELEMAC from its sources and then writes the turbulence model of the case with finite volumes too (on the Isar example: k-epsilon); with TELEMAC as released, it writes model 1 as described above."
+msgstr "L'installateur de aXqua applique ces modifications à TELEMAC v9.1.2 par défaut (:ref:`Les changements de aXqua au TELEMAC <install-telemac-axqua-changes>`). aXqua reconnaît le TELEMAC patché à partir de ses sources et écrit ensuite le modèle de turbulence du cas avec des volumes finis aussi (sur l'exemple Isar : k-epsilon) ; avec TELEMAC tel qu'il est sorti, il écrit le modèle 1 tel que décrit ci-dessus."
+
+# machine translation: argos 9515458f8dd1
+msgid "2D and 3D"
+msgstr "2D et 3D"
+
+# machine translation: argos 221f689580b9
+msgid "A TELEMAC-3D run of aXqua always starts from the steady TELEMAC-2D result of the same case (:ref:`hydraulics-hotstarts`): the 3D mesh is the 2D mesh extruded into horizontal layers that follow the riverbed and the water surface (sigma layers), and the 2D water depth and velocity fill it at the start. The 3D run therefore only has to develop the vertical velocity profile, not fill the reach. The number of layers is checked with the vertical convergence study in the same way as the mesh with the mesh convergence study."
+msgstr "Une course TELEMAC-3D d'aXqua part toujours du résultat stable TELEMAC-2D du même cas (:ref:`hydraulics-hotstarts`) : le maillage 3D est le maillage 2D extrudé en Coupes horizontales qui suivent le lit de la rivière et la surface libre (coupes sigma), et le 2D hauteur d'eau et la vitesse le remplissent au départ. L'exécution 3D n'a donc qu'à développer le profil vertical de vitesse, pas à remplir le tronçon. Le nombre de couches est vérifié avec l'étude de convergence verticale de la même manière que le maillage avec l'étude de convergence en maillage."
+
+# machine translation: argos 0871b7cbee5b
+msgid "TELEMAC-3D of v9.1 computes only with finite elements. The patched TELEMAC adds a **multilayer finite-volume kernel for TELEMAC-3D** (keywords ``FINITE VOLUMES`` and ``DESIRED COURANT NUMBER``), written after Audusse, Bristeau, Perthame and Sainte-Marie (2011): the water column is cut into layers that exchange mass and momentum across their interfaces, and each layer is solved with the finite volumes of the 2D kernel, including the wall friction. On TELEMAC's test case gouttedo it reproduces the 2D finite volumes of the same order exactly, and a run on three processes equals the sequential run. It is hydrostatic and first order in space. Its numerical viscosity is therefore large wherever lateral shear matters, so a second-order reconstruction and the non-hydrostatic pressure correction come next. The patched TELEMAC also corrects a fault of TELEMAC-3D that affects the finite elements too: the friction on lateral boundaries (``TBORD``) took the velocity of another node than the wall node in parallel runs."
+msgstr "TELEMAC-3D de v9.1 calcule uniquement avec des éléments finis. Le TELEMAC patché ajoute un **noyau à volume fini multicouche pour TELEMAC-3D** (mots clés ``FINITE VOLUMES`` et ``DESIRED COURANT NUMBER``), écrit après Audusse, Bristeau, Perthame et Sainte-Marie (2011) : la colonne d'eau est découpée en couches qui échangent masse et élan à travers leurs interfaces, et chaque couche est résolu avec les volumes finis du noyau 2D, y compris le frottement mural. Sur le test de TELEMAC cas gouttedo, il reproduit les volumes finis 2D du même ordre exactement, et une exécution sur trois processus égale l'exécution séquentielle. Il est hydrostatique et premier ordre dans l'espace. Sa viscosité numérique est donc grande partout où le cisaillement latéral compte, donc une reconstruction de second ordre et la correction de pression non hydrostatique viennent ensuite. Le TELEMAC patché corrige également une faille de TELEMAC-3D qui affecte aussi les éléments finis : la friction sur les frontières latérales (``TBORD``) a pris la vitesse d'un autre nœud que le mur nœud en parallèle."
+
+# machine translation: argos 036479e921e8
+msgid "The 3D finite volumes are not yet available from aXqua: aXqua writes finite elements for every TELEMAC-3D run."
+msgstr "Les volumes finis 3D ne sont pas encore disponibles depuis aXqua : aXqua écrit des éléments finis pour chaque exécution TELEMAC-3D."
+
+# machine translation: argos c6028e50c314
+msgid "Finite volumes on the GPU (patched TELEMAC)"
+msgstr "Volumes finis sur le GPU (TELEMAC)"
+
+# machine translation: argos 2dec2598c9b4
+msgid "The patched TELEMAC can compute the most expensive parts of a finite-volume time step on a graphics processor (GPU): the HLLC fluxes with the hydrostatic reconstruction, the MUSCL reconstruction with its time step limit, and the transport of tracers and of k and epsilon. On the Isar example with k-epsilon, these three parts take four fifths of the computing time of a step. The mesh, the reconstruction and the fluxes stay in the memory of the GPU from one step to the next, because copying them in each step would take longer than computing them. The rest of the step (diffusion, bed friction, the turbulence sources, the update of the water depth) stays on the processor for now."
+msgstr "Le TELEMAC patché peut calculer les parties les plus chères d'un pas de temps en volume fini sur un processeur graphique (GPU) : les flux HLLC avec la reconstruction hydrostatique, la reconstruction MUSCL avec sa limite pas de temps, et le transport des traceurs et de k et epsilon. Sur l'exemple d'Isar avec k-epsilon, ces trois parties prennent les quatre cinquièmes du temps de calcul d'une étape. Le maillage, la reconstruction et les flux restent dans la mémoire du GPU d'une étape à l'autre, car les copier dans chaque étape prendrait plus de temps que les calculer. Le reste de l'étape (diffusion, friction au lit, sources de turbulence, mise à jour de la hauteur d'eau) reste sur le processeur pour l'instant."
+
+# machine translation: argos c7921287f739
+msgid "The kernels are written with OpenMP offloading, so one source code compiles for NVIDIA GPUs (with nvfortran of the NVIDIA HPC SDK) and for AMD GPUs (with amdflang of AMD). They need no administrator rights: both compilers can be unpacked into a folder of the user, which the wizard *Compiler for the GPU* does (:ref:`Compiler for the GPU <install-gpu-compiler>`). The installation for the GPU is a second build of the patched TELEMAC beside the one for the processor, with its own environment script (``configs/pysource.<system>-gpu.sh``), which the installer of aXqua makes when it finds a graphics card and its compiler (:ref:`TELEMAC for the graphics card <install-telemac-gpu>`)."
+msgstr "Les noyaux sont écrits avec le déchargement OpenMP, donc un code source compile pour les GPU NVIDIA (avec nvfortran du SDK HPC NVIDIA) et pour les GPU AMD (avec amdflang d'AMD). Ils n'ont pas besoin de droits d'administrateur : les deux compilateurs peuvent être déballés dans un dossier de l'utilisateur, ce que l'assistant *Compiler for the GPU* does (:ref:`Compilateur pour le GPU <install-gpu-compiler>`). L'installation du GPU est une deuxième construction du TELEMAC patché à côté de celle du processeur, avec son propre script d'environnement (``configs/pysource.<system>-gpu.sh``), que l'installateur d'aXqua fait quand il trouve une carte graphique et son compilateur (:ref:`TELEMAC pour la carte graphique <install-telemac-gpu>`)."
+
+# machine translation: argos d87c1dd010c5
+msgid "The kernels compute on one process only. A run on several processes splits the mesh into parts that exchange the values at their common edges in every step, and the copies kept on the GPU would miss that exchange, so the kernels switch themselves off in a parallel run. They also need the HLLC scheme (``FINITE VOLUME SCHEME : 5``) and the first hydrostatic reconstruction, because the kernels share their arrays on the GPU and only the flux kernel of that scheme exists. Every other run computes on the processor as before."
+msgstr "Les noyaux calculent sur un seul processus. Une exécution sur plusieurs processus divise le maillage en parties qui échangent les valeurs à leurs bords communs à chaque étape, et les copies conservées sur le GPU manqueraient cet échange, de sorte que les noyaux s'éteignent en parallèle. Ils ont également besoin du schéma HLLC (``FINITE VOLUME SCHEME : 5``) et de la première reconstruction hydrostatique, car les noyaux partagent leurs tableaux sur le GPU et seul le noyau flux de ce schéma existe. Chaque autre exécute des calculs sur le processeur comme avant."
+
+# machine translation: argos e417c805ea51
+msgid "To compute a case on the GPU:"
+msgstr "Pour calculer un cas sur le GPU :"
+
+# machine translation: argos 27091fcac289
+msgid "Install TELEMAC with the installer of aXqua on a computer with an NVIDIA or AMD graphics card and its compiler: the installation enters the environment script of the build for the GPU in the profile of the computer as ``telemac_gpu``. For a TELEMAC built otherwise, bind its script there by hand (:doc:`../installation/plugin-setup`), or set ``telemac.gpu_pysource`` or the environment variable ``AXQUA_TELEMAC_GPU_PYSOURCE``."
+msgstr "Installez TELEMAC avec l'installation d'aXqua sur un ordinateur avec une carte graphique NVIDIA ou AMD et son compilateur : l'installation entre dans le script environnement de la construction pour le GPU dans le profil de l'ordinateur comme ``telemac_gpu``. Pour un TELEMAC construit autrement, lier son script à la main (:doc:`../installation/plugin-setup`), ou définir ``telemac.gpu_pysource`` ou la variable d'environnement ``AXQUA_TELEMAC_GPU_PYSOURCE``."
+
+# machine translation: argos 6ebdf3745f08
+msgid "Set ``telemac.device: gpu`` and ``hydrodynamics.finite_volumes: true`` in the case."
+msgstr "Définir ``telemac.device: gpu`` et ``hydrodynamics.finite_volumes: true`` dans le cas."
+
+# machine translation: argos f51f6447999d
+msgid "Every TELEMAC run of the case then uses the installation for the GPU. A run of TELEMAC-2D in finite volumes with the HLLC scheme computes on one process with the kernels on the GPU, whatever number of processes the job or the profile names. Every other run (finite elements, TELEMAC-3D, the hydrology mode with its second hydrostatic reconstruction) keeps the processes of the job and computes on the processor cores of the same installation. The calibration with HydroBayesCal receives the same installation and the same number of processes. Jobs that compute on the GPU take turns, because two runs on one GPU share its memory."
+msgstr "Chaque exécution TELEMAC du cas utilise ensuite l'installation pour le GPU. Une série de TELEMAC-2D en volumes finis avec le schéma HLLC calcule sur un processus avec les noyaux sur le GPU, quel que soit le nombre de processus la tâche ou les noms de profil. Chaque autre course (éléments finis, TELEMAC-3D, mode hydrologie avec sa deuxième reconstruction hydrostatique) maintient les processus de la tâche et calcule sur les cœurs du processeur de la même installation. Le calage avec HydroBayesCal reçoit la même installation et le même nombre de processus. Tâches qui calculent sur le GPU à tour de rôle, parce que deux fonctionne sur un GPU partagent sa mémoire."
+
+# machine translation: argos 768de066984b
+msgid "Measured on a laptop with an NVIDIA RTX 3060 Laptop GPU and 8 processor cores:"
+msgstr "Mesuré sur un ordinateur portable avec un processeur NVIDIA RTX 3060 et 8 cœurs de processeur :"
+
+# machine translation: argos b0bd1569468b
+msgid "Case"
+msgstr "Cas"
+
+# machine translation: argos 1d0a7af72f0f
+msgid "Processor"
+msgstr "Processeur"
+
+# machine translation: argos a18a293a965b
+msgid "GPU"
+msgstr "GPU"
+
+# machine translation: argos 1cdded471d0a
+msgid "Isar example in finite volumes, k-epsilon, 26,546 nodes, one process, time per step"
+msgstr "Exemple d'Isar en volumes finis, k-epsilon, 26,546 nœuds, un processus, temps par étape"
+
+# machine translation: argos 22d0a33a4c65
+msgid "52 ms (gfortran), 35 ms (nvfortran)"
+msgstr "52 ms (gfortran), 35 ms (nvfortran)"
+
+# machine translation: argos 7bd49f6b7a49
+msgid "12.2 ms"
+msgstr "12,2 ms"
+
+# machine translation: argos 426a72884466
+msgid "Isar example in finite volumes, constant viscosity, 300 s of flow through aXqua"
+msgstr "Exemple d'Isar en volumes finis, viscosité constante, 300 s d'écoulement à travers aXqua"
+
+# machine translation: argos c24547dd8347
+msgid "324.8 s on one process, 131.8 s on 8 processes"
+msgstr "324,8 s sur un processus, 131,8 s sur 8 processus"
+
+# machine translation: argos 93f6e6ac45e2
+msgid "107.5 s on one process"
+msgstr "107,5 s sur un procédé"
+
+# machine translation: argos 6ec45d7c23bf
+msgid "Isar example in finite volumes, k-epsilon, steady run over 6000 s through aXqua"
+msgstr "Exemple d'Isar dans les volumes finis, k-epsilon, rouler régulièrement plus de 6000 s à travers aXqua"
+
+# machine translation: argos 063c54f1bb77
+msgid "66 min on 8 processes"
+msgstr "66 min sur 8 procédés"
+
+# machine translation: argos 70bc2494d4b8
+msgid "61 min on one process"
+msgstr "61 min sur un procédé"
+
+# machine translation: argos 064b9d33a788
+msgid "The results of the GPU equal those of a run on one processor core: after 625 s of the Isar example with k-epsilon, the GPU and the processor of the same installation differ by 4e-7 m/s on average (root mean square), and the GPU and the installation for the processor, which is built with another compiler, by 5e-5 m/s. A run on 8 processes differs from a run on one process in any case, by 5 mm/s on average and up to 0.2 m/s at a few nodes on this example while the reach fills, because the finite volumes of TELEMAC treat the edges between the parts of the mesh slightly differently. After the 6000 s of a steady run, the run on the GPU (one process) and the run on 8 processes differ by 0.07 m/s on average at the calibration verticals of the example, as much as finite volumes and finite elements, and the run on the GPU had not yet balanced inflow and outflow to 0.1 %. Calibrate and validate a case with the same device and the same number of processes, and give a run on the GPU a longer duration. On a mesh of this size the GPU on one process is somewhat faster than all cores of the laptop together. The gain grows with the number of nodes and with the share of the time step that runs on the GPU."
+msgstr "Les résultats du GPU sont égaux à ceux d'une exécution sur un noyau de processeur : après 625 s de l'exemple Isar avec k-epsilon, le GPU et le processeur de la même installation diffèrent de 4e-7 m/s en moyenne (carré moyen de la racine), et le GPU et l'installation pour le processeur, qui est construit avec un autre compilateur, de 5e-5 m/s. Un parcours sur 8 processus diffère d'un parcours sur un processus dans n'importe quel cas, par 5 mm/s en moyenne et jusqu'à 0,2 m/s à quelques nœuds sur cet exemple tandis que le tronçon se remplit, car les volumes finis de TELEMAC traitent les bords légèrement différemment entre les parties du maillage. Après les 6000 s d'un parcours régulier, l'exécution sur le GPU (un processus) et l'exécution sur 8 processus diffèrent de 0,07 m/s en moyenne aux verticales de calage de l'exemple, autant que les volumes finis et les éléments finis, et l'exécution sur le GPU n'avait pas encore équilibré l'entrée et la sortie à 0,1 %. Étalonner et valider un cas avec le même appareil et le même nombre de processus, et donner une exécution sur le GPU une durée plus longue. Sur un maillage de cette taille le GPU sur un processus est un peu plus rapide que tous les cœurs de l'ordinateur portable ensemble. Le gain augmente avec le nombre de nœuds et avec la part du pas de temps qui fonctionne sur le GPU."
+
+# machine translation: argos e78268f39d5c
+msgid "The GPU kernels are not yet available as a tested feature: they have been checked on one NVIDIA GPU, and for AMD GPUs only the compilation has been checked, because no AMD GPU was at hand."
+msgstr "Les noyaux GPU ne sont pas encore disponibles en tant que fonction testée : ils ont été vérifiés sur un GPU NVIDIA, et pour les GPU AMD, seule la compilation a été vérifiée, car aucun GPU AMD n'était à portée de main."
+
+# machine translation: argos b7bbdcdc9b78
+msgid "Hydrology mode"
+msgstr "Mode hydrologie"
+
+# machine translation: argos e2e747a0e915
+msgid "In the hydrology mode (:ref:`help-hydrology`), TELEMAC-2D computes the runoff of rain over a catchment or a field. Three choices of aXqua differ from a river case, each found on a synthetic V-shaped catchment:"
+msgstr "En mode hydrologie (:ref:`help-hydrology`), TELEMAC-2D calcule le ruissellement de pluie sur un bassin versant ou un champ. Trois choix d'aXqua diffèrent d'une rivière cas, chacun trouvé sur un bassin synthétique en forme de V :"
+
+# machine translation: argos 1102e7d04a8b
+msgid "**Finite volumes with the second hydrostatic reconstruction** (``OPTION OF THE HYDROSTATIC RECONSTRUCTION : 2``, after Chen and Noelle). The first reconstruction fails where the water is shallower than the step of the terrain between two nodes, which is the rule for a film of rain on a slope. With finite elements, 13 % of the rain was still standing as a film on the slopes 30 minutes after the storm, against 0.5 % with these finite volumes."
+msgstr "**Des volumes finis avec la deuxième reconstruction hydrostatique** (``OPTION OF THE HYDROSTATIC RECONSTRUCTION : 2``, après Chen et Noelle). La première reconstruction échoue lorsque l'eau est plus faible que le pas du terrain entre deux nœuds, qui est la règle pour un film de pluie sur une pente. Avec des éléments finis, 13 % de la pluie était toujours debout comme un film sur les pentes 30 minutes après la tempête, contre 0,5 % avec ces volumes finis."
+
+# machine translation: argos a581642db685
+msgid "**An outlet at normal depth** (:ref:`hydrology-outlet`). A free outflow either ponds the water (finite volumes) or stops the run (finite elements) unless the flow at the outlet is supercritical, so aXqua prescribes a stage-discharge relation at each outlet, computed from the terrain cross section and the slope upstream."
+msgstr "**Une sortie à profondeur normale** (:ref:`hydrology-outlet`). Une sortie libre étang l'eau (volumes finis) ou stoppe le parcours (éléments finis) à moins que le débit à la sortie soit supercritique, aXqua prescrit une relation hauteur-débit à chaque sortie, calculée à partir du terrain profil en travers et de la pente en amont."
+
+# machine translation: argos 706584577d04
+msgid "**An isotropic mesh**, without the stretching along a channel axis that a river mesh has."
+msgstr "**Un maillage isotrope**, sans l'étirement le long d'un axe chenal qu'a une rivière maillage."
+
+# machine translation: argos c78fcc631d30
+msgid "Wind is applied through TELEMAC's own wind keywords. Evaporation is computed by aXqua (FAO-56) and taken from the surface water in the infiltration routine described next."
+msgstr "Le vent est appliqué à travers les mots-clés de TELEMAC. L'évaporation est calculée par aXqua (FAO-56) et extraite des eaux de surface dans la routine d'infiltration décrite ci-après."
+
+# machine translation: argos fc717d227805
+msgid "Green-Ampt infiltration"
+msgstr "Infiltration verte-modifiée"
+
+# machine translation: argos 50b1886d6f66
+msgid "TELEMAC has carried one Green-Ampt model since release 8.4 (``RAINFALL-RUNOFF MODEL : 3``, the integral form of Travert et al., 2022; first implemented by Broich et al., 2022), with two shortcomings for a rain event: the rain intensity is a constant in the source code, and water standing on the ground after the rain no longer infiltrates. aXqua therefore generates its own infiltration routine (``user_fortran/runoff_greenampt.f``) with TELEMAC's interface, which TELEMAC compiles with the case:"
+msgstr "TELEMAC a porté un modèle Green-Ampt depuis la libération 8.4 (``RAINFALL-RUNOFF MODEL : 3``, la forme intégrale de Travert et al., 2022 ; mis en place d'abord par Broich et al., 2022), avec deux défauts pour un événement de pluie : l'intensité de pluie est une constante dans le code source, et l'eau debout sur le sol après la pluie ne s'infiltre plus. aXqua génère donc sa propre routine d'infiltration (``user_fortran/runoff_greenampt.f``) avec l'interface de TELEMAC, que TELEMAC compile avec le cas :"
+
+# machine translation: argos 3e55a0b34462
+msgid "**Three solutions of the Green-Ampt equation** (``hydrology.green_ampt``): ``sadeghi`` (default), after de Vos et al. (2024), with the explicit solution of Sadeghi et al. (2024) after ponding; ``exact``, the implicit Green-Ampt equation solved exactly; and ``travert``, TELEMAC's own. Under constant rain the default infiltrates 1.4 to 4 % less than the exact solution."
+msgstr "**Trois solutions de l'équation Green-Ampt** (``hydrology.green_ampt``) : ``sadeghi`` (par défaut), après de Vos et al. (2024), avec la solution explicite de Sadeghi et al. (2024) après étang ; ``exact``, l'équation implicite Green-Ampt résolu exactement ; et ``travert``, propre à TELEMAC. Sous la pluie constante, l'infiltration par défaut est inférieure de 1,4 à 4 % à la solution exacte."
+
+# machine translation: argos bb21f9a7e38f
+msgid "**Rain and evaporation from a time series** (a file of the case), not a constant."
+msgstr "**Rain et évaporation d'une série temporelle** (un fichier du cas), pas une constante."
+
+# machine translation: argos e92f695687b2
+msgid "**Infiltration of ponded water** after the rain, as long as water stands on the ground."
+msgstr "**Infiltration de l'eau en étang** après la pluie, aussi longtemps que l'eau se trouve sur le sol."
+
+# machine translation: argos 90834737e823
+msgid "**Soil properties per node**: the saturated hydraulic conductivity, the suction at the wetting front times the deficit of water content, and the deficit itself are stored as variables of the geometry file, so every soil zone has its own."
+msgstr "**Propriétés du sol par nœud**: la conductivité hydraulique saturée, l'aspiration à l'avant mouillant fois le déficit de la teneur en eau, et le déficit lui-même sont stockés comme variables du fichier de géométrie, de sorte que chaque zone du sol a sa propre."
+
+# machine translation: argos 7704449c0105
+msgid "**A correction for TELEMAC's sub-iterations.** TELEMAC calls the source routine once per sub-iteration of a time step. The routine computes the infiltration from the state at the start of the step and books it once, when the step changes, so that the infiltration is not counted several times."
+msgstr "**Une correction pour les sous-itérations de TELEMAC.** TELEMAC appelle la routine source une fois par sous-itération d'un pas de temps. La routine calcule l'infiltration de l'état au début de l'étape et la livre une fois, lorsque l'étape change, de sorte que l'infiltration ne soit pas comptée plusieurs fois."
+
+# machine translation: argos e102c68a0a8b
+msgid "**A water balance** of rain, infiltration and evaporation in the listing, which aXqua compares with TELEMAC's own final balance."
+msgstr "**Un bilan d'eau** de pluie, d'infiltration et d'évaporation dans la liste, qui aXqua se compare au bilan final de TELEMAC."
+
+# machine translation: argos d7f410eb365d
+msgid "The routine and the Python reference of aXqua agree to four digits on a closed flat basin, with finite elements and finite volumes and on four processes."
+msgstr "La routine et la référence Python de aXqua conviennent à quatre chiffres sur un bassin plat fermé, avec des éléments finis et des volumes finis et sur quatre processus."
+
+# machine translation: argos 6fb1de154d09
+msgid "OpenFOAM"
+msgstr "Ouvrir"
+
+# machine translation: argos 270f715b948c
+msgid "The OpenFOAM model of aXqua is a three-dimensional model of the water and the air above it (``interFoam``, volume of fluid), built from the same geodata as the TELEMAC model and started from its steady result (:ref:`warm-up-concept`, :ref:`help-hydraulics-openfoam`)."
+msgstr "Le modèle OpenFOAM de aXqua est un modèle tridimensionnel de l'eau et de l'air au-dessus (``interFoam``, volume de fluide), construit à partir des mêmes données géodonnées que le modèle TELEMAC et commencé par son résultat stable (:ref:`warm-up-concept`, :ref:`help-hydraulics-openfoam`)."
+
+# machine translation: argos d98afb299b4e
+msgid "A mesh that follows the riverbed"
+msgstr "Un maillage qui suit le lit de la rivière"
+
+# machine translation: argos c3fd42f5f5bd
+msgid "A riverbed is a surface with one height at every point in plan. aXqua therefore writes the OpenFOAM mesh itself instead of cutting it out of a block with snappyHexMesh: columns of hexahedral cells stand on a regular grid in plan, rotated onto the axis of the reach, and their layers follow the bed and the water surface of the TELEMAC result. The bottom face of the lowest cell is the terrain, not a staircase, and neighboring columns share their corners exactly. The top of the mesh (the lid) lies a margin above the 2D water surface, so that most of the air above the river is never meshed."
+msgstr "A lit de la rivière est une surface d'une hauteur à chaque point du plan. aXqua écrit donc l'OpenFOAM maillage lui-même au lieu de le couper d'un bloc avec snappyHexMesh : colonnes de cellules hexaédriques se tiennent sur une grille régulière en plan, tournés sur l'axe du tronçon, et leurs couches suivent le lit et la surface libre du résultat TELEMAC. La face inférieure de la cellule la plus basse est le terrain, pas un escalier, et les colonnes voisines partagent exactement leurs coins. Le dessus du maillage (le couvercle) se trouve une marge au-dessus de la surface libre 2D, de sorte que la majeure partie de l'air au-dessus de la rivière n'est jamais enroulée."
+
+# machine translation: argos f52a95b7129f
+msgid "Inflow and outflow boundaries"
+msgstr "Inflow et frontières de sortie"
+
+# machine translation: argos bd254910c001
+msgid "The inflow and outflow patches come from the same layer of liquid boundaries as the boundaries of TELEMAC, one patch per line, so the 2D and the 3D model take water in and out at the same places, and each inflow line carries its own discharge."
+msgstr "Les dispositifs d'entrée et de sortie proviennent du même couche de frontières liquides que les frontières de TELEMAC, un dispositif par ligne, de sorte que le modèle 2D et 3D prennent de l'eau aux mêmes endroits, et chaque ligne d'entrée porte son propre débit."
+
+# machine translation: argos d5048157528a
+msgid "**Inflow.** The discharge enters as a mass flow of water (``flowRateInletVelocity``), and the water height at the inflow (``variableHeightFlowRate``) is a result of the run, not a second prescribed value, because a discharge and a depth together over-determine the inflow. The earlier boundary condition ``variableHeightFlowRateInletVelocity`` let in less water than prescribed where the inflow section was only partly wet."
+msgstr "**Entrée.** Le débit entre comme un débit massique d'eau (``flowRateInletVelocity``), et la hauteur de l'eau à l'entrée (``variableHeightFlowRate``) est le résultat de la course, pas une deuxième valeur prescrite, parce qu'un débit et une profondeur ensemble sur-déterminent l'entrée. La précédente condition aux limites ``variableHeightFlowRateInletVelocity`` laisser entrer moins d'eau que prescrit où la section d'entrée n'était que partiellement humide."
+
+# machine translation: argos ebab4f1d6222
+msgid "**Outflow at a water level.** The downstream water level of the case becomes a hydrostatic pressure profile below that level and air at rest above it, the analogue of a prescribed elevation in TELEMAC. Above that level plus a margin (``openfoam.outlet_air_margin``, 0.25 m), the outflow faces are walls: an outlet that is open over its whole height lets an air current of several cubic meters per second loop through the model."
+msgstr "**Sortie à un niveau d'eau.** Le niveau d'eau en aval du cas devient un profil de pression hydrostatique au-dessous de ce niveau et de l'air au-dessus, analogue d'une élévation prescrite dans TELEMAC. Au-dessus de ce niveau plus une marge (``openfoam.outlet_air_margin``, 0,25 m), les faces de sortie sont des murs : une sortie ouverte sur toute sa hauteur permet un courant d'air de plusieurs mètres cubes par seconde à travers le modèle."
+
+# machine translation: argos 0e7563844aa2
+msgid "**Outflow on a stage-discharge curve** (``openfoam.outflow_boundary: rating-curve``). The boundary condition of the German Federal Waterways Engineering and Research Institute (BAW, Thorenz, 2024) adjusts the water level at the outlet to the discharge that leaves the model, from a table of discharges and levels. aXqua writes that table from the rating curve of the case and extends it from 0.1 to 3 times the discharge, because the boundary condition does not extrapolate. The OpenFOAM installation of aXqua compiles the library of the BAW."
+msgstr "**Sortie sur une courbe de décharge par étape** (``openfoam.outflow_boundary: rating-curve``). La condition aux limites de l'Institut fédéral allemand d'ingénierie et de recherche des voies navigables (BAW, Thorenz, 2024) ajuste le niveau d'eau à la sortie du débit qui quitte le modèle, à partir d'une table de débits et de niveaux. aXqua écrit cette table de la courbe de tarage du cas et l'étend de 0,1 à 3 fois le débit, parce que la condition aux limites n'extrapole pas. L'installation OpenFOAM d'aXqua compile la bibliothèque de la BAW."
+
+# machine translation: argos 325d7b2a417d
+msgid "The rigid lid"
+msgstr "Le couvercle rigide"
+
+# machine translation: argos 2b48c3b268cf
+msgid "With ``openfoam.mode: rigid-lid``, the lid of the mesh is placed on the 2D water surface as a wall the water slides along. The model then contains water only, and ``interFoam`` runs as a single-phase model with gravity. On the Isar example, 300 s of flow take 832 time steps and 91 s on one core with cells five times the 2D channel size, against about 97,600 time steps in the two-phase model with 0.5 m cells. The water surface can no longer move, so the rigid lid cannot show a hydraulic jump, a standing wave or the superelevation in a bend. It is the way to a trustworthy two-phase run and the mesh of the fine sediment model, not a substitute for the free surface."
+msgstr "Avec ``openfoam.mode: rigid-lid``, le couvercle du maillage est placé sur la surface libre 2D comme un mur, l'eau glisse le long. Le modèle contient alors seulement de l'eau et ``interFoam`` fonctionne comme un modèle monophasé avec gravité. Sur l'exemple d'Isar, 300 s d'écoulement prennent 832 pas de temps et 91 s sur un noyau avec des cellules cinq fois la taille 2D chenal, contre environ 97 600 pas de temps dans le modèle en deux phases avec des cellules de 0,5 m. La surface libre ne peut plus se déplacer, de sorte que le couvercle rigide ne peut pas montrer un saut hydraulique, une onde debout ou la superélévation dans un virage. C'est le chemin d'un parcours en deux phases digne de confiance et le modèle maillage des sédiments fins, pas un substitut à la surface libre."
+
+# machine translation: argos b4071d4f68db
+msgid "Fine sediment with Olsen's solver"
+msgstr "Sédiments fins avec le solveur d'Olsen"
+
+# machine translation: argos 63ff5ae443da
+msgid "The sediment transport of the OpenFOAM model is the solver ``sediDriftFoam2`` of Nils Reidar B. Olsen (`documentation <https://www.pvv.ntnu.no/~nilsol/sediDriftFoam/>`_): the steady flow of ``simpleFoam`` and the concentration of one grain size, settling with its fall velocity and picked up from the bed (:ref:`help-morphodynamics-openfoam`). aXqua uses it for **fine sediment over a bed that stays in place**: neither the bed nor the water surface moves. The solver's own moving mesh is not usable on a natural reach, because it lowers a bed point until the water is ten bottom cells deep, spreads the points of every vertical evenly after each bed change, and treats the ends of the model like those of a laboratory flume. What aXqua changes or checks:"
+msgstr "Le transport sédimentaire du modèle OpenFOAM est le solveur ``sediDriftFoam2`` de Nils Reidar B. Olsen (`Documentation <https://www.pvv.ntnu.no/~nilsol/sediDriftFoam/>`_) : le flux constant de ``simpleFoam`` et la concentration d'une taille des grains, s'installant avec sa vitesse de chute et ramassé du lit (:ref:`help-morphodynamics-openfoam`). aXqua l'utilise pour **sédiments fins sur un lit qui reste en place** : ni le lit ni la surface libre ne bougent. Le maillage en mouvement du solveur n'est pas utilisable sur un tronçon naturel, car il abaisse un point de lit jusqu'à ce que l'eau soit dix cellules de fond profondes, étend les points de chaque verticale uniformément après chaque changement de lit, et traite les extrémités du modèle comme celles d'un flume de laboratoire. Qu'est-ce que aXqua change ou vérifie :"
+
+# machine translation: argos 56787df1bf05
+msgid "**The rigid-lid mesh, checked against the solver's assumptions.** The solver checks nothing itself. aXqua verifies the patches of the bed and the surface, the columns of cells, and the neighbors of every bed face before the run."
+msgstr "**Le maillage rigide, vérifié par rapport aux hypothèses du solveur.** Le solveur ne vérifie rien lui-même. aXqua vérifie les patchs du lit et de la surface, les colonnes de cellules, et les voisins de chaque face de lit avant la course."
+
+# machine translation: argos 2c337dd2acfe
+msgid "**A first cell center above every bed face.** The solver takes the logarithm of the height of the first cell center above the bed face. On a sloping or twisted bed face this height can be zero or negative, and the run then ends with a floating point error without any message (54 of 2721 bed faces of the Isar example). aXqua gives the bottom layer one thickness everywhere and makes it as thick as the worst bed face needs."
+msgstr "**Un premier centre cellulaire au-dessus de chaque face du lit.** Le solveur prend le logarithme de la hauteur du premier centre cellulaire au-dessus du visage du lit. Sur un lit incliné ou tordu face cette hauteur peut être zéro ou négatif, et l'exécution se termine alors par une erreur de point flottant sans aucun message (54 des 2721 faces de lit de l'exemple d'Isar). aXqua donne à la couche inférieur une épaisseur partout et le rend aussi épais que le pire lit besoin."
+
+# machine translation: argos 705562f76bd7
+msgid "**One roughness for the bed.** With the roughness of each zone, the residuals stopped decreasing; with one value, the same as in the shear stress on the grains, the run converges in about 400 iterations."
+msgstr "**Une rugosité pour le lit.** Avec la rugosité de chaque zone, les résidus ont cessé de diminuer ; avec une valeur, la même que dans la contrainte de cisaillement sur les grains, le parcours converge dans environ 400 itérations."
+
+# machine translation: argos 5c936bd1d136
+msgid "**A steady concentration.** The concentration equation is solved as a steady equation in every iteration, instead of being marched in small time steps, which a moving bed needs and a fixed one does not."
+msgstr "**Une concentration constante.** L'équation de concentration est résolue comme une équation stable dans chaque itération, au lieu d'être marché dans le petit pas de temps, dont un lit mobile a besoin et un fixe ne le fait pas."
+
+# machine translation: argos 09e1f481aacb
+msgid "**A sediment budget that closes.** aXqua books settling and pick-up exactly as the solver does and closes the budget of inflow, outflow, settling and pick-up to 0.01 to 0.35 % on the example."
+msgstr "**Un budget sédimentaire qui se ferme.** aXqua livres sédiment et entraînement exactement comme le solveur fait et ferme le budget d'entrée, de sortie, de sédiment et entraînement à 0,01 à 0,35 % sur l'exemple."
+
+# machine translation: argos 6caf7a761ba5
+msgid "**Pick-up as a choice** (``fine_sediment.pick_up``): ``off`` treats the bed as a sink for fines over gravel; ``suspended`` and ``bedload`` assume a bed made of the fine sediment itself."
+msgstr "**Entraînement comme choix** (``fine_sediment.pick_up``) : ``off`` traite le lit comme un évier pour les fines sur le gravier ; ``suspended`` et ``bedload`` suppose un lit fait des sédiments fins lui-même."
+
+# machine translation: argos a0dc9765ccfc
+msgid "interFoam on the GPU"
+msgstr "interFoam sur le GPU"
+
+# machine translation: argos 18eb739408f5
+msgid "OpenFOAM's GPU branch can run ``interFoam`` on an NVIDIA or AMD GPU (``openfoam.device: gpu``, the installation ``openfoam_gpu`` in the profile), with the library of the BAW and Olsen's solvers compiled for it. This is not yet available as a tested feature: it has not been run on a GPU yet."
+msgstr "La branche GPU d'OpenFOAM peut exécuter ``interFoam`` sur une NVIDIA ou AMD GPU (``openfoam.device: gpu``, l'installation ``openfoam_gpu`` dans le profil), avec la bibliothèque de la BAW et les solveurs d'Olsen compilés pour elle. Ce n'est pas encore disponible en tant que fonction testée : il n'a pas encore été exécuté sur un GPU."
+
+msgid "References"
+msgstr "Références"
+
+# machine translation: argos b36c6ac2b9cf
+msgid "The full references of Travert et al. (2022) and Sadeghi et al. (2024) are in :ref:`help-hydrology`."
+msgstr "Les références complètes de Travert et al. (2022) et de Sadeghi et al. (2024) sont à :ref:`help-hydrology`."

@@ -179,6 +179,54 @@ msgstr "Der Sedimenttransport Solver ist für OpenFOAM v2406 gebaut und die ausg
 msgid "aXqua downloads the TELEMAC installer scripts before it checks the computer and did not reach the repository. The OpenFOAM installer and the source code of Olsen's solvers are shipped with aXqua and are not downloaded. Verify the internet connection. For a computer without a connection, copy the `installer repository <https://github.com/Ecohydraulics/numerical-software-installers>`_ onto it and select its folder under *Further settings* (in a terminal: the environment variable ``AXQUA_INSTALLERS``)."
 msgstr "aXqua lädt die TELEMAC Installationsprogramm-Skripte herunter, bevor es den Computer überprüft und das Repository nicht erreicht hat. Das OpenFOAM Installationsprogramm und der Quellcode von Olsens Solver werden mit aXqua ausgeliefert und nicht heruntergeladen. Überprüfen Sie die Internetverbindung. Für einen Computer ohne Verbindung kopieren Sie `Installationsprogramm-Repository <https://github.com/Ecohydraulics/numerical-software-installers>`_ und wählen Sie den Ordner unter *Further settings* aus (in einer Terminal: die Umgebungsvariable ``AXQUA_INSTALLERS``)."
 
+# machine translation: argos f3f75cc667f9
+msgid "``the build for the GPU needs the NVIDIA HPC SDK, and no folder of it is selected`` or ``there is no nvc++ in ...``"
+msgstr "``the build for the GPU needs the NVIDIA HPC SDK, and no folder of it is selected`` oder ``there is no nvc++ in ...``"
+
+# machine translation: argos e206b2e3c302
+msgid "*Use the GPU* is answered with *Yes*, and the field *NVIDIA HPC SDK* names no folder of the NVIDIA HPC SDK, a folder with several versions of it, or one without its CUDA compiler ``nvcc``. aXqua installs nothing of NVIDIA. Install the NVIDIA HPC SDK into a folder of your own, for example ``~/nvidia/hpc_sdk``, and select that folder or the folder of one of its versions (``Linux_x86_64/<version>``). Or answer *No*: OpenFOAM then computes on the processor cores, which is the default."
+msgstr "*Use the GPU* wird mit *Yes* beantwortet, und das Feld *NVIDIA HPC SDK* nennt keinen Ordner des NVIDIA HPC SDK, einen Ordner mit mehreren Versionen davon, oder einen ohne seinen CUDA-Compiler ``nvcc``. aXqua installiert nichts von NVIDIA. Installieren Sie das NVIDIA HPC SDK in einen eigenen Ordner, zum Beispiel ``~/nvidia/hpc_sdk``, und wählen Sie diesen Ordner oder den Ordner einer seiner Versionen (``Linux_x86_64/<version>``). Oder beantworte *No*: OpenFOAM berechnet dann auf den Prozessorkernen, was der Standard ist."
+
+# machine translation: argos ac47f15cdd07
+msgid "``no NVIDIA GPU can be seen on this computer``, ``this computer has no NVIDIA or AMD graphics card``, ``no compiler for the ... graphics card is found`` or ``TELEMAC as released has no kernels for the GPU``"
+msgstr "``no NVIDIA GPU can be seen on this computer``, ``this computer has no NVIDIA or AMD graphics card``, ``no compiler for the ... graphics card is found`` oder ``TELEMAC as released has no kernels for the GPU``"
+
+# machine translation: argos e467486eb00f
+msgid "OpenFOAM: *Use the GPU* is answered with *Yes*, but ``nvidia-smi`` lists no NVIDIA graphics card. The driver of the graphics card comes with ``nvidia-smi`` and is installed by an administrator, never by aXqua. Inside WSL, the driver of Windows provides the graphics card. On a computer without an NVIDIA graphics card, answer *No*. As a warning, the message means that the compute capability was given with ``--gpu-arch``: OpenFOAM is built for it, and a run on the graphics card needs a computer that has one."
+msgstr "OpenFOAM: *Use the GPU* wird mit *Yes* beantwortet, aber ``nvidia-smi``\\ listen keine NVIDIA Grafikkarte. Der Treiber der Grafikkarte kommt mit ``nvidia-smi`` und wird von einem Administrator installiert, nie von aXqua. Innerhalb von WSL bietet der Treiber von Windows die Grafikkarte. Auf einem Computer ohne NVIDIA-Grafikkarte beantworten Sie *No*. Als Warnung bedeutet die Nachricht, dass die Rechenfähigkeit mit ``--gpu-arch``: OpenFOAM dafür gebaut wurde, und ein Lauf auf der Grafikkarte braucht einen Computer, der einen hat."
+
+# machine translation: argos f3f75cc667f9
+msgid "``the NVIDIA graphics card runs the open nouveau driver, which cannot compute`` or ``the AMD graphics card cannot compute``"
+msgstr "``the NVIDIA graphics card runs the open nouveau driver, which cannot compute`` oder ``the AMD graphics card cannot compute``"
+
+# machine translation: argos d7ecd4b44189
+msgid "The graphics card is there, but its driver cannot run computations: an NVIDIA card needs NVIDIA's own driver (with ``nvidia-smi``), an AMD card the ``amdgpu`` driver with its compute part ``/dev/kfd``. The driver is installed by an administrator; aXqua never installs or changes it. Check again afterwards."
+msgstr "Die Grafikkarte ist da, aber ihr Fahrer kann keine Berechnungen ausführen: Eine NVIDIA-Karte benötigt NVIDIAs eigenen Treiber (mit ``nvidia-smi``), eine AMD-Karte der ``amdgpu``\\ Treiber mit seinem Rechenteil ``/dev/kfd``. Der Treiber wird von einem Administrator installiert; aXqua installiert oder ändert ihn nie. Nachher noch einmal überprüfen."
+
+# machine translation: argos f3f75cc667f9
+msgid "``the NVIDIA HPC SDK comes with NVIDIA's license, which you accept before it is downloaded`` or ``AMD calls its drops of amdflang pre-production software``"
+msgstr "``the NVIDIA HPC SDK comes with NVIDIA's license, which you accept before it is downloaded`` oder ``AMD calls its drops of amdflang pre-production software``"
+
+# machine translation: argos cb8032699b08
+msgid "The wizard *GPU compiler* downloads the compiler only after you accepted its terms. Read NVIDIA's license, or AMD's notice that its drops of amdflang are pre-production software, and tick *I accept the license* (in a terminal: ``--accept-license``)."
+msgstr "Der Assistent *GPU compiler*\\ downloadt den Compiler nur, nachdem Sie seine Bedingungen akzeptiert haben. Lesen Sie die Lizenz von NVIDIA oder AMDs Hinweis, dass die Tropfen von amdflang Vorproduktionssoftware sind, und tick *I accept the license* (in einer Terminal ``--accept-license``)."
+
+# machine translation: argos f3f75cc667f9
+msgid "``NVIDIA's driver ... is older than 525`` or ``AMD's drop ... of amdflang has no build for ...``"
+msgstr "``NVIDIA's driver ... is older than 525`` oder ``AMD's drop ... of amdflang has no build for ...``"
+
+# machine translation: argos 89ea613449ce
+msgid "There is no compiler that aXqua can install for this graphics card: the NVIDIA HPC SDK needs a driver from version 525 on (an administrator updates it), and AMD publishes its amdflang for the families gfx103X, gfx110X, gfx1150, gfx1151, gfx120X, gfx90a, gfx94X and gfx950 only. TELEMAC computes on the processor cores."
+msgstr "Es gibt keinen Compiler, den aXqua für diese Grafikkarte installieren kann: Der NVIDIA HPC SDK benötigt einen Treiber von der Version 525 (ein Administrator aktualisiert es), und AMD veröffentlicht seine Amdflang für die Familien gfx103X, gfx110X, gfx1150, gfx1151, gfx120X, gfx90a, gfx94X und gfx9. TELEMAC berechnet auf den Prozessorkernen."
+
+# machine translation: argos 676c1adb34ba
+msgid "The wizard *GPU compiler* installs into a folder of your own only, never for all users. Set *Install for* to yourself; other users install their own compiler."
+msgstr "Der Assistent *GPU compiler* installiert in einen eigenen Ordner, nie für alle Benutzer. Setzen Sie *Install for* selbst; andere Benutzer installieren ihren eigenen Compiler."
+
+# machine translation: argos a30982393521
+msgid "``--gpu-only`` adds the build for the GPU to an installation of TELEMAC that exists, so ``--reinstall replace`` contradicts it. Leave one of the two out."
+msgstr "``--gpu-only`` fügt den Aufbau für die GPU zu einer Installation von TELEMAC hinzu, die existiert, so ``--reinstall replace`` widerspricht es. Lassen Sie eine der beiden raus."
+
 # machine translation: argos 660ec3f27170
 msgid "The OpenFOAM installer requires a newer Python than the one that runs aXqua, and aXqua found no newer one. Install Python 3.12 or newer, for example with Miniforge, and install aXqua with it."
 msgstr "Das OpenFOAM Installationsprogramm erfordert einen neueren Python als der, der aXqua ausführt, und aXqua fand keinen neueren. Installieren Sie Python 3.12 oder neuer, zum Beispiel mit Miniforge, und installieren Sie aXqua damit."
@@ -382,6 +430,14 @@ msgstr "Das Zufluss Querprofil ist trocken, so dass TELEMAC den Abfluss nicht da
 # machine translation: argos 04dc419df609
 msgid "The water depth or a velocity component left the range that the keyword ``LIMIT VALUES`` of the steering file allows, which is 1000 m/s for the velocity. Such a value is a numerical instability and not a flow. TELEMAC-2D itself ends such a run without an error code, so aXqua reads the stop from the listing and marks the job as ``FAILED``. The message states the quantity, its value, the coordinates of the mesh node, and the simulated time. Inspect the mesh, the bed elevation, and the initial water depth at these coordinates in QGIS. Common causes are a sink or an open boundary on cells that are almost dry, an initial water surface that is far from the steady one, and a time step that is too large (``hydrodynamics.desired_courant``). Internal exchange lines that are applied as source regions with a fixed rate (``boundaries.internal_sources: true``) can cause this stop at the first time step, because the discharge is then withdrawn from a narrow strip regardless of the water depth. Use the block ``gain_lose`` instead, which limits the withdrawal by the water depth (:ref:`preprocessing-telemac-choices`)."
 msgstr "Die Wassertiefe oder eine Geschwindigkeitskomponente hat den Bereich verlassen, den das Keyword ``LIMIT VALUES`` der Steuerdatei zulässt, was 1000 m / s für die Geschwindigkeit ist. Ein solcher Wert ist eine numerische Instabilität und kein Fluss. TELEMAC-2D selbst beendet einen solchen Lauf ohne Fehlercode, so dass aXqua den Stopp aus dem Eintrag liest und den Job als ``FAILED`` markiert. Die Nachricht gibt die Menge, ihren Wert, die Koordinaten der Rechennetzknoten und die simulierte Zeit an. Inspizieren Sie das Rechennetz, die Sohlhöhe und die erste Wassertiefe an diesen Koordinaten in QGIS. Häufige Ursachen sind eine Spüle oder ein offener Rand auf Zellen, die fast trocken sind, ein anfänglicher Wasserspiegel, der weit von dem stetigen entfernt ist, und ein zu großer Zeitschritt (``hydrodynamics.desired_courant``). Interne Vermittlungsleitungen, die als Quellgebiete mit einer festen Rate (``boundaries.internal_sources: true``) angelegt werden, können diesen Stopp beim ersten Zeitschritt bewirken, da der Abfluss dann unabhängig von der Wassertiefe von einem schmalen Streifen abgezogen wird. Verwenden Sie stattdessen den Block ``gain_lose``, der die Auszahlung durch die Wassertiefe einschränkt (:ref:`preprocessing-telemac-choices`)."
+
+# machine translation: argos f3f75cc667f9
+msgid "``the OpenFOAM mesh has no outlet patch`` or ``... no inlet patch``"
+msgstr "``the OpenFOAM mesh has no outlet patch`` oder ``... no inlet patch``"
+
+# machine translation: argos dfb23922490e
+msgid "The OpenFOAM model takes its inflow and outflow from the same lines of the liquid boundaries as TELEMAC. A lateral face at the edge of the OpenFOAM lattice belongs to a line when it lies within ``openfoam.boundary_tolerance`` of it, which is 1.5 times the cell size of the lattice by default; the message states the distance and the cell size. No face lay that close to the line named in the message. Open the liquid boundaries and the water depth of the 2D result in QGIS and verify that the line crosses the channel at the edge of the wetted area, extend it to both banks if necessary, or set ``openfoam.boundary_tolerance`` a little larger. Before version 1.7.1, the default was 1.5 times ``openfoam.cell_size`` even when ``openfoam.cell_size_factor`` set a coarser lattice, so a coarse build, for example with a factor of 4, often lost its outlet; update aXqua in that case."
+msgstr "Das OpenFOAM-Modell nimmt seinen Zufluss und Ausfluss aus den gleichen Linien des offenen Ränders wie TELEMAC. Eine Seitenfläche am Rand des OpenFOAM-Gitters gehört zu einer Linie, wenn sie innerhalb von ``openfoam.boundary_tolerance`` davon liegt, das ist das 1,5-fache der Zellgröße des Gitters standardmäßig; die Nachricht gibt den Abstand und die Zellgröße an. Kein Gesicht lag in der Nähe der in der Nachricht genannten Zeile. Öffne den offenen Ränder und die Wassertiefe des 2D-Ergebnisses in QGIS und vergewissere, dass die Linie die Gerinne am Rande der benetzten Fläche überquert, sie bei Bedarf an beide Banken ausweitet oder ``openfoam.boundary_tolerance`` ein wenig größer eingestellt. Vor Version 1.7.1 war der Standard 1,5 mal ``openfoam.cell_size``, auch wenn ``openfoam.cell_size_factor`` ein gröberes Gitter gesetzt hat, so dass ein grober Aufbau, beispielsweise mit einem Faktor von 4, der oft seinen Auslass verloren hat; aXqua in diesem Fall aktualisieren."
 
 # machine translation: argos bceabb9b21fa
 msgid "The water surface of the TELEMAC result drops in steps that exceed the local water depth, for example at the slots of a fishway. A fixed lid cannot represent such a water surface. Use ``openfoam.mode: vof`` for this case (:ref:`preprocessing-openfoam-choices`)."
