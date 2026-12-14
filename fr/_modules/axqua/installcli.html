@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/_modules/axqua/installcli.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=3d928570"></script>
+      <script src="../../_static/documentation_options.js?v=99ea0169"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -56,6 +56,13 @@
               <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../index.html">Objectif</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Installation et configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../installation/requirements.html">Exigences</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../installation/requirements.html#hardware">Matériel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../installation/requirements.html#linux">Linux</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../installation/requirements.html#windows">Windows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../installation/requirements.html#system-packages-for-administrators">Packages système pour administrateurs</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../installation/qgis-plugin.html">Extension de QGIS</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../installation/qgis-plugin.html#install-qgis">Installer QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../installation/qgis-plugin.html#install-the-axqua-plugin-qgis">Installer l’extension aXqua (QGIS)</a></li>
@@ -170,9 +177,29 @@
 <li class="toctree-l3"><a class="reference internal" href="../../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Séquences avec le concepteur du modèle QGIS</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../usage/simulation-engines.html">Moteurs de simulation</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../usage/simulation-engines.html#telemac">TELEMAC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../usage/simulation-engines.html#openfoam">Ouvrir</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../engines/index.html">Moteurs de simulation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../engines/telemac.html">TELEMAC</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#finite-elements-and-finite-volumes">Éléments finis et volumes finis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#the-finite-volume-scheme">Le schéma du volume fini</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC tel qu’il a été libéré et le TELEMAC patché</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#turbulence-models-in-finite-volumes">Modèles de turbulence en volumes finis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#wall-friction-in-finite-volumes">Frottement mural en volumes finis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#d-and-3d">2D et 3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#finite-volumes-on-the-gpu">Volumes finis sur le GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#hydrology-mode">Mode hydrologie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#green-ampt-infiltration">Infiltration verte-modifiée</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../engines/openfoam.html">Ouvrir</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#a-mesh-that-follows-the-riverbed">Un maillage qui suit le lit de la rivière</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow et frontières de sortie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">La sortie d’étape de la BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#the-rigid-lid">Le couvercle rigide</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#olsen-s-sediment-solvers">Solveurs des sédiments d’Olsen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#openfoam-releases">Sorties OpenFOAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#interfoam-on-the-gpu">interFoam sur le GPU</a></li>
 </ul>
 </li>
 </ul>
@@ -431,8 +458,12 @@
     <span class="n">p</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--no-telemac-examples"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>
                    <span class="n">help</span><span class="o">=</span><span class="s2">"the same as --telemac-examples none"</span><span class="p">)</span>
     <span class="n">p</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--reuse-openfoam"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"BASHRC"</span><span class="p">,</span>
-                   <span class="n">help</span><span class="o">=</span><span class="s2">"OpenFOAM: the etc/bashrc of an installed v2406, 'auto' to "</span>
-                        <span class="s2">"look for one (default), or 'no' to compile OpenFOAM"</span><span class="p">)</span>
+                   <span class="n">help</span><span class="o">=</span><span class="s2">"OpenFOAM: the etc/bashrc of an installed v2406 or v2606, 'auto' "</span>
+                        <span class="s2">"to look for one (default), or 'no' to compile OpenFOAM"</span><span class="p">)</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--openfoam-version"</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">(</span><span class="s2">"v2406"</span><span class="p">,</span> <span class="s2">"v2606"</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+                   <span class="n">help</span><span class="o">=</span><span class="s2">"OpenFOAM: the release to build on or compile (default: the "</span>
+                        <span class="s2">"release of the OpenFOAM it builds on, else v2406). v2606 is "</span>
+                        <span class="s2">"the latest; aXqua's runs were measured with v2406"</span><span class="p">)</span>
     <span class="n">p</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--jobs"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"processes for compiling"</span><span class="p">)</span>
     <span class="n">p</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--no-visualization"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>
                    <span class="n">help</span><span class="o">=</span><span class="s2">"OpenFOAM: do not install ParaView and VisIt with it"</span><span class="p">)</span>
@@ -483,6 +514,10 @@
                         <span class="s2">"continue it, keeping what is downloaded and built (what the "</span>
                         <span class="s2">"installers do by themselves), or replace it: remove it first "</span>
                         <span class="s2">"and install anew"</span><span class="p">)</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--replaces"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                   <span class="n">help</span><span class="o">=</span><span class="s2">"with --reinstall replace: the folder of the earlier installation "</span>
+                        <span class="s2">"to remove, where it is not the installation folder (an OpenFOAM "</span>
+                        <span class="s2">"of another release, whose folder is named for it)"</span><span class="p">)</span>
     <span class="n">p</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--foreground"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>
                    <span class="n">help</span><span class="o">=</span><span class="s2">"start: run here and print the log, instead of detached"</span><span class="p">)</span>
     <span class="n">p</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--elevate"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>
@@ -515,11 +550,12 @@
         <span class="n">tag</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">tag</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">,</span> <span class="n">salome</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">salome</span><span class="p">,</span>
         <span class="n">telemac_examples</span><span class="o">=</span><span class="s2">"none"</span> <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">no_telemac_examples</span> <span class="k">else</span> <span class="n">args</span><span class="o">.</span><span class="n">telemac_examples</span><span class="p">,</span>
         <span class="n">reuse_openfoam</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">reuse_openfoam</span> <span class="ow">or</span> <span class="s2">"auto"</span><span class="p">,</span> <span class="n">jobs</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">jobs</span><span class="p">,</span>
+        <span class="n">openfoam_version</span><span class="o">=</span><span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">"openfoam_version"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">,</span>
         <span class="n">visualization</span><span class="o">=</span><span class="ow">not</span> <span class="n">args</span><span class="o">.</span><span class="n">no_visualization</span><span class="p">,</span> <span class="n">visit</span><span class="o">=</span><span class="ow">not</span> <span class="n">args</span><span class="o">.</span><span class="n">no_visit</span><span class="p">,</span>
         <span class="n">examples</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">examples</span><span class="p">,</span>
         <span class="n">smoke_test</span><span class="o">=</span><span class="ow">not</span> <span class="n">args</span><span class="o">.</span><span class="n">no_smoke_test</span><span class="p">,</span> <span class="n">installers</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">installers</span><span class="p">,</span>
         <span class="n">ref</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">ref</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">base</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">,</span> <span class="n">bind</span><span class="o">=</span><span class="ow">not</span> <span class="n">args</span><span class="o">.</span><span class="n">no_bind</span><span class="p">,</span>
-        <span class="n">reinstall</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">reinstall</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">,</span> <span class="n">native</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">"native"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)),</span>
+        <span class="n">reinstall</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">reinstall</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">,</span> <span class="n">replaces</span><span class="o">=</span><span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">"replaces"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="n">native</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">"native"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)),</span>
         <span class="n">modules</span><span class="o">=</span><span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">"modules"</span><span class="p">,</span> <span class="s2">"2d"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"2d"</span><span class="p">,</span> <span class="n">mpi</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">"mpi"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)),</span>
         <span class="n">gpu</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">"gpu"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)),</span> <span class="n">nvhpc</span><span class="o">=</span><span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">"nvhpc"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
         <span class="n">gpu_arch</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">"gpu_arch"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span>
@@ -705,10 +741,17 @@
             <span class="s2">"default_folder"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">recipes</span><span class="o">.</span><span class="n">default_folder</span><span class="p">(</span><span class="n">target</span><span class="p">)),</span>
             <span class="s2">"default_folders"</span><span class="p">:</span> <span class="p">{</span><span class="n">scope</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">recipes</span><span class="o">.</span><span class="n">default_folder</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">scope</span><span class="p">))</span>
                                 <span class="k">for</span> <span class="n">scope</span> <span class="ow">in</span> <span class="n">recipes</span><span class="o">.</span><span class="n">SCOPES</span><span class="p">},</span>
+            <span class="c1"># OpenFOAM: the folders of each release, which the wizard moves along with it</span>
+            <span class="o">**</span><span class="p">({</span><span class="s2">"release_folders"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="sa">f</span><span class="s2">"v</span><span class="si">{</span><span class="n">release</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="p">{</span><span class="n">scope</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">recipes</span><span class="o">.</span><span class="n">default_folder</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">scope</span><span class="p">,</span> <span class="n">release</span><span class="p">))</span>
+                                <span class="k">for</span> <span class="n">scope</span> <span class="ow">in</span> <span class="n">recipes</span><span class="o">.</span><span class="n">SCOPES</span><span class="p">}</span>
+                <span class="k">for</span> <span class="n">release</span> <span class="ow">in</span> <span class="n">recipes</span><span class="o">.</span><span class="n">OPENFOAM_RELEASES</span><span class="p">}}</span> <span class="k">if</span> <span class="n">target</span> <span class="o">==</span> <span class="s2">"openfoam"</span> <span class="k">else</span> <span class="p">{}),</span>
         <span class="p">})</span>
     <span class="k">return</span> <span class="p">{</span><span class="s2">"host"</span><span class="p">:</span> <span class="n">here</span><span class="o">.</span><span class="n">as_dict</span><span class="p">(),</span> <span class="s2">"targets"</span><span class="p">:</span> <span class="n">targets</span><span class="p">,</span>
             <span class="s2">"repository"</span><span class="p">:</span> <span class="n">recipes</span><span class="o">.</span><span class="n">REPOSITORY</span><span class="p">,</span> <span class="s2">"ref"</span><span class="p">:</span> <span class="n">recipes</span><span class="o">.</span><span class="n">PINNED</span><span class="p">,</span>
             <span class="s2">"openfoam_found"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">recipes</span><span class="o">.</span><span class="n">find_openfoam</span><span class="p">()</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">),</span>
+            <span class="s2">"openfoam_found_by_release"</span><span class="p">:</span> <span class="p">{</span><span class="sa">f</span><span class="s2">"v</span><span class="si">{</span><span class="n">release</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">recipes</span><span class="o">.</span><span class="n">find_openfoam</span><span class="p">(</span><span class="n">release</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span>
+                                          <span class="k">for</span> <span class="n">release</span> <span class="ow">in</span> <span class="n">recipes</span><span class="o">.</span><span class="n">OPENFOAM_RELEASES</span><span class="p">},</span>
             <span class="s2">"nvhpc_found"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">recipes</span><span class="o">.</span><span class="n">find_nvhpc</span><span class="p">()</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">),</span>
             <span class="s2">"gpu"</span><span class="p">:</span> <span class="n">card</span><span class="p">,</span>
             <span class="s2">"default_jobs"</span><span class="p">:</span> <span class="n">recipes</span><span class="o">.</span><span class="n">default_jobs</span><span class="p">()}</span>
@@ -812,7 +855,8 @@
 
 
 <span class="c1">#: Options whose value is a path: a Windows dialog gives C:\... or \\wsl.localhost\..., the distribution needs its Linux spelling.</span>
-<span class="n">PATH_OPTIONS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"--folder"</span><span class="p">,</span> <span class="s2">"--salome"</span><span class="p">,</span> <span class="s2">"--installers"</span><span class="p">,</span> <span class="s2">"--reuse-openfoam"</span><span class="p">,</span> <span class="s2">"--nvhpc"</span><span class="p">,</span> <span class="s2">"--amdflang"</span><span class="p">)</span>
+<span class="n">PATH_OPTIONS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"--folder"</span><span class="p">,</span> <span class="s2">"--salome"</span><span class="p">,</span> <span class="s2">"--installers"</span><span class="p">,</span> <span class="s2">"--reuse-openfoam"</span><span class="p">,</span> <span class="s2">"--nvhpc"</span><span class="p">,</span> <span class="s2">"--amdflang"</span><span class="p">,</span>
+                <span class="s2">"--replaces"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_linux_paths</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>

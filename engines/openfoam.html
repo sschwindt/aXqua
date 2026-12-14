@@ -1,0 +1,526 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenFOAM &mdash; aXqua</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../_static/axqua.css?v=bf862e3e" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.ico"/>
+    <link rel="canonical" href="https://axqua.eu/engines/openfoam.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1166ed6b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script>let toggleHintShow = 'Click to show';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script src="../_static/video-embed.js?v=830180e0"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Automation &amp; Terminal Usage" href="../automation/index.html" />
+    <link rel="prev" title="TELEMAC" href="telemac.html" /> 
+<!-- axqua-i18n --><link rel="alternate" hreflang="en" href="https://axqua.eu/engines/openfoam.html"><link rel="alternate" hreflang="de" href="https://axqua.eu/de/engines/openfoam.html"><link rel="alternate" hreflang="fr" href="https://axqua.eu/fr/engines/openfoam.html"><link rel="alternate" hreflang="x-default" href="https://axqua.eu/engines/openfoam.html"><link rel="stylesheet" href="../_i18n/lang.css"><script src="../_i18n/lang.js" data-lang="en" data-root="../" data-page="engines/openfoam.html"></script></head>
+
+<body class="wy-body-for-nav"><details class="axqua-lang"><summary title="Language / Sprache / Langue" aria-label="Language / Sprache / Langue"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/></svg><span>EN</span></summary><ul role="menu"><li><strong aria-current="true" lang="en">English</strong></li><li><a href="../de/engines/openfoam.html" hreflang="de" lang="de" data-axqua-lang="de">Deutsch</a></li><li><a href="../fr/engines/openfoam.html" hreflang="fr" lang="fr" data-axqua-lang="fr">Français</a></li></ul></details> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            aXqua
+              <img src="../_static/aXqua-icon-reduced.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../index.html">Purpose</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/index.html">Installation &amp; Configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../installation/requirements.html">Requirements</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#hardware">Hardware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#linux">Linux</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#windows">Windows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#system-packages-for-administrators">System packages for administrators</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/qgis-plugin.html">QGIS plugin</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-qgis">Install QGIS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-the-axqua-plugin-qgis">Install the aXqua plugin (QGIS)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-the-axqua-program-backend">Install the aXqua program (backend)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#upgrade-the-backend">Upgrade the backend</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-from-the-source-code-development">Install from the source code (development)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#connect-the-plugin-to-the-axqua-program">Connect the plugin to the aXqua program</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#find-the-path-of-the-installed-program">Find the path of the installed program</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#axqua-panel-layout">aXqua panel layout</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/simulation-software.html">Simulation Software</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/simulation-software.html#installation-wizards-short-version">Installation wizards (short version)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/simulation-software.html#user-rights">User rights</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/simulation-software.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/simulation-software.html#openfoam">OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/plugin-setup.html">Plugin setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/plugin-setup.html#plugin-profile">Plugin profile</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/plugin-setup.html#define-solver-bindings">Define solver bindings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/plugin-setup.html#job-execution">Job execution</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/postprocessors.html">Postprocessors</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/postprocessors.html#visit">VisIt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/postprocessors.html#paraview">ParaView</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/remote-ssh.html">Installation over ssh without administrator rights</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#connect-with-x-forwarding">Connect with X forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#check-the-remote-computer">Check the remote computer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-axqua-program-backend">Install the aXqua program (backend)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-axqua-plugin">Install the aXqua plugin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Keep jobs running after the connection is closed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-simulation-software">Install the simulation software</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#check-the-installation">Check the installation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/index.html">Usage</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../usage/case-setup.html">aXqua case setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#project-settings">Project settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#geodata">Geodata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#liquid-boundaries">Liquid boundaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#initial-conditions">Initial conditions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#mesh-configuration">Mesh configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#wall-roughness">Wall roughness</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydraulic-simulation">Hydraulic simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydrology">Hydrology</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#morphodynamic-simulation">Morphodynamic simulation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/preprocessing.html">Preprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#axqua-workflow">aXqua workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#meshing">Meshing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#pre-processing-checkup">Pre-processing checkup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#telemac-choices">TELEMAC choices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#openfoam-choices">OpenFOAM choices</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/hydraulic-simulations.html">Hydraulic simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua warm-up concept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC dry runs 2D/3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#temperature-dynamics">Temperature dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#openfoam">OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/mesh-convergence.html">Mesh convergence</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#mesh-study-setup">Mesh study setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#run-mesh-convergence-study">Run mesh convergence study</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#study-report">Study report</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/morphodynamic-simulations.html">Morphodynamic simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#concept">Concept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#telemac-gaia-setup">TELEMAC-GAIA Setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#openfoam-setup">OpenFOAM Setup</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/hydrology-simulations.html">Hydrology</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#concept">Concept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#case-setup">Case setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#data-setup">Data setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#wind-and-evaporation">Wind and evaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#boundaries-and-outlet">Boundaries and outlet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#sediment-transport">Sediment transport</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#preprocessing">Preprocessing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#run-and-results">Run and results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#mesh-resolution-calibration-and-limits">Mesh resolution, calibration and limits</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/calibration-validation.html">Calibration &amp; validation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#introduction-to-bayesian-calibration">Introduction to Bayesian calibration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#ground-truth-data-setup">Ground truth data setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#bayesian-calibration-validation-setup">Bayesian calibration &amp; validation setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#run-hydrobayescal">Run HydroBayesCal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#quality-analysis">Quality analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/postprocessing.html">Postprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#qgis-map-generation">QGIS map generation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#paraview">ParaView</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#visit">VisIt</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/batch-processing.html">Batch-processing (visual automation)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#a-sequence-of-steps">A sequence of steps</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: jobs continue without QGIS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequences with the QGIS model designer</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Simulation Engines</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="telemac.html">TELEMAC</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="telemac.html#finite-elements-and-finite-volumes">Finite elements and finite volumes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="telemac.html#the-finite-volume-scheme">The finite-volume scheme</a></li>
+<li class="toctree-l3"><a class="reference internal" href="telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC as released and the patched TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="telemac.html#turbulence-models-in-finite-volumes">Turbulence models in finite volumes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="telemac.html#wall-friction-in-finite-volumes">Wall friction in finite volumes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="telemac.html#d-and-3d">2D and 3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="telemac.html#finite-volumes-on-the-gpu">Finite volumes on the GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="telemac.html#hydrology-mode">Hydrology mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="telemac.html#green-ampt-infiltration">Green-Ampt infiltration</a></li>
+</ul>
+</li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">OpenFOAM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#a-mesh-that-follows-the-riverbed">A mesh that follows the riverbed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#inflow-and-outflow-boundaries">Inflow and outflow boundaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-stage-discharge-outflow-of-the-baw">The stage-discharge outflow of the BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-rigid-lid">The rigid lid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#olsen-s-sediment-solvers">Olsen’s sediment solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#openfoam-releases">OpenFOAM releases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#interfoam-on-the-gpu">interFoam on the GPU</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../automation/index.html">Automation &amp; Terminal Usage</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../automation/terminal-syntax.html">Terminal syntax</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#open-a-terminal">Open a terminal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#commands">Commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#options-for-scripts">Options for scripts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#scripts-in-the-case-folder">Scripts in the case folder</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (headless)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#jobs">Jobs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#monitor-and-control-jobs">Monitor and control jobs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#sequences-of-jobs">Sequences of jobs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#how-jobs-are-detached">How jobs are detached</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../code/index.html">Code documentation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../code/structure-uml.html">General structure &amp; UML</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#design-rules">Design rules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#packages">Packages</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#capabilities">Capabilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#licenses">Licenses</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/configuration.html">Configuration</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.config">Case description</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.casefile">Case file type</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.schema">Classification of settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.schema_meta">Table of settings for forms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.casecheck">Check of a case</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#profile-of-the-computer">Profile of the computer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.diagnostics">Findings of checks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.errors">Error types</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.machine">Location of the simulation software</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.environment">Environments of the simulation codes</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/core.html">Solver-agnostic core</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.geodata">Geodata and rasters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.boundaries">Boundaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.structures">Structures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.surfaces">Terrain from CAD surfaces</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.selafin">SELAFIN file format</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.examples">Example cases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#capabilities-and-backend-registry">Capabilities and backend registry</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/telemac.html">TELEMAC backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.pipeline">Build sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.mesh">Mesh and mesh quality</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.boundary">Boundary conditions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.steering">Steering and friction files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.sortie">Evaluation of runs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.threed">TELEMAC-3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.unsteady">Varying discharge</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.gainlose">Exchange with a porous body</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.backend">Backend adapter</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/openfoam.html">OpenFOAM backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.polymesh">Mesh</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.hotstart">Initial state from a TELEMAC result</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.dicts">Dictionaries and case assembly</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Runs and evaluation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Calibration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Single-phase free surface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Fine sediment over a fixed bed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend adapter</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/workflow.html">Workflow, studies and calibration</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.dem">Terrain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.hydraulics">Discharge data and rating curves</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.ground_truth">Field measurements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.workflow">Shared steps of the case scripts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.convergence">Mesh convergence study</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.vertical_convergence">Study of the vertical layers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.calibration">Calibration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.validation">Validation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.progress">Progress display and logging</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/jobs.html">Job system</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.model">Job description and storage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.procs">Processes and state reconciliation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.profiles">Solver profiles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.events">Progress events and logs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.submit">Submission and execution</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.launcher">Detached launchers</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/install.html">Installation of the simulation software</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.host">Operating system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.recipes">Installation plans</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.telemac_examples">Example cases of TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.runner">Running an installation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/postprocessing.html">Postprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.dataset">Result description</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.scenes">Figures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.visit">VisIt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.selafin_vtk">Export of TELEMAC results</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/cli.html">Command line</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.cli">Case commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.jobcli">Job commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.profilecli">Profile commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.installcli">Installation commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.exportcli">Export commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.casecli">Case file commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.examplecli">Example case commands</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/plugin.html">QGIS plugin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../code/build-docs.html">Building the documentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/build-docs.html#languages-and-publication">Languages and publication</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/build-docs.html#rules-for-the-structure">Rules for the structure</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting/index.html">Troubleshooting</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/tips-logfiles.html">General tips &amp; logfiles</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#tips">Tips</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#logfiles">Logfiles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#freeing-disk-space">Freeing disk space</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#reporting-a-problem">Reporting a problem</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/warnings.html">Warning messages</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#case-file">Case file</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#preprocessing">Preprocessing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#simulations">Simulations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#check-of-a-case">Check of a case</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#hydrology-checkup">Hydrology checkup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#profile-of-this-computer">Profile of this computer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#installation-of-the-simulation-software">Installation of the simulation software</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#simulation-software">Simulation software</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/errors.html">Error messages</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#installation">Installation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#installation-of-the-simulation-software">Installation of the simulation software</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#check-of-a-case">Check of a case</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#hydrology-checkup">Hydrology checkup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#profile-of-this-computer">Profile of this computer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#case-file">Case file</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#preprocessing-and-simulations">Preprocessing and simulations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#jobs">Jobs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#plugin">Plugin</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../license.html">License and disclaimer</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#license">License</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#disclaimer">Disclaimer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#third-party-software">Third-party software</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">aXqua</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Simulation Engines</a></li>
+      <li class="breadcrumb-item active">OpenFOAM</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/engines/openfoam.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="openfoam">
+<span id="engines-openfoam"></span><h1>OpenFOAM<a class="headerlink" href="#openfoam" title="Link to this heading"></a></h1>
+<p>The OpenFOAM model of aXqua is a three-dimensional model of the water and the air above it (<code class="docutils literal notranslate"><span class="pre">interFoam</span></code>, volume of fluid), built from the same geodata as the TELEMAC model and started from its steady result (<a class="reference internal" href="../usage/hydraulic-simulations.html#warm-up-concept"><span class="std std-ref">aXqua warm-up concept</span></a>, <a class="reference internal" href="../usage/hydraulic-simulations.html#help-hydraulics-openfoam"><span class="std std-ref">OpenFOAM</span></a>). Two pieces of software that are not part of OpenFOAM complete it: the stage-discharge outflow boundary of the German Federal Waterways Engineering and Research Institute (BAW), and the sediment transport solvers of Nils Reidar B. Olsen (NTNU). This page explains the model, how aXqua integrates both pieces, and with which releases of OpenFOAM they work.</p>
+<section id="a-mesh-that-follows-the-riverbed">
+<span id="engines-openfoam-mesh"></span><h2>A mesh that follows the riverbed<a class="headerlink" href="#a-mesh-that-follows-the-riverbed" title="Link to this heading"></a></h2>
+<p>A riverbed is a surface with one height at every point in plan. aXqua therefore writes the OpenFOAM mesh itself instead of cutting it out of a block with snappyHexMesh: columns of hexahedral cells stand on a regular grid in plan, rotated onto the axis of the reach, and their layers follow the bed and the water surface of the TELEMAC result. The bottom face of the lowest cell is the terrain, not a staircase, and neighboring columns share their corners exactly. The top of the mesh (the lid) lies a margin above the 2D water surface, so that most of the air above the river is never meshed.</p>
+</section>
+<section id="inflow-and-outflow-boundaries">
+<span id="engines-openfoam-boundaries"></span><h2>Inflow and outflow boundaries<a class="headerlink" href="#inflow-and-outflow-boundaries" title="Link to this heading"></a></h2>
+<p>The inflow and outflow patches come from the same layer of liquid boundaries as the boundaries of TELEMAC, one patch per line, so the 2D and the 3D model take water in and out at the same places, and each inflow line carries its own discharge.</p>
+<ul class="simple">
+<li><p><strong>Inflow.</strong> The discharge enters as a mass flow of water (<code class="docutils literal notranslate"><span class="pre">flowRateInletVelocity</span></code>), and the water height at the inflow (<code class="docutils literal notranslate"><span class="pre">variableHeightFlowRate</span></code>) is a result of the run, not a second prescribed value, because a discharge and a depth together over-determine the inflow. The earlier boundary condition <code class="docutils literal notranslate"><span class="pre">variableHeightFlowRateInletVelocity</span></code> let in less water than prescribed where the inflow section was only partly wet.</p></li>
+<li><p><strong>Outflow at a water level</strong> (<code class="docutils literal notranslate"><span class="pre">openfoam.outflow_boundary:</span> <span class="pre">level</span></code>, the default). The downstream water level of the case becomes a hydrostatic pressure profile below that level and air at rest above it, the analogue of a prescribed elevation in TELEMAC. Above that level plus a margin (<code class="docutils literal notranslate"><span class="pre">openfoam.outlet_air_margin</span></code>, 0.25 m), the outflow faces are walls: an outlet that is open over its whole height lets an air current of several cubic meters per second loop through the model.</p></li>
+<li><p><strong>Outflow on a stage-discharge curve</strong> (<code class="docutils literal notranslate"><span class="pre">openfoam.outflow_boundary:</span> <span class="pre">rating-curve</span></code>), with the boundary condition of the BAW described next.</p></li>
+</ul>
+</section>
+<section id="the-stage-discharge-outflow-of-the-baw">
+<span id="engines-openfoam-baw"></span><h2>The stage-discharge outflow of the BAW<a class="headerlink" href="#the-stage-discharge-outflow-of-the-baw" title="Link to this heading"></a></h2>
+<p>A fixed water level at the outflow is right for a steady run at the discharge for which the level was measured. When the discharge in the model differs from that discharge, for example while the reach fills, during a flood wave, or in a calibration that changes the roughness, the level should follow the discharge as it does in the river. OpenFOAM has no boundary condition for this. The BAW published one as open source in its collection <code class="docutils literal notranslate"><span class="pre">HydBCsForOF</span></code> (<a class="reference external" href="https://github.com/baw-de/HydBCsForOF">github.com/baw-de/HydBCsForOF</a>, Thorenz 2024): <code class="docutils literal notranslate"><span class="pre">waterLevel_alpha_prgh</span></code> sets the water level at an outlet of <code class="docutils literal notranslate"><span class="pre">interFoam</span></code> from the discharge that leaves through it.</p>
+<p><strong>How it works.</strong> In every time step, the boundary condition sums the outflow through its patch and interpolates the water level from a table of discharges and levels (mode <code class="docutils literal notranslate"><span class="pre">ratingCurveTable</span></code>). Below that level, it prescribes the hydrostatic pressure (<code class="docutils literal notranslate"><span class="pre">p_rgh</span></code>) and water (<code class="docutils literal notranslate"><span class="pre">alpha.water</span></code>) where water enters; where water leaves, it lets the fields pass (zero gradient). The level therefore rises and falls with the outflow, and the reach upstream adjusts to it. The table is not extrapolated: a discharge outside its range stops the run.</p>
+<p><strong>What aXqua writes.</strong> With <code class="docutils literal notranslate"><span class="pre">openfoam.outflow_boundary:</span> <span class="pre">rating-curve</span></code>, aXqua:</p>
+<ol class="arabic simple">
+<li><p>takes the stage-discharge relation of the case: <code class="docutils literal notranslate"><span class="pre">boundaries.stage_discharge</span></code> if that file has at least two discharges, otherwise a curve derived from the terrain cross section at the outflow, by the method of <code class="docutils literal notranslate"><span class="pre">boundaries.rating_method</span></code>, at 0.1, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2 and 3 times the discharge of the case (written to <code class="docutils literal notranslate"><span class="pre">rating-curve-openfoam.csv</span></code> in the case folder). The range from 0.1 to 3 times covers what the outflow does while the run settles, because the boundary condition does not extrapolate;</p></li>
+<li><p>writes <code class="docutils literal notranslate"><span class="pre">waterLevel_alpha_prgh</span></code> with <code class="docutils literal notranslate"><span class="pre">mode</span> <span class="pre">ratingCurveTable</span></code> and the table on <code class="docutils literal notranslate"><span class="pre">alpha.water</span></code> and <code class="docutils literal notranslate"><span class="pre">p_rgh</span></code> of every outflow patch; the velocity keeps <code class="docutils literal notranslate"><span class="pre">pressureInletOutletVelocity</span></code> and the turbulence fields <code class="docutils literal notranslate"><span class="pre">inletOutlet</span></code>;</p></li>
+<li><p>adds <code class="docutils literal notranslate"><span class="pre">libs</span> <span class="pre">(&quot;lib_BAW_public_BCs_v2412_20260813.so&quot;);</span></code> to <code class="docutils literal notranslate"><span class="pre">system/controlDict</span></code>, so that <code class="docutils literal notranslate"><span class="pre">interFoam</span></code> loads the library;</p></li>
+<li><p>starts the run at the level that the curve gives for the discharge of the case, and places the walls above the outflow (the air margin) relative to that level.</p></li>
+</ol>
+<p>Several outflow patches each use their own outflow with the same table. The boundary condition needs a free surface, so aXqua refuses it with <code class="docutils literal notranslate"><span class="pre">openfoam.mode:</span> <span class="pre">rigid-lid</span></code>, and together with a fixed <code class="docutils literal notranslate"><span class="pre">outlet_stage</span></code>. A fine-sediment case built from a case with the stage-discharge outflow uses the fixed level instead, because its surface does not move (<a class="reference internal" href="#engines-openfoam-sediment"><span class="std std-ref">Olsen’s sediment solvers</span></a>).</p>
+<p><strong>How it is installed.</strong> The OpenFOAM installation of aXqua (<a class="reference internal" href="../installation/simulation-software.html#install-openfoam"><span class="std std-ref">OpenFOAM</span></a>) downloads <code class="docutils literal notranslate"><span class="pre">HydBCsForOF</span></code> from GitHub at the fixed commit <code class="docutils literal notranslate"><span class="pre">e6f9c31</span></code> (the installer refuses a checkout of another commit or with changed sources), compiles it with <code class="docutils literal notranslate"><span class="pre">wmake</span></code> into the user folder of the installation (<code class="docutils literal notranslate"><span class="pre">FOAM_USER_LIBBIN</span></code>), and with <em>Run a short test at the end</em> runs <code class="docutils literal notranslate"><span class="pre">interFoam</span></code> with the boundary condition for a few time steps, which shows that the library can be loaded. The environment script <code class="docutils literal notranslate"><span class="pre">shell-rc.sh</span></code> of the installation puts that folder on the library path. The check of an existing installation (<a class="reference internal" href="../installation/simulation-software.html#setup-existing-openfoam"><span class="std std-ref">existing OpenFOAM</span></a>) reports a missing library as <em>valid, but some aXqua modules will not work</em>.</p>
+<p><strong>Verified</strong> with OpenFOAM v2406 (2026-10-17) and v2606 (2026-12-14) on a copy of the Isar example: <code class="docutils literal notranslate"><span class="pre">interFoam</span></code> loaded the library, and the boundary condition raised the level at the outflow from 815.07 m at an outflow of 0.41 m³/s to 815.35 m at 2.46 m³/s while the reach filled. These are checks of the integration over a few seconds of flow, not validated results.</p>
+</section>
+<section id="the-rigid-lid">
+<span id="engines-openfoam-rigid-lid"></span><h2>The rigid lid<a class="headerlink" href="#the-rigid-lid" title="Link to this heading"></a></h2>
+<p>With <code class="docutils literal notranslate"><span class="pre">openfoam.mode:</span> <span class="pre">rigid-lid</span></code>, the lid of the mesh is placed on the 2D water surface as a wall the water slides along. The model then contains water only, and <code class="docutils literal notranslate"><span class="pre">interFoam</span></code> runs as a single-phase model with gravity. On the Isar example, 300 s of flow take 832 time steps and 91 s on one core with cells five times the 2D channel size, against about 97,600 time steps in the two-phase model with 0.5 m cells. The water surface can no longer move, so the rigid lid cannot show a hydraulic jump, a standing wave or the superelevation in a bend. It is the way to a trustworthy two-phase run and the mesh of the fine sediment model, not a substitute for the free surface.</p>
+</section>
+<section id="olsen-s-sediment-solvers">
+<span id="engines-openfoam-sediment"></span><h2>Olsen’s sediment solvers<a class="headerlink" href="#olsen-s-sediment-solvers" title="Link to this heading"></a></h2>
+<p>Nils Reidar B. Olsen (Norwegian University of Science and Technology, NTNU) developed sediment transport solvers for OpenFOAM and publishes their source code on his website (<a class="reference external" href="https://www.pvv.ntnu.no/~nilsol/sediDriftFoam/">sediDriftFoam</a>, <a class="reference external" href="https://www.pvv.ntnu.no/~nilsol/sediDriftFoam2/">sediDriftFoam2</a>). Cite his papers when you use them: Olsen et al. (2023) for <code class="docutils literal notranslate"><span class="pre">sediDriftFoam</span></code> and Olsen (2025) for <code class="docutils literal notranslate"><span class="pre">sediDriftFoam2</span></code>.</p>
+<p><strong>The solvers.</strong> The OpenFOAM installation of aXqua compiles three solvers:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">sediDriftFoam</span></code> (Olsen et al. 2023): suspended particles in a water current, computed with the steady flow of <code class="docutils literal notranslate"><span class="pre">simpleFoam</span></code> and one more equation for the concentration of one grain size, which is carried with the flow and settles with its fall velocity.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sediDriftFoam2</span></code> (Olsen 2025): the same flow and concentration with the exchange of grains between the water and the bed, and an adaptive grid whose bed and water surface move, for computing local scour. aXqua uses this solver, with the bed and the surface held in place.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sediDriftFoam2Rating</span></code>: a variant of <code class="docutils literal notranslate"><span class="pre">sediDriftFoam2</span></code> written for the installer, which sets the water level at the outflow from a stage-discharge table. It is experimental, runs on one process only, and is installed but not used by aXqua (see below).</p></li>
+</ul>
+<p><strong>How the sources reach the computer.</strong> Olsen’s website is the only place where the sources are published, without versions, and it answered every request with the error HTTP 502 for weeks in October 2026, which stopped every installation of OpenFOAM at this step. aXqua therefore ships the 20 source files as published (the folder <code class="docutils literal notranslate"><span class="pre">olsen-sources</span></code> of the OpenFOAM installer in the aXqua package, snapshot of 2026-10-05, under the GPL-3.0-or-later license of the solvers). Each file is pinned by its SHA-256 checksum, and the installer checks it before it copies the file; it downloads a file from Olsen’s website only when the file is missing from the package. On 2026-12-14, the website was reachable again and its files were identical to the shipped ones. Installing the solvers therefore works without access to his website.</p>
+<p><strong>The one change to Olsen’s code.</strong> OpenFOAM v2406 and later releases changed one call of the SIMPLE loop (<code class="docutils literal notranslate"><span class="pre">simple.loop(runTime)</span></code> became <code class="docutils literal notranslate"><span class="pre">simple.loop()</span></code>). The installer applies this change to all three solvers before it compiles them, and refuses a source file whose checksum it does not know instead of guessing where the change goes.</p>
+<p><strong>How aXqua uses sediDriftFoam2: fine sediment over a bed that stays in place.</strong> aXqua computes the transport of one fine grain size (silt or fine sand) over a bed that neither rises nor falls, and the water surface stays where the 2D result puts it (<em>Simulations &gt; Morphodynamics</em> with the simulation program <em>OpenFOAM</em>, <a class="reference internal" href="../usage/morphodynamic-simulations.html#help-morphodynamics-openfoam"><span class="std std-ref">OpenFOAM Setup</span></a>). The solver’s own moving mesh is not usable on a natural reach, because it lowers a bed point until the water is ten bottom cells deep, spreads the points of every vertical evenly after each bed change, and treats the ends of the model like those of a laboratory flume. aXqua therefore sets the number of iterations before the first bed change (<code class="docutils literal notranslate"><span class="pre">initialIterations</span></code>) beyond the end of the run. The result is the sediment budget of the bed: the concentration at the bed, the rate at which grains settle onto it, the rate at which the flow picks them up, and their difference per bed area.</p>
+<p>What aXqua writes and checks for the solver:</p>
+<ul class="simple">
+<li><p><strong>The rigid-lid mesh, checked against the solver’s assumptions.</strong> The solver checks nothing itself. aXqua verifies the patches of the bed and the surface (<code class="docutils literal notranslate"><span class="pre">bedWall</span></code> and <code class="docutils literal notranslate"><span class="pre">freeSurface</span></code>), the columns of hexahedra, and the neighbors of every bed face before the run.</p></li>
+<li><p><strong>A first cell center above every bed face.</strong> The solver takes the logarithm of the height of the first cell center above the bed face. On a sloping or twisted bed face this height can be zero or negative, and the run then ends with a floating point error without any message (54 of 2721 bed faces of the Isar example). aXqua gives the bottom layer one thickness everywhere and makes it as thick as the worst bed face needs.</p></li>
+<li><p><strong>The sediment</strong> (<code class="docutils literal notranslate"><span class="pre">constant/sedimentProperties</span></code>): the grain size (<code class="docutils literal notranslate"><span class="pre">fine_sediment.grain_size</span></code>), the fall velocity (given, or computed after Ferguson and Church 2004 for natural grains), one roughness for the bed, and the pick-up formula (<code class="docutils literal notranslate"><span class="pre">sedimentFormula</span></code>: 0 the reference concentration of van Rijn, 1 his bed load formula, 2 none). With the roughness of each zone, the residuals stopped decreasing; with one value, the same as in the shear stress on the grains, the run converges in about 400 iterations.</p></li>
+<li><p><strong>A steady concentration.</strong> The concentration equation is solved as a steady equation in every iteration, instead of being marched in small time steps, which a moving bed needs and a fixed one does not.</p></li>
+<li><p><strong>A sediment budget that closes.</strong> aXqua books settling and pick-up exactly as the solver does and closes the budget of inflow, outflow, settling and pick-up to 0.01 to 0.35 % on the example.</p></li>
+<li><p><strong>Pick-up as a choice</strong> (<code class="docutils literal notranslate"><span class="pre">fine_sediment.pick_up</span></code>): <code class="docutils literal notranslate"><span class="pre">off</span></code> treats the bed as a sink for fines over gravel; <code class="docutils literal notranslate"><span class="pre">suspended</span></code> and <code class="docutils literal notranslate"><span class="pre">bedload</span></code> assume a bed made of the fine sediment itself.</p></li>
+<li><p><strong>One process.</strong> Olsen’s solvers walk through the points of the mesh in the order of their numbers, which a mesh divided among processes does not keep, so aXqua runs them on one process.</p></li>
+</ul>
+<p><strong>Why not sediDriftFoam2Rating.</strong> This variant moves the water surface at the outflow toward the level of a stage-discharge table while the bed may move as well. It is a research extension: it runs on one process, needs Olsen’s mesh topology (vertical columns, the outflow sharing the downstream edge of the surface), and has not been validated. The installer documents the checks that should come first (<code class="docutils literal notranslate"><span class="pre">docs/RATING_CURVE.md</span></code> of the installer). Because aXqua keeps the bed and the surface of a sediment simulation in place, it does not set up this solver. For an outflow that follows a stage-discharge curve in the free-surface model, aXqua uses the boundary condition of the BAW (<a class="reference internal" href="#engines-openfoam-baw"><span class="std std-ref">The stage-discharge outflow of the BAW</span></a>).</p>
+</section>
+<section id="openfoam-releases">
+<span id="engines-openfoam-releases"></span><h2>OpenFOAM releases<a class="headerlink" href="#openfoam-releases" title="Link to this heading"></a></h2>
+<p>aXqua writes its cases for the OpenFOAM of OpenCFD (<code class="docutils literal notranslate"><span class="pre">openfoam.com</span></code>). The releases of the OpenFOAM Foundation (<code class="docutils literal notranslate"><span class="pre">openfoam.org</span></code>) use different file formats and do not read them. Two releases of OpenCFD are supported:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 16.0%" />
+<col style="width: 84.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Release</p></th>
+<th class="head"><p>Status</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>v2406</p></td>
+<td><p>The default. aXqua was developed and measured with it, and every result on these pages comes from it.</p></td>
+</tr>
+<tr class="row-odd"><td><p>v2606</p></td>
+<td><p>The latest release (June 2026). Olsen’s three solvers and the library of the BAW compile against it without a change beyond the one of v2406, the short test of the BAW passes, and on a copy of the Isar example the two-phase model with the outflow of the BAW and the fine sediment model ran (800 iterations of <code class="docutils literal notranslate"><span class="pre">sediDriftFoam2</span></code>, sediment budget closed to 0.4 %). Checked on 2026-12-14 with the packages of OpenCFD for Ubuntu 24.04. The compilation of v2606 from its source code has not been run yet; its archives are pinned by their checksums like those of v2406.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The installation wizard asks for the release (<em>OpenFOAM version</em>), and in a terminal <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">install</span> <span class="pre">start</span> <span class="pre">openfoam</span> <span class="pre">--openfoam-version</span> <span class="pre">v2606</span></code> selects it. An existing OpenFOAM decides the release by itself: the solvers are compiled for the release of the OpenFOAM that the installation reuses. The default folder names the release (<code class="docutils literal notranslate"><span class="pre">~/.local/openfoam-sediment-v2406</span></code> or <code class="docutils literal notranslate"><span class="pre">~/.local/openfoam-sediment-v2606</span></code>), so both can be installed side by side. Installing another release over an existing installation removes the old one by default and installs the new release into its own folder; keeping both is a choice of the wizard (<a class="reference internal" href="../installation/simulation-software.html#install-openfoam"><span class="std std-ref">OpenFOAM</span></a>). The check of an existing installation (<a class="reference internal" href="../installation/simulation-software.html#setup-existing-openfoam"><span class="std std-ref">existing OpenFOAM</span></a>) reports another release than these two as <em>valid, but some aXqua modules will not work</em>.</p>
+</section>
+<section id="interfoam-on-the-gpu">
+<span id="engines-openfoam-gpu"></span><h2>interFoam on the GPU<a class="headerlink" href="#interfoam-on-the-gpu" title="Link to this heading"></a></h2>
+<p>OpenFOAM’s GPU branch can run <code class="docutils literal notranslate"><span class="pre">interFoam</span></code> on an NVIDIA GPU (<code class="docutils literal notranslate"><span class="pre">openfoam.device:</span> <span class="pre">gpu</span></code>, the installation <code class="docutils literal notranslate"><span class="pre">openfoam_gpu</span></code> in the profile), with the library of the BAW and Olsen’s solvers compiled for it (<a class="reference internal" href="../installation/simulation-software.html#install-openfoam-gpu"><span class="std std-ref">OpenFOAM for the graphics card</span></a>). This is not yet available as a tested feature: it has not been run on a GPU yet.</p>
+<p class="rubric">References</p>
+<ul class="simple">
+<li><p>Ferguson, R. I. and Church, M. (2004). A simple universal equation for grain settling velocity. Journal of Sedimentary Research, 74(6), 933-937.</p></li>
+<li><p>Olsen, N. R. B. (2025). Adaptive grid algorithms for computing local scour with OpenFOAM. Journal of Hydroinformatics, 27(11), 1771-1783. <a class="reference external" href="https://doi.org/10.2166/hydro.2025.059">https://doi.org/10.2166/hydro.2025.059</a></p></li>
+<li><p>Olsen, N. R. B., Kadia, S., Pummer, E. and Hillebrand, G. (2023). An OpenFOAM solver for computing suspended particles in water currents. Journal of Hydroinformatics, 25(5), 1949-1959. <a class="reference external" href="https://doi.org/10.2166/hydro.2023.309">https://doi.org/10.2166/hydro.2023.309</a></p></li>
+<li><p>Thorenz, C. (2024). Boundary conditions for hydraulic structures modelling with OpenFOAM. 10th International Symposium on Hydraulic Structures, Zurich. <a class="reference external" href="https://doi.org/10.3929/ethz-b-000675949">https://doi.org/10.3929/ethz-b-000675949</a></p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="telemac.html" class="btn btn-neutral float-left" title="TELEMAC" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../automation/index.html" class="btn btn-neutral float-right" title="Automation &amp; Terminal Usage" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Sebastian Schwindt.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

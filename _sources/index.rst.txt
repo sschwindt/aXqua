@@ -38,6 +38,7 @@ Oladyshkin, S., Mohammadi, F., Kroeker, I., and Nowak, W. (2020). "Bayesian3 act
    Purpose <self>
    installation/index
    usage/index
+   engines/index
    automation/index
    code/index
    troubleshooting/index

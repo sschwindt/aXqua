@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/automation/terminal-syntax.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=b51e6972"></script>
+      <script src="../_static/documentation_options.js?v=1166ed6b"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -58,6 +58,13 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../index.html">Purpose</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../installation/index.html">Installation &amp; Configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../installation/requirements.html">Requirements</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#hardware">Hardware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#linux">Linux</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#windows">Windows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#system-packages-for-administrators">System packages for administrators</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../installation/qgis-plugin.html">QGIS plugin</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-qgis">Install QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-the-axqua-plugin-qgis">Install the aXqua plugin (QGIS)</a></li>
@@ -172,9 +179,29 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequences with the QGIS model designer</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../usage/simulation-engines.html">Simulation engines</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../usage/simulation-engines.html#telemac">TELEMAC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/simulation-engines.html#openfoam">OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../engines/index.html">Simulation Engines</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite elements and finite volumes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">The finite-volume scheme</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC as released and the patched TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#turbulence-models-in-finite-volumes">Turbulence models in finite volumes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#wall-friction-in-finite-volumes">Wall friction in finite volumes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D and 3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-on-the-gpu">Finite volumes on the GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-mode">Hydrology mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#green-ampt-infiltration">Green-Ampt infiltration</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../engines/openfoam.html">OpenFOAM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#a-mesh-that-follows-the-riverbed">A mesh that follows the riverbed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow and outflow boundaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">The stage-discharge outflow of the BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">The rigid lid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Olsen’s sediment solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">OpenFOAM releases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-the-gpu">interFoam on the GPU</a></li>
 </ul>
 </li>
 </ul>
@@ -436,7 +463,7 @@ axqua<span class="w"> </span>--version
 <td><p>Show what the installation would do, which system packages are missing, and the command that installs them. Nothing is changed. The other programs are <code class="docutils literal notranslate"><span class="pre">openfoam</span></code> and <code class="docutils literal notranslate"><span class="pre">postprocessors</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">install</span> <span class="pre">start</span> <span class="pre">telemac</span></code></p></td>
-<td><p>Start the installation as a process of its own and enter the result in the profile. Add <code class="docutils literal notranslate"><span class="pre">--foreground</span></code> to follow the installation in the terminal. <code class="docutils literal notranslate"><span class="pre">--folder</span></code> selects the installation folder. For <code class="docutils literal notranslate"><span class="pre">openfoam</span></code> and <code class="docutils literal notranslate"><span class="pre">postprocessors</span></code>, <code class="docutils literal notranslate"><span class="pre">--no-visit</span></code> leaves VisIt out.</p></td>
+<td><p>Start the installation as a process of its own and enter the result in the profile. Add <code class="docutils literal notranslate"><span class="pre">--foreground</span></code> to follow the installation in the terminal. <code class="docutils literal notranslate"><span class="pre">--folder</span></code> selects the installation folder. For <code class="docutils literal notranslate"><span class="pre">openfoam</span></code> and <code class="docutils literal notranslate"><span class="pre">postprocessors</span></code>, <code class="docutils literal notranslate"><span class="pre">--no-visit</span></code> leaves VisIt out. For <code class="docutils literal notranslate"><span class="pre">openfoam</span></code>, <code class="docutils literal notranslate"><span class="pre">--openfoam-version</span> <span class="pre">v2606</span></code> selects the release of OpenFOAM (v2406 by default, <a class="reference internal" href="../engines/openfoam.html#engines-openfoam-releases"><span class="std std-ref">OpenFOAM releases</span></a>). <code class="docutils literal notranslate"><span class="pre">--reinstall</span> <span class="pre">replace</span></code> removes an earlier installation in the folder first; with <code class="docutils literal notranslate"><span class="pre">--replaces</span> <span class="pre">&lt;folder&gt;</span></code> it removes the earlier installation in that folder instead, for example an OpenFOAM of another release.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">install</span> <span class="pre">status</span> <span class="pre">telemac</span> <span class="pre">--tail</span> <span class="pre">20</span></code></p></td>
 <td><p>Show the state of the installation and the last lines of its log.</p></td>

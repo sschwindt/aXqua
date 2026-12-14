@@ -129,7 +129,12 @@ The *Check* tab of an installation wizard, the *Installation* tab of a failed in
 .. _axqua-install-wrong-openfoam:
 
 ``... belongs to OpenFOAM release ...``
-    The sediment transport solvers are built for OpenFOAM v2406 and the selected installation is another version. Select the file ``etc/bashrc`` of OpenFOAM v2406, or let the wizard compile OpenFOAM.
+    The sediment transport solvers are built for OpenFOAM v2406 or v2606, and the selected installation is another release, or another release than the one chosen as *OpenFOAM version*. Select the file ``etc/bashrc`` of an OpenFOAM v2406 or v2606, choose the release of the existing installation as *OpenFOAM version*, or let the wizard compile OpenFOAM.
+
+.. _axqua-install-openfoam-release-unknown:
+
+``the OpenFOAM installer in ... builds v2406 only``
+    v2606 was chosen as *OpenFOAM version*, but the installation uses an OpenFOAM installer from another place (``--installers``, ``--ref`` or the variable ``AXQUA_INSTALLERS``) that knows only v2406. Leave those options out, so that the installer that comes with aXqua is used, or choose v2406.
 
 .. _axqua-install-no-installer:
 

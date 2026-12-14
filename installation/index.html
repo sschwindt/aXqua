@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/installation/index.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=b51e6972"></script>
+      <script src="../_static/documentation_options.js?v=1166ed6b"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -31,7 +31,7 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="QGIS plugin" href="qgis-plugin.html" />
+    <link rel="next" title="Requirements" href="requirements.html" />
     <link rel="prev" title="aXqua" href="../index.html" /> 
 <!-- axqua-i18n --><link rel="alternate" hreflang="en" href="https://axqua.eu/installation/"><link rel="alternate" hreflang="de" href="https://axqua.eu/de/installation/"><link rel="alternate" hreflang="fr" href="https://axqua.eu/fr/installation/"><link rel="alternate" hreflang="x-default" href="https://axqua.eu/installation/"><link rel="stylesheet" href="../_i18n/lang.css"><script src="../_i18n/lang.js" data-lang="en" data-root="../" data-page="installation/index.html"></script></head>
 
@@ -58,6 +58,13 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../index.html">Purpose</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Installation &amp; Configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="requirements.html">Requirements</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="requirements.html#hardware">Hardware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="requirements.html#linux">Linux</a></li>
+<li class="toctree-l3"><a class="reference internal" href="requirements.html#windows">Windows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="requirements.html#system-packages-for-administrators">System packages for administrators</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="qgis-plugin.html">QGIS plugin</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="qgis-plugin.html#install-qgis">Install QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="qgis-plugin.html#install-the-axqua-plugin-qgis">Install the aXqua plugin (QGIS)</a></li>
@@ -172,9 +179,29 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequences with the QGIS model designer</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../usage/simulation-engines.html">Simulation engines</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../usage/simulation-engines.html#telemac">TELEMAC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/simulation-engines.html#openfoam">OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../engines/index.html">Simulation Engines</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite elements and finite volumes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">The finite-volume scheme</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC as released and the patched TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#turbulence-models-in-finite-volumes">Turbulence models in finite volumes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#wall-friction-in-finite-volumes">Wall friction in finite volumes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D and 3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-on-the-gpu">Finite volumes on the GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-mode">Hydrology mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#green-ampt-infiltration">Green-Ampt infiltration</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../engines/openfoam.html">OpenFOAM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#a-mesh-that-follows-the-riverbed">A mesh that follows the riverbed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow and outflow boundaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">The stage-discharge outflow of the BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">The rigid lid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Olsen’s sediment solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">OpenFOAM releases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-the-gpu">interFoam on the GPU</a></li>
 </ul>
 </li>
 </ul>
@@ -370,7 +397,7 @@
              
   <section id="installation-configuration">
 <h1>Installation &amp; Configuration<a class="headerlink" href="#installation-configuration" title="Link to this heading"></a></h1>
-<p>A working aXqua installation consists of four parts, which are installed in this order:</p>
+<p>Before installing, check what the computer needs and which steps need an administrator, on Linux and on Windows (<a class="reference internal" href="requirements.html"><span class="doc">Requirements</span></a>). A working aXqua installation consists of four parts, which are installed in this order:</p>
 <ol class="arabic simple">
 <li><p><strong>QGIS and the aXqua plugin</strong>, which is the user interface (<a class="reference internal" href="qgis-plugin.html"><span class="doc">QGIS plugin</span></a>).</p></li>
 <li><p><strong>Simulation software</strong>, which is TELEMAC and optionally OpenFOAM. aXqua writes the input files for these codes and starts them, but does not contain them (<a class="reference internal" href="simulation-software.html"><span class="doc">Simulation Software</span></a>).</p></li>
@@ -393,6 +420,13 @@
 </div>
 <div class="toctree-wrapper compound">
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="requirements.html">Requirements</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="requirements.html#hardware">Hardware</a></li>
+<li class="toctree-l2"><a class="reference internal" href="requirements.html#linux">Linux</a></li>
+<li class="toctree-l2"><a class="reference internal" href="requirements.html#windows">Windows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="requirements.html#system-packages-for-administrators">System packages for administrators</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="qgis-plugin.html">QGIS plugin</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="qgis-plugin.html#install-qgis">Install QGIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qgis-plugin.html#install-the-axqua-plugin-qgis">Install the aXqua plugin (QGIS)</a></li>
@@ -441,7 +475,7 @@
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="../index.html" class="btn btn-neutral float-left" title="aXqua" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="qgis-plugin.html" class="btn btn-neutral float-right" title="QGIS plugin" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="requirements.html" class="btn btn-neutral float-right" title="Requirements" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

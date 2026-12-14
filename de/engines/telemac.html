@@ -1,0 +1,651 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="de" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TELEMAC &mdash; aXqua</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../_static/axqua.css?v=bf862e3e" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.ico"/>
+    <link rel="canonical" href="https://axqua.eu/de/engines/telemac.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=6c193661"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
+      <script>let toggleHintHide = 'Klicken zum Ausblenden';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../_static/translations.js?v=9bf55d28"></script>
+      <script src="../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/video-embed.js?v=830180e0"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Stichwortverzeichnis" href="../genindex.html" />
+    <link rel="search" title="Suche" href="../search.html" />
+    <link rel="next" title="OpenFOAM" href="openfoam.html" />
+    <link rel="prev" title="Simulationsmaschinen" href="index.html" /> 
+<!-- axqua-i18n --><link rel="alternate" hreflang="en" href="https://axqua.eu/engines/telemac.html"><link rel="alternate" hreflang="de" href="https://axqua.eu/de/engines/telemac.html"><link rel="alternate" hreflang="fr" href="https://axqua.eu/fr/engines/telemac.html"><link rel="alternate" hreflang="x-default" href="https://axqua.eu/engines/telemac.html"><link rel="stylesheet" href="../../_i18n/lang.css"><script src="../../_i18n/lang.js" data-lang="de" data-root="../../" data-page="engines/telemac.html"></script></head>
+
+<body class="wy-body-for-nav"><details class="axqua-lang"><summary title="Language / Sprache / Langue" aria-label="Language / Sprache / Langue"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/></svg><span>DE</span></summary><ul role="menu"><li><a href="../../engines/telemac.html" hreflang="en" lang="en" data-axqua-lang="en">English</a></li><li><strong aria-current="true" lang="de">Deutsch</strong></li><li><a href="../../fr/engines/telemac.html" hreflang="fr" lang="fr" data-axqua-lang="fr">Français</a></li></ul></details> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            aXqua
+              <img src="../_static/aXqua-icon-reduced.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Dokumentation durchsuchen" aria-label="Dokumentation durchsuchen" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../index.html">Zweck</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/index.html">Installation &amp; Konfiguration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../installation/requirements.html">Anforderungen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#hardware">Hardware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#linux">Linux</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#windows">Windows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#system-packages-for-administrators">Systempakete für Administratoren</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/qgis-plugin.html">QGIS Plugin</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-qgis">Installieren Sie QGIS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-the-axqua-plugin-qgis">Installieren Sie das aXqua Plugin (QGIS)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-the-axqua-program-backend">Installieren Sie das aXqua Programm (Backend)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#upgrade-the-backend">Upgrade der Backend</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-from-the-source-code-development">Installieren aus dem Quellcode (Entwicklung)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#connect-the-plugin-to-the-axqua-program">Verbinden Sie das Plugin mit dem aXqua Programm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#find-the-path-of-the-installed-program">Finden Sie den Pfad des installierten Programms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#axqua-panel-layout">aXqua Panel Layout</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/simulation-software.html">Simulationssoftware</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/simulation-software.html#installation-wizards-short-version">Installationsassistenten (Kurzfassung)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/simulation-software.html#user-rights">Nutzerrechte</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/simulation-software.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/simulation-software.html#openfoam">OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/plugin-setup.html">Plugin Setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/plugin-setup.html#plugin-profile">Plugin-Profil</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/plugin-setup.html#define-solver-bindings">Definieren Sie Solver Bindungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/plugin-setup.html#job-execution">Ausführung des Auftrags</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/postprocessors.html">Postprozessoren</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/postprocessors.html#visit">VisIt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/postprocessors.html#paraview">Paraview</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/remote-ssh.html">Installation über ssh ohne Administratorrechte</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#connect-with-x-forwarding">Verbindung mit X Weiterleitung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#check-the-remote-computer">Überprüfen Sie den Remote-Computer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-axqua-program-backend">Installieren Sie das aXqua Programm (Backend)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-axqua-plugin">Installieren Sie das aXqua Plugin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Halten Sie Jobs, die nach dem Schließen der Verbindung laufen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-simulation-software">Installieren der Simulationssoftware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#check-the-installation">Überprüfen Sie die Installation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/index.html">Nutzung</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../usage/case-setup.html">aXqua Fall Setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#project-settings">Projekteinstellungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#geodata">Geodaten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#liquid-boundaries">Offene Ränder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#initial-conditions">Ausgangsbedingungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#mesh-configuration">Rechennetzkonfiguration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#wall-roughness">Wandrauheit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydraulic-simulation">Hydraulische Simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydrology">Hydrologie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#morphodynamic-simulation">Morphodynamische Simulation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/preprocessing.html">Preprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#axqua-workflow">aXqua Workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#meshing">Maschen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#pre-processing-checkup">Überprüfung vor der Verarbeitung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#telemac-choices">TELEMAC-Entscheidungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#openfoam-choices">OpenFOAM-Auswahl</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/hydraulic-simulations.html">Hydraulische Simulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua Warm-up Konzept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC Trockenläufe 2D/3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC-Hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#temperature-dynamics">Temperaturdynamik</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#openfoam">OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/mesh-convergence.html">Netzkonvergenz</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#mesh-study-setup">Rechennetz-Studienaufbau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#run-mesh-convergence-study">Lauf Netzkonvergenzstudie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#study-report">Studienbericht</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/morphodynamic-simulations.html">Morphodynamische Simulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#concept">Konzept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#telemac-gaia-setup">Einrichtung von TELEMAC-GAIA</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#openfoam-setup">OpenFOAM Setup</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/hydrology-simulations.html">Hydrologie</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#concept">Konzept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#case-setup">Fallaufbau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#data-setup">Datenaufbau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#wind-and-evaporation">Wind und Verdunstung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#boundaries-and-outlet">Ränder und Auslass</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#sediment-transport">Sedimenttransport</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#preprocessing">Preprocessing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#run-and-results">Lauf und Ergebnisse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#mesh-resolution-calibration-and-limits">Netzauflösung, Kalibrierung und Limits</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/calibration-validation.html">Kalibrierung und Validierung</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#introduction-to-bayesian-calibration">Einführung in die Bayessche Kalibrierung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#ground-truth-data-setup">Einrichtung von Referenzdaten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#bayesian-calibration-validation-setup">Bayessche Kalibrierung und Validierung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#run-hydrobayescal">Lauf HydroBayesCal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#quality-analysis">Qualitätsanalyse</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/postprocessing.html">Postprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#qgis-map-generation">QGIS-Kartenerzeugung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#paraview">Paraview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#visit">VisIt</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/batch-processing.html">Batch-processing (visuelle Automatisierung)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#a-sequence-of-steps">Eine Abfolge von Schritten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: Jobs gehen ohne QGIS weiter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequenzen mit dem QGIS Model Designer</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Simulationsmaschinen</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">TELEMAC</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#finite-elements-and-finite-volumes">Finite Elemente und endliche Volumen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-finite-volume-scheme">Das endliche Volumensystem</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#telemac-as-released-and-the-patched-telemac">TELEMAC veröffentlicht und das gepatchte TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#turbulence-models-in-finite-volumes">Turbulenzmodelle in endlichen Volumina</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#wall-friction-in-finite-volumes">Wandreibung in endlichen Volumina</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#d-and-3d">2D und 3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#finite-volumes-on-the-gpu">Finite Volumen auf der GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#hydrology-mode">Hydrologischer Modus</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#green-ampt-infiltration">Grün-Ampt-Infiltration</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="openfoam.html">OpenFOAM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="openfoam.html#a-mesh-that-follows-the-riverbed">Ein Rechennetz, das der Flusssohle folgt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openfoam.html#inflow-and-outflow-boundaries">Zufluss und Ausflussränder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openfoam.html#the-stage-discharge-outflow-of-the-baw">Der Ausfluss mit Abflusskurve des BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openfoam.html#the-rigid-lid">Der starre Deckel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openfoam.html#olsen-s-sediment-solvers">Olsens Sediment Solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openfoam.html#openfoam-releases">OpenFOAM veröffentlicht</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openfoam.html#interfoam-on-the-gpu">interFoam auf der GPU</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../automation/index.html">Automatisierung &amp; Terminal Nutzung</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../automation/terminal-syntax.html">Terminalsyntax</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#open-a-terminal">Öffnen Sie ein Terminal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#commands">Befehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#options-for-scripts">Optionen für Skripte</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#scripts-in-the-case-folder">Skripte im Fall Ordner</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (Kopflos)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#jobs">Arbeitsplätze</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#monitor-and-control-jobs">Überwachungs- und Kontrollaufgaben</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#sequences-of-jobs">Sequenzen von Arbeitsplätzen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#how-jobs-are-detached">Wie Jobs losgelöst werden</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../code/index.html">Codedokumentation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../code/structure-uml.html">Allgemeine Struktur &amp; UML</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#design-rules">Entwurfsregeln</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#packages">Packungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#capabilities">Kapazitäten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#licenses">Lizenzen</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/configuration.html">Konfiguration</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.config">Fallbeschreibung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.casefile">Falldatei-Typ</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.schema">Klassifizierung der Einstellungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.schema_meta">Tabelle der Einstellungen für Formulare</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.casecheck">Kontrolle eines Falls</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#profile-of-the-computer">Profil des Computers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.diagnostics">Kontrollergebnisse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.errors">Fehlerarten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.machine">Standort der Simulationssoftware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.environment">Umgebungen der Simulationscodes</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/core.html">Solver-Agnostischer Kern</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.geodata">Geodaten und Raster</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.boundaries">Ränder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.structures">Strukturen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.surfaces">Gelände von CAD-Oberflächen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.selafin">SELAFIN-Dateiformat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.examples">Beispielfälle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#capabilities-and-backend-registry">Fähigkeiten und Backend Registry</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/telemac.html">TELEMAC Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.pipeline">Aufbausequenz</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.mesh">Rechennetz und Rechennetz Qualität</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.boundary">Randbedingungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.steering">Akten über Lenkung und Reibung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.sortie">Bewertung von Läufen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.threed">TELEMAC-3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.unsteady">Unterschiedlicher Abfluss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.gainlose">Austausch mit einem porösen Körper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.backend">Backend Adapter</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/openfoam.html">OpenFOAM Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.polymesh">Rechennetz</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.hotstart">Ausgangszustand aus einem TELEMAC-Ergebnis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.dicts">Wörterbücher und Fall Assembly</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Lauf und Bewertung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Kalibrierung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Einphasige freie Oberfläche</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Feinsediment über einem Festbett</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend Adapter</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/workflow.html">Workflow, Studien und Kalibrierung</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.dem">Gelände</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.hydraulics">Abflussdaten und Abflusskurven</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.ground_truth">Feldmessungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.workflow">Gemeinsame Schritte der Fall-Skripte</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.convergence">Netzkonvergenzstudie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.vertical_convergence">Studie der vertikalen Layer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.calibration">Kalibrierung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.validation">Validierung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.progress">Fortschrittsanzeige und -protokollierung</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/jobs.html">Jobsystem</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.model">Stellenbeschreibung und Speicherung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.procs">Prozesse und Staatenabstimmung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.profiles">SolverProfile</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.events">Fortschrittsereignisse und Protokolle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.submit">Einreichung und Ausführung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.launcher">Abgestellte Trägerraketen</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/install.html">Installation der Simulationssoftware</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.host">Betriebssystem</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.recipes">Installation Pläne</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.telemac_examples">Beispiel Fälle von TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.runner">Ausführen eines Installation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/postprocessing.html">Postprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.dataset">Beschreibung des Ergebnisses</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.scenes">Zahlen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.visit">VisIt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.selafin_vtk">Export von TELEMAC-Ergebnissen</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/cli.html">Kommandozeile</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.cli">Fallbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.jobcli">Auftragsbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.profilecli">Profilbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.installcli">Installation Befehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.exportcli">Ausfuhrbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.casecli">Falldatei-Befehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.examplecli">Beispiel Fallbefehle</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/plugin.html">QGIS Plugin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../code/build-docs.html">Aufbau der Dokumentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/build-docs.html#languages-and-publication">Sprachen und Veröffentlichung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/build-docs.html#rules-for-the-structure">Vorschriften für die Struktur</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting/index.html">Fehlerbehebung</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/tips-logfiles.html">Allgemeine Tipps &amp; Logfiles</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#tips">Tipps</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#logfiles">Logfiles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#freeing-disk-space">Freigeben des Scheibenraums</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#reporting-a-problem">Melden eines Problems</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/warnings.html">Warnmeldungen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#case-file">Falldatei</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#preprocessing">Preprocessing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#simulations">Simulationen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#check-of-a-case">Kontrolle eines Falls</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#hydrology-checkup">Hydrologieprüfung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#profile-of-this-computer">Profil dieses Computers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#installation-of-the-simulation-software">Installation der Simulationssoftware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#simulation-software">Simulationssoftware</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/errors.html">Fehlermeldungen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#installation">Installation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#installation-of-the-simulation-software">Installation der Simulationssoftware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#check-of-a-case">Kontrolle eines Falls</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#hydrology-checkup">Hydrologieprüfung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#profile-of-this-computer">Profil dieses Computers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#case-file">Falldatei</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#preprocessing-and-simulations">Preprocessing und Simulationen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#jobs">Arbeitsplätze</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#plugin">Plugin</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../license.html">Lizenz und Disclaimer</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#license">Lizenz</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#disclaimer">Disclaimer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#third-party-software">Drittsoftware</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">aXqua</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Simulationsmaschinen</a></li>
+      <li class="breadcrumb-item active">TELEMAC</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/engines/telemac.rst.txt" rel="nofollow"> Quelltext anzeigen</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody"><div class="axqua-mt-note" role="note"><button type="button" aria-label="Hinweis schließen" title="Hinweis schließen">&times;</button>Diese Seite wurde maschinell aus dem Englischen übersetzt und kann Fehler enthalten. <a href="../../engines/telemac.html" hreflang="en" lang="en" data-axqua-lang="en">Englisches Original</a></div>
+             
+  <section id="telemac">
+<span id="engines-telemac"></span><h1>TELEMAC<a class="headerlink" href="#telemac" title="Link to this heading"></a></h1>
+<p>aXqua läuft TELEMAC-2D für jeden Fluss Fall und TELEMAC-3D, wo die vertikale Verteilung der Geschwindigkeit zählt. Die Abfolge der Abläufe wird unter <a class="reference internal" href="../usage/hydraulic-simulations.html#warm-up-concept"><span class="std std-ref">aXqua Warm-up Konzept</span></a>, den Einstellungen eines Laufs unter <a class="reference internal" href="../usage/hydraulic-simulations.html#help-hydraulics-telemac"><span class="std std-ref">TELEMAC Trockenläufe 2D/3D</span></a>, erläutert. Diese Seite erklärt die numerischen Methoden, die aXqua in TELEMAC wählt, die Änderungen, die aXqua zu TELEMAC macht (die gepatchte TELEMAC, standardmäßig installiert), und die Berechnung auf einem Grafikprozessor (GPU).</p>
+<section id="finite-elements-and-finite-volumes">
+<span id="engines-telemac-fv"></span><h2>Finite Elemente und endliche Volumen<a class="headerlink" href="#finite-elements-and-finite-volumes" title="Link to this heading"></a></h2>
+<p>TELEMAC-2D löst die Flachwassergleichungen mit einer von zwei Methoden:</p>
+<ul class="simple">
+<li><p><strong>Eigene Elemente</strong> (<code class="docutils literal notranslate"><span class="pre">hydrodynamics.finite_volumes:</span> <span class="pre">false</span></code>): die klassische Methode von TELEMAC-2D. Die Gleichungen werden halb implizit in der Zeit gelöst, mit einem linearen System pro Zeitschritt und der Geschwindigkeitsanzeige mit dem distributive Schema 14 (<code class="docutils literal notranslate"><span class="pre">SCHEME</span> <span class="pre">FOR</span> <span class="pre">ADVECTION</span> <span class="pre">OF</span> <span class="pre">VELOCITIES</span> <span class="pre">:</span> <span class="pre">14</span></code>). Wetten und Trocknen benötigt die Tidal-flat Keywords von TELEMAC, die aXqua schreibt.</p></li>
+<li><p><strong>Endgültige Bände</strong> (<code class="docutils literal notranslate"><span class="pre">hydrodynamics.finite_volumes:</span> <span class="pre">true</span></code>): die Methode von <code class="docutils literal notranslate"><span class="pre">EQUATIONS</span> <span class="pre">:</span> <span class="pre">'SAINT-VENANT</span> <span class="pre">FV'</span></code>, rechtzeitig und konservativ im Bau. Das Wasservolumen wird auf die Präzision des Computers konserviert (die Auflistung berichtet relative Volumenfehler um 1e-15), und Zellen nass und trocken ohne besondere Behandlung, weshalb aXqua die Tidal-Flach-Keywords für sie nicht schreibt. Die endlichen Volumina passen Flussabschnitte mit flachem Wasser über ein raues Bett, transkritische Strömung und Fronten, die über trockenen Boden laufen.</p></li>
+</ul>
+<p><strong>Ein neuer Fall berechnet mit endlichen Bänden</strong>, auf den Prozessorkernen parallel (<code class="docutils literal notranslate"><span class="pre">hydrodynamics.finite_volumes:</span> <span class="pre">true</span></code> in der Fall Vorlage, <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">case</span> <span class="pre">new</span></code> und in einem Fall erstellt im Plugin). Eine Falldatei, die die Einstellung nicht mit endlichen Elementen bezeichnet, wie jeder Fall zuvor. Drei Funktionen benötigen noch endliche Elemente: die Wassertemperatur (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-temperature"><span class="std std-ref">Temperaturdynamik</span></a>), die Festraten-Quellenregionen von <code class="docutils literal notranslate"><span class="pre">boundaries.internal_sources</span></code> (TELEMACs endliche Volumina akzeptieren nur Punktquellen) und TELEMAC-3D (<a class="reference internal" href="#engines-telemac-2d3d"><span class="std std-ref">2D und 3D</span></a>). Der Austausch von <code class="docutils literal notranslate"><span class="pre">gain_lose</span></code> und die Filminfiltration von <code class="docutils literal notranslate"><span class="pre">drying</span></code> arbeiten mit beiden Methoden, da eine Fortran-Routine von aXqua sie als Regen an TELEMAC übergibt, die die endlichen Volumina annehmen: Am Beispiel von Isar liefert die Routine ihren Abfluss in endlichen Volumina und der relative Volumenfehler bleibt bei 1e-15.</p>
+<p>Mit endlichen Volumina schreibt aXqua diese Keywords (die Einstellung des Fall in Klammern):</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 46.0%" />
+<col style="width: 54.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Schlüsselwort</p></th>
+<th class="head"><p>Bedeutung</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">EQUATIONS</span> <span class="pre">:</span> <span class="pre">'SAINT-VENANT</span> <span class="pre">FV'</span></code></p></td>
+<td><p>der finite-volume Kernel von TELEMAC-2D</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FINITE</span> <span class="pre">VOLUME</span> <span class="pre">SCHEME</span> <span class="pre">:</span> <span class="pre">5</span></code> (<code class="docutils literal notranslate"><span class="pre">hydrodynamics.finite_volume_scheme</span></code>)</p></td>
+<td><p>HLLC Riemann Solver</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FINITE</span> <span class="pre">VOLUME</span> <span class="pre">SCHEME</span> <span class="pre">SPACE</span> <span class="pre">ORDER</span> <span class="pre">:</span> <span class="pre">2</span></code> (<code class="docutils literal notranslate"><span class="pre">hydrodynamics.fv_space_order</span></code>)</p></td>
+<td><p>die MUSCL-Rekonstruktion mit Pistenbegrenzern</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VARIABLE</span> <span class="pre">TIME-STEP</span> <span class="pre">:</span> <span class="pre">YES</span></code> und <code class="docutils literal notranslate"><span class="pre">DESIRED</span> <span class="pre">COURANT</span> <span class="pre">NUMBER</span> <span class="pre">:</span> <span class="pre">0.3</span></code> (<code class="docutils literal notranslate"><span class="pre">hydrodynamics.desired_courant</span></code>)</p></td>
+<td><p>Der Zeitschritt folgt der Courant Nummer</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TURBULENCE</span> <span class="pre">MODEL</span></code> (<code class="docutils literal notranslate"><span class="pre">hydrodynamics.turbulence_model</span></code>, ausgewählt aus dem Rechennetz und der Tiefe standardmäßig)</p></td>
+<td><p>jedes Modell mit dem gepatchten TELEMAC; Modell 1 mit TELEMAC als freigegeben</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">LAW</span> <span class="pre">OF</span> <span class="pre">FRICTION</span> <span class="pre">ON</span> <span class="pre">LATERAL</span> <span class="pre">BOUNDARIES</span> <span class="pre">:</span> <span class="pre">4</span></code> und <code class="docutils literal notranslate"><span class="pre">ROUGHNESS</span> <span class="pre">COEFFICIENT</span> <span class="pre">OF</span> <span class="pre">BOUNDARIES</span> <span class="pre">:</span> <span class="pre">0.03</span></code> (<code class="docutils literal notranslate"><span class="pre">friction.boundary_law</span></code>, <code class="docutils literal notranslate"><span class="pre">friction.boundary_coefficient</span></code>)</p></td>
+<td><p>die Wandreibung, nur mit dem gepatchten TELEMAC</p></td>
+</tr>
+</tbody>
+</table>
+<p>Alle anderen Keywords der endlichen Volumina halten die Vorgaben von TELEMAC, die im nächsten Abschnitt erläutert werden.</p>
+<p><strong>Rechenzeit.</strong> Die endlichen Volumina sind zeitlich eindeutig: ihr Zeitschritt folgt der Courant-Zahl der Fließgeschwindigkeit plus der Beschleunigung einer Oberflächenwelle auf den Zellen um jeden Knoten, während der Zeitschritt der endlichen Elemente allein der Fließgeschwindigkeit folgt. Auf einem flachen Flussabschnitt mit einem Rechennetz von ca. 1 m nehmen die endlichen Volumina daher viel mehr Zeitschritte für die gleiche simulierte Zeit.</p>
+<p>Auf dem Isar-Beispiel (ca. 26.500 Knoten, kleinste Dreieckshöhe 0,42 m, k-Epsilon-Modell), bleibt der Zeitschritt der endlichen Volumina für den gesamten Lauf bei 0,023 s. Ein stetiger Lauf über 6000 s simulierter Zeit dauerte 66 Minuten auf 8 Prozessorkernen eines Laptops, gegen 7 Minuten mit endlichen Elementen auf demselben Computer. Zufluss und Ausfluss ausgeglichen auf 0,1 % nach 3100 s (Endvolumen) und 3900 s (Endelemente) simulierter Zeit. Die Geschwindigkeiten der beiden Verfahren unterscheiden sich bei den 25 in beiden Läufen nassen Kalibrier- Vertikalen im Durchschnitt um 0,07 m/s und höchstens 0,25 m/s. Das Isar-Beispiel berechnet mit endlichen Volumina seit aXqua 1.8.0. Seine Kalibrierung mit 12 solchen Simulationen dauerte 11 Stunden auf demselben Laptop und gab die gleichen Rauheit Werte wie bei endlichen Elementen (0,28 m und 0,30 m). In ihrer Validierung gegen die andere Abflusssituation unterscheiden sich die mittleren Unterschiede zwischen Modell und Messungen von denen der endlichen Elemente um weniger als 0,01 m/s für die Geschwindigkeit und um 0,01 m für die Wassertiefe. Die Führung des Beispiels erklärt, wie man es mit endlichen Elementen in weniger als einer Stunde ausführen kann. Auf der GPU desselben Laptops dauerte der Lauf 61 Minuten auf einem Prozess (<a class="reference internal" href="#engines-telemac-gpu"><span class="std std-ref">Finite Volumen auf der GPU</span></a>).</p>
+</section>
+<section id="the-finite-volume-scheme">
+<span id="engines-telemac-fv-scheme"></span><h2>Das endliche Volumensystem<a class="headerlink" href="#the-finite-volume-scheme" title="Link to this heading"></a></h2>
+<p>Dieser Abschnitt beschreibt, was TELEMAC-2D in einem Zeitschritt der endlichen Volumina berechnet, mit den Keywords, die jeden Teil steuern. aXqua schreibt das Schema und die Raumordnung und hinterlässt die anderen Keywords in den Standardeinstellungen von TELEMAC.</p>
+<p><strong>Zwei Zellen.</strong> Die endlichen Volumina von TELEMAC sind vertex-zentriert: Die Unbekannten (die Wassertiefe <span class="math notranslate nohighlight">\(h\)</span> und die Abflüsse pro Einheitenbreite <span class="math notranslate nohighlight">\(hu\)</span> und <span class="math notranslate nohighlight">\(hv\)</span>) gehören zum Knoten des dreieckigen Rechennetzes und jeder Knoten besitzt eine Dualzelle. Die Doppelzelle wird durch die Linien begrenzt, die die Schwerpunkte der Dreiecke um die Knoten mit den Mittelpunkten ihrer Kanten verbinden. Der Fluss über den gemeinsamen Rand zweier Doppelzellen wird einmal pro Rand des Rechennetzs (TELEMAC nennt einen Rand ein Segment) aus den Zuständen auf beiden Seiten berechnet. Aus diesem Grund dient das Rechennetz, das aXqua schreibt, beide Methoden unverändert.</p>
+<p><strong>Fluxes: der HLLC Riemann Solver.</strong> <code class="docutils literal notranslate"><span class="pre">FINITE</span> <span class="pre">VOLUME</span> <span class="pre">SCHEME</span> <span class="pre">:</span> <span class="pre">5</span></code> berechnet den Fluss von Wasser und Dynamik über jede Kante mit dem HLLC Solver (Toro et al. 1994). Sie nähert sich den Wellen, die die Kante durch eine langsame und schnelle Oberflächenwelle verlassen und zwischen ihnen die Kontaktwelle, die die Geschwindigkeit entlang der Kante und jedem Tracer trägt. Das Halten der Kontaktwelle zählt in einem Fluss, wo sich die Geschwindigkeit parallel zu einem Rand oft ändert, z.B. zwischen Gerinne und einer Bank. TELEMAC bietet weitere Systeme (0 Roe, 1 kinetic, 3 Zokagoa, 4 Tchamen, 6 WAF); aXqua verwendet HLLC, das ist auch das einzige System der GPU-Kernels (<a class="reference internal" href="#engines-telemac-gpu"><span class="std std-ref">Finite Volumen auf der GPU</span></a>).</p>
+<p><strong>Hydrostatische Rekonstruktion.</strong> Ein Bett, das sich zwischen zwei benachbarten Knoten ändert, übt eine Druckkraft aus, die ein Fluss aus den beiden Tiefen allein berechnet würde nicht ausbalancieren: Wasser in der Ruhe über ein unebenes Bett würde zu bewegen beginnen. Die hydrostatische Rekonstruktion vergleicht das Wasserständer auf beiden Seiten eines Randes und rekonstruiert dort die Tiefen relativ zu den höheren der beiden Betthöhen, die einen See genau in Ruhe hält und jede Tiefe positiv hält. Nach Audusse et al. (2004) und 2 nach Chen und Noelle (2017), die aXqua im Hydralogiemodus schreibt (<a class="reference internal" href="#engines-telemac-hydrology"><span class="std std-ref">Hydrologischer Modus</span></a>) wählt <code class="docutils literal notranslate"><span class="pre">OPTION</span> <span class="pre">OF</span> <span class="pre">THE</span> <span class="pre">HYDROSTATIC</span> <span class="pre">RECONSTRUCTION</span></code> die Methode aus: 1 (die Standardeinstellung, die für Flussfälle verwendet wird).</p>
+<p><strong>Second bestellen im Raum: die MUSCL-Rekonstruktion.</strong> Ein erster Ordnungsschema nimmt den Zustand jeder Doppelzelle als Konstante, die Geschwindigkeitsgradienten über mehrere Zellen verschlimmert. Mit <code class="docutils literal notranslate"><span class="pre">FINITE</span> <span class="pre">VOLUME</span> <span class="pre">SCHEME</span> <span class="pre">SPACE</span> <span class="pre">ORDER</span> <span class="pre">:</span> <span class="pre">2</span></code> werden die Zustände auf beiden Seiten einer Kante aus dem Knoten mit den Gradienten der Lösung extrapoliert (MUSCL Rekonstruktion, Extrapolationskoeffizient 1/3), und ein Pistenbegrenzer hält diese Extrapolation von der Schaffung neuer Maxima oder Minima, die das Schema oszillieren würde. Der Limiter wird pro Variable gewählt: <code class="docutils literal notranslate"><span class="pre">FLUX</span> <span class="pre">LIMITOR</span> <span class="pre">FOR</span> <span class="pre">H</span> <span class="pre">PLUS</span> <span class="pre">Z</span></code> für den Wasserstand (Standard 1), <code class="docutils literal notranslate"><span class="pre">FLUX</span> <span class="pre">LIMITOR</span> <span class="pre">FOR</span> <span class="pre">U</span> <span class="pre">AND</span> <span class="pre">V</span></code> für die Geschwindigkeit (Standard 2) und <code class="docutils literal notranslate"><span class="pre">FLUX</span> <span class="pre">LIMITOR</span> <span class="pre">FOR</span> <span class="pre">TRACERS</span></code> für Tracer (Standard 2). Die Optionen sind 1 minmod (die diffusivsten und die robustesten), 2 van Albada, 3 monotonisierte Zentrale und 4 generalisierte minmod mit dem Parameter 2.</p>
+<p><strong>Zeitschritt.</strong> Die endlichen Bände sind in der Zeit explizit, so dass der Zeitschritt den Zustand von Courant, Friedrichs und Lewy erfüllen muss. Mit <code class="docutils literal notranslate"><span class="pre">VARIABLE</span> <span class="pre">TIME-STEP</span> <span class="pre">:</span> <span class="pre">YES</span></code> berechnet TELEMAC den Zeitschritt neu in jedem Schritt als kleinster Wert über alle Knoten</p>
+<div class="math notranslate nohighlight">
+\[\Delta t = C \, \frac{d}{\sqrt{g h} + |\mathbf{u}|}, \qquad d = \frac{A}{L},\]</div>
+<p>where <span class="math notranslate nohighlight">\(C\)</span> is <code class="docutils literal notranslate"><span class="pre">DESIRED</span> <span class="pre">COURANT</span> <span class="pre">NUMBER</span></code> (<code class="docutils literal notranslate"><span class="pre">hydrodynamics.desired_courant</span></code>, 0.3 in aXqua; TELEMAC’s default is 1), <span class="math notranslate nohighlight">\(A\)</span> the area of the dual cell, <span class="math notranslate nohighlight">\(L\)</span> the length of its boundary, <span class="math notranslate nohighlight">\(g\)</span> the gravitational acceleration, <span class="math notranslate nohighlight">\(h\)</span> the water depth and <span class="math notranslate nohighlight">\(\mathbf{u}\)</span> the velocity. <code class="docutils literal notranslate"><span class="pre">TIME</span> <span class="pre">STEP</span></code> is then only the first and the largest time step. In a parallel run, all processes take the smallest time step of all of them. Diffusion adds a second condition, that of Fourier, from the viscosity and the size of the cells: with a turbulence model, the eddy viscosity often decides the time step in the wake of a structure. For Elder’s model, the largest eigenvalue of its viscosity tensor is used, and for the Spalart-Allmaras model the diffusivity of its variable, <span class="math notranslate nohighlight">\(1.5(\nu + \tilde\nu)\)</span>, which can exceed the eddy viscosity.</p>
+<p><strong>Bestellen Sie rechtzeitig.</strong> <code class="docutils literal notranslate"><span class="pre">FINITE</span> <span class="pre">VOLUME</span> <span class="pre">SCHEME</span> <span class="pre">TIME</span> <span class="pre">ORDER</span></code> ist 1 standardmäßig (explicit Euler), und aXqua lässt es dort. In TELEMAC ist eine zweite Bestellung (2, ein Newmark-Schema mit <code class="docutils literal notranslate"><span class="pre">NEWMARK</span> <span class="pre">TIME</span> <span class="pre">INTEGRATION</span> <span class="pre">COEFFICIENT</span></code>) erhältlich; es schaltet den Zeitschritt aus dem zweiten Schritt ein.</p>
+<p><strong>Diffusion und Quellen</strong> Die viskose und turbulente Diffusion der Geschwindigkeit wird mit <code class="docutils literal notranslate"><span class="pre">FINITE</span> <span class="pre">VOLUME</span> <span class="pre">SCHEME</span> <span class="pre">FOR</span> <span class="pre">VELOCITY</span> <span class="pre">DIFFUSION</span> <span class="pre">:</span> <span class="pre">1</span></code> berechnet (explicit P1 finite elemente auf demselben Rechennetz, der Standard; 2 und 3 sind Zwei-Punkt-Fluße). Die Bettreibung wird halb implizit behandelt, Zelle durch Zelle, die einen dünnen Film von Wasser auf einem rauhen Bett stabil hält. Die Wandreibung des gepatchten TELEMAC wird in gleicher Weise behandelt (<a class="reference internal" href="#engines-telemac-fv-wall"><span class="std std-ref">Wandreibung in endlichen Volumina</span></a>).</p>
+</section>
+<section id="telemac-as-released-and-the-patched-telemac">
+<span id="engines-telemac-fv-patched"></span><h2>TELEMAC veröffentlicht und das gepatchte TELEMAC<a class="headerlink" href="#telemac-as-released-and-the-patched-telemac" title="Link to this heading"></a></h2>
+<p>TELEMAC v9.1 als freigegeben begrenzt seine endlichen Volumen auf zwei Arten, die für einen Fluss wichtig sind:</p>
+<ul class="simple">
+<li><p><strong>Nur Turbulenzmodell 1</strong> (konstante Wirbelviskosität) wird akzeptiert. TELEMAC stoppt mit <code class="docutils literal notranslate"><span class="pre">TURBULENCE</span> <span class="pre">MODEL</span> <span class="pre">NOT</span> <span class="pre">TAKEN</span> <span class="pre">INTO</span> <span class="pre">ACCOUNT</span></code> ansonsten. Mit TELEMAC, wie veröffentlicht, ersetzt aXqua ein k-epsilon oder Smagorinsky-Modell, das für den Fall durch Modell 1 gewählt wird, durch eine Warnung, und schätzt die konstante Viskosität aus der Geschwindigkeit und der Tiefe des Flussabschnitts (ein Elder-Typ Verschluss), es sei denn <code class="docutils literal notranslate"><span class="pre">hydrodynamics.velocity_diffusivity</span></code> wird angegeben.</p></li>
+<li><p><strong>Reibung auf dem seitlichen Ränder (Wände) wird abgelehnt</strong> mit <code class="docutils literal notranslate"><span class="pre">WALL</span> <span class="pre">FRICTION</span> <span class="pre">NOT</span> <span class="pre">TAKEN</span> <span class="pre">INTO</span> <span class="pre">ACCOUNT</span></code>. Mit TELEMAC, wie veröffentlicht, lässt aXqua die Wandreibungs-Keywords in endlichen Volumina aus.</p></li>
+</ul>
+<p><strong>Der gepatchte TELEMAC von aXqua</strong> entfernt beide Grenzen. Es ist TELEMAC v9.1.2 mit den Änderungen der Filiale <code class="docutils literal notranslate"><span class="pre">axqua-fv</span></code>, die aXqua als eine Datei (<code class="docutils literal notranslate"><span class="pre">axqua-fv-v9.1.2.patch</span></code>, unter der GPL-3.0 Lizenz von TELEMAC) versendet und die das Installationsprogramm standardmäßig anwendet (<a class="reference internal" href="../installation/simulation-software.html#install-telemac-axqua-changes"><span class="std std-ref">aXqua’s Änderungen an TELEMAC</span></a>). Der Patch enthält in dieser Reihenfolge:</p>
+<ol class="arabic simple">
+<li><p>Das k-epsilon-Modell in endlichen Volumina aus dem Entwicklungszweig von TELEMAC (geplant für seine Freigabe 9.2), mit vier Korrekturen desselben Zweiges: Speicher greift über die Arrays und Divisionen durch Null des Roe-Schema auf trockenen Zellen, die Randbedingungen und die Dimensionen der k-epsilon-Quellen, die Montage des Tracerflusses am Rand in Parallelläufen und die Zuordnungen der Massenbilanz, und eine.</p></li>
+<li><p>Älteres Modell, Smagorinskys Modell, das Mischlängenmodell und das Spalart-Allmaras Modell in endlichen Bänden, geschrieben von aXqua (<a class="reference internal" href="#engines-telemac-fv-turbulence"><span class="std std-ref">Turbulenzmodelle in endlichen Volumina</span></a>).</p></li>
+<li><p>Die Kerne für die GPU (<a class="reference internal" href="#engines-telemac-gpu"><span class="std std-ref">Finite Volumen auf der GPU</span></a>).</p></li>
+<li><p>Die Wandreibung in endlichen Volumina (<a class="reference internal" href="#engines-telemac-fv-wall"><span class="std std-ref">Wandreibung in endlichen Volumina</span></a>).</p></li>
+<li><p>Eine Korrektur von TELEMAC-3D, die auch die endlichen Elemente betrifft: Die Reibung auf Seiten Ränder (<code class="docutils literal notranslate"><span class="pre">TBORD</span></code>) nahm die Geschwindigkeit eines anderen Knotens als die Wandknoten in Parallelläufen, so dass die Wandreibung von TELEMAC-3D von der Partition des Rechennetzes abhängig war. Es nimmt jetzt die Wand Knoten, und ein paralleler Lauf entspricht dem sequentiellen.</p></li>
+<li><p>Eine Korrektur des Tracertransports der endlichen Volumina in Parallelläufen (<code class="docutils literal notranslate"><span class="pre">FLUX_TRAC</span></code>): der Limiterterm einer Kante auf der Schnittstelle zwischen zwei Teilen des Rechennetzs wurde zweimal gezählt. Da k und epsilon wie Tracer transportiert werden, betrifft diese Korrektur auch das k-Epsilon-Modell.</p></li>
+</ol>
+<p><strong>Wie aXqua das gepatchte TELEMAC erkennt.</strong> aXqua liest die Quelldatei <code class="docutils literal notranslate"><span class="pre">sources/telemac2d/telemac2d_fv.F</span></code> der Installation, die ein Lauf verwendet, ohne TELEMAC zu starten. Wenn die Datei das Zeichen der Wandreibung des Patches trägt und die Verweigerung von TELEMAC wie veröffentlicht fehlt, schreibt aXqua das Turbulenzmodell des Falls und die Wandreibungs-Keywords mit endlichen Volumina. Andernfalls, zum Beispiel für ein TELEMAC gebaut anderswo oder mit fehlenden Quellen, es schreibt Modell 1 und keine Wandreibung, wie für TELEMAC freigegeben. Die Auflistung eines Laufs hört daher nie auf, weil ein Schlüsselwort, das die Installation nicht handhaben kann.</p>
+</section>
+<section id="turbulence-models-in-finite-volumes">
+<span id="engines-telemac-fv-turbulence"></span><h2>Turbulenzmodelle in endlichen Volumina<a class="headerlink" href="#turbulence-models-in-finite-volumes" title="Link to this heading"></a></h2>
+<p>Ein tief gemitteltes Modell löst niemals Wirbel kleiner als die Tiefe: sie sind dreidimensional, und die Turbulenz, die das Bett erzeugt, wird immer modelliert. Standardmäßig wählt aXqua das Modell aus der Größe der Gerinne-Zellen und der Tiefe (<a class="reference internal" href="../usage/hydraulic-simulations.html#help-hydraulics-telemac"><span class="std std-ref">TELEMAC Trockenläufe 2D/3D</span></a>): k-epsilon auf Rechennetze gröber als etwa eine Tiefe, Smagorinskys Modell (tiefgemittelte großadrige Simulation) auf feiner Rechennetze und eine konstante Viskosität im Hydraologiemodus. <code class="docutils literal notranslate"><span class="pre">hydrodynamics.turbulence_model</span></code> wählt ein Modell explizit aus. Im gepatchte TELEMAC arbeitet jedes Modell von TELEMAC-2D mit endlichen Volumina:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 78.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Modell</p></th>
+<th class="head"><p>Was die endlichen Volumina berechnen</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1, konstante Viskosität</p></td>
+<td><p>Die Viskosität von <code class="docutils literal notranslate"><span class="pre">VELOCITY</span> <span class="pre">DIFFUSIVITY</span></code> überall (TELEMAC wie veröffentlicht akzeptiert nur dieses Modell).</p></td>
+</tr>
+<tr class="row-odd"><td><p>2, Elder</p></td>
+<td><p>Ein Viskositätszeiger entlang und über den Fluss, proportional zur Reibungsgeschwindigkeit und Tiefe (<code class="docutils literal notranslate"><span class="pre">NON-DIMENSIONAL</span> <span class="pre">DISPERSION</span> <span class="pre">COEFFICIENTS</span></code>, 6 und 0,6 standardmäßig). Der Tensor ist mit dem expliziten P1-Schema diffundiert, das einzige der drei Diffusionsschemata, die einen Tensor handhaben, und der Zeitschritt folgt seinem größten Eigenwert.</p></td>
+</tr>
+<tr class="row-even"><td><p>3, k-Epsilon</p></td>
+<td><p>Transport equations for the turbulent kinetic energy <span class="math notranslate nohighlight">\(k\)</span> and its dissipation <span class="math notranslate nohighlight">\(\varepsilon\)</span>, with the production at the bed after Rastogi and Rodi. See below.</p></td>
+</tr>
+<tr class="row-odd"><td><p>4, Smagorinsky</p></td>
+<td><p>Eine Viskosität aus den aufgelösten Geschwindigkeitsgradienten und der Zellgröße. aXqua fügt die im Bett erzeugte Turbulenz durch eine Fortran-Routine der Fall hinzu (tiefgemittelte Groß-eddy-Simulation, Hinterberger et al. 2007).</p></td>
+</tr>
+<tr class="row-even"><td><p>5, Mischlänge</p></td>
+<td><p>Eine Viskosität aus der Mischlänge und den Geschwindigkeitsgradienten.</p></td>
+</tr>
+<tr class="row-odd"><td><p>6, Spalart-Allmaras</p></td>
+<td><p>A transport equation for the modified viscosity <span class="math notranslate nohighlight">\(\tilde\nu\)</span>, with its length scale taken from the distance to the walls of the plan.</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>k-epsilon in finite volumes.</strong> In every time step, <span class="math notranslate nohighlight">\(h k\)</span> and <span class="math notranslate nohighlight">\(h \varepsilon\)</span> are first transported like tracers: their advection uses the upwind fluxes of the water across the edges (<code class="docutils literal notranslate"><span class="pre">FLUX_TRAC</span></code>) with the same MUSCL reconstruction, and their diffusion the finite-volume diffusion of the tracers. The sources follow: the production from the velocity gradients and from the bed, and the dissipation. The dissipation is treated implicitly, with the factor <span class="math notranslate nohighlight">\(\varepsilon / k\)</span> for <span class="math notranslate nohighlight">\(k\)</span> and <span class="math notranslate nohighlight">\(C_2 \varepsilon / k\)</span> for <span class="math notranslate nohighlight">\(\varepsilon\)</span>, so that neither can become negative however large the time step. The explicit production of <span class="math notranslate nohighlight">\(\varepsilon\)</span> is limited in the same spirit. On the test case of TELEMAC with a compound channel, the k-epsilon model in finite volumes reproduces the reference. In addition, aXqua resets k and epsilon at nodes shallower than <code class="docutils literal notranslate"><span class="pre">hydrodynamics.keps_shallow_depth</span></code> (0.02 m) and limits the turbulent length scale to <code class="docutils literal notranslate"><span class="pre">hydrodynamics.keps_length_limit</span></code> depths, through a Fortran routine of the case that TELEMAC calls in both methods, because the model diverged at nodes that wet and dry otherwise.</p>
+<p><strong>Spalart-Allmaras in finite volumes.</strong> <span class="math notranslate nohighlight">\(h \tilde\nu\)</span> is transported in the same way as k and epsilon, with an implicit destruction term. The time step also respects the diffusion of <span class="math notranslate nohighlight">\(\tilde\nu\)</span> (see the time step above).</p>
+</section>
+<section id="wall-friction-in-finite-volumes">
+<span id="engines-telemac-fv-wall"></span><h2>Wandreibung in endlichen Volumina<a class="headerlink" href="#wall-friction-in-finite-volumes" title="Link to this heading"></a></h2>
+<p>Die Ufer eines Flusses und die Seitenwände einer Struktur verlangsamen den Fluss nach unten. In einem tiefengemittelten Modell ist diese Reibung eine zusätzliche Belastung der Zellen entlang der Wände, die am meisten in engen Gerinne, Fischaufstiegsanlagen und Flämmen zählt. TELEMAC-2D berechnet es mit einer Wandfunktion (das Wandmodell): es löst nicht den Rand Layer an der Wand, sondern nimmt ein logarithmisches Geschwindigkeitsprofil zwischen der Wand und dem ersten Knoten an und nimmt die Wandscherspannung daraus.</p>
+<p><strong>The wall model.</strong> For every boundary node on a wall, TELEMAC computes the ratio of the friction velocity <span class="math notranslate nohighlight">\(u_*\)</span> to the velocity <span class="math notranslate nohighlight">\(|\mathbf{u}|\)</span> along the wall, which is the same law for both methods:</p>
+<ul class="simple">
+<li><p><strong>Rough walls</strong> (the default <code class="docutils literal notranslate"><span class="pre">TURBULENCE</span> <span class="pre">REGIME</span> <span class="pre">FOR</span> <span class="pre">SOLID</span> <span class="pre">BOUNDARIES</span> <span class="pre">:</span> <span class="pre">2</span></code>): <span class="math notranslate nohighlight">\(u_*/|\mathbf{u}| = \sqrt{C_f/2}\)</span>, where the friction coefficient <span class="math notranslate nohighlight">\(C_f\)</span> of the wall follows from <code class="docutils literal notranslate"><span class="pre">LAW</span> <span class="pre">OF</span> <span class="pre">FRICTION</span> <span class="pre">ON</span> <span class="pre">LATERAL</span> <span class="pre">BOUNDARIES</span></code> and <code class="docutils literal notranslate"><span class="pre">ROUGHNESS</span> <span class="pre">COEFFICIENT</span> <span class="pre">OF</span> <span class="pre">BOUNDARIES</span></code>. aXqua writes law 4 (Nikuradse) with an equivalent sand roughness of 0.03 m (<code class="docutils literal notranslate"><span class="pre">friction.boundary_law</span></code>, <code class="docutils literal notranslate"><span class="pre">friction.boundary_coefficient</span></code>).</p></li>
+<li><p><strong>Smooth walls</strong> (regime 1): the logarithmic law <span class="math notranslate nohighlight">\(u_*/|\mathbf{u}| = 1 / (5.5 + \ln(y^+)/\kappa)\)</span>, with <span class="math notranslate nohighlight">\(y^+ = y u_* / \nu\)</span>, the distance <span class="math notranslate nohighlight">\(y\)</span> of the first node from the wall, and the Karman constant <span class="math notranslate nohighlight">\(\kappa\)</span>, solved by iteration.</p></li>
+</ul>
+<p><strong>In finite volumes (patched TELEMAC).</strong> The wall shear stress <span class="math notranslate nohighlight">\(\tau_w/\rho = (u_*/|\mathbf{u}|)^2 \, |\mathbf{u}| \, \mathbf{u}\)</span> acts on the wall face of the dual cell of each wall node, whose length is that of the boundary normal of the node. Integrated over the depth and divided by the area of the cell, it becomes a momentum source like the bed friction, and it is treated semi-implicitly in the same way, so that it cannot reverse the flow in a cell however large the time step. The length of the wall face is complete in each part of a parallel run, so the wall friction needs no exchange between processes, and a parallel run equals the sequential one. A wall boundary with the code for adherence (velocity zero, <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">0</span> <span class="pre">0</span></code> in the boundary file) remains a no-slip wall, as in the finite elements; aXqua writes walls with the logarithmic code <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">2</span> <span class="pre">2</span></code>.</p>
+<p><strong>Verification.</strong> Bei einem 200 m langen und 4 m breiten Test Gerinne unterscheidet sich der Anstieg des Wasserstandes, dass die Wandreibung zwischen endlichen Volumina und endlichen Elementen um weniger als 0,4 cm verursacht.</p>
+</section>
+<section id="d-and-3d">
+<span id="engines-telemac-2d3d"></span><h2>2D und 3D<a class="headerlink" href="#d-and-3d" title="Link to this heading"></a></h2>
+<p>Ein TELEMAC-3D-Lauf von aXqua beginnt immer vom stetigen TELEMAC-2D-Ergebnis des gleichen Falls (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-hotstarts"><span class="std std-ref">TELEMAC-Hotstarts</span></a>): Das 3D-Rechennetz ist das 2D-Rechennetz, das in horizontale Ebene extrudiert wird, die der Flusssohle und dem Wasserspiegel (sigma Layer) folgt und die 2D-Wassertiefe und Geschwindigkeit am Anfang ausfüllt. Der 3D-Lauf muss daher nur das vertikale Geschwindigkeitsprofil entwickeln, nicht den Flussabschnitt füllen. Die Anzahl der Ebenen wird mit der vertikalen Konvergenzstudie in der gleichen Weise überprüft wie das Rechennetz mit der Netzkonvergenzstudie.</p>
+<p>TELEMAC-3D von v9.1 berechnet nur mit endlichen Elementen. Die Filiale <code class="docutils literal notranslate"><span class="pre">axqua-fv</span></code> fügt einen <strong>multilayer finite-volume Kernel für TELEMAC-3D</strong> (Schlüsselworte <code class="docutils literal notranslate"><span class="pre">FINITE</span> <span class="pre">VOLUMES</span></code> und <code class="docutils literal notranslate"><span class="pre">DESIRED</span> <span class="pre">COURANT</span> <span class="pre">NUMBER</span></code>) hinzu, geschrieben nach Audusse, Bristeau, Perthame und Sainte-Marie (2011): Die Wassersäule wird in Layer geschnitten, die Masse und Dynamik über ihre Schnittstellen austauschen, und jedes Layervom. Auf TELEMACs Test Fall gouttedo reproduziert es die 2D endlichen Volumina der gleichen Ordnung genau, und ein Lauf auf drei Prozessen entspricht dem sequentiellen Lauf. Es ist hydrostatisch und erster Ordnung im Raum. Seine numerische Viskosität ist also überall dort groß, wo seitliche Scheren anfallen, so dass eine Rekonstruktion der zweiten Ordnung und die nicht-hydrostatische Druckkorrektur als nächstes kommen. Dieser Kernel ist nicht Teil des Patches, den das Installationsprogramm anwendet.</p>
+<p>Die 3D endlichen Volumina sind noch nicht von aXqua verfügbar: aXqua schreibt endliche Elemente für jeden TELEMAC-3D-Lauf.</p>
+</section>
+<section id="finite-volumes-on-the-gpu">
+<span id="engines-telemac-gpu"></span><h2>Finite Volumen auf der GPU<a class="headerlink" href="#finite-volumes-on-the-gpu" title="Link to this heading"></a></h2>
+<p>Der gepatchte TELEMAC kann die teuersten Teile eines endlichen Zeitschritts auf einem Grafikprozessor (GPU) berechnen. Dieser Abschnitt erklärt, was dort läuft, wie zu installieren und auszuwählen, und was gemessen wurde.</p>
+<p><strong>Was läuft auf der GPU.</strong> Drei Kerne ersetzen die Routinen des Prozessors:</p>
+<ul class="simple">
+<li><p>die HLLC-Flächen mit der hydrostatischen Rekonstruktion von Audusse et al. (2004), berechnet pro Kante;</p></li>
+<li><p>die MUSCL-Rekonstruktion mit ihren Limitern und ihrer Zeitschritt-Grenze;</p></li>
+<li><p>den Transport von Tracern und von k und epsilon (<code class="docutils literal notranslate"><span class="pre">FLUX_TRAC</span></code>).</p></li>
+</ul>
+<p>Auf dem Isar-Beispiel mit k-epsilon nehmen diese drei Teile vier Fünftel der Rechenzeit eines Zeitschritts. Die Kerne schleifen über die Kanten statt der Dreiecke, so dass jede Kante eine unabhängige Aufgabe für die GPU ist. Das Rechennetz, die Rekonstruktion und die Flußmittel bleiben von einem Schritt auf den nächsten im Speicher der GPU, da das Kopieren in jedem Schritt länger dauern würde, als sie zu berechnen: nur die Wassertiefe und die Geschwindigkeit gehen in jedem Schritt zur GPU, und nur das, was der Prozessor braucht, kommt zurück. Der restliche Schritt (Diffusion, Bett- und Wandreibung, die Turbulenzquellen, das Update der Wassertiefe) bleibt auf dem Prozessor.</p>
+<p><strong>Ein Quellcode für NVIDIA und AMD.</strong> Die Kernel werden mit OpenMP-Offloading geschrieben, so dass ein Quellcode-Compiles für NVIDIA GPUs (mit nvfortran des NVIDIA HPC SDK) und für AMD GPUs (mit amdflang von AMD). Ohne OpenMP kompiliert, läuft der gleiche Code auf dem Prozessor, so wird er mit jedem Compiler getestet. Weder der Compiler benötigt Administratorrechte: Beide können in einen Ordner des Benutzers entpackt werden, den der Assistent <em>Compiler for the GPU</em> tut (<a class="reference internal" href="../installation/simulation-software.html#install-gpu-compiler"><span class="std std-ref">Compiler für die GPU</span></a>). Die Installation für die GPU ist ein zweiter Bau des gepatchten TELEMAC neben dem Prozessor, mit einem eigenen Umgebungsskript (<code class="docutils literal notranslate"><span class="pre">configs/pysource.&lt;system&gt;-gpu.sh</span></code>), das das Installationsprogramm von aXqua bei der Suche nach einer Grafikkarte und einem Compiler (<a class="reference internal" href="../installation/simulation-software.html#install-telemac-gpu"><span class="std std-ref">TELEMAC für die Grafikkarte</span></a>) macht.</p>
+<p><strong>Wenn sich die Kernel einschalten.</strong> Zu Beginn eines Laufs überprüfen die Kernel drei Bedingungen und schreiben ihre Entscheidung in die Auflistung (Linien beginnen mit <code class="docutils literal notranslate"><span class="pre">FV_GPU:</span></code>):</p>
+<ol class="arabic simple">
+<li><p><strong>Eine GPU ist gefunden</strong> von OpenMP. Ansonsten laufen die ursprünglichen Routinen des Prozessors, und die Auflistung sagt nichts.</p></li>
+<li><p><strong>Das Schema ist HLLC mit der ersten hydrostatischen Rekonstruktion</strong> (<code class="docutils literal notranslate"><span class="pre">FINITE</span> <span class="pre">VOLUME</span> <span class="pre">SCHEME</span> <span class="pre">:</span> <span class="pre">5</span></code> <code class="docutils literal notranslate"><span class="pre">OPTION</span> <span class="pre">OF</span> <span class="pre">THE</span> <span class="pre">HYDROSTATIC</span> <span class="pre">RECONSTRUCTION</span> <span class="pre">:</span> <span class="pre">1</span></code>) Die Kerne teilen ihre Arrays auf der GPU, und nur der Flusskern dieses Schemas existiert: Mit den Flußmitteln auf dem Prozessor würden die anderen Kerne die Flußmittel des vorherigen Schrittes lesen. Ansonsten sagt die Liste <code class="docutils literal notranslate"><span class="pre">THE</span> <span class="pre">KERNELS</span> <span class="pre">NEED</span> <span class="pre">THE</span> <span class="pre">HLLC</span> <span class="pre">SCHEME</span> <span class="pre">(5)</span> <span class="pre">AND</span> <span class="pre">HYDROSTATIC</span> <span class="pre">RECONSTRUCTION</span> <span class="pre">1:</span> <span class="pre">OFF</span></code>.</p></li>
+<li><p><strong>Der Lauf hat einen Prozess.</strong> Ein Lauf auf mehreren Prozessen teilt das Rechennetz in Teile, die die Werte an ihren gemeinsamen Kanten in jedem Schritt austauschen, und die auf der GPU gehaltenen Kopien würden diesen Austausch vermissen. Ansonsten sagt die Liste <code class="docutils literal notranslate"><span class="pre">...</span> <span class="pre">PROCESSES,</span> <span class="pre">THE</span> <span class="pre">KERNELS</span> <span class="pre">RUN</span> <span class="pre">ON</span> <span class="pre">ONE</span> <span class="pre">PROCESS</span> <span class="pre">ONLY:</span> <span class="pre">OFF</span></code>.</p></li>
+</ol>
+<p>Wenn alle drei halten, sagt die Liste <code class="docutils literal notranslate"><span class="pre">FV_GPU:</span> <span class="pre">FINITE</span> <span class="pre">VOLUME</span> <span class="pre">KERNELS</span> <span class="pre">ON</span> <span class="pre">1</span> <span class="pre">GRAPHICS</span> <span class="pre">PROCESSOR(S)</span></code>. Zwei Umgebungsvariablen ändern die Entscheidung, um zu testen: <code class="docutils literal notranslate"><span class="pre">AXQUA_FV_GPU=0</span></code> schaltet die Kernel aus, und <code class="docutils literal notranslate"><span class="pre">AXQUA_FV_GPU=host</span></code> leitet sie auf dem Prozessor, auch wenn eine GPU gefunden wird (mit nvfortran wird auch <code class="docutils literal notranslate"><span class="pre">OMP_TARGET_OFFLOAD=DISABLED</span></code> benötigt, was die Auflistung sagt).</p>
+<p><strong>Um einen Fall auf die GPU zu berechnen:</strong></p>
+<ol class="arabic simple">
+<li><p>Installieren Sie TELEMAC mit dem Installationsprogramm von aXqua auf einem Computer mit einer NVIDIA- oder AMD-Grafikkarte und seinem Compiler: Die Installation gibt das Umgebungsskript des Builds für die GPU im Profil des Computers als <code class="docutils literal notranslate"><span class="pre">telemac_gpu</span></code> ein. Für einen sonst gebauten TELEMAC binden Sie dort sein Skript per Hand (<a class="reference internal" href="../installation/plugin-setup.html"><span class="doc">Plugin Setup</span></a>) oder setzen Sie <code class="docutils literal notranslate"><span class="pre">telemac.gpu_pysource</span></code> oder die Umgebungsvariable <code class="docutils literal notranslate"><span class="pre">AXQUA_TELEMAC_GPU_PYSOURCE</span></code>.</p></li>
+<li><p>Setzen Sie <code class="docutils literal notranslate"><span class="pre">telemac.device:</span> <span class="pre">gpu</span></code> und <code class="docutils literal notranslate"><span class="pre">hydrodynamics.finite_volumes:</span> <span class="pre">true</span></code> in der Fall.</p></li>
+</ol>
+<p>Jeder TELEMAC-Lauf der Fall nutzt dann die Installation für die GPU. Ein Lauf von TELEMAC-2D in endlichen Bänden mit dem HLLC-System berechnet auf einem Prozess mit den Kerneln auf der GPU, egal welche Anzahl Prozesse der Job oder die Profilnamen. Jeder andere Lauf (Endelemente, TELEMAC-3D, der Hydrologie-Modus mit seiner zweiten hydrostatischen Rekonstruktion) hält die Prozesse des Auftrags und berechnet auf die Prozessorkerne desselben Installation. Die Kalibrierung mit HydroBayesCal erhält dieselbe Installation und dieselbe Anzahl von Prozessen. Jobs, die auf der GPU berechnen, nehmen Drehungen, weil zwei läuft auf einem GPU teilen seinen Speicher.</p>
+<p><strong>Messungen</strong> auf einem Laptop mit einem NVIDIA RTX 3060 Laptop GPU und 8 Prozessorkernen:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Fall</p></th>
+<th class="head"><p>Verarbeiter</p></th>
+<th class="head"><p>GPU</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Isar Beispiel in endlichen Volumina, k-epsilon, 26,546 Knoten, ein Prozess, Zeit pro Schritt</p></td>
+<td><p>52 ms (gfortran), 35 ms (nvfortran)</p></td>
+<td><p>12,2 ms</p></td>
+</tr>
+<tr class="row-odd"><td><p>Isar Beispiel in endlichen Volumina, konstanter Viskosität, 300 s Durchfluss durch aXqua</p></td>
+<td><p>324,8 s auf einem Verfahren, 131,8 s auf 8 Verfahren</p></td>
+<td><p>107,5 s auf einem Verfahren</p></td>
+</tr>
+<tr class="row-even"><td><p>Isar Beispiel in endlichen Volumina, k-epsilon, stationärer Lauf über 6000 s durch aXqua</p></td>
+<td><p>66 min auf 8 Verfahren</p></td>
+<td><p>61 min auf einem Verfahren</p></td>
+</tr>
+</tbody>
+</table>
+<p>Die Ergebnisse der GPU entsprechen denen eines Laufs auf einem Prozessorkern: Nach 625 s des Isar-Beispiels mit k-epsilon unterscheiden sich die GPU und der Prozessor desselben Installation im Durchschnitt um 4e-7 m/s (root mean square) und die GPU und die Installation für den Prozessor, der mit einem anderen Compiler gebaut wird, um 5e-5 m/s. Ein Lauf auf 8 Prozessen unterscheidet sich von einem Lauf auf einem Prozess in jedem Fall, im Durchschnitt um 5 mm/s und bei einigen Knoten auf diesem Beispiel bis zu 0,2 m/s, während der Flussabschnitt füllt, weil die endlichen Volumina von TELEMAC die Kanten zwischen den Teilen des Rechennetzs etwas anders behandeln. Nach den 6000 s eines stetigen Laufs unterscheiden sich der Lauf auf der GPU (ein Prozess) und der Lauf auf 8 Prozessen im Durchschnitt bei den Kalibrationshöhen des Beispiels um 0,07 m/s, ebenso wie endliche Volumen und endliche Elemente, und der Lauf auf der GPU hatte noch nicht ausgeglichen Zufluss und Ausfluss auf 0,1 %. Kalibrieren und validieren Sie einen Fall mit dem gleichen Gerät und der gleichen Anzahl von Prozessen und geben Sie einen Lauf auf der GPU eine längere Dauer. Auf einem Rechennetz dieser Größe ist die GPU auf einem Prozess etwas schneller als alle Kerne des Laptops zusammen. Der Gewinn wächst mit der Anzahl der Knoten und mit dem Anteil des Zeitschritts, der auf der GPU läuft.</p>
+<p>Die GPU-Kernels sind noch nicht als getestetes Feature verfügbar: Sie wurden auf einer NVIDIA GPU überprüft und bei AMD GPUs wurde nur die Compilation überprüft, da keine AMD GPU zur Verfügung stand.</p>
+</section>
+<section id="hydrology-mode">
+<span id="engines-telemac-hydrology"></span><h2>Hydrologischer Modus<a class="headerlink" href="#hydrology-mode" title="Link to this heading"></a></h2>
+<p>Im hydrologischen Modus (<a class="reference internal" href="../usage/hydrology-simulations.html#help-hydrology"><span class="std std-ref">Hydrologie</span></a>) berechnet TELEMAC-2D den Regenablauf über ein Einzugsgebiet oder ein Feld. Drei Möglichkeiten von aXqua unterscheiden sich von einem Flussfall, jeder auf einem synthetischen V-förmigen Einzugsgebiet gefunden:</p>
+<ul class="simple">
+<li><p><strong>Endvolumen mit der zweiten hydrostatischen Rekonstruktion</strong> (<code class="docutils literal notranslate"><span class="pre">OPTION</span> <span class="pre">OF</span> <span class="pre">THE</span> <span class="pre">HYDROSTATIC</span> <span class="pre">RECONSTRUCTION</span> <span class="pre">:</span> <span class="pre">2</span></code>, nach Chen und Noelle). Die erste Rekonstruktion scheitert, wenn das Wasser flacher ist als die Stufe des Geländes zwischen zwei Knoten, die die Regel für einen Regenfilm auf einer Piste ist. Mit endlichen Elementen standen 13 % des Regens noch 30 Minuten nach dem Sturm als Film auf den Hängen, gegen 0,5 % mit diesen endlichen Volumina.</p></li>
+<li><p><strong>Anstieg unter normaler Tiefe</strong> (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-outlet"><span class="std std-ref">Ränder und Auslass</span></a>). Ein freier Ausfluss wäscht entweder das Wasser (Endvolumen) oder stoppt den Lauf (Endelemente), es sei denn, der Fluss am Auslauf ist überkritisch, so aXqua schreibt eine Wasserstand-Abfluss-Beziehung an jedem Auslass, berechnet aus dem Gelände Querprofil und der Steigung vorwärts.</p></li>
+<li><p><strong>Ein isotropes Rechennetz</strong>, ohne die Dehnung entlang einer Gerinne-Achse, die ein Fluss Rechennetz hat.</p></li>
+</ul>
+<p>Wind wird durch TELEMACs eigene Windwörter angewendet. Die Verdampfung wird von aXqua (FAO-56) berechnet und in der nachfolgend beschriebenen Infiltrationsroutine aus dem Oberflächenwasser entnommen.</p>
+</section>
+<section id="green-ampt-infiltration">
+<span id="engines-telemac-greenampt"></span><h2>Grün-Ampt-Infiltration<a class="headerlink" href="#green-ampt-infiltration" title="Link to this heading"></a></h2>
+<p>TELEMAC hat seit der Veröffentlichung 8.4 (<code class="docutils literal notranslate"><span class="pre">RAINFALL-RUNOFF</span> <span class="pre">MODEL</span> <span class="pre">:</span> <span class="pre">3</span></code>, die integrale Form von Travert et al., 2022; zuerst von Broich et al., 2022) umgesetzt, mit zwei Mängeln für ein Regenereignis: Die Regenintensität ist eine Konstante im Quellcode, und das Wasser steht nach dem Regen nicht mehr infiltriert auf dem Boden. aXqua erzeugt daher eine eigene Infiltrationsroutine (<code class="docutils literal notranslate"><span class="pre">user_fortran/runoff_greenampt.f</span></code>) mit TELEMAC-Schnittstelle, die TELEMAC mit dem Fall kompiliert:</p>
+<ul class="simple">
+<li><p><strong>Drei Lösungen der Green-Ampt-Gleichung</strong> (<code class="docutils literal notranslate"><span class="pre">hydrology.green_ampt</span></code>): <code class="docutils literal notranslate"><span class="pre">sadeghi</span></code> (Standard), nach de Vos et al. (2024), mit der expliziten Lösung von Sadeghi et al. (2024) nach dem Teichen; <code class="docutils literal notranslate"><span class="pre">exact</span></code>, die implizite Green-Ampt-Gleichung genau gelöst; und <code class="docutils literal notranslate"><span class="pre">travert</span></code>, TELEMAC’s besitzen. Unter konstantem Regen infiltriert der Standard 1,4 bis 4 % weniger als die genaue Lösung.</p></li>
+<li><p><strong>Regen und Verdunstung aus einer Zeitreihe</strong> (eine Datei des Falls), keine Konstante.</p></li>
+<li><p><strong>Infiltration von Teichwasser</strong> nach dem Regen, solange Wasser auf dem Boden steht.</p></li>
+<li><p><strong>Bodeneigenschaften pro Knoten</strong>: die gesättigte hydraulische Leitfähigkeit, die Absaugung zu den Netzfrontzeiten das Wasserdefizit und das Defizit selbst werden als Größen der Geometriedatei gespeichert, so dass jede Bodenzone ihre eigenen hat.</p></li>
+<li><p><strong>Eine Korrektur für TELEMAC’s Sub-iterations.</strong> TELEMAC ruft die Quellroutine einmal pro Sub-iteration eines Zeitschritts an. Die Routine berechnet die Infiltration aus dem Zustand zu Beginn des Schrittes und büchert sie einmal, wenn sich der Schritt ändert, so dass die Infiltration nicht mehrmals gezählt wird.</p></li>
+<li><p><strong>Eine Wasserbilanz</strong> von Regen, Infiltration und Verdunstung in der Auflistung, die aXqua mit der eigenen Endbilanz von TELEMAC vergleicht.</p></li>
+</ul>
+<p>Die Routine und die Python Referenz von aXqua vereinbaren vier Ziffern auf einem geschlossenen Flachbecken, mit endlichen Elementen und endlichen Volumen und auf vier Prozessen.</p>
+<p class="rubric">Referenzen</p>
+<ul class="simple">
+<li><p>Audusse, E., Bouchut, F., Bristeau, M.-O., Klein, R. and Perthame, B. (2004). A fast and stable well-balanced scheme with hydrostatic reconstruction for shallow water flows. SIAM Journal on Scientific Computing, 25(6), 2050-2065.</p></li>
+<li><p>Audusse, E., Bristeau, M.-O., Perthame, B. and Sainte-Marie, J. (2011). A multilayer Saint-Venant system with mass exchanges for shallow water flows. Derivation and numerical validation. ESAIM: Mathematical Modelling and Numerical Analysis, 45(1), 169-200.</p></li>
+<li><p>Broich, K., Obermaier, T., Alcamo, L. and Disse, M. (2022). TELEMAC as a hydrodynamic rainfall-runoff model: New extension using the Green-Ampt-infiltration. Proceedings of the XXVIIIth TELEMAC User Conference, Paris-Saclay, 143-145. <a class="reference external" href="https://hdl.handle.net/20.500.11970/110848">https://hdl.handle.net/20.500.11970/110848</a></p></li>
+<li><p>Chen, G. and Noelle, S. (2017). A new hydrostatic reconstruction scheme based on subcell reconstructions. SIAM Journal on Numerical Analysis, 55(2), 758-784.</p></li>
+<li><p>De Vos, L. F., Broich, K., Wirthensohn, M. and Rüther, N. (2024). Revised implementation of the Green-Ampt infiltration method in TELEMAC-2D. Proceedings of the XXXth TELEMAC User Conference, Chambéry. <a class="reference external" href="https://hdl.handle.net/20.500.11970/114347">https://hdl.handle.net/20.500.11970/114347</a></p></li>
+<li><p>Hinterberger, C., Fröhlich, J. and Rodi, W. (2007). Three-dimensional and depth-averaged large-eddy simulations of some shallow water flows. Journal of Hydraulic Engineering, 133(8), 857-872.</p></li>
+<li><p>Toro, E. F., Spruce, M. and Speares, W. (1994). Restoration of the contact surface in the HLL-Riemann solver. Shock Waves, 4(1), 25-34.</p></li>
+</ul>
+<p>Die vollständigen Referenzen von Travert et al. (2022) und Sadeghi et al. (2024) sind in <a class="reference internal" href="../usage/hydrology-simulations.html#help-hydrology"><span class="std std-ref">Hydrologie</span></a>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="Simulationsmaschinen" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Zurück</a>
+        <a href="openfoam.html" class="btn btn-neutral float-right" title="OpenFOAM" accesskey="n" rel="next">Weiter <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Sebastian Schwindt.</p>
+  </div>
+
+  Erstellt mit <a href="https://www.sphinx-doc.org/">Sphinx</a> mit einem
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    bereitgestellt von <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

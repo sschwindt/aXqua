@@ -58,7 +58,7 @@ Installing the simulation software (:doc:`../installation/simulation-software`):
    * - ``axqua install plan telemac``
      - Show what the installation would do, which system packages are missing, and the command that installs them. Nothing is changed. The other programs are ``openfoam`` and ``postprocessors``.
    * - ``axqua install start telemac``
-     - Start the installation as a process of its own and enter the result in the profile. Add ``--foreground`` to follow the installation in the terminal. ``--folder`` selects the installation folder. For ``openfoam`` and ``postprocessors``, ``--no-visit`` leaves VisIt out.
+     - Start the installation as a process of its own and enter the result in the profile. Add ``--foreground`` to follow the installation in the terminal. ``--folder`` selects the installation folder. For ``openfoam`` and ``postprocessors``, ``--no-visit`` leaves VisIt out. For ``openfoam``, ``--openfoam-version v2606`` selects the release of OpenFOAM (v2406 by default, :ref:`engines-openfoam-releases`). ``--reinstall replace`` removes an earlier installation in the folder first; with ``--replaces <folder>`` it removes the earlier installation in that folder instead, for example an OpenFOAM of another release.
    * - ``axqua install status telemac --tail 20``
      - Show the state of the installation and the last lines of its log.
    * - ``axqua install cancel telemac``

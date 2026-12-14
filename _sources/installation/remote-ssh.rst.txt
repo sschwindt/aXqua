@@ -6,7 +6,7 @@ Installation over ssh without administrator rights
 This page installs aXqua on a remote Linux computer of the Debian family (Debian 12, Ubuntu 24.04, Linux Mint 22, or a newer release of them) through ``ssh``, for a user without administrator rights (no ``sudo``). Everything is installed into the home folder of that user. The page assumes that:
 
 * QGIS 3.44 or newer is installed on the remote computer,
-* an administrator has installed the system packages that aXqua and the simulation software require (compilers, MPI, graphics libraries), or can be asked to install them, and
+* an administrator has installed the system packages that aXqua and the simulation software require (compilers, MPI, graphics libraries; the lists are in :ref:`install-system-packages`), or can be asked to install them, and
 * the ``ssh`` server of the remote computer allows X forwarding, so that the windows of programs on the remote computer open on the local screen.
 
 Replace ``<user>`` and ``<host>`` with the user name and the name or IP address of the remote computer. Every block of commands is typed into the terminal of the ``ssh`` connection, unless the text says otherwise.
@@ -48,7 +48,7 @@ The home folder needs a few GB for Miniforge and aXqua (several more for the Bay
 
    for lib in libGLU.so.1 libGL.so.1 libXrender.so.1 libXcursor.so.1 libXfixes.so.3 libXext.so.6 libXft.so.2 libfontconfig.so.1 libXinerama.so.1 libgomp.so.1; do /sbin/ldconfig -p | grep -qF "$lib" || echo "missing: $lib"; done
 
-``ldconfig`` is called with its folder ``/sbin`` because on Debian that folder is not on the search path of a user without administrator rights, and a plain ``ldconfig`` would report ``command not found``. If a library is missing, ask the administrator to install the packages named in :doc:`qgis-plugin` (box *Linux computers without a desktop*).
+``ldconfig`` is called with its folder ``/sbin`` because on Debian that folder is not on the search path of a user without administrator rights, and a plain ``ldconfig`` would report ``command not found``. If a library is missing, ask the administrator to install the graphics libraries of gmsh listed in :ref:`install-system-packages`.
 
 Install the aXqua program (backend)
 -----------------------------------

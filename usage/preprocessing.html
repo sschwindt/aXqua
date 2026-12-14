@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/usage/preprocessing.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=b51e6972"></script>
+      <script src="../_static/documentation_options.js?v=1166ed6b"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -59,6 +59,13 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../index.html">Purpose</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../installation/index.html">Installation &amp; Configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../installation/requirements.html">Requirements</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#hardware">Hardware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#linux">Linux</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#windows">Windows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#system-packages-for-administrators">System packages for administrators</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../installation/qgis-plugin.html">QGIS plugin</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-qgis">Install QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-the-axqua-plugin-qgis">Install the aXqua plugin (QGIS)</a></li>
@@ -173,9 +180,29 @@
 <li class="toctree-l3"><a class="reference internal" href="batch-processing.html#sequences-with-the-qgis-model-designer">Sequences with the QGIS model designer</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="simulation-engines.html">Simulation engines</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="simulation-engines.html#telemac">TELEMAC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="simulation-engines.html#openfoam">OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../engines/index.html">Simulation Engines</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite elements and finite volumes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">The finite-volume scheme</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC as released and the patched TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#turbulence-models-in-finite-volumes">Turbulence models in finite volumes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#wall-friction-in-finite-volumes">Wall friction in finite volumes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D and 3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-on-the-gpu">Finite volumes on the GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-mode">Hydrology mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#green-ampt-infiltration">Green-Ampt infiltration</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../engines/openfoam.html">OpenFOAM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#a-mesh-that-follows-the-riverbed">A mesh that follows the riverbed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow and outflow boundaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">The stage-discharge outflow of the BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">The rigid lid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Olsen’s sediment solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">OpenFOAM releases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-the-gpu">interFoam on the GPU</a></li>
 </ul>
 </li>
 </ul>
@@ -474,7 +501,7 @@
 <section id="telemac-choices">
 <span id="preprocessing-telemac-choices"></span><h2>TELEMAC choices<a class="headerlink" href="#telemac-choices" title="Link to this heading"></a></h2>
 <p>Two choices of the <code class="docutils literal notranslate"><span class="pre">hydrodynamics</span></code> block affect how TELEMAC solves the flow equations. Both have defaults that are suited for most rivers, lakes and reservoirs.</p>
-<p><strong>Numerical method.</strong> A new case computes with finite volumes (<code class="docutils literal notranslate"><span class="pre">finite_volumes:</span> <span class="pre">true</span></code>), on the processor cores in parallel. They are more robust for flows that change between subcritical and supercritical conditions, for example at a hydraulic jump, and they conserve the water volume exactly, but they need many more time steps than the finite elements (<a class="reference internal" href="simulation-engines.html#engines-telemac-fv"><span class="std std-ref">Finite volumes in TELEMAC-2D</span></a>). With <code class="docutils literal notranslate"><span class="pre">finite_volumes:</span> <span class="pre">false</span></code>, or in a case file that does not name the setting, TELEMAC uses finite elements, which the water temperature requires. With TELEMAC as released, the finite volumes accept only a constant turbulent viscosity; TELEMAC installed by aXqua runs every turbulence model with them (<a class="reference internal" href="../installation/simulation-software.html#install-telemac-axqua-changes"><span class="std std-ref">aXqua’s changes to TELEMAC</span></a>).</p>
+<p><strong>Numerical method.</strong> A new case computes with finite volumes (<code class="docutils literal notranslate"><span class="pre">finite_volumes:</span> <span class="pre">true</span></code>), on the processor cores in parallel. They are more robust for flows that change between subcritical and supercritical conditions, for example at a hydraulic jump, and they conserve the water volume exactly, but they need many more time steps than the finite elements (<a class="reference internal" href="../engines/telemac.html#engines-telemac-fv"><span class="std std-ref">Finite elements and finite volumes</span></a>). With <code class="docutils literal notranslate"><span class="pre">finite_volumes:</span> <span class="pre">false</span></code>, or in a case file that does not name the setting, TELEMAC uses finite elements, which the water temperature requires. With TELEMAC as released, the finite volumes accept only a constant turbulent viscosity; TELEMAC installed by aXqua runs every turbulence model with them (<a class="reference internal" href="../installation/simulation-software.html#install-telemac-axqua-changes"><span class="std std-ref">aXqua’s changes to TELEMAC</span></a>).</p>
 <p><strong>Turbulence model.</strong> A depth-averaged model cannot resolve eddies smaller than the water depth. These eddies are three-dimensional, and in a river most of them are generated at the bed. What a fine mesh can resolve are horizontal eddies from the size of the depth upward, for example in the shear layer at the edge of a gravel bar. With <code class="docutils literal notranslate"><span class="pre">turbulence_model:</span> <span class="pre">auto</span></code>, aXqua therefore compares the size of the channel cells with the water depth:</p>
 <ul class="simple">
 <li><p>Where the cells are larger than the depth, no eddy is resolved, and aXqua selects the k-epsilon model. In TELEMAC, this model includes the turbulence generated at the bed, and its eddy viscosity does not depend on the cell size. On a bed that wets and dries, TELEMAC computes the eddy viscosity of this model also at nodes with almost no water, where it can grow without bound and destabilize the run. The same holds where the run starts: it begins without turbulence, and the turbulent kinetic energy can grow far faster than its dissipation follows. aXqua therefore writes a Fortran routine into <code class="docutils literal notranslate"><span class="pre">user_fortran/</span></code> that resets the turbulence at nodes shallower than 2 cm (<code class="docutils literal notranslate"><span class="pre">keps_shallow_depth</span></code>), as TELEMAC’s other turbulence models do, and keeps the turbulent length scale below the water depth (<code class="docutils literal notranslate"><span class="pre">keps_length_limit</span></code>). In a steady river flow, the length scale is far below the depth, so that the limit does not change the result.</p></li>

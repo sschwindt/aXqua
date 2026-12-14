@@ -1,0 +1,629 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="de" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anforderungen &mdash; aXqua</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../_static/axqua.css?v=bf862e3e" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.ico"/>
+    <link rel="canonical" href="https://axqua.eu/de/installation/requirements.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=6c193661"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
+      <script>let toggleHintHide = 'Klicken zum Ausblenden';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../_static/translations.js?v=9bf55d28"></script>
+      <script src="../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script src="../_static/video-embed.js?v=830180e0"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Stichwortverzeichnis" href="../genindex.html" />
+    <link rel="search" title="Suche" href="../search.html" />
+    <link rel="next" title="QGIS Plugin" href="qgis-plugin.html" />
+    <link rel="prev" title="Installation &amp; Konfiguration" href="index.html" /> 
+<!-- axqua-i18n --><link rel="alternate" hreflang="en" href="https://axqua.eu/installation/requirements.html"><link rel="alternate" hreflang="de" href="https://axqua.eu/de/installation/requirements.html"><link rel="alternate" hreflang="fr" href="https://axqua.eu/fr/installation/requirements.html"><link rel="alternate" hreflang="x-default" href="https://axqua.eu/installation/requirements.html"><link rel="stylesheet" href="../../_i18n/lang.css"><script src="../../_i18n/lang.js" data-lang="de" data-root="../../" data-page="installation/requirements.html"></script></head>
+
+<body class="wy-body-for-nav"><details class="axqua-lang"><summary title="Language / Sprache / Langue" aria-label="Language / Sprache / Langue"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/></svg><span>DE</span></summary><ul role="menu"><li><a href="../../installation/requirements.html" hreflang="en" lang="en" data-axqua-lang="en">English</a></li><li><strong aria-current="true" lang="de">Deutsch</strong></li><li><a href="../../fr/installation/requirements.html" hreflang="fr" lang="fr" data-axqua-lang="fr">Français</a></li></ul></details> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            aXqua
+              <img src="../_static/aXqua-icon-reduced.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Dokumentation durchsuchen" aria-label="Dokumentation durchsuchen" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../index.html">Zweck</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Installation &amp; Konfiguration</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Anforderungen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#hardware">Hardware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#linux">Linux</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#windows">Windows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#system-packages-for-administrators">Systempakete für Administratoren</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="qgis-plugin.html">QGIS Plugin</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="qgis-plugin.html#install-qgis">Installieren Sie QGIS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="qgis-plugin.html#install-the-axqua-plugin-qgis">Installieren Sie das aXqua Plugin (QGIS)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="qgis-plugin.html#install-the-axqua-program-backend">Installieren Sie das aXqua Programm (Backend)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="qgis-plugin.html#upgrade-the-backend">Upgrade der Backend</a></li>
+<li class="toctree-l3"><a class="reference internal" href="qgis-plugin.html#install-from-the-source-code-development">Installieren aus dem Quellcode (Entwicklung)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="qgis-plugin.html#connect-the-plugin-to-the-axqua-program">Verbinden Sie das Plugin mit dem aXqua Programm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="qgis-plugin.html#find-the-path-of-the-installed-program">Finden Sie den Pfad des installierten Programms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="qgis-plugin.html#axqua-panel-layout">aXqua Panel Layout</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="simulation-software.html">Simulationssoftware</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="simulation-software.html#installation-wizards-short-version">Installationsassistenten (Kurzfassung)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="simulation-software.html#user-rights">Nutzerrechte</a></li>
+<li class="toctree-l3"><a class="reference internal" href="simulation-software.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="simulation-software.html#openfoam">OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="plugin-setup.html">Plugin Setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="plugin-setup.html#plugin-profile">Plugin-Profil</a></li>
+<li class="toctree-l3"><a class="reference internal" href="plugin-setup.html#define-solver-bindings">Definieren Sie Solver Bindungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="plugin-setup.html#job-execution">Ausführung des Auftrags</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="postprocessors.html">Postprozessoren</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="postprocessors.html#visit">VisIt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="postprocessors.html#paraview">Paraview</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="remote-ssh.html">Installation über ssh ohne Administratorrechte</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="remote-ssh.html#connect-with-x-forwarding">Verbindung mit X Weiterleitung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="remote-ssh.html#check-the-remote-computer">Überprüfen Sie den Remote-Computer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="remote-ssh.html#install-the-axqua-program-backend">Installieren Sie das aXqua Programm (Backend)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="remote-ssh.html#install-the-axqua-plugin">Installieren Sie das aXqua Plugin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Halten Sie Jobs, die nach dem Schließen der Verbindung laufen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="remote-ssh.html#install-the-simulation-software">Installieren der Simulationssoftware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="remote-ssh.html#check-the-installation">Überprüfen Sie die Installation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/index.html">Nutzung</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../usage/case-setup.html">aXqua Fall Setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#project-settings">Projekteinstellungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#geodata">Geodaten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#liquid-boundaries">Offene Ränder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#initial-conditions">Ausgangsbedingungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#mesh-configuration">Rechennetzkonfiguration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#wall-roughness">Wandrauheit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydraulic-simulation">Hydraulische Simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydrology">Hydrologie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#morphodynamic-simulation">Morphodynamische Simulation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/preprocessing.html">Preprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#axqua-workflow">aXqua Workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#meshing">Maschen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#pre-processing-checkup">Überprüfung vor der Verarbeitung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#telemac-choices">TELEMAC-Entscheidungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#openfoam-choices">OpenFOAM-Auswahl</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/hydraulic-simulations.html">Hydraulische Simulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua Warm-up Konzept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC Trockenläufe 2D/3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC-Hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#temperature-dynamics">Temperaturdynamik</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#openfoam">OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/mesh-convergence.html">Netzkonvergenz</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#mesh-study-setup">Rechennetz-Studienaufbau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#run-mesh-convergence-study">Lauf Netzkonvergenzstudie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#study-report">Studienbericht</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/morphodynamic-simulations.html">Morphodynamische Simulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#concept">Konzept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#telemac-gaia-setup">Einrichtung von TELEMAC-GAIA</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#openfoam-setup">OpenFOAM Setup</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/hydrology-simulations.html">Hydrologie</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#concept">Konzept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#case-setup">Fallaufbau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#data-setup">Datenaufbau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#wind-and-evaporation">Wind und Verdunstung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#boundaries-and-outlet">Ränder und Auslass</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#sediment-transport">Sedimenttransport</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#preprocessing">Preprocessing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#run-and-results">Lauf und Ergebnisse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#mesh-resolution-calibration-and-limits">Netzauflösung, Kalibrierung und Limits</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/calibration-validation.html">Kalibrierung und Validierung</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#introduction-to-bayesian-calibration">Einführung in die Bayessche Kalibrierung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#ground-truth-data-setup">Einrichtung von Referenzdaten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#bayesian-calibration-validation-setup">Bayessche Kalibrierung und Validierung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#run-hydrobayescal">Lauf HydroBayesCal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#quality-analysis">Qualitätsanalyse</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/postprocessing.html">Postprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#qgis-map-generation">QGIS-Kartenerzeugung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#paraview">Paraview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#visit">VisIt</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/batch-processing.html">Batch-processing (visuelle Automatisierung)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#a-sequence-of-steps">Eine Abfolge von Schritten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: Jobs gehen ohne QGIS weiter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequenzen mit dem QGIS Model Designer</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../engines/index.html">Simulationsmaschinen</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite Elemente und endliche Volumen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">Das endliche Volumensystem</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC veröffentlicht und das gepatchte TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#turbulence-models-in-finite-volumes">Turbulenzmodelle in endlichen Volumina</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#wall-friction-in-finite-volumes">Wandreibung in endlichen Volumina</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D und 3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-on-the-gpu">Finite Volumen auf der GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-mode">Hydrologischer Modus</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#green-ampt-infiltration">Grün-Ampt-Infiltration</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../engines/openfoam.html">OpenFOAM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#a-mesh-that-follows-the-riverbed">Ein Rechennetz, das der Flusssohle folgt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#inflow-and-outflow-boundaries">Zufluss und Ausflussränder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">Der Ausfluss mit Abflusskurve des BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">Der starre Deckel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Olsens Sediment Solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">OpenFOAM veröffentlicht</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-the-gpu">interFoam auf der GPU</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../automation/index.html">Automatisierung &amp; Terminal Nutzung</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../automation/terminal-syntax.html">Terminalsyntax</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#open-a-terminal">Öffnen Sie ein Terminal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#commands">Befehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#options-for-scripts">Optionen für Skripte</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#scripts-in-the-case-folder">Skripte im Fall Ordner</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (Kopflos)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#jobs">Arbeitsplätze</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#monitor-and-control-jobs">Überwachungs- und Kontrollaufgaben</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#sequences-of-jobs">Sequenzen von Arbeitsplätzen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#how-jobs-are-detached">Wie Jobs losgelöst werden</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../code/index.html">Codedokumentation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../code/structure-uml.html">Allgemeine Struktur &amp; UML</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#design-rules">Entwurfsregeln</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#packages">Packungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#capabilities">Kapazitäten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#licenses">Lizenzen</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/configuration.html">Konfiguration</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.config">Fallbeschreibung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.casefile">Falldatei-Typ</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.schema">Klassifizierung der Einstellungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.schema_meta">Tabelle der Einstellungen für Formulare</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.casecheck">Kontrolle eines Falls</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#profile-of-the-computer">Profil des Computers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.diagnostics">Kontrollergebnisse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.errors">Fehlerarten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.machine">Standort der Simulationssoftware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.environment">Umgebungen der Simulationscodes</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/core.html">Solver-Agnostischer Kern</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.geodata">Geodaten und Raster</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.boundaries">Ränder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.structures">Strukturen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.surfaces">Gelände von CAD-Oberflächen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.selafin">SELAFIN-Dateiformat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.examples">Beispielfälle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#capabilities-and-backend-registry">Fähigkeiten und Backend Registry</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/telemac.html">TELEMAC Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.pipeline">Aufbausequenz</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.mesh">Rechennetz und Rechennetz Qualität</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.boundary">Randbedingungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.steering">Akten über Lenkung und Reibung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.sortie">Bewertung von Läufen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.threed">TELEMAC-3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.unsteady">Unterschiedlicher Abfluss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.gainlose">Austausch mit einem porösen Körper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.backend">Backend Adapter</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/openfoam.html">OpenFOAM Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.polymesh">Rechennetz</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.hotstart">Ausgangszustand aus einem TELEMAC-Ergebnis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.dicts">Wörterbücher und Fall Assembly</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Lauf und Bewertung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Kalibrierung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Einphasige freie Oberfläche</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Feinsediment über einem Festbett</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend Adapter</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/workflow.html">Workflow, Studien und Kalibrierung</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.dem">Gelände</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.hydraulics">Abflussdaten und Abflusskurven</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.ground_truth">Feldmessungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.workflow">Gemeinsame Schritte der Fall-Skripte</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.convergence">Netzkonvergenzstudie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.vertical_convergence">Studie der vertikalen Layer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.calibration">Kalibrierung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.validation">Validierung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.progress">Fortschrittsanzeige und -protokollierung</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/jobs.html">Jobsystem</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.model">Stellenbeschreibung und Speicherung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.procs">Prozesse und Staatenabstimmung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.profiles">SolverProfile</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.events">Fortschrittsereignisse und Protokolle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.submit">Einreichung und Ausführung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.launcher">Abgestellte Trägerraketen</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/install.html">Installation der Simulationssoftware</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.host">Betriebssystem</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.recipes">Installation Pläne</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.telemac_examples">Beispiel Fälle von TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.runner">Ausführen eines Installation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/postprocessing.html">Postprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.dataset">Beschreibung des Ergebnisses</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.scenes">Zahlen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.visit">VisIt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.selafin_vtk">Export von TELEMAC-Ergebnissen</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/cli.html">Kommandozeile</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.cli">Fallbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.jobcli">Auftragsbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.profilecli">Profilbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.installcli">Installation Befehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.exportcli">Ausfuhrbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.casecli">Falldatei-Befehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.examplecli">Beispiel Fallbefehle</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/plugin.html">QGIS Plugin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../code/build-docs.html">Aufbau der Dokumentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/build-docs.html#languages-and-publication">Sprachen und Veröffentlichung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/build-docs.html#rules-for-the-structure">Vorschriften für die Struktur</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting/index.html">Fehlerbehebung</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/tips-logfiles.html">Allgemeine Tipps &amp; Logfiles</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#tips">Tipps</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#logfiles">Logfiles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#freeing-disk-space">Freigeben des Scheibenraums</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#reporting-a-problem">Melden eines Problems</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/warnings.html">Warnmeldungen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#case-file">Falldatei</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#preprocessing">Preprocessing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#simulations">Simulationen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#check-of-a-case">Kontrolle eines Falls</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#hydrology-checkup">Hydrologieprüfung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#profile-of-this-computer">Profil dieses Computers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#installation-of-the-simulation-software">Installation der Simulationssoftware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#simulation-software">Simulationssoftware</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/errors.html">Fehlermeldungen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#installation">Installation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#installation-of-the-simulation-software">Installation der Simulationssoftware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#check-of-a-case">Kontrolle eines Falls</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#hydrology-checkup">Hydrologieprüfung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#profile-of-this-computer">Profil dieses Computers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#case-file">Falldatei</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#preprocessing-and-simulations">Preprocessing und Simulationen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#jobs">Arbeitsplätze</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#plugin">Plugin</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../license.html">Lizenz und Disclaimer</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#license">Lizenz</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#disclaimer">Disclaimer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#third-party-software">Drittsoftware</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">aXqua</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Installation &amp; Konfiguration</a></li>
+      <li class="breadcrumb-item active">Anforderungen</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/installation/requirements.rst.txt" rel="nofollow"> Quelltext anzeigen</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody"><div class="axqua-mt-note" role="note"><button type="button" aria-label="Hinweis schließen" title="Hinweis schließen">&times;</button>Diese Seite wurde maschinell aus dem Englischen übersetzt und kann Fehler enthalten. <a href="../../installation/requirements.html" hreflang="en" lang="en" data-axqua-lang="en">Englisches Original</a></div>
+             
+  <section id="requirements">
+<span id="install-requirements"></span><h1>Anforderungen<a class="headerlink" href="#requirements" title="Link to this heading"></a></h1>
+<p>Diese Seite listet auf, was ein Computer benötigt, bevor aXqua und seine Simulationssoftware installiert sind, unter Linux und unter Windows, und welche Schritte einen Administrator benötigen. Alles, was hier als Schritt eines Administrators nicht genannt wird, wird vom Benutzer in den Home-Ordner installiert, ohne Administratorrechte.</p>
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-text">Was läuft, wo</span><a class="headerlink" href="#id2" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 28.0%" />
+<col style="width: 36.0%" />
+<col style="width: 36.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Teil</p></th>
+<th class="head"><p>Linux</p></th>
+<th class="head"><p>Windows</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>QGIS 3.44 oder neuer, mit dem aXqua Plugin</p></td>
+<td><p>QGIS der Verteilung oder <a class="reference external" href="https://qgis.org/download/">qgis.org</a></p></td>
+<td><p>QGIS von <a class="reference external" href="https://qgis.org/download/">qgis.org</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>aXqua Programm (Python 3.10 oder neuer)</p></td>
+<td><p>eine Python-Umgebung im Home-Ordner (<a class="reference internal" href="qgis-plugin.html"><span class="doc">QGIS Plugin</span></a>)</p></td>
+<td><p>eine Miniforge-Umgebung im Benutzerordner</p></td>
+</tr>
+<tr class="row-even"><td><p>TELEMAC v9.1.2</p></td>
+<td><p>Debian 12, Ubuntu 24.04, Linux Mint 22 und ihre neueren Versionen</p></td>
+<td><p>in WSL 2, oder in Windows selbst gebaut</p></td>
+</tr>
+<tr class="row-odd"><td><p>OpenFOAM v2406 oder v2606 (optional)</p></td>
+<td><p>Debian 12, Ubuntu 22.04, Ubuntu 24.04, Linux Mint 22 und ihre neueren Versionen</p></td>
+<td><p>nur in WSL 2</p></td>
+</tr>
+<tr class="row-even"><td><p>ParaView und VisIt (optional)</p></td>
+<td><p>installiert von einem Assistenten</p></td>
+<td><p>Windows-Programme von ihren Websites</p></td>
+</tr>
+<tr class="row-odd"><td><p>Compiler für die Grafikkarte (optional)</p></td>
+<td><p>installiert von einem Assistenten in den Home-Ordner</p></td>
+<td><p>nicht getestet unter Windows</p></td>
+</tr>
+</tbody>
+</table>
+<section id="hardware">
+<h2>Hardware<a class="headerlink" href="#hardware" title="Link to this heading"></a></h2>
+<ul>
+<li><p><strong>Processor:</strong> 64-bit x86 (Intel oder AMD). Das OpenFOAM Installationsprogramm und das VisIt baut nur für diese Architektur. Das Beispiel Fälle von aXqua laufen auf einem Laptop mit 16 GB Speicher; größere Rechennetze benötigen proportional mehr Speicher.</p></li>
+<li><p><strong>Speicher zum Kompilieren:</strong> ca. 2 GB pro Kompilierungsprozess. Die Assistenten wählen die Anzahl der Prozesse aus dem Speicher des Computers (<em>Processes for compiling</em>).</p></li>
+<li><p><strong>Freier Speicherplatz</strong>, gemessen unter Linux:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 50.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Installation</p></th>
+<th class="head"><p>Raum</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Python Umgebung von aXqua mit der Kalibrierung (HydroBayesCal, PyTorch für den Prozessor)</p></td>
+<td><p>etwa 3 GB</p></td>
+</tr>
+<tr class="row-odd"><td><p>TELEMAC mit den Eingabedateien seines Beispiels Fälle (Standardeinstellung)</p></td>
+<td><p>ca. 2,5 GB, 5 GB mit allen Beispieldateien</p></td>
+</tr>
+<tr class="row-even"><td><p>Olsens Solver und der Ausflussrand des BAW auf einem bestehenden OpenFOAM</p></td>
+<td><p>etwa 0,3 GB</p></td>
+</tr>
+<tr class="row-odd"><td><p>OpenFOAM aus seinem Quellcode kompiliert</p></td>
+<td><p>mindestens 15 GB frei während des Builds, 20 GB empfohlen</p></td>
+</tr>
+<tr class="row-even"><td><p>OpenFOAM für die Grafikkarte</p></td>
+<td><p>ca. 25 GB zusätzlich</p></td>
+</tr>
+<tr class="row-odd"><td><p>VisIt 3.5.0</p></td>
+<td><p>2 GB (ein Download von 600 MB)</p></td>
+</tr>
+<tr class="row-even"><td><p>Compiler für die Grafikkarte</p></td>
+<td><p>NVIDIA HPC SDK 6.2 GB (Treiber 580 oder neuer) oder 14.6 GB (Treiber 525 bis 579), AMD amdflang 2.4 GB</p></td>
+</tr>
+</tbody>
+</table>
+</li>
+<li><p><strong>Graphics-Karte (optional):</strong> eine NVIDIA-Karte mit einem Treiber der Version 525 oder neuer, oder eine AMD-Karte der Familien, die AMD’s amdflang unterstützt (<a class="reference internal" href="simulation-software.html#install-gpu-compiler"><span class="std std-ref">Compiler für die GPU</span></a>). aXqua berechnet auf den Prozessorkernen, es sei denn, ein Fall sagt etwas anderes; eine Grafikkarte ist nie erforderlich.</p></li>
+</ul>
+</section>
+<section id="linux">
+<h2>Linux<a class="headerlink" href="#linux" title="Link to this heading"></a></h2>
+<p><strong>Verteilungen.</strong> Die Installationsassistenten führen die Installationsprogramm-Skripte für drei Basissysteme aus. Welche Programme ein Basissystem erhält:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 22.0%" />
+<col style="width: 22.0%" />
+<col style="width: 22.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Basissystem</p></th>
+<th class="head"><p>TELEMAC</p></th>
+<th class="head"><p>OpenFOAM</p></th>
+<th class="head"><p>ParaView und VisIt</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Debian 12</p></td>
+<td><p>Ja.</p></td>
+<td><p>Ja.</p></td>
+<td><p>Ja.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Ubuntu 24.04 und Linux Mint 22</p></td>
+<td><p>Ja.</p></td>
+<td><p>Ja.</p></td>
+<td><p>Ja.</p></td>
+</tr>
+<tr class="row-even"><td><p>Ubuntu 22.04</p></td>
+<td><p>kein Installationsprogramm Script</p></td>
+<td><p>Ja.</p></td>
+<td><p>Ja.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Eine neuere Version von Debian, Ubuntu oder Linux Mint, wie Debian 13, Ubuntu 26.04 oder Linux Mint 23, verwendet die Skripte der neuesten dieser Basissysteme seiner Familie, und die <em>Check</em> Registerkarte des Assistenten sagt so (<a class="reference internal" href="../troubleshooting/warnings.html#axqua-install-newer-system"><span class="std std-ref">... is newer than the releases the installers were written for, so the installer of ... is used</span></a>). Die Paketlisten wurden gegen Debian 13 und Ubuntu 26.04 überprüft. Eine weitere Distribution, die auf einer dieser erstellt wird, wählt das Basissystem unter <em>Further settings</em> an der <em>Settings</em> Registerkarte. Distributionen außerhalb der Debian-Familie (Fedora, openSUSE, Arch) haben keine Installationsprogramm-Skripte: Dort verwendet aXqua eine bestehende Installation von TELEMAC oder OpenFOAM (<a class="reference internal" href="simulation-software.html#setup-existing-telemac"><span class="std std-ref">bestehende TELEMAC</span></a>, <a class="reference internal" href="simulation-software.html#setup-existing-openfoam"><span class="std std-ref">bestehende OpenFOAM</span></a>).</p>
+<p><strong>Was braucht ein Administrator auf Linux</strong> (die komplette Liste):</p>
+<ol class="arabic simple">
+<li><p>QGIS installieren, es sei denn, es ist bereits installiert.</p></li>
+<li><p>Installieren der Systempakete, die ein Assistent als vermisst auflistet, mit einem <code class="docutils literal notranslate"><span class="pre">apt-get</span></code> Befehl per Assistent (<a class="reference internal" href="#install-system-packages"><span class="std std-ref">Systempakete für Administratoren</span></a>). Der Assistent berechnet, welche Pakete fehlen und zeigt nur diese.</p></li>
+<li><p>Nur für eine Installation für <em>All users of this computer</em>: je zwei Schritte Installation, vor und nach dem Aufbau, bitte um das Passwort (<a class="reference internal" href="simulation-software.html#install-user-rights"><span class="std std-ref">Benutzerrechte</span></a>). <em>Me only</em>, der Standard, braucht keinen Administrator.</p></li>
+<li><p>Optional speichert ein verpacktes OpenFOAM von OpenCFD die Stunden, OpenFOAM zu kompilieren: <code class="docutils literal notranslate"><span class="pre">openfoam2406-default</span></code> oder <code class="docutils literal notranslate"><span class="pre">openfoam2606-default</span></code> aus dem Repository von OpenCFD (<a class="reference external" href="https://develop.openfoam.com/Development/openfoam/-/wikis/precompiled/debian">Installation Anweisungen von OpenCFD</a>).</p></li>
+<li><p>Optional der Treiber der Grafikkarte. aXqua installiert niemals einen Treiber.</p></li>
+</ol>
+<p>Alles andere (das aXqua-Programm, TELEMAC, Olsen’s Solver, die Ausflussrand des BAW, VisIt, der Compiler für die Grafikkarte) wird vom Benutzer in die Home-Ordner installiert. Ein Computer ohne Administratorrechte ist unter <a class="reference internal" href="remote-ssh.html"><span class="doc">Installation über ssh ohne Administratorrechte</span></a> beschrieben.</p>
+</section>
+<section id="windows">
+<h2>Windows<a class="headerlink" href="#windows" title="Link to this heading"></a></h2>
+<p><strong>System.</strong> Windows 10 (Version 2004 oder neuer) oder Windows 11, 64-Bit. QGIS, das Plugin und das aXqua Programm laufen in Windows. Das aXqua-Programm geht in eine Python-Umgebung von <a class="reference external" href="https://github.com/conda-forge/miniforge">Miniforge</a>, die ohne Administratorrechte für den Benutzer installiert. Der Aufbau von TELEMAC in Windows selbst nimmt seine Compiler aus dem gleichen Miniforge, so dass diese Route aXqua mit Miniforge installiert benötigt.</p>
+<p><strong>TELEMAC</strong> läuft auf zwei Arten:</p>
+<ul class="simple">
+<li><p><strong>Erbaut in Windows selbst</strong>, im Benutzerordner, ohne Administrator und ohne WSL (<a class="reference internal" href="simulation-software.html#setup-telemac-windows-native"><span class="std std-ref">TELEMAC auf Windows gebaut</span></a>). Der Assistent lädt die Compiler (ein paar hundert MB) und für Parallelläufe MS-MPI und METIS in den Installationsordner herunter; nichts ist in Windows registriert.</p></li>
+<li><p><strong>Inside WSL 2</strong> (Windows Subsystem für Linux), wie unter Linux.</p></li>
+</ul>
+<p><strong>OpenFOAM läuft nur innerhalb von WSL 2.</strong> <strong>ParaView und VisIt</strong> sind Windows-Programme unter Windows: Installieren Sie sie von ihren Websites (das ZIP-Archiv von ParaView benötigt keinen Administrator) und geben Sie sie in das Profil ein (<a class="reference internal" href="postprocessors.html"><span class="doc">Postprozessoren</span></a>).</p>
+<p><strong>Was braucht ein Administrator unter Windows</strong> (die komplette Liste):</p>
+<ol class="arabic simple">
+<li><p>QGIS mit seinem Installationsprogramm installieren.</p></li>
+<li><p>Einmal WSL 2 einrichten, die nur OpenFOAM und TELEMAC innerhalb der WSL benötigen: <code class="docutils literal notranslate"><span class="pre">wsl</span> <span class="pre">--install</span> <span class="pre">-d</span> <span class="pre">Ubuntu-24.04</span></code> in a Terminal mit Administratorrechten, dann ein Neustart, dann <em>Ubuntu</em> aus dem Startmenü, um einen Linux-Benutzer zu erstellen.</p></li>
+<li><p>Optional der Treiber der Grafikkarte.</p></li>
+</ol>
+<p>Innerhalb der WSL werden die Systempakete, die ein Assistent als root der Distribution installiert, die weder ein Passwort noch einen Administrator von Windows benötigt: <em>Run fixes</em> tut es.</p>
+</section>
+<section id="system-packages-for-administrators">
+<span id="install-system-packages"></span><h2>Systempakete für Administratoren<a class="headerlink" href="#system-packages-for-administrators" title="Link to this heading"></a></h2>
+<p>Die folgenden Pakete sind die der Installationsprogramm-Skripte in der Version, mit der diese Version von aXqua getestet wurde. Die <em>Check</em> Registerkarte jedes Assistenten vergleicht sie mit dem Computer und zeigt einen Befehl mit <strong>nur die fehlenden Pakete</strong> unter <em>REQUIRED USER ACTIONS in TERMINAL:</em>. <em>Run fixes</em> betreibt diesen Befehl mit dem Passwort-Dialog des Desktops und <em>Copy the command</em> kopiert ihn, um ihn beispielsweise an einen Administrator zu senden. Die folgenden Befehle installieren die vollständigen Listen, für einen Administrator, der einen Computer im Voraus vorbereitet. Auf einem Computer mit einem Desktop sind die meisten Bibliotheken bereits installiert.</p>
+<p><strong>Das Programm aXqua.</strong> <code class="docutils literal notranslate"><span class="pre">pip</span></code> installiert alles aXqua in seine Python-Umgebung. Drei Pakete des Betriebssystems werden insbesondere nur Fälle benötigt:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">python3-venv</span></code>, für eine Umgebung mit <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">-m</span> <span class="pre">venv</span></code> anstelle von Miniforge.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">git</span></code>, zur Installation von aXqua aus seinem Quellcode.</p></li>
+<li><p>die Grafikbibliotheken des Rechennetz-Generators gmsh, auf einem Computer ohne Desktop (ein Server, WSL), wo das erste Meshing sonst aufhört mit <code class="docutils literal notranslate"><span class="pre">libGLU.so.1:</span> <span class="pre">cannot</span> <span class="pre">open</span> <span class="pre">shared</span> <span class="pre">object</span> <span class="pre">file</span></code>:</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>--no-install-recommends<span class="w"> </span>libglu1-mesa<span class="w"> </span>libgl1<span class="w"> </span>libxrender1<span class="w"> </span>libxcursor1<span class="w"> </span>libxfixes3<span class="w"> </span>libxext6<span class="w"> </span>libxft2<span class="w"> </span>libfontconfig1<span class="w"> </span>libxinerama1<span class="w"> </span>libgomp1
+</pre></div>
+</div>
+<p><strong>TELEMAC auf Debian 12</strong> (Komppiler, MPI, MED, METIS, MUMPS und der Python der TELEMAC-Skripte):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>git<span class="w"> </span>git-lfs<span class="w"> </span>build-essential<span class="w"> </span>gfortran<span class="w"> </span>g++<span class="w"> </span>make<span class="w"> </span>m4<span class="w"> </span>python3<span class="w"> </span>python3-dev<span class="w"> </span>python3-venv<span class="w"> </span>python3-pip<span class="w"> </span>python3-numpy<span class="w"> </span>python3-scipy<span class="w"> </span>python3-matplotlib<span class="w"> </span>python3-mpi4py<span class="w"> </span>python3-h5py<span class="w"> </span>cmake<span class="w"> </span>openmpi-bin<span class="w"> </span>libopenmpi-dev<span class="w"> </span>libhdf5-dev<span class="w"> </span>hdf5-tools<span class="w"> </span>libmedc-dev<span class="w"> </span>libmed-dev<span class="w"> </span>libmedimport-dev<span class="w"> </span>libmed-tools<span class="w"> </span>libmetis-dev<span class="w"> </span>libmumps-dev<span class="w"> </span>libscalapack-openmpi-dev<span class="w"> </span>libblas-dev<span class="w"> </span>liblapack-dev<span class="w"> </span>wget<span class="w"> </span>curl
+</pre></div>
+</div>
+<p><strong>TELEMAC auf Ubuntu 24.04 und Linux Mint 22</strong>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>git<span class="w"> </span>git-lfs<span class="w"> </span>build-essential<span class="w"> </span>gfortran<span class="w"> </span>g++<span class="w"> </span>make<span class="w"> </span>m4<span class="w"> </span>python3<span class="w"> </span>python3-dev<span class="w"> </span>python3-venv<span class="w"> </span>python3-pip<span class="w"> </span>python3-numpy<span class="w"> </span>python3-scipy<span class="w"> </span>python3-matplotlib<span class="w"> </span>python3-mpi4py<span class="w"> </span>python3-h5py<span class="w"> </span>cmake<span class="w"> </span>file<span class="w"> </span>openmpi-bin<span class="w"> </span>libopenmpi-dev<span class="w"> </span>libhdf5-openmpi-dev<span class="w"> </span>libmedc-dev<span class="w"> </span>libmed-dev<span class="w"> </span>libmedimport-dev<span class="w"> </span>libmed-tools<span class="w"> </span>libmetis-dev<span class="w"> </span>libmumps-dev<span class="w"> </span>libscalapack-openmpi-dev<span class="w"> </span>libblas-dev<span class="w"> </span>liblapack-dev<span class="w"> </span>wget<span class="w"> </span>curl
+</pre></div>
+</div>
+<p>SALOME, die aXqua nicht benötigt, hat eine Liste von etwa 90 Assistenten-Paketen von sich; das fügt es nur hinzu, wenn ein SALOME-Archiv ausgewählt wird. Der Aufbau von TELEMAC für eine Grafikkarte braucht kein weiteres Paket: sein Compiler geht in den Home-Ordner (<a class="reference internal" href="simulation-software.html#install-gpu-compiler"><span class="std std-ref">Compiler für die GPU</span></a>).</p>
+<p><strong>OpenFOAM kompiliert aus seinem Quellcode</strong> (OpenFOAM, seine Drittbibliotheken, Olsens Solver und der Ausflussrand des BAW):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>--no-install-recommends<span class="w"> </span>build-essential<span class="w"> </span>autoconf<span class="w"> </span>autotools-dev<span class="w"> </span>cmake<span class="w"> </span>gawk<span class="w"> </span>gnuplot<span class="w"> </span>flex<span class="w"> </span>bison<span class="w"> </span>libfl-dev<span class="w"> </span>git<span class="w"> </span>wget<span class="w"> </span>ca-certificates<span class="w"> </span>libreadline-dev<span class="w"> </span>libncurses-dev<span class="w"> </span>zlib1g-dev<span class="w"> </span>libopenmpi-dev<span class="w"> </span>openmpi-bin<span class="w"> </span>libscotch-dev<span class="w"> </span>libptscotch-dev<span class="w"> </span>libfftw3-dev<span class="w"> </span>libboost-system-dev<span class="w"> </span>libboost-thread-dev<span class="w"> </span>libcgal-dev<span class="w"> </span>libgmp-dev<span class="w"> </span>libmpfr-dev<span class="w"> </span>libmpc-dev<span class="w"> </span>libmetis-dev
+</pre></div>
+</div>
+<p><strong>OpenFOAM, der bereits installiert ist</strong> (ein Paket von OpenCFD oder ein früherer Build): nur Olsens Solver und die Bibliothek des BAW werden kompiliert. Das Installationsprogramm prüft dann <code class="docutils literal notranslate"><span class="pre">git</span></code>,``gcc``,``g++``,``make``,``flex``,``bison``,``cmake`` und <code class="docutils literal notranslate"><span class="pre">mpirun</span></code>, welche diese Pakete bieten:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>--no-install-recommends<span class="w"> </span>build-essential<span class="w"> </span>flex<span class="w"> </span>bison<span class="w"> </span>cmake<span class="w"> </span>git<span class="w"> </span>openmpi-bin<span class="w"> </span>libopenmpi-dev
+</pre></div>
+</div>
+<p>Die <em>Check</em> Registerkarte listet in diesem Fall noch die Pakete der Erstellung von OpenFOAM auf und sagt, dass die meisten von ihnen nicht benötigt werden.</p>
+<p><strong>ParaView und VisIt</strong> (ParaView der Distribution und die Bibliotheken, die VisIt benötigt):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>--no-install-recommends<span class="w"> </span>paraview<span class="w"> </span>libsm6<span class="w"> </span>libice6<span class="w"> </span>fontconfig<span class="w"> </span>libfreetype6<span class="w"> </span>libxrender1<span class="w"> </span>libxcb-render0<span class="w"> </span>libxcb-render-util0<span class="w"> </span>libxcb-shape0<span class="w"> </span>libxcb-randr0<span class="w"> </span>libxcb-xfixes0<span class="w"> </span>libxcb-xkb1<span class="w"> </span>libxcb-sync1<span class="w"> </span>libxcb-shm0<span class="w"> </span>libxcb-icccm4<span class="w"> </span>libxcb-keysyms1<span class="w"> </span>libxcb-image0<span class="w"> </span>libxcb-util1<span class="w"> </span>libxcb-cursor0<span class="w"> </span>libxkbcommon0<span class="w"> </span>libxkbcommon-x11-0<span class="w"> </span>libx11-6<span class="w"> </span>libx11-xcb1<span class="w"> </span>libxext6<span class="w"> </span>libxfixes3<span class="w"> </span>libxi6<span class="w"> </span>libegl1<span class="w"> </span>libgl1<span class="w"> </span>libxml2
+</pre></div>
+</div>
+<p>Mit <em>ParaView only</em> wird das Paket <code class="docutils literal notranslate"><span class="pre">paraview</span></code> allein benötigt. Auf Ubuntu 26.04 heißt <code class="docutils literal notranslate"><span class="pre">libxml2</span></code> <code class="docutils literal notranslate"><span class="pre">libxml2-16</span></code> und es fehlt an der Bibliothek <code class="docutils literal notranslate"><span class="pre">libxml2.so.2</span></code>, die der VisIt-Bau von Ubuntu 24.04 benötigt; aXqua fügt diese Bibliothek in den Ordner VisIt selbst, ohne Administrator.</p>
+<p><strong>A verpackt OpenFOAM</strong> (optional, statt OpenFOAM zu kompilieren), nach dem Hinzufügen des Repositorys von OpenCFD wie seine Anweisungen beschreiben:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>openfoam2406-default<span class="w">    </span><span class="c1"># or: openfoam2606-default</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="Installation &amp; Konfiguration" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Zurück</a>
+        <a href="qgis-plugin.html" class="btn btn-neutral float-right" title="QGIS Plugin" accesskey="n" rel="next">Weiter <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Sebastian Schwindt.</p>
+  </div>
+
+  Erstellt mit <a href="https://www.sphinx-doc.org/">Sphinx</a> mit einem
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    bereitgestellt von <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

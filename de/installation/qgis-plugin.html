@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/de/installation/qgis-plugin.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=c861b278"></script>
+      <script src="../_static/documentation_options.js?v=6c193661"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -33,7 +33,7 @@
     <link rel="index" title="Stichwortverzeichnis" href="../genindex.html" />
     <link rel="search" title="Suche" href="../search.html" />
     <link rel="next" title="Simulationssoftware" href="simulation-software.html" />
-    <link rel="prev" title="Installation &amp; Konfiguration" href="index.html" /> 
+    <link rel="prev" title="Anforderungen" href="requirements.html" /> 
 <!-- axqua-i18n --><link rel="alternate" hreflang="en" href="https://axqua.eu/installation/qgis-plugin.html"><link rel="alternate" hreflang="de" href="https://axqua.eu/de/installation/qgis-plugin.html"><link rel="alternate" hreflang="fr" href="https://axqua.eu/fr/installation/qgis-plugin.html"><link rel="alternate" hreflang="x-default" href="https://axqua.eu/installation/qgis-plugin.html"><link rel="stylesheet" href="../../_i18n/lang.css"><script src="../../_i18n/lang.js" data-lang="de" data-root="../../" data-page="installation/qgis-plugin.html"></script></head>
 
 <body class="wy-body-for-nav"><details class="axqua-lang"><summary title="Language / Sprache / Langue" aria-label="Language / Sprache / Langue"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/></svg><span>DE</span></summary><ul role="menu"><li><a href="../../installation/qgis-plugin.html" hreflang="en" lang="en" data-axqua-lang="en">English</a></li><li><strong aria-current="true" lang="de">Deutsch</strong></li><li><a href="../../fr/installation/qgis-plugin.html" hreflang="fr" lang="fr" data-axqua-lang="fr">Français</a></li></ul></details> 
@@ -59,6 +59,13 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../index.html">Zweck</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Installation &amp; Konfiguration</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="requirements.html">Anforderungen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="requirements.html#hardware">Hardware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="requirements.html#linux">Linux</a></li>
+<li class="toctree-l3"><a class="reference internal" href="requirements.html#windows">Windows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="requirements.html#system-packages-for-administrators">Systempakete für Administratoren</a></li>
+</ul>
+</li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">QGIS Plugin</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#install-qgis">Installieren Sie QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#install-the-axqua-plugin-qgis">Installieren Sie das aXqua Plugin (QGIS)</a></li>
@@ -173,9 +180,29 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequenzen mit dem QGIS Model Designer</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../usage/simulation-engines.html">Simulationsmotoren</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../usage/simulation-engines.html#telemac">TELEMAC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/simulation-engines.html#openfoam">OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../engines/index.html">Simulationsmaschinen</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite Elemente und endliche Volumen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">Das endliche Volumensystem</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC veröffentlicht und das gepatchte TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#turbulence-models-in-finite-volumes">Turbulenzmodelle in endlichen Volumina</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#wall-friction-in-finite-volumes">Wandreibung in endlichen Volumina</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D und 3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-on-the-gpu">Finite Volumen auf der GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-mode">Hydrologischer Modus</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#green-ampt-infiltration">Grün-Ampt-Infiltration</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../engines/openfoam.html">OpenFOAM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#a-mesh-that-follows-the-riverbed">Ein Rechennetz, das der Flusssohle folgt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#inflow-and-outflow-boundaries">Zufluss und Ausflussränder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">Der Ausfluss mit Abflusskurve des BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">Der starre Deckel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Olsens Sediment Solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">OpenFOAM veröffentlicht</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-the-gpu">interFoam auf der GPU</a></li>
 </ul>
 </li>
 </ul>
@@ -381,7 +408,7 @@
 <section id="install-qgis">
 <h2>Installieren Sie QGIS<a class="headerlink" href="#install-qgis" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p>Download von <a class="reference external" href="https://qgis.org/download/">qgis.org</a>. <strong>QGIS 3.44 oder neuer</strong> ist erforderlich, QGIS 4 inklusive.</p></li>
+<li><p>Download von <a class="reference external" href="https://qgis.org/download/">qgis.org</a>. <strong>QGIS 3.44 oder neuer</strong> ist erforderlich, QGIS 4 enthalten. Was sonst noch der Computerbedarf ist unter <a class="reference internal" href="requirements.html"><span class="doc">Anforderungen</span></a> aufgeführt.</p></li>
 <li><p>Befolgen Sie die Anweisungen des Installationsprogramms.</p></li>
 </ul>
 </section>
@@ -431,11 +458,12 @@ pip<span class="w"> </span>install<span class="w"> </span>axqua
 axqua<span class="w"> </span>--version
 </pre></div>
 </div>
-<p>Auf Debian, Ubuntu und Linux Mint benötigt <code class="docutils literal notranslate"><span class="pre">venv</span></code> das Paket <code class="docutils literal notranslate"><span class="pre">python3-venv</span></code> (<code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt</span> <span class="pre">install</span> <span class="pre">python3-venv</span></code>). Das Programm ist dann <code class="docutils literal notranslate"><span class="pre">~/axqua-env/bin/axqua</span></code>.</p>
+<p>Auf Debian, Ubuntu und Linux Mint verlangt <code class="docutils literal notranslate"><span class="pre">venv</span></code> das Paket <code class="docutils literal notranslate"><span class="pre">python3-venv</span></code> (<code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt-get</span> <span class="pre">install</span> <span class="pre">python3-venv</span></code>, das Administratorrechte benötigt; Miniforge nicht). Das Programm ist dann <code class="docutils literal notranslate"><span class="pre">~/axqua-env/bin/axqua</span></code>.</p>
 <div class="admonition note">
 <p class="admonition-title">Bemerkung</p>
-<p><strong>Linux-Computer ohne Desktop.</strong> Der Rechennetzgenerator gmsh benötigt Grafikbibliotheken des Betriebssystems, auch wenn er Rechennetze ohne Fenster hat. Ein Computer mit einem Desktop hat sie. Auf einem Server oder in WSL bedeutet der Fehler <code class="docutils literal notranslate"><span class="pre">libGLU.so.1:</span> <span class="pre">cannot</span> <span class="pre">open</span> <span class="pre">shared</span> <span class="pre">object</span> <span class="pre">file</span></code> beim ersten Meshing, dass sie fehlen. Auf Debian, Ubuntu und Linux Mint installieren Sie sie mit:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>libglu1-mesa<span class="w"> </span>libgl1<span class="w"> </span>libxrender1<span class="w"> </span>libxcursor1<span class="w"> </span>libxfixes3<span class="w"> </span>libxext6<span class="w"> </span>libxft2<span class="w"> </span>libfontconfig1<span class="w"> </span>libxinerama1<span class="w"> </span>libgomp1
+<p><strong>Linux-Computer ohne Desktop.</strong> Der Rechennetzgenerator gmsh erfordert Grafikbibliotheken des Betriebssystems, auch wenn es Rechennetze ohne Fenster. Ein Computer mit einem Desktop hat sie. Auf einem Server oder in WSL bedeutet der Fehler <code class="docutils literal notranslate"><span class="pre">libGLU.so.1:</span> <span class="pre">cannot</span> <span class="pre">open</span> <span class="pre">shared</span> <span class="pre">object</span> <span class="pre">file</span></code> an der ersten Meshing, dass sie fehlen. Auf Debian, Ubuntu und Linux Mint installiert ein Administrator diese mit dem untenstehenden Befehl (<a class="reference internal" href="requirements.html#install-system-packages"><span class="std std-ref">Systempakete für Administratoren</span></a>). Innerhalb von WSL fragt <code class="docutils literal notranslate"><span class="pre">sudo</span></code> nach dem Passwort des Linux-Benutzers, der beim Aufbau von WSL erstellt wurde, nicht für einen Windows-Administrator.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>--no-install-recommends<span class="w"> </span>libglu1-mesa<span class="w"> </span>libgl1<span class="w"> </span>libxrender1<span class="w"> </span>libxcursor1<span class="w"> </span>libxfixes3<span class="w"> </span>libxext6<span class="w"> </span>libxft2<span class="w"> </span>libfontconfig1<span class="w"> </span>libxinerama1<span class="w"> </span>libgomp1
 </pre></div>
 </div>
 </div>
@@ -476,8 +504,8 @@ axqua<span class="w"> </span>--version
 <label class="sd-tab-label" for="sd-tab-item-0">
 Linux</label><div class="sd-tab-content docutils">
 <p>Öffnen Sie ein Terminal und installieren Git mit dem Paketmanager. Auf <strong>Debian, Ubuntu oder Linux Mint:</strong></p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>update
-sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>git
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>git
 </pre></div>
 </div>
 <p>Auf <strong>Fedora:</strong></p>
@@ -592,7 +620,7 @@ where<span class="w"> </span>axqua<span class="w">          </span><span class="
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="index.html" class="btn btn-neutral float-left" title="Installation &amp; Konfiguration" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Zurück</a>
+        <a href="requirements.html" class="btn btn-neutral float-left" title="Anforderungen" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Zurück</a>
         <a href="simulation-software.html" class="btn btn-neutral float-right" title="Simulationssoftware" accesskey="n" rel="next">Weiter <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

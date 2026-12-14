@@ -1,7 +1,7 @@
 Installation & Configuration
 ============================
 
-A working aXqua installation consists of four parts, which are installed in this order:
+Before installing, check what the computer needs and which steps need an administrator, on Linux and on Windows (:doc:`requirements`). A working aXqua installation consists of four parts, which are installed in this order:
 
 #. **QGIS and the aXqua plugin**, which is the user interface (:doc:`qgis-plugin`).
 #. **Simulation software**, which is TELEMAC and optionally OpenFOAM. aXqua writes the input files for these codes and starts them, but does not contain them (:doc:`simulation-software`).
@@ -31,6 +31,7 @@ On a remote Linux computer without administrator rights, reached over ``ssh``, :
 .. toctree::
    :maxdepth: 2
 
+   requirements
    qgis-plugin
    simulation-software
    plugin-setup

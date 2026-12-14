@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/_modules/axqua/install/recipes.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=3d928570"></script>
+      <script src="../../../_static/documentation_options.js?v=99ea0169"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -56,6 +56,13 @@
               <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../index.html">Objectif</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../installation/index.html">Installation et configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../installation/requirements.html">Exigences</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../installation/requirements.html#hardware">Matériel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../installation/requirements.html#linux">Linux</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../installation/requirements.html#windows">Windows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../installation/requirements.html#system-packages-for-administrators">Packages système pour administrateurs</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../../installation/qgis-plugin.html">Extension de QGIS</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../installation/qgis-plugin.html#install-qgis">Installer QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../installation/qgis-plugin.html#install-the-axqua-plugin-qgis">Installer l’extension aXqua (QGIS)</a></li>
@@ -170,9 +177,29 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Séquences avec le concepteur du modèle QGIS</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../usage/simulation-engines.html">Moteurs de simulation</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../usage/simulation-engines.html#telemac">TELEMAC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../usage/simulation-engines.html#openfoam">Ouvrir</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../engines/index.html">Moteurs de simulation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../engines/telemac.html">TELEMAC</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#finite-elements-and-finite-volumes">Éléments finis et volumes finis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#the-finite-volume-scheme">Le schéma du volume fini</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC tel qu’il a été libéré et le TELEMAC patché</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#turbulence-models-in-finite-volumes">Modèles de turbulence en volumes finis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#wall-friction-in-finite-volumes">Frottement mural en volumes finis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#d-and-3d">2D et 3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#finite-volumes-on-the-gpu">Volumes finis sur le GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#hydrology-mode">Mode hydrologie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#green-ampt-infiltration">Infiltration verte-modifiée</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../engines/openfoam.html">Ouvrir</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#a-mesh-that-follows-the-riverbed">Un maillage qui suit le lit de la rivière</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow et frontières de sortie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">La sortie d’étape de la BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#the-rigid-lid">Le couvercle rigide</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#olsen-s-sediment-solvers">Solveurs des sédiments d’Olsen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#openfoam-releases">Sorties OpenFOAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#interfoam-on-the-gpu">interFoam sur le GPU</a></li>
 </ul>
 </li>
 </ul>
@@ -415,7 +442,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.diagnostics</span><span class="w"> </span><span class="kn">import</span> <span class="n">ERROR</span><span class="p">,</span> <span class="n">WARNING</span><span class="p">,</span> <span class="n">Finding</span>
 <span class="c1"># One constant for the release the profile check accepts and the release that is installed.</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">OPENFOAM_RELEASE</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">OPENFOAM_RELEASE</span><span class="p">,</span> <span class="n">OPENFOAM_RELEASES</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.install</span><span class="w"> </span><span class="kn">import</span> <span class="n">TELEMAC_TAG</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.install</span><span class="w"> </span><span class="kn">import</span> <span class="n">host</span> <span class="k">as</span> <span class="n">hosts</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.install</span><span class="w"> </span><span class="kn">import</span> <span class="n">visit_compat</span>
@@ -458,7 +485,7 @@
 <span class="n">SYSTEM_MARKER</span> <span class="o">=</span> <span class="s2">".axqua-installation"</span>
 <span class="n">TITLES</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"telemac"</span><span class="p">:</span> <span class="s2">"TELEMAC"</span><span class="p">,</span>
-    <span class="s2">"openfoam"</span><span class="p">:</span> <span class="s2">"OpenFOAM v2406 with the sediment solvers"</span><span class="p">,</span>
+    <span class="s2">"openfoam"</span><span class="p">:</span> <span class="s2">"OpenFOAM v2406 or v2606 with the sediment solvers"</span><span class="p">,</span>
     <span class="s2">"postprocessors"</span><span class="p">:</span> <span class="s2">"ParaView and VisIt"</span><span class="p">,</span>
     <span class="s2">"gpu-compiler"</span><span class="p">:</span> <span class="s2">"A compiler for the GPU (NVIDIA HPC SDK or AMD amdflang)"</span><span class="p">,</span>
 <span class="p">}</span>
@@ -527,8 +554,8 @@
     <span class="s2">"telemac-windows-all"</span><span class="p">:</span> <span class="s2">"one to two hours; the compilers are a download of several hundred MB"</span><span class="p">,</span>
     <span class="s2">"telemac-windows-mpi"</span><span class="p">:</span> <span class="s2">"25 to 45 minutes; the compilers are a download of several hundred MB"</span><span class="p">,</span>
     <span class="s2">"telemac-windows-mpi-all"</span><span class="p">:</span> <span class="s2">"one to two hours; the compilers are a download of several hundred MB"</span><span class="p">,</span>
-    <span class="s2">"openfoam"</span><span class="p">:</span> <span class="s2">"a few minutes with an existing OpenFOAM v2406"</span><span class="p">,</span>
-    <span class="s2">"openfoam-source"</span><span class="p">:</span> <span class="s2">"several hours; OpenFOAM v2406 is compiled from its source code"</span><span class="p">,</span>
+    <span class="s2">"openfoam"</span><span class="p">:</span> <span class="s2">"a few minutes with an existing OpenFOAM"</span><span class="p">,</span>
+    <span class="s2">"openfoam-source"</span><span class="p">:</span> <span class="s2">"several hours; OpenFOAM is compiled from its source code"</span><span class="p">,</span>
     <span class="s2">"openfoam-gpu"</span><span class="p">:</span> <span class="s2">"several hours more for the build for the GPU, which compiles the GPU "</span>
                     <span class="s2">"branch of OpenFOAM from its source code"</span><span class="p">,</span>
     <span class="s2">"postprocessors"</span><span class="p">:</span> <span class="s2">"a few minutes; VisIt is a download of 600 MB"</span><span class="p">,</span>
@@ -595,7 +622,8 @@
 <span class="s2">sys.path.insert(0, sys.argv[1])</span>
 <span class="s2">from sediment_installer import installer</span>
 <span class="s2">reuse = Path(sys.argv[2]) if sys.argv[2] else None</span>
-<span class="s2">print(installer.identity(SimpleNamespace(reuse_openfoam=reuse)))</span>
+<span class="s2">release = sys.argv[3] if len(sys.argv) &gt; 3 and sys.argv[3] else None</span>
+<span class="s2">print(installer.identity(SimpleNamespace(reuse_openfoam=reuse, openfoam_version=release)))</span>
 <span class="s2">"""</span>
 
 
@@ -616,7 +644,10 @@
     <span class="c1">#: run of an example reads; ``all``: reference results and manuals as well;</span>
     <span class="c1">#: ``none``: the steering files only, which come with the source code.</span>
     <span class="n">telemac_examples</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"inputs"</span>
-    <span class="n">reuse_openfoam</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"auto"</span>        <span class="c1"># auto | no | the etc/bashrc of an OpenFOAM v2406</span>
+    <span class="n">reuse_openfoam</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"auto"</span>        <span class="c1"># auto | no | the etc/bashrc of an OpenFOAM v2406 or v2606</span>
+    <span class="c1">#: OpenFOAM: the release, ``v2406`` or ``v2606``; empty: the release of the OpenFOAM</span>
+    <span class="c1">#: the installation builds on, else v2406.</span>
+    <span class="n">openfoam_version</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
     <span class="n">jobs</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>             <span class="c1"># processes for compiling</span>
     <span class="n">visualization</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>          <span class="c1"># OpenFOAM: also the postprocessors</span>
     <span class="c1">#: Whether VisIt is installed with the postprocessors. Recommended, and a choice:</span>
@@ -630,6 +661,10 @@
     <span class="n">bind</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>                   <span class="c1"># enter the result into the profile</span>
     <span class="c1">#: What happens to an earlier installation in the folder (see :data:`REINSTALL`).</span>
     <span class="n">reinstall</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+    <span class="c1">#: With ``reinstall: replace``: the folder of the earlier installation to remove,</span>
+    <span class="c1">#: where it is not the installation folder (an OpenFOAM stack of another release,</span>
+    <span class="c1">#: whose folder is named for it). Unset: the installation folder itself.</span>
+    <span class="n">replaces</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="c1">#: Windows: build TELEMAC as a Windows program in the user folder, without WSL and without an administrator (one processor core unless ``mpi``; the command line sets ``mpi`` unless ``--one-core``).</span>
     <span class="n">native</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
     <span class="c1">#: TELEMAC built on Windows: ``2d`` (TELEMAC-2D with GAIA, the tested build) or ``all``.</span>
@@ -672,7 +707,7 @@
                               <span class="n">remedy</span><span class="o">=</span><span class="s2">"Known options: "</span> <span class="o">+</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">known</span><span class="p">)))</span>
         <span class="n">out</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"folder"</span><span class="p">,</span> <span class="s2">"salome"</span><span class="p">,</span> <span class="s2">"installers"</span><span class="p">,</span> <span class="s2">"nvhpc"</span><span class="p">,</span> <span class="s2">"amdflang"</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"folder"</span><span class="p">,</span> <span class="s2">"salome"</span><span class="p">,</span> <span class="s2">"installers"</span><span class="p">,</span> <span class="s2">"nvhpc"</span><span class="p">,</span> <span class="s2">"amdflang"</span><span class="p">,</span> <span class="s2">"replaces"</span><span class="p">):</span>
                 <span class="n">value</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
             <span class="k">elif</span> <span class="n">key</span> <span class="o">==</span> <span class="s2">"jobs"</span><span class="p">:</span>
                 <span class="n">value</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
@@ -691,6 +726,8 @@
                     <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigError</span>
                     <span class="k">raise</span> <span class="n">ConfigError</span><span class="p">(</span><span class="s2">"reinstall must be one of continue, replace, "</span>
                                       <span class="sa">f</span><span class="s2">"got </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span><span class="p">,</span> <span class="n">subject</span><span class="o">=</span><span class="s2">"reinstall"</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">key</span> <span class="o">==</span> <span class="s2">"openfoam_version"</span><span class="p">:</span>
+                <span class="n">value</span> <span class="o">=</span> <span class="n">openfoam_version</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
             <span class="k">elif</span> <span class="n">key</span> <span class="o">==</span> <span class="s2">"modules"</span><span class="p">:</span>
                 <span class="n">value</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span> <span class="ow">or</span> <span class="s2">"2d"</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
                 <span class="k">if</span> <span class="n">value</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">MODULES</span><span class="p">:</span>
@@ -792,19 +829,38 @@
     <span class="k">return</span> <span class="nb">next</span><span class="p">((</span><span class="n">base</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="o">*</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span> <span class="k">if</span> <span class="n">base</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="o">*</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">()),</span> <span class="kc">None</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">openfoam_version</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""An OpenFOAM release as the installer names it (``v2606``), or '' for the default.</span>
+
+<span class="sd">    ``2606`` and ``v2606`` are the same; a release aXqua does not support is a</span>
+<span class="sd">    :class:`~axqua.core.errors.ConfigError`.</span>
+<span class="sd">    """</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"v"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">text</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">""</span>
+    <span class="k">if</span> <span class="n">text</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">OPENFOAM_RELEASES</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigError</span>
+        <span class="k">raise</span> <span class="n">ConfigError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"openfoam_version must be one of "</span>
+                          <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">'v'</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">OPENFOAM_RELEASES</span><span class="p">)</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span><span class="p">,</span>
+                          <span class="n">subject</span><span class="o">=</span><span class="s2">"openfoam_version"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">"v"</span> <span class="o">+</span> <span class="n">text</span>
+
+
 <div class="viewcode-block" id="default_folder">
 <a class="viewcode-back" href="../../../code/install.html#axqua.install.recipes.default_folder">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">default_folder</span><span class="p">(</span><span class="n">target</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"user"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">default_folder</span><span class="p">(</span><span class="n">target</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"user"</span><span class="p">,</span> <span class="n">release</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Where *target* is installed when the user names no folder.</span>
 
 <span class="sd">    For all users, the folders below /opt are those that the discovery of</span>
 <span class="sd">    :mod:`axqua.core.machine` searches, so the aXqua of every other user of the</span>
-<span class="sd">    computer finds the installation without a profile entry.</span>
+<span class="sd">    computer finds the installation without a profile entry. OpenFOAM's folder is named</span>
+<span class="sd">    for its *release* (``v2606``; default v2406).</span>
 <span class="sd">    """</span>
+    <span class="n">sediment</span> <span class="o">=</span> <span class="s2">"openfoam-sediment-"</span> <span class="o">+</span> <span class="p">(</span><span class="n">openfoam_version</span><span class="p">(</span><span class="n">release</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"v"</span> <span class="o">+</span> <span class="n">OPENFOAM_RELEASE</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">scope</span> <span class="o">==</span> <span class="s2">"system"</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">{</span>
             <span class="s2">"telemac"</span><span class="p">:</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"/opt/telemac"</span><span class="p">),</span>
-            <span class="s2">"openfoam"</span><span class="p">:</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"/opt/openfoam-sediment-v2406"</span><span class="p">),</span>
+            <span class="s2">"openfoam"</span><span class="p">:</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"/opt"</span><span class="p">)</span> <span class="o">/</span> <span class="n">sediment</span><span class="p">,</span>
             <span class="s2">"postprocessors"</span><span class="p">:</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"/opt/axqua-postprocessors"</span><span class="p">),</span>
             <span class="c1"># a compiler for the GPU is always the user's own (gpu-compiler refuses system)</span>
             <span class="s2">"gpu-compiler"</span><span class="p">:</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"opt"</span><span class="p">,</span>
@@ -813,7 +869,7 @@
     <span class="k">return</span> <span class="p">{</span>
         <span class="s2">"gpu-compiler"</span><span class="p">:</span> <span class="n">home</span> <span class="o">/</span> <span class="s2">"opt"</span><span class="p">,</span>
         <span class="s2">"telemac"</span><span class="p">:</span> <span class="n">home</span> <span class="o">/</span> <span class="s2">"opt"</span><span class="p">,</span>
-        <span class="s2">"openfoam"</span><span class="p">:</span> <span class="n">home</span> <span class="o">/</span> <span class="s2">".local"</span> <span class="o">/</span> <span class="s2">"openfoam-sediment-v2406"</span><span class="p">,</span>
+        <span class="s2">"openfoam"</span><span class="p">:</span> <span class="n">home</span> <span class="o">/</span> <span class="s2">".local"</span> <span class="o">/</span> <span class="n">sediment</span><span class="p">,</span>
         <span class="s2">"postprocessors"</span><span class="p">:</span> <span class="n">home</span> <span class="o">/</span> <span class="s2">".local"</span> <span class="o">/</span> <span class="s2">"axqua-postprocessors"</span><span class="p">,</span>
     <span class="p">}[</span><span class="n">target</span><span class="p">]</span></div>
 
@@ -828,7 +884,7 @@
 <span class="sd">    installation that one of the installers made is ever removed, never an OpenFOAM or</span>
 <span class="sd">    a ParaView of the operating system.</span>
 <span class="sd">    """</span>
-    <span class="n">out</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"folder"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"removable"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"removes"</span><span class="p">:</span> <span class="s2">""</span><span class="p">}</span>
+    <span class="n">out</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"folder"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"removable"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"removes"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"release"</span><span class="p">:</span> <span class="s2">""</span><span class="p">}</span>
     <span class="k">if</span> <span class="n">target</span> <span class="o">==</span> <span class="s2">"telemac"</span> <span class="ow">and</span> <span class="n">installed</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"telemac"</span><span class="p">):</span>
         <span class="n">home</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">installed</span><span class="p">[</span><span class="s2">"telemac"</span><span class="p">])</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span>       <span class="c1"># configs/pysource.*.sh</span>
         <span class="k">if</span> <span class="n">home</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"telemac-mascaret"</span><span class="p">:</span>
@@ -840,9 +896,10 @@
         <span class="n">script</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">installed</span><span class="p">[</span><span class="s2">"openfoam"</span><span class="p">])</span>
         <span class="k">if</span> <span class="p">(</span><span class="n">script</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">".sediment-installer.json"</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
             <span class="n">out</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">folder</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">script</span><span class="o">.</span><span class="n">parent</span><span class="p">),</span> <span class="n">removes</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">script</span><span class="o">.</span><span class="n">parent</span><span class="p">),</span>
-                       <span class="n">removable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                       <span class="n">removable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">release</span><span class="o">=</span><span class="n">stack_release</span><span class="p">(</span><span class="n">script</span><span class="o">.</span><span class="n">parent</span><span class="p">))</span>
         <span class="k">else</span><span class="p">:</span>                                                 <span class="c1"># &lt;openfoam&gt;/etc/bashrc</span>
-            <span class="n">out</span><span class="p">[</span><span class="s2">"folder"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">script</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span>
+            <span class="n">api</span> <span class="o">=</span> <span class="n">_api</span><span class="p">(</span><span class="n">script</span><span class="p">)</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">folder</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">script</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span><span class="p">),</span> <span class="n">release</span><span class="o">=</span><span class="sa">f</span><span class="s2">"v</span><span class="si">{</span><span class="n">api</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">api</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
     <span class="k">elif</span> <span class="n">target</span> <span class="o">==</span> <span class="s2">"postprocessors"</span> <span class="ow">and</span> <span class="n">installed</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"visit"</span><span class="p">):</span>
         <span class="n">launcher</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">installed</span><span class="p">[</span><span class="s2">"visit"</span><span class="p">])</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">launcher</span><span class="o">.</span><span class="n">parts</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">4</span> <span class="ow">and</span> <span class="n">launcher</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"visit"</span><span class="p">)</span> \
@@ -1118,18 +1175,19 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">installer_identity</span><span class="p">(</span><span class="n">checkout</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">python</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-                       <span class="n">reuse</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+                       <span class="n">reuse</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">release</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""The identity the OpenFOAM installer of *checkout* gives a folder, or ''.</span>
 
 <span class="sd">    Computed by the installer's own function, so that the plan and the installer</span>
-<span class="sd">    cannot disagree about it.</span>
+<span class="sd">    cannot disagree about it. *release* is the one the plan passes (``v2606``), ''</span>
+<span class="sd">    where it passes none.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">python</span><span class="p">:</span>
         <span class="k">return</span> <span class="s2">""</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">done</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
             <span class="p">[</span><span class="n">python</span><span class="p">,</span> <span class="s2">"-I"</span><span class="p">,</span> <span class="s2">"-B"</span><span class="p">,</span> <span class="s2">"-c"</span><span class="p">,</span> <span class="n">IDENTITY_DRIVER</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">checkout</span><span class="p">)</span> <span class="o">/</span> <span class="n">OPENFOAM_DIR</span><span class="p">),</span>
-             <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">reuse</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">resolve</span><span class="p">())</span> <span class="k">if</span> <span class="n">reuse</span> <span class="k">else</span> <span class="s2">""</span><span class="p">],</span>
+             <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">reuse</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">resolve</span><span class="p">())</span> <span class="k">if</span> <span class="n">reuse</span> <span class="k">else</span> <span class="s2">""</span><span class="p">,</span> <span class="n">release</span><span class="p">],</span>
             <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
     <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">SubprocessError</span><span class="p">):</span>
         <span class="k">return</span> <span class="s2">""</span>
@@ -1417,8 +1475,10 @@
 
 <div class="viewcode-block" id="find_openfoam">
 <a class="viewcode-back" href="../../../code/install.html#axqua.install.recipes.find_openfoam">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">find_openfoam</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The ``etc/bashrc`` of an OpenFOAM v2406 that is already on this computer."""</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_openfoam</span><span class="p">(</span><span class="n">release</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The ``etc/bashrc`` of an OpenFOAM that is already on this computer: of *release*</span>
+<span class="sd">    (``v2606``), else of any release aXqua supports, the default release first."""</span>
+    <span class="n">wanted</span> <span class="o">=</span> <span class="p">[</span><span class="n">openfoam_version</span><span class="p">(</span><span class="n">release</span><span class="p">)</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"v"</span><span class="p">)]</span> <span class="k">if</span> <span class="n">release</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">OPENFOAM_RELEASES</span><span class="p">)</span>
     <span class="n">candidates</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">machine</span>
@@ -1428,16 +1488,17 @@
     <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>                                   <span class="c1"># noqa: BLE001 - only a hint</span>
         <span class="k">pass</span>
     <span class="n">home</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span>
-    <span class="n">candidates</span> <span class="o">+=</span> <span class="p">[</span>
-        <span class="n">Path</span><span class="p">(</span><span class="sa">f</span><span class="s2">"/usr/lib/openfoam/openfoam</span><span class="si">{</span><span class="n">OPENFOAM_RELEASE</span><span class="si">}</span><span class="s2">/etc/bashrc"</span><span class="p">),</span>
-        <span class="n">Path</span><span class="p">(</span><span class="sa">f</span><span class="s2">"/opt/openfoam</span><span class="si">{</span><span class="n">OPENFOAM_RELEASE</span><span class="si">}</span><span class="s2">/etc/bashrc"</span><span class="p">),</span>
-        <span class="n">Path</span><span class="p">(</span><span class="sa">f</span><span class="s2">"/opt/OpenFOAM/OpenFOAM-v</span><span class="si">{</span><span class="n">OPENFOAM_RELEASE</span><span class="si">}</span><span class="s2">/etc/bashrc"</span><span class="p">),</span>
-        <span class="n">home</span> <span class="o">/</span> <span class="s2">"OpenFOAM"</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"OpenFOAM-v</span><span class="si">{</span><span class="n">OPENFOAM_RELEASE</span><span class="si">}</span><span class="s2">"</span> <span class="o">/</span> <span class="s2">"etc"</span> <span class="o">/</span> <span class="s2">"bashrc"</span><span class="p">,</span>
-    <span class="p">]</span>
-    <span class="k">for</span> <span class="n">candidate</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">candidate</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"bashrc"</span> <span class="ow">and</span> <span class="n">candidate</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> \
-                <span class="ow">and</span> <span class="n">_api</span><span class="p">(</span><span class="n">candidate</span><span class="p">)</span> <span class="o">==</span> <span class="n">OPENFOAM_RELEASE</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">candidate</span>
+    <span class="k">for</span> <span class="n">api</span> <span class="ow">in</span> <span class="n">wanted</span><span class="p">:</span>
+        <span class="n">candidates</span> <span class="o">+=</span> <span class="p">[</span>
+            <span class="n">Path</span><span class="p">(</span><span class="sa">f</span><span class="s2">"/usr/lib/openfoam/openfoam</span><span class="si">{</span><span class="n">api</span><span class="si">}</span><span class="s2">/etc/bashrc"</span><span class="p">),</span>
+            <span class="n">Path</span><span class="p">(</span><span class="sa">f</span><span class="s2">"/opt/openfoam</span><span class="si">{</span><span class="n">api</span><span class="si">}</span><span class="s2">/etc/bashrc"</span><span class="p">),</span>
+            <span class="n">Path</span><span class="p">(</span><span class="sa">f</span><span class="s2">"/opt/OpenFOAM/OpenFOAM-v</span><span class="si">{</span><span class="n">api</span><span class="si">}</span><span class="s2">/etc/bashrc"</span><span class="p">),</span>
+            <span class="n">home</span> <span class="o">/</span> <span class="s2">"OpenFOAM"</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"OpenFOAM-v</span><span class="si">{</span><span class="n">api</span><span class="si">}</span><span class="s2">"</span> <span class="o">/</span> <span class="s2">"etc"</span> <span class="o">/</span> <span class="s2">"bashrc"</span><span class="p">,</span>
+        <span class="p">]</span>
+    <span class="k">for</span> <span class="n">api</span> <span class="ow">in</span> <span class="n">wanted</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">candidate</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">candidate</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"bashrc"</span> <span class="ow">and</span> <span class="n">candidate</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="n">_api</span><span class="p">(</span><span class="n">candidate</span><span class="p">)</span> <span class="o">==</span> <span class="n">api</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">candidate</span>
     <span class="k">return</span> <span class="kc">None</span></div>
 
 
@@ -1602,7 +1663,9 @@
     <span class="n">options</span> <span class="o">=</span> <span class="n">options</span> <span class="ow">or</span> <span class="n">Options</span><span class="p">()</span>
     <span class="n">host</span> <span class="o">=</span> <span class="n">host</span> <span class="ow">or</span> <span class="n">hosts</span><span class="o">.</span><span class="n">detect</span><span class="p">(</span><span class="n">base</span><span class="o">=</span><span class="n">options</span><span class="o">.</span><span class="n">base</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">)</span>
     <span class="n">native</span> <span class="o">=</span> <span class="n">host</span><span class="o">.</span><span class="n">system</span> <span class="o">==</span> <span class="s2">"windows"</span> <span class="ow">and</span> <span class="n">target</span> <span class="o">==</span> <span class="s2">"telemac"</span> <span class="ow">and</span> <span class="n">options</span><span class="o">.</span><span class="n">native</span>
-    <span class="n">folder</span> <span class="o">=</span> <span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">folder</span> <span class="ow">or</span> <span class="p">(</span><span class="n">windows_folder</span><span class="p">()</span> <span class="k">if</span> <span class="n">native</span> <span class="k">else</span> <span class="n">default_folder</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">scope</span><span class="p">)))</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span>
+    <span class="n">release</span> <span class="o">=</span> <span class="n">_release</span><span class="p">(</span><span class="n">options</span><span class="p">,</span> <span class="n">_reuse</span><span class="p">(</span><span class="n">options</span><span class="p">))</span> <span class="k">if</span> <span class="n">target</span> <span class="o">==</span> <span class="s2">"openfoam"</span> <span class="k">else</span> <span class="s2">""</span>
+    <span class="n">folder</span> <span class="o">=</span> <span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">folder</span> <span class="ow">or</span> <span class="p">(</span><span class="n">windows_folder</span><span class="p">()</span> <span class="k">if</span> <span class="n">native</span>
+                                 <span class="k">else</span> <span class="n">default_folder</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">scope</span><span class="p">,</span> <span class="n">release</span><span class="p">)))</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">folder</span><span class="o">.</span><span class="n">is_absolute</span><span class="p">():</span>
         <span class="n">folder</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span> <span class="o">/</span> <span class="n">folder</span>
     <span class="n">out</span> <span class="o">=</span> <span class="n">Plan</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">target</span><span class="p">,</span> <span class="n">host</span><span class="o">=</span><span class="n">host</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="n">options</span><span class="p">,</span> <span class="n">folder</span><span class="o">=</span><span class="n">folder</span><span class="p">)</span>
@@ -1682,7 +1745,9 @@
     <span class="n">builder</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">checkout</span><span class="p">,</span> <span class="n">add</span><span class="p">)</span>
     <span class="n">replaced</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">reinstall</span> <span class="o">==</span> <span class="s2">"replace"</span><span class="p">:</span>
-        <span class="n">replaced</span><span class="p">,</span> <span class="n">why</span> <span class="o">=</span> <span class="n">_removal</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">folder</span><span class="p">)</span>
+        <span class="n">earlier</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">replaces</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()))</span> \
+            <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">replaces</span> <span class="k">else</span> <span class="n">folder</span>
+        <span class="n">replaced</span><span class="p">,</span> <span class="n">why</span> <span class="o">=</span> <span class="n">_removal</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">earlier</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">replaced</span><span class="p">:</span>
             <span class="n">add</span><span class="p">(</span><span class="n">ERROR</span><span class="p">,</span> <span class="s2">"axqua.install.nothing_to_replace"</span><span class="p">,</span>
                 <span class="sa">f</span><span class="s2">"there is no earlier installation to remove: </span><span class="si">{</span><span class="n">why</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
@@ -1695,8 +1760,10 @@
         <span class="n">out</span><span class="o">.</span><span class="n">steps</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">Step</span><span class="p">(</span>
             <span class="s2">"Remove the earlier installation"</span> <span class="o">+</span> <span class="p">(</span><span class="s2">" (administrator)"</span> <span class="k">if</span> <span class="n">system</span> <span class="k">else</span> <span class="s2">""</span><span class="p">),</span>
             <span class="p">[</span><span class="s2">"/bin/rm"</span><span class="p">,</span> <span class="s2">"-rf"</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">replaced</span><span class="p">)],</span> <span class="n">admin</span><span class="o">=</span><span class="n">system</span><span class="p">))</span>
+        <span class="n">elsewhere</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">replaces</span> <span class="ow">and</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">folder</span><span class="p">))</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">replaced</span>
         <span class="n">out</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"The earlier installation is removed before it is installed "</span>
-                         <span class="s2">"again: "</span> <span class="o">+</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">replaced</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"."</span><span class="p">)</span>
+                         <span class="s2">"again: "</span> <span class="o">+</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">replaced</span><span class="p">)</span>
+                         <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"; the new one goes into </span><span class="si">{</span><span class="n">folder</span><span class="si">}</span><span class="s2">."</span> <span class="k">if</span> <span class="n">elsewhere</span> <span class="k">else</span> <span class="s2">"."</span><span class="p">))</span>
 
     <span class="c1"># ---- system packages ---------------------------------------------------------</span>
     <span class="n">out</span><span class="o">.</span><span class="n">needed</span> <span class="o">=</span> <span class="n">packages_needed</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">checkout</span><span class="p">,</span> <span class="n">host</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span>
@@ -1766,14 +1833,64 @@
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_searched_release</span><span class="p">(</span><span class="n">options</span><span class="p">:</span> <span class="n">Options</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The release the search for an installed OpenFOAM looks for, '' for any.</span>
+
+<span class="sd">    With installer scripts other than the ones aXqua ships (``--installers``, ``--ref``,</span>
+<span class="sd">    ``$AXQUA_INSTALLERS``), an unnamed release is v2406, the only one every version of</span>
+<span class="sd">    the installer builds: finding a v2606 there refused a plan that had compiled v2406</span>
+<span class="sd">    (code review of 2026-12-14). An OpenFOAM the user selects still decides itself.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">options</span><span class="o">.</span><span class="n">openfoam_version</span> <span class="ow">or</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"v</span><span class="si">{</span><span class="n">OPENFOAM_RELEASE</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">_other_installers</span><span class="p">(</span><span class="n">options</span><span class="p">)</span>
+                                        <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_reuse</span><span class="p">(</span><span class="n">options</span><span class="p">:</span> <span class="n">Options</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The OpenFOAM v2406 the installation builds on, or ``None`` to compile one."""</span>
+<span class="w">    </span><span class="sd">"""The OpenFOAM the installation builds on, or ``None`` to compile one."""</span>
     <span class="n">choice</span> <span class="o">=</span> <span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">reuse_openfoam</span> <span class="ow">or</span> <span class="s2">"auto"</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">choice</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"no"</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">choice</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"auto"</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">find_openfoam</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">find_openfoam</span><span class="p">(</span><span class="n">_searched_release</span><span class="p">(</span><span class="n">options</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">choice</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_installer_text</span><span class="p">(</span><span class="n">checkout</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The source of the OpenFOAM installer in *checkout*, '' where it cannot be read."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">checkout</span><span class="p">)</span> <span class="o">/</span> <span class="n">OPENFOAM_DIR</span> <span class="o">/</span> <span class="s2">"sediment_installer"</span> <span class="o">/</span> <span class="s2">"installer.py"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span>
+            <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">""</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_release</span><span class="p">(</span><span class="n">options</span><span class="p">:</span> <span class="n">Options</span><span class="p">,</span> <span class="n">reuse</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The release an OpenFOAM installation is of: the one asked for, else the one of</span>
+<span class="sd">    the OpenFOAM it builds on, else the default (``v2406``)."""</span>
+    <span class="n">found</span> <span class="o">=</span> <span class="n">_api</span><span class="p">(</span><span class="n">reuse</span><span class="p">)</span> <span class="k">if</span> <span class="n">reuse</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">reuse</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="k">else</span> <span class="s2">""</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">openfoam_version</span> <span class="ow">or</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"v</span><span class="si">{</span><span class="n">found</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">found</span> <span class="ow">in</span> <span class="n">OPENFOAM_RELEASES</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+            <span class="ow">or</span> <span class="sa">f</span><span class="s2">"v</span><span class="si">{</span><span class="n">OPENFOAM_RELEASE</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">stack_release</span><span class="p">(</span><span class="n">folder</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The OpenFOAM release (``v2406``) of an installation the OpenFOAM installer made in</span>
+<span class="sd">    *folder*, from the ``etc/bashrc`` its ``shell-rc.sh`` sources, else from its</span>
+<span class="sd">    ``receipt.json``; '' where neither says."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">script</span> <span class="o">=</span> <span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"shell-rc.sh"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+        <span class="n">sourced</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^source\s+(\S+/etc/bashrc)\s*$"</span><span class="p">,</span> <span class="n">script</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">M</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">sourced</span> <span class="ow">and</span> <span class="n">_api</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">sourced</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))):</span>
+            <span class="k">return</span> <span class="s2">"v"</span> <span class="o">+</span> <span class="n">_api</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">sourced</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)))</span>
+    <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+        <span class="k">pass</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">AxquaError</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">release</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">Path</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"receipt.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">openfoam_version</span><span class="p">(</span><span class="n">release</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"openfoam_release"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="ne">AttributeError</span><span class="p">,</span> <span class="n">AxquaError</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">""</span>
 
 
 <span class="c1">#: Folders an installation for all users must never be: the hand-over at its end gives</span>
@@ -2321,7 +2438,20 @@
             <span class="s2">"with it."</span><span class="p">)</span>
         <span class="k">return</span>
     <span class="n">marker</span> <span class="o">=</span> <span class="n">prefix</span> <span class="o">/</span> <span class="s2">".sediment-installer.json"</span>
-    <span class="n">replace</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">reinstall</span> <span class="o">==</span> <span class="s2">"replace"</span>
+    <span class="n">replaces</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">replaces</span>
+    <span class="n">replace</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">reinstall</span> <span class="o">==</span> <span class="s2">"replace"</span> <span class="ow">and</span> <span class="p">(</span>
+        <span class="ow">not</span> <span class="n">replaces</span> <span class="ow">or</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">replaces</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()))</span> <span class="o">==</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">prefix</span><span class="p">)))</span>
+    <span class="n">reuse</span> <span class="o">=</span> <span class="n">_reuse</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">options</span><span class="p">)</span>
+    <span class="n">release</span> <span class="o">=</span> <span class="n">_release</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">options</span><span class="p">,</span> <span class="n">reuse</span><span class="p">)</span>
+    <span class="c1"># the release is passed only where it is not the default, which every installer knows</span>
+    <span class="n">passed</span> <span class="o">=</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">release</span> <span class="o">==</span> <span class="sa">f</span><span class="s2">"v</span><span class="si">{</span><span class="n">OPENFOAM_RELEASE</span><span class="si">}</span><span class="s2">"</span> <span class="k">else</span> <span class="n">release</span>
+    <span class="k">if</span> <span class="n">passed</span> <span class="ow">and</span> <span class="s2">"--openfoam-version"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_installer_text</span><span class="p">(</span><span class="n">checkout</span><span class="p">):</span>
+        <span class="n">add</span><span class="p">(</span><span class="n">ERROR</span><span class="p">,</span> <span class="s2">"axqua.install.openfoam_release_unknown"</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"the OpenFOAM installer in </span><span class="si">{</span><span class="n">checkout</span><span class="si">}</span><span class="s2"> builds v</span><span class="si">{</span><span class="n">OPENFOAM_RELEASE</span><span class="si">}</span><span class="s2"> only, "</span>
+            <span class="sa">f</span><span class="s2">"not </span><span class="si">{</span><span class="n">release</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="s2">"Install with the installer that comes with aXqua (leave out --installers "</span>
+            <span class="sa">f</span><span class="s2">"and --ref), or choose v</span><span class="si">{</span><span class="n">OPENFOAM_RELEASE</span><span class="si">}</span><span class="s2">."</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">subject</span><span class="si">}</span><span class="s2">.openfoam_version"</span><span class="p">)</span>
+        <span class="k">return</span>
     <span class="k">if</span> <span class="n">prefix</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">marker</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="n">prefix</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()):</span>
         <span class="n">add</span><span class="p">(</span><span class="n">ERROR</span><span class="p">,</span> <span class="s2">"axqua.install.folder_in_use"</span><span class="p">,</span>
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2"> exists and was not made by this installer, which only installs "</span>
@@ -2329,7 +2459,7 @@
             <span class="s2">"Select a folder that does not exist yet."</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">subject</span><span class="si">}</span><span class="s2">.folder"</span><span class="p">)</span>
     <span class="k">elif</span> <span class="n">marker</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">replace</span><span class="p">:</span>
         <span class="n">written</span> <span class="o">=</span> <span class="n">_marker_identity</span><span class="p">(</span><span class="n">marker</span><span class="p">)</span>
-        <span class="n">current</span> <span class="o">=</span> <span class="n">installer_identity</span><span class="p">(</span><span class="n">checkout</span><span class="p">,</span> <span class="n">python</span><span class="p">,</span> <span class="n">_reuse</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">options</span><span class="p">))</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="n">installer_identity</span><span class="p">(</span><span class="n">checkout</span><span class="p">,</span> <span class="n">python</span><span class="p">,</span> <span class="n">reuse</span><span class="p">,</span> <span class="n">passed</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">written</span> <span class="ow">and</span> <span class="n">current</span> <span class="ow">and</span> <span class="n">written</span> <span class="o">!=</span> <span class="n">current</span><span class="p">:</span>
             <span class="n">add</span><span class="p">(</span><span class="n">ERROR</span><span class="p">,</span> <span class="s2">"axqua.install.installer_changed"</span><span class="p">,</span>
                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2"> holds an installation made by another version of the "</span>
@@ -2355,29 +2485,37 @@
     <span class="k">else</span><span class="p">:</span>
         <span class="n">head</span> <span class="o">=</span> <span class="p">[</span><span class="n">python</span><span class="p">,</span> <span class="s2">"-B"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">checkout</span> <span class="o">/</span> <span class="n">OPENFOAM_DIR</span> <span class="o">/</span> <span class="s2">"install.py"</span><span class="p">)]</span>
     <span class="n">argv</span> <span class="o">=</span> <span class="n">head</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"--prefix"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">prefix</span><span class="p">),</span> <span class="s2">"--jobs"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">jobs</span><span class="p">)]</span>
-    <span class="n">reuse</span> <span class="o">=</span> <span class="n">_reuse</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">options</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">passed</span><span class="p">:</span>
+        <span class="n">argv</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"--openfoam-version"</span><span class="p">,</span> <span class="n">passed</span><span class="p">]</span>
+    <span class="n">supported</span> <span class="o">=</span> <span class="s2">" or "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">"v"</span> <span class="o">+</span> <span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">OPENFOAM_RELEASES</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">reuse</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">api</span> <span class="o">=</span> <span class="n">_api</span><span class="p">(</span><span class="n">reuse</span><span class="p">)</span> <span class="k">if</span> <span class="n">reuse</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="k">else</span> <span class="s2">""</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">reuse</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
             <span class="n">add</span><span class="p">(</span><span class="n">ERROR</span><span class="p">,</span> <span class="s2">"axqua.install.file_missing"</span><span class="p">,</span>
                 <span class="sa">f</span><span class="s2">"the OpenFOAM environment script </span><span class="si">{</span><span class="n">reuse</span><span class="si">}</span><span class="s2"> does not exist"</span><span class="p">,</span>
-                <span class="s2">"Select the file etc/bashrc of an OpenFOAM v2406, or let aXqua compile "</span>
-                <span class="s2">"OpenFOAM."</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">subject</span><span class="si">}</span><span class="s2">.reuse_openfoam"</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="n">_api</span><span class="p">(</span><span class="n">reuse</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="n">OPENFOAM_RELEASE</span><span class="p">):</span>
+                <span class="sa">f</span><span class="s2">"Select the file etc/bashrc of an OpenFOAM </span><span class="si">{</span><span class="n">supported</span><span class="si">}</span><span class="s2">, or let aXqua "</span>
+                <span class="s2">"compile OpenFOAM."</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">subject</span><span class="si">}</span><span class="s2">.reuse_openfoam"</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">api</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="o">*</span><span class="n">OPENFOAM_RELEASES</span><span class="p">):</span>
             <span class="n">add</span><span class="p">(</span><span class="n">ERROR</span><span class="p">,</span> <span class="s2">"axqua.install.wrong_openfoam"</span><span class="p">,</span>
-                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">reuse</span><span class="si">}</span><span class="s2"> belongs to OpenFOAM release </span><span class="si">{</span><span class="n">_api</span><span class="p">(</span><span class="n">reuse</span><span class="p">)</span><span class="si">}</span><span class="s2">; the sediment "</span>
-                <span class="sa">f</span><span class="s2">"solvers are built against v</span><span class="si">{</span><span class="n">OPENFOAM_RELEASE</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-                <span class="sa">f</span><span class="s2">"Select the etc/bashrc of v</span><span class="si">{</span><span class="n">OPENFOAM_RELEASE</span><span class="si">}</span><span class="s2">, or let aXqua compile "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">reuse</span><span class="si">}</span><span class="s2"> belongs to OpenFOAM release </span><span class="si">{</span><span class="n">api</span><span class="si">}</span><span class="s2">; the sediment "</span>
+                <span class="sa">f</span><span class="s2">"solvers are built against </span><span class="si">{</span><span class="n">supported</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                <span class="sa">f</span><span class="s2">"Select the etc/bashrc of </span><span class="si">{</span><span class="n">supported</span><span class="si">}</span><span class="s2">, or let aXqua compile "</span>
                 <span class="s2">"it."</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">subject</span><span class="si">}</span><span class="s2">.reuse_openfoam"</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">api</span> <span class="ow">and</span> <span class="sa">f</span><span class="s2">"v</span><span class="si">{</span><span class="n">api</span><span class="si">}</span><span class="s2">"</span> <span class="o">!=</span> <span class="n">release</span><span class="p">:</span>
+            <span class="n">add</span><span class="p">(</span><span class="n">ERROR</span><span class="p">,</span> <span class="s2">"axqua.install.wrong_openfoam"</span><span class="p">,</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">reuse</span><span class="si">}</span><span class="s2"> belongs to OpenFOAM v</span><span class="si">{</span><span class="n">api</span><span class="si">}</span><span class="s2">, not to the </span><span class="si">{</span><span class="n">release</span><span class="si">}</span><span class="s2"> asked for"</span><span class="p">,</span>
+                <span class="sa">f</span><span class="s2">"Select the etc/bashrc of </span><span class="si">{</span><span class="n">release</span><span class="si">}</span><span class="s2">, or choose v</span><span class="si">{</span><span class="n">api</span><span class="si">}</span><span class="s2">."</span><span class="p">,</span>
+                <span class="n">where</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">subject</span><span class="si">}</span><span class="s2">.reuse_openfoam"</span><span class="p">)</span>
         <span class="n">argv</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"--reuse-openfoam"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">reuse</span><span class="p">)]</span>
-        <span class="n">out</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The OpenFOAM v</span><span class="si">{</span><span class="n">OPENFOAM_RELEASE</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="n">reuse</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span><span class="si">}</span><span class="s2"> "</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The OpenFOAM </span><span class="si">{</span><span class="n">release</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="n">reuse</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span><span class="si">}</span><span class="s2"> "</span>
                          <span class="s2">"is used; only the sediment solvers and the outflow boundary "</span>
                          <span class="s2">"are compiled."</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">add</span><span class="p">(</span><span class="n">WARNING</span><span class="p">,</span> <span class="s2">"axqua.install.compiles_openfoam"</span><span class="p">,</span>
-            <span class="sa">f</span><span class="s2">"no OpenFOAM v</span><span class="si">{</span><span class="n">OPENFOAM_RELEASE</span><span class="si">}</span><span class="s2"> was found on this computer, so it is "</span>
+            <span class="sa">f</span><span class="s2">"no OpenFOAM </span><span class="si">{</span><span class="n">release</span><span class="si">}</span><span class="s2"> was found on this computer, so it is "</span>
             <span class="s2">"compiled from its source code, which takes several hours and about "</span>
             <span class="s2">"20 GiB"</span><span class="p">,</span>
-            <span class="s2">"If v2406 is installed, select its etc/bashrc."</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"If </span><span class="si">{</span><span class="n">release</span><span class="si">}</span><span class="s2"> is installed, select its etc/bashrc."</span><span class="p">,</span>
             <span class="n">where</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">subject</span><span class="si">}</span><span class="s2">.reuse_openfoam"</span><span class="p">)</span>
     <span class="n">viewers</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">visualization</span>
     <span class="n">visit</span> <span class="o">=</span> <span class="n">viewers</span> <span class="ow">and</span> <span class="n">out</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">visit</span>

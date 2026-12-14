@@ -11,7 +11,7 @@ The QGIS plugin represents the user interface (**frontend**) and it requires the
 Install QGIS
 ------------
 
-* Download from `qgis.org <https://qgis.org/download/>`_. **QGIS 3.44 or newer** is required, QGIS 4 included.
+* Download from `qgis.org <https://qgis.org/download/>`_. **QGIS 3.44 or newer** is required, QGIS 4 included. What else the computer needs is listed in :doc:`requirements`.
 * Follow the installer instructions.
 
 Install the aXqua plugin (QGIS)
@@ -70,15 +70,16 @@ The aXqua program is published on `PyPI <https://pypi.org/project/axqua/>`_, the
    pip install axqua
    axqua --version
 
-On Debian, Ubuntu and Linux Mint, ``venv`` requires the package ``python3-venv`` (``sudo apt install python3-venv``). The program is then ``~/axqua-env/bin/axqua``.
+On Debian, Ubuntu and Linux Mint, ``venv`` requires the package ``python3-venv`` (``sudo apt-get install python3-venv``, which needs administrator rights; Miniforge does not). The program is then ``~/axqua-env/bin/axqua``.
 
 .. note::
 
-   **Linux computers without a desktop.** The mesh generator gmsh requires graphics libraries of the operating system, also when it meshes without a window. A computer with a desktop has them. On a server or in WSL, the error ``libGLU.so.1: cannot open shared object file`` at the first meshing means that they are missing. On Debian, Ubuntu and Linux Mint, install them with:
+   **Linux computers without a desktop.** The mesh generator gmsh requires graphics libraries of the operating system, also when it meshes without a window. A computer with a desktop has them. On a server or in WSL, the error ``libGLU.so.1: cannot open shared object file`` at the first meshing means that they are missing. On Debian, Ubuntu and Linux Mint, an administrator installs them with the command below (:ref:`install-system-packages`). Inside WSL, ``sudo`` asks for the password of the Linux user created when WSL was set up, not for a Windows administrator.
 
    .. code-block:: bash
 
-      sudo apt install libglu1-mesa libgl1 libxrender1 libxcursor1 libxfixes3 libxext6 libxft2 libfontconfig1 libxinerama1 libgomp1
+      sudo apt-get update
+      sudo apt-get install --no-install-recommends libglu1-mesa libgl1 libxrender1 libxcursor1 libxfixes3 libxext6 libxft2 libfontconfig1 libxinerama1 libgomp1
 
 .. tip::
 
@@ -131,8 +132,8 @@ Developers of aXqua, and users who need a change that is not released yet, insta
 
          .. code-block:: bash
 
-            sudo apt update
-            sudo apt install git
+            sudo apt-get update
+            sudo apt-get install git
 
          On **Fedora:**
 
