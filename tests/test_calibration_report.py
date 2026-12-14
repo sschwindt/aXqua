@@ -116,10 +116,12 @@ def test_the_active_learning_has_converged_on_a_plateau_after_enough_iterations(
     each vary by at most 1 (Kass and Raftery's bare mention), after at least 25
     iterations of active learning; earlier plateaus are false (the inn-KB15 trial had one
     at iterations 5 to 9, then its evidence fell by 1.9)."""
-    from axqua.calibration_report import (CONVERGENCE_MINIMUM, CONVERGENCE_WINDOW,
-                                          _convergence_text, convergence)
+    from axqua.calibration_report import (CONVERGENCE_MINIMUM, CONVERGENCE_STEP,
+                                          CONVERGENCE_WINDOW, _convergence_text,
+                                          convergence)
 
-    assert (CONVERGENCE_WINDOW, CONVERGENCE_MINIMUM) == (5, 25)
+    # the window of five moves by one iteration (the user's order of 2026-12-14)
+    assert (CONVERGENCE_WINDOW, CONVERGENCE_MINIMUM, CONVERGENCE_STEP) == (5, 25, 1)
     runs = list(range(30, 61))
     # 30 iterations: wandering, then flat within 0.8 from iteration 21 on
     log_bme = [-60.0 - 2.0 * (i % 2) for i in range(21)] + [-68.0 + 0.8 * (i % 2)

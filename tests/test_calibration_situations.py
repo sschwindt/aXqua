@@ -538,34 +538,37 @@ def _hydrobayescal_until(built, monkeypatch, tmp_path, flat_from: int,
 def test_the_active_learning_continues_from_all_saved_runs_until_it_converges(
         built, monkeypatch, tmp_path):
     """The user's order of 2026-11-22: run the active learning until the log evidence and
-    the relative entropy converge. 25 iterations first, then steps of five, each pass
-    from every run saved so far; the model error stays that of the initial design."""
+    the relative entropy converge. 25 iterations first, then steps of one (the user's
+    order of 2026-12-14: the window of five moves by one iteration), each pass from
+    every run saved so far; the model error stays that of the initial design."""
     code, launched, restarts = _hydrobayescal_until(built, monkeypatch, tmp_path,
                                                     flat_from=33)
     assert code == 0
-    # initial design; 25 iterations; then 29 -> 34 (still wandering) and 34 -> 39 (flat)
-    assert launched == [(False, 4, 60), (True, 4, 29), (True, 29, 34), (True, 34, 39)]
-    assert restarts == [4, 29, 34]
+    # initial design; 25 iterations; then one at a time until runs 32 to 36 are flat,
+    # three runs before the end of the step of five that ended at 39
+    assert launched == [(False, 4, 60), (True, 4, 29)] + \
+        [(True, top - 1, top) for top in range(30, 37)]
+    assert restarts == [4] + list(range(29, 36))
     folder = built.calibration_path(bayescal.MULTIFLOW)
     flow = folder / "flow-march-2026" / bayescal.RESTART_OUTPUTS
     design = bayescal.design_outputs(flow)
     assert design.name == "initial-model-outputs.design.json"
     assert len(json.loads(design.read_text())["1"]) == 4
     archives = sorted(p.name for p in folder.rglob("BAL_dictionary.upto-*.pkl"))
-    assert archives == ["BAL_dictionary.upto-29.pkl", "BAL_dictionary.upto-34.pkl"]
+    assert archives == [f"BAL_dictionary.upto-{n}.pkl" for n in range(29, 36)]
     # applied once, from the initial design
     points = pd.read_csv(folder / "points-march-2026.csv")
     assert points["WATER DEPTH_ERROR"].tolist() == pytest.approx([np.hypot(0.02, 0.2)])
     converged, state = bayescal.evidence_converged(folder)
     # run 32 is even, so it lies on the plateau already
-    assert converged and state["iterations"] == 35 and state["plateau_since_run"] == 32
+    assert converged and state["iterations"] == 32 and state["plateau_since_run"] == 32
 
 
 def test_the_active_learning_stops_at_max_runs_when_it_does_not_converge(
         built, monkeypatch, tmp_path):
     code, launched, _ = _hydrobayescal_until(built, monkeypatch, tmp_path, flat_from=99)
     assert code == 0 and launched[-1] == (True, 59, 60)
-    assert [top for _, _, top in launched[1:]] == [29, 34, 39, 44, 49, 54, 59, 60]
+    assert [top for _, _, top in launched[1:]] == [29, *range(30, 61)]
 
 
 def test_without_a_limit_the_active_learning_runs_until_it_converges_and_warns_meanwhile(
@@ -583,10 +586,12 @@ def test_without_a_limit_the_active_learning_runs_until_it_converges_and_warns_m
     # the configuration of the first pass states its own end: 4 initial + 25 iterations
     assert tops[:2] == [29, 29]
     # past the 4 + 50 runs of a fixed budget, until runs 70 to 74 are flat
-    assert tops[2:] == list(range(34, 75, 5)) and launched[-1] == (True, 69, 74)
+    assert tops[2:] == list(range(30, 75)) and launched[-1] == (True, 73, 74)
     warnings = [r.getMessage() for r in caplog.records
                 if r.name == "axqua.calibration_convergence"]
     assert warnings and all("no sign of a plateau" in w for w in warnings)
+    # checked after every iteration, but said every five: after 25, 30, ... iterations
+    assert len(warnings) <= len(range(25, 71, 5))
     assert "the log evidence varied by 3.00" in warnings[0]
     converged, _ = bayescal.evidence_converged(built.calibration_path(bayescal.MULTIFLOW))
     assert converged
@@ -613,10 +618,10 @@ def test_a_resumed_calibration_continues_from_every_run_all_situations_finished(
     assert code == 0
     assert "continues from the 19 runs saved completely by every situation " \
         "(august-2026 20, march-2026 19)" in capsys.readouterr().out
-    # steps of five from run 19: the convergence checks fall on the runs of an
-    # uninterrupted calibration (29, 34, 39), and it converges where that one does
-    assert launched == [(True, 19, 24), (True, 24, 29), (True, 29, 34), (True, 34, 39)]
-    assert restarts == [19, 24, 29, 34]
+    # steps of one from run 19: every run is checked, so it converges where an
+    # uninterrupted calibration does (run 36)
+    assert launched == [(True, top - 1, top) for top in range(20, 37)]
+    assert restarts == list(range(19, 36))
     archives = sorted((p.name for p in folder.rglob("BAL_dictionary.upto-*.pkl")),
                       key=lambda name: int(name.split("-")[-1].split(".")[0]))
     assert archives[0] == "BAL_dictionary.upto-19.pkl"
@@ -624,7 +629,7 @@ def test_a_resumed_calibration_continues_from_every_run_all_situations_finished(
     for path in flows.values():
         assert len(json.loads(bayescal.design_outputs(path).read_text())["1"]) == 4
     converged, state = bayescal.evidence_converged(folder)
-    assert converged and state["iterations"] == 35 and state["plateau_since_run"] == 32
+    assert converged and state["iterations"] == 32 and state["plateau_since_run"] == 32
 
 
 def test_a_resume_before_the_active_learning_starts_from_the_design(
@@ -648,7 +653,7 @@ def test_extend_continues_from_the_runs_every_situation_finished(
     _hydrobayescal_until(built, monkeypatch, tmp_path, flat_from=33, stop_at=20)
     code, launched, restarts = _hydrobayescal_until(built, monkeypatch, tmp_path,
                                                     flat_from=33, extend=True)
-    assert code == 0 and launched[0] == (True, 19, 24) and restarts[0] == 19
+    assert code == 0 and launched[0] == (True, 19, 20) and restarts[0] == 19
 
 
 def test_the_saved_outputs_are_the_extraction_table(tmp_path):

@@ -68,6 +68,14 @@ _ZONE = re.compile(r"^zone(\d+)$")
 CONVERGENCE_WINDOW = 5
 CONVERGENCE_TOLERANCE = 1.0
 CONVERGENCE_MINIMUM = 25
+#: Iterations of active learning between two checks of the plateau, after the first
+#: :data:`CONVERGENCE_MINIMUM`. The window of :data:`CONVERGENCE_WINDOW` iterations
+#: moves by one iteration (the user's order of 2026-12-14, "a moving window of 1 rather
+#: than batch of 5"): a calibration stops at the first iteration that completes a
+#: plateau. With steps of five, the plateau was checked only at the end of each step, so
+#: a plateau that began within a step cost up to four more parameter sets, each of them
+#: hours of simulation (12 to 20 h for Inn KB15 in finite volumes).
+CONVERGENCE_STEP = 1
 #: The fewest consecutive windows of :data:`CONVERGENCE_WINDOW` iterations from which
 #: :func:`convergence` judges whether the indicators are leveling off: the last and at
 #: least two before it.

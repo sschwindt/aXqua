@@ -1967,13 +1967,16 @@ def _launch_in_passes(cfg: Config, *, mode: str, resume: bool, prepare_only: boo
 
     With ``calibration.until_converged``, the active learning first runs
     :data:`axqua.calibration_report.CONVERGENCE_MINIMUM` iterations and then continues
-    in passes of :data:`~axqua.calibration_report.CONVERGENCE_WINDOW` iterations, each
+    in passes of :data:`~axqua.calibration_report.CONVERGENCE_STEP` iteration, each
     from all runs saved so far (:func:`extend_restart`, the BAL dictionary of the
     finished pass archived by :func:`archive_dictionary`), until
-    :func:`evidence_converged`, with no limit unless the case sets ``max_runs`` (None in
-    *runs*). Where the evidence and the relative entropy show no sign of leveling off
-    (:func:`axqua.calibration_report.settling`), a warning says so at every check and the
-    learning goes on: the user's rule of 2026-11-23 is enough iterations for them to
+    :func:`evidence_converged` over the last
+    :data:`~axqua.calibration_report.CONVERGENCE_WINDOW` iterations, with no limit
+    unless the case sets ``max_runs`` (None in *runs*). Where the evidence and the
+    relative entropy show no sign of leveling off
+    (:func:`axqua.calibration_report.settling`), a warning says so every
+    :data:`~axqua.calibration_report.CONVERGENCE_WINDOW` iterations and the learning
+    goes on: the user's rule of 2026-11-23 is enough iterations for them to
     converge, not a number fixed beforehand. *extend* continues a finished calibration
     of the case from all its saved runs: up to ``max_runs`` in one pass, or in such
     passes with ``until_converged``. A *resume* of a calibration whose active learning
@@ -1983,7 +1986,8 @@ def _launch_in_passes(cfg: Config, *, mode: str, resume: bool, prepare_only: boo
     HydroBayesCal would rewrite the outputs of the runs between them with those of the
     design.
     """
-    from axqua.calibration_report import CONVERGENCE_MINIMUM, CONVERGENCE_WINDOW
+    from axqua.calibration_report import (CONVERGENCE_MINIMUM, CONVERGENCE_STEP,
+                                          CONVERGENCE_WINDOW)
     from axqua.core.errors import ConfigError
 
     passes = mode == "unreachable"
@@ -2009,7 +2013,8 @@ def _launch_in_passes(cfg: Config, *, mode: str, resume: bool, prepare_only: boo
                   "learning runs in a second pass.")
         if until:
             print(f"until_converged: the active learning runs {CONVERGENCE_MINIMUM} "
-                  f"iterations, then steps of {CONVERGENCE_WINDOW} until it converges, "
+                  f"iterations, then steps of {CONVERGENCE_STEP}, checking the last "
+                  f"{CONVERGENCE_WINDOW} after each, until it converges, "
                   + (f"at most {ceiling} runs in total." if ceiling is not None
                      else "without a limit on the number of runs."))
         print("\n--prepare-only: not launched. Run it with:")
@@ -2086,7 +2091,8 @@ def _launch_in_passes(cfg: Config, *, mode: str, resume: bool, prepare_only: boo
                 if converged:
                     print(f"active learning converged after {done} runs")
                     return code
-                if until and state.get("settling") is False:
+                if (until and state.get("settling") is False
+                        and state.get("iterations", 0) % CONVERGENCE_WINDOW == 0):
                     _warn_no_plateau(state)
             if ceiling is not None and done >= ceiling:
                 if until:
@@ -2097,7 +2103,7 @@ def _launch_in_passes(cfg: Config, *, mode: str, resume: bool, prepare_only: boo
                     print(f"{done} runs saved, calibration.max_runs is {ceiling}: "
                           "nothing to continue")
                 return code
-            step = capped(done + CONVERGENCE_WINDOW) if until else ceiling
+            step = capped(done + CONVERGENCE_STEP) if until else ceiling
             archive_dictionary(folder, done)
             for path in restarts.values():
                 extend_restart(cfg, path, done)

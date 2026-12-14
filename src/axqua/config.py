@@ -2121,7 +2121,7 @@ class Calibration:
     init_runs_min: int | None = None       # first block; None -> the rule of init_runs
     # Run the active learning until the log evidence and the relative entropy reach a
     # plateau (calibration_report.convergence: at least 25 iterations, then steps of
-    # five), with no limit unless the case sets max_runs; a warning where the two show
+    # one, each checking the last five), with no limit unless the case sets max_runs; a warning where the two show
     # no sign of leveling off (bayescal._launch_in_passes). The default since the
     # user's rule of 2026-11-23. False: exactly max_runs.
     until_converged: bool = True

@@ -546,7 +546,7 @@ CURATED: dict[str, dict[str, Any]] = {
     "calibration.until_converged": _c(
         "Run the active learning until it converges", "bool",
         help="On by default. The active learning runs at least 25 iterations and then "
-             "continues in steps of five until, over the last five, neither the "
+             "continues one iteration at a time until, over the last five, neither the "
              "logarithm of the model evidence nor the relative entropy varies by more "
              "than 1; a warning says when the two show no sign of leveling off. A value "
              "in Simulations in total limits it. Off: exactly Simulations in total."),
