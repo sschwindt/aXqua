@@ -54,6 +54,11 @@ SCOPE_HINT = ("For all users, an administrator creates the folder before the bui
               "hands it over to root at its end; the desktop asks for the password "
               "both times. The build itself runs as you.")
 
+OPENFOAM_VERSION_HINT = ("The release of OpenCFD that the sediment solvers and the outflow boundary of "
+                         "the BAW are built against. v2406 is the release aXqua was tested with for "
+                         "the longest time; v2606 (June 2026) is the latest, against which the solvers "
+                         "and the boundary compile and the Isar example runs. An existing OpenFOAM "
+                         "must be of the release chosen here.")
 GPU_HINT = ("Every case computes on the processor cores until it says openfoam.device: gpu. "
             "Yes also builds the GPU branch of OpenFOAM, with Olsen's sediment solvers and the "
             "outflow boundary of the BAW, for one NVIDIA graphics card, into the folder gpu of "
@@ -115,7 +120,8 @@ FIELDS = {
         ("scope", "Install for", "choice", SCOPE_HINT),
         ("folder", "Installation folder", "folder",
          "A folder that does not exist yet, or an empty one. The sediment solvers, the outflow boundary and VisIt are installed in it. Browse... selects the folder in which it is created: a selected folder that is not empty gets a new folder inside it. A path can also be typed."),
-        ("reuse_openfoam", "OpenFOAM v2406", "openfoam", ""),
+        ("openfoam_version", "OpenFOAM version", "choice", OPENFOAM_VERSION_HINT),
+        ("reuse_openfoam", "Existing OpenFOAM", "openfoam", ""),
         ("gpu", "Use the GPU", "gpu", GPU_HINT),
         ("nvhpc", "NVIDIA HPC SDK", "folder", NVHPC_HINT),
         ("jobs", "Processes for compiling", "int", ""),
@@ -157,6 +163,14 @@ ONLY_WITH_GPU = ("nvhpc",)
 #: The switches that are on unless the user turns them off.
 ON_BY_DEFAULT = ("smoke_test", "bind")
 
+#: The answers to *OpenFOAM version*. Both are sent: an empty answer would let aXqua
+#: build on whichever OpenFOAM it finds (code review of 2026-12-14). An aXqua without
+#: the choice (no ``release_folders`` in its overview) gets nothing and installs v2406.
+OPENFOAM_VERSIONS = (
+    ("v2406", "v2406 (the release aXqua was measured with)"),
+    ("v2606", "v2606 (the latest release)"),
+)
+
 def unc(distro: str, linux: str) -> str:
     """A path inside the WSL distribution *distro* as Windows (and its file dialog) names it."""
     rest = linux.strip("/").replace("/", "\\")
@@ -176,6 +190,7 @@ def linux(path: str) -> str:
 #: ``option -> ((value, text), ...)`` of the settings with a fixed set of answers. The
 #: first entry is the default.
 CHOICES = {
+    "openfoam_version": OPENFOAM_VERSIONS,
     "scope": (
         ("user", "Me only, in my home folder (no administrator rights)"),
         ("system", "All users of this computer, below /opt (administrator password)"),
@@ -217,6 +232,14 @@ REINSTALL = (
     ("continue", "Continue in the existing folder, keeping what is downloaded and built"),
     ("new", "Install it again in a new folder; the existing installation stays"),
 )
+#: The same choices when the OpenFOAM release chosen differs from the one of the
+#: existing installation. Removing it stays the default, so that a computer does not
+#: fill up with installations nobody uses (the user, 2026-12-14); keeping it is offered.
+REINSTALL_OTHER_RELEASE = {
+    "replace": "Remove the existing installation ({old}) and install {new} in its own folder",
+    "continue": "Continue in the existing folder (not possible for another release)",
+    "new": "Keep the existing installation ({old}) and install {new} beside it",
+}
 
 #: TELEMAC on Windows: built in Windows itself or inside WSL (``route``), and which modules a build in Windows compiles. Shown only on Windows (:meth:`InstallWizard._fields`).
 ROUTE_HINT = ("In Windows itself, TELEMAC is compiled in your user folder with compilers from conda-forge. It needs "
@@ -236,8 +259,8 @@ NOT_OFFERED = {("postprocessors", "viewers"): ("none",)}
 BASES = (("", "as detected"), ("debian12", "Debian 12"), ("ubuntu22", "Ubuntu 22.04"),
          ("ubuntu24", "Ubuntu 24.04"))
 
-USE_INSTALLED = "Use the OpenFOAM v2406 that is installed on this computer"
-COMPILE = "Compile OpenFOAM v2406 from its source code (several hours)"
+USE_INSTALLED = "Use the OpenFOAM that is installed on this computer"
+COMPILE = "Compile OpenFOAM from its source code (several hours)"
 
 KEEPS_RUNNING = ("The installation runs by itself. This window and QGIS can be closed; "
                  "open the wizard again to see how far it is.")
@@ -507,17 +530,50 @@ class InstallWizard(QDialog):
         if folder and not self.existing.get("removable"):
             where += (" It was not made by an installer of aXqua, so aXqua leaves it "
                       "as it is and installs into a new folder.")
+        self._where = where
         self.reinstall_note = _note(where)
         form.addRow("", self.reinstall_note)
         choice.currentIndexChanged.connect(lambda _=0: self._reinstall_changed())
 
+    def _other_release(self) -> bool:
+        """Whether the OpenFOAM release chosen differs from that of the existing installation."""
+        old = str(self.existing.get("release") or "")
+        return bool(self.reinstall and old and "release_folders" in self.entry
+                    and self._release() and self._release() != old)
+
     def _reinstall_changed(self) -> None:
-        """The folder follows the choice for the existing installation."""
+        """The folder follows the choice for the existing installation, and the release.
+
+        For another release, the new installation goes into the folder of its release
+        whatever happens to the existing one: *replace* (still the default) removes the
+        existing folder first, *new* keeps it, and *continue* is not possible.
+        """
         folder = self._widgets.get("folder")
         choice = self._widgets.get("reinstall")
         if folder is None or choice is None:
             return
         existing = str(self.existing.get("folder") or "")
+        other = self._other_release()
+        old, new = str(self.existing.get("release") or ""), self._release()
+        model = choice.model()
+        for index in range(choice.count()):
+            value = choice.itemData(index)
+            text = (REINSTALL_OTHER_RELEASE[value].format(old=old, new=new) if other
+                    else dict(REINSTALL)[value])
+            choice.setItemText(index, text)
+            if hasattr(model, "item") and model.item(index) is not None:
+                model.item(index).setEnabled(not (other and value == "continue"))
+        if other and choice.currentData() == "continue":
+            choice.blockSignals(True)
+            choice.setCurrentIndex(max(0, choice.findData("replace")))
+            choice.blockSignals(False)
+        if other:
+            folder.setText(self._default_folder(self._scope()))
+            self.reinstall_note.setText(
+                f"{self._where} It is built on OpenFOAM {old}. Removing it frees its space; "
+                f"keeping it leaves both releases on this computer.")
+            return
+        self.reinstall_note.setText(self._where)
         if choice.currentData() == "new":
             folder.setText(new_folder(existing) if existing
                            else self._default_folder(self._scope()))
@@ -562,7 +618,7 @@ class InstallWizard(QDialog):
             column.setContentsMargins(0, 0, 0, 0)
             column.addWidget(widget)
             path = QLineEdit()
-            path.setPlaceholderText("the file etc/bashrc of OpenFOAM v2406; empty: "
+            path.setPlaceholderText("the file etc/bashrc of OpenFOAM v2406 or v2606; empty: "
                                     "aXqua looks for it")
             self._widgets["openfoam_path"] = path
             browse = QPushButton("Browse...")
@@ -593,19 +649,53 @@ class InstallWizard(QDialog):
         scope = self._widgets.get("scope")
         return (scope.currentData() if scope is not None else "") or "user"
 
-    def _default_folder(self, scope: str) -> str:
+    def _release(self) -> str:
+        """The answer to *OpenFOAM version* (``v2406`` or ``v2606``), '' without the row."""
+        choice = self._widgets.get("openfoam_version")
+        if choice is None or "release_folders" not in self.entry:
+            return ""
+        return choice.currentData() or ""
+
+    def _default_folder(self, scope: str, release: str | None = None) -> str:
+        release = self._release() if release is None else release
+        by_release = (self.entry.get("release_folders") or {}).get(release or "v2406") or {}
+        if by_release.get(scope):
+            return str(by_release[scope])
         folders = self.entry.get("default_folders") or {}
         if folders.get(scope):
             return str(folders[scope])
         return str(self.entry.get("default_folder") or "") if scope == "user" else ""
 
+    def _defaults(self) -> set[str]:
+        """Every folder the wizard may have filled in itself, of any scope and release."""
+        out = {"", str(self.entry.get("default_folder") or "")}
+        out.update(str(v) for v in (self.entry.get("default_folders") or {}).values())
+        for folders in (self.entry.get("release_folders") or {}).values():
+            out.update(str(v) for v in folders.values())
+        return out
+
     def _scope_changed(self) -> None:
-        """Move the folder along with the scope, unless the user typed one."""
+        """Move the folder along with the scope and the release, unless the user typed one."""
+        if self.reinstall and self._other_release():
+            self._reinstall_changed()           # the folder of the new release, for the scope
+            return
         folder = self._widgets.get("folder")
-        scope = self._scope()
-        other = "system" if scope == "user" else "user"
-        if folder is not None and folder.text().strip() in ("", self._default_folder(other)):
-            folder.setText(self._default_folder(scope))
+        if folder is not None and not self.reinstall and folder.text().strip() in self._defaults():
+            folder.setText(self._default_folder(self._scope()))
+
+    def _release_changed(self) -> None:
+        """The folder and the OpenFOAM to build on follow the release, unless typed."""
+        self._scope_changed()
+        if self.reinstall:
+            self._reinstall_changed()
+        found = self.overview.get("openfoam_found_by_release") or {}
+        path = self._widgets.get("openfoam_path")
+        if path is None or not found:
+            return
+        if path.text().strip() in {"", *map(str, found.values())}:
+            here = str(found.get(self._release() or "v2406") or "")
+            path.setText(here)
+            self._widgets["reuse_openfoam"].setCurrentIndex(0 if here else 1)
 
     def _fill_defaults(self) -> None:
         folder = self._widgets.get("folder")
@@ -624,6 +714,19 @@ class InstallWizard(QDialog):
             self._widgets["openfoam_path"].setText(found)
             # without an OpenFOAM to build on, compiling is what will happen
             self._widgets["reuse_openfoam"].setCurrentIndex(0 if found else 1)
+        if "openfoam_version" in self._widgets:
+            choice = self._widgets["openfoam_version"]
+            if "release_folders" not in self.entry:
+                # an aXqua from before the choice installs v2406 and refuses the option
+                for widget in self._rows.get("openfoam_version", ()):
+                    widget.setVisible(False)
+            else:
+                found = self.overview.get("openfoam_found_by_release") or {}
+                # an OpenFOAM v2606 and no v2406 on this computer: build on the one there is
+                if found.get("v2606") and not found.get("v2406"):
+                    choice.setCurrentIndex(max(0, choice.findData("v2606")))
+                    self._release_changed()
+            choice.currentIndexChanged.connect(lambda _=0: self._release_changed())
         if "nvhpc" in self._widgets:
             self._widgets["nvhpc"].setText(str(self.overview.get("nvhpc_found") or ""))
             self._widgets["nvhpc"].setPlaceholderText("the folder of the NVIDIA HPC SDK")
@@ -670,8 +773,9 @@ class InstallWizard(QDialog):
             edit.setText(linux(chosen) if folder and distro else chosen)
 
     def _folder_name(self) -> str:
-        """The name of the folder an installation creates: that of the default folder."""
-        default = str(self.entry.get("default_folder") or "") or self._widgets["folder"].text()
+        """The name of the folder an installation creates: that of the default folder (of the chosen OpenFOAM release)."""
+        default = (self._default_folder("user") or str(self.entry.get("default_folder") or "")
+                   or self._widgets["folder"].text())
         return default.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1] or self.target
 
     def _distro(self) -> str:
@@ -822,6 +926,11 @@ class InstallWizard(QDialog):
             elif key == "reinstall":
                 value = widget.currentData() or ""
                 out[key] = "" if value == "new" else value
+                if value == "replace" and self._other_release():
+                    # the existing folder is named for its release; the new one goes elsewhere
+                    out["replaces"] = str(self.existing.get("folder") or "")
+            elif key == "openfoam_version":
+                out[key] = self._release()
             elif isinstance(widget, QComboBox):
                 out[key] = widget.currentData() or ""
             else:

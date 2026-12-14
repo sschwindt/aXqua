@@ -101,6 +101,7 @@ def main(argv=None):
     parser.add_argument("--prefix", type=Path)
     parser.add_argument("--jobs", type=int)
     parser.add_argument("--reuse-openfoam")
+    parser.add_argument("--openfoam-version")
     parser.add_argument("--visit-platform")
     parser.add_argument("--skip-visualization", action="store_true")
     parser.add_argument("--examples", action="store_true")
@@ -787,6 +788,144 @@ def test_another_release_of_openfoam_is_refused_before_anything_runs(
     assert "axqua.install.file_missing" in _codes(missing.findings)
 
 
+def _openfoam_of(tmp_path, api: str) -> Path:
+    """An OpenFOAM as OpenCFD's packages lay it out, of release *api*."""
+    bashrc = tmp_path / f"openfoam{api}" / "etc" / "bashrc"
+    bashrc.parent.mkdir(parents=True)
+    bashrc.write_text("")
+    (bashrc.parent.parent / "META-INFO").mkdir()
+    (bashrc.parent.parent / "META-INFO" / "api-info").write_text(f"api={api}\npatch=0\n")
+    return bashrc
+
+
+def test_openfoam_v2606_is_the_release_of_an_existing_v2606_or_the_one_asked_for(
+        installers, debian, tmp_path):
+    """Since 1.8.1 the sediment stack builds on v2606 too: the release is passed to
+    the installer only where it is not the default, which every installer knows."""
+    v2606 = _openfoam_of(tmp_path, "2606")
+    plan = _plan("openfoam", installers, debian, tmp_path, reuse_openfoam=str(v2606))
+    argv = plan.steps[0].argv
+    assert plan.ready
+    assert argv[argv.index("--openfoam-version") + 1] == "v2606"
+    assert any("OpenFOAM v2606" in note for note in plan.notes)
+
+    v2406 = _openfoam_of(tmp_path, "2406")
+    default = _plan("openfoam", installers, debian, tmp_path, reuse_openfoam=str(v2406))
+    assert default.ready and "--openfoam-version" not in default.steps[0].argv
+
+    compiled = _plan("openfoam", installers, debian, tmp_path, reuse_openfoam="no",
+                     openfoam_version="v2606")
+    assert "--openfoam-version" in compiled.steps[0].argv
+    warning = next(f for f in compiled.findings if f.code == "axqua.install.compiles_openfoam")
+    assert "v2606" in warning.message
+
+    mixed = _plan("openfoam", installers, debian, tmp_path, reuse_openfoam=str(v2606),
+                  openfoam_version="v2406")
+    assert "axqua.install.wrong_openfoam" in _codes(mixed.findings) and not mixed.ready
+
+
+def test_an_installer_that_knows_only_v2406_is_not_asked_for_v2606(installers, debian, tmp_path):
+    script = installers / "OpenFOAM-installer" / "sediment_installer" / "installer.py"
+    script.write_text(script.read_text().replace('    parser.add_argument("--openfoam-version")\n', ""))
+    plan = _plan("openfoam", installers, debian, tmp_path, reuse_openfoam="no",
+                 openfoam_version="v2606")
+    assert _codes(plan.findings) == {"axqua.install.openfoam_release_unknown"}
+    assert not plan.ready and not plan.steps
+    assert _plan("openfoam", installers, debian, tmp_path, reuse_openfoam="no").ready
+
+
+
+def test_other_installer_scripts_look_only_for_an_openfoam_v2406(
+        installers, debian, tmp_path, monkeypatch):
+    """Code review of 2026-12-14: with installer scripts named by the user, which may know
+    v2406 only, a packaged v2606 found by the search refused a plan that used to compile
+    v2406. The search looks for v2406 there; the installer of aXqua takes the v2606."""
+    monkeypatch.delenv(recipes.ENV_INSTALLERS, raising=False)
+    script = installers / "OpenFOAM-installer" / "sediment_installer" / "installer.py"
+    script.write_text(script.read_text().replace('    parser.add_argument("--openfoam-version")\n', ""))
+    v2606 = _openfoam_of(tmp_path, "2606")
+    monkeypatch.setattr(recipes, "find_openfoam",
+                        lambda release="": None if release == "v2406" else v2606)
+    plan = _plan("openfoam", installers, debian, tmp_path)
+    assert plan.ready, _codes(plan.findings)
+    assert "axqua.install.openfoam_release_unknown" not in _codes(plan.findings)
+    assert "axqua.install.compiles_openfoam" in _codes(plan.findings)
+    argv = plan.steps[0].argv
+    assert "--reuse-openfoam" not in argv and "--openfoam-version" not in argv
+    assert plan.folder.name == "target"
+    shipped = recipes.plan("openfoam", recipes.Options(folder=tmp_path / "shipped"),
+                           host=debian, check_packages=False)
+    argv = shipped.steps[0].argv
+    assert argv[argv.index("--reuse-openfoam") + 1] == str(v2606)
+    assert argv[argv.index("--openfoam-version") + 1] == "v2606"
+
+
+def test_replacing_an_openfoam_of_another_release_installs_the_new_one_in_its_own_folder(
+        debian, tmp_path):
+    """Installing v2606 again over a v2406 of the wizard: the default removes the v2406
+    folder (the user, 2026-12-14: a computer must not fill up with stale installations)
+    and installs v2606 into the folder named for it, not into the one named v2406."""
+    old = tmp_path / "openfoam-sediment-v2406"
+    old.mkdir()
+    (old / ".sediment-installer.json").write_text('{"identity": "an older one"}')
+    new = tmp_path / "openfoam-sediment-v2606"
+    options = dict(folder=new, reuse_openfoam="no", openfoam_version="v2606",
+                   reinstall="replace")
+    plan = recipes.plan("openfoam", recipes.Options(replaces=old, **options), host=debian,
+                        check_packages=False)
+    assert plan.ready, _codes(plan.findings)
+    assert plan.steps[0].argv == ["/bin/rm", "-rf", "--", str(old)]
+    argv = plan.steps[1].argv
+    assert argv[argv.index("--prefix") + 1] == str(new)
+    assert any(str(old) in note and str(new) in note for note in plan.notes)
+    foreign = tmp_path / "someone-elses"
+    foreign.mkdir()
+    (foreign / "data.txt").write_text("")
+    refused = recipes.plan("openfoam", recipes.Options(replaces=foreign, **options),
+                           host=debian, check_packages=False)
+    assert "axqua.install.nothing_to_replace" in _codes(refused.findings)
+    assert not refused.ready and not refused.steps
+    assert recipes.Options.from_dict({"replaces": str(old)}).replaces == old
+    from axqua import installcli
+    args = installcli._parser().parse_args(
+        ["start", "openfoam", "--reinstall", "replace", "--replaces", str(old)])
+    assert installcli._options(args).replaces == old
+
+
+def test_the_release_of_an_existing_openfoam_stack_is_read_from_its_files(tmp_path):
+    bashrc = _openfoam_of(tmp_path, "2606")
+    stack = tmp_path / "stack"
+    stack.mkdir()
+    (stack / ".sediment-installer.json").write_text("{}")
+    (stack / "shell-rc.sh").write_text(f"#!/bin/bash\nsource {bashrc}\n")
+    found = recipes.existing_installation("openfoam", {"openfoam": str(stack / "shell-rc.sh")})
+    assert found["release"] == "v2606" and found["removable"]
+    receipt = tmp_path / "receipt-only"
+    receipt.mkdir()
+    (receipt / "receipt.json").write_text('{"openfoam_release": "v2606"}')
+    assert recipes.stack_release(receipt) == "v2606"
+    assert recipes.stack_release(tmp_path / "nothing") == ""
+    assert recipes.existing_installation(
+        "openfoam", {"openfoam": str(bashrc)})["release"] == "v2606"
+
+def test_the_release_of_openfoam_is_an_option_with_a_folder_of_its_own(tmp_path, monkeypatch):
+    from axqua.core.errors import ConfigError
+    assert recipes.Options.from_dict({"openfoam_version": "2606"}).openfoam_version == "v2606"
+    assert recipes.Options.from_dict({"openfoam_version": ""}).openfoam_version == ""
+    with pytest.raises(ConfigError, match="v2406, v2606"):
+        recipes.Options.from_dict({"openfoam_version": "v2512"})
+    assert recipes.default_folder("openfoam").name == "openfoam-sediment-v2406"
+    assert recipes.default_folder("openfoam", "user", "v2606").name == "openfoam-sediment-v2606"
+    assert recipes.default_folder("openfoam", "system", "2606") == Path("/opt/openfoam-sediment-v2606")
+    monkeypatch.setattr(recipes.Path, "home", classmethod(lambda cls: tmp_path))
+    found = tmp_path / "OpenFOAM" / "OpenFOAM-v2606" / "etc" / "bashrc"
+    found.parent.mkdir(parents=True)
+    found.write_text("")
+    (found.parent.parent / "META-INFO").mkdir()
+    (found.parent.parent / "META-INFO" / "api-info").write_text("api=2606\n")
+    assert recipes._api(recipes.find_openfoam("v2606")) == "2606"
+
+
 def test_the_openfoam_installer_only_takes_a_new_folder_or_its_own(
         installers, debian, tmp_path):
     (tmp_path / "target").mkdir()
@@ -858,7 +997,7 @@ def test_the_folder_of_an_existing_installation_is_told_from_its_program(tmp_pat
     found = recipes.existing_installation(
         "telemac", {"telemac": str(home / "configs" / "pysource.debian12.sh")})
     assert found == {"folder": str(tmp_path / "opt"), "removable": True,
-                     "removes": str(home)}
+                     "removes": str(home), "release": ""}
     stack = tmp_path / "openfoam-sediment"
     stack.mkdir()
     (stack / ".sediment-installer.json").write_text("{}")
@@ -866,12 +1005,13 @@ def test_the_folder_of_an_existing_installation_is_told_from_its_program(tmp_pat
         "openfoam", {"openfoam": str(stack / "shell-rc.sh")})["removable"]
     system = recipes.existing_installation(
         "openfoam", {"openfoam": "/usr/lib/openfoam/openfoam2406/etc/bashrc"})
+    assert system.pop("release") in ("", "v2406")    # "" where this computer has none
     assert system == {"folder": "/usr/lib/openfoam/openfoam2406", "removable": False,
                       "removes": ""}
     visit = tmp_path / "pp" / "apps" / "visit-3.5.0-debian12" / "bin" / "visit"
     assert recipes.existing_installation("postprocessors", {"visit": str(visit)}) == {
         "folder": str(tmp_path / "pp"), "removable": True,
-        "removes": str(visit.parents[1])}
+        "removes": str(visit.parents[1]), "release": ""}
     assert not recipes.existing_installation(
         "postprocessors", {"visit": "/usr/bin/visit"})["removable"]
     assert recipes.Options.from_dict({"reinstall": "replace"}).reinstall == "replace"

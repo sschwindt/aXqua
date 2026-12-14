@@ -2673,6 +2673,114 @@ def test_the_wizard_starts_from_what_aXqua_found_and_sends_what_was_chosen(
     programs.deleteLater()
 
 
+def test_the_wizard_of_openfoam_offers_v2606_and_moves_folder_and_installation_along(
+        qgis_app, monkeypatch):
+    """Since 1.8.1 the sediment stack builds on OpenFOAM v2606 too. Both answers are
+    sent (code review of 2026-12-14: an empty one let aXqua build on a v2606 it found);
+    an aXqua from before the choice gets nothing and installs v2406 as it always did."""
+    install_wizard = _wizard_now(monkeypatch)
+    from axqua_plugin.core import runner_client
+    overview = _overview()
+    overview["openfoam_found_by_release"] = {
+        "v2406": "/usr/lib/openfoam/openfoam2406/etc/bashrc",
+        "v2606": "/usr/lib/openfoam/openfoam2606/etc/bashrc"}
+    entry = overview["targets"][1]
+    entry["release_folders"] = {
+        "v2406": {"user": "/home/x/.local/openfoam-sediment-v2406",
+                  "system": "/opt/openfoam-sediment-v2406"},
+        "v2606": {"user": "/home/x/.local/openfoam-sediment-v2606",
+                  "system": "/opt/openfoam-sediment-v2606"}}
+    wizard = install_wizard.InstallWizard(_InstallClient(), "openfoam", overview)
+    version = wizard._widgets["openfoam_version"]
+    assert [version.itemData(i) for i in range(version.count())] == ["v2406", "v2606"]
+    chosen = wizard.options()
+    assert chosen["openfoam_version"] == "v2406"
+    assert chosen["folder"] == "/home/x/.local/openfoam-sediment-v2406"
+    flags = runner_client.install_flags(chosen)
+    assert flags[flags.index("--openfoam-version") + 1] == "v2406"
+    version.setCurrentIndex(1)
+    chosen = wizard.options()
+    assert chosen["folder"] == "/home/x/.local/openfoam-sediment-v2606"
+    assert chosen["reuse_openfoam"] == "/usr/lib/openfoam/openfoam2606/etc/bashrc"
+    flags = runner_client.install_flags(chosen)
+    assert flags[flags.index("--openfoam-version") + 1] == "v2606"
+    # Browse... into a folder that is not empty creates the folder of the release in it
+    assert wizard._folder_name() == "openfoam-sediment-v2606"
+    wizard._widgets["scope"].setCurrentIndex(1)
+    assert wizard.options()["folder"] == "/opt/openfoam-sediment-v2606"
+    wizard._widgets["folder"].setText("/data/of")             # typed: stays
+    version.setCurrentIndex(0)
+    assert wizard.options()["folder"] == "/data/of"
+    wizard.deleteLater()
+
+    # only v2606 on this computer: the wizard builds on it
+    only = _overview()
+    only["openfoam_found_by_release"] = {"v2406": "", "v2606": "/opt/openfoam2606/etc/bashrc"}
+    only["openfoam_found"] = "/opt/openfoam2606/etc/bashrc"
+    only["targets"][1]["release_folders"] = entry["release_folders"]
+    wizard = install_wizard.InstallWizard(_InstallClient(), "openfoam", only)
+    assert wizard.options()["openfoam_version"] == "v2606"
+    assert wizard.options()["folder"] == "/home/x/.local/openfoam-sediment-v2606"
+    wizard.deleteLater()
+
+    # an aXqua from before the choice: no row, nothing sent
+    older = install_wizard.InstallWizard(_InstallClient(), "openfoam", _overview())
+    assert older.options()["openfoam_version"] == ""
+    assert "--openfoam-version" not in runner_client.install_flags(older.options())
+    older.deleteLater()
+
+
+def test_installing_another_openfoam_release_again_removes_the_old_one_by_default(
+        qgis_app, monkeypatch):
+    """Code review of 2026-12-14: choosing v2606 when installing again kept the folder
+    of the v2406 stack, so v2606 replaced it in a folder named v2406. Removing the old
+    installation stays the default (the user: a computer must not fill up with stale
+    installations), the new release goes into its own folder, and keeping the old one
+    beside it is offered."""
+    install_wizard = _wizard_now(monkeypatch)
+    from axqua_plugin.core import runner_client
+    overview = _overview()
+    entry = overview["targets"][1]
+    old = "/home/x/.local/openfoam-sediment-v2406"
+    entry["existing"] = {"folder": old, "removable": True, "removes": old,
+                         "release": "v2406"}
+    entry["release_folders"] = {
+        "v2406": {"user": old, "system": "/opt/openfoam-sediment-v2406"},
+        "v2606": {"user": "/home/x/.local/openfoam-sediment-v2606",
+                  "system": "/opt/openfoam-sediment-v2606"}}
+    wizard = install_wizard.InstallWizard(_InstallClient(), "openfoam", overview,
+                                          reinstall=True)
+    choice, version = wizard._widgets["reinstall"], wizard._widgets["openfoam_version"]
+    assert wizard.options()["folder"] == old and "replaces" not in wizard.options()
+    version.setCurrentIndex(version.findData("v2606"))
+    chosen = wizard.options()
+    assert chosen["reinstall"] == "replace"                     # still the default
+    assert chosen["folder"] == "/home/x/.local/openfoam-sediment-v2606"
+    assert chosen["replaces"] == old
+    flags = runner_client.install_flags(chosen)
+    assert flags[flags.index("--replaces") + 1] == old
+    assert "v2406" in choice.currentText() and "v2606" in choice.currentText()
+    assert not choice.model().item(choice.findData("continue")).isEnabled()
+    choice.setCurrentIndex(choice.findData("new"))              # keep it beside
+    chosen = wizard.options()
+    assert chosen["reinstall"] == "" and "replaces" not in chosen
+    assert chosen["folder"] == "/home/x/.local/openfoam-sediment-v2606"
+    assert "Keep the existing installation (v2406)" in choice.currentText()
+    choice.setCurrentIndex(choice.findData("replace"))
+    version.setCurrentIndex(version.findData("v2406"))          # the same release again
+    chosen = wizard.options()
+    assert chosen["folder"] == old and "replaces" not in chosen
+    assert choice.model().item(choice.findData("continue")).isEnabled()
+    assert choice.currentText() == dict(install_wizard.REINSTALL)["replace"]
+    wizard.deleteLater()
+
+    # an aXqua from before the choice: the question is not shown and nothing is sent
+    older = install_wizard.InstallWizard(_InstallClient(), "openfoam", _overview())
+    assert older._rows["openfoam_version"][-1].isHidden()
+    assert older.options()["openfoam_version"] == ""
+    older.deleteLater()
+
+
 def test_the_wizard_of_openfoam_asks_about_the_gpu_and_waits_for_the_answer(
         qgis_app, monkeypatch):
     """The user's order of 2026-12-09: the processor cores stay the default, and the

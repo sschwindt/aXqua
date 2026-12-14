@@ -871,9 +871,10 @@ class RunnerClient:
 
 #: ``option -> flag`` of ``axqua install``, for the options that carry a value.
 _INSTALL_VALUES = (("folder", "--folder"), ("tag", "--tag"), ("salome", "--salome"),
-                   ("reuse_openfoam", "--reuse-openfoam"), ("jobs", "--jobs"),
+                   ("reuse_openfoam", "--reuse-openfoam"), ("openfoam_version", "--openfoam-version"),
+                   ("jobs", "--jobs"),
                    ("installers", "--installers"), ("ref", "--ref"), ("base", "--base"),
-                   ("reinstall", "--reinstall"))
+                   ("reinstall", "--reinstall"), ("replaces", "--replaces"))
 
 
 #: The values of the installation wizard's ``route`` that build TELEMAC in Windows itself: on one core, or in parallel (``--mpi``).

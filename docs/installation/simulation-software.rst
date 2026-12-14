@@ -40,7 +40,7 @@ The warnings and errors of the check are explained in :ref:`axqua-environment-mo
    :alt: The tab Existing installation of the Setup Wizard of OpenFOAM
    :width: 70%
 
-   The tab *Existing installation* of the OpenFOAM *Setup Wizard*, for an OpenFOAM of another release than v2406 and without the sediment solvers. (1) The tab *Setup* with the choice between an existing installation and installing the program. (2) Which file to select. (3) The selected environment script. (4) The verdict and the parts of the installation. (5) *Use this installation* enters it in the profile.
+   The tab *Existing installation* of the OpenFOAM *Setup Wizard*, for an OpenFOAM of another release and without the sediment solvers. (1) The tab *Setup* with the choice between an existing installation and installing the program. (2) Which file to select. (3) The selected environment script. (4) The verdict and the parts of the installation. (5) *Use this installation* enters it in the profile.
 
 The installation wizard has three intuitive tabs in which users make choices according to their needs:
 
@@ -60,14 +60,18 @@ In the box *Simulation & postprocessing software*, the path of a program that wa
 * *Continue in the existing folder* keeps what is downloaded and built and repeats the remaining steps. The OpenFOAM installer refuses to continue a folder that another version of it started; the *Check* tab says so before anything runs.
 * *Install it again in a new folder* leaves the existing installation untouched.
 
-.. note::
-    The wizards run installer scripts of the `installer repository <https://github.com/Ecohydraulics/numerical-software-installers>`_, in the version with which this version of aXqua was tested. The OpenFOAM installer of that repository is shipped with aXqua, together with the source code of Olsen's sediment solvers, so that installing OpenFOAM does not depend on the website where Nils Reidar Olsen publishes them (the repo was unreachable with the error HTTP 502 in October 2026). The scripts exist for Debian 12, Ubuntu 22.04, Ubuntu 24.04 and Linux Mint 22. A newer release of Debian, Ubuntu or Linux Mint, such as Debian 13 or Ubuntu 26.04, uses the scripts of the newest of these releases of its family, and the *Check* tab says so (:ref:`axqua-install-newer-system`). For another system that is built on one of these, select the base system under *Further settings* on the *Settings* tab.
+For OpenFOAM, choosing another *OpenFOAM version* than that of the existing installation changes these choices, because the folder of an installation is named for its release. The new release is always installed into its own folder (``openfoam-sediment-v2606`` beside ``openfoam-sediment-v2406``). *Remove the existing installation (v2406) and install v2606 in its own folder* remains the default: it deletes the old installation first, so that the computer does not keep an installation that is no longer used. *Keep the existing installation (v2406) and install v2606 beside it* leaves both. Continuing is not possible for another release and cannot be selected. In a terminal, ``--reinstall replace --replaces <folder of the old installation>`` does the same as the default.
 
+.. note::
+    The wizards run installer scripts of the `installer repository <https://github.com/Ecohydraulics/numerical-software-installers>`_, in the version with which this version of aXqua was tested. The OpenFOAM installer of that repository is shipped with aXqua, together with the source code of Olsen's sediment solvers, so that installing OpenFOAM does not depend on the website where Nils Reidar Olsen publishes them (the repo was unreachable with the error HTTP 502 in October 2026). The scripts exist for Debian 12, Ubuntu 24.04 and Linux Mint 22, and those of OpenFOAM and the postprocessors also for Ubuntu 22.04 (:ref:`install-requirements`). A newer release of Debian, Ubuntu or Linux Mint, such as Debian 13 or Ubuntu 26.04, uses the scripts of the newest of these releases of its family, and the *Check* tab says so (:ref:`axqua-install-newer-system`). For another system that is built on one of these, select the base system under *Further settings* on the *Settings* tab.
+
+
+.. _install-user-rights:
 
 User rights
 -----------
 
-**System packages and administrator rights:** Compilers and numerical libraries are packages of the operating system, and installing them is the only step that requires administrator rights. The *Check* tab states how many of the required packages are missing and shows the one command that installs them in a box below the heading *REQUIRED USER ACTIONS in TERMINAL:*, both in dark purple. The command can be run in two ways:
+**System packages and administrator rights:** Compilers and numerical libraries are packages of the operating system. In an installation for *Me only* (the default), installing the missing ones is the only step that requires administrator rights; the complete list of what needs an administrator, on Linux and on Windows, and the package lists themselves are in :ref:`install-requirements`. The *Check* tab compares the packages of the installer with the computer, states how many are missing, and shows one ``apt-get`` command that installs only the missing ones, in a box below the heading *REQUIRED USER ACTIONS in TERMINAL:*, both in dark purple. Inside WSL, the command runs as the root of the distribution, which needs no password. The command can be run in two ways:
 
 * *Run fixes* runs the command. On a desktop, the password dialog of the desktop asks for the password; otherwise a terminal window opens and asks for it. The password does not pass through the plugin. aXqua then checks the computer again and repeats the fixes as long as they make progress.
 * *Copy the command* places the command in the clipboard, to be pasted into a terminal. On a computer that is managed by an institution, send the command to the administrator.
@@ -76,8 +80,8 @@ If the fixes do not solve the problem, for instance because the same packages re
 
 **For me only, or for all users:** The first setting of each wizard, *Install for*, decides who can use the program:
 
-* *Me only* (the default) installs into a folder in your home folder: ``~/opt`` for TELEMAC, ``~/.local/openfoam-sediment-v2406`` for OpenFOAM, and ``~/.local/axqua-postprocessors`` for VisIt. The installation itself requires no administrator rights; only missing system packages do, as described above.
-* *All users of this computer* installs into a folder below ``/opt``: ``/opt/telemac``, ``/opt/openfoam-sediment-v2406``, or ``/opt/axqua-postprocessors``. The build still runs under your user account, because the installers refuse to compile as the administrator. The password of an administrator is asked twice: before the build, to create the folder for you, and at its end, to hand the folder over to the administrator, readable for every user and writable for nobody else. The aXqua of every other user finds the programs in these folders without any entry in their profile. Changing the folder later, for example to add the example cases of TELEMAC, again requires an administrator.
+* *Me only* (the default) installs into a folder in your home folder: ``~/opt`` for TELEMAC, ``~/.local/openfoam-sediment-v2406`` (or ``-v2606``) for OpenFOAM, and ``~/.local/axqua-postprocessors`` for VisIt. The installation itself requires no administrator rights; only missing system packages do, as described above.
+* *All users of this computer* installs into a folder below ``/opt``: ``/opt/telemac``, ``/opt/openfoam-sediment-v2406`` (or ``-v2606``), or ``/opt/axqua-postprocessors``. The build still runs under your user account, because the installers refuse to compile as the administrator. The password of an administrator is asked twice: before the build, to create the folder for you, and at its end, to hand the folder over to the administrator, readable for every user and writable for nobody else. The aXqua of every other user finds the programs in these folders without any entry in their profile. Changing the folder later, for example to add the example cases of TELEMAC, again requires an administrator.
 
 On the desktop, the password dialog of the desktop asks for the password. In a terminal, ``axqua install start openfoam --for-all-users --foreground`` lets ``sudo`` ask for it; a detached installation without a desktop cannot ask and stops before it builds anything.
 
@@ -208,7 +212,7 @@ aXqua runs the Python scripts of TELEMAC with the Python of the aXqua environmen
 OpenFOAM
 --------
 
-`OpenFOAM <https://www.openfoam.com/>`_ enables a better resolution of flow in 3D, which is particularly important for the simulation of hydraulic structures such as weirs or vertical slot fishways. aXqua is designed to function with **OpenFOAM v2406** as distributed by OpenCFD (``openfoam.com``), which is compatible with the sediment transport solvers **sediDriftFoam** (`Olsen et al. 2023 <https://doi.org/10.2166/hydro.2023.309>`_) and **sediDriftFoam2** (`Olsen 2025 <https://doi.org/10.2166/hydro.2025.059>`_). The releases of the OpenFOAM Foundation (``openfoam.org``) use different file formats and do not read the input files that aXqua writes.
+`OpenFOAM <https://www.openfoam.com/>`_ enables a better resolution of flow in 3D, which is particularly important for the simulation of hydraulic structures such as weirs or vertical slot fishways. aXqua is designed to function with **OpenFOAM v2406** (the default) **or v2606** as distributed by OpenCFD (``openfoam.com``, :ref:`engines-openfoam-releases`), which are compatible with the sediment transport solvers **sediDriftFoam** (`Olsen et al. 2023 <https://doi.org/10.2166/hydro.2023.309>`_) and **sediDriftFoam2** (`Olsen 2025 <https://doi.org/10.2166/hydro.2025.059>`_). The releases of the OpenFOAM Foundation (``openfoam.org``) use different file formats and do not read the input files that aXqua writes.
 
 .. important::
 
@@ -216,7 +220,7 @@ OpenFOAM
 
 Click *Setup Wizard...* in the row of OpenFOAM on the *Configuration* tab, and select *Install OpenFOAM*. The installation wizard is available on Debian 12, Ubuntu 22.04, Ubuntu 24.04 and Linux Mint 22 and their newer releases, on computers with an x86-64 processor. It installs the following components into one folder:
 
-* **OpenFOAM v2406**, unless an installation of this version exists already (see the settings below).
+* **OpenFOAM v2406 or v2606**, unless an installation of the selected release exists already (see the settings below).
 * The sediment transport solvers **sediDriftFoam** (`Olsen et al. 2023 <https://doi.org/10.2166/hydro.2023.309>`_) and **sediDriftFoam2** (`Olsen 2025 <https://doi.org/10.2166/hydro.2025.059>`_), and a variant of the latter with a stage-discharge outflow, ``sediDriftFoam2Rating``, which the installer marks as not validated.
 * The **stage-discharge outflow boundary** of the Federal Waterways Engineering and Research Institute (BAW) for the solver ``interFoam`` (`Thorenz 2024 <https://doi.org/10.3929/ethz-b-000675949>`_).
 * The postprocessors **ParaView** and **VisIt** (:ref:`help-postprocessors`), unless they are deselected.
@@ -228,9 +232,11 @@ Click *Setup Wizard...* in the row of OpenFOAM on the *Configuration* tab, and s
    * - Setting
      - Meaning
    * - *Installation folder*
-     - A folder that does not exist yet, or an empty one. The installer installs into a new folder or continues an installation of its own, and refuses any other folder. *Browse...* therefore selects the folder in which the installation folder is created: a selected folder that is not empty gets the new folder ``openfoam-sediment-v2406`` inside it, while an empty folder and an earlier installation of the wizard are used as they are. The folder dialog of Windows selects only folders that exist; a new folder can be typed into the field directly.
-   * - *OpenFOAM v2406*
-     - *Use the OpenFOAM v2406 that is installed on this computer* builds the solvers on an existing installation, which takes a few minutes. aXqua enters the installation that it found. Select the file ``etc/bashrc`` of another one with *Browse...*. *Compile OpenFOAM v2406 from its source code* is the choice for a computer without OpenFOAM. It takes several hours and requires about 20 GB of free space.
+     - A folder that does not exist yet, or an empty one. The installer installs into a new folder or continues an installation of its own, and refuses any other folder. *Browse...* therefore selects the folder in which the installation folder is created: a selected folder that is not empty gets the new folder ``openfoam-sediment-v2406`` (or ``-v2606``) inside it, while an empty folder and an earlier installation of the wizard are used as they are. The folder dialog of Windows selects only folders that exist; a new folder can be typed into the field directly.
+   * - *OpenFOAM version*
+     - The release of OpenCFD: *v2406 (the release aXqua was measured with)*, the default, or *v2606 (the latest release)*. Olsen's solvers and the outflow boundary of the BAW are built against this release, and the installation folder and the existing OpenFOAM below follow the choice. The row is missing with an aXqua older than 1.8.1, which installs v2406. In a terminal: ``--openfoam-version v2606``. When OpenFOAM is installed again with another release, see *Existing installation* above.
+   * - *Existing OpenFOAM*
+     - *Use the OpenFOAM that is installed on this computer* builds the solvers on an existing installation of the selected release, which takes a few minutes. aXqua enters the installation that it found. Select the file ``etc/bashrc`` of another one with *Browse...*; it must be of the selected release. *Compile OpenFOAM from its source code (several hours)* is the choice for a computer without OpenFOAM. It requires about 20 GB of free space.
    * - *Use the GPU*
      - Whether OpenFOAM is also built for an NVIDIA graphics card. The wizard checks and installs nothing until this question is answered. *No* is the default: OpenFOAM computes on the processor cores. *Yes* also builds the GPU branch of OpenFOAM with Olsen's solvers and the outflow boundary of the BAW into the folder ``gpu`` of the installation folder, which takes several hours more and about 25 GB (see below).
    * - *NVIDIA HPC SDK*
@@ -248,11 +254,11 @@ Click *Setup Wizard...* in the row of OpenFOAM on the *Configuration* tab, and s
    :alt: The Settings tab of the OpenFOAM installation wizard
    :width: 70%
 
-   The *Settings* tab of the OpenFOAM wizard. (1) For whom the program is installed: for you alone, or for all users of the computer. (2) The installation folder. (3) The existing OpenFOAM v2406 on which the solvers are built, or the choice to compile it. (4) The selection of the postprocessors. (5) *Next* leads to the tab *Check*.
+   The *Settings* tab of the OpenFOAM wizard. (1) For whom the program is installed: for you alone, or for all users of the computer. (2) The installation folder. (3) The existing OpenFOAM on which the solvers are built, or the choice to compile it. (4) The selection of the postprocessors. (5) *Next* leads to the tab *Check*.
 
-A packaged OpenFOAM v2406 saves the hours of compilation. OpenCFD provides packages for Debian and Ubuntu. An administrator installs them according to the `installation instructions of OpenCFD <https://develop.openfoam.com/Development/openfoam/-/wikis/precompiled/debian>`_, which creates the file ``/usr/lib/openfoam/openfoam2406/etc/bashrc``. The wizard finds this installation by itself.
+A packaged OpenFOAM saves the hours of compilation. OpenCFD provides packages for Debian and Ubuntu (``openfoam2406-default`` and ``openfoam2606-default``). An administrator installs them according to the `installation instructions of OpenCFD <https://develop.openfoam.com/Development/openfoam/-/wikis/precompiled/debian>`_, which creates the file ``/usr/lib/openfoam/openfoam2406/etc/bashrc`` (or ``openfoam2606``). The wizard finds these installations by itself.
 
-The result is the file ``shell-rc.sh`` in the installation folder. It is the **environment script** of this installation: it loads OpenFOAM v2406 and adds the compiled solvers and the boundary library. The wizard enters it in the profile as the solver binding of OpenFOAM, and enters the selected postprocessors. No existing OpenFOAM installation and no startup file of the user account is changed.
+The result is the file ``shell-rc.sh`` in the installation folder. It is the **environment script** of this installation: it loads the OpenFOAM of the selected release and adds the compiled solvers and the boundary library. The wizard enters it in the profile as the solver binding of OpenFOAM, and enters the selected postprocessors. No existing OpenFOAM installation and no startup file of the user account is changed.
 
 .. _install-openfoam-gpu:
 
@@ -263,9 +269,9 @@ The result is the file ``shell-rc.sh`` in the installation folder. It is the **e
 **Use an existing installation of OpenFOAM.** Click *Setup Wizard...* in the row of OpenFOAM, select *Select existing config file* and click *Next*. Select one of two environment scripts:
 
 * ``<installation folder>/shell-rc.sh`` of an OpenFOAM installation that the wizard made, for example ``~/.local/openfoam-sediment-v2406/shell-rc.sh``. This is the recommended choice, because it also sets up the sediment solvers and the outflow boundary of the BAW.
-* ``<OpenFOAM folder>/etc/bashrc`` of an OpenFOAM v2406, a file without an ending, for example ``/usr/lib/openfoam/openfoam2406/etc/bashrc`` of the package of OpenCFD.
+* ``<OpenFOAM folder>/etc/bashrc`` of an OpenFOAM v2406 or v2606, a file without an ending, for example ``/usr/lib/openfoam/openfoam2406/etc/bashrc`` of the package of OpenCFD.
 
-The check looks for the solvers that every aXqua simulation uses (``interFoam``, ``checkMesh``, ``decomposePar``, ``reconstructPar``), and for the release v2406, Olsen's ``sediDriftFoam2`` (the fine sediment simulation) and the stage-discharge outflow boundary of the BAW (an outflow on a rating curve). An OpenFOAM without the sediment solvers, or of another release, is reported as valid with the modules that will not work: the free-surface simulations run with it. To add the sediment solvers to an OpenFOAM v2406, select *Install OpenFOAM* and *Use the OpenFOAM v2406 that is installed on this computer*, which compiles only the solvers and the boundary library.
+The check looks for the solvers that every aXqua simulation uses (``interFoam``, ``checkMesh``, ``decomposePar``, ``reconstructPar``), and for the release (v2406 or v2606), Olsen's ``sediDriftFoam2`` (the fine sediment simulation) and the stage-discharge outflow boundary of the BAW (an outflow on a rating curve). An OpenFOAM without the sediment solvers, or of another release, is reported as valid with the modules that will not work: the free-surface simulations run with it. To add the sediment solvers to an OpenFOAM v2406 or v2606, select *Install OpenFOAM*, its release, and *Use the OpenFOAM that is installed on this computer*, which compiles only the solvers and the boundary library.
 
 .. note::
 

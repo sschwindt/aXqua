@@ -238,8 +238,8 @@ The check of the profile (*Check* on the *Configuration* tab, or ``axqua profile
 
 .. _axqua-environment-openfoam-version:
 
-``this is OpenFOAM ...; aXqua writes input files for v2406``
-    The environment script belongs to another OpenFOAM version. aXqua writes its input files for the version v2406, and other versions may reject them. Enter the environment script of OpenFOAM v2406 in the profile.
+``this is OpenFOAM ...; aXqua writes input files for v2406 or v2606``
+    The environment script belongs to another OpenFOAM release. aXqua writes its input files for the releases v2406 and v2606 of OpenCFD, and other releases may reject them (:ref:`engines-openfoam-releases`). Enter the environment script of OpenFOAM v2406 or v2606 in the profile.
 
 .. _axqua-environment-module-missing:
 
@@ -249,7 +249,7 @@ The check of the profile (*Check* on the *Configuration* tab, or ``axqua profile
 .. _axqua-environment-gpu-build-for-cpu:
 
 ``this OpenFOAM is a build for the GPU (...), bound as the installation that runs on processor cores``
-    The profile names an OpenFOAM that was compiled for the graphics card (its ``WM_COMPILER`` is ``Nvidia-gpu`` or ``Amd-gpu``) as the installation for runs on the processor cores. The build for the GPU belongs in the entry ``openfoam_gpu`` of the profile and runs one process only, so a run on several cores, the calibration and the validation need an OpenFOAM v2406 under ``openfoam``. Runs on the GPU are not yet available as a tested feature.
+    The profile names an OpenFOAM that was compiled for the graphics card (its ``WM_COMPILER`` is ``Nvidia-gpu`` or ``Amd-gpu``) as the installation for runs on the processor cores. The build for the GPU belongs in the entry ``openfoam_gpu`` of the profile and runs one process only, so a run on several cores, the calibration and the validation need an OpenFOAM v2406 or v2606 under ``openfoam``. Runs on the GPU are not yet available as a tested feature.
 
 .. _axqua-environment-unusual-script:
 
@@ -264,7 +264,9 @@ The *Check* tab of an installation wizard, the *Installation* tab of a finished 
 .. _axqua-install-packages-missing:
 
 ``... of ... system packages are not installed``
-    The installation requires packages of the operating system that are missing. The message lists them and gives the command that installs them, which requires administrator rights. Click *Install the packages...* in the wizard, or copy the command into a terminal, and click *Check again* (:doc:`../installation/simulation-software`). For OpenFOAM with an existing OpenFOAM v2406, most of the listed packages are needed only for compiling OpenFOAM itself, and the installation normally works without them.
+    The installation requires packages of the operating system that are missing. The message lists only the missing ones and gives the one ``apt-get`` command that installs them, which requires administrator rights. Click *Run fixes* in the wizard, or *Copy the command* and run it in a terminal or send it to an administrator, then click *Check again* (:ref:`User rights <install-user-rights>`). The complete package lists are in :ref:`install-system-packages`.
+
+    With an OpenFOAM that is installed already (v2406 or v2606), the listed packages are the ones for compiling OpenFOAM itself, which this installation does not do. It compiles only Olsen's solvers and the library of the BAW, which need the commands ``git``, ``gcc``, ``g++``, ``make``, ``flex``, ``bison``, ``cmake`` and ``mpirun`` (the packages ``build-essential``, ``flex``, ``bison``, ``cmake``, ``git``, ``openmpi-bin`` and ``libopenmpi-dev``). The installer checks these commands before it builds anything and stops with ``Missing ...`` if one is absent, so the installation can be started with this warning.
 
 .. _axqua-install-newer-system:
 
@@ -298,8 +300,8 @@ The *Check* tab of an installation wizard, the *Installation* tab of a finished 
 
 .. _axqua-install-compiles-openfoam:
 
-``no OpenFOAM v2406 was found on this computer, so it is compiled from its source code``
-    Compiling OpenFOAM takes several hours and about 20 GB. If OpenFOAM v2406 is installed, select its file ``etc/bashrc`` on the *Settings* tab of the wizard. A packaged OpenFOAM v2406, which an administrator installs in a few minutes, avoids the compilation (:ref:`install-openfoam`).
+``no OpenFOAM ... was found on this computer, so it is compiled from its source code``
+    No OpenFOAM of the selected release (v2406 or v2606) was found. Compiling OpenFOAM takes several hours and about 20 GB. If that release is installed, select its file ``etc/bashrc`` on the *Settings* tab of the wizard. A packaged OpenFOAM of OpenCFD (``openfoam2406-default`` or ``openfoam2606-default``), which an administrator installs in a few minutes, avoids the compilation (:ref:`install-openfoam`).
 
 .. _axqua-install-paraview-missing:
 

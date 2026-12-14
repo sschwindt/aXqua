@@ -24,6 +24,9 @@ DOCS = Path(__file__).resolve().parents[1] / "docs"
 #: ``None`` for the subsubsections leaves the headings of that page free.
 OUTLINE: list[tuple[str, str, list[tuple[str, str, list[str] | None]]]] = [
     ("Installation & Configuration", "installation/index", [
+        # what a computer needs, for Linux and Windows, the user's order of 2026-12-14
+        ("Requirements", "requirements",
+         ["Hardware", "Linux", "Windows", "System packages for administrators"]),
         ("QGIS plugin", "qgis-plugin", None),
         # the first two headings are the user's own (2026-10-15)
         ("Simulation Software", "simulation-software",
@@ -69,8 +72,20 @@ OUTLINE: list[tuple[str, str, list[tuple[str, str, list[str] | None]]]] = [
           "Quality analysis"]),
         ("Postprocessing", "postprocessing", ["QGIS map generation", "ParaView", "VisIt"]),
         ("Batch-processing (visual automation)", "batch-processing", None),
-        # what aXqua adds to each engine, the user's order of 2026-12-10
-        ("Simulation engines", "simulation-engines", ["TELEMAC", "OpenFOAM"]),
+    ]),
+    # what aXqua adds to each engine (the user's order of 2026-12-10), a section of its
+    # own with a subsection per engine since the user's order of 2026-12-14
+    ("Simulation Engines", "engines/index", [
+        ("TELEMAC", "telemac",
+         ["Finite elements and finite volumes", "The finite-volume scheme",
+          "TELEMAC as released and the patched TELEMAC",
+          "Turbulence models in finite volumes", "Wall friction in finite volumes",
+          "2D and 3D", "Finite volumes on the GPU", "Hydrology mode",
+          "Green-Ampt infiltration"]),
+        ("OpenFOAM", "openfoam",
+         ["A mesh that follows the riverbed", "Inflow and outflow boundaries",
+          "The stage-discharge outflow of the BAW", "The rigid lid",
+          "Olsen's sediment solvers", "OpenFOAM releases", "interFoam on the GPU"]),
     ]),
     ("Automation & Terminal Usage", "automation/index", [
         ("Terminal syntax", "terminal-syntax", None),

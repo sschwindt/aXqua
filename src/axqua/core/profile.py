@@ -163,7 +163,7 @@ LAUNCHERS = ("auto", "systemd", "posix", "windows", "wsl")
 
 #: The OpenFOAM release aXqua writes dictionaries for. Another one starts, reads a file
 #: it does not understand, and fails far from the cause.
-from axqua.core.installation import OPENFOAM_RELEASE  # noqa: E402,F401  (one value, kept here for its users)
+from axqua.core.installation import OPENFOAM_RELEASE, OPENFOAM_RELEASES  # noqa: E402,F401  (kept here for their users)
 
 __all__ = ["AxquaProfile", "SolverBinding", "active_path", "belongs_elsewhere", "candidates", "check",
            "default_path", "detect", "file_path", "installation_of", "load",

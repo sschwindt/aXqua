@@ -40,6 +40,21 @@ CORE_ARTIFACTS = {
     "ThirdParty-v2406": ("https://dl.openfoam.com/source/v2406/ThirdParty-v2406.tgz",
                         "7b700c566ecdc8eb665206a510d581e05ec6e47ba52b16b578c68e885bc9576b"),
 }
+#: The releases of OpenCFD this installer builds or takes (``--openfoam-version``), each
+#: with its pinned source archives. v2406 is the default. v2606 (June 2026) is the
+#: latest: Olsen's three solvers and the BAW library compile against it without a
+#: change and BAW's smoke test passes (checked 2026-12-14 with OpenCFD's packages of
+#: v2606, build 481094fdf3-20260618, the commit of the source archive pinned here).
+RELEASES = {
+    "v2406": CORE_ARTIFACTS,
+    "v2606": {
+        "OpenFOAM-v2606": ("https://dl.openfoam.com/source/v2606/OpenFOAM-v2606.tgz",
+                          "2a1310e3ed192cc4c521e1d22dcc176f57bec61160c878dc4348f21d6672294d"),
+        "ThirdParty-v2606": ("https://dl.openfoam.com/source/v2606/ThirdParty-v2606.tar.gz",
+                            "3c7ccd88c5698a9c77a636b01f26e35d7042f15f14c2364cfd2d403030bf3f4a"),
+    },
+}
+DEFAULT_RELEASE = "v2406"
 
 
 @dataclass(frozen=True)
@@ -67,6 +82,48 @@ class Toolchain:
 
 
 CPU = Toolchain()
+
+
+def toolchain_for(release: str) -> Toolchain:
+    """The toolchain of the processor cores for *release*: GCC, with the API of that
+    release (the environment probe and the launchers refuse any other)."""
+    return CPU if release == DEFAULT_RELEASE else Toolchain(api=release.removeprefix("v"))
+
+
+def release_of(bashrc: Path) -> str | None:
+    """The release of an existing OpenCFD installation, from ``META-INFO/api-info`` beside
+    its ``etc`` folder (``api=2606``), or None where that file does not say."""
+    info = Path(bashrc).parent.parent / "META-INFO/api-info"
+    try:
+        for line in info.read_text(encoding="utf-8").splitlines():
+            key, _, value = line.partition("=")
+            if key.strip() == "api" and value.strip().isdigit():
+                return "v" + value.strip()
+    except OSError:
+        return None
+    return None
+
+
+def resolve_release(args) -> str:
+    """The release of this run: the one asked for, else the one of ``--reuse-openfoam``,
+    else the default. Sets ``args.openfoam_version`` and, where it was left open,
+    ``args.prefix``. An existing OpenFOAM of another release than the one asked for,
+    or of a release this installer does not know, is refused before anything is written.
+    The GPU build is the GPU branch of OpenFOAM, whatever the release: its prefix is left
+    to ``sediment_installer.gpu``."""
+    asked = getattr(args, "openfoam_version", None)
+    reused = None if getattr(args, "gpu", False) else getattr(args, "reuse_openfoam", None)
+    found = release_of(reused.expanduser()) if reused else None
+    if asked and found and asked != found:
+        raise InstallError(f"--reuse-openfoam names OpenFOAM {found}, not {asked}")
+    release = asked or found or DEFAULT_RELEASE
+    if release not in RELEASES:
+        raise InstallError(f"OpenFOAM {release} is not supported; supported are "
+                           + ", ".join(RELEASES))
+    args.openfoam_version = release
+    if getattr(args, "prefix", None) is None and not getattr(args, "gpu", False):
+        args.prefix = Path.home() / f".local/openfoam-sediment-{release}"
+    return release
 
 
 def _on(toolchain: Toolchain) -> dict:
@@ -99,13 +156,17 @@ def default_jobs():
 
 
 def parser():
-    p = argparse.ArgumentParser(description="Compile OpenCFD v2406 + Olsen + BAW; install ParaView/VisIt")
-    p.add_argument("--prefix", type=Path, default=Path.home() / ".local/openfoam-sediment-v2406")
+    p = argparse.ArgumentParser(description="Compile OpenCFD v2406 or v2606 + Olsen + BAW; install ParaView/VisIt")
+    p.add_argument("--prefix", type=Path, default=None,
+                   help="Installation folder (default ~/.local/openfoam-sediment-<release>)")
+    p.add_argument("--openfoam-version", choices=sorted(RELEASES), default=None,
+                   help=f"OpenCFD release to compile or take (default {DEFAULT_RELEASE}, "
+                        "or the release of --reuse-openfoam)")
     p.add_argument("--jobs", type=int, default=default_jobs())
     p.add_argument("--install-system-packages", action="store_true",
                    help="Authorize sudo apt-get for build prerequisites and distro ParaView")
     p.add_argument("--reuse-openfoam", type=Path, metavar="BASHRC",
-                   help="Use an existing OpenCFD v2406 bashrc instead of compiling core")
+                   help="Use an existing OpenCFD bashrc (v2406 or v2606) instead of compiling core")
     p.add_argument("--source-cache", type=Path, metavar="DIRECTORY",
                    help="Read verified core tarballs from an earlier cache without modifying it")
     p.add_argument("--rebuild-core", action="store_true", help="Repeat incremental Allwmake")
@@ -133,9 +194,10 @@ def plan(args):
     if getattr(args, "gpu", False):
         from .gpu import plan as gpu_plan
         return gpu_plan(args)
+    release = resolve_release(args)
     print("No actions executed. Plan:")
     print(f"  User-owned prefix: {args.prefix}")
-    print(f"  OpenCFD v2406: {'reuse ' + str(args.reuse_openfoam) if args.reuse_openfoam else 'compile official pinned source + ThirdParty'}")
+    print(f"  OpenCFD {release}: {'reuse ' + str(args.reuse_openfoam) if args.reuse_openfoam else 'compile official pinned source + ThirdParty'}")
     if args.source_cache:
         print(f"  Read-only archive cache: {args.source_cache}; cached files are SHA256-checked")
     print(f"  Compile jobs: {args.jobs}; sudo apt packages: {args.install_system_packages}")
@@ -156,7 +218,8 @@ def identity(args):
     for path in paths:
         digest.update(path.name.encode())
         digest.update(path.read_bytes())
-    digest.update(str(args.reuse_openfoam.resolve() if args.reuse_openfoam else "source-v2406").encode())
+    release = resolve_release(args)
+    digest.update(str(args.reuse_openfoam.resolve() if args.reuse_openfoam else "source-" + release).encode())
     if getattr(args, "gpu", False):
         # another compiler, GPU or SDK is another build: never resumed into this one
         digest.update(f"gpu {args.gpu_arch} {args.gpu_memory} {args.nvhpc}".encode())
@@ -233,7 +296,8 @@ def foam_command(bashrc: Path, prefix: Path, argv, jobs: int, cwd=None, log=None
 
 def acquire_core(prefix, source_cache=None, artifacts=None):
     """Download (or take from *source_cache*), verify and unpack *artifacts*, by default
-    the OpenFOAM v2406 and ThirdParty archives; returns where v2406's bashrc lands."""
+    the OpenFOAM v2406 and ThirdParty archives; returns where the bashrc of their
+    OpenFOAM lands."""
     artifacts = CORE_ARTIFACTS if artifacts is None else artifacts
     if source_cache is not None:
         source_cache = Path(source_cache).expanduser().absolute()
@@ -259,17 +323,19 @@ def acquire_core(prefix, source_cache=None, artifacts=None):
         else:
             safe_extract_tar(archive, target, root)
             marker.write_text(digest + "\n", encoding="ascii")
-    return prefix / "src/OpenFOAM-v2406/etc/bashrc"
+    # the GPU build unpacks ThirdParty alone: its OpenFOAM is a Git checkout
+    project = next((root for root in artifacts if root.startswith("OpenFOAM-")), None)
+    return None if project is None else prefix / "src" / project / "etc/bashrc"
 
 
-def verify_environment(bashrc, prefix, jobs):
+def verify_environment(bashrc, prefix, jobs, toolchain: Toolchain = CPU):
     report = foam_command(bashrc, prefix, ["/bin/bash", "-c", r'''
 printf 'root=%s\nabi=%s\n' "$WM_PROJECT_DIR" "$WM_OPTIONS"
 foamEtcFile -show-api
 foamEtcFile -show-patch
 gcc --version | head -1
 mpirun --version | head -1
-'''], jobs, capture_output=True, log=prefix / "logs/environment-probe.log")
+'''], jobs, capture_output=True, log=prefix / "logs/environment-probe.log", **_on(toolchain))
     target = prefix / "build-environment.txt"
     if target.exists() and target.read_text() != report + "\n":
         raise InstallError("Toolchain/OpenFOAM changed: choose a new prefix to avoid mixing object ABIs")
@@ -277,16 +343,16 @@ mpirun --version | head -1
     print(report)
 
 
-def build_core(bashrc, prefix, args):
+def build_core(bashrc, prefix, args, toolchain: Toolchain = CPU):
     source = bashrc.parent.parent
     marker = prefix / ".core-built"
     if not marker.exists() or args.rebuild_core:
         foam_command(bashrc, prefix, ["./Allwmake", "-j", str(args.jobs)], args.jobs,
-                     cwd=source, log=prefix / "logs/openfoam-Allwmake.log")
+                     cwd=source, log=prefix / "logs/openfoam-Allwmake.log", **_on(toolchain))
     # Allwmake can continue after errors. Verify needed executables, not just its exit code.
     for command in ["simpleFoam", "interFoam", "blockMesh", "checkMesh", "foamToVTK", "setFields"]:
         foam_command(bashrc, prefix, [command, "-help"], args.jobs,
-                     log=prefix / "logs/core-verification.log")
+                     log=prefix / "logs/core-verification.log", **_on(toolchain))
     marker.write_text("Required tools verified, not a full scientific validation.\n", encoding="utf-8")
 
 
@@ -494,9 +560,11 @@ def write_receipt(prefix, args, tag, library):
         ["dpkg-query", "-W", "-f=${Package} ${Version}\n", "paraview"], env=clean_environment())
     receipt = {
         "generated_by": "openfoam-sediment-installer", "installer_identity": identity(args),
-        "openfoam": "reuse " + str(args.reuse_openfoam) if args.reuse_openfoam else "official base v2406",
+        "openfoam": ("reuse " + str(args.reuse_openfoam) if args.reuse_openfoam
+                     else "official base " + resolve_release(args)),
+        "openfoam_release": resolve_release(args),
         "read_only_source_cache": str(args.source_cache) if args.source_cache else None,
-        "core_artifacts": CORE_ARTIFACTS,
+        "core_artifacts": RELEASES[resolve_release(args)],
         "olsen_sources": json.loads((REPO / "sediment_installer/olsen_sources.json").read_text()),
         "baw_commit": BAW_SHA, "baw_library_sha256": sha256(library),
         "paraview_package": paraview, "visit": None if args.skip_visualization else {"version": "3.5.0", "platform": tag},
@@ -565,6 +633,8 @@ def install(args):
         raise InstallError("This pinned visualization/toolchain recipe supports x86_64 only")
     if args.jobs < 1:
         raise InstallError("--jobs must be positive")
+    release = resolve_release(args)
+    chain = toolchain_for(release)
     if args.source_cache is not None:
         args.source_cache = args.source_cache.expanduser().absolute()
         if args.reuse_openfoam:
@@ -592,34 +662,35 @@ def install(args):
             raise InstallError(f"Missing {tool}; rerun with --install-system-packages")
     if not args.skip_visualization and not Path("/usr/bin/paraview").is_file():
         raise InstallError("Missing distro ParaView; rerun with --install-system-packages")
-    bashrc = args.reuse_openfoam.expanduser().resolve() if args.reuse_openfoam else acquire_core(prefix, args.source_cache)
+    bashrc = (args.reuse_openfoam.expanduser().resolve() if args.reuse_openfoam
+              else acquire_core(prefix, args.source_cache, RELEASES[release]))
     if not bashrc.is_file():
         raise InstallError(f"OpenFOAM activation file not found: {bashrc}")
-    verify_environment(bashrc, prefix, args.jobs)
+    verify_environment(bashrc, prefix, args.jobs, chain)
     if not args.reuse_openfoam:
-        build_core(bashrc, prefix, args)
+        build_core(bashrc, prefix, args, chain)
     else:
         for tool in ("interFoam", "checkMesh", "foamToVTK", "setFields"):
-            foam_command(bashrc, prefix, [tool, "-help"], args.jobs)
+            foam_command(bashrc, prefix, [tool, "-help"], args.jobs, **_on(chain))
     sources = acquire_olsen(prefix)
-    build_olsen(sources, bashrc, prefix, args)
+    build_olsen(sources, bashrc, prefix, args, chain)
     baw = fetch_baw(prefix)
     foam_command(bashrc, prefix, ["/bin/bash", "-c", ". ./AllWmake"], args.jobs,
-                 cwd=baw / "boundaryConditions", log=prefix / "logs/baw-wmake.log")
-    library = prefix / "user/platforms/linux64GccDPInt32Opt/lib" / BAW_LIBRARY
+                 cwd=baw / "boundaryConditions", log=prefix / "logs/baw-wmake.log", **_on(chain))
+    library = prefix / "user/platforms" / chain.abi / "lib" / BAW_LIBRARY
     if not library.is_file():
         raise InstallError("BAW library missing after build")
-    ldd = foam_command(bashrc, prefix, ["ldd", str(library)], args.jobs, capture_output=True)
+    ldd = foam_command(bashrc, prefix, ["ldd", str(library)], args.jobs, capture_output=True, **_on(chain))
     (prefix / "logs/baw-ldd.txt").write_text(ldd + "\n")
     if "not found" in ldd:
         raise InstallError("BAW library has missing shared-library dependencies")
     def visualization_run(argv, cwd=None, log=None, env=None):
         run(argv, cwd=cwd, log=log, env=clean_environment())
     visit = None if args.skip_visualization else install_visit(prefix, tag, checked_download, visualization_run)
-    write_launchers(prefix, bashrc, visit, args.jobs)
+    write_launchers(prefix, bashrc, visit, args.jobs, chain)
     prepare_cases(prefix, baw, args)
     if args.smoke_test:
-        smoke_baw(prefix, bashrc, args)
+        smoke_baw(prefix, bashrc, args, chain)
     write_receipt(prefix, args, tag, library)
     print(f"\nBuild complete. Enter a clean shell: source {prefix}/activate.sh")
     print(f"Sources, ABI provenance and logs: {prefix}")
@@ -630,6 +701,11 @@ def install(args):
 
 def main(argv=None):
     args = parser().parse_args(argv)
+    try:
+        resolve_release(args)
+    except InstallError as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        return 1
     if args.dry_run:
         plan(args)
         return 0

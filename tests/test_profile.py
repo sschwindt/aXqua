@@ -511,7 +511,7 @@ def test_another_openfoam_release_is_a_warning_with_the_release_named(
         solvers={"openfoam": profiles.SolverBinding(setup_script=fake_bashrc)})
     from axqua.core import installation
 
-    monkeypatch.setattr(installation, "OPENFOAM_RELEASE", "9999")
+    monkeypatch.setattr(installation, "OPENFOAM_RELEASES", ("9999",))
     findings = profiles.check(profile, probe=True)
     version = [f for f in findings if f.code == "axqua.environment.openfoam_version"]
     assert version and version[0].severity == WARNING and "v9999" in version[0].message

@@ -903,6 +903,9 @@ UNSCOPED_ENUMS = [
     # QGIS's Qt6 check flagged QgsWkbTypes.PointGeometry on 2026-10-25; the member lives in Qgis.GeometryType since QGIS 3.30, and the QgsWkbTypes spellings are aliases.
     (r"QgsWkbTypes\.(GeometryType\.)?(Point|Line|Polygon|Unknown|Null)Geometry\b",
      "Qgis.GeometryType.*"),
+    # The same check refused 1.8.0 on 2026-12-14 for QgsEditFormConfig.SuppressOn, the fallback of
+    # survey_layers._no_form for a QGIS older than the plugin supports.
+    (r"QgsEditFormConfig\.Suppress(On|Off|Default)\b", "Qgis.AttributeFormSuppression.*"),
 ]
 
 #: Every scope ``Qt`` member the plugin uses lives under. Anything else spelled
@@ -929,6 +932,57 @@ def test_no_new_unscoped_qt_enum_creeps_in():
                     offenders.append(f"{path.relative_to(PLUGIN_ROOT)}:{n}  Qt.{name}")
     assert offenders == [], (
         "unscoped Qt enum - resolve it in compat.py with enum_value: " + str(offenders))
+
+
+def test_every_enum_of_qt_and_qgis_is_written_with_its_enum():
+    """Resolve each ``Class.Member`` the plugin writes and refuse an enum member without its enum.
+
+    The patterns above name the spellings the Qt6 check of the plugin repository has refused so far,
+    one refusal at a time (2026-10-25, 2026-12-14). This asks PyQGIS instead, so it also finds a
+    spelling nobody has listed yet: every name a module imports from ``qgis.*`` is looked up, and
+    ``QgsEditFormConfig.SuppressOn`` is reported because its value is a member of an enum while its
+    name is not that enum. compat.py resolves enums from text and has no such literal.
+    """
+    import ast
+    import enum
+
+    if importlib.util.find_spec("qgis") is None:
+        pytest.skip("needs PyQGIS to resolve the names")
+    import importlib as _importlib
+
+    def enum_of(owner, attr):
+        try:
+            value = getattr(owner, attr)
+        except Exception:                               # noqa: BLE001 - a name QGIS resolves lazily
+            return None
+        if isinstance(value, type):
+            return None
+        kind = type(value)
+        if not (isinstance(value, enum.Enum) or type(kind).__name__ == "enumtype"):
+            return None
+        return None if attr == kind.__name__ else kind.__name__
+
+    offenders = []
+    for path in sorted((PLUGIN_ROOT / "axqua").rglob("*.py")):
+        tree = ast.parse(path.read_text("utf-8"))
+        names = {}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("qgis"):
+                try:
+                    module = _importlib.import_module(node.module)
+                except ImportError:
+                    continue
+                for alias in node.names:
+                    if hasattr(module, alias.name):
+                        names[alias.asname or alias.name] = getattr(module, alias.name)
+        for node in ast.walk(tree):
+            if (isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name)
+                    and node.value.id in names):
+                scope = enum_of(names[node.value.id], node.attr)
+                if scope:
+                    offenders.append(f"{path.relative_to(PLUGIN_ROOT)}:{node.lineno}:"
+                                     f"{node.col_offset}  {node.value.id}.{node.attr} (enum {scope})")
+    assert offenders == [], "write the enum before the member, or resolve it in compat.py: " + str(offenders)
 
 
 @pytest.mark.parametrize("pattern,scoped", UNSCOPED_ENUMS)

@@ -254,15 +254,12 @@ def show_walkable(gpkg: str | Path, *, iface=None, edit: bool = True):
 
 def _no_form(layer) -> None:
     """A drawn area is stored without the question for its attributes: its name says nothing to the plan."""
+    from qgis.core import Qgis
+
     config = layer.editFormConfig()
-    try:
-        from qgis.core import Qgis
-
-        config.setSuppress(Qgis.AttributeFormSuppression.On)
-    except (ImportError, AttributeError, TypeError):    # a QGIS from before that enumeration
-        from qgis.core import QgsEditFormConfig
-
-        config.setSuppress(QgsEditFormConfig.SuppressOn)
+    # In QGIS 3.44 and 4. The fallback for older versions that was here, the member of the edit form
+    # configuration written without its enum, made the Qt6 check of the plugin repository refuse 1.8.0.
+    config.setSuppress(Qgis.AttributeFormSuppression.On)
     layer.setEditFormConfig(config)
 
 

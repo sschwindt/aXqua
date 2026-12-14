@@ -62,8 +62,12 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--no-telemac-examples", action="store_true",
                    help="the same as --telemac-examples none")
     p.add_argument("--reuse-openfoam", default="auto", metavar="BASHRC",
-                   help="OpenFOAM: the etc/bashrc of an installed v2406, 'auto' to "
-                        "look for one (default), or 'no' to compile OpenFOAM")
+                   help="OpenFOAM: the etc/bashrc of an installed v2406 or v2606, 'auto' "
+                        "to look for one (default), or 'no' to compile OpenFOAM")
+    p.add_argument("--openfoam-version", choices=("v2406", "v2606"), default="",
+                   help="OpenFOAM: the release to build on or compile (default: the "
+                        "release of the OpenFOAM it builds on, else v2406). v2606 is "
+                        "the latest; aXqua's runs were measured with v2406")
     p.add_argument("--jobs", type=int, help="processes for compiling")
     p.add_argument("--no-visualization", action="store_true",
                    help="OpenFOAM: do not install ParaView and VisIt with it")
@@ -114,6 +118,10 @@ def _parser() -> argparse.ArgumentParser:
                         "continue it, keeping what is downloaded and built (what the "
                         "installers do by themselves), or replace it: remove it first "
                         "and install anew")
+    p.add_argument("--replaces", type=Path, default=None,
+                   help="with --reinstall replace: the folder of the earlier installation "
+                        "to remove, where it is not the installation folder (an OpenFOAM "
+                        "of another release, whose folder is named for it)")
     p.add_argument("--foreground", action="store_true",
                    help="start: run here and print the log, instead of detached")
     p.add_argument("--elevate", action="store_true",
@@ -146,11 +154,12 @@ def _options(args):
         tag=args.tag or "", salome=args.salome,
         telemac_examples="none" if args.no_telemac_examples else args.telemac_examples,
         reuse_openfoam=args.reuse_openfoam or "auto", jobs=args.jobs,
+        openfoam_version=getattr(args, "openfoam_version", "") or "",
         visualization=not args.no_visualization, visit=not args.no_visit,
         examples=args.examples,
         smoke_test=not args.no_smoke_test, installers=args.installers,
         ref=args.ref or "", base=args.base or "", bind=not args.no_bind,
-        reinstall=args.reinstall or "", native=bool(getattr(args, "native", False)),
+        reinstall=args.reinstall or "", replaces=getattr(args, "replaces", None), native=bool(getattr(args, "native", False)),
         modules=getattr(args, "modules", "2d") or "2d", mpi=bool(getattr(args, "mpi", False)),
         gpu=bool(getattr(args, "gpu", False)), nvhpc=getattr(args, "nvhpc", None),
         gpu_arch=str(getattr(args, "gpu_arch", "") or "").strip().lower(),
@@ -333,10 +342,17 @@ def _overview(installed_all: dict[str, str] | None = None) -> dict:
             "default_folder": str(recipes.default_folder(target)),
             "default_folders": {scope: str(recipes.default_folder(target, scope))
                                 for scope in recipes.SCOPES},
+            # OpenFOAM: the folders of each release, which the wizard moves along with it
+            **({"release_folders": {
+                f"v{release}": {scope: str(recipes.default_folder(target, scope, release))
+                                for scope in recipes.SCOPES}
+                for release in recipes.OPENFOAM_RELEASES}} if target == "openfoam" else {}),
         })
     return {"host": here.as_dict(), "targets": targets,
             "repository": recipes.REPOSITORY, "ref": recipes.PINNED,
             "openfoam_found": str(recipes.find_openfoam() or ""),
+            "openfoam_found_by_release": {f"v{release}": str(recipes.find_openfoam(release) or "")
+                                          for release in recipes.OPENFOAM_RELEASES},
             "nvhpc_found": str(recipes.find_nvhpc() or ""),
             "gpu": card,
             "default_jobs": recipes.default_jobs()}
@@ -440,7 +456,8 @@ def _without(argv: list[str], *names: str) -> list[str]:
 
 
 #: Options whose value is a path: a Windows dialog gives C:\... or \\wsl.localhost\..., the distribution needs its Linux spelling.
-PATH_OPTIONS = ("--folder", "--salome", "--installers", "--reuse-openfoam", "--nvhpc", "--amdflang")
+PATH_OPTIONS = ("--folder", "--salome", "--installers", "--reuse-openfoam", "--nvhpc", "--amdflang",
+                "--replaces")
 
 
 def _linux_paths(argv: list[str]) -> list[str]:

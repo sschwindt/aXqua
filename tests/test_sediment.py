@@ -228,6 +228,23 @@ def test_a_block_that_is_switched_off_is_not_checked():
     FineSediment(enabled=False, pick_up="nonsense").validate()
 
 
+def test_a_case_with_the_rating_outflow_of_the_baw_builds_its_fine_sediment_case(
+        tmp_path, monkeypatch):
+    """The free-surface case may let its outlet follow a rating curve; the fine sediment
+    case is built under a lid, which has no free surface for it. Until 2026-12-14 the
+    build refused it as an unexpected error."""
+    monkeypatch.setattr(ofmesh, "build_mesh", lambda cfg, state=None: _channel())
+    monkeypatch.setattr("axqua.core.capabilities.refresh_markers", lambda cfg: [])
+    path = _case(tmp_path)
+    path.write_text(path.read_text().replace(
+        "openfoam: {min_water_depth: 0.2}",
+        "openfoam: {min_water_depth: 0.2, mode: vof, outflow_boundary: rating-curve}"))
+    cfg = load_config(path)
+    assert sediment.sediment_config(cfg).openfoam.outflow_boundary == "level"
+    assert cfg.openfoam.outflow_boundary == "rating-curve"          # the case itself is kept
+    sediment.build_case(cfg, state=_State())
+
+
 # --------------------------------------------------------------------------- #
 # what the solver assumes about the mesh
 # --------------------------------------------------------------------------- #

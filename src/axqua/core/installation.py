@@ -34,8 +34,21 @@ __all__ = ["BAW_LIBRARY", "FINE_SEDIMENT_SOLVER", "FV_GPU_SOURCE", "FV_WALL_FRIC
            "Inspection", "Module", "SCRIPT_PATTERNS", "gpu_build", "gpu_visible",
            "inspect", "which_file"]
 
-#: The OpenFOAM release aXqua writes dictionaries for (also in :mod:`axqua.core.profile`).
+#: The OpenFOAM release aXqua installs unless asked for another (also in
+#: :mod:`axqua.core.profile`).
 OPENFOAM_RELEASE = "2406"
+
+#: Every release of OpenCFD's OpenFOAM that aXqua writes its dictionaries for and that its
+#: installer builds Olsen's solvers and the library of the BAW against, the default first.
+#: v2606 since 1.8.1: the solvers and the library compile against it unchanged, the BAW's
+#: own test and the Isar example with the rating outflow run on it (2026-12-14).
+OPENFOAM_RELEASES = (OPENFOAM_RELEASE, "2606")
+
+
+def openfoam_releases() -> str:
+    """The supported releases in words: ``v2406 or v2606``."""
+    return " or ".join("v" + release for release in OPENFOAM_RELEASES)
+
 
 #: Olsen's solver of the fine sediment (``axqua.solvers.openfoam.sediment.SOLVER``).
 FINE_SEDIMENT_SOLVER = "sediDriftFoam2"
@@ -95,9 +108,9 @@ TELEMAC_OPTIONAL = (
      "gain-lose exchange"),
 )
 OPENFOAM_OPTIONAL = (
-    ("release", f"OpenFOAM v{OPENFOAM_RELEASE}",
-     f"reading the input files aXqua writes for v{OPENFOAM_RELEASE} (another release "
-     "may stop at a file it does not understand)"),
+    ("release", "OpenFOAM " + openfoam_releases(),
+     "reading the input files aXqua writes for " + openfoam_releases() + " (another "
+     "release may stop at a file it does not understand)"),
     ("sediment", f"Olsen's {FINE_SEDIMENT_SOLVER}",
      "the fine sediment simulation (Morphodynamics with OpenFOAM)"),
     ("rating", "the stage-discharge outflow boundary of the BAW",
@@ -262,7 +275,7 @@ def inspect(solver: str, script: str | os.PathLike, *, binding=None,
             add(WARNING, "axqua.environment.gpu_build_for_cpu",
                 f"this OpenFOAM is a build for the GPU ({variables.get('WM_OPTIONS', '')}), "
                 "bound as the installation that runs on processor cores",
-                f"Bind it as {OPENFOAM_GPU} and an OpenFOAM v{OPENFOAM_RELEASE} as openfoam.")
+                f"Bind it as {OPENFOAM_GPU} and an OpenFOAM {openfoam_releases()} as openfoam.")
 
     lacking = [m for m in out.modules if m.required and m.available is False]
     out.valid = not lacking
@@ -282,8 +295,8 @@ def inspect(solver: str, script: str | os.PathLike, *, binding=None,
         if module.name == "release":
             add(WARNING, "axqua.environment.openfoam_version",
                 f"this is OpenFOAM {out.version or 'of an unknown version'}; aXqua writes "
-                f"input files for v{OPENFOAM_RELEASE}",
-                f"Bind the environment script of OpenFOAM v{OPENFOAM_RELEASE}.")
+                f"input files for {openfoam_releases()}",
+                f"Bind the environment script of OpenFOAM {openfoam_releases()}.")
             continue
         add(WARNING, "axqua.environment.module_missing",
             f"{solver} has no {module.title}, so {module.needed_for} will not work",
@@ -584,7 +597,7 @@ def _openfoam_modules(variables: dict[str, str], *, checked: bool) -> list[Modul
     for name, title, what in OPENFOAM_OPTIONAL:
         module = Module(name, title, None, needed_for=what)
         if name == "release":
-            module.available = OPENFOAM_RELEASE in version
+            module.available = any(release in version for release in OPENFOAM_RELEASES)
             module.detail = f"OpenFOAM {version or 'of an unknown version'}"
         elif name == "sediment":
             found = _which(FINE_SEDIMENT_SOLVER, variables)

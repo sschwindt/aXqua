@@ -188,7 +188,12 @@ def sediment_config(cfg):
     out = copy.deepcopy(cfg)
     out.openfoam.mode = "rigid-lid"
     out.openfoam.solver = "interFoam"      # not the free-surface solver that is exempt
-    return out                             # from the lid test
+                                           # from the lid test
+    # the outlet of the BAW sets a free surface, which a lid on the 2D surface does not
+    # have: the rigid lid refuses it, and the fine sediment run writes outlets of its own
+    # (found 2026-12-14: a case with the rating outflow failed to build as axqua.unexpected)
+    out.openfoam.outflow_boundary = "level"
+    return out
 
 
 def pin_bottom_layer(of_mesh, thickness: float) -> float:

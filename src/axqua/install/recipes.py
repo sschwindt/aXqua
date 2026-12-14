@@ -46,7 +46,7 @@ from typing import Any
 
 from axqua.core.diagnostics import ERROR, WARNING, Finding
 # One constant for the release the profile check accepts and the release that is installed.
-from axqua.core.profile import OPENFOAM_RELEASE
+from axqua.core.profile import OPENFOAM_RELEASE, OPENFOAM_RELEASES
 from axqua.install import TELEMAC_TAG
 from axqua.install import host as hosts
 from axqua.install import visit_compat
@@ -89,7 +89,7 @@ SCOPES = ("user", "system")
 SYSTEM_MARKER = ".axqua-installation"
 TITLES = {
     "telemac": "TELEMAC",
-    "openfoam": "OpenFOAM v2406 with the sediment solvers",
+    "openfoam": "OpenFOAM v2406 or v2606 with the sediment solvers",
     "postprocessors": "ParaView and VisIt",
     "gpu-compiler": "A compiler for the GPU (NVIDIA HPC SDK or AMD amdflang)",
 }
@@ -158,8 +158,8 @@ ESTIMATES = {
     "telemac-windows-all": "one to two hours; the compilers are a download of several hundred MB",
     "telemac-windows-mpi": "25 to 45 minutes; the compilers are a download of several hundred MB",
     "telemac-windows-mpi-all": "one to two hours; the compilers are a download of several hundred MB",
-    "openfoam": "a few minutes with an existing OpenFOAM v2406",
-    "openfoam-source": "several hours; OpenFOAM v2406 is compiled from its source code",
+    "openfoam": "a few minutes with an existing OpenFOAM",
+    "openfoam-source": "several hours; OpenFOAM is compiled from its source code",
     "openfoam-gpu": "several hours more for the build for the GPU, which compiles the GPU "
                     "branch of OpenFOAM from its source code",
     "postprocessors": "a few minutes; VisIt is a download of 600 MB",
@@ -226,7 +226,8 @@ from types import SimpleNamespace
 sys.path.insert(0, sys.argv[1])
 from sediment_installer import installer
 reuse = Path(sys.argv[2]) if sys.argv[2] else None
-print(installer.identity(SimpleNamespace(reuse_openfoam=reuse)))
+release = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] else None
+print(installer.identity(SimpleNamespace(reuse_openfoam=reuse, openfoam_version=release)))
 """
 
 
@@ -245,7 +246,10 @@ class Options:
     #: run of an example reads; ``all``: reference results and manuals as well;
     #: ``none``: the steering files only, which come with the source code.
     telemac_examples: str = "inputs"
-    reuse_openfoam: str = "auto"        # auto | no | the etc/bashrc of an OpenFOAM v2406
+    reuse_openfoam: str = "auto"        # auto | no | the etc/bashrc of an OpenFOAM v2406 or v2606
+    #: OpenFOAM: the release, ``v2406`` or ``v2606``; empty: the release of the OpenFOAM
+    #: the installation builds on, else v2406.
+    openfoam_version: str = ""
     jobs: int | None = None             # processes for compiling
     visualization: bool = True          # OpenFOAM: also the postprocessors
     #: Whether VisIt is installed with the postprocessors. Recommended, and a choice:
@@ -259,6 +263,10 @@ class Options:
     bind: bool = True                   # enter the result into the profile
     #: What happens to an earlier installation in the folder (see :data:`REINSTALL`).
     reinstall: str = ""
+    #: With ``reinstall: replace``: the folder of the earlier installation to remove,
+    #: where it is not the installation folder (an OpenFOAM stack of another release,
+    #: whose folder is named for it). Unset: the installation folder itself.
+    replaces: Path | None = None
     #: Windows: build TELEMAC as a Windows program in the user folder, without WSL and without an administrator (one processor core unless ``mpi``; the command line sets ``mpi`` unless ``--one-core``).
     native: bool = False
     #: TELEMAC built on Windows: ``2d`` (TELEMAC-2D with GAIA, the tested build) or ``all``.
@@ -299,7 +307,7 @@ class Options:
                               remedy="Known options: " + ", ".join(sorted(known)))
         out = cls()
         for key, value in data.items():
-            if key in ("folder", "salome", "installers", "nvhpc", "amdflang"):
+            if key in ("folder", "salome", "installers", "nvhpc", "amdflang", "replaces"):
                 value = Path(value).expanduser() if value not in (None, "") else None
             elif key == "jobs":
                 value = int(value) if value not in (None, "") else None
@@ -318,6 +326,8 @@ class Options:
                     from axqua.core.errors import ConfigError
                     raise ConfigError("reinstall must be one of continue, replace, "
                                       f"got {value!r}", subject="reinstall")
+            elif key == "openfoam_version":
+                value = openfoam_version(value)
             elif key == "modules":
                 value = str(value or "2d").strip().lower()
                 if value not in MODULES:
@@ -414,17 +424,36 @@ def conda_program(base: Path) -> Path | None:
     return next((base.joinpath(*name) for name in names if base.joinpath(*name).is_file()), None)
 
 
-def default_folder(target: str, scope: str = "user") -> Path:
+def openfoam_version(value: Any) -> str:
+    """An OpenFOAM release as the installer names it (``v2606``), or '' for the default.
+
+    ``2606`` and ``v2606`` are the same; a release aXqua does not support is a
+    :class:`~axqua.core.errors.ConfigError`.
+    """
+    text = str(value or "").strip().lower().removeprefix("v")
+    if not text:
+        return ""
+    if text not in OPENFOAM_RELEASES:
+        from axqua.core.errors import ConfigError
+        raise ConfigError(f"openfoam_version must be one of "
+                          f"{', '.join('v' + r for r in OPENFOAM_RELEASES)}, got {value!r}",
+                          subject="openfoam_version")
+    return "v" + text
+
+
+def default_folder(target: str, scope: str = "user", release: str = "") -> Path:
     """Where *target* is installed when the user names no folder.
 
     For all users, the folders below /opt are those that the discovery of
     :mod:`axqua.core.machine` searches, so the aXqua of every other user of the
-    computer finds the installation without a profile entry.
+    computer finds the installation without a profile entry. OpenFOAM's folder is named
+    for its *release* (``v2606``; default v2406).
     """
+    sediment = "openfoam-sediment-" + (openfoam_version(release) or "v" + OPENFOAM_RELEASE)
     if scope == "system":
         return {
             "telemac": Path("/opt/telemac"),
-            "openfoam": Path("/opt/openfoam-sediment-v2406"),
+            "openfoam": Path("/opt") / sediment,
             "postprocessors": Path("/opt/axqua-postprocessors"),
             # a compiler for the GPU is always the user's own (gpu-compiler refuses system)
             "gpu-compiler": Path.home() / "opt",
@@ -433,7 +462,7 @@ def default_folder(target: str, scope: str = "user") -> Path:
     return {
         "gpu-compiler": home / "opt",
         "telemac": home / "opt",
-        "openfoam": home / ".local" / "openfoam-sediment-v2406",
+        "openfoam": home / ".local" / sediment,
         "postprocessors": home / ".local" / "axqua-postprocessors",
     }[target]
 
@@ -447,7 +476,7 @@ def existing_installation(target: str, installed: dict[str, str]) -> dict[str, A
     installation that one of the installers made is ever removed, never an OpenFOAM or
     a ParaView of the operating system.
     """
-    out: dict[str, Any] = {"folder": "", "removable": False, "removes": ""}
+    out: dict[str, Any] = {"folder": "", "removable": False, "removes": "", "release": ""}
     if target == "telemac" and installed.get("telemac"):
         home = Path(installed["telemac"]).parent.parent       # configs/pysource.*.sh
         if home.name == "telemac-mascaret":
@@ -459,9 +488,10 @@ def existing_installation(target: str, installed: dict[str, str]) -> dict[str, A
         script = Path(installed["openfoam"])
         if (script.parent / ".sediment-installer.json").is_file():
             out.update(folder=str(script.parent), removes=str(script.parent),
-                       removable=True)
+                       removable=True, release=stack_release(script.parent))
         else:                                                 # <openfoam>/etc/bashrc
-            out["folder"] = str(script.parent.parent)
+            api = _api(script)
+            out.update(folder=str(script.parent.parent), release=f"v{api}" if api else "")
     elif target == "postprocessors" and installed.get("visit"):
         launcher = Path(installed["visit"])
         if len(launcher.parts) > 4 and launcher.parents[1].name.startswith("visit") \
@@ -728,18 +758,19 @@ def _marker_identity(marker: Path) -> str:
 
 
 def installer_identity(checkout: Path, python: str | None,
-                       reuse: Path | None) -> str:
+                       reuse: Path | None, release: str = "") -> str:
     """The identity the OpenFOAM installer of *checkout* gives a folder, or ''.
 
     Computed by the installer's own function, so that the plan and the installer
-    cannot disagree about it.
+    cannot disagree about it. *release* is the one the plan passes (``v2606``), ''
+    where it passes none.
     """
     if not python:
         return ""
     try:
         done = subprocess.run(
             [python, "-I", "-B", "-c", IDENTITY_DRIVER, str(Path(checkout) / OPENFOAM_DIR),
-             str(Path(reuse).expanduser().resolve()) if reuse else ""],
+             str(Path(reuse).expanduser().resolve()) if reuse else "", release],
             capture_output=True, text=True, timeout=60, check=False)
     except (OSError, subprocess.SubprocessError):
         return ""
@@ -1007,8 +1038,10 @@ def _api(bashrc: Path) -> str:
     return ""
 
 
-def find_openfoam() -> Path | None:
-    """The ``etc/bashrc`` of an OpenFOAM v2406 that is already on this computer."""
+def find_openfoam(release: str = "") -> Path | None:
+    """The ``etc/bashrc`` of an OpenFOAM that is already on this computer: of *release*
+    (``v2606``), else of any release aXqua supports, the default release first."""
+    wanted = [openfoam_version(release).removeprefix("v")] if release else list(OPENFOAM_RELEASES)
     candidates: list[Path] = []
     try:
         from axqua.core import machine
@@ -1018,16 +1051,17 @@ def find_openfoam() -> Path | None:
     except Exception:                                   # noqa: BLE001 - only a hint
         pass
     home = Path.home()
-    candidates += [
-        Path(f"/usr/lib/openfoam/openfoam{OPENFOAM_RELEASE}/etc/bashrc"),
-        Path(f"/opt/openfoam{OPENFOAM_RELEASE}/etc/bashrc"),
-        Path(f"/opt/OpenFOAM/OpenFOAM-v{OPENFOAM_RELEASE}/etc/bashrc"),
-        home / "OpenFOAM" / f"OpenFOAM-v{OPENFOAM_RELEASE}" / "etc" / "bashrc",
-    ]
-    for candidate in candidates:
-        if candidate.name == "bashrc" and candidate.is_file() \
-                and _api(candidate) == OPENFOAM_RELEASE:
-            return candidate
+    for api in wanted:
+        candidates += [
+            Path(f"/usr/lib/openfoam/openfoam{api}/etc/bashrc"),
+            Path(f"/opt/openfoam{api}/etc/bashrc"),
+            Path(f"/opt/OpenFOAM/OpenFOAM-v{api}/etc/bashrc"),
+            home / "OpenFOAM" / f"OpenFOAM-v{api}" / "etc" / "bashrc",
+        ]
+    for api in wanted:
+        for candidate in candidates:
+            if candidate.name == "bashrc" and candidate.is_file() and _api(candidate) == api:
+                return candidate
     return None
 
 
@@ -1174,7 +1208,9 @@ def plan(target: str, options: Options | None = None, *,
     options = options or Options()
     host = host or hosts.detect(base=options.base or None)
     native = host.system == "windows" and target == "telemac" and options.native
-    folder = (options.folder or (windows_folder() if native else default_folder(target, options.scope))).expanduser()
+    release = _release(options, _reuse(options)) if target == "openfoam" else ""
+    folder = (options.folder or (windows_folder() if native
+                                 else default_folder(target, options.scope, release))).expanduser()
     if not folder.is_absolute():
         folder = Path.cwd() / folder
     out = Plan(target=target, host=host, options=options, folder=folder)
@@ -1254,7 +1290,9 @@ def plan(target: str, options: Options | None = None, *,
     builder(out, checkout, add)
     replaced: list[Path] = []
     if options.reinstall == "replace":
-        replaced, why = _removal(target, folder)
+        earlier = Path(os.path.abspath(Path(options.replaces).expanduser())) \
+            if options.replaces else folder
+        replaced, why = _removal(target, earlier)
         if not replaced:
             add(ERROR, "axqua.install.nothing_to_replace",
                 f"there is no earlier installation to remove: {why}",
@@ -1267,8 +1305,10 @@ def plan(target: str, options: Options | None = None, *,
         out.steps.insert(0, Step(
             "Remove the earlier installation" + (" (administrator)" if system else ""),
             ["/bin/rm", "-rf", "--", *(str(path) for path in replaced)], admin=system))
+        elsewhere = options.replaces and Path(os.path.abspath(folder)) not in replaced
         out.notes.append("The earlier installation is removed before it is installed "
-                         "again: " + ", ".join(str(path) for path in replaced) + ".")
+                         "again: " + ", ".join(str(path) for path in replaced)
+                         + (f"; the new one goes into {folder}." if elsewhere else "."))
 
     # ---- system packages ---------------------------------------------------------
     out.needed = packages_needed(target, checkout, host, options)
@@ -1337,14 +1377,64 @@ def plan(target: str, options: Options | None = None, *,
     return out
 
 
+def _searched_release(options: Options) -> str:
+    """The release the search for an installed OpenFOAM looks for, '' for any.
+
+    With installer scripts other than the ones aXqua ships (``--installers``, ``--ref``,
+    ``$AXQUA_INSTALLERS``), an unnamed release is v2406, the only one every version of
+    the installer builds: finding a v2606 there refused a plan that had compiled v2406
+    (code review of 2026-12-14). An OpenFOAM the user selects still decides itself.
+    """
+    return options.openfoam_version or (f"v{OPENFOAM_RELEASE}" if _other_installers(options)
+                                        else "")
+
+
 def _reuse(options: Options) -> Path | None:
-    """The OpenFOAM v2406 the installation builds on, or ``None`` to compile one."""
+    """The OpenFOAM the installation builds on, or ``None`` to compile one."""
     choice = (options.reuse_openfoam or "auto").strip()
     if choice.lower() == "no":
         return None
     if choice.lower() == "auto":
-        return find_openfoam()
+        return find_openfoam(_searched_release(options))
     return Path(choice).expanduser()
+
+
+def _installer_text(checkout: Path) -> str:
+    """The source of the OpenFOAM installer in *checkout*, '' where it cannot be read."""
+    try:
+        return (Path(checkout) / OPENFOAM_DIR / "sediment_installer" / "installer.py").read_text(
+            encoding="utf-8")
+    except OSError:
+        return ""
+
+
+def _release(options: Options, reuse: Path | None) -> str:
+    """The release an OpenFOAM installation is of: the one asked for, else the one of
+    the OpenFOAM it builds on, else the default (``v2406``)."""
+    found = _api(reuse) if reuse is not None and reuse.is_file() else ""
+    return (options.openfoam_version or (f"v{found}" if found in OPENFOAM_RELEASES else "")
+            or f"v{OPENFOAM_RELEASE}")
+
+
+def stack_release(folder: Path) -> str:
+    """The OpenFOAM release (``v2406``) of an installation the OpenFOAM installer made in
+    *folder*, from the ``etc/bashrc`` its ``shell-rc.sh`` sources, else from its
+    ``receipt.json``; '' where neither says."""
+    try:
+        script = (Path(folder) / "shell-rc.sh").read_text(encoding="utf-8")
+        sourced = re.search(r"^source\s+(\S+/etc/bashrc)\s*$", script, re.M)
+        if sourced and _api(Path(sourced.group(1))):
+            return "v" + _api(Path(sourced.group(1)))
+    except OSError:
+        pass
+    import json
+
+    from axqua.core.errors import AxquaError
+    try:
+        release = json.loads((Path(folder) / "receipt.json").read_text(encoding="utf-8"))
+        return openfoam_version(release.get("openfoam_release") or "")
+    except (OSError, ValueError, AttributeError, AxquaError):
+        return ""
 
 
 #: Folders an installation for all users must never be: the hand-over at its end gives
@@ -1892,7 +1982,20 @@ def _plan_openfoam(out: Plan, checkout: Path, add) -> None:
             "with it.")
         return
     marker = prefix / ".sediment-installer.json"
-    replace = out.options.reinstall == "replace"
+    replaces = out.options.replaces
+    replace = out.options.reinstall == "replace" and (
+        not replaces or Path(os.path.abspath(Path(replaces).expanduser())) == Path(os.path.abspath(prefix)))
+    reuse = _reuse(out.options)
+    release = _release(out.options, reuse)
+    # the release is passed only where it is not the default, which every installer knows
+    passed = "" if release == f"v{OPENFOAM_RELEASE}" else release
+    if passed and "--openfoam-version" not in _installer_text(checkout):
+        add(ERROR, "axqua.install.openfoam_release_unknown",
+            f"the OpenFOAM installer in {checkout} builds v{OPENFOAM_RELEASE} only, "
+            f"not {release}",
+            "Install with the installer that comes with aXqua (leave out --installers "
+            f"and --ref), or choose v{OPENFOAM_RELEASE}.", where=f"{subject}.openfoam_version")
+        return
     if prefix.exists() and not marker.is_file() and any(prefix.iterdir()):
         add(ERROR, "axqua.install.folder_in_use",
             f"{prefix} exists and was not made by this installer, which only installs "
@@ -1900,7 +2003,7 @@ def _plan_openfoam(out: Plan, checkout: Path, add) -> None:
             "Select a folder that does not exist yet.", where=f"{subject}.folder")
     elif marker.is_file() and not replace:
         written = _marker_identity(marker)
-        current = installer_identity(checkout, python, _reuse(out.options))
+        current = installer_identity(checkout, python, reuse, passed)
         if written and current and written != current:
             add(ERROR, "axqua.install.installer_changed",
                 f"{prefix} holds an installation made by another version of the "
@@ -1926,29 +2029,37 @@ def _plan_openfoam(out: Plan, checkout: Path, add) -> None:
     else:
         head = [python, "-B", str(checkout / OPENFOAM_DIR / "install.py")]
     argv = head + ["--prefix", str(prefix), "--jobs", str(jobs)]
-    reuse = _reuse(out.options)
+    if passed:
+        argv += ["--openfoam-version", passed]
+    supported = " or ".join("v" + r for r in OPENFOAM_RELEASES)
     if reuse is not None:
+        api = _api(reuse) if reuse.is_file() else ""
         if not reuse.is_file():
             add(ERROR, "axqua.install.file_missing",
                 f"the OpenFOAM environment script {reuse} does not exist",
-                "Select the file etc/bashrc of an OpenFOAM v2406, or let aXqua compile "
-                "OpenFOAM.", where=f"{subject}.reuse_openfoam")
-        elif _api(reuse) not in ("", OPENFOAM_RELEASE):
+                f"Select the file etc/bashrc of an OpenFOAM {supported}, or let aXqua "
+                "compile OpenFOAM.", where=f"{subject}.reuse_openfoam")
+        elif api not in ("", *OPENFOAM_RELEASES):
             add(ERROR, "axqua.install.wrong_openfoam",
-                f"{reuse} belongs to OpenFOAM release {_api(reuse)}; the sediment "
-                f"solvers are built against v{OPENFOAM_RELEASE}",
-                f"Select the etc/bashrc of v{OPENFOAM_RELEASE}, or let aXqua compile "
+                f"{reuse} belongs to OpenFOAM release {api}; the sediment "
+                f"solvers are built against {supported}",
+                f"Select the etc/bashrc of {supported}, or let aXqua compile "
                 "it.", where=f"{subject}.reuse_openfoam")
+        elif api and f"v{api}" != release:
+            add(ERROR, "axqua.install.wrong_openfoam",
+                f"{reuse} belongs to OpenFOAM v{api}, not to the {release} asked for",
+                f"Select the etc/bashrc of {release}, or choose v{api}.",
+                where=f"{subject}.reuse_openfoam")
         argv += ["--reuse-openfoam", str(reuse)]
-        out.notes.append(f"The OpenFOAM v{OPENFOAM_RELEASE} in {reuse.parent.parent} "
+        out.notes.append(f"The OpenFOAM {release} in {reuse.parent.parent} "
                          "is used; only the sediment solvers and the outflow boundary "
                          "are compiled.")
     else:
         add(WARNING, "axqua.install.compiles_openfoam",
-            f"no OpenFOAM v{OPENFOAM_RELEASE} was found on this computer, so it is "
+            f"no OpenFOAM {release} was found on this computer, so it is "
             "compiled from its source code, which takes several hours and about "
             "20 GiB",
-            "If v2406 is installed, select its etc/bashrc.",
+            f"If {release} is installed, select its etc/bashrc.",
             where=f"{subject}.reuse_openfoam")
     viewers = out.options.visualization
     visit = viewers and out.options.visit
