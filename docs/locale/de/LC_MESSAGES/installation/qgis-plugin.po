@@ -35,9 +35,9 @@ msgstr "Das Plugin sucht nur nach dem Programm, wenn eine Aufgabe gestartet wird
 msgid "Install QGIS"
 msgstr "Installieren Sie QGIS"
 
-# machine translation: argos 44439b80be8b
-msgid "Download from `qgis.org <https://qgis.org/download/>`_. **QGIS 3.44 or newer** is required, QGIS 4 included."
-msgstr "Download von `qgis.org <https://qgis.org/download/>`_. **QGIS 3.44 oder neuer** ist erforderlich, QGIS 4 inklusive."
+# machine translation: argos 18fea45989b7
+msgid "Download from `qgis.org <https://qgis.org/download/>`_. **QGIS 3.44 or newer** is required, QGIS 4 included. What else the computer needs is listed in :doc:`requirements`."
+msgstr "Download von `qgis.org <https://qgis.org/download/>`_. **QGIS 3.44 oder neuer** ist erforderlich, QGIS 4 enthalten. Was sonst noch der Computerbedarf ist unter :doc:`requirements` aufgeführt."
 
 # machine translation: argos 4e02f6db0300
 msgid "Follow the installer instructions."
@@ -97,13 +97,13 @@ msgstr "**Bayesianische Kalibrierung** erfordert das optionale Paket HydroBayesC
 msgid "**Without Miniforge.** On Linux and macOS, a Python 3.10 or newer that is already installed works as well (``python3 --version`` shows the version). The module ``venv`` of Python creates the environment:"
 msgstr "**Ohne Miniforge.** Unter Linux und macOS funktioniert auch ein Python 3.10 oder neuer, das bereits installiert ist (``python3 --version`` zeigt die Version an). Das Modul ``venv`` von Python schafft die Umgebung:"
 
-# machine translation: argos 25ad3a4f7b85
-msgid "On Debian, Ubuntu and Linux Mint, ``venv`` requires the package ``python3-venv`` (``sudo apt install python3-venv``). The program is then ``~/axqua-env/bin/axqua``."
-msgstr "Auf Debian, Ubuntu und Linux Mint benötigt ``venv`` das Paket ``python3-venv`` (``sudo apt install python3-venv``). Das Programm ist dann ``~/axqua-env/bin/axqua``."
+# machine translation: argos 7b710ff741d4
+msgid "On Debian, Ubuntu and Linux Mint, ``venv`` requires the package ``python3-venv`` (``sudo apt-get install python3-venv``, which needs administrator rights; Miniforge does not). The program is then ``~/axqua-env/bin/axqua``."
+msgstr "Auf Debian, Ubuntu und Linux Mint verlangt ``venv`` das Paket ``python3-venv`` (``sudo apt-get install python3-venv``, das Administratorrechte benötigt; Miniforge nicht). Das Programm ist dann ``~/axqua-env/bin/axqua``."
 
-# machine translation: argos 99e500577e19
-msgid "**Linux computers without a desktop.** The mesh generator gmsh requires graphics libraries of the operating system, also when it meshes without a window. A computer with a desktop has them. On a server or in WSL, the error ``libGLU.so.1: cannot open shared object file`` at the first meshing means that they are missing. On Debian, Ubuntu and Linux Mint, install them with:"
-msgstr "**Linux-Computer ohne Desktop.** Der Rechennetzgenerator gmsh benötigt Grafikbibliotheken des Betriebssystems, auch wenn er Rechennetze ohne Fenster hat. Ein Computer mit einem Desktop hat sie. Auf einem Server oder in WSL bedeutet der Fehler ``libGLU.so.1: cannot open shared object file`` beim ersten Meshing, dass sie fehlen. Auf Debian, Ubuntu und Linux Mint installieren Sie sie mit:"
+# machine translation: argos c56053f76386
+msgid "**Linux computers without a desktop.** The mesh generator gmsh requires graphics libraries of the operating system, also when it meshes without a window. A computer with a desktop has them. On a server or in WSL, the error ``libGLU.so.1: cannot open shared object file`` at the first meshing means that they are missing. On Debian, Ubuntu and Linux Mint, an administrator installs them with the command below (:ref:`install-system-packages`). Inside WSL, ``sudo`` asks for the password of the Linux user created when WSL was set up, not for a Windows administrator."
+msgstr "**Linux-Computer ohne Desktop.** Der Rechennetzgenerator gmsh erfordert Grafikbibliotheken des Betriebssystems, auch wenn es Rechennetze ohne Fenster. Ein Computer mit einem Desktop hat sie. Auf einem Server oder in WSL bedeutet der Fehler ``libGLU.so.1: cannot open shared object file`` an der ersten Meshing, dass sie fehlen. Auf Debian, Ubuntu und Linux Mint installiert ein Administrator diese mit dem untenstehenden Befehl (:ref:`install-system-packages`). Innerhalb von WSL fragt ``sudo`` nach dem Passwort des Linux-Benutzers, der beim Aufbau von WSL erstellt wurde, nicht für einen Windows-Administrator."
 
 # machine translation: argos aac69a6c9fdb
 msgid "HydroBayesCal installs PyTorch, which on Linux comes with the GPU libraries of NVIDIA (several gigabytes). The calibration does not require a GPU. Installing the CPU version of PyTorch first saves that space:"

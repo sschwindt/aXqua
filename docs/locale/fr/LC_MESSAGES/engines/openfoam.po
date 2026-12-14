@@ -1,0 +1,211 @@
+# French translation of the aXqua documentation, page engines/openfoam.
+# Written by docs/i18n/translate.py. An entry with the comment "machine translation" is
+# translated again when its English text changes. Delete that comment after reviewing an
+# entry, and the translation is kept as long as the English text stays the same.
+msgid ""
+msgstr ""
+"Project-Id-Version: aXqua\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+# machine translation: argos 6fb1de154d09
+msgid "OpenFOAM"
+msgstr "Ouvrir"
+
+# machine translation: argos 05832420cb6f
+msgid "The OpenFOAM model of aXqua is a three-dimensional model of the water and the air above it (``interFoam``, volume of fluid), built from the same geodata as the TELEMAC model and started from its steady result (:ref:`warm-up-concept`, :ref:`help-hydraulics-openfoam`). Two pieces of software that are not part of OpenFOAM complete it: the stage-discharge outflow boundary of the German Federal Waterways Engineering and Research Institute (BAW), and the sediment transport solvers of Nils Reidar B. Olsen (NTNU). This page explains the model, how aXqua integrates both pieces, and with which releases of OpenFOAM they work."
+msgstr "Le modèle OpenFOAM de aXqua est un modèle tridimensionnel de l'eau et de l'air au-dessus (``interFoam``, volume de fluide), construit à partir des mêmes données géodonnées que le modèle TELEMAC et commencé par son résultat stable (:ref:`warm-up-concept`, :ref:`help-hydraulics-openfoam`). Deux logiciels qui ne font pas partie d'OpenFOAM le complètent : la sortie de phase frontière de sortie de l'Institut fédéral allemand d'ingénierie et de recherche sur les voies navigables (BAW) et le transport des sédiments solveurs de Nils Reidar B. Olsen (NTNU). Cette page explique le modèle, comment aXqua intègre les deux pièces, et avec quelles versions d'OpenFOAM ils fonctionnent."
+
+# machine translation: argos d98afb299b4e
+msgid "A mesh that follows the riverbed"
+msgstr "Un maillage qui suit le lit de la rivière"
+
+# machine translation: argos c3fd42f5f5bd
+msgid "A riverbed is a surface with one height at every point in plan. aXqua therefore writes the OpenFOAM mesh itself instead of cutting it out of a block with snappyHexMesh: columns of hexahedral cells stand on a regular grid in plan, rotated onto the axis of the reach, and their layers follow the bed and the water surface of the TELEMAC result. The bottom face of the lowest cell is the terrain, not a staircase, and neighboring columns share their corners exactly. The top of the mesh (the lid) lies a margin above the 2D water surface, so that most of the air above the river is never meshed."
+msgstr "A lit de la rivière est une surface d'une hauteur à chaque point du plan. aXqua écrit donc l'OpenFOAM maillage lui-même au lieu de le couper d'un bloc avec snappyHexMesh : colonnes de cellules hexaédriques se tiennent sur une grille régulière en plan, tournés sur l'axe du tronçon, et leurs couches suivent le lit et la surface libre du résultat TELEMAC. La face inférieure de la cellule la plus basse est le terrain, pas un escalier, et les colonnes voisines partagent exactement leurs coins. Le dessus du maillage (le couvercle) se trouve une marge au-dessus de la surface libre 2D, de sorte que la majeure partie de l'air au-dessus de la rivière n'est jamais enroulée."
+
+# machine translation: argos f52a95b7129f
+msgid "Inflow and outflow boundaries"
+msgstr "Inflow et frontières de sortie"
+
+# machine translation: argos bd254910c001
+msgid "The inflow and outflow patches come from the same layer of liquid boundaries as the boundaries of TELEMAC, one patch per line, so the 2D and the 3D model take water in and out at the same places, and each inflow line carries its own discharge."
+msgstr "Les dispositifs d'entrée et de sortie proviennent du même couche de frontières liquides que les frontières de TELEMAC, un dispositif par ligne, de sorte que le modèle 2D et 3D prennent de l'eau aux mêmes endroits, et chaque ligne d'entrée porte son propre débit."
+
+# machine translation: argos d5048157528a
+msgid "**Inflow.** The discharge enters as a mass flow of water (``flowRateInletVelocity``), and the water height at the inflow (``variableHeightFlowRate``) is a result of the run, not a second prescribed value, because a discharge and a depth together over-determine the inflow. The earlier boundary condition ``variableHeightFlowRateInletVelocity`` let in less water than prescribed where the inflow section was only partly wet."
+msgstr "**Entrée.** Le débit entre comme un débit massique d'eau (``flowRateInletVelocity``), et la hauteur de l'eau à l'entrée (``variableHeightFlowRate``) est le résultat de la course, pas une deuxième valeur prescrite, parce qu'un débit et une profondeur ensemble sur-déterminent l'entrée. La précédente condition aux limites ``variableHeightFlowRateInletVelocity`` laisser entrer moins d'eau que prescrit où la section d'entrée n'était que partiellement humide."
+
+# machine translation: argos d8932ac8bd47
+msgid "**Outflow at a water level** (``openfoam.outflow_boundary: level``, the default). The downstream water level of the case becomes a hydrostatic pressure profile below that level and air at rest above it, the analogue of a prescribed elevation in TELEMAC. Above that level plus a margin (``openfoam.outlet_air_margin``, 0.25 m), the outflow faces are walls: an outlet that is open over its whole height lets an air current of several cubic meters per second loop through the model."
+msgstr "**Sortie à un niveau d'eau** (``openfoam.outflow_boundary: level``, par défaut). Le niveau d'eau en aval du cas devient un profil de pression hydrostatique au-dessous de ce niveau et de l'air au-dessus, analogue d'une élévation prescrite dans TELEMAC. Au-dessus de ce niveau plus une marge (``openfoam.outlet_air_margin``, 0,25 m), les faces de sortie sont des murs : une sortie ouverte sur toute sa hauteur permet un courant d'air de plusieurs mètres cubes par seconde à travers le modèle."
+
+# machine translation: argos 490771f521a9
+msgid "**Outflow on a stage-discharge curve** (``openfoam.outflow_boundary: rating-curve``), with the boundary condition of the BAW described next."
+msgstr "**Extrait sur une courbe de décharge par étape** (``openfoam.outflow_boundary: rating-curve``), avec la condition aux limites de la BAW décrite ci-dessous."
+
+# machine translation: argos 55e8f3b1f088
+msgid "The stage-discharge outflow of the BAW"
+msgstr "La sortie d'étape de la BAW"
+
+# machine translation: argos 7d14411099aa
+msgid "A fixed water level at the outflow is right for a steady run at the discharge for which the level was measured. When the discharge in the model differs from that discharge, for example while the reach fills, during a flood wave, or in a calibration that changes the roughness, the level should follow the discharge as it does in the river. OpenFOAM has no boundary condition for this. The BAW published one as open source in its collection ``HydBCsForOF`` (`github.com/baw-de/HydBCsForOF <https://github.com/baw-de/HydBCsForOF>`_, Thorenz 2024): ``waterLevel_alpha_prgh`` sets the water level at an outlet of ``interFoam`` from the discharge that leaves through it."
+msgstr "Un niveau d'eau fixe à la sortie est approprié pour un parcours régulier au débit pour lequel le niveau a été mesuré. Lorsque le débit dans le modèle diffère de ce débit, par exemple pendant que le tronçon remplit, pendant une vague d'inondation, ou dans un calage qui change la rugosité, le niveau doit suivre le débit comme dans la rivière. OpenFOAM n'a pas de condition aux limites pour cela. La BAW en a publié un en tant que source ouverte dans sa collection ``HydBCsForOF`` (`github.com/baw-de/HydBCsForOF <https://github.com/baw-de/HydBCsForOF>`_, Thorenz 2024) : ``waterLevel_alpha_prgh`` définit le niveau d'eau à une sortie de ``interFoam`` du débit qui le traverse."
+
+# machine translation: argos 0d041c6ea1a2
+msgid "**How it works.** In every time step, the boundary condition sums the outflow through its patch and interpolates the water level from a table of discharges and levels (mode ``ratingCurveTable``). Below that level, it prescribes the hydrostatic pressure (``p_rgh``) and water (``alpha.water``) where water enters; where water leaves, it lets the fields pass (zero gradient). The level therefore rises and falls with the outflow, and the reach upstream adjusts to it. The table is not extrapolated: a discharge outside its range stops the run."
+msgstr "**Comment ça marche.** Dans chaque pas de temps, la condition aux limites résume la sortie par son patch et interpole le niveau d'eau à partir d'une table de débits et de niveaux (mode ``ratingCurveTable``). En dessous de ce niveau, il prescrit la pression hydrostatique (``p_rgh``) et l'eau (``alpha.water``) où l'eau entre ; où l'eau sort, il laisse passer les champs ( gradient zéro). Le niveau augmente et diminue avec la sortie, et le tronçon en amont s'y adapte. La table n'est pas extrapolée : un débit en dehors de sa portée arrête la course."
+
+# machine translation: argos f69fb8926a92
+msgid "**What aXqua writes.** With ``openfoam.outflow_boundary: rating-curve``, aXqua:"
+msgstr "**Ce qu'écrit aXqua.** Avec ``openfoam.outflow_boundary: rating-curve``, aXqua :"
+
+# machine translation: argos 34ab7efb5807
+msgid "takes the stage-discharge relation of the case: ``boundaries.stage_discharge`` if that file has at least two discharges, otherwise a curve derived from the terrain cross section at the outflow, by the method of ``boundaries.rating_method``, at 0.1, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2 and 3 times the discharge of the case (written to ``rating-curve-openfoam.csv`` in the case folder). The range from 0.1 to 3 times covers what the outflow does while the run settles, because the boundary condition does not extrapolate;"
+msgstr "prend la relation hauteur-débit du cas : ``boundaries.stage_discharge`` si ce fichier a au moins deux débits, sinon une courbe dérivée du terrain profil en travers à la sortie, par la méthode de ``boundaries.rating_method``, à 0,1, 0,25, 0,5, 0,75, 1, 1,25, 1,5, 2 et 3 fois le débit du cas (écrit à ``rating-curve-openfoam.csv`` dans le dossier cas). La plage de 0,1 à 3 fois couvre ce que fait la sortie pendant que la course se règle, parce que la condition aux limites n'extrapole pas ;"
+
+# machine translation: argos 5cb030579fc0
+msgid "writes ``waterLevel_alpha_prgh`` with ``mode ratingCurveTable`` and the table on ``alpha.water`` and ``p_rgh`` of every outflow patch; the velocity keeps ``pressureInletOutletVelocity`` and the turbulence fields ``inletOutlet``;"
+msgstr "écrit ``waterLevel_alpha_prgh`` avec ``mode ratingCurveTable`` et la table sur ``alpha.water`` et ``p_rgh`` de chaque sortie ; la vitesse garde ``pressureInletOutletVelocity`` et les champs de turbulence ``inletOutlet``;"
+
+# machine translation: argos 093eeb7a4454
+msgid "adds ``libs (\"lib_BAW_public_BCs_v2412_20260813.so\");`` to ``system/controlDict``, so that ``interFoam`` loads the library;"
+msgstr "ajoute ``libs (\"lib_BAW_public_BCs_v2412_20260813.so\");`` à ``system/controlDict``, de sorte que ``interFoam`` charge la bibliothèque ;"
+
+# machine translation: argos c07b11ef4d30
+msgid "starts the run at the level that the curve gives for the discharge of the case, and places the walls above the outflow (the air margin) relative to that level."
+msgstr "commence la course au niveau que la courbe donne pour le débit du cas, et place les murs au-dessus de la sortie (la marge d'air) par rapport à ce niveau."
+
+# machine translation: argos e183cfcff70d
+msgid "Several outflow patches each use their own outflow with the same table. The boundary condition needs a free surface, so aXqua refuses it with ``openfoam.mode: rigid-lid``, and together with a fixed ``outlet_stage``. A fine-sediment case built from a case with the stage-discharge outflow uses the fixed level instead, because its surface does not move (:ref:`engines-openfoam-sediment`)."
+msgstr "Plusieurs correctifs de sortie utilisent chacun leur propre sortie avec le même tableau. La condition aux limites a besoin d'une surface libre, donc aXqua le refuse avec ``openfoam.mode: rigid-lid``, et avec un fixe ``outlet_stage``. Un sédiments fins cas construit à partir d'un cas avec l'écoulement d'étape utilise plutôt le niveau fixe, parce que sa surface ne bouge pas (:ref:`engines-openfoam-sediment`)."
+
+# machine translation: argos c1c2b85f4c8a
+msgid "**How it is installed.** The OpenFOAM installation of aXqua (:ref:`install-openfoam`) downloads ``HydBCsForOF`` from GitHub at the fixed commit ``e6f9c31`` (the installer refuses a checkout of another commit or with changed sources), compiles it with ``wmake`` into the user folder of the installation (``FOAM_USER_LIBBIN``), and with *Run a short test at the end* runs ``interFoam`` with the boundary condition for a few time steps, which shows that the library can be loaded. The environment script ``shell-rc.sh`` of the installation puts that folder on the library path. The check of an existing installation (:ref:`existing OpenFOAM <setup-existing-openfoam>`) reports a missing library as *valid, but some aXqua modules will not work*."
+msgstr "**Comment il est installé.** L'installation OpenFOAM d'aXqua (:ref:`install-openfoam`) télécharge ``HydBCsForOF`` de GitHub au commit fixe ``e6f9c31`` (l'installateur refuse une commande d'un autre commit ou avec des sources modifiées), la compile avec ``wmake`` dans le dossier utilisateur de l'installation (``FOAM_USER_LIBBIN``), et avec *Run a short test at the end* runs ``interFoam`` avec la condition aux limites pour quelques pas de temps, ce qui montre que la bibliothèque peut être chargée. Le script environnement ``shell-rc.sh`` de l'installation place ce dossier sur le chemin de la bibliothèque. La vérification d'une installation existante (:ref:`OpenFOAM existant <setup-existing-openfoam>`) signale une bibliothèque manquante comme *valid, but some aXqua modules will not work*."
+
+# machine translation: argos 8833346a0494
+msgid "**Verified** with OpenFOAM v2406 (2026-10-17) and v2606 (2026-12-14) on a copy of the Isar example: ``interFoam`` loaded the library, and the boundary condition raised the level at the outflow from 815.07 m at an outflow of 0.41 m³/s to 815.35 m at 2.46 m³/s while the reach filled. These are checks of the integration over a few seconds of flow, not validated results."
+msgstr "**Vérifié** avec OpenFOAM v2406 (2026-10-17) et v2606 (2026-12-14) sur une copie de l'exemple d'Isar : ``interFoam`` chargé la bibliothèque, et la condition aux limites a augmenté le niveau à la sortie de 815,07 m à une sortie de 0,41 m3/s à 815,35 m à 2,46 m3/s pendant que le tronçon remplissait. Ce sont des contrôles de l'intégration sur quelques secondes de débit, pas des résultats validés."
+
+# machine translation: argos 325d7b2a417d
+msgid "The rigid lid"
+msgstr "Le couvercle rigide"
+
+# machine translation: argos 2b48c3b268cf
+msgid "With ``openfoam.mode: rigid-lid``, the lid of the mesh is placed on the 2D water surface as a wall the water slides along. The model then contains water only, and ``interFoam`` runs as a single-phase model with gravity. On the Isar example, 300 s of flow take 832 time steps and 91 s on one core with cells five times the 2D channel size, against about 97,600 time steps in the two-phase model with 0.5 m cells. The water surface can no longer move, so the rigid lid cannot show a hydraulic jump, a standing wave or the superelevation in a bend. It is the way to a trustworthy two-phase run and the mesh of the fine sediment model, not a substitute for the free surface."
+msgstr "Avec ``openfoam.mode: rigid-lid``, le couvercle du maillage est placé sur la surface libre 2D comme un mur, l'eau glisse le long. Le modèle contient alors seulement de l'eau et ``interFoam`` fonctionne comme un modèle monophasé avec gravité. Sur l'exemple d'Isar, 300 s d'écoulement prennent 832 pas de temps et 91 s sur un noyau avec des cellules cinq fois la taille 2D chenal, contre environ 97 600 pas de temps dans le modèle en deux phases avec des cellules de 0,5 m. La surface libre ne peut plus se déplacer, de sorte que le couvercle rigide ne peut pas montrer un saut hydraulique, une onde debout ou la superélévation dans un virage. C'est le chemin d'un parcours en deux phases digne de confiance et le modèle maillage des sédiments fins, pas un substitut à la surface libre."
+
+# machine translation: argos 4a981b4fde7c
+msgid "Olsen's sediment solvers"
+msgstr "Solveurs des sédiments d'Olsen"
+
+# machine translation: argos 68e4641f38be
+msgid "Nils Reidar B. Olsen (Norwegian University of Science and Technology, NTNU) developed sediment transport solvers for OpenFOAM and publishes their source code on his website (`sediDriftFoam <https://www.pvv.ntnu.no/~nilsol/sediDriftFoam/>`_, `sediDriftFoam2 <https://www.pvv.ntnu.no/~nilsol/sediDriftFoam2/>`_). Cite his papers when you use them: Olsen et al. (2023) for ``sediDriftFoam`` and Olsen (2025) for ``sediDriftFoam2``."
+msgstr "Nils Reidar B. Olsen (Université norvégienne des sciences et de la technologie, NTNU) a développé le transport des sédiments solveurs pour OpenFOAM et publie leur code source sur son site Web (`sediDriftFoam <https://www.pvv.ntnu.no/~nilsol/sediDriftFoam/>`_, `sediDriftFoam2 <https://www.pvv.ntnu.no/~nilsol/sediDriftFoam2/>`_). Citer ses papiers quand vous les utilisez : Olsen et al. (2023) pour ``sediDriftFoam`` et Olsen (2025) pour ``sediDriftFoam2``."
+
+# machine translation: argos 59e08fedb2c9
+msgid "**The solvers.** The OpenFOAM installation of aXqua compiles three solvers:"
+msgstr "**Les solveurs.** L'installation OpenFOAM d'aXqua compile trois solveurs :"
+
+# machine translation: argos 5f815863fefa
+msgid "``sediDriftFoam`` (Olsen et al. 2023): suspended particles in a water current, computed with the steady flow of ``simpleFoam`` and one more equation for the concentration of one grain size, which is carried with the flow and settles with its fall velocity."
+msgstr "``sediDriftFoam`` (Olsen et al. 2023) : particules en suspension dans un courant d'eau, calculées avec le débit constant de ``simpleFoam`` et une équation de plus pour la concentration d'une taille des grains, qui est transportée avec le débit et s'installe avec sa vitesse de chute."
+
+# machine translation: argos 27472b56278f
+msgid "``sediDriftFoam2`` (Olsen 2025): the same flow and concentration with the exchange of grains between the water and the bed, and an adaptive grid whose bed and water surface move, for computing local scour. aXqua uses this solver, with the bed and the surface held in place."
+msgstr "``sediDriftFoam2`` (Olsen 2025) : le même débit et la même concentration avec l'échange de grains entre l'eau et le lit, et une grille adaptative dont le lit et la surface libre se déplacent, pour calculer l'affouillement local. aXqua utilise ce solveur, avec le lit et la surface maintenue en place."
+
+# machine translation: argos 303b187e461a
+msgid "``sediDriftFoam2Rating``: a variant of ``sediDriftFoam2`` written for the installer, which sets the water level at the outflow from a stage-discharge table. It is experimental, runs on one process only, and is installed but not used by aXqua (see below)."
+msgstr "``sediDriftFoam2Rating``: une variante de ``sediDriftFoam2`` écrite pour l'installateur, qui place le niveau d'eau à la sortie d'une table de décharge. Il est expérimental, fonctionne sur un seul processus, et est installé mais pas utilisé par aXqua (voir ci-dessous)."
+
+# machine translation: argos b08d791b2006
+msgid "**How the sources reach the computer.** Olsen's website is the only place where the sources are published, without versions, and it answered every request with the error HTTP 502 for weeks in October 2026, which stopped every installation of OpenFOAM at this step. aXqua therefore ships the 20 source files as published (the folder ``olsen-sources`` of the OpenFOAM installer in the aXqua package, snapshot of 2026-10-05, under the GPL-3.0-or-later license of the solvers). Each file is pinned by its SHA-256 checksum, and the installer checks it before it copies the file; it downloads a file from Olsen's website only when the file is missing from the package. On 2026-12-14, the website was reachable again and its files were identical to the shipped ones. Installing the solvers therefore works without access to his website."
+msgstr "**Comment les sources atteignent l'ordinateur.** Le site internet d'Olsen est le seul endroit où les sources sont publiées, sans versions, et il a répondu à chaque requête avec l'erreur HTTP 502 pendant des semaines en octobre 2026, qui a arrêté chaque installation d'OpenFOAM à cette étape. aXqua expédie donc les 20 fichiers sources tels que publiés (le dossier ``olsen-sources`` de l'installateur OpenFOAM dans le paquet aXqua, instantané de 2026-10-05, sous la licence GPL-3.0-ou-later des solveurs). Chaque fichier est épinglé par son SHA-256 checksum, et l'installateur le vérifie avant qu'il copie le fichier ; il télécharge un fichier du site web d'Olsen seulement lorsque le fichier est manquant du paquet. Le 2026-12-14, le site était à nouveau accessible et ses fichiers étaient identiques à ceux expédiés. L'installation des solveurs fonctionne donc sans accès à son site web."
+
+# machine translation: argos f376a7e71e3c
+msgid "**The one change to Olsen's code.** OpenFOAM v2406 and later releases changed one call of the SIMPLE loop (``simple.loop(runTime)`` became ``simple.loop()``). The installer applies this change to all three solvers before it compiles them, and refuses a source file whose checksum it does not know instead of guessing where the change goes."
+msgstr "**Le seul changement au code d'Olsen.** OpenFOAM v2406 et les versions ultérieures ont changé un appel de la boucle SIMPLE (``simple.loop(runTime)`` est devenu ``simple.loop()``). L'installateur applique ce changement aux trois solveurs avant de les compiler, et refuse un fichier source dont il ne sait pas au lieu de deviner où va le changement."
+
+# machine translation: argos ddd851635da4
+msgid "**How aXqua uses sediDriftFoam2: fine sediment over a bed that stays in place.** aXqua computes the transport of one fine grain size (silt or fine sand) over a bed that neither rises nor falls, and the water surface stays where the 2D result puts it (*Simulations > Morphodynamics* with the simulation program *OpenFOAM*, :ref:`help-morphodynamics-openfoam`). The solver's own moving mesh is not usable on a natural reach, because it lowers a bed point until the water is ten bottom cells deep, spreads the points of every vertical evenly after each bed change, and treats the ends of the model like those of a laboratory flume. aXqua therefore sets the number of iterations before the first bed change (``initialIterations``) beyond the end of the run. The result is the sediment budget of the bed: the concentration at the bed, the rate at which grains settle onto it, the rate at which the flow picks them up, and their difference per bed area."
+msgstr "**Comment aXqua utilise sediDriftFoam2 : sédiments fins sur un lit qui reste en place.** aXqua calcule le transport d'une fine taille des grains (sable ou fin) sur un lit qui ne s'élève ni ne tombe, et la surface libre reste là où le résultat 2D le place (*Simulations > Morphodynamics* avec le programme de simulation *OpenFOAM*, :ref:`help-morphodynamics-openfoam`). Le maillage en mouvement du solveur n'est pas utilisable sur un tronçon naturel, car il abaisse un point de lit jusqu'à ce que l'eau soit dix cellules de fond profondes, étend les points de chaque verticale uniformément après chaque changement de lit, et traite les extrémités du modèle comme celles d'un flume de laboratoire. aXqua définit donc le nombre d'itérations avant le premier changement de lit (``initialIterations``) au-delà de la fin de la course. Le résultat est le budget sédimentaire du lit : la concentration au lit, la vitesse à laquelle les grains s'y déposent, la vitesse à laquelle le flux les prend et leur différence par zone de lit."
+
+# machine translation: argos cebbe18f97bc
+msgid "What aXqua writes and checks for the solver:"
+msgstr "Ce qu'aXqua écrit et vérifie pour le solveur :"
+
+# machine translation: argos ca716d833989
+msgid "**The rigid-lid mesh, checked against the solver's assumptions.** The solver checks nothing itself. aXqua verifies the patches of the bed and the surface (``bedWall`` and ``freeSurface``), the columns of hexahedra, and the neighbors of every bed face before the run."
+msgstr "**Le maillage rigide, vérifié par rapport aux hypothèses du solveur.** Le solveur ne vérifie rien lui-même. aXqua vérifie les patchs du lit et de la surface (``bedWall`` et ``freeSurface``), les colonnes de l'hexahedra, et les voisins de chaque lit visage avant la course."
+
+# machine translation: argos 2c337dd2acfe
+msgid "**A first cell center above every bed face.** The solver takes the logarithm of the height of the first cell center above the bed face. On a sloping or twisted bed face this height can be zero or negative, and the run then ends with a floating point error without any message (54 of 2721 bed faces of the Isar example). aXqua gives the bottom layer one thickness everywhere and makes it as thick as the worst bed face needs."
+msgstr "**Un premier centre cellulaire au-dessus de chaque face du lit.** Le solveur prend le logarithme de la hauteur du premier centre cellulaire au-dessus du visage du lit. Sur un lit incliné ou tordu face cette hauteur peut être zéro ou négatif, et l'exécution se termine alors par une erreur de point flottant sans aucun message (54 des 2721 faces de lit de l'exemple d'Isar). aXqua donne à la couche inférieur une épaisseur partout et le rend aussi épais que le pire lit besoin."
+
+# machine translation: argos 36f49f3d723a
+msgid "**The sediment** (``constant/sedimentProperties``): the grain size (``fine_sediment.grain_size``), the fall velocity (given, or computed after Ferguson and Church 2004 for natural grains), one roughness for the bed, and the pick-up formula (``sedimentFormula``: 0 the reference concentration of van Rijn, 1 his bed load formula, 2 none). With the roughness of each zone, the residuals stopped decreasing; with one value, the same as in the shear stress on the grains, the run converges in about 400 iterations."
+msgstr "**Le sédiment** (``constant/sedimentProperties``) : la taille des grains (``fine_sediment.grain_size``), la vitesse de chute (donnée, ou calculée après Ferguson et Church 2004 pour les grains naturels), une rugosité pour le lit, et la formule d'entraînement (``sedimentFormula``: 0 la concentration de référence de van Rijn, 1 sa formule de charriage, 2 aucun). Avec la rugosité de chaque zone, les résidus ont cessé de diminuer ; avec une valeur, la même que dans la contrainte de cisaillement sur les grains, le parcours converge dans environ 400 itérations."
+
+# machine translation: argos 5c936bd1d136
+msgid "**A steady concentration.** The concentration equation is solved as a steady equation in every iteration, instead of being marched in small time steps, which a moving bed needs and a fixed one does not."
+msgstr "**Une concentration constante.** L'équation de concentration est résolue comme une équation stable dans chaque itération, au lieu d'être marché dans le petit pas de temps, dont un lit mobile a besoin et un fixe ne le fait pas."
+
+# machine translation: argos 09e1f481aacb
+msgid "**A sediment budget that closes.** aXqua books settling and pick-up exactly as the solver does and closes the budget of inflow, outflow, settling and pick-up to 0.01 to 0.35 % on the example."
+msgstr "**Un budget sédimentaire qui se ferme.** aXqua livres sédiment et entraînement exactement comme le solveur fait et ferme le budget d'entrée, de sortie, de sédiment et entraînement à 0,01 à 0,35 % sur l'exemple."
+
+# machine translation: argos 6caf7a761ba5
+msgid "**Pick-up as a choice** (``fine_sediment.pick_up``): ``off`` treats the bed as a sink for fines over gravel; ``suspended`` and ``bedload`` assume a bed made of the fine sediment itself."
+msgstr "**Entraînement comme choix** (``fine_sediment.pick_up``) : ``off`` traite le lit comme un évier pour les fines sur le gravier ; ``suspended`` et ``bedload`` suppose un lit fait des sédiments fins lui-même."
+
+# machine translation: argos 98423ed62301
+msgid "**One process.** Olsen's solvers walk through the points of the mesh in the order of their numbers, which a mesh divided among processes does not keep, so aXqua runs them on one process."
+msgstr "**Un processus.** Les solveurs d'Olsen traversent les points du maillage dans l'ordre de leur nombre, qu'un maillage divisé entre les processus ne garde pas, donc aXqua les dirige sur un seul processus."
+
+# machine translation: argos 56ffe16691af
+msgid "**Why not sediDriftFoam2Rating.** This variant moves the water surface at the outflow toward the level of a stage-discharge table while the bed may move as well. It is a research extension: it runs on one process, needs Olsen's mesh topology (vertical columns, the outflow sharing the downstream edge of the surface), and has not been validated. The installer documents the checks that should come first (``docs/RATING_CURVE.md`` of the installer). Because aXqua keeps the bed and the surface of a sediment simulation in place, it does not set up this solver. For an outflow that follows a stage-discharge curve in the free-surface model, aXqua uses the boundary condition of the BAW (:ref:`engines-openfoam-baw`)."
+msgstr "**Pourquoi pas sediDriftFoam2Rating.** Cette variante déplace la surface libre à l'écoulement vers le niveau d'une table de dégagement par étape alors que le lit peut aussi se déplacer. Il s'agit d'une extension de recherche : elle fonctionne sur un seul processus, a besoin de la topologie maillage d'Olsen (colonnes verticales, sortie partageant le bord aval de la surface), et n'a pas été validée. L'installateur documente les vérifications qui devraient commencer (``docs/RATING_CURVE.md`` de l'installateur). Parce qu'aXqua maintient le lit et la surface d'une simulation de sédiments en place, il ne met pas en place ce solveur. Pour une sortie qui suit une courbe de décharge par étape dans le modèle surface libre, aXqua utilise la condition aux limites de la BAW (:ref:`engines-openfoam-baw`)."
+
+# machine translation: argos edbbe527152e
+msgid "OpenFOAM releases"
+msgstr "Sorties OpenFOAM"
+
+# machine translation: argos 6d2682760cf8
+msgid "aXqua writes its cases for the OpenFOAM of OpenCFD (``openfoam.com``). The releases of the OpenFOAM Foundation (``openfoam.org``) use different file formats and do not read them. Two releases of OpenCFD are supported:"
+msgstr "aXqua écrit son cas pour l'OpenFOAM d'OpenCFD (``openfoam.com``). Les versions de la Fondation OpenFOAM (``openfoam.org``) utilisent différents formats de fichiers et ne les lisent pas. Deux versions d'OpenCFD sont prises en charge :"
+
+# machine translation: argos 8eae9142d79f
+msgid "Release"
+msgstr "Libération"
+
+# machine translation: argos fcd6f9ea86ea
+msgid "Status"
+msgstr "État"
+
+# machine translation: argos 04d4901163ce
+msgid "The default. aXqua was developed and measured with it, and every result on these pages comes from it."
+msgstr "Par défaut. aXqua a été développé et mesuré avec elle, et chaque résultat sur ces pages en provient."
+
+# machine translation: argos 660bade66a39
+msgid "The latest release (June 2026). Olsen's three solvers and the library of the BAW compile against it without a change beyond the one of v2406, the short test of the BAW passes, and on a copy of the Isar example the two-phase model with the outflow of the BAW and the fine sediment model ran (800 iterations of ``sediDriftFoam2``, sediment budget closed to 0.4 %). Checked on 2026-12-14 with the packages of OpenCFD for Ubuntu 24.04. The compilation of v2606 from its source code has not been run yet; its archives are pinned by their checksums like those of v2406."
+msgstr "La dernière sortie (juin 2026). Les trois solveurs d'Olsen et la bibliothèque de la BAW compilent contre elle sans changement au-delà de celui de v2406, le court test de la BAW passe, et sur une copie de l'exemple d'Isar le modèle en deux phases avec la sortie de la BAW et le modèle sédiments fins a couru (800 itérations de ``sediDriftFoam2``, budget de sédiments fermé à 0,4 %). Vérifié le 2026-12-14 avec les paquets d'OpenCFD pour Ubuntu 24.04. La compilation de v2606 à partir de son code source n'a pas encore été effectuée ; ses archives sont appuyées par leurs comptes de contrôle comme ceux de v2406."
+
+# machine translation: argos bf83db5d43c4
+msgid "The installation wizard asks for the release (*OpenFOAM version*), and in a terminal ``axqua install start openfoam --openfoam-version v2606`` selects it. An existing OpenFOAM decides the release by itself: the solvers are compiled for the release of the OpenFOAM that the installation reuses. The default folder names the release (``~/.local/openfoam-sediment-v2406`` or ``~/.local/openfoam-sediment-v2606``), so both can be installed side by side. Installing another release over an existing installation removes the old one by default and installs the new release into its own folder; keeping both is a choice of the wizard (:ref:`install-openfoam`). The check of an existing installation (:ref:`existing OpenFOAM <setup-existing-openfoam>`) reports another release than these two as *valid, but some aXqua modules will not work*."
+msgstr "L'assistant d'installation demande la libération (*OpenFOAM version*), et dans un terminal ``axqua install start openfoam --openfoam-version v2606`` le sélectionne. Un OpenFOAM existant décide lui-même de la sortie : les solveurs sont compilés pour la sortie de l'OpenFOAM que l'installation réutilise. Le dossier par défaut nomme la version (``~/.local/openfoam-sediment-v2406`` ou ``~/.local/openfoam-sediment-v2606``), afin que les deux puissent être installés côte à côte. L'installation d'une autre version sur une installation existante supprime l'ancienne par défaut et installe la nouvelle version dans son propre dossier ; conserver les deux est un choix de l'assistant (:ref:`install-openfoam`). La vérification d'une installation existante (:ref:`OpenFOAM existant <setup-existing-openfoam>`) rapporte une autre version que ces deux sous le nom de *valid, but some aXqua modules will not work*."
+
+# machine translation: argos a0dc9765ccfc
+msgid "interFoam on the GPU"
+msgstr "interFoam sur le GPU"
+
+# machine translation: argos 744d2c01f78a
+msgid "OpenFOAM's GPU branch can run ``interFoam`` on an NVIDIA GPU (``openfoam.device: gpu``, the installation ``openfoam_gpu`` in the profile), with the library of the BAW and Olsen's solvers compiled for it (:ref:`OpenFOAM for the graphics card <install-openfoam-gpu>`). This is not yet available as a tested feature: it has not been run on a GPU yet."
+msgstr "La branche GPU d'OpenFOAM peut exécuter ``interFoam`` sur un GPU NVIDIA (``openfoam.device: gpu``, l'installation ``openfoam_gpu`` dans le profil), avec la bibliothèque de la BAW et les solveurs d'Olsen compilés pour elle (:ref:`OpenFOAM pour la carte graphique <install-openfoam-gpu>`). Ce n'est pas encore disponible en tant que fonction testée : il n'a pas encore été exécuté sur un GPU."
+
+msgid "References"
+msgstr "Références"

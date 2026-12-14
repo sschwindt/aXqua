@@ -259,9 +259,9 @@ msgstr "Die Terminal oder QGIS-Sitzung enthielt bereits die Einstellungen des Si
 msgid "More processes than processor cores slow a simulation down. Reduce the number of processor cores in the profile."
 msgstr "Mehr Prozesse als Prozessorkerne verlangsamen eine Simulation. Reduzieren Sie die Anzahl der Prozessorkerne im Profil."
 
-# machine translation: argos e919b13104d2
-msgid "The environment script belongs to another OpenFOAM version. aXqua writes its input files for the version v2406, and other versions may reject them. Enter the environment script of OpenFOAM v2406 in the profile."
-msgstr "Das Umgebungsskript gehört zu einer anderen OpenFOAM-Version. aXqua schreibt seine Eingabedateien für die Version v2406, und andere Versionen können sie ablehnen. Geben Sie das Umgebungsskript von OpenFOAM v2406 im Profil ein."
+# machine translation: argos 74fd8d70b2e0
+msgid "The environment script belongs to another OpenFOAM release. aXqua writes its input files for the releases v2406 and v2606 of OpenCFD, and other releases may reject them (:ref:`engines-openfoam-releases`). Enter the environment script of OpenFOAM v2406 or v2606 in the profile."
+msgstr "Das Umgebungsskript gehört zu einer weiteren OpenFOAM-Version. aXqua schreibt seine Eingabedateien für die Veröffentlichungen v2406 und v2606 von OpenCFD, und andere Veröffentlichungen können sie ablehnen (:ref:`engines-openfoam-releases`). Geben Sie im Profil das Umgebungsskript von OpenFOAM v2406 oder v2606 ein."
 
 # machine translation: argos 351cf78722cf
 msgid "The installation works, but a part of it that one aXqua module needs is missing, for example GAIA or TELEMAC-3D in a TELEMAC build, or Olsen's sediDriftFoam2 or the stage-discharge outflow boundary of the BAW in an OpenFOAM installation. Every other module works. The message names the module that does not. If it is needed, build TELEMAC with the missing module, or install OpenFOAM with the *Setup Wizard* (*Install OpenFOAM*), which compiles the sediment solvers and the outflow boundary and enters its ``shell-rc.sh`` in the profile (:ref:`install-openfoam`)."
@@ -279,9 +279,9 @@ msgstr "Installation der Simulationssoftware"
 msgid "The *Check* tab of an installation wizard, the *Installation* tab of a finished installation, and ``axqua install plan`` report the following warnings. An installation can be started with a warning."
 msgstr "Die *Check* Registerkarte eines Installationsassistenten, die *Installation* Registerkarte eines fertigen Installation und ``axqua install plan`` melden die folgenden Warnungen. Ein Installation kann mit einer Warnung gestartet werden."
 
-# machine translation: argos 500bd49fd04a
-msgid "The installation requires packages of the operating system that are missing. The message lists them and gives the command that installs them, which requires administrator rights. Click *Install the packages...* in the wizard, or copy the command into a terminal, and click *Check again* (:doc:`../installation/simulation-software`). For OpenFOAM with an existing OpenFOAM v2406, most of the listed packages are needed only for compiling OpenFOAM itself, and the installation normally works without them."
-msgstr "Das Installation erfordert Pakete des Betriebssystems, die fehlen. Die Nachricht listet sie auf und gibt den Befehl, der sie installiert, was Administratorrechte erfordert. Klicken Sie im Assistenten auf *Install the packages...* oder kopieren Sie den Befehl in ein Terminal und klicken Sie auf *Check again* (:doc:`../installation/simulation-software`). Für OpenFOAM mit einer vorhandenen OpenFOAM v2406 werden die meisten der aufgeführten Pakete nur zum Kompilieren von OpenFOAM selbst benötigt, und das Installation funktioniert normalerweise ohne sie."
+# machine translation: argos 42496d0dc3db
+msgid "The installation requires packages of the operating system that are missing. The message lists only the missing ones and gives the one ``apt-get`` command that installs them, which requires administrator rights. Click *Run fixes* in the wizard, or *Copy the command* and run it in a terminal or send it to an administrator, then click *Check again* (:ref:`User rights <install-user-rights>`). The complete package lists are in :ref:`install-system-packages`."
+msgstr "Die Installation erfordert Pakete des Betriebssystems, die fehlen. Die Nachricht listet nur die fehlenden auf und gibt den Befehl ``apt-get``, der sie installiert, was Administratorrechte erfordert. Klicken Sie auf *Run fixes* im Assistenten oder *Copy the command* und führen Sie es in einer Terminal oder senden Sie es an einen Administrator, dann klicken Sie auf *Check again* (:ref:`Benutzerrechte <install-user-rights>`). Die vollständigen Paketlisten befinden sich in :ref:`install-system-packages`."
 
 # machine translation: argos fb5dad23aa25
 msgid "The operating system does not know a package that the installer names, typically because the system is older or newer than the one the installer was written for. The installation may still work if another package provides the same files. Otherwise an administrator has to add a package source."
@@ -307,9 +307,9 @@ msgstr "``... exists already`` oder ``... holds an installation of this installe
 msgid "The installation folder contains an earlier installation. The installer continues with it: it keeps what is downloaded and builds the program again. Select another folder to leave the earlier installation untouched."
 msgstr "Der Installationsordner enthält einen früheren Installation. Das Installationsprogramm fährt damit fort: Es behält, was heruntergeladen wird und baut das Programm wieder auf. Wählen Sie einen anderen Ordner aus, um das frühere Installation unberührt zu lassen."
 
-# machine translation: argos 69d19277d8c9
-msgid "Compiling OpenFOAM takes several hours and about 20 GB. If OpenFOAM v2406 is installed, select its file ``etc/bashrc`` on the *Settings* tab of the wizard. A packaged OpenFOAM v2406, which an administrator installs in a few minutes, avoids the compilation (:ref:`install-openfoam`)."
-msgstr "Die Zusammenstellung von OpenFOAM dauert mehrere Stunden und etwa 20 GB. Wenn OpenFOAM v2406 installiert ist, wählen Sie die Datei ``etc/bashrc`` auf der *Settings* Registerkarte des Assistenten aus. Ein verpacktes OpenFOAM v2406, das ein Administrator in wenigen Minuten installiert, vermeidet die Zusammenstellung (:ref:`install-openfoam`)."
+# machine translation: argos e3b1923f605d
+msgid "No OpenFOAM of the selected release (v2406 or v2606) was found. Compiling OpenFOAM takes several hours and about 20 GB. If that release is installed, select its file ``etc/bashrc`` on the *Settings* tab of the wizard. A packaged OpenFOAM of OpenCFD (``openfoam2406-default`` or ``openfoam2606-default``), which an administrator installs in a few minutes, avoids the compilation (:ref:`install-openfoam`)."
+msgstr "Es wurde kein OpenFOAM der ausgewählten Veröffentlichung (v2406 oder v2606) gefunden. OpenFOAM zu kompilieren dauert mehrere Stunden und etwa 20 GB. Wenn diese Veröffentlichung installiert ist, wählen Sie die Datei ``etc/bashrc`` an der *Settings* Registerkarte des Assistenten. Ein verpacktes OpenFOAM von OpenCFD (``openfoam2406-default`` oder ``openfoam2606-default``), das ein Administrator in wenigen Minuten installiert, vermeidet die Zusammenstellung (:ref:`install-openfoam`)."
 
 # machine translation: argos 17baaae86878
 msgid "The wizards use the ParaView package of the operating system, and it is not installed. VisIt is installed all the same. Install the system packages listed on the *Check* tab, or enter another ParaView in the profile editor (:ref:`install-paraview`)."
