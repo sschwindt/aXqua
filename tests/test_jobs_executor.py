@@ -344,6 +344,38 @@ def test_a_cancel_noticed_mid_run_ends_as_cancelled(fake_case, fake_backend,
     assert "CANCEL_REQUESTED" in [h["state"] for h in status.history]
 
 
+def test_what_a_cancelled_job_recorded_is_in_its_result_manifest(fake_case, fake_backend,
+                                                                monkeypatch, tmp_path):
+    """A calibration stopped during its active learning records its report before the
+    job ends as CANCELLED; without a manifest, *Load results* found nothing (the
+    calibration video, 2026-12-15). A cancel that recorded nothing writes none."""
+    report = tmp_path / "evidence.png"
+    report.write_bytes(b"png")
+
+    def stopped_with_a_report(cfg, capability=None, *, ctx=None, **kw):
+        ctx.record("Calibration: evidence and relative entropy", report, kind="figure")
+        ctx.job_dir.cancel_request.write_text("{}", encoding="utf-8")
+        ctx.cancel.interval = 0.0
+        ctx.check_cancelled()
+    monkeypatch.setattr(fake_backend, "run", stopped_with_a_report)
+
+    jd = _create(fake_case, JobKind.STEADY_RUN)
+    assert executor.execute(jd) == 130
+    assert read_status(jd).state is JobState.CANCELLED
+    manifest = results_mod.read_manifest(jd)
+    assert [e.name for e in manifest.entries] == [
+        "Calibration: evidence and relative entropy"]
+
+    def stopped_with_nothing(cfg, capability=None, *, ctx=None, **kw):
+        ctx.job_dir.cancel_request.write_text("{}", encoding="utf-8")
+        ctx.cancel.interval = 0.0
+        ctx.check_cancelled()
+    monkeypatch.setattr(fake_backend, "run", stopped_with_nothing)
+    jd = _create(fake_case, JobKind.STEADY_RUN)
+    assert executor.execute(jd) == 130
+    assert not jd.results_json.exists()
+
+
 # ------------------------------------------------------------------------ workspace
 
 

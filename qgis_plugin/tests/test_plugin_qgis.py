@@ -3623,6 +3623,31 @@ def test_saving_before_the_model_is_built_keeps_what_the_form_cannot_show(
     assert first["prescribed_elevation"] == 815.5         # not shown, not touched
 
 
+def test_a_file_added_in_the_case_settings_is_kept_by_validate(validation_box):
+    """*Add file* of the case settings names a layer that has both the values and the
+    positions as ``values``. The box showed only ``positions``, so the field was
+    empty, and *Validate*, which saves the box first, removed the file from the case
+    file: the validation ran without measurements (the calibration video, 2026-12-15)."""
+    box, use, submitted, case = validation_box
+    info = _validation_info()
+    added = {"category": "hydraulics", "kind": "points",
+             "values": "user-sources/ground-truth/KB15_Nov25.gpkg"}
+    info["situations"][0]["sources"] = [dict(added)]
+    client = use(info)
+    assert box.layer.text() == "user-sources/ground-truth/KB15_Nov25.gpkg"
+    box.validate()
+    first = client.written[-1]["calibration"]["validation"][0]
+    assert first["sources"] == [added]                   # as the case file names it
+    assert submitted == [("validation", {"situation": "September 2025"})]
+
+    # another layer chosen in the box takes the place of the one the source names
+    box.layer.setText(str(case.parent / "data" / "november.gpkg"))
+    box.save()
+    first = client.written[-1]["calibration"]["validation"][0]
+    assert first["sources"] == [{"category": "hydraulics", "kind": "points",
+                                 "values": "data/november.gpkg"}]
+
+
 def test_validation_is_a_step_of_a_batch_after_the_calibration():
     from axqua_plugin.core import batch
 

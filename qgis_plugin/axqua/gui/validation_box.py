@@ -54,6 +54,22 @@ QUANTITIES = {"SCALAR VELOCITY": ("flow velocity", "m/s"), "WATER DEPTH": ("wate
 MODELS = (("TELEMAC", "validation"), ("OpenFOAM", "openfoam-validation"))
 
 
+def data_key(source: dict) -> str:
+    """The entry of a measurement source that names the file the box shows and changes.
+
+    The point layer (``positions``) where the source names one, else the file of the
+    values: *Add file* of the case settings writes a layer that has both as ``values``.
+    The box read ``positions`` only until 1.8.3, so it showed such a file as missing,
+    and *Validate*, which saves the box first, removed it from the case file: the
+    validation then ran without measurements (the calibration video, 2026-12-15).
+    """
+    if source.get("positions"):
+        return "positions"
+    if source.get("values"):
+        return "values"
+    return "positions"
+
+
 def summarize(report: dict) -> str:
     """The result of a validation in a few lines a person can read."""
     lines = []
@@ -232,8 +248,8 @@ class ValidationBox(QGroupBox):
         if situation:
             self.name.setText(str(situation.get("name") or "validation"))
             sources = situation.get("sources") or []
-            self.layer.setText(str((sources[0] if sources else {}).get("positions")
-                                   or ""))
+            first = sources[0] if sources else {}
+            self.layer.setText(str(first.get(data_key(first)) or ""))
         self._mark_required()
         hints = []
         if note:
@@ -326,8 +342,9 @@ class ValidationBox(QGroupBox):
             first = sources[0] if sources else {"category": "hydraulics",
                                                 "kind": "points"}
             # the layer as the case file names it, unless another one was chosen
-            if chosen != str(first.get("positions") or ""):
-                first["positions"] = stored_path(chosen, folder)
+            key = data_key(first)
+            if chosen != str(first.get(key) or ""):
+                first[key] = stored_path(chosen, folder)
             out["sources"] = [first] + sources[1:]
         else:
             out.pop("sources", None)

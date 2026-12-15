@@ -364,6 +364,7 @@ def _run(jd: JobDir, *, sink: Any = None) -> int:
             log.warning("job %s cancelled", spec.job_id)
             if status.state is not JobState.CANCEL_REQUESTED:
                 status.transition(JobState.CANCEL_REQUESTED)
+            _keep_what_was_recorded(jd, status, manifest)
             _finish(jd, status, JobState.CANCELLED, status_sink)
             return 130                      # the conventional "terminated by request"
 
@@ -490,6 +491,24 @@ def _pre_step(spec: JobSpec, cfg: Any, ctx: ExecutionContext) -> dict[str, Any]:
         log.info("seed: %s", line)
     ctx.sink.step("seed", done=True)
     return {"seed": seed.path} if getattr(seed, "path", None) else {}
+
+
+def _keep_what_was_recorded(jd: JobDir, status: JobStatus,
+                            manifest: results.ResultManifest) -> None:
+    """Write the result manifest of a cancelled job that recorded something.
+
+    A backend records what a stop leaves worth opening (the report of a calibration
+    stopped during its active learning, :mod:`axqua.solvers.telemac.backend`); without
+    the manifest, *Load results* would not find it. A job that recorded nothing keeps
+    no manifest, as before.
+    """
+    if not manifest.entries:
+        return
+    try:
+        results.write_manifest(jd, manifest)
+        status.artifacts.update(_artifact_map(jd))
+    except Exception:                               # noqa: BLE001 - the cancel goes on
+        log.exception("could not write the result manifest of %s", status.job_id)
 
 
 def _finish(jd: JobDir, status: JobStatus, target: JobState, sink: Any, *,

@@ -409,7 +409,9 @@ The script ``run_Bayes_cal_multiflow.py`` in the case folder is the older way to
 Quality analysis
 ----------------
 
-HydroBayesCal writes its results into the folder ``auto-saved-results-HydroBayesCal`` within ``axqua-case/calibration-validation/`` (``multiflow/`` for calibration situations). After a successful calibration, aXqua writes a report into the folder ``report`` next to it:
+HydroBayesCal writes its results into the folder ``auto-saved-results-HydroBayesCal`` within ``axqua-case/calibration-validation/`` (``multiflow/`` for calibration situations). After a calibration, aXqua writes a report into the folder ``report`` next to it, also when the calibration was cancelled during its active learning: the report then covers the iterations that were saved, and *Load results* of the cancelled job shows it. A cancel stops HydroBayesCal and the simulation that runs, which is lost, and puts the roughness table of the built case back. A calibration cancelled during its initial simulations has no report yet.
+
+The report contains:
 
 .. list-table::
    :header-rows: 1

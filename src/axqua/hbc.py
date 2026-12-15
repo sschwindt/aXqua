@@ -28,7 +28,9 @@ import shutil
 import subprocess
 import sys
 import threading
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 
 from axqua.core.environment import SolverEnvironment
@@ -390,7 +392,82 @@ def launch_driver(environment: SolverEnvironment, driver: Path, config_path: Pat
         merged = {**os.environ, **{k: str(v) for k, v in env.items()}}
     from axqua.core.environment import process_args
 
-    return subprocess.run(process_args(argv), env=merged).returncode
+    should_stop = _STOP.get()
+    if should_stop is None:
+        return subprocess.run(process_args(argv), env=merged).returncode
+    return _run_stoppable(process_args(argv), merged, should_stop)
+
+
+class DriverStopped(Exception):
+    """The calibration driver was stopped on request (a cancelled job).
+
+    What HydroBayesCal saved before the stop stays where it is: the caller can still
+    write the report of the iterations that ran (:func:`axqua.bayescal.report`).
+    """
+
+
+#: Seconds the driver and the solver runs it started get between SIGTERM and SIGKILL
+#: when the job is cancelled. Short, because ``axqua cancel`` waits 20 s for the job to
+#: end by itself before it ends the whole process tree, and the report of what was
+#: saved is written after the driver has stopped (about 2 s for the Inn KB15 trial).
+DRIVER_STOP_GRACE = 8.0
+
+_STOP: ContextVar[Callable[[], bool] | None] = ContextVar("axqua_hbc_should_stop",
+                                                          default=None)
+
+
+@contextmanager
+def stoppable(should_stop: Callable[[], bool] | None) -> Iterator[None]:
+    """Let *should_stop* end every driver :func:`launch_driver` starts inside the block.
+
+    A job passes its cancel token, so that a cancel stops HydroBayesCal and its
+    simulations and the job ends by itself, with its report written and the built case
+    restored (:func:`axqua.bayescal.case_as_built`). Without it the driver ran to its
+    end unasked, and ``axqua cancel`` ended the whole process tree after waiting:
+    nothing wrote the report of the iterations that had run, so *Load results* of a
+    stopped calibration found nothing, and the friction table kept the values of the
+    last run (the calibration video, 2026-12-15). With None, nothing changes.
+    """
+    token = _STOP.set(should_stop)
+    try:
+        yield
+    finally:
+        _STOP.reset(token)
+
+
+def _run_stoppable(args: list[str], env: Mapping[str, str] | None,
+                   should_stop: Callable[[], bool]) -> int:
+    """Run the driver, asking *should_stop* every quarter second; raise
+    :class:`DriverStopped` once it has stopped on request.
+
+    The driver gets a session of its own, so that the stop reaches the TELEMAC or
+    OpenFOAM processes it started (:func:`axqua.env._terminate_tree`), as for a
+    solver run of a job.
+    """
+    from axqua.env import STOP_POLL_SECONDS, _terminate_tree
+
+    kwargs: dict = {}
+    if os.name == "nt":
+        kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    else:
+        kwargs["start_new_session"] = True
+    proc = subprocess.Popen(args, env=env, **kwargs)
+    try:
+        while True:
+            try:
+                return proc.wait(timeout=STOP_POLL_SECONDS)
+            except subprocess.TimeoutExpired:
+                pass
+            if should_stop():
+                break
+    except BaseException:
+        if proc.poll() is None:            # an error here must not leave the driver
+            _terminate_tree(proc, grace=DRIVER_STOP_GRACE)
+        raise
+    print("\nstopping the calibration on request; what HydroBayesCal saved stays",
+          flush=True)
+    _terminate_tree(proc, grace=DRIVER_STOP_GRACE)
+    raise DriverStopped("the calibration driver was stopped on request")
 
 
 #: The name of the log a HydroBayesCal driver keeps in its results folder, and the line

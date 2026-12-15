@@ -18,6 +18,7 @@ the rest transitively, so it must never be imported by ``spec.py`` or by the pac
 from __future__ import annotations
 
 import logging
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -469,43 +470,46 @@ class TelemacBackend(BaseBackend):
         if validate:
             return self._validation(cfg, ctx=ctx, situation=situation,
                                     compare_only=compare_only, ncsize=ncsize)
-        if heat:
-            from axqua.solvers.telemac import heat_calibration
+        # a cancel of the job stops HydroBayesCal and its runs, and what they saved
+        # makes the report of a stopped calibration
+        with _stoppable_calibration(cfg, ctx, report=not (prepare_only or flows or heat)):
+            if heat:
+                from axqua.solvers.telemac import heat_calibration
 
-            def ensemble(c, cas, duration):
-                self._launch(c, ctx=ctx, cas_file=cas, ncsize=ncsize, solver=None,
-                             name="telemac-heat-ensemble", duration=duration)
+                def ensemble(c, cas, duration):
+                    self._launch(c, ctx=ctx, cas_file=cas, ncsize=ncsize, solver=None,
+                                 name="telemac-heat-ensemble", duration=duration)
 
-            if sensitivity:
-                return heat_calibration.sensitivity(cfg, launch=ensemble)
-            with _calibration_progress(cfg, ctx, folder=heat_calibration.FOLDER):
-                code = heat_calibration.run(cfg, prepare_only=prepare_only, resume=resume,
-                                            extend=extend, design_only=design_only,
-                                            launch=ensemble)
-        elif flows:
-            specs = [bayescal.FlowSpec(**f) for f in flows]
-            code = bayescal.run_multiflow_calibration(cfg, specs,
-                                                      launch_mode=launch_mode,
-                                                      force=force)
-        else:
-            kwargs: dict[str, Any] = {"prepare_only": prepare_only, "resume": resume,
-                                      "extend": extend}
-            if calibration_quantities:
-                kwargs["calibration_quantities"] = tuple(calibration_quantities)
-            if extraction_quantities:
-                kwargs["extraction_quantities"] = tuple(extraction_quantities)
-            if vel_err_floor is not None:
-                kwargs["vel_err_floor"] = vel_err_floor
-            if depth_err_floor is not None:
-                kwargs["depth_err_floor"] = depth_err_floor
-            if bayescal.calibration_situations(cfg):
-                # measurements at several discharges (calibration.situations): one set
-                # of parameters against all of them, HydroBayesCal's multi-flow driver
-                with _calibration_progress(cfg, ctx, folder=bayescal.MULTIFLOW):
-                    code = bayescal.run_situation_calibration(cfg, force=force, **kwargs)
+                if sensitivity:
+                    return heat_calibration.sensitivity(cfg, launch=ensemble)
+                with _calibration_progress(cfg, ctx, folder=heat_calibration.FOLDER):
+                    code = heat_calibration.run(cfg, prepare_only=prepare_only, resume=resume,
+                                                extend=extend, design_only=design_only,
+                                                launch=ensemble)
+            elif flows:
+                specs = [bayescal.FlowSpec(**f) for f in flows]
+                code = bayescal.run_multiflow_calibration(cfg, specs,
+                                                          launch_mode=launch_mode,
+                                                          force=force)
             else:
-                with _calibration_progress(cfg, ctx):
-                    code = bayescal.run_single_flow_calibration(cfg, **kwargs)
+                kwargs: dict[str, Any] = {"prepare_only": prepare_only, "resume": resume,
+                                          "extend": extend}
+                if calibration_quantities:
+                    kwargs["calibration_quantities"] = tuple(calibration_quantities)
+                if extraction_quantities:
+                    kwargs["extraction_quantities"] = tuple(extraction_quantities)
+                if vel_err_floor is not None:
+                    kwargs["vel_err_floor"] = vel_err_floor
+                if depth_err_floor is not None:
+                    kwargs["depth_err_floor"] = depth_err_floor
+                if bayescal.calibration_situations(cfg):
+                    # measurements at several discharges (calibration.situations): one set
+                    # of parameters against all of them, HydroBayesCal's multi-flow driver
+                    with _calibration_progress(cfg, ctx, folder=bayescal.MULTIFLOW):
+                        code = bayescal.run_situation_calibration(cfg, force=force, **kwargs)
+                else:
+                    with _calibration_progress(cfg, ctx):
+                        code = bayescal.run_single_flow_calibration(cfg, **kwargs)
         if code != 0:
             raise errors.SolverError(
                 f"the calibration driver exited with code {code}",
@@ -778,6 +782,43 @@ def _record_backwater(folder: Path, ctx) -> None:
     if figure.exists():
         ctx.record("Backwater reach of the outflow level", figure, kind="figure")
         ctx.record("Backwater reach (table)", figure.with_suffix(".csv"), kind="table")
+
+
+@contextmanager
+def _stoppable_calibration(cfg, ctx: Any, *, report: bool):
+    """Let a cancel of the job stop the calibration driver inside the block.
+
+    The driver stops with its simulations (:func:`axqua.hbc.stoppable`), the built case
+    is restored on the way out (:func:`axqua.bayescal.case_as_built`), and with
+    *report* the report of what HydroBayesCal saved is written and put into the result
+    manifest before the job ends as CANCELLED: a calibration is often stopped by hand,
+    during an active learning that has no end of its own (``until_converged``), and
+    its iterations are as much a result as those of a calibration that ended. Before
+    1.8.3 the driver ran on unasked until ``axqua cancel`` ended the process tree, so
+    nothing wrote the report, *Load results* of a stopped calibration found nothing,
+    and the friction table kept the values of the last run (the calibration video,
+    2026-12-15). A stop during the initial design has saved nothing to report.
+    """
+    from axqua import bayescal, hbc
+
+    if ctx is None:
+        yield
+        return
+    try:
+        with hbc.stoppable(ctx.should_stop):
+            yield
+    except hbc.DriverStopped:
+        if report:
+            root = Path(cfg.calibration_dir)
+            folder = (root / bayescal.MULTIFLOW if bayescal.calibration_situations(cfg)
+                      else root)
+            if bayescal.report(cfg, folder):
+                _record_calibration_report(cfg, ctx)
+            else:
+                _record_backwater(folder, ctx)
+        from axqua.jobs.executor import JobCancelled
+
+        raise JobCancelled("the calibration was stopped on request") from None
 
 
 def _record_calibration_report(cfg, ctx) -> None:
