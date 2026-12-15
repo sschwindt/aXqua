@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/usage/hydraulic-simulations.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=99ea0169"></script>
+      <script src="../_static/documentation_options.js?v=ae128b03"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -187,23 +187,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Éléments finis et volumes finis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">Le schéma du volume fini</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC tel qu’il a été libéré et le TELEMAC patché</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#turbulence-models-in-finite-volumes">Modèles de turbulence en volumes finis</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#wall-friction-in-finite-volumes">Frottement mural en volumes finis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D et 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-on-the-gpu">Volumes finis sur le GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-mode">Mode hydrologie</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#green-ampt-infiltration">Infiltration verte-modifiée</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-fv-extensions">Extension des volumes finis (FV)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-green-ampt-extensions">Hydrologie / Extensions Green-Ampt</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../engines/openfoam.html">Ouvrir</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#a-mesh-that-follows-the-riverbed">Un maillage qui suit le lit de la rivière</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow et frontières de sortie</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">La sortie d’étape de la BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">Sortie d’évacuation au stade BAW</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">Le couvercle rigide</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Solveurs des sédiments d’Olsen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">Sorties OpenFOAM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-the-gpu">interFoam sur le GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam sur les GPU</a></li>
 </ul>
 </li>
 </ul>
@@ -506,7 +502,7 @@ axqua submit &lt;case-file&gt; --kind unsteady --option mode_3d=true
 <section id="temperature-dynamics">
 <span id="hydraulics-temperature"></span><h2>Dynamique de température<a class="headerlink" href="#temperature-dynamics" title="Lien vers cette rubrique"></a></h2>
 <p>La température de l’eau d’une rivière varie au cours de la journée et le long du tronçon. Il dépend de la température de l’afflux, du soleil, de l’air et du lit, et de l’eau souterraine qui revient à la rivière. aXqua le calcule avec le fonctionnement instable de TELEMAC-2D, avec le processus thermique de WAQTEL, le module de qualité de l’eau de TELEMAC.</p>
-<p><strong>Ce qui est calculé.</strong> La température est un traceur, qui est une quantité que l’eau transporte avec elle. Trois processus le changent à un point de la rivière. Le flux le transporte (advection). La turbulence la mélange avec l’eau environnante (diffusion ; le modèle utilise la viscosité turbulente pour cela). Et la chaleur entre ou laisse l’eau à travers sa surface et à travers le lit :</p>
+<p><strong>Ce qui est calculé.</strong> La température est un traceur, qui est une quantité que le flux transporte. Trois processus le changent à un point de la rivière. Le flux le transporte (advection). La turbulence la mélange avec l’eau environnante (diffusion ; le modèle utilise la viscosité turbulente pour cela). Et la chaleur entre ou laisse l’eau à travers sa surface et à travers le lit :</p>
 <div class="math notranslate nohighlight">
 \[\frac{\partial T}{\partial t} + \mathbf{u} \cdot \nabla T = \frac{1}{h} \nabla \cdot \left( h \, \nu_t \, \nabla T \right) + \frac{H_s + H_l + H_e + H_c + H_b}{\rho \, c_p \, h}\]</div>
 <p>where <span class="math notranslate nohighlight">\(T\)</span> is the depth-averaged water temperature, <span class="math notranslate nohighlight">\(\mathbf{u}\)</span> the flow velocity, <span class="math notranslate nohighlight">\(h\)</span> the water depth, <span class="math notranslate nohighlight">\(\nu_t\)</span> the turbulent viscosity, <span class="math notranslate nohighlight">\(\rho\)</span> the density and <span class="math notranslate nohighlight">\(c_p\)</span> the specific heat capacity of water. The heat fluxes are the solar radiation <span class="math notranslate nohighlight">\(H_s\)</span>, the longwave radiation of the sky and of the water <span class="math notranslate nohighlight">\(H_l\)</span>, evaporation <span class="math notranslate nohighlight">\(H_e\)</span>, the heat exchange with the air <span class="math notranslate nohighlight">\(H_c\)</span> and the heat exchange with the bed <span class="math notranslate nohighlight">\(H_b\)</span>. The fluxes are those of <a class="reference external" href="https://doi.org/10.1029/2024WR038860">Dorthe et al. (2025)</a>. Shallow water warms and cools faster than deep water, because the same flux acts on less water.</p>
@@ -556,7 +552,7 @@ axqua submit &lt;case-file&gt; --kind calibration --option heat=true
 <p>L’erreur de chaque cible combine deux écarts types en °C : <code class="docutils literal notranslate"><span class="pre">heat.observation_error</span></code>, l’erreur des loggers, et <code class="docutils literal notranslate"><span class="pre">heat.model_error</span></code>, ce que le modèle ne peut reproduire avec aucun paramètre défini (0 par défaut). Contrairement aux hauteurs d’eau et aux vitesses, aucune part de la valeur mesurée n’est ajoutée, car une température en °C n’a pas de zéro naturel : 10 % ferait un bûcheron à 15 °C cinq fois plus incertain qu’une température à 3 °C. Après la conception initiale, le journal indique par combien son meilleur ensemble manque les cibles et quel <code class="docutils literal notranslate"><span class="pre">heat.model_error</span></code> ferait que l’inadéquation attendue. Sur l’Isar, le meilleur des 32 ensembles manqués par 0,43 K, qui avec des enregistreurs de 0,3 K donne une erreur de modèle de 0,31 K. Sans erreur de modèle, l’erreur suppose que le modèle pourrait mieux s’adapter aux enregistreurs que n’importe lequel de ses runs, et la distribution a posteriori sort plus étroit que le support de données.</p>
 <p>La distribution a posteriori est la partie acceptée d’un échantillon aléatoire des gammes de distribution a priori, <code class="docutils literal notranslate"><span class="pre">heat.prior_samples</span></code> par défaut. Le substitut les évalue en quelques secondes. Une petite erreur en accepte peu : sur l’Isar, 63 sur 5 000 à 0,3 K.</p>
 <p>Commencez par le <strong>sensibilité</strong>. C’est un tour qui montre jusqu’où les deux extrémités de la plage de chaque paramètre déplacent les températures (<code class="docutils literal notranslate"><span class="pre">sensitivity.csv</span></code> à <code class="docutils literal notranslate"><span class="pre">calibration-validation/heat/</span></code>). Un paramètre dont la portée entière les déplace de moins que l’erreur des enregistreurs ne peut être étalonné avec ces mesures. Laissez tomber, ou choisissez une période plus longue.</p>
-<p>La température n’agit pas sur le débit dans ce modèle. Un tour peut donc porter de nombreux jeux de paramètres, chacun comme une température propre dans le même débit. Sur l’Isar (26 553 points), une course avec 32 sets a pris 3,6 fois plus de temps qu’une course avec un. Les simulations initiales du calage utilisent ceci ; le paramètre <code class="docutils literal notranslate"><span class="pre">heat.sets_per_run</span></code> est le nombre de jeux en une seule fois. Les simulations de l’apprentissage actif fonctionnent encore une fois.</p>
+<p>La température n’agit pas sur le débit dans ce modèle. On peut donc calculer de nombreux jeux de paramètres, chacun comme une température propre dans le même flux. Sur l’Isar (26 553 points), une course avec 32 sets a pris 3,6 fois plus de temps qu’une course avec un. Les simulations initiales du calage utilisent ceci ; le paramètre <code class="docutils literal notranslate"><span class="pre">heat.sets_per_run</span></code> est le nombre de jeux en une seule fois. Les simulations de l’apprentissage actif fonctionnent encore une fois.</p>
 <p><strong>Après le calage.</strong> Sur l’onglet simulation en régime transitoire, cochez <em>Use the calibrated values of the water temperature</em> (<code class="docutils literal notranslate"><span class="pre">--option</span> <span class="pre">calibrated_heat=true</span></code> dans le terminal). L’exécution prend les valeurs calibrées de la température sans changer le fichier de cas et se termine par la comparaison avec les enregistreurs décrits ci-dessus.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>

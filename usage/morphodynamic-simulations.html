@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/usage/morphodynamic-simulations.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=1166ed6b"></script>
+      <script src="../_static/documentation_options.js?v=269e6701"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -185,23 +185,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite elements and finite volumes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">The finite-volume scheme</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC as released and the patched TELEMAC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#turbulence-models-in-finite-volumes">Turbulence models in finite volumes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#wall-friction-in-finite-volumes">Wall friction in finite volumes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D and 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-on-the-gpu">Finite volumes on the GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-mode">Hydrology mode</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#green-ampt-infiltration">Green-Ampt infiltration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-fv-extensions">Finite volumes (FV) extensions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-green-ampt-extensions">Hydrology / Green-Ampt extensions</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../engines/openfoam.html">OpenFOAM</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#a-mesh-that-follows-the-riverbed">A mesh that follows the riverbed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow and outflow boundaries</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">The stage-discharge outflow of the BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">BAW stage-discharge outflow</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">The rigid lid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Olsen’s sediment solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">OpenFOAM releases</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-the-gpu">interFoam on the GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam on GPUs</a></li>
 </ul>
 </li>
 </ul>
@@ -419,7 +415,7 @@
 <p><span class="caption-text">The active layer at the surface of the riverbed is in contact with the flow. The substratum layers below can have different grain size compositions. Figure by Schwindt (<a class="reference external" href="https://hydro-informatics.com">hydro-informatics.com</a>, CC BY-NC-ND), conceptually after du Boys (1879) and Church and Haschenburger (2017).</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<p><strong>Fine sediment in a stable bed.</strong> Between floods, the gravel of a riverbed does not move, and two terrain surveys show no bed change. The bed nevertheless changes: sand and silt that the flow carries settle onto it and into its pores, and faster flow removes them again. The quantity that describes this change is the share of fine sediment in the bed material, not the bed elevation.</p>
+<p><strong>Fine sediment in a stable bed.</strong> Between floods, the gravel of a riverbed does not move, and two terrain surveys show no bed change. The bed nevertheless changes: sand and silt transported by the flow settle onto it and into its pores, and faster flow removes them again. The quantity that describes this change is the share of fine sediment in the bed material, not the bed elevation.</p>
 <p><strong>Reference data.</strong> A model of a moving bed is assessed against measured bed changes, which are obtained as the difference of two terrain surveys (<a class="reference internal" href="case-setup.html#case-morphodynamics"><span class="std std-ref">Morphodynamic simulation</span></a>). A model of fine sediment over a stable bed is assessed against the share of fines in bed samples that were taken at two dates.</p>
 </section>
 <section id="telemac-gaia-setup">
@@ -478,7 +474,7 @@
 </tr>
 </tbody>
 </table>
-<p>A class of <code class="docutils literal notranslate"><span class="pre">sediment_classes</span></code> may carry its own <code class="docutils literal notranslate"><span class="pre">type</span></code> (<code class="docutils literal notranslate"><span class="pre">CO</span></code> cohesive or <code class="docutils literal notranslate"><span class="pre">NCO</span></code> non-cohesive) and <code class="docutils literal notranslate"><span class="pre">fraction</span></code>. GAIA computes the transport at every time step of the flow; the setting <code class="docutils literal notranslate"><span class="pre">coupling_period</span></code> of earlier versions of aXqua is ignored, because TELEMAC v9.1.1 has no such keyword and stopped at it.</p>
+<p>A class of <code class="docutils literal notranslate"><span class="pre">sediment_classes</span></code> may have its own <code class="docutils literal notranslate"><span class="pre">type</span></code> (<code class="docutils literal notranslate"><span class="pre">CO</span></code> cohesive or <code class="docutils literal notranslate"><span class="pre">NCO</span></code> non-cohesive) and <code class="docutils literal notranslate"><span class="pre">fraction</span></code>. GAIA computes the transport at every time step of the flow; the setting <code class="docutils literal notranslate"><span class="pre">coupling_period</span></code> of earlier versions of aXqua is ignored, because TELEMAC v9.1.1 has no such keyword and stopped at it.</p>
 <p><strong>In the hydrology mode</strong>, GAIA is coupled into the hydrology run, and the <em>Sediment transport wizard…</em> on the sub-tab <em>Simulations &gt; Hydrology</em> recommends the classes and formulas for the soil and the slope of the catchment (<a class="reference internal" href="hydrology-simulations.html#hydrology-sediment"><span class="std std-ref">Sediment transport</span></a>).</p>
 <p>Significant bed changes occur during floods. A morphodynamic simulation is therefore usually run with a discharge time series. Define the time series under <code class="docutils literal notranslate"><span class="pre">boundaries.inflow</span></code>, enable <code class="docutils literal notranslate"><span class="pre">morphodynamics</span></code>, repeat the preprocessing and start the unsteady run (<a class="reference internal" href="hydraulic-simulations.html#hydraulics-hotstarts"><span class="std std-ref">TELEMAC hotstarts</span></a>):</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>axqua &lt;case-file&gt;
@@ -486,6 +482,13 @@ axqua submit &lt;case-file&gt; --kind unsteady
 </pre></div>
 </div>
 <p>The GAIA results are written next to the hydraulic results. The variable for the bed change is the cumulated bed evolution.</p>
+<p><strong>Suspended sediment at the inflow.</strong> Where GAIA transports a class in suspension (a cohesive class, or a non-cohesive one with <code class="docutils literal notranslate"><span class="pre">suspended_load</span></code>), the time series may give the concentration of the inflowing water in a column <code class="docutils literal notranslate"><span class="pre">SSC</span></code> whose name holds its unit: <code class="docutils literal notranslate"><span class="pre">SSC</span> <span class="pre">[g/m3]</span></code>, <code class="docutils literal notranslate"><span class="pre">SSC</span> <span class="pre">[mg/l]</span></code>, <code class="docutils literal notranslate"><span class="pre">SSC</span> <span class="pre">[kg/m3]</span></code> or <code class="docutils literal notranslate"><span class="pre">SSC</span> <span class="pre">[g/l]</span></code>, for example the record of a gauge upstream moved by the travel time to the reach. aXqua converts it to the kg/m³ of GAIA and prescribes it at every inflow line, or with <code class="docutils literal notranslate"><span class="pre">SSC</span> <span class="pre">&lt;name</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">line&gt;</span></code> per line, and the water of the reach holds the first value at the start of the run. A column without a unit is refused, because the two units of gauge records and of GAIA differ by a factor of 1000. Without the column, GAIA takes the inflow concentration from its own keywords. The concentration in the reach is written to the results file of TELEMAC-2D, one variable per suspended class (<code class="docutils literal notranslate"><span class="pre">COH</span> <span class="pre">SEDIMENT1</span></code> for the first cohesive class), because GAIA computes the suspended classes as tracers of TELEMAC-2D. One column for several suspended classes is not yet available in this version.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>time,Q [m3/s],SSC [g/m3]
+2026-02-24 00:00,42.2,29
+2026-02-24 00:15,42.2,24
+</pre></div>
+</div>
+<p>A measured bed change (<code class="docutils literal notranslate"><span class="pre">geodata.dem_target</span></code> or <code class="docutils literal notranslate"><span class="pre">geodata.dem_of_difference</span></code>, <a class="reference internal" href="case-setup.html#case-morphodynamics"><span class="std std-ref">Morphodynamic simulation</span></a>) is the reference that a computed bed change is compared with. A simulation runs without it, and the log says that its bed change has no reference.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>The grain size classes are entered by hand. The automatic derivation of the classes from measured grain size distributions is not yet available in this version.</p>
@@ -493,7 +496,7 @@ axqua submit &lt;case-file&gt; --kind unsteady
 </section>
 <section id="openfoam-setup">
 <span id="help-morphodynamics-openfoam"></span><h2>OpenFOAM Setup<a class="headerlink" href="#openfoam-setup" title="Link to this heading"></a></h2>
-<p>With OpenFOAM, aXqua simulates <strong>fine sediment over a riverbed that stays in place</strong>. The simulation shows where sand or silt that the flow carries settles onto the bed, and where the flow picks it up again. The bed elevation does not change. Use this simulation where surveys show no measurable bed change while the share of fine sediment in the bed differs from one sampling date to the next. Use TELEMAC and GAIA where the bed moves.</p>
+<p>With OpenFOAM, aXqua simulates <strong>fine sediment over a riverbed that stays in place</strong>. The simulation shows where sand or silt transported by the flow settles onto the bed, and where the flow picks it up again. The bed elevation does not change. Use this simulation where surveys show no measurable bed change while the share of fine sediment in the bed differs from one sampling date to the next. Use TELEMAC and GAIA where the bed moves.</p>
 <p>The simulation uses the solver <code class="docutils literal notranslate"><span class="pre">sediDriftFoam2</span></code> of Nils Reidar B. Olsen (<a class="reference external" href="https://www.pvv.ntnu.no/~nilsol/sediDriftFoam/">documentation</a>). The solver computes a steady, three-dimensional flow below a fixed water surface, and the concentration of one grain size in that flow. The grains travel with the water, sink with their settling velocity and are mixed by turbulence. At the bed, two processes exchange sediment:</p>
 <ul class="simple">
 <li><p><strong>Settling.</strong> Grains reach the bed at the rate <em>settling velocity × concentration in the cell at the bed</em>.</p></li>
@@ -524,7 +527,7 @@ axqua submit &lt;case-file&gt; --kind unsteady
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">grain_size</span></code></p></td>
-<td><p>Diameter of the grains [m]. The simulation carries one grain size, up to 0.002 m.</p></td>
+<td><p>Diameter of the grains [m]. The simulation computes one grain size, up to 0.002 m.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fall_velocity</span></code></p></td>
 <td><p>Settling velocity of the grains in still water [m/s]. If empty, it is computed from the grain size (Ferguson and Church 2004).</p></td>

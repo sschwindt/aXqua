@@ -83,7 +83,7 @@ On Debian, Ubuntu and Linux Mint, ``venv`` requires the package ``python3-venv``
 
 .. tip::
 
-   HydroBayesCal installs PyTorch, which on Linux comes with the GPU libraries of NVIDIA (several gigabytes). The calibration does not require a GPU. Installing the CPU version of PyTorch first saves that space:
+   HydroBayesCal installs PyTorch, which on Linux comes with NVIDIA's libraries for GPUs (several gigabytes). The calibration does not require a GPU. Installing the CPU version of PyTorch first saves that space:
 
    .. code-block:: bash
 

@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/de/_modules/axqua/bayescal.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6c193661"></script>
+      <script src="../../_static/documentation_options.js?v=5be1bc0b"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -183,23 +183,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#finite-elements-and-finite-volumes">Finite Elemente und endliche Volumen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#the-finite-volume-scheme">Das endliche Volumensystem</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC veröffentlicht und das gepatchte TELEMAC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#turbulence-models-in-finite-volumes">Turbulenzmodelle in endlichen Volumina</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#wall-friction-in-finite-volumes">Wandreibung in endlichen Volumina</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#d-and-3d">2D und 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#finite-volumes-on-the-gpu">Finite Volumen auf der GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#hydrology-mode">Hydrologischer Modus</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#green-ampt-infiltration">Grün-Ampt-Infiltration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#finite-volumes-fv-extensions">Finite Volumen (FV) Erweiterungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#hydrology-green-ampt-extensions">Hydrologie / Green-Ampt Erweiterungen</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../engines/openfoam.html">OpenFOAM</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#a-mesh-that-follows-the-riverbed">Ein Rechennetz, das der Flusssohle folgt</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#inflow-and-outflow-boundaries">Zufluss und Ausflussränder</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">Der Ausfluss mit Abflusskurve des BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#baw-stage-discharge-outflow">BAW Ausfluss mit Abflusskurve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#the-rigid-lid">Der starre Deckel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#olsen-s-sediment-solvers">Olsens Sediment Solver</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#openfoam-releases">OpenFOAM veröffentlicht</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#interfoam-on-the-gpu">interFoam auf der GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#interfoam-on-gpus">interFoam auf GPUs</a></li>
 </ul>
 </li>
 </ul>
@@ -556,7 +552,7 @@
 
 <span class="sd">    The velocity target is the horizontal FlowTracker speed at 0.6 of the depth</span>
 <span class="sd">    above the riverbed (profile rule ``log-profile``) with propagated, floored error; water depth is</span>
-<span class="sd">    carried alongside. Reads ``ground_truth.sources`` via</span>
+<span class="sd">    kept alongside. Reads ``ground_truth.sources`` via</span>
 <span class="sd">    :func:`axqua.ground_truth.compile_ground_truth`.</span>
 
 <span class="sd">    With *positional*, a declared ``ground_truth.position_quality`` (or</span>
@@ -1274,7 +1270,7 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_set_cas</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Like :func:`_patch_cas` but appends the keyword when the base case has no</span>
-<span class="sd">    such line (a hotstart adds keywords a pre-wet start never carried)."""</span>
+<span class="sd">    such line (a hotstart adds keywords a pre-wet start never had)."""</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac.steering</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_keyword</span>
 
     <span class="k">return</span> <span class="n">set_keyword</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">append</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -2498,13 +2494,16 @@
 
 <span class="sd">    With ``calibration.until_converged``, the active learning first runs</span>
 <span class="sd">    :data:`axqua.calibration_report.CONVERGENCE_MINIMUM` iterations and then continues</span>
-<span class="sd">    in passes of :data:`~axqua.calibration_report.CONVERGENCE_WINDOW` iterations, each</span>
+<span class="sd">    in passes of :data:`~axqua.calibration_report.CONVERGENCE_STEP` iteration, each</span>
 <span class="sd">    from all runs saved so far (:func:`extend_restart`, the BAL dictionary of the</span>
 <span class="sd">    finished pass archived by :func:`archive_dictionary`), until</span>
-<span class="sd">    :func:`evidence_converged`, with no limit unless the case sets ``max_runs`` (None in</span>
-<span class="sd">    *runs*). Where the evidence and the relative entropy show no sign of leveling off</span>
-<span class="sd">    (:func:`axqua.calibration_report.settling`), a warning says so at every check and the</span>
-<span class="sd">    learning goes on: the user's rule of 2026-11-23 is enough iterations for them to</span>
+<span class="sd">    :func:`evidence_converged` over the last</span>
+<span class="sd">    :data:`~axqua.calibration_report.CONVERGENCE_WINDOW` iterations, with no limit</span>
+<span class="sd">    unless the case sets ``max_runs`` (None in *runs*). Where the evidence and the</span>
+<span class="sd">    relative entropy show no sign of leveling off</span>
+<span class="sd">    (:func:`axqua.calibration_report.settling`), a warning says so every</span>
+<span class="sd">    :data:`~axqua.calibration_report.CONVERGENCE_WINDOW` iterations and the learning</span>
+<span class="sd">    goes on: the user's rule of 2026-11-23 is enough iterations for them to</span>
 <span class="sd">    converge, not a number fixed beforehand. *extend* continues a finished calibration</span>
 <span class="sd">    of the case from all its saved runs: up to ``max_runs`` in one pass, or in such</span>
 <span class="sd">    passes with ``until_converged``. A *resume* of a calibration whose active learning</span>
@@ -2514,7 +2513,8 @@
 <span class="sd">    HydroBayesCal would rewrite the outputs of the runs between them with those of the</span>
 <span class="sd">    design.</span>
 <span class="sd">    """</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.calibration_report</span><span class="w"> </span><span class="kn">import</span> <span class="n">CONVERGENCE_MINIMUM</span><span class="p">,</span> <span class="n">CONVERGENCE_WINDOW</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.calibration_report</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">CONVERGENCE_MINIMUM</span><span class="p">,</span> <span class="n">CONVERGENCE_STEP</span><span class="p">,</span>
+                                          <span class="n">CONVERGENCE_WINDOW</span><span class="p">)</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigError</span>
 
     <span class="n">passes</span> <span class="o">=</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"unreachable"</span>
@@ -2540,7 +2540,8 @@
                   <span class="s2">"learning runs in a second pass."</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">until</span><span class="p">:</span>
             <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"until_converged: the active learning runs </span><span class="si">{</span><span class="n">CONVERGENCE_MINIMUM</span><span class="si">}</span><span class="s2"> "</span>
-                  <span class="sa">f</span><span class="s2">"iterations, then steps of </span><span class="si">{</span><span class="n">CONVERGENCE_WINDOW</span><span class="si">}</span><span class="s2"> until it converges, "</span>
+                  <span class="sa">f</span><span class="s2">"iterations, then steps of </span><span class="si">{</span><span class="n">CONVERGENCE_STEP</span><span class="si">}</span><span class="s2">, checking the last "</span>
+                  <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">CONVERGENCE_WINDOW</span><span class="si">}</span><span class="s2"> after each, until it converges, "</span>
                   <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"at most </span><span class="si">{</span><span class="n">ceiling</span><span class="si">}</span><span class="s2"> runs in total."</span> <span class="k">if</span> <span class="n">ceiling</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
                      <span class="k">else</span> <span class="s2">"without a limit on the number of runs."</span><span class="p">))</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">--prepare-only: not launched. Run it with:"</span><span class="p">)</span>
@@ -2617,7 +2618,8 @@
                 <span class="k">if</span> <span class="n">converged</span><span class="p">:</span>
                     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"active learning converged after </span><span class="si">{</span><span class="n">done</span><span class="si">}</span><span class="s2"> runs"</span><span class="p">)</span>
                     <span class="k">return</span> <span class="n">code</span>
-                <span class="k">if</span> <span class="n">until</span> <span class="ow">and</span> <span class="n">state</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"settling"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
+                <span class="k">if</span> <span class="p">(</span><span class="n">until</span> <span class="ow">and</span> <span class="n">state</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"settling"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">False</span>
+                        <span class="ow">and</span> <span class="n">state</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"iterations"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">%</span> <span class="n">CONVERGENCE_WINDOW</span> <span class="o">==</span> <span class="mi">0</span><span class="p">):</span>
                     <span class="n">_warn_no_plateau</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">ceiling</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">done</span> <span class="o">&gt;=</span> <span class="n">ceiling</span><span class="p">:</span>
                 <span class="k">if</span> <span class="n">until</span><span class="p">:</span>
@@ -2628,7 +2630,7 @@
                     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">done</span><span class="si">}</span><span class="s2"> runs saved, calibration.max_runs is </span><span class="si">{</span><span class="n">ceiling</span><span class="si">}</span><span class="s2">: "</span>
                           <span class="s2">"nothing to continue"</span><span class="p">)</span>
                 <span class="k">return</span> <span class="n">code</span>
-            <span class="n">step</span> <span class="o">=</span> <span class="n">capped</span><span class="p">(</span><span class="n">done</span> <span class="o">+</span> <span class="n">CONVERGENCE_WINDOW</span><span class="p">)</span> <span class="k">if</span> <span class="n">until</span> <span class="k">else</span> <span class="n">ceiling</span>
+            <span class="n">step</span> <span class="o">=</span> <span class="n">capped</span><span class="p">(</span><span class="n">done</span> <span class="o">+</span> <span class="n">CONVERGENCE_STEP</span><span class="p">)</span> <span class="k">if</span> <span class="n">until</span> <span class="k">else</span> <span class="n">ceiling</span>
             <span class="n">archive_dictionary</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">done</span><span class="p">)</span>
             <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">restarts</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
                 <span class="n">extend_restart</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">done</span><span class="p">)</span>

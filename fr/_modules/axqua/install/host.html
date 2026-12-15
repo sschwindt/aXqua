@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/_modules/axqua/install/host.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=99ea0169"></script>
+      <script src="../../../_static/documentation_options.js?v=ae128b03"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -183,23 +183,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#finite-elements-and-finite-volumes">Éléments finis et volumes finis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#the-finite-volume-scheme">Le schéma du volume fini</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC tel qu’il a été libéré et le TELEMAC patché</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#turbulence-models-in-finite-volumes">Modèles de turbulence en volumes finis</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#wall-friction-in-finite-volumes">Frottement mural en volumes finis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#d-and-3d">2D et 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#finite-volumes-on-the-gpu">Volumes finis sur le GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#hydrology-mode">Mode hydrologie</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#green-ampt-infiltration">Infiltration verte-modifiée</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#finite-volumes-fv-extensions">Extension des volumes finis (FV)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#hydrology-green-ampt-extensions">Hydrologie / Extensions Green-Ampt</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../engines/openfoam.html">Ouvrir</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#a-mesh-that-follows-the-riverbed">Un maillage qui suit le lit de la rivière</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow et frontières de sortie</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">La sortie d’étape de la BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#baw-stage-discharge-outflow">Sortie d’évacuation au stade BAW</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#the-rigid-lid">Le couvercle rigide</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#olsen-s-sediment-solvers">Solveurs des sédiments d’Olsen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#openfoam-releases">Sorties OpenFOAM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#interfoam-on-the-gpu">interFoam sur le GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#interfoam-on-gpus">interFoam sur les GPU</a></li>
 </ul>
 </li>
 </ul>
@@ -398,18 +394,26 @@
 
 <span class="sd">The installer scripts exist per operating system release, so the first thing an</span>
 <span class="sd">installation needs to know is which release it runs on. The answer is the *base* of the</span>
-<span class="sd">system, the release whose packages it uses: ``debian12``, ``ubuntu22`` or ``ubuntu24``.</span>
+<span class="sd">system, the release whose packages it uses: ``debian12``, ``debian13``, ``ubuntu22`` or</span>
+<span class="sd">``ubuntu24``.</span>
 <span class="sd">Linux Mint reports its Ubuntu base in ``UBUNTU_CODENAME`` and is mapped through it. A</span>
 <span class="sd">derivative that is not recognized has no base, and a user who knows the base of their</span>
 <span class="sd">system can name it (``--base``).</span>
 
 <span class="sd">A release **newer** than the newest base of its family gets that base, marked as newer</span>
-<span class="sd">(:attr:`Host.newer`): Debian 13 and Debian testing run the installer of Debian 12,</span>
+<span class="sd">(:attr:`Host.newer`): Debian 14 and Debian testing run the installer of Debian 13,</span>
 <span class="sd">Ubuntu 26.04 and Linux Mint 23 the one of Ubuntu 24.04 (the user's order of</span>
 <span class="sd">2026-12-09, after the installation on an Ubuntu 26.04 workstation stopped with "there</span>
 <span class="sd">is no installer for this system"). The installer scripts check no release themselves,</span>
 <span class="sd">so the base decides alone; a plan says that the release is newer than the installers</span>
 <span class="sd">were tested on. A release older than the oldest base still has none.</span>
+
+<span class="sd">**Debian 13 is a base of its own** (the user's order of 2026-12-14, "make sure all</span>
+<span class="sd">installer scripts natively work with Debian 13 and later"): the Debian installer script</span>
+<span class="sd">serves Debian 12 and 13, and TELEMAC v9.1.2 with aXqua's patch was installed with it on</span>
+<span class="sd">Debian 13.8 and ran TELEMAC's gouttedo on two processes equal to its reference. VisIt</span>
+<span class="sd">publishes no build for Debian 13, so that base gets the build of Debian 12</span>
+<span class="sd">(:data:`VISIT_BUILDS`).</span>
 
 <span class="sd">``ID_LIKE`` is deliberately not enough to assign a base: Ubuntu itself says it is like</span>
 <span class="sd">Debian, and its packages are not Debian's. The rule and the three bases are the ones of</span>
@@ -432,20 +436,27 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"BASES"</span><span class="p">,</span> <span class="s2">"Host"</span><span class="p">,</span> <span class="s2">"base_of"</span><span class="p">,</span> <span class="s2">"detect"</span><span class="p">,</span> <span class="s2">"parse_os_release"</span><span class="p">,</span> <span class="s2">"release_of"</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"BASES"</span><span class="p">,</span> <span class="s2">"VISIT_BUILDS"</span><span class="p">,</span> <span class="s2">"Host"</span><span class="p">,</span> <span class="s2">"base_of"</span><span class="p">,</span> <span class="s2">"detect"</span><span class="p">,</span> <span class="s2">"parse_os_release"</span><span class="p">,</span>
+           <span class="s2">"release_of"</span><span class="p">,</span> <span class="s2">"visit_build"</span><span class="p">]</span>
 
 <span class="c1">#: The releases the installer scripts support, with the name a person reads.</span>
 <span class="n">BASES</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"debian12"</span><span class="p">:</span> <span class="s2">"Debian 12"</span><span class="p">,</span>
+    <span class="s2">"debian13"</span><span class="p">:</span> <span class="s2">"Debian 13"</span><span class="p">,</span>
     <span class="s2">"ubuntu22"</span><span class="p">:</span> <span class="s2">"Ubuntu 22.04"</span><span class="p">,</span>
     <span class="s2">"ubuntu24"</span><span class="p">:</span> <span class="s2">"Ubuntu 24.04"</span><span class="p">,</span>
 <span class="p">}</span>
+
+<span class="c1">#: The VisIt build of a base that has none of its own: VisIt 3.5.0 is published for</span>
+<span class="c1">#: Debian 12, Ubuntu 22.04 and Ubuntu 24.04 only, and Debian 13 still has every library</span>
+<span class="c1">#: that the build of Debian 12 needs.</span>
+<span class="n">VISIT_BUILDS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"debian13"</span><span class="p">:</span> <span class="s2">"debian12"</span><span class="p">}</span>
 
 <span class="n">_UBUNTU</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"22.04"</span><span class="p">:</span> <span class="s2">"ubuntu22"</span><span class="p">,</span> <span class="s2">"24.04"</span><span class="p">:</span> <span class="s2">"ubuntu24"</span><span class="p">}</span>
 <span class="n">_UBUNTU_CODENAMES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"jammy"</span><span class="p">:</span> <span class="s2">"ubuntu22"</span><span class="p">,</span> <span class="s2">"noble"</span><span class="p">:</span> <span class="s2">"ubuntu24"</span><span class="p">}</span>
 
 <span class="c1">#: Per family, the bases from the oldest to the newest, with the release each one is.</span>
-<span class="n">_DEBIAN_BASES</span> <span class="o">=</span> <span class="p">(((</span><span class="mi">12</span><span class="p">,),</span> <span class="s2">"debian12"</span><span class="p">),)</span>
+<span class="n">_DEBIAN_BASES</span> <span class="o">=</span> <span class="p">(((</span><span class="mi">12</span><span class="p">,),</span> <span class="s2">"debian12"</span><span class="p">),</span> <span class="p">((</span><span class="mi">13</span><span class="p">,),</span> <span class="s2">"debian13"</span><span class="p">))</span>
 <span class="n">_UBUNTU_BASES</span> <span class="o">=</span> <span class="p">(((</span><span class="mi">22</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="s2">"ubuntu22"</span><span class="p">),</span> <span class="p">((</span><span class="mi">24</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="s2">"ubuntu24"</span><span class="p">))</span>
 <span class="c1">#: The Debian release of a codename, for Debian testing (no ``VERSION_ID``) and for</span>
 <span class="c1">#: Linux Mint Debian Edition (``DEBIAN_CODENAME``).</span>
@@ -537,6 +548,14 @@
         <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">part</span><span class="p">)</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">version</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"."</span><span class="p">))</span>
     <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">()</span>
+
+
+<div class="viewcode-block" id="visit_build">
+<a class="viewcode-back" href="../../../code/install.html#axqua.install.host.visit_build">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">visit_build</span><span class="p">(</span><span class="n">base</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The VisIt build that a computer of *base* gets (:data:`VISIT_BUILDS`)."""</span>
+    <span class="k">return</span> <span class="n">VISIT_BUILDS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">base</span><span class="p">)</span></div>
+
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_newest_at_most</span><span class="p">(</span><span class="n">release</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">bases</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]:</span>

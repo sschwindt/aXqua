@@ -300,7 +300,7 @@ Without mesh zones and a centerline, aXqua creates a mesh of uniform resolution 
 
 **Hydrology mode.** The check box *Hydrology mode* at the top of the frame *TELEMAC mesh* switches the case to rainfall-runoff over a catchment (:ref:`case-hydrology`). A catchment has no channel to align cells with, so the mesh then consists of near-equal triangles everywhere: the edge length of each mesh zone applies isotropically, ``default_size`` applies outside the zones, and streams drawn as ``geodata.breaklines`` are refined to ``breakline_size``. Between zones the edge length grows by at most ``growth_ratio`` per triangle. The channel centerline is not used and is grayed out.
 
-**OpenFOAM lattice.** The OpenFOAM model is built on a lattice of columns in plan with layers in the vertical (:ref:`preprocessing-openfoam-choices`). Its resolution is set on the same page of the case settings, in the frame *OpenFOAM lattice*. With ``openfoam.cell_size_factor``, the cell size of the lattice follows the edge length in the channel: 3 makes the lattice three times coarser than the TELEMAC mesh, so that a change of the TELEMAC mesh carries over. Without the factor, ``openfoam.cell_size`` is used as it is. ``openfoam.n_layers`` is the number of layers in the vertical.
+**OpenFOAM lattice.** The OpenFOAM model is built on a lattice of columns in plan with layers in the vertical (:ref:`preprocessing-openfoam-choices`). Its resolution is set on the same page of the case settings, in the frame *OpenFOAM lattice*. With ``openfoam.cell_size_factor``, the cell size of the lattice follows the edge length in the channel: 3 makes the lattice three times coarser than the TELEMAC mesh, so that the lattice follows a change of the TELEMAC mesh. Without the factor, ``openfoam.cell_size`` is used as it is. ``openfoam.n_layers`` is the number of layers in the vertical.
 
 .. _case-roughness:
 
@@ -309,7 +309,7 @@ Wall roughness
 
 Flowing water experiences friction forces at the riverbed and the banks. These forces depend on the roughness of the wetted surfaces, and they determine the water depth for a given discharge. Roughness is therefore the most important parameter of a hydraulic model, and it is the parameter that is usually calibrated.
 
-aXqua describes roughness by the **equivalent sand roughness** :math:`k_s` (in meters) after Nikuradse, which is a length of the order of the coarse grains of the bed. Each polygon of the layer ``roughness_zones`` carries an integer ``Zone ID``, and the table ``roughness_table`` assigns a :math:`k_s` value to each ID:
+aXqua describes roughness by the **equivalent sand roughness** :math:`k_s` (in meters) after Nikuradse, which is a length of the order of the coarse grains of the bed. Each polygon of the layer ``roughness_zones`` has an integer ``Zone ID``, and the table ``roughness_table`` assigns a :math:`k_s` value to each ID:
 
 .. code-block:: text
 

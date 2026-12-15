@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/_modules/axqua/solvers/openfoam/dicts.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=1166ed6b"></script>
+      <script src="../../../../_static/documentation_options.js?v=269e6701"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -182,23 +182,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#finite-elements-and-finite-volumes">Finite elements and finite volumes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#the-finite-volume-scheme">The finite-volume scheme</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC as released and the patched TELEMAC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#turbulence-models-in-finite-volumes">Turbulence models in finite volumes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#wall-friction-in-finite-volumes">Wall friction in finite volumes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#d-and-3d">2D and 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#finite-volumes-on-the-gpu">Finite volumes on the GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#hydrology-mode">Hydrology mode</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#green-ampt-infiltration">Green-Ampt infiltration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#finite-volumes-fv-extensions">Finite volumes (FV) extensions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#hydrology-green-ampt-extensions">Hydrology / Green-Ampt extensions</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../engines/openfoam.html">OpenFOAM</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#a-mesh-that-follows-the-riverbed">A mesh that follows the riverbed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow and outflow boundaries</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">The stage-discharge outflow of the BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#baw-stage-discharge-outflow">BAW stage-discharge outflow</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#the-rigid-lid">The rigid lid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#olsen-s-sediment-solvers">Olsen’s sediment solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#openfoam-releases">OpenFOAM releases</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#interfoam-on-the-gpu">interFoam on the GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#interfoam-on-gpus">interFoam on GPUs</a></li>
 </ul>
 </li>
 </ul>
@@ -400,7 +396,7 @@
 <span class="sd">settings", and the settings that matter are these four:</span>
 
 <span class="sd">1. **``MULESCorr yes`` (semi-implicit MULES).** With the default explicit MULES the</span>
-<span class="sd">   phase-fraction equation carries its own Courant limit and the tutorials run at</span>
+<span class="sd">   phase-fraction equation has its own Courant limit and the tutorials run at</span>
 <span class="sd">   ``maxAlphaCo 0.2``. The semi-implicit limiter removes that constraint, so the</span>
 <span class="sd">   time step is set by the flow rather than by the interface and ``maxCo`` /</span>
 <span class="sd">   ``maxAlphaCo`` can go to ~0.9 - a three- to four-fold larger step for the same</span>
@@ -1373,7 +1369,7 @@
 
 <span class="sd">    The patch names are read back from the written mesh</span>
 <span class="sd">    (:func:`axqua.solvers.openfoam.polymesh.read_patch_names`), so regenerating needs no</span>
-<span class="sd">    remeshing and no state carried over from the build.</span>
+<span class="sd">    remeshing and no state taken over from the build.</span>
 
 <span class="sd">    *device* is where the run that follows computes (:func:`fv_solution`); only the</span>
 <span class="sd">    runtime passes ``gpu``.</span>

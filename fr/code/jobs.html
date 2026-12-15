@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/code/jobs.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=99ea0169"></script>
+      <script src="../_static/documentation_options.js?v=ae128b03"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -186,23 +186,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Éléments finis et volumes finis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">Le schéma du volume fini</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC tel qu’il a été libéré et le TELEMAC patché</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#turbulence-models-in-finite-volumes">Modèles de turbulence en volumes finis</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#wall-friction-in-finite-volumes">Frottement mural en volumes finis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D et 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-on-the-gpu">Volumes finis sur le GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-mode">Mode hydrologie</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#green-ampt-infiltration">Infiltration verte-modifiée</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-fv-extensions">Extension des volumes finis (FV)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-green-ampt-extensions">Hydrologie / Extensions Green-Ampt</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../engines/openfoam.html">Ouvrir</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#a-mesh-that-follows-the-riverbed">Un maillage qui suit le lit de la rivière</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow et frontières de sortie</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">La sortie d’étape de la BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">Sortie d’évacuation au stade BAW</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">Le couvercle rigide</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Solveurs des sédiments d’Olsen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">Sorties OpenFOAM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-the-gpu">interFoam sur le GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam sur les GPU</a></li>
 </ul>
 </li>
 </ul>
@@ -1585,7 +1581,7 @@ of the settings of the calibration runs.</p>
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">axqua.jobs.model.</span></span><span class="sig-name descname"><span class="pre">MultiflowCalibrationOptions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flows</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">launch_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'run'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ncsize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/jobs/model.html#MultiflowCalibrationOptions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.jobs.model.MultiflowCalibrationOptions" title="Lien vers cette définition"></a></dt>
 <dd><p>Bases : <a class="reference internal" href="#axqua.jobs.model.Options" title="axqua.jobs.model.Options"><code class="xref py py-class docutils literal notranslate"><span class="pre">Options</span></code></a></p>
 <p><code class="docutils literal notranslate"><span class="pre">run_Bayes_cal_multiflow.py</span></code>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">flows</span></code> carries the <code class="docutils literal notranslate"><span class="pre">FlowSpec</span></code> fields as plain dicts; the backend rebuilds the
+<p><code class="docutils literal notranslate"><span class="pre">flows</span></code> holds the <code class="docutils literal notranslate"><span class="pre">FlowSpec</span></code> fields as plain dicts; the backend rebuilds the
 dataclasses. Keeping them dicts here is what lets <code class="docutils literal notranslate"><span class="pre">job.json</span></code> stay JSON.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
@@ -2926,7 +2922,7 @@ writes after proving the previous owner is gone.</p>
 gives <code class="docutils literal notranslate"><span class="pre">status.json</span></code> exactly one writer. What makes it more than a file is what happens
 when the holder dies: a lock nobody can break is worse than no lock, because a job that
 crashed at 3 a.m. could then never be resubmitted.</p>
-<p>So the record carries enough to judge staleness without guessing, and the checks run in
+<p>So the record holds enough to judge staleness without guessing, and the checks run in
 order of confidence:</p>
 <ol class="arabic simple">
 <li><p><strong>A different host</strong> is never broken automatically. On a shared job root the PID means
@@ -3156,7 +3152,7 @@ the database fall back to a live directory scan.</p></li>
 <dt class="sig sig-object py" id="axqua.jobs.index.JobRow">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">axqua.jobs.index.</span></span><span class="sig-name descname"><span class="pre">JobRow</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">job_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source_config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">created</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">updated</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">finished</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schema_version</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">indexed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/jobs/index.html#JobRow"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.jobs.index.JobRow" title="Lien vers cette définition"></a></dt>
 <dd><p>Bases : <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(dans Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>One row, flattened for a table view. Never carries solver field data (plan §26).</p>
+<p>One row, flattened for a table view. Never contains solver field data (plan §26).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -3562,7 +3558,7 @@ the loading (plan §14).</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="axqua.jobs.results.ResultManifest.crs_epsg">
 <span class="sig-name descname"><span class="pre">crs_epsg</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(dans Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(dans Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#axqua.jobs.results.ResultManifest.crs_epsg" title="Lien vers cette définition"></a></dt>
-<dd><p>The coordinate reference system of the case. A SELAFIN file carries none, so a
+<dd><p>The coordinate reference system of the case. A SELAFIN file has none, so a
 result opened in QGIS had no CRS at all and did not line up with a base map
 unless the project happened to use the same one.</p>
 </dd></dl>
@@ -4050,7 +4046,7 @@ to be told so.</p>
 <dt class="sig sig-object py" id="axqua.jobs.profiles.resolve">
 <span class="sig-prename descclassname"><span class="pre">axqua.jobs.profiles.</span></span><span class="sig-name descname"><span class="pre">resolve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/jobs/profiles.html#resolve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.jobs.profiles.resolve" title="Lien vers cette définition"></a></dt>
 <dd><p>Find the profile to use, or synthesize one from the case config.</p>
-<p>The fallback matters: every existing case already carries <code class="docutils literal notranslate"><span class="pre">telemac.pysource</span></code> (or
+<p>The fallback matters: every existing case already has <code class="docutils literal notranslate"><span class="pre">telemac.pysource</span></code> (or
 <code class="docutils literal notranslate"><span class="pre">openfoam.bashrc</span></code>), so a user who has never written a <code class="docutils literal notranslate"><span class="pre">profiles.yml</span></code> can still
 submit a job. The profile system is an addition, not a new prerequisite.</p>
 <dl class="field-list simple">
@@ -4653,7 +4649,7 @@ after two days the beginning is precisely the part nobody needs.
 always the newest and <code class="docutils literal notranslate"><span class="pre">.1</span></code> the most recent rollover.</p>
 <p>The disk guard is here too. « Insufficient disk space where detectable » (plan §24) is six
 lines and turns a mid-run death with a corrupt half-written result into a refusal at
-submit time carrying a remedy.</p>
+submit time with a remedy.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="axqua.jobs.logs.RotatingTextSink">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">axqua.jobs.logs.</span></span><span class="sig-name descname"><span class="pre">RotatingTextSink</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_bytes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">134217728</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backups</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/jobs/logs.html#RotatingTextSink"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.jobs.logs.RotatingTextSink" title="Lien vers cette définition"></a></dt>

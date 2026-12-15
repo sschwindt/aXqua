@@ -107,7 +107,7 @@ The exported files are written to the folder ``axqua-case/postprocessing/vtk/``.
 
 What the exported files contain:
 
-* **A 2D result** is a surface of triangles in the horizontal plane, at elevation zero. The fields carry their TELEMAC names, for example ``WATER DEPTH``, ``FREE SURFACE``, ``BOTTOM`` and ``SCALAR VELOCITY``. The velocity is additionally available as the vector ``VELOCITY``, which arrows and streamlines require.
+* **A 2D result** is a surface of triangles in the horizontal plane, at elevation zero. The fields keep their TELEMAC names, for example ``WATER DEPTH``, ``FREE SURFACE``, ``BOTTOM`` and ``SCALAR VELOCITY``. The velocity is additionally available as the vector ``VELOCITY``, which arrows and streamlines require.
 * **A 3D result** is a volume of prisms between the bed and the water surface, with the node elevations of each time step. The vector ``VELOCITY`` has three components.
 * **The time** of each time step is the simulated time in seconds.
 

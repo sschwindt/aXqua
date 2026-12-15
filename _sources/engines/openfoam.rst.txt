@@ -17,7 +17,7 @@ A riverbed is a surface with one height at every point in plan. aXqua therefore 
 Inflow and outflow boundaries
 -----------------------------
 
-The inflow and outflow patches come from the same layer of liquid boundaries as the boundaries of TELEMAC, one patch per line, so the 2D and the 3D model take water in and out at the same places, and each inflow line carries its own discharge.
+The inflow and outflow patches come from the same layer of liquid boundaries as the boundaries of TELEMAC, one patch per line, so the 2D and the 3D model take water in and out at the same places, and each inflow line has its own discharge.
 
 * **Inflow.** The discharge enters as a mass flow of water (``flowRateInletVelocity``), and the water height at the inflow (``variableHeightFlowRate``) is a result of the run, not a second prescribed value, because a discharge and a depth together over-determine the inflow. The earlier boundary condition ``variableHeightFlowRateInletVelocity`` let in less water than prescribed where the inflow section was only partly wet.
 * **Outflow at a water level** (``openfoam.outflow_boundary: level``, the default). The downstream water level of the case becomes a hydrostatic pressure profile below that level and air at rest above it, the analogue of a prescribed elevation in TELEMAC. Above that level plus a margin (``openfoam.outlet_air_margin``, 0.25 m), the outflow faces are walls: an outlet that is open over its whole height lets an air current of several cubic meters per second loop through the model.
@@ -25,8 +25,8 @@ The inflow and outflow patches come from the same layer of liquid boundaries as 
 
 .. _engines-openfoam-baw:
 
-The stage-discharge outflow of the BAW
---------------------------------------
+BAW stage-discharge outflow
+---------------------------
 
 A fixed water level at the outflow is right for a steady run at the discharge for which the level was measured. When the discharge in the model differs from that discharge, for example while the reach fills, during a flood wave, or in a calibration that changes the roughness, the level should follow the discharge as it does in the river. OpenFOAM has no boundary condition for this. The BAW published one as open source in its collection ``HydBCsForOF`` (`github.com/baw-de/HydBCsForOF <https://github.com/baw-de/HydBCsForOF>`_, Thorenz 2024): ``waterLevel_alpha_prgh`` sets the water level at an outlet of ``interFoam`` from the discharge that leaves through it.
 
@@ -61,7 +61,7 @@ Nils Reidar B. Olsen (Norwegian University of Science and Technology, NTNU) deve
 
 **The solvers.** The OpenFOAM installation of aXqua compiles three solvers:
 
-* ``sediDriftFoam`` (Olsen et al. 2023): suspended particles in a water current, computed with the steady flow of ``simpleFoam`` and one more equation for the concentration of one grain size, which is carried with the flow and settles with its fall velocity.
+* ``sediDriftFoam`` (Olsen et al. 2023): suspended particles in a water current, computed with the steady flow of ``simpleFoam`` and one more equation for the concentration of one grain size, which is transported by the flow and settles with its fall velocity.
 * ``sediDriftFoam2`` (Olsen 2025): the same flow and concentration with the exchange of grains between the water and the bed, and an adaptive grid whose bed and water surface move, for computing local scour. aXqua uses this solver, with the bed and the surface held in place.
 * ``sediDriftFoam2Rating``: a variant of ``sediDriftFoam2`` written for the installer, which sets the water level at the outflow from a stage-discharge table. It is experimental, runs on one process only, and is installed but not used by aXqua (see below).
 
@@ -105,8 +105,8 @@ The installation wizard asks for the release (*OpenFOAM version*), and in a term
 
 .. _engines-openfoam-gpu:
 
-interFoam on the GPU
---------------------
+interFoam on GPUs
+-----------------
 
 OpenFOAM's GPU branch can run ``interFoam`` on an NVIDIA GPU (``openfoam.device: gpu``, the installation ``openfoam_gpu`` in the profile), with the library of the BAW and Olsen's solvers compiled for it (:ref:`OpenFOAM for the graphics card <install-openfoam-gpu>`). This is not yet available as a tested feature: it has not been run on a GPU yet.
 

@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/engines/index.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=1166ed6b"></script>
+      <script src="../_static/documentation_options.js?v=269e6701"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -185,23 +185,19 @@
 <li class="toctree-l2"><a class="reference internal" href="telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="telemac.html#finite-elements-and-finite-volumes">Finite elements and finite volumes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="telemac.html#the-finite-volume-scheme">The finite-volume scheme</a></li>
-<li class="toctree-l3"><a class="reference internal" href="telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC as released and the patched TELEMAC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="telemac.html#turbulence-models-in-finite-volumes">Turbulence models in finite volumes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="telemac.html#wall-friction-in-finite-volumes">Wall friction in finite volumes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="telemac.html#d-and-3d">2D and 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="telemac.html#finite-volumes-on-the-gpu">Finite volumes on the GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="telemac.html#hydrology-mode">Hydrology mode</a></li>
-<li class="toctree-l3"><a class="reference internal" href="telemac.html#green-ampt-infiltration">Green-Ampt infiltration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="telemac.html#finite-volumes-fv-extensions">Finite volumes (FV) extensions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="telemac.html#hydrology-green-ampt-extensions">Hydrology / Green-Ampt extensions</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="openfoam.html">OpenFOAM</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="openfoam.html#a-mesh-that-follows-the-riverbed">A mesh that follows the riverbed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openfoam.html#inflow-and-outflow-boundaries">Inflow and outflow boundaries</a></li>
-<li class="toctree-l3"><a class="reference internal" href="openfoam.html#the-stage-discharge-outflow-of-the-baw">The stage-discharge outflow of the BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openfoam.html#baw-stage-discharge-outflow">BAW stage-discharge outflow</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openfoam.html#the-rigid-lid">The rigid lid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openfoam.html#olsen-s-sediment-solvers">Olsen’s sediment solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openfoam.html#openfoam-releases">OpenFOAM releases</a></li>
-<li class="toctree-l3"><a class="reference internal" href="openfoam.html#interfoam-on-the-gpu">interFoam on the GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openfoam.html#interfoam-on-gpus">interFoam on GPUs</a></li>
 </ul>
 </li>
 </ul>
@@ -400,8 +396,8 @@
 <p>aXqua computes with two simulation engines: TELEMAC for depth-averaged (2D) and three-dimensional (3D) shallow-water models, and OpenFOAM for three-dimensional models with a free water surface. Neither engine covers everything a river or catchment study needs as it is distributed. This section explains the numerical methods that aXqua selects in each engine, what aXqua adds to each engine or changes in it, why, and which setting controls it. The section <a class="reference internal" href="../usage/index.html"><span class="doc">Usage</span></a> describes how a model is run; this one explains what happens inside it.</p>
 <p>Most changes are made through the input files that aXqua writes for an unchanged engine, for example the Fortran routines that aXqua generates for TELEMAC. A few need a patched engine, which the installation wizards of aXqua install by default (<a class="reference internal" href="../installation/simulation-software.html"><span class="doc">Simulation Software</span></a>):</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="telemac.html"><span class="doc">TELEMAC</span></a>: finite elements and finite volumes in TELEMAC-2D, the finite-volume scheme in detail, the patched TELEMAC with every turbulence model and wall friction in finite volumes, 2D and 3D, the finite volumes on a graphics processor (GPU), the hydrology mode and the Green-Ampt infiltration.</p></li>
-<li><p><a class="reference internal" href="openfoam.html"><span class="doc">OpenFOAM</span></a>: the mesh that follows the riverbed, the inflow and outflow boundaries with the stage-discharge outflow of the BAW, the rigid lid, the sediment solvers of Nils Reidar B. Olsen, the supported releases of OpenFOAM, and OpenFOAM on the GPU.</p></li>
+<li><p><a class="reference internal" href="telemac.html"><span class="doc">TELEMAC</span></a>: finite elements and finite volumes in TELEMAC-2D, the finite-volume scheme in detail, 2D and 3D, the finite volumes (FV) extensions (the patched TELEMAC, every turbulence model, wall friction, multilayer finite volumes for TELEMAC-3D, and finite volumes on graphics processing units, GPUs), and the hydrology / Green-Ampt extensions.</p></li>
+<li><p><a class="reference internal" href="openfoam.html"><span class="doc">OpenFOAM</span></a>: the mesh that follows the riverbed, the inflow and outflow boundaries with the BAW stage-discharge outflow, the rigid lid, the sediment solvers of Nils Reidar B. Olsen, the supported releases of OpenFOAM, and OpenFOAM on GPUs.</p></li>
 </ul>
 <div class="toctree-wrapper compound">
 </div>

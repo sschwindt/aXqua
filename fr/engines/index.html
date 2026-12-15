@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/engines/index.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=99ea0169"></script>
+      <script src="../_static/documentation_options.js?v=ae128b03"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -186,23 +186,19 @@
 <li class="toctree-l2"><a class="reference internal" href="telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="telemac.html#finite-elements-and-finite-volumes">Éléments finis et volumes finis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="telemac.html#the-finite-volume-scheme">Le schéma du volume fini</a></li>
-<li class="toctree-l3"><a class="reference internal" href="telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC tel qu’il a été libéré et le TELEMAC patché</a></li>
-<li class="toctree-l3"><a class="reference internal" href="telemac.html#turbulence-models-in-finite-volumes">Modèles de turbulence en volumes finis</a></li>
-<li class="toctree-l3"><a class="reference internal" href="telemac.html#wall-friction-in-finite-volumes">Frottement mural en volumes finis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="telemac.html#d-and-3d">2D et 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="telemac.html#finite-volumes-on-the-gpu">Volumes finis sur le GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="telemac.html#hydrology-mode">Mode hydrologie</a></li>
-<li class="toctree-l3"><a class="reference internal" href="telemac.html#green-ampt-infiltration">Infiltration verte-modifiée</a></li>
+<li class="toctree-l3"><a class="reference internal" href="telemac.html#finite-volumes-fv-extensions">Extension des volumes finis (FV)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="telemac.html#hydrology-green-ampt-extensions">Hydrologie / Extensions Green-Ampt</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="openfoam.html">Ouvrir</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="openfoam.html#a-mesh-that-follows-the-riverbed">Un maillage qui suit le lit de la rivière</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openfoam.html#inflow-and-outflow-boundaries">Inflow et frontières de sortie</a></li>
-<li class="toctree-l3"><a class="reference internal" href="openfoam.html#the-stage-discharge-outflow-of-the-baw">La sortie d’étape de la BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openfoam.html#baw-stage-discharge-outflow">Sortie d’évacuation au stade BAW</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openfoam.html#the-rigid-lid">Le couvercle rigide</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openfoam.html#olsen-s-sediment-solvers">Solveurs des sédiments d’Olsen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openfoam.html#openfoam-releases">Sorties OpenFOAM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="openfoam.html#interfoam-on-the-gpu">interFoam sur le GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openfoam.html#interfoam-on-gpus">interFoam sur les GPU</a></li>
 </ul>
 </li>
 </ul>
@@ -401,8 +397,8 @@
 <p>aXqua calcule avec deux moteurs de simulation : TELEMAC pour les modèles en profondeur (2D) et en eau peu profonde (3D), et OpenFOAM pour les modèles en trois dimensions avec une surface libre. Ni l’un ni l’autre moteur ne couvre tout ce qu’une étude fluviale ou un bassin versant nécessite tel qu’il est distribué. Cette section explique les méthodes numériques qu’aXqua sélectionne dans chaque moteur, ce qu’aXqua ajoute à chaque moteur ou y change, pourquoi, et quel réglage le contrôle. La section <a class="reference internal" href="../usage/index.html"><span class="doc">Utilisation</span></a> décrit comment un modèle est exécuté ; celui-ci explique ce qui se passe à l’intérieur.</p>
 <p>La plupart des changements sont effectués à travers les fichiers d’entrée qu’aXqua écrit pour un moteur inchangé, par exemple les routines Fortran qu’aXqua génère pour TELEMAC. Quelques-uns ont besoin d’un moteur patché, que les assistants d’installation de aXqua installer par défaut (<a class="reference internal" href="../installation/simulation-software.html"><span class="doc">Logiciel de simulation</span></a>) :</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="telemac.html"><span class="doc">TELEMAC</span></a>: Éléments finis et volumes finis en TELEMAC-2D, le schéma en volume fini en détail, le TELEMAC patché avec chaque modèle de turbulence et frottement mural en volumes finis, 2D et 3D, les volumes finis sur un processeur graphique (GPU), le mode d’hydrologie et l’infiltration Green-Ampt.</p></li>
-<li><p><a class="reference internal" href="openfoam.html"><span class="doc">Ouvrir</span></a>: le maillage qui suit le lit de la rivière, l’entrée et frontières de sortie avec la sortie de phase-décharge du BAW, le couvercle rigide, le sédiment solveurs de Nils Reidar B. Olsen, les rejets soutenus d’OpenFOAM, et OpenFOAM sur le GPU.</p></li>
+<li><p><a class="reference internal" href="telemac.html"><span class="doc">TELEMAC</span></a>: Éléments finis et volumes finis dans TELEMAC-2D, le schéma de volume fini en détail, 2D et 3D, les extensions de volumes finis (FV) (le TELEMAC patché, chaque modèle de turbulence, frottement mural, volumes finis multicouches pour TELEMAC-3D, et volumes finis sur les unités de traitement graphiques, GPU), et les extensions d’hydrologie / Green-Ampt.</p></li>
+<li><p><a class="reference internal" href="openfoam.html"><span class="doc">Ouvrir</span></a>: le maillage qui suit le lit de la rivière, l’entrée et les frontières de sortie avec l’écoulement de phase BAW, le couvercle rigide, les sédiments solveurs de Nils Reidar B. Olsen, les versions soutenues d’OpenFOAM, et OpenFOAM sur les GPU.</p></li>
 </ul>
 <div class="toctree-wrapper compound">
 </div>

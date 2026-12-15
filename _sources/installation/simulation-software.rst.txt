@@ -46,7 +46,7 @@ The installation wizard has three intuitive tabs in which users make choices acc
 
 #. *Settings*: Installation folder and installer choices. Every folder and file is selected in a dialog, so nothing has to be typed. Details on software-specific settings are provided below on this page.
 #. *Check*: aXqua examines the computer and lists the commands that it is about to run, expected duration, and everything that is not in order. An orange triangle marks a warning, with which the installation can be started. A dark red triangle marks an error. To proceed with the installation:
-    * Carry out what the box under *REQUIRED USER ACTIONS in TERMINAL:* asks for.
+    * Do what the box under *REQUIRED USER ACTIONS in TERMINAL:* asks for.
     * Then click *Install* at the bottom left.
 #. *Installation*: Run and show the current step and the end of the installation log. The installation is a process of its own: the wizard and QGIS can be closed while it runs. The *Configuration* tab reports that an installation is running, and the wizard shows it again when it is reopened.
 
@@ -63,7 +63,7 @@ In the box *Simulation & postprocessing software*, the path of a program that wa
 For OpenFOAM, choosing another *OpenFOAM version* than that of the existing installation changes these choices, because the folder of an installation is named for its release. The new release is always installed into its own folder (``openfoam-sediment-v2606`` beside ``openfoam-sediment-v2406``). *Remove the existing installation (v2406) and install v2606 in its own folder* remains the default: it deletes the old installation first, so that the computer does not keep an installation that is no longer used. *Keep the existing installation (v2406) and install v2606 beside it* leaves both. Continuing is not possible for another release and cannot be selected. In a terminal, ``--reinstall replace --replaces <folder of the old installation>`` does the same as the default.
 
 .. note::
-    The wizards run installer scripts of the `installer repository <https://github.com/Ecohydraulics/numerical-software-installers>`_, in the version with which this version of aXqua was tested. The OpenFOAM installer of that repository is shipped with aXqua, together with the source code of Olsen's sediment solvers, so that installing OpenFOAM does not depend on the website where Nils Reidar Olsen publishes them (the repo was unreachable with the error HTTP 502 in October 2026). The scripts exist for Debian 12, Ubuntu 24.04 and Linux Mint 22, and those of OpenFOAM and the postprocessors also for Ubuntu 22.04 (:ref:`install-requirements`). A newer release of Debian, Ubuntu or Linux Mint, such as Debian 13 or Ubuntu 26.04, uses the scripts of the newest of these releases of its family, and the *Check* tab says so (:ref:`axqua-install-newer-system`). For another system that is built on one of these, select the base system under *Further settings* on the *Settings* tab.
+    The wizards run installer scripts of the `installer repository <https://github.com/Ecohydraulics/numerical-software-installers>`_, in the version with which this version of aXqua was tested. The OpenFOAM installer of that repository is shipped with aXqua, together with the source code of Olsen's sediment solvers, so that installing OpenFOAM does not depend on the website where Nils Reidar Olsen publishes them (the repo was unreachable with the error HTTP 502 in October 2026). The scripts exist for Debian 12 and 13, Ubuntu 24.04 and Linux Mint 22, and those of OpenFOAM and the postprocessors also for Ubuntu 22.04 (:ref:`install-requirements`). A newer release of Debian, Ubuntu or Linux Mint, such as Debian 14 or Ubuntu 26.04, uses the scripts of the newest of these releases of its family, and the *Check* tab says so (:ref:`axqua-install-newer-system`). For another system that is built on one of these, select the base system under *Further settings* on the *Settings* tab.
 
 
 .. _install-user-rights:
@@ -97,7 +97,7 @@ TELEMAC
 
 `TELEMAC <http://www.opentelemac.org/>`_ solves the depth-averaged (2D) and 3D flows, coupled with a large variety of modules for purposes like sediment transport (Gaia), water quality analysis (WAQTEL), wave propagation (ARTEMIS and TOMAWAC). Its sediment transport module GAIA is part of the same installation. The wizard installs TELEMAC v9.1.2, the bugfix release of v9.1.1, with which aXqua was developed and tested.
 
-Click *Setup Wizard...* in the row of TELEMAC on the *Configuration* tab, and select *Install TELEMAC*. The installation wizard is available on Debian 12, Ubuntu 24.04 and Linux Mint 22 and their newer releases, and on Windows (:ref:`TELEMAC built on Windows <setup-telemac-windows-native>`). On Linux, its *Settings* tab has these settings besides *Install for*:
+Click *Setup Wizard...* in the row of TELEMAC on the *Configuration* tab, and select *Install TELEMAC*. The installation wizard is available on Debian 12 and 13, Ubuntu 24.04 and Linux Mint 22 and their newer releases, and on Windows (:ref:`TELEMAC built on Windows <setup-telemac-windows-native>`). On Linux, its *Settings* tab has these settings besides *Install for*:
 
 .. list-table::
    :header-rows: 1
@@ -118,7 +118,7 @@ Click *Setup Wizard...* in the row of TELEMAC on the *Configuration* tab, and se
    * - *NVIDIA HPC SDK* and *AMD amdflang*
      - Optional. The folder of the compiler for the graphics card, when it is not in one of the folders aXqua searches: ``~/opt/nvidia/hpc_sdk``, ``~/nvidia/hpc_sdk`` and ``/opt/nvidia/hpc_sdk`` for NVIDIA, ``~/opt/amd`` and ``/opt/rocm`` for AMD.
    * - *Install TELEMAC as released, without aXqua's changes*
-     - Off by default. When ticked, TELEMAC is installed exactly as released: its finite volumes then accept only a constant turbulent viscosity and no wall friction, and there is no build for the GPU.
+     - Off by default. When ticked, TELEMAC is installed exactly as released: its finite volumes then accept only a constant turbulent viscosity and no wall friction, and there is no build for GPUs.
 
 The installation downloads the source code of TELEMAC and compiles it for parallel computation with the system libraries MPI, MUMPS, METIS and MED. It requires about 2.5 GB of free space with the input files of the example cases and about 5 GB with everything. On a workstation with 32 processor cores, the installation with the default setting took 11 minutes, of which the input files of the example cases took 7 minutes.
 
@@ -218,7 +218,7 @@ OpenFOAM
 
    Install TELEMAC also when OpenFOAM is the code of interest. aXqua starts every OpenFOAM simulation from the result of a short TELEMAC run, which is called the warm-up (:ref:`warm-up-concept`). Without it, OpenFOAM has to fill a dry riverbed with water on its own, which multiplies the computing time.
 
-Click *Setup Wizard...* in the row of OpenFOAM on the *Configuration* tab, and select *Install OpenFOAM*. The installation wizard is available on Debian 12, Ubuntu 22.04, Ubuntu 24.04 and Linux Mint 22 and their newer releases, on computers with an x86-64 processor. It installs the following components into one folder:
+Click *Setup Wizard...* in the row of OpenFOAM on the *Configuration* tab, and select *Install OpenFOAM*. The installation wizard is available on Debian 12 and 13, Ubuntu 22.04, Ubuntu 24.04 and Linux Mint 22 and their newer releases, on computers with an x86-64 processor. It installs the following components into one folder:
 
 * **OpenFOAM v2406 or v2606**, unless an installation of the selected release exists already (see the settings below).
 * The sediment transport solvers **sediDriftFoam** (`Olsen et al. 2023 <https://doi.org/10.2166/hydro.2023.309>`_) and **sediDriftFoam2** (`Olsen 2025 <https://doi.org/10.2166/hydro.2025.059>`_), and a variant of the latter with a stage-discharge outflow, ``sediDriftFoam2Rating``, which the installer marks as not validated.
@@ -238,7 +238,7 @@ Click *Setup Wizard...* in the row of OpenFOAM on the *Configuration* tab, and s
    * - *Existing OpenFOAM*
      - *Use the OpenFOAM that is installed on this computer* builds the solvers on an existing installation of the selected release, which takes a few minutes. aXqua enters the installation that it found. Select the file ``etc/bashrc`` of another one with *Browse...*; it must be of the selected release. *Compile OpenFOAM from its source code (several hours)* is the choice for a computer without OpenFOAM. It requires about 20 GB of free space.
    * - *Use the GPU*
-     - Whether OpenFOAM is also built for an NVIDIA graphics card. The wizard checks and installs nothing until this question is answered. *No* is the default: OpenFOAM computes on the processor cores. *Yes* also builds the GPU branch of OpenFOAM with Olsen's solvers and the outflow boundary of the BAW into the folder ``gpu`` of the installation folder, which takes several hours more and about 25 GB (see below).
+     - Whether OpenFOAM is also built for an NVIDIA graphics card. The wizard checks and installs nothing until this question is answered. *No* is the default: OpenFOAM computes on the processor cores. *Yes* also builds OpenFOAM's GPU branch with Olsen's solvers and the outflow boundary of the BAW into the folder ``gpu`` of the installation folder, which takes several hours more and about 25 GB (see below).
    * - *NVIDIA HPC SDK*
      - Shown with *Use the GPU: Yes*. The folder of the NVIDIA HPC SDK, which you install yourself into a folder of your own. aXqua installs nothing of NVIDIA, neither the SDK nor a driver of the graphics card.
    * - *Processes for compiling*
@@ -262,7 +262,7 @@ The result is the file ``shell-rc.sh`` in the installation folder. It is the **e
 
 .. _install-openfoam-gpu:
 
-**OpenFOAM for the graphics card.** With *Use the GPU: Yes*, the wizard adds a second build after the one for the processor cores: the GPU branch of OpenFOAM (``feature-gpu-interFoam``, release v2606), compiled with ``nvc++`` of the NVIDIA HPC SDK, together with Olsen's solvers and the outflow boundary of the BAW, so that both also work on the graphics card. Its environment script ``gpu/shell-rc.sh`` is entered in the profile as ``openfoam_gpu``. If this build fails, the installation for the processor cores is kept and the wizard reports the build for the GPU as incomplete. Every case still computes on the processor cores until it says ``openfoam.device: gpu`` (:ref:`preprocessing-openfoam-choices`). The NVIDIA HPC SDK goes into a folder of your own, where the wizard *Compiler for the GPU* installs it (:ref:`Compiler for the GPU <install-gpu-compiler>`); the driver of the graphics card is installed by an administrator, never by aXqua. In a terminal, the same installation is ``axqua install start openfoam --gpu --nvhpc <folder of the SDK>``. Runs on the graphics card are not yet available as a tested function: neither the build nor a run has been made on a real computer yet.
+**OpenFOAM for the graphics card.** With *Use the GPU: Yes*, the wizard adds a second build after the one for the processor cores: OpenFOAM's GPU branch (``feature-gpu-interFoam``, release v2606), compiled with ``nvc++`` of the NVIDIA HPC SDK, together with Olsen's solvers and the outflow boundary of the BAW, so that both also work on the graphics card. Its environment script ``gpu/shell-rc.sh`` is entered in the profile as ``openfoam_gpu``. If this build fails, the installation for the processor cores is kept and the wizard reports the build for GPUs as incomplete. Every case still computes on the processor cores until it says ``openfoam.device: gpu`` (:ref:`preprocessing-openfoam-choices`). The NVIDIA HPC SDK goes into a folder of your own, where the wizard *Compiler for the GPU* installs it (:ref:`Compiler for the GPU <install-gpu-compiler>`); the driver of the graphics card is installed by an administrator, never by aXqua. In a terminal, the same installation is ``axqua install start openfoam --gpu --nvhpc <folder of the SDK>``. Runs on the graphics card are not yet available as a tested function: neither the build nor a run has been made on a real computer yet.
 
 .. _setup-existing-openfoam:
 

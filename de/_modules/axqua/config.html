@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/de/_modules/axqua/config.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6c193661"></script>
+      <script src="../../_static/documentation_options.js?v=5be1bc0b"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -183,23 +183,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#finite-elements-and-finite-volumes">Finite Elemente und endliche Volumen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#the-finite-volume-scheme">Das endliche Volumensystem</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC veröffentlicht und das gepatchte TELEMAC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#turbulence-models-in-finite-volumes">Turbulenzmodelle in endlichen Volumina</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#wall-friction-in-finite-volumes">Wandreibung in endlichen Volumina</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#d-and-3d">2D und 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#finite-volumes-on-the-gpu">Finite Volumen auf der GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#hydrology-mode">Hydrologischer Modus</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#green-ampt-infiltration">Grün-Ampt-Infiltration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#finite-volumes-fv-extensions">Finite Volumen (FV) Erweiterungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#hydrology-green-ampt-extensions">Hydrologie / Green-Ampt Erweiterungen</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../engines/openfoam.html">OpenFOAM</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#a-mesh-that-follows-the-riverbed">Ein Rechennetz, das der Flusssohle folgt</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#inflow-and-outflow-boundaries">Zufluss und Ausflussränder</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">Der Ausfluss mit Abflusskurve des BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#baw-stage-discharge-outflow">BAW Ausfluss mit Abflusskurve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#the-rigid-lid">Der starre Deckel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#olsen-s-sediment-solvers">Olsens Sediment Solver</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#openfoam-releases">OpenFOAM veröffentlicht</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#interfoam-on-the-gpu">interFoam auf der GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#interfoam-on-gpus">interFoam auf GPUs</a></li>
 </ul>
 </li>
 </ul>
@@ -490,7 +486,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">Environment</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""How to enter a solver's installation on *this* machine.</span>
 
-<span class="sd">    Optional everywhere: a config that only carries ``telemac.pysource`` (every case</span>
+<span class="sd">    Optional everywhere: a config that only has ``telemac.pysource`` (every case</span>
 <span class="sd">    written before this existed) resolves to a POSIX environment against that script,</span>
 <span class="sd">    so nothing has to be migrated. See :mod:`axqua.core.environment`.</span>
 
@@ -798,7 +794,7 @@
 <span class="sd">    joined by their unique ``join_key`` (default ``ID``) to the per-category</span>
 <span class="sd">    point layers in ``user-sources/geodata/`` - ``hydraulics_positions`` and</span>
 <span class="sd">    ``sediment_positions`` (reprojected to the project CRS on ingest); rows may</span>
-<span class="sd">    instead carry explicit x/y, which win over the layer.</span>
+<span class="sd">    instead have explicit x/y, which win over the layer.</span>
 <span class="sd">    """</span>
 
     <span class="n">file</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>                  <span class="c1"># filled calibration-target-data.xlsx</span>
@@ -969,8 +965,8 @@
 <span class="sd">    ``bed`` parts are rasterised into the DEM; ``wall`` parts become</span>
 <span class="sd">    :class:`Structures` footprints with a crest; ``inflow`` / ``outflow`` parts become</span>
 <span class="sd">    the lines of the liquid-boundary layer; ``roi`` overrides the domain outline that</span>
-<span class="sd">    is otherwise the bed's own coverage; ``ignore`` is for the parts a CFD export</span>
-<span class="sd">    carries that are not geometry at all - the air-phase bounding patches of a VOF</span>
+<span class="sd">    is otherwise the bed's own coverage; ``ignore`` is for the parts of a CFD export</span>
+<span class="sd">    that are not geometry at all - the air-phase bounding patches of a VOF</span>
 <span class="sd">    case being the usual ones.</span>
 <span class="sd">    """</span>
 
@@ -1298,7 +1294,7 @@
 <span class="sd">    simpler, no compiler needed, but a fixed-rate sink diverges as the local depth</span>
 <span class="sd">    approaches zero (rungs T2/T3 of the test ladder on the isar-2025 research case).</span>
 
-<span class="sd">    The zone layer may carry a porous-depth attribute (``depth_field``) and a name</span>
+<span class="sd">    The zone layer may have a porous-depth attribute (``depth_field``) and a name</span>
 <span class="sd">    (``name_field``).</span>
 <span class="sd">    """</span>
 
@@ -1793,10 +1789,11 @@
     <span class="c1"># run); raise it toward ~0.9 to march to steady state in fewer steps, or raise</span>
     <span class="c1"># n_time_steps if a run has not converged within the budget.</span>
     <span class="n">variable_timestep</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
-    <span class="c1"># 0.30 is a conservative, explosion-safe Courant target for the wetting/drying</span>
-    <span class="c1"># steady march with k-epsilon on the fine channel mesh; raise it toward ~0.6-0.9</span>
-    <span class="c1"># to reach steady state in fewer steps once a case is known to be stable.</span>
-    <span class="n">desired_courant</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.30</span>
+    <span class="c1"># the target Courant number; unset, it is FE_COURANT (0.30) for the finite elements and</span>
+    <span class="c1"># FV_COURANT (0.70) for the finite volumes (Hydrodynamics.courant, since 2026-12-14; it was</span>
+    <span class="c1"># 0.30 for both). Raise it toward ~0.6-0.9 to reach steady state in fewer steps once a</span>
+    <span class="c1"># case is known to be stable.</span>
+    <span class="n">desired_courant</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="c1"># discretization: the classic finite-element kernel is the DEFAULT - it supports</span>
     <span class="c1"># the k-epsilon / Spalart-Allmaras / Smagorinski turbulence closures auto-selected</span>
     <span class="c1"># by turbulence_model below (the solver/* and tidal-flats keywords then apply).</span>
@@ -1908,8 +1905,25 @@
     <span class="c1"># generated routine and runs TELEMAC's own Smagorinski model.</span>
     <span class="n">les_bed_coefficient</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0667</span>
     <span class="n">velocity_diffusivity</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>   <span class="c1"># eddy viscosity [m2/s]; auto from U for model 1</span>
-    <span class="n">extra_keywords</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>  <span class="c1"># raw .cas overrides</span></div>
+    <span class="n">extra_keywords</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>  <span class="c1"># raw .cas overrides</span>
 
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">courant</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The ``DESIRED COURANT NUMBER`` of the runs: ``desired_courant`` where the case sets it, else :data:`FE_COURANT` for the finite elements and :data:`FV_COURANT` for the finite volumes."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">desired_courant</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">desired_courant</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">FV_COURANT</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">finite_volumes</span> <span class="k">else</span> <span class="n">FE_COURANT</span></div>
+
+
+
+<span class="c1">#: The Courant number of a finite-element run whose case sets none: a conservative target for</span>
+<span class="c1">#: the wetting and drying of the steady march with k-epsilon on a fine channel mesh.</span>
+<span class="n">FE_COURANT</span> <span class="o">=</span> <span class="mf">0.30</span>
+<span class="c1">#: The Courant number of a finite-volume run whose case sets none. The finite volumes are</span>
+<span class="c1">#: explicit, so their time step is proportional to it; TELEMAC's user manual recommends 0.9 for</span>
+<span class="c1">#: them (TELEMAC-2D, chapter 7), and 0.7 keeps a margin below that (the user, 2026-12-14). Inn</span>
+<span class="c1">#: KB15, 16 processes: 0.0057 s at 0.3, 0.017 s at 0.9.</span>
+<span class="n">FV_COURANT</span> <span class="o">=</span> <span class="mf">0.70</span>
 
 
 <div class="viewcode-block" id="class_fractions">
@@ -1942,7 +1956,7 @@
 <span class="sd">      the suspended sediment classes as TELEMAC **tracers** (no manual NUMBER OF</span>
 <span class="sd">      TRACERS on the hydro side - GAIA declares them through the coupling).</span>
 
-<span class="sd">    When ``enabled`` the hydrodynamic ``.cas`` gets ``COUPLING WITH : 'GAIA'`` + ``GAIA STEERING FILE``. GAIA runs at every hydraulic step: TELEMAC v9.1.1 has no ``COUPLING PERIOD FOR GAIA``, so ``coupling_period`` is kept for old case files and ignored with a warning when it is not 1. The coupling is wired into **every** hydrodynamic run that can carry it - the steady ``steady2d.cas`` and, most usefully for morphodynamics, the hydrograph-driven ``unsteady2d.cas`` and its 3D twin ``unsteady3d.cas`` (a flood wave is what actually reworks the bed), so the same GAIA steering file drives 2D and 3D bed evolution.</span>
+<span class="sd">    When ``enabled`` the hydrodynamic ``.cas`` gets ``COUPLING WITH : 'GAIA'`` + ``GAIA STEERING FILE``. GAIA runs at every hydraulic step: TELEMAC v9.1.1 has no ``COUPLING PERIOD FOR GAIA``, so ``coupling_period`` is kept for old case files and ignored with a warning when it is not 1. The coupling is wired into **every** hydrodynamic run that can take it - the steady ``steady2d.cas`` and, most usefully for morphodynamics, the hydrograph-driven ``unsteady2d.cas`` and its 3D twin ``unsteady3d.cas`` (a flood wave is what actually reworks the bed), so the same GAIA steering file drives 2D and 3D bed evolution.</span>
 
 <span class="sd">    Beyond the two transport switches, the block exposes the bed-process capacities a</span>
 <span class="sd">    real river morphodynamic run needs, all mapped to verified GAIA keywords:</span>
@@ -1967,12 +1981,12 @@
 <span class="sd">      ``CO`` cohesive), ``mass_balance`` -&gt; ``MASS-BALANCE`` (log the sediment</span>
 <span class="sd">      budget), ``graphic_printouts`` -&gt; the GAIA ``VARIABLES FOR GRAPHIC PRINTOUTS``.</span>
 
-<span class="sd">    For a soil (the hydrology mode, written by its sediment transport wizard, :mod:`axqua.hydrology.sediment`) a class of ``sediment_classes`` may carry its own ``type`` (``NCO``/``CO``, else ``sediment_type``) and ``fraction`` (``CLASSES INITIAL FRACTION``), and the block the layer of soil that can erode:</span>
+<span class="sd">    For a soil (the hydrology mode, written by its sediment transport wizard, :mod:`axqua.hydrology.sediment`) a class of ``sediment_classes`` may have its own ``type`` (``NCO``/``CO``, else ``sediment_type``) and ``fraction`` (``CLASSES INITIAL FRACTION``), and the block the layer of soil that can erode:</span>
 
 <span class="sd">    * ``suspension_formula`` -&gt; ``SUSPENSION TRANSPORT FORMULA FOR ALL SANDS`` (3 = van Rijn); ``None`` leaves GAIA's default.</span>
 <span class="sd">    * ``layer_thickness`` -&gt; ``LAYERS INITIAL THICKNESS`` [m], the erodible soil above a bed that does not erode (for a field, the plough layer).</span>
 <span class="sd">    * ``mud_erosion_shear`` / ``partheniades`` / ``mud_concentration`` -&gt; ``LAYERS CRITICAL EROSION SHEAR STRESS OF THE MUD`` [N/m2], ``LAYERS PARTHENIADES CONSTANT`` [kg/m2/s] and ``LAYERS MUD CONCENTRATION`` [g/l], the erosion of a cohesive soil after Partheniades.</span>
-<span class="sd">    * ``equilibrium_inflow`` -&gt; ``EQUILIBRIUM INFLOW CONCENTRATION``: the water of an inflow line carries the suspended sediment it can carry.</span>
+<span class="sd">    * ``equilibrium_inflow`` -&gt; ``EQUILIBRIUM INFLOW CONCENTRATION``: the water of an inflow line brings the suspended sediment it can transport.</span>
 <span class="sd">    * ``soil``: what the wizard was given, to start from when it is opened again.</span>
 <span class="sd">    """</span>
 
@@ -2045,7 +2059,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">suspended_classes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""How many classes GAIA carries in suspension, which is how many tracers TELEMAC has: the cohesive classes always, the others with ``suspended_load``; 0 when off."""</span>
+<span class="w">        </span><span class="sd">"""How many classes GAIA transports in suspension, which is how many tracers TELEMAC has: the cohesive classes always, the others with ``suspended_load``; 0 when off."""</span>
         <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tracer_names</span><span class="p">)</span>
 
     <span class="nd">@property</span>
@@ -2067,7 +2081,7 @@
 <a class="viewcode-back" href="../../code/configuration.html#axqua.config.FineSediment">[Doku]</a>
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">FineSediment</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Fine sediment that the flow carries over a bed which stays in place.</span>
+<span class="w">    </span><span class="sd">"""Fine sediment transported by the flow over a bed which stays in place.</span>
 
 <span class="sd">    The transport of one grain size in suspension, its settling onto the bed and its</span>
 <span class="sd">    pick-up from the bed, computed in three dimensions. The bed elevation does not</span>
@@ -2172,7 +2186,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">Hydrology</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Rainfall-runoff over a catchment with TELEMAC-2D: the hydrology mode.</span>
 
-<span class="sd">    Rain falls on every node, part of it infiltrates after Green-Ampt, part of the surface water evaporates, and the rest runs off to the outlet. The outline of the case is the drainage divide, a solid wall by definition, and the outflow lines of ``boundaries.liquid_boundaries`` are where water leaves; inflow lines are optional and carry the hydrographs of catchments upstream that are not in the model.</span>
+<span class="sd">    Rain falls on every node, part of it infiltrates after Green-Ampt, part of the surface water evaporates, and the rest runs off to the outlet. The outline of the case is the drainage divide, a solid wall by definition, and the outflow lines of ``boundaries.liquid_boundaries`` are where water leaves; inflow lines are optional and bring in the hydrographs of catchments upstream that are not in the model.</span>
 
 <span class="sd">    The mode changes the mesh too: triangles of near-equal sides everywhere, sized by the mesh zones, with no channel centerline (see :mod:`axqua.solvers.telemac.mesh`). TELEMAC only; the infiltration routine is generated by aXqua (:mod:`axqua.solvers.telemac.greenampt`).</span>
 <span class="sd">    """</span>
@@ -2320,7 +2334,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">Heat</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Water temperature in the unsteady TELEMAC-2D run: a tracer with the heat exchange of :mod:`axqua.heat`.</span>
 
-<span class="sd">    The unsteady run carries the temperature from the inflow lines (a temperature column per line in ``boundaries.inflow``) through the reach and exchanges heat with the sun, the sky, the air and the bed. The steady run is not affected: it gives the flow the unsteady run starts from.</span>
+<span class="sd">    The unsteady run transports the temperature from the inflow lines (a temperature column per line in ``boundaries.inflow``) through the reach and exchanges heat with the sun, the sky, the air and the bed. The steady run is not affected: it gives the flow the unsteady run starts from.</span>
 <span class="sd">    """</span>
 
     <span class="c1"># Simulate the water temperature in the unsteady run (TELEMAC-2D only).</span>
@@ -2585,7 +2599,7 @@
     <span class="n">prescribed_flowrate</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="c1">#: Discharge per inflow boundary [m3/s], by the number of the liquid boundary</span>
     <span class="c1">#: (as TELEMAC numbers them; ``axqua validation`` lists them). For a reach</span>
-    <span class="c1">#: whose branches carry another share of the flow in this situation.</span>
+    <span class="c1">#: whose branches convey another share of the flow in this situation.</span>
     <span class="n">inflows</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
     <span class="c1">#: Outflow water level [m], where the case prescribes one</span>
     <span class="c1">#: (``boundaries.outflow_condition: elevation``). With a rating curve the level</span>
@@ -2663,7 +2677,7 @@
     <span class="n">init_runs_min</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>       <span class="c1"># first block; None -&gt; the rule of init_runs</span>
     <span class="c1"># Run the active learning until the log evidence and the relative entropy reach a</span>
     <span class="c1"># plateau (calibration_report.convergence: at least 25 iterations, then steps of</span>
-    <span class="c1"># five), with no limit unless the case sets max_runs; a warning where the two show</span>
+    <span class="c1"># one, each checking the last five), with no limit unless the case sets max_runs; a warning where the two show</span>
     <span class="c1"># no sign of leveling off (bayescal._launch_in_passes). The default since the</span>
     <span class="c1"># user's rule of 2026-11-23. False: exactly max_runs.</span>
     <span class="n">until_converged</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
@@ -2833,7 +2847,7 @@
 <span class="sd">    The defaults are tuned for a small gravel-bed reach hotstarted from a converged</span>
 <span class="sd">    TELEMAC 2D result. The two that matter most:</span>
 
-<span class="sd">    * ``freeboard`` sets how much air the domain carries. The lid is clamped this far</span>
+<span class="sd">    * ``freeboard`` sets how much air the domain contains. The lid is clamped this far</span>
 <span class="sd">      above the 2D free surface instead of being a flat plane over the terrain, which</span>
 <span class="sd">      is what keeps the air phase from dominating the Courant number - but it must</span>
 <span class="sd">      stay well above any surface rise the 3D run can produce, or the flow hits the</span>
@@ -3684,14 +3698,16 @@
             <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_check_bed_change_data</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="c1"># a hydrology case is not calibrated, so it needs no measured bed change</span>
+        <span class="c1"># A note, not an error (2026-12-14): the measured bed change is a reference for the</span>
+        <span class="c1"># result, not an input of the run, and a GAIA run without one is a legitimate</span>
+        <span class="c1"># scenario (the Inn flood runs with fine sediment, a reach whose bed change is no</span>
+        <span class="c1"># ground truth at all, such as the Isar). A hydrology case is not calibrated.</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">morphodynamics</span><span class="o">.</span><span class="n">enabled</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">hydrology_mode</span> \
                 <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">geodata</span><span class="o">.</span><span class="n">dem_target</span> <span class="ow">is</span> <span class="kc">None</span> \
                 <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">geodata</span><span class="o">.</span><span class="n">dem_of_difference</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"morphodynamics.enabled but no geodata.dem_target / dem_of_difference "</span>
-                <span class="s2">"provided for topographic-change calibration data."</span>
-            <span class="p">)</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"morphodynamics.enabled but no geodata.dem_target / dem_of_difference: "</span>
+                        <span class="s2">"the bed change of the GAIA run has no measured reference to be "</span>
+                        <span class="s2">"compared with"</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_check_difference_data</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dem_of_difference</span><span class="o">.</span><span class="n">enabled</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">geodata</span><span class="o">.</span><span class="n">dem_target</span> <span class="ow">is</span> <span class="kc">None</span> \
@@ -3790,7 +3806,7 @@
 <span class="sd">      now ``faces: lines`` (``patch`` mapped to the zone, i.e. ``water-table``);</span>
 <span class="sd">    * everything else keeps its name.</span>
 
-<span class="sd">    A config carrying both blocks is a mistake worth surfacing rather than resolving</span>
+<span class="sd">    A config with both blocks is a mistake worth surfacing rather than resolving</span>
 <span class="sd">    silently.</span>
 <span class="sd">    """</span>
     <span class="n">new</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"gain_lose"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span>

@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/_modules/axqua/convergence.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=99ea0169"></script>
+      <script src="../../_static/documentation_options.js?v=ae128b03"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -183,23 +183,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#finite-elements-and-finite-volumes">Éléments finis et volumes finis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#the-finite-volume-scheme">Le schéma du volume fini</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC tel qu’il a été libéré et le TELEMAC patché</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#turbulence-models-in-finite-volumes">Modèles de turbulence en volumes finis</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#wall-friction-in-finite-volumes">Frottement mural en volumes finis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#d-and-3d">2D et 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#finite-volumes-on-the-gpu">Volumes finis sur le GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#hydrology-mode">Mode hydrologie</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#green-ampt-infiltration">Infiltration verte-modifiée</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#finite-volumes-fv-extensions">Extension des volumes finis (FV)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#hydrology-green-ampt-extensions">Hydrologie / Extensions Green-Ampt</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../engines/openfoam.html">Ouvrir</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#a-mesh-that-follows-the-riverbed">Un maillage qui suit le lit de la rivière</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow et frontières de sortie</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">La sortie d’étape de la BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#baw-stage-discharge-outflow">Sortie d’évacuation au stade BAW</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#the-rigid-lid">Le couvercle rigide</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#olsen-s-sediment-solvers">Solveurs des sédiments d’Olsen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#openfoam-releases">Sorties OpenFOAM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#interfoam-on-the-gpu">interFoam sur le GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#interfoam-on-gpus">interFoam sur les GPU</a></li>
 </ul>
 </li>
 </ul>
@@ -420,7 +416,7 @@
 <span class="sd">  model consistency) - refinement is only meaningful while the closures hold.</span>
 
 <span class="sd">The study can **resume** from completed per-level results (each level folder</span>
-<span class="sd">carries a ``level.json``) and can **extend** the ladder one finer mesh at a time</span>
+<span class="sd">has a ``level.json``) and can **extend** the ladder one finer mesh at a time</span>
 <span class="sd">after showing a runtime estimate + validity check (interactive prompt; in a</span>
 <span class="sd">non-interactive session it stops and reports instead).</span>
 
@@ -1579,7 +1575,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_slug</span><span class="p">(</span><span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Filesystem-safe per-level folder name (labels carry spaces/%/x/+/- that</span>
+<span class="w">    </span><span class="sd">"""Filesystem-safe per-level folder name (labels contain spaces/%/x/+/- that</span>
 <span class="sd">    TELEMAC and shells dislike in paths)."""</span>
     <span class="k">return</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">c</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">isalnum</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"_"</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">label</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"level"</span>
 
@@ -2001,7 +1997,7 @@
 <span class="w">    </span><span class="sd">"""Estimated wall-clock [s] of a run at *next_cell_size*, with its basis.</span>
 
 <span class="sd">    Fits ``log(runtime) = a + b log(cell_size)`` over the completed levels; when</span>
-<span class="sd">    fewer than two distinct sizes carry runtimes, or the fitted exponent is</span>
+<span class="sd">    fewer than two distinct sizes have runtimes, or the fitted exponent is</span>
 <span class="sd">    implausible, falls back to the theoretical ``t ~ dx**-3`` scaling from the</span>
 <span class="sd">    finest level (elements ~ dx**-2, CFL-bound steps ~ dx**-1). ``(None, ...)``</span>
 <span class="sd">    when no runtimes were recorded (e.g. an injected test simulator).</span>

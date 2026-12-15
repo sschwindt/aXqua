@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/code/openfoam.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=1166ed6b"></script>
+      <script src="../_static/documentation_options.js?v=269e6701"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -185,23 +185,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite elements and finite volumes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">The finite-volume scheme</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC as released and the patched TELEMAC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#turbulence-models-in-finite-volumes">Turbulence models in finite volumes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#wall-friction-in-finite-volumes">Wall friction in finite volumes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D and 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-on-the-gpu">Finite volumes on the GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-mode">Hydrology mode</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#green-ampt-infiltration">Green-Ampt infiltration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-fv-extensions">Finite volumes (FV) extensions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-green-ampt-extensions">Hydrology / Green-Ampt extensions</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../engines/openfoam.html">OpenFOAM</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#a-mesh-that-follows-the-riverbed">A mesh that follows the riverbed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow and outflow boundaries</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">The stage-discharge outflow of the BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">BAW stage-discharge outflow</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">The rigid lid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Olsen’s sediment solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">OpenFOAM releases</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-the-gpu">interFoam on the GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam on GPUs</a></li>
 </ul>
 </li>
 </ul>
@@ -1121,7 +1117,7 @@ two-phase lid, where the surface is solved and the question does not arise.</p>
 <p>Read off the mesh that was actually built rather than listed as a constant,
 because <cite>structures</cite> exists only when the case has solid structures to blank.
 The top patch is excluded even under a rigid lid, where it IS a wall: an
-air-water interface carries negligible shear, so it takes slip.</p>
+air-water interface transmits negligible shear, so it takes slip.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Every no-slip wall patch</p>
@@ -1351,7 +1347,7 @@ would be air;</p></li>
 <li><p><strong>``lid: follow`` with a 2D seed</strong> - a freeboard above that same surface, then
 smoothed, so most air cells never exist but the surface can still move;</p></li>
 <li><p><strong>``lid: flat``, or no seed at all</strong> - a horizontal plane over the whole reach,
-which is correct and carries the full air column;</p></li>
+which is correct and contains the full air column;</p></li>
 <li><p><strong>``lid_elevation``</strong> - pinned where the case says, in any mode.</p></li>
 </ul>
 <p>The floor keeps the column from closing onto the bed: <code class="docutils literal notranslate"><span class="pre">min_water_depth</span></code> under a
@@ -1378,7 +1374,7 @@ rigid lid, <code class="docutils literal notranslate"><span class="pre">min_colu
 <span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.mesh.</span></span><span class="sig-name descname"><span class="pre">resolve_layers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bed_ks</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">column_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">notes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/mesh.html#resolve_layers"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.mesh.resolve_layers" title="Link to this definition"></a></dt>
 <dd><p>Sigma layers per column, after the rigid-lid roughness check.</p>
 <p>Under a rigid lid the layers span the WATER only (isar: 0.2-1.0 m), not water plus
-freeboard (0.7-1.8 m), so a count carried over from a two-phase case gives cells
+freeboard (0.7-1.8 m), so a count taken over from a two-phase case gives cells
 three to four times thinner. Past a point they are thinner than the grains on the
 bed - meaningless, and thin enough that the bed’s variation within one plan cell
 folds them, which <code class="docutils literal notranslate"><span class="pre">checkMesh</span></code> rejects as incorrectly oriented face pyramids.</p>
@@ -1659,7 +1655,7 @@ and the report says so per bed face instead of letting the run imply otherwise.<
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">usable</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#axqua.solvers.openfoam.quality.MeshReport.usable" title="Link to this definition"></a></dt>
 <dd><p>True when the mesh is structurally sound enough to run on.</p>
 <p>Deliberately <strong>not</strong> the same as passing every <code class="docutils literal notranslate"><span class="pre">checkMesh</span></code> check. A mesh
-derived from a real DEM will occasionally carry a handful of marginal faces
+derived from a real DEM will occasionally have a handful of marginal faces
 where the survey has a seam or a step - the isar reach produces exactly one
 skew face over the limit in 4.9 million, and no amount of lid smoothing moves
 it because it comes from the bathymetry, not from the meshing. Refusing to
@@ -1984,7 +1980,7 @@ lattice it seeds.</p>
 between that node’s own levels. Outside the column the end level is held
 rather than extrapolated: below the bed and above the surface there is no
 profile to continue, and a linear extrapolation there would invent a jet.</p>
-<p>Falls back to the depth-averaged velocity when the seed carries no profile,
+<p>Falls back to the depth-averaged velocity when the seed has no profile,
 so a caller never has to ask which kind of seed it has.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2005,7 +2001,7 @@ so a caller never has to ask which kind of seed it has.</p>
 <dd><p>KD-tree over the 2D nodes, built once.</p>
 <p>Sampling is <strong>nearest-node</strong>, deliberately, not P1 interpolation on the
 element table. A SELAFIN merged from a parallel run is not a clean
-triangulation - the isar result carries 4,393 coincident nodes and 66,759
+triangulation - the isar result has 4,393 coincident nodes and 66,759
 zero-area triangles out of 460,314, artifacts of the subdomain interfaces
 that TELEMAC ignores but that make matplotlib’s <code class="docutils literal notranslate"><span class="pre">TrapezoidMapTriFinder</span></code>
 reject the mesh outright. Repairing that into something a trifinder accepts
@@ -2057,7 +2053,7 @@ reverses.</p>
 <dd><p>Representative water speed [m/s]: the 95th percentile over wet nodes.</p>
 <p>Used to size the <code class="docutils literal notranslate"><span class="pre">limitVelocity</span></code> cap and the turbulence seed. A percentile
 rather than the maximum, because a single partially-wet cell in a 2D result
-can carry an absurd velocity that would set a useless cap.</p>
+can have an absurd velocity that would set a useless cap.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>wet_depth</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p>
@@ -2092,7 +2088,7 @@ a mesh decision rather than by the flow. The room it needs has two parts:</p>
 <ul class="simple">
 <li><p>the <strong>velocity head</strong> <code class="docutils literal notranslate"><span class="pre">V^2/2g</span></code> the flow could convert at a stagnation
 point, an obstruction or the outside of a bend. Taken at the 95th
-percentile speed, since one partially-wet 2D cell can carry an absurd
+percentile speed, since one partially-wet 2D cell can have an absurd
 velocity;</p></li>
 <li><p>a fraction of the depth (<em>depth_allowance</em>) for everything 2D cannot see
 at all - secondary currents, local surface deformation, the standing waves
@@ -2162,7 +2158,7 @@ them - which is the whole point of following the surface.</p>
 <span class="sig-name descname"><span class="pre">sample_columns</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xy</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">wet_depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/hotstart.html#State2D.sample_columns"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.hotstart.State2D.sample_columns" title="Link to this definition"></a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">(free</span> <span class="pre">surface,</span> <span class="pre">depth,</span> <span class="pre">[u</span> <span class="pre">v])</span></code> at the plan points of the mesh columns.</p>
 <p>Velocity is zeroed wherever the 2D depth is below <em>wet_depth</em>: a
-depth-averaged velocity carried by a millimeter of water is numerically
+depth-averaged velocity of a millimeter of water is numerically
 large and physically meaningless, and seeding it into a 3D run puts a
 spurious jet on the bank at t = 0.</p>
 <dl class="field-list simple">
@@ -2239,7 +2235,7 @@ which sit at that edge, fall outside the mesh and no inlet patch is found.</p>
 <span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.hotstart.</span></span><span class="sig-name descname"><span class="pre">load_hotstart</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/hotstart.html#load_hotstart"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.hotstart.load_hotstart" title="Link to this definition"></a></dt>
 <dd><p>Best-effort 2D hotstart for <em>cfg</em>: the case’s own <code class="docutils literal notranslate"><span class="pre">r2d.slf</span></code> unless given.</p>
 <p>Returns <code class="docutils literal notranslate"><span class="pre">None</span></code> (with a warning) rather than raising when no 2D result exists -
-a case can still be meshed and run without one, it just carries a flat lid and
+a case can still be meshed and run without one, it just has a flat lid and
 a cold start, and the caller reports that.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2298,7 +2294,7 @@ and shows up as a standing wave a few cells downstream.</p>
 <p><strong>The inlet prescribes the mass that enters, not the volume.</strong> One velocity for the
 whole patch, the mass flow of the water divided by the mass per length that stands on
 the patch (<code class="docutils literal notranslate"><span class="pre">flowRateInletVelocity</span></code> with <code class="docutils literal notranslate"><span class="pre">massFlowRate</span></code> and the density field).
-Whatever part of the patch is wet then carries the discharge, and the air above it
+Whatever part of the patch is wet then conveys the discharge, and the air above it
 enters at the speed of the water, which nothing notices. The condition written for
 this purpose, <code class="docutils literal notranslate"><span class="pre">variableHeightFlowRateInletVelocity</span></code>, sets the velocity in
 proportion to <code class="docutils literal notranslate"><span class="pre">alpha</span></code> and scales it so that water and air together make up the
@@ -2316,7 +2312,7 @@ calibrated one - the same rating curve the TELEMAC run used - so the outlet gets
 identically and their results are comparable. <code class="docutils literal notranslate"><span class="pre">boundaries.outflow_condition:</span> <span class="pre">free</span></code>
 still selects the free outfall.</p>
 <p><strong>The air on the outlet is at rest, like the air under the open top.</strong> The solver
-carries <code class="docutils literal notranslate"><span class="pre">p_rgh</span> <span class="pre">=</span> <span class="pre">p</span> <span class="pre">+</span> <span class="pre">rho</span> <span class="pre">g</span> <span class="pre">(z</span> <span class="pre">-</span> <span class="pre">hRef)</span></code>, and <code class="docutils literal notranslate"><span class="pre">totalPressure</span> <span class="pre">0</span></code> on the open top says
+solves for <code class="docutils literal notranslate"><span class="pre">p_rgh</span> <span class="pre">=</span> <span class="pre">p</span> <span class="pre">+</span> <span class="pre">rho</span> <span class="pre">g</span> <span class="pre">(z</span> <span class="pre">-</span> <span class="pre">hRef)</span></code>, and <code class="docutils literal notranslate"><span class="pre">totalPressure</span> <span class="pre">0</span></code> on the open top says
 <code class="docutils literal notranslate"><span class="pre">p_rgh</span> <span class="pre">=</span> <span class="pre">0</span></code> there, which is air at rest at any elevation. The outlet prescribes
 <code class="docutils literal notranslate"><span class="pre">p</span></code>, so above the stage it has to prescribe the pressure of that same air,
 <code class="docutils literal notranslate"><span class="pre">-rho_air</span> <span class="pre">g</span> <span class="pre">(z</span> <span class="pre">-</span> <span class="pre">hRef)</span></code>, and the water below the stage hangs on the air pressure at
@@ -2425,7 +2421,7 @@ here.</p>
 computed, by a solver, on this reach’s own bathymetry - so each cell is sampled at
 its own elevation instead. That is the one case where prescribing vertical
 structure is better than starting flat.</p>
-<p>Scaling by <code class="docutils literal notranslate"><span class="pre">alpha</span></code> keeps an interface cell from carrying a full-strength
+<p>Scaling by <code class="docutils literal notranslate"><span class="pre">alpha</span></code> keeps an interface cell from getting a full-strength
 velocity into the air.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2598,7 +2594,7 @@ already a PIMPLE solver, so the question is never “which solver” but “whic
 settings”, and the settings that matter are these four:</p>
 <ol class="arabic simple">
 <li><p><strong>``MULESCorr yes`` (semi-implicit MULES).</strong> With the default explicit MULES the
-phase-fraction equation carries its own Courant limit and the tutorials run at
+phase-fraction equation has its own Courant limit and the tutorials run at
 <code class="docutils literal notranslate"><span class="pre">maxAlphaCo</span> <span class="pre">0.2</span></code>. The semi-implicit limiter removes that constraint, so the
 time step is set by the flow rather than by the interface and <code class="docutils literal notranslate"><span class="pre">maxCo</span></code> /
 <code class="docutils literal notranslate"><span class="pre">maxAlphaCo</span></code> can go to ~0.9 - a three- to four-fold larger step for the same
@@ -3022,7 +3018,7 @@ values while every message reported the new ones - a trap precisely because
 nothing about it looks wrong.</p>
 <p>The patch names are read back from the written mesh
 (<a class="reference internal" href="#axqua.solvers.openfoam.polymesh.read_patch_names" title="axqua.solvers.openfoam.polymesh.read_patch_names"><code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.solvers.openfoam.polymesh.read_patch_names()</span></code></a>), so regenerating needs no
-remeshing and no state carried over from the build.</p>
+remeshing and no state taken over from the build.</p>
 <p><em>device</em> is where the run that follows computes (<a class="reference internal" href="#axqua.solvers.openfoam.dicts.fv_solution" title="axqua.solvers.openfoam.dicts.fv_solution"><code class="xref py py-func docutils literal notranslate"><span class="pre">fv_solution()</span></code></a>); only the
 runtime passes <code class="docutils literal notranslate"><span class="pre">gpu</span></code>.</p>
 <dl class="field-list simple">
@@ -3223,7 +3219,7 @@ needs (see <code class="xref py py-func docutils literal notranslate"><span clas
 <dd><p>Written beside <code class="docutils literal notranslate"><span class="pre">case.foam</span></code> so the build’s own findings survive the terminal.
 A build-time warning that only reaches a log is the failure this exists to stop:
 munich-vsf ran 61 hours, balanced its discharge to -0.000%, held Courant at 0.90,
-and carried no trace of the warning that said the answer could not be trusted.</p>
+and kept no trace of the warning that said the answer could not be trusted.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -3522,7 +3518,7 @@ would otherwise run against whatever that one put on <code class="docutils liter
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.solvers.openfoam.runtime.gpu_process_environment">
 <span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.runtime.</span></span><span class="sig-name descname"><span class="pre">gpu_process_environment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/runtime.html#gpu_process_environment"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.runtime.gpu_process_environment" title="Link to this definition"></a></dt>
-<dd><p><em>base</em> (this process’s environment) without the OpenFOAM installation it carries.</p>
+<dd><p><em>base</em> (this process’s environment) without the OpenFOAM installation that it holds.</p>
 <p>What remains is what the GPU installation’s script is sourced into: the variables
 of OpenFOAM (<code class="docutils literal notranslate"><span class="pre">WM_*</span></code>, <code class="docutils literal notranslate"><span class="pre">FOAM_*</span></code>, the third-party paths) are dropped, and so are the
 entries of <code class="docutils literal notranslate"><span class="pre">PATH</span></code> and <code class="docutils literal notranslate"><span class="pre">LD_LIBRARY_PATH</span></code> inside that installation’s folders,
@@ -3613,7 +3609,7 @@ A file inside WSL is not looked for from Windows.</p>
 <p><code class="docutils literal notranslate"><span class="pre">checkMesh</span></code> exits 0 even when it fails checks, so the verdict is read from
 its own report rather than from the exit status.</p>
 <p><em>usable</em> is <strong>not</strong> “passed every check”. A mesh cut from a real DEM
-routinely carries a few faces past a skewness or non-orthogonality limit
+routinely has a few faces past a skewness or non-orthogonality limit
 where the survey has a step or a seam - the isar reach has exactly one in
 4.9 million, and it comes from the bathymetry, not from the meshing. Treating
 that as a blocking failure would mean refusing to model the terrain. Only the
@@ -3724,7 +3720,7 @@ raised, so a caller running both stages can report which one failed.</p>
 <p>The 3D analogue of <code class="xref py py-mod docutils literal notranslate"><span class="pre">axqua.flux_convergence</span></code>, and deliberately the same
 judgment: a free-surface run is converged when the <strong>water</strong> entering equals the
 water leaving, measured as a relative imbalance against the prescribed inflow. The
-tolerance grades carry over unchanged (<code class="docutils literal notranslate"><span class="pre">hydrodynamics.flux_tolerance</span></code>, 1e-3 for a
+tolerance grades apply unchanged (<code class="docutils literal notranslate"><span class="pre">hydrodynamics.flux_tolerance</span></code>, 1e-3 for a
 result read as discharge/depth/velocity), so a 2D and a 3D run of the same reach are
 held to the same standard and the numbers are directly comparable.</p>
 <p>The data come from the <code class="docutils literal notranslate"><span class="pre">surfaceFieldValue</span></code> monitors
@@ -4102,13 +4098,13 @@ grade are the same two numbers rather than two copies that can drift.</p>
 <dt class="sig sig-object py" id="axqua.solvers.openfoam.report.LidApplicability">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.report.</span></span><span class="sig-name descname"><span class="pre">LidApplicability</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rigid_lid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">median</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p99</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">recorded</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/report.html#LidApplicability"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.report.LidApplicability" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>The build’s rigid-lid verdict, carried forward to the finished run.</p>
+<p>The build’s rigid-lid verdict, passed on to the finished run.</p>
 <p>A rigid lid is a slip <em>wall</em> on the prescribed free surface, so the applicability
 question - does that surface step sharply on the scale of a cell? - can only be
 asked of the <strong>input</strong>, at build time. The result cannot answer it afterwards: a
 run whose lid is wrong converges, balances its discharge and looks like a river.
 munich-vsf did exactly that for 61 hours, twice, and in both cases the output
-carried no trace of the build-time warning.</p>
+kept no trace of the build-time warning.</p>
 <p>So the numbers are written into the case at build time
 (<a class="reference internal" href="#axqua.solvers.openfoam.case.BUILD_RECORD" title="axqua.solvers.openfoam.case.BUILD_RECORD"><code class="xref py py-data docutils literal notranslate"><span class="pre">axqua.solvers.openfoam.case.BUILD_RECORD</span></code></a>) and read back here, which is
 the same role <a class="reference internal" href="#axqua.solvers.openfoam.report.SurfaceFreedom" title="axqua.solvers.openfoam.report.SurfaceFreedom"><code class="xref py py-class docutils literal notranslate"><span class="pre">SurfaceFreedom</span></code></a> plays for the two-phase case: a statement
@@ -4278,7 +4274,7 @@ so wherever the prescribed surface steps it converts head into velocity, and
 on a shallow reach that is most of the domain. The remaining overrides exist
 because a two-phase campaign has to be cheapened along different axes than a
 rigid-lid one (fewer layers, a tighter air cap) and those are exactly the
-numbers a production config should not carry.</p>
+numbers a production config should not contain.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -4350,7 +4346,7 @@ between a mis-declared parameter costing a log line and costing a setup.</p>
 <dd><p>Refuse a k-epsilon coefficient on a case that does not solve k-epsilon.</p>
 <p>Checked here rather than in <code class="docutils literal notranslate"><span class="pre">OpenFoam.validate()</span></code>, which runs on every
 <code class="docutils literal notranslate"><span class="pre">load_config</span></code> and cannot see the calibration block. The failure it prevents
-is specific and expensive: with kOmegaSST the case carries no
+is specific and expensive: with kOmegaSST the case has no
 <code class="docutils literal notranslate"><span class="pre">kEpsilonCoeffs</span></code>, so HydroBayesCal raises on the first perturbed run - after
 the design has been sampled.</p>
 <dl class="field-list simple">
@@ -4376,7 +4372,7 @@ calibration situation) it writes <code class="docutils literal notranslate"><spa
 and <em>csv</em> are then those of the first situation.</p>
 <p>Deliberately not a parameterisation of <a class="reference internal" href="workflow.html#axqua.calibration.emit_hbc_config" title="axqua.calibration.emit_hbc_config"><code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.calibration.emit_hbc_config()</span></code></a>:
 the OpenFOAM schema uses <code class="docutils literal notranslate"><span class="pre">simulation</span></code> where TELEMAC uses
-<code class="docutils literal notranslate"><span class="pre">hydrodynamic_simulation</span></code>, puts <code class="docutils literal notranslate"><span class="pre">n_cpus</span></code> inside <code class="docutils literal notranslate"><span class="pre">sampling</span></code>, carries an
+<code class="docutils literal notranslate"><span class="pre">hydrodynamic_simulation</span></code>, puts <code class="docutils literal notranslate"><span class="pre">n_cpus</span></code> inside <code class="docutils literal notranslate"><span class="pre">sampling</span></code>, has an
 extra <code class="docutils literal notranslate"><span class="pre">interfoam</span></code> block, and treats <code class="docutils literal notranslate"><span class="pre">case_template_dir</span></code> as a directory
 <strong>copied per run</strong> rather than referenced in place.</p>
 <dl class="field-list simple">
@@ -4579,7 +4575,7 @@ that of <a class="reference internal" href="#axqua.solvers.openfoam.calibration.
 <dt class="sig sig-object py" id="axqua.solvers.openfoam.calibration.read_posterior">
 <span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.calibration.</span></span><span class="sig-name descname"><span class="pre">read_posterior</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">campaign_dir</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">statistic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'map'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/calibration.html#read_posterior"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.calibration.read_posterior" title="Link to this definition"></a></dt>
 <dd><p>The calibrated parameter values from a finished campaign.</p>
-<p>Reads <code class="docutils literal notranslate"><span class="pre">BAL_dictionary.pkl</span></code>, which carries the posterior sample of every BAL
+<p>Reads <code class="docutils literal notranslate"><span class="pre">BAL_dictionary.pkl</span></code>, which holds the posterior sample of every BAL
 iteration alongside <code class="docutils literal notranslate"><span class="pre">calibration_parameters</span></code> and <code class="docutils literal notranslate"><span class="pre">param_values</span></code> - so the
 file is self-describing and the parameter order cannot be mismatched here.</p>
 <p><em>statistic</em> is <code class="docutils literal notranslate"><span class="pre">map</span></code> (the highest-density point of the posterior sample,
@@ -4628,7 +4624,7 @@ allowed, and adopting it silently would present a clipped estimate as a result.<
 measurement (<a class="reference internal" href="workflow.html#axqua.ground_truth.relative_height" title="axqua.ground_truth.relative_height"><code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.ground_truth.relative_height()</span></code></a>). Nothing but <code class="docutils literal notranslate"><span class="pre">x</span></code>,
 <code class="docutils literal notranslate"><span class="pre">y</span></code> and a <em>ratio</em> comes from the survey, so no vertical survey error can
 reach the target - which is the whole point, since on this reach the survey
-carried an un-subtracted rover-pole height, the measurement height was never
+contained an un-subtracted rover-pole height, the measurement height was never
 added, and the DEM has a depth-proportional bias.</p>
 <p>Writes <code class="docutils literal notranslate"><span class="pre">target-placement.csv</span></code> beside the calibration inputs so every target’s
 position is auditable rather than implicit. A target outside the model’s water
@@ -4661,7 +4657,7 @@ clipping the surface, and adding the layers that go with it - at <strong>3.3x th
 per-step cost for 1.5x the cells</strong>. Resolving the air better is the expensive
 direction. This solver deletes it.</p>
 <p>HOW IT WORKS. The domain is water only, as under aXqua’s rigid lid, and the mesh
-top is a real boundary. The free surface is not meshed: it is carried as a
+top is a real boundary. The free surface is not meshed: it is represented as a
 displacement field <code class="docutils literal notranslate"><span class="pre">zeta</span></code> on that boundary, entering the pressure equation
 through <code class="docutils literal notranslate"><span class="pre">waveSurfacePressure</span></code> as <code class="docutils literal notranslate"><span class="pre">p_gh</span> <span class="pre">=</span> <span class="pre">-(g</span> <span class="pre">&amp;</span> <span class="pre">zeta)</span></code>. So the surface moves
 while the mesh does not - which is the whole difference from <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">rigid-lid</span></code>,
@@ -4881,7 +4877,7 @@ surface displacement, and aborts on anything it does not recognize.</p>
 <section id="what-is-computed">
 <h3>What is computed<a class="headerlink" href="#what-is-computed" title="Link to this heading"></a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">sediDriftFoam2</span></code> (Nils Reidar B. Olsen, NTNU) is <code class="docutils literal notranslate"><span class="pre">simpleFoam</span></code> with one more
-equation: the concentration of one grain size, which is carried with the flow, settles
+equation: the concentration of one grain size, which is transported by the flow, settles
 with its fall velocity and is exchanged with the bed. The flow is steady and has one
 phase under a fixed water surface, so the case is built on the mesh of
 <code class="docutils literal notranslate"><span class="pre">openfoam.mode:</span> <span class="pre">rigid-lid</span></code> whatever mode the free-surface case of the reach uses.</p>
@@ -4934,7 +4930,7 @@ their sum over the bed.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="axqua.solvers.openfoam.sediment.GRAIN_DENSITY">
 <span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.sediment.</span></span><span class="sig-name descname"><span class="pre">GRAIN_DENSITY</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2650.0</span></span><a class="headerlink" href="#axqua.solvers.openfoam.sediment.GRAIN_DENSITY" title="Link to this definition"></a></dt>
-<dd><p>the formulas of the solver carry the
+<dd><p>the formulas of the solver contain the
 submerged density 1650 kg/m3 and the density of water 1000 kg/m3 as numbers.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
@@ -5343,7 +5339,7 @@ bottom layer the mesh allows, which decides what the refusal advises.</p>
 <dt class="sig sig-object py" id="axqua.solvers.openfoam.sediment.write_fields">
 <span class="sig-prename descclassname"><span class="pre">axqua.solvers.openfoam.sediment.</span></span><span class="sig-name descname"><span class="pre">write_fields</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">of_mesh</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_dir</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">discharges</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">concentrations</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">roughness</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/openfoam/sediment.html#write_fields"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.openfoam.sediment.write_fields" title="Link to this definition"></a></dt>
 <dd><p>Write the nine fields of <code class="docutils literal notranslate"><span class="pre">0/</span></code>.</p>
-<p><em>concentrations</em> are by mass [kg/m3]; the solver carries the share of the volume.
+<p><em>concentrations</em> are by mass [kg/m3]; the solver computes the share of the volume.
 The flow starts from the velocity of the 2D result, the same in all layers, and the
 concentration from the mean of what enters.</p>
 <p>The bed has <strong>one</strong> roughness, <em>roughness</em>, in the wall function of the flow as in

@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/engines/openfoam.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=99ea0169"></script>
+      <script src="../_static/documentation_options.js?v=ae128b03"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -186,23 +186,19 @@
 <li class="toctree-l2"><a class="reference internal" href="telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="telemac.html#finite-elements-and-finite-volumes">Éléments finis et volumes finis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="telemac.html#the-finite-volume-scheme">Le schéma du volume fini</a></li>
-<li class="toctree-l3"><a class="reference internal" href="telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC tel qu’il a été libéré et le TELEMAC patché</a></li>
-<li class="toctree-l3"><a class="reference internal" href="telemac.html#turbulence-models-in-finite-volumes">Modèles de turbulence en volumes finis</a></li>
-<li class="toctree-l3"><a class="reference internal" href="telemac.html#wall-friction-in-finite-volumes">Frottement mural en volumes finis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="telemac.html#d-and-3d">2D et 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="telemac.html#finite-volumes-on-the-gpu">Volumes finis sur le GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="telemac.html#hydrology-mode">Mode hydrologie</a></li>
-<li class="toctree-l3"><a class="reference internal" href="telemac.html#green-ampt-infiltration">Infiltration verte-modifiée</a></li>
+<li class="toctree-l3"><a class="reference internal" href="telemac.html#finite-volumes-fv-extensions">Extension des volumes finis (FV)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="telemac.html#hydrology-green-ampt-extensions">Hydrologie / Extensions Green-Ampt</a></li>
 </ul>
 </li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Ouvrir</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#a-mesh-that-follows-the-riverbed">Un maillage qui suit le lit de la rivière</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#inflow-and-outflow-boundaries">Inflow et frontières de sortie</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#the-stage-discharge-outflow-of-the-baw">La sortie d’étape de la BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#baw-stage-discharge-outflow">Sortie d’évacuation au stade BAW</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#the-rigid-lid">Le couvercle rigide</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#olsen-s-sediment-solvers">Solveurs des sédiments d’Olsen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#openfoam-releases">Sorties OpenFOAM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#interfoam-on-the-gpu">interFoam sur le GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#interfoam-on-gpus">interFoam sur les GPU</a></li>
 </ul>
 </li>
 </ul>
@@ -406,15 +402,15 @@
 </section>
 <section id="inflow-and-outflow-boundaries">
 <span id="engines-openfoam-boundaries"></span><h2>Inflow et frontières de sortie<a class="headerlink" href="#inflow-and-outflow-boundaries" title="Lien vers cette rubrique"></a></h2>
-<p>Les dispositifs d’entrée et de sortie proviennent du même couche de frontières liquides que les frontières de TELEMAC, un dispositif par ligne, de sorte que le modèle 2D et 3D prennent de l’eau aux mêmes endroits, et chaque ligne d’entrée porte son propre débit.</p>
+<p>Les dispositifs d’entrée et de sortie proviennent du même couche de frontières liquides que les frontières de TELEMAC, un dispositif par ligne, de sorte que les modèles 2D et 3D prennent de l’eau aux mêmes endroits, et chaque ligne d’entrée a son propre débit.</p>
 <ul class="simple">
 <li><p><strong>Entrée.</strong> Le débit entre comme un débit massique d’eau (<code class="docutils literal notranslate"><span class="pre">flowRateInletVelocity</span></code>), et la hauteur de l’eau à l’entrée (<code class="docutils literal notranslate"><span class="pre">variableHeightFlowRate</span></code>) est le résultat de la course, pas une deuxième valeur prescrite, parce qu’un débit et une profondeur ensemble sur-déterminent l’entrée. La précédente condition aux limites <code class="docutils literal notranslate"><span class="pre">variableHeightFlowRateInletVelocity</span></code> laisser entrer moins d’eau que prescrit où la section d’entrée n’était que partiellement humide.</p></li>
 <li><p><strong>Sortie à un niveau d’eau</strong> (<code class="docutils literal notranslate"><span class="pre">openfoam.outflow_boundary:</span> <span class="pre">level</span></code>, par défaut). Le niveau d’eau en aval du cas devient un profil de pression hydrostatique au-dessous de ce niveau et de l’air au-dessus, analogue d’une élévation prescrite dans TELEMAC. Au-dessus de ce niveau plus une marge (<code class="docutils literal notranslate"><span class="pre">openfoam.outlet_air_margin</span></code>, 0,25 m), les faces de sortie sont des murs : une sortie ouverte sur toute sa hauteur permet un courant d’air de plusieurs mètres cubes par seconde à travers le modèle.</p></li>
 <li><p><strong>Extrait sur une courbe de décharge par étape</strong> (<code class="docutils literal notranslate"><span class="pre">openfoam.outflow_boundary:</span> <span class="pre">rating-curve</span></code>), avec la condition aux limites de la BAW décrite ci-dessous.</p></li>
 </ul>
 </section>
-<section id="the-stage-discharge-outflow-of-the-baw">
-<span id="engines-openfoam-baw"></span><h2>La sortie d’étape de la BAW<a class="headerlink" href="#the-stage-discharge-outflow-of-the-baw" title="Lien vers cette rubrique"></a></h2>
+<section id="baw-stage-discharge-outflow">
+<span id="engines-openfoam-baw"></span><h2>Sortie d’évacuation au stade BAW<a class="headerlink" href="#baw-stage-discharge-outflow" title="Lien vers cette rubrique"></a></h2>
 <p>Un niveau d’eau fixe à la sortie est approprié pour un parcours régulier au débit pour lequel le niveau a été mesuré. Lorsque le débit dans le modèle diffère de ce débit, par exemple pendant que le tronçon remplit, pendant une vague d’inondation, ou dans un calage qui change la rugosité, le niveau doit suivre le débit comme dans la rivière. OpenFOAM n’a pas de condition aux limites pour cela. La BAW en a publié un en tant que source ouverte dans sa collection <code class="docutils literal notranslate"><span class="pre">HydBCsForOF</span></code> (<a class="reference external" href="https://github.com/baw-de/HydBCsForOF">github.com/baw-de/HydBCsForOF</a>, Thorenz 2024) : <code class="docutils literal notranslate"><span class="pre">waterLevel_alpha_prgh</span></code> définit le niveau d’eau à une sortie de <code class="docutils literal notranslate"><span class="pre">interFoam</span></code> du débit qui le traverse.</p>
 <p><strong>Comment ça marche.</strong> Dans chaque pas de temps, la condition aux limites résume la sortie par son patch et interpole le niveau d’eau à partir d’une table de débits et de niveaux (mode <code class="docutils literal notranslate"><span class="pre">ratingCurveTable</span></code>). En dessous de ce niveau, il prescrit la pression hydrostatique (<code class="docutils literal notranslate"><span class="pre">p_rgh</span></code>) et l’eau (<code class="docutils literal notranslate"><span class="pre">alpha.water</span></code>) où l’eau entre ; où l’eau sort, il laisse passer les champs ( gradient zéro). Le niveau augmente et diminue avec la sortie, et le tronçon en amont s’y adapte. La table n’est pas extrapolée : un débit en dehors de sa portée arrête la course.</p>
 <p><strong>Ce qu’écrit aXqua.</strong> Avec <code class="docutils literal notranslate"><span class="pre">openfoam.outflow_boundary:</span> <span class="pre">rating-curve</span></code>, aXqua :</p>
@@ -437,7 +433,7 @@
 <p>Nils Reidar B. Olsen (Université norvégienne des sciences et de la technologie, NTNU) a développé le transport des sédiments solveurs pour OpenFOAM et publie leur code source sur son site Web (<a class="reference external" href="https://www.pvv.ntnu.no/~nilsol/sediDriftFoam/">sediDriftFoam</a>, <a class="reference external" href="https://www.pvv.ntnu.no/~nilsol/sediDriftFoam2/">sediDriftFoam2</a>). Citer ses papiers quand vous les utilisez : Olsen et al. (2023) pour <code class="docutils literal notranslate"><span class="pre">sediDriftFoam</span></code> et Olsen (2025) pour <code class="docutils literal notranslate"><span class="pre">sediDriftFoam2</span></code>.</p>
 <p><strong>Les solveurs.</strong> L’installation OpenFOAM d’aXqua compile trois solveurs :</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">sediDriftFoam</span></code> (Olsen et al. 2023) : particules en suspension dans un courant d’eau, calculées avec le débit constant de <code class="docutils literal notranslate"><span class="pre">simpleFoam</span></code> et une équation de plus pour la concentration d’une taille des grains, qui est transportée avec le débit et s’installe avec sa vitesse de chute.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sediDriftFoam</span></code> (Olsen et al. 2023) : particules en suspension dans un courant d’eau, calculées avec le débit constant de <code class="docutils literal notranslate"><span class="pre">simpleFoam</span></code> et une équation de plus pour la concentration d’une taille des grains, qui est transportée par le flux et s’installe avec sa vitesse de chute.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">sediDriftFoam2</span></code> (Olsen 2025) : le même débit et la même concentration avec l’échange de grains entre l’eau et le lit, et une grille adaptative dont le lit et la surface libre se déplacent, pour calculer l’affouillement local. aXqua utilise ce solveur, avec le lit et la surface maintenue en place.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">sediDriftFoam2Rating</span></code>: une variante de <code class="docutils literal notranslate"><span class="pre">sediDriftFoam2</span></code> écrite pour l’installateur, qui place le niveau d’eau à la sortie d’une table de décharge. Il est expérimental, fonctionne sur un seul processus, et est installé mais pas utilisé par aXqua (voir ci-dessous).</p></li>
 </ul>
@@ -454,7 +450,7 @@
 <li><p><strong>Entraînement comme choix</strong> (<code class="docutils literal notranslate"><span class="pre">fine_sediment.pick_up</span></code>) : <code class="docutils literal notranslate"><span class="pre">off</span></code> traite le lit comme un évier pour les fines sur le gravier ; <code class="docutils literal notranslate"><span class="pre">suspended</span></code> et <code class="docutils literal notranslate"><span class="pre">bedload</span></code> suppose un lit fait des sédiments fins lui-même.</p></li>
 <li><p><strong>Un processus.</strong> Les solveurs d’Olsen traversent les points du maillage dans l’ordre de leur nombre, qu’un maillage divisé entre les processus ne garde pas, donc aXqua les dirige sur un seul processus.</p></li>
 </ul>
-<p><strong>Pourquoi pas sediDriftFoam2Rating.</strong> Cette variante déplace la surface libre à l’écoulement vers le niveau d’une table de dégagement par étape alors que le lit peut aussi se déplacer. Il s’agit d’une extension de recherche : elle fonctionne sur un seul processus, a besoin de la topologie maillage d’Olsen (colonnes verticales, sortie partageant le bord aval de la surface), et n’a pas été validée. L’installateur documente les vérifications qui devraient commencer (<code class="docutils literal notranslate"><span class="pre">docs/RATING_CURVE.md</span></code> de l’installateur). Parce qu’aXqua maintient le lit et la surface d’une simulation de sédiments en place, il ne met pas en place ce solveur. Pour une sortie qui suit une courbe de décharge par étape dans le modèle surface libre, aXqua utilise la condition aux limites de la BAW (<a class="reference internal" href="#engines-openfoam-baw"><span class="std std-ref">La sortie d’étape de la BAW</span></a>).</p>
+<p><strong>Pourquoi pas sediDriftFoam2Rating.</strong> Cette variante déplace la surface libre à l’écoulement vers le niveau d’une table de dégagement par étape alors que le lit peut aussi se déplacer. Il s’agit d’une extension de recherche : elle fonctionne sur un seul processus, a besoin de la topologie maillage d’Olsen (colonnes verticales, sortie partageant le bord aval de la surface), et n’a pas été validée. L’installateur documente les vérifications qui devraient commencer (<code class="docutils literal notranslate"><span class="pre">docs/RATING_CURVE.md</span></code> de l’installateur). Parce qu’aXqua maintient le lit et la surface d’une simulation de sédiments en place, il ne met pas en place ce solveur. Pour une sortie qui suit une courbe de décharge par étape dans le modèle surface libre, aXqua utilise la condition aux limites de la BAW (<a class="reference internal" href="#engines-openfoam-baw"><span class="std std-ref">Sortie d’évacuation au stade BAW</span></a>).</p>
 </section>
 <section id="openfoam-releases">
 <span id="engines-openfoam-releases"></span><h2>Sorties OpenFOAM<a class="headerlink" href="#openfoam-releases" title="Lien vers cette rubrique"></a></h2>
@@ -480,8 +476,8 @@
 </table>
 <p>L’assistant d’installation demande la libération (<em>OpenFOAM version</em>), et dans un terminal <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">install</span> <span class="pre">start</span> <span class="pre">openfoam</span> <span class="pre">--openfoam-version</span> <span class="pre">v2606</span></code> le sélectionne. Un OpenFOAM existant décide lui-même de la sortie : les solveurs sont compilés pour la sortie de l’OpenFOAM que l’installation réutilise. Le dossier par défaut nomme la version (<code class="docutils literal notranslate"><span class="pre">~/.local/openfoam-sediment-v2406</span></code> ou <code class="docutils literal notranslate"><span class="pre">~/.local/openfoam-sediment-v2606</span></code>), afin que les deux puissent être installés côte à côte. L’installation d’une autre version sur une installation existante supprime l’ancienne par défaut et installe la nouvelle version dans son propre dossier ; conserver les deux est un choix de l’assistant (<a class="reference internal" href="../installation/simulation-software.html#install-openfoam"><span class="std std-ref">Ouvrir</span></a>). La vérification d’une installation existante (<a class="reference internal" href="../installation/simulation-software.html#setup-existing-openfoam"><span class="std std-ref">OpenFOAM existant</span></a>) rapporte une autre version que ces deux sous le nom de <em>valid, but some aXqua modules will not work</em>.</p>
 </section>
-<section id="interfoam-on-the-gpu">
-<span id="engines-openfoam-gpu"></span><h2>interFoam sur le GPU<a class="headerlink" href="#interfoam-on-the-gpu" title="Lien vers cette rubrique"></a></h2>
+<section id="interfoam-on-gpus">
+<span id="engines-openfoam-gpu"></span><h2>interFoam sur les GPU<a class="headerlink" href="#interfoam-on-gpus" title="Lien vers cette rubrique"></a></h2>
 <p>La branche GPU d’OpenFOAM peut exécuter <code class="docutils literal notranslate"><span class="pre">interFoam</span></code> sur un GPU NVIDIA (<code class="docutils literal notranslate"><span class="pre">openfoam.device:</span> <span class="pre">gpu</span></code>, l’installation <code class="docutils literal notranslate"><span class="pre">openfoam_gpu</span></code> dans le profil), avec la bibliothèque de la BAW et les solveurs d’Olsen compilés pour elle (<a class="reference internal" href="../installation/simulation-software.html#install-openfoam-gpu"><span class="std std-ref">OpenFOAM pour la carte graphique</span></a>). Ce n’est pas encore disponible en tant que fonction testée : il n’a pas encore été exécuté sur un GPU.</p>
 <p class="rubric">Références</p>
 <ul class="simple">

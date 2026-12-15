@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/de/code/core.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=6c193661"></script>
+      <script src="../_static/documentation_options.js?v=5be1bc0b"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -186,23 +186,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite Elemente und endliche Volumen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">Das endliche Volumensystem</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC veröffentlicht und das gepatchte TELEMAC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#turbulence-models-in-finite-volumes">Turbulenzmodelle in endlichen Volumina</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#wall-friction-in-finite-volumes">Wandreibung in endlichen Volumina</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D und 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-on-the-gpu">Finite Volumen auf der GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-mode">Hydrologischer Modus</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#green-ampt-infiltration">Grün-Ampt-Infiltration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-fv-extensions">Finite Volumen (FV) Erweiterungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-green-ampt-extensions">Hydrologie / Green-Ampt Erweiterungen</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../engines/openfoam.html">OpenFOAM</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#a-mesh-that-follows-the-riverbed">Ein Rechennetz, das der Flusssohle folgt</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#inflow-and-outflow-boundaries">Zufluss und Ausflussränder</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">Der Ausfluss mit Abflusskurve des BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">BAW Ausfluss mit Abflusskurve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">Der starre Deckel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Olsens Sediment Solver</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">OpenFOAM veröffentlicht</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-the-gpu">interFoam auf der GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam auf GPUs</a></li>
 </ul>
 </li>
 </ul>
@@ -701,7 +697,7 @@ chosen elsewhere. A zone whose bounds are equal is a fixed roughness.</p></li>
 <li><p><strong>legacy</strong> - <code class="docutils literal notranslate"><span class="pre">zone_id,</span> <span class="pre">ks</span></code>: one value per zone, no bounds, no flag.</p></li>
 </ul>
 <p>Header names are matched case-insensitively after stripping whitespace (the
-hand-edited CSVs carry <code class="docutils literal notranslate"><span class="pre">,</span> <span class="pre">ks_max</span></code> with a leading space), and a headerless
+hand-edited CSVs have <code class="docutils literal notranslate"><span class="pre">,</span> <span class="pre">ks_max</span></code> with a leading space), and a headerless
 file falls back to positional columns.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Rückgabetyp<span class="colon">:</span></dt>
@@ -789,7 +785,7 @@ were separated; nothing here knows about either solver.</p>
 layer is field data, and refusing to read it over a spelling mistake would help
 nobody.</p>
 <p>What each outflow condition prescribes at the outflow lines (<a class="reference internal" href="#axqua.core.boundaries.OUTLET_LEVELS" title="axqua.core.boundaries.OUTLET_LEVELS"><code class="xref py py-data docutils literal notranslate"><span class="pre">OUTLET_LEVELS</span></code></a>) is here as well, for the same reason: the case settings, the TELEMAC build and the hydrology build each ask it, and a list of condition names in each of them missed the <code class="docutils literal notranslate"><span class="pre">overfall</span></code> outlet twice when it was added.</p>
-<p><strong>An outflow line may carry its own condition</strong> in a hydrology case, in a column <code class="docutils literal notranslate"><span class="pre">Outlet</span></code> of the layer (<a class="reference internal" href="#axqua.core.boundaries.line_conditions" title="axqua.core.boundaries.line_conditions"><code class="xref py py-func docutils literal notranslate"><span class="pre">line_conditions()</span></code></a>). The case’s <code class="docutils literal notranslate"><span class="pre">hydrology.outlet_condition</span></code> holds for every line that leaves it empty. This is how a river flows through a catchment: its inflow line carries the discharge it brings (<code class="docutils literal notranslate"><span class="pre">Target</span> <span class="pre">flow</span></code>), its outflow line takes <code class="docutils literal notranslate"><span class="pre">normal_depth</span></code> (or <code class="docutils literal notranslate"><span class="pre">elevation</span></code>), and the edges of a field over which the runoff leaves keep <code class="docutils literal notranslate"><span class="pre">overfall</span></code>. Every code that writes an outlet asks <a class="reference internal" href="#axqua.core.boundaries.line_condition" title="axqua.core.boundaries.line_condition"><code class="xref py py-func docutils literal notranslate"><span class="pre">line_condition()</span></code></a>, never the case’s condition alone. A river case has one outflow condition and ignores the column.</p>
+<p><strong>An outflow line may have its own condition</strong> in a hydrology case, in a column <code class="docutils literal notranslate"><span class="pre">Outlet</span></code> of the layer (<a class="reference internal" href="#axqua.core.boundaries.line_conditions" title="axqua.core.boundaries.line_conditions"><code class="xref py py-func docutils literal notranslate"><span class="pre">line_conditions()</span></code></a>). The case’s <code class="docutils literal notranslate"><span class="pre">hydrology.outlet_condition</span></code> holds for every line that leaves it empty. This is how a river flows through a catchment: its inflow line sets the discharge it brings (<code class="docutils literal notranslate"><span class="pre">Target</span> <span class="pre">flow</span></code>), its outflow line takes <code class="docutils literal notranslate"><span class="pre">normal_depth</span></code> (or <code class="docutils literal notranslate"><span class="pre">elevation</span></code>), and the edges of a field over which the runoff leaves keep <code class="docutils literal notranslate"><span class="pre">overfall</span></code>. Every code that writes an outlet asks <a class="reference internal" href="#axqua.core.boundaries.line_condition" title="axqua.core.boundaries.line_condition"><code class="xref py py-func docutils literal notranslate"><span class="pre">line_condition()</span></code></a>, never the case’s condition alone. A river case has one outflow condition and ignores the column.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="axqua.core.boundaries.OUTLET_LEVELS">
 <span class="sig-prename descclassname"><span class="pre">axqua.core.boundaries.</span></span><span class="sig-name descname"><span class="pre">OUTLET_LEVELS</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'elevation':</span> <span class="pre">'fixed',</span> <span class="pre">'free':</span> <span class="pre">None,</span> <span class="pre">'normal_depth':</span> <span class="pre">'curve',</span> <span class="pre">'overfall':</span> <span class="pre">'mesh',</span> <span class="pre">'stage_discharge':</span> <span class="pre">'rating'}</span></span><a class="headerlink" href="#axqua.core.boundaries.OUTLET_LEVELS" title="Link to this definition"></a></dt>
@@ -1452,7 +1448,7 @@ the CAD rather than papered over here.</p>
 <p>Two pairs determine a similarity transform exactly; more are fitted by least
 squares (the Umeyama solution, restricted to a similarity). This is how a
 georeference is normally established when bounding boxes cannot be matched -
-a construction sheet carries plans, sections and a title block, so its extent
+a construction sheet contains plans, sections and a title block, so its extent
 is not the structure’s - and it needs only two features a person can identify
 in both the CAD and the drawing: a corner, a slot, an axis intersection.</p>
 <dl class="field-list simple">
@@ -1528,7 +1524,7 @@ whether the triangle count at offset 80 accounts for the file size exactly.</p>
 <dt class="field-odd">Parameter<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>path</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code>) – The <code class="docutils literal notranslate"><span class="pre">.stl</span></code> file.</p></li>
-<li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <em>optional</em>) – Label carried on the surface; defaults to the file stem.</p></li>
+<li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <em>optional</em>) – Label of the surface; defaults to the file stem.</p></li>
 <li><p><strong>max_triangles</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Raise rather than read beyond this many triangles. A guard for the callers
 that hold several parts in memory at once: a CAD export of a real structure
 runs to millions of facets per part, and finding that out through the OOM
@@ -1626,7 +1622,7 @@ combine several parts before touching the disk.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.core.surfaces.coverage_polygon">
 <span class="sig-prename descclassname"><span class="pre">axqua.core.surfaces.</span></span><span class="sig-name descname"><span class="pre">coverage_polygon</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">grid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transform</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">nodata</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-9999.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">simplify</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/core/surfaces.html#coverage_polygon"><span class="viewcode-link"><span class="pre">[Quellcode]</span></span></a><a class="headerlink" href="#axqua.core.surfaces.coverage_polygon" title="Link to this definition"></a></dt>
-<dd><p>The polygon of the cells that carry data, as the ROI of a CAD-defined case.</p>
+<dd><p>The polygon of the cells that hold data, as the ROI of a CAD-defined case.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameter<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1660,7 +1656,7 @@ thickness: a closed CAD solid has a vertical facet on each face, so a 0.30 m
 concrete wall arrived as two ribbons 3-4 cm wide with its 0.24 m core left open.
 Measured on the Munich fishway, that put 2.9 m of stagnant water <em>inside</em> the
 walls (a free surface 2 m above the channel one cell away, which is what a rigid
-lid cannot carry) and opened a phantom conduit beside the pass carrying 15-57% of
+lid cannot represent) and opened a phantom conduit beside the pass conveying 15-57% of
 the discharge. Casting rays across the 14 baffles, the old rule found three
 openings per baffle with the widest, 0.71 m, straight through solid concrete; the
 union finds one, at the slot, 0.353 m against a CAD truth of 0.380 m.</p>
@@ -2004,14 +2000,14 @@ how the prisms of <code class="docutils literal notranslate"><span class="pre">i
 <dt class="sig sig-object py" id="axqua.core.selafin.extract_hotstart">
 <span class="sig-prename descclassname"><span class="pre">axqua.core.selafin.</span></span><span class="sig-name descname"><span class="pre">extract_hotstart</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">results</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">frame</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'axqua</span> <span class="pre">hotstart'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/core/selafin.html#extract_hotstart"><span class="viewcode-link"><span class="pre">[Quellcode]</span></span></a><a class="headerlink" href="#axqua.core.selafin.extract_hotstart" title="Link to this definition"></a></dt>
 <dd><p>Write a one-frame <code class="docutils literal notranslate"><span class="pre">PREVIOUS</span> <span class="pre">COMPUTATION</span> <span class="pre">FILE</span></code> from a multi-frame result.</p>
-<p>A steady run’s result carries every printout - hundreds of frames of eight
+<p>A steady run’s result contains every printout - hundreds of frames of eight
 variables - but a continuation only reads the <em>last</em> frame’s VELOCITY U,
 VELOCITY V and WATER DEPTH. Handing the full file to a fleet of calibration
 runs makes every one of them copy hundreds of megabytes into its temporary work
 directory for the sake of a few, so extract the frame once instead: on the KB15
 case this turns a 2.3 GB seed into ~11 MB with no change in what TELEMAC reads.</p>
-<p>The mesh is carried over from <em>results</em>, so the output matches the same
-GEOMETRY FILE. Depth is taken directly when the result carries WATER DEPTH,
+<p>The mesh is taken over from <em>results</em>, so the output matches the same
+GEOMETRY FILE. Depth is taken directly when the result contains WATER DEPTH,
 else derived as FREE SURFACE - BOTTOM.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameter<span class="colon">:</span></dt>
@@ -2597,7 +2593,7 @@ tool) reads, so it is tested rather than assumed.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="axqua.core.capabilities.CaseStatus.display">
 <span class="sig-name descname"><span class="pre">display</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span><a class="headerlink" href="#axqua.core.capabilities.CaseStatus.display" title="Link to this definition"></a></dt>
-<dd><p>The case’s own display thresholds, for whoever draws its results. Carried here
+<dd><p>The case’s own display thresholds, for whoever draws its results. Kept here
 because the plugin asks this document what a case is, and these are properties
 of the REACH: <cite>hydrodynamics.wet_depth</cite> is the depth below which water is not
 surface flow (and is the threshold aXqua’s own reports already use, so a map
@@ -3016,7 +3012,7 @@ QGIS, this one <em>describes</em> what already exists so a post-processing backe
 (<code class="xref py py-mod docutils literal notranslate"><span class="pre">axqua.postproc</span></code>) can draw it without knowing which solver produced it.
 Returns <a class="reference internal" href="postprocessing.html#axqua.postproc.dataset.Dataset" title="axqua.postproc.dataset.Dataset"><code class="xref py py-class docutils literal notranslate"><span class="pre">axqua.postproc.dataset.Dataset</span></code></a> values.</p>
 <p>This is the seam that keeps <code class="docutils literal notranslate"><span class="pre">postproc</span></code> from importing a solver: the
-knowledge of where a result lives and what fields and patches it carries is
+knowledge of where a result lives and what fields and patches it contains is
 the backend’s, and it is handed over as data. Returning <code class="docutils literal notranslate"><span class="pre">[]</span></code> means
 „nothing to draw yet“, never an error.</p>
 <dl class="field-list simple">

@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/de/usage/case-setup.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=6c193661"></script>
+      <script src="../_static/documentation_options.js?v=5be1bc0b"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -187,23 +187,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite Elemente und endliche Volumen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">Das endliche Volumensystem</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC veröffentlicht und das gepatchte TELEMAC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#turbulence-models-in-finite-volumes">Turbulenzmodelle in endlichen Volumina</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#wall-friction-in-finite-volumes">Wandreibung in endlichen Volumina</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D und 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-on-the-gpu">Finite Volumen auf der GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-mode">Hydrologischer Modus</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#green-ampt-infiltration">Grün-Ampt-Infiltration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-fv-extensions">Finite Volumen (FV) Erweiterungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-green-ampt-extensions">Hydrologie / Green-Ampt Erweiterungen</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../engines/openfoam.html">OpenFOAM</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#a-mesh-that-follows-the-riverbed">Ein Rechennetz, das der Flusssohle folgt</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#inflow-and-outflow-boundaries">Zufluss und Ausflussränder</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">Der Ausfluss mit Abflusskurve des BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">BAW Ausfluss mit Abflusskurve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">Der starre Deckel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Olsens Sediment Solver</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">OpenFOAM veröffentlicht</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-the-gpu">interFoam auf der GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam auf GPUs</a></li>
 </ul>
 </li>
 </ul>
@@ -642,12 +638,12 @@
 <p>Die Standardwerte erzeugen ein feines Rechennetz. Ein Flussabschnitt von 0,3 km2 hat dann mehrere hunderttausend Dreiecke. Verwenden Sie größere Kantenlängen, während Ränder und Rauheit noch überprüft werden, und verfeinern Sie danach. Die Netzkonvergenzstudie bestimmt, welche Auflösung ausreichend ist (<a class="reference internal" href="mesh-convergence.html"><span class="doc">Netzkonvergenz</span></a>).</p>
 <p>Ohne Rechennetzzonen und eine Gerinneachse schafft aXqua ein Rechennetz mit einheitlicher Auflösung (<code class="docutils literal notranslate"><span class="pre">default_size</span></code>).</p>
 <p><strong>Hydrologie-Modus.</strong> Die Kontrollkästchen <em>Hydrology mode</em> oben im Frame <em>TELEMAC mesh</em> schaltet den Fall über ein Einzugsgebiet in Niederschlagsabfluss um (<a class="reference internal" href="#case-hydrology"><span class="std std-ref">Hydrologie</span></a>). Ein Einzugsgebiet hat keine Gerinne, mit der man Zellen ausrichten kann, so dass das Rechennetz dann überall aus nahezu gleichen Dreiecken besteht: Die Kantenlänge jeder Rechennetzzone gilt isotrop, <code class="docutils literal notranslate"><span class="pre">default_size</span></code> gilt außerhalb der Zonen, und Ströme, die als <code class="docutils literal notranslate"><span class="pre">geodata.breaklines</span></code> gezeichnet werden, werden zu <code class="docutils literal notranslate"><span class="pre">breakline_size</span></code> verfeinert. Zwischen den Zonen wächst die Kantenlänge um höchstens <code class="docutils literal notranslate"><span class="pre">growth_ratio</span></code> pro Dreieck. Die Gerinne Gerinneachse wird nicht genutzt und ist ausgegraut.</p>
-<p><strong>OpenFOAM-Gitter.</strong> Das OpenFOAM-Modell basiert auf einem Gitter von Spalten im Plan mit Layer in der Vertikalen (<a class="reference internal" href="preprocessing.html#preprocessing-openfoam-choices"><span class="std std-ref">OpenFOAM-Auswahl</span></a>). Seine Auflösung ist auf der gleichen Seite der Falleinstellungen, im Rahmen <em>OpenFOAM lattice</em> gesetzt. Mit <code class="docutils literal notranslate"><span class="pre">openfoam.cell_size_factor</span></code> folgt die Zellgröße des Gitters der Kantenlänge in der Gerinne: 3 macht das Gitter dreimal gröber als das TELEMAC Rechennetz, so dass ein Wechsel des TELEMAC Rechennetzes übergeht. Ohne den Faktor wird <code class="docutils literal notranslate"><span class="pre">openfoam.cell_size</span></code> so verwendet, wie es ist. <code class="docutils literal notranslate"><span class="pre">openfoam.n_layers</span></code> ist die Anzahl der Schichten in der Vertikalen.</p>
+<p><strong>OpenFOAM-Gitter.</strong> Das OpenFOAM-Modell wird auf einem Gitter von Spalten im Plan mit Layer in der Vertikalen gebaut (<a class="reference internal" href="preprocessing.html#preprocessing-openfoam-choices"><span class="std std-ref">OpenFOAM-Auswahl</span></a>). Seine Entschließung ist auf der gleichen Seite der Falleinstellungen im Rahmen <em>OpenFOAM lattice</em> gesetzt. Mit <code class="docutils literal notranslate"><span class="pre">openfoam.cell_size_factor</span></code> folgt die Zellgröße des Gitters der Kantenlänge in der Gerinne: 3 macht das Gitter dreimal gröber als das TELEMAC Rechennetz, so dass das Gitter einer Veränderung des TELEMAC Rechennetz folgt. Ohne den Faktor wird <code class="docutils literal notranslate"><span class="pre">openfoam.cell_size</span></code>, wie es ist, verwendet. <code class="docutils literal notranslate"><span class="pre">openfoam.n_layers</span></code> ist die Anzahl der Ebenen in der Vertikalen.</p>
 </section>
 <section id="wall-roughness">
 <span id="case-roughness"></span><h2>Wandrauheit<a class="headerlink" href="#wall-roughness" title="Link to this heading"></a></h2>
 <p>Fließendes Wasser erfährt Reibungskräfte an der Flusssohle und den Ufern. Diese Kräfte hängen von der Rauheit der benetzten Oberflächen ab und bestimmen die Wassertiefe für einen gegebenen Abfluss. Rauheit ist daher der wichtigste Parameter eines Hydraulikmodells, und es ist der Parameter, der normalerweise kalibriert wird.</p>
-<p>aXqua beschreibt Rauheit durch das <strong>äquivalente Sandrauheit</strong> <span class="math notranslate nohighlight">\(k_s\)</span> (in Metern) nach Nikuradse, was eine Länge der Ordnung der groben Körner des Bettes ist. Jedes Polygon des Layer <code class="docutils literal notranslate"><span class="pre">roughness_zones</span></code> trägt eine ganze Zahl <code class="docutils literal notranslate"><span class="pre">Zone</span> <span class="pre">ID</span></code>, und die Tabelle <code class="docutils literal notranslate"><span class="pre">roughness_table</span></code> weist jeder ID einen <span class="math notranslate nohighlight">\(k_s\)</span>-Wert zu:</p>
+<p>aXqua beschreibt Rauheit durch die <strong>Äquivalente Sandrauheit</strong><span class="math notranslate nohighlight">\(k_s\)</span> (in Metern) nach Nikuradse, die eine Länge der Ordnung der groben Körner des Bettes ist. Jedes Polygon des Layer <code class="docutils literal notranslate"><span class="pre">roughness_zones</span></code> hat eine ganze Zahl <code class="docutils literal notranslate"><span class="pre">Zone</span> <span class="pre">ID</span></code>, und die Tabelle <code class="docutils literal notranslate"><span class="pre">roughness_table</span></code> gibt jedem ID einen <span class="math notranslate nohighlight">\(k_s\)</span>-Wert zu:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>zone_id,ks
 1,0.2
 2,0.5

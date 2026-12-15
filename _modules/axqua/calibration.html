@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/_modules/axqua/calibration.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=1166ed6b"></script>
+      <script src="../../_static/documentation_options.js?v=269e6701"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -182,23 +182,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#finite-elements-and-finite-volumes">Finite elements and finite volumes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#the-finite-volume-scheme">The finite-volume scheme</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC as released and the patched TELEMAC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#turbulence-models-in-finite-volumes">Turbulence models in finite volumes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#wall-friction-in-finite-volumes">Wall friction in finite volumes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#d-and-3d">2D and 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#finite-volumes-on-the-gpu">Finite volumes on the GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#hydrology-mode">Hydrology mode</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#green-ampt-infiltration">Green-Ampt infiltration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#finite-volumes-fv-extensions">Finite volumes (FV) extensions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/telemac.html#hydrology-green-ampt-extensions">Hydrology / Green-Ampt extensions</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../engines/openfoam.html">OpenFOAM</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#a-mesh-that-follows-the-riverbed">A mesh that follows the riverbed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow and outflow boundaries</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">The stage-discharge outflow of the BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#baw-stage-discharge-outflow">BAW stage-discharge outflow</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#the-rigid-lid">The rigid lid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#olsen-s-sediment-solvers">Olsen’s sediment solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#openfoam-releases">OpenFOAM releases</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#interfoam-on-the-gpu">interFoam on the GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../engines/openfoam.html#interfoam-on-gpus">interFoam on GPUs</a></li>
 </ul>
 </li>
 </ul>
@@ -653,7 +649,7 @@
     <span class="k">return</span> <span class="n">out</span>
 
 
-<span class="c1">#: Calibration target -&gt; the SELAFIN variable whose spatial variation carries</span>
+<span class="c1">#: Calibration target -&gt; the SELAFIN variable whose spatial variation sets</span>
 <span class="c1">#: the positional uncertainty. A component velocity varies like the speed does.</span>
 <span class="n">_SELAFIN_VARIABLE</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"U_x"</span><span class="p">:</span> <span class="s2">"VELOCITY U"</span><span class="p">,</span> <span class="s2">"U_y"</span><span class="p">:</span> <span class="s2">"VELOCITY V"</span><span class="p">,</span> <span class="s2">"U_z"</span><span class="p">:</span> <span class="s2">"SCALAR VELOCITY"</span><span class="p">,</span>
@@ -796,7 +792,7 @@
 <span class="sd">    - they still get a ``.tbl`` row and still influence the flow, they are just not</span>
 <span class="sd">    inferred.</span>
 
-<span class="sd">    Returns an empty list for the legacy single-``ks`` schema, which carries no</span>
+<span class="sd">    Returns an empty list for the legacy single-``ks`` schema, which has no</span>
 <span class="sd">    bounds; there the config's ``calibration.parameters`` remains the only source.</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">CalibrationParameter</span>

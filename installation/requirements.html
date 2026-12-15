@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/installation/requirements.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=1166ed6b"></script>
+      <script src="../_static/documentation_options.js?v=269e6701"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -185,23 +185,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite elements and finite volumes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">The finite-volume scheme</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC as released and the patched TELEMAC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#turbulence-models-in-finite-volumes">Turbulence models in finite volumes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#wall-friction-in-finite-volumes">Wall friction in finite volumes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D and 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-on-the-gpu">Finite volumes on the GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-mode">Hydrology mode</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#green-ampt-infiltration">Green-Ampt infiltration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-fv-extensions">Finite volumes (FV) extensions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-green-ampt-extensions">Hydrology / Green-Ampt extensions</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../engines/openfoam.html">OpenFOAM</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#a-mesh-that-follows-the-riverbed">A mesh that follows the riverbed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow and outflow boundaries</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">The stage-discharge outflow of the BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">BAW stage-discharge outflow</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">The rigid lid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Olsen’s sediment solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">OpenFOAM releases</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-the-gpu">interFoam on the GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam on GPUs</a></li>
 </ul>
 </li>
 </ul>
@@ -422,11 +418,11 @@
 <td><p>a Miniforge environment in the user folder</p></td>
 </tr>
 <tr class="row-even"><td><p>TELEMAC v9.1.2</p></td>
-<td><p>Debian 12, Ubuntu 24.04, Linux Mint 22 and their newer releases</p></td>
+<td><p>Debian 12 and 13, Ubuntu 24.04, Linux Mint 22 and their newer releases</p></td>
 <td><p>inside WSL 2, or built in Windows itself</p></td>
 </tr>
 <tr class="row-odd"><td><p>OpenFOAM v2406 or v2606 (optional)</p></td>
-<td><p>Debian 12, Ubuntu 22.04, Ubuntu 24.04, Linux Mint 22 and their newer releases</p></td>
+<td><p>Debian 12 and 13, Ubuntu 22.04, Ubuntu 24.04, Linux Mint 22 and their newer releases</p></td>
 <td><p>inside WSL 2 only</p></td>
 </tr>
 <tr class="row-even"><td><p>ParaView and VisIt (optional)</p></td>
@@ -506,19 +502,24 @@
 <td><p>yes</p></td>
 <td><p>yes</p></td>
 </tr>
-<tr class="row-odd"><td><p>Ubuntu 24.04 and Linux Mint 22</p></td>
+<tr class="row-odd"><td><p>Debian 13</p></td>
+<td><p>yes</p></td>
+<td><p>yes</p></td>
+<td><p>yes (the VisIt build of Debian 12)</p></td>
+</tr>
+<tr class="row-even"><td><p>Ubuntu 24.04 and Linux Mint 22</p></td>
 <td><p>yes</p></td>
 <td><p>yes</p></td>
 <td><p>yes</p></td>
 </tr>
-<tr class="row-even"><td><p>Ubuntu 22.04</p></td>
+<tr class="row-odd"><td><p>Ubuntu 22.04</p></td>
 <td><p>no installer script</p></td>
 <td><p>yes</p></td>
 <td><p>yes</p></td>
 </tr>
 </tbody>
 </table>
-<p>A newer release of Debian, Ubuntu or Linux Mint, such as Debian 13, Ubuntu 26.04 or Linux Mint 23, uses the scripts of the newest of these base systems of its family, and the <em>Check</em> tab of the wizard says so (<a class="reference internal" href="../troubleshooting/warnings.html#axqua-install-newer-system"><span class="std std-ref">... is newer than the releases the installers were written for, so the installer of ... is used</span></a>). The package lists have been checked against Debian 13 and Ubuntu 26.04. Another distribution built on one of these selects its base system under <em>Further settings</em> on the <em>Settings</em> tab. Distributions outside the Debian family (Fedora, openSUSE, Arch) have no installer scripts: there, aXqua uses an existing installation of TELEMAC or OpenFOAM (<a class="reference internal" href="simulation-software.html#setup-existing-telemac"><span class="std std-ref">existing TELEMAC</span></a>, <a class="reference internal" href="simulation-software.html#setup-existing-openfoam"><span class="std std-ref">existing OpenFOAM</span></a>).</p>
+<p>Debian 13 is a base system of its own: it uses the installer scripts of Debian 12, which serve both releases, and the VisIt build of Debian 12, because VisIt publishes none for Debian 13. On Debian 13.8, every installation was tested in December 2026: TELEMAC v9.1.2 with the changes of aXqua (its example case gouttedo on two processes gave the reference result), Olsen’s solvers and the outflow boundary of the BAW on the OpenFOAM v2406 package of OpenCFD with the short test, and VisIt, which drew a picture without a window. A newer release of Debian, Ubuntu or Linux Mint, such as Debian 14, Ubuntu 26.04 or Linux Mint 23, uses the scripts of the newest of these base systems of its family, and the <em>Check</em> tab of the wizard says so (<a class="reference internal" href="../troubleshooting/warnings.html#axqua-install-newer-system"><span class="std std-ref">... is newer than the releases the installers were written for, so the installer of ... is used</span></a>). The package lists have been checked against Ubuntu 26.04. Another distribution built on one of these selects its base system under <em>Further settings</em> on the <em>Settings</em> tab. Distributions outside the Debian family (Fedora, openSUSE, Arch) have no installer scripts: there, aXqua uses an existing installation of TELEMAC or OpenFOAM (<a class="reference internal" href="simulation-software.html#setup-existing-telemac"><span class="std std-ref">existing TELEMAC</span></a>, <a class="reference internal" href="simulation-software.html#setup-existing-openfoam"><span class="std std-ref">existing OpenFOAM</span></a>).</p>
 <p><strong>What needs an administrator on Linux</strong> (the complete list):</p>
 <ol class="arabic simple">
 <li><p>Installing QGIS, unless it is installed already.</p></li>
@@ -544,11 +545,16 @@
 <li><p>Setting up WSL 2 once, which only OpenFOAM and TELEMAC inside WSL need: <code class="docutils literal notranslate"><span class="pre">wsl</span> <span class="pre">--install</span> <span class="pre">-d</span> <span class="pre">Ubuntu-24.04</span></code> in a terminal with administrator rights, then a restart, then <em>Ubuntu</em> from the Start menu to create a Linux user.</p></li>
 <li><p>Optionally, the driver of the graphics card.</p></li>
 </ol>
-<p>Inside WSL, the system packages that a wizard lists are installed as the root of the distribution, which needs neither a password nor an administrator of Windows: <em>Run fixes</em> does it.</p>
+<p>The system packages inside WSL are on the <em>Windows</em> tab of <a class="reference internal" href="#install-system-packages"><span class="std std-ref">System packages for administrators</span></a>.</p>
 </section>
 <section id="system-packages-for-administrators">
 <span id="install-system-packages"></span><h2>System packages for administrators<a class="headerlink" href="#system-packages-for-administrators" title="Link to this heading"></a></h2>
-<p>The packages below are those of the installer scripts in the version with which this release of aXqua was tested. The <em>Check</em> tab of each wizard compares them with the computer and shows one command with <strong>only the missing packages</strong> below <em>REQUIRED USER ACTIONS in TERMINAL:</em>. <em>Run fixes</em> runs that command with the password dialog of the desktop, and <em>Copy the command</em> copies it, for example to send it to an administrator. The commands below install the complete lists, for an administrator who prepares a computer in advance. On a computer with a desktop, most of the libraries are installed already.</p>
+<p>The packages below are those of the installer scripts in the version with which this release of aXqua was tested. The <em>Check</em> tab of each wizard compares them with the computer and shows one command with <strong>only the missing packages</strong> below <em>REQUIRED USER ACTIONS in TERMINAL:</em>. <em>Run fixes</em> runs that command with the password dialog of the desktop, and <em>Copy the command</em> copies it, for example to send it to an administrator. The commands below install the complete lists, for an administrator who prepares a computer in advance.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
+<label class="sd-tab-label" for="sd-tab-item-0">
+Linux</label><div class="sd-tab-content docutils">
+<p>On a computer with a desktop, most of the libraries are installed already.</p>
 <p><strong>The aXqua program.</strong> <code class="docutils literal notranslate"><span class="pre">pip</span></code> installs everything aXqua needs into its Python environment. Three packages of the operating system are needed in particular cases only:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">python3-venv</span></code>, for an environment made with <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">-m</span> <span class="pre">venv</span></code> instead of Miniforge.</p></li>
@@ -559,15 +565,24 @@
 sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>--no-install-recommends<span class="w"> </span>libglu1-mesa<span class="w"> </span>libgl1<span class="w"> </span>libxrender1<span class="w"> </span>libxcursor1<span class="w"> </span>libxfixes3<span class="w"> </span>libxext6<span class="w"> </span>libxft2<span class="w"> </span>libfontconfig1<span class="w"> </span>libxinerama1<span class="w"> </span>libgomp1
 </pre></div>
 </div>
-<p><strong>TELEMAC on Debian 12</strong> (compilers, MPI, MED, METIS, MUMPS and the Python of the TELEMAC scripts):</p>
+<p><strong>TELEMAC</strong> (compilers, MPI, MED, METIS, MUMPS and the Python of the TELEMAC scripts). Debian 12 and Debian 13 use the same installer script and the same list:</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-2" name="sd-tab-set-1" type="radio">
+<label class="sd-tab-label" for="sd-tab-item-2">
+Debian 12 and 13</label><div class="sd-tab-content docutils">
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
 sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>git<span class="w"> </span>git-lfs<span class="w"> </span>build-essential<span class="w"> </span>gfortran<span class="w"> </span>g++<span class="w"> </span>make<span class="w"> </span>m4<span class="w"> </span>python3<span class="w"> </span>python3-dev<span class="w"> </span>python3-venv<span class="w"> </span>python3-pip<span class="w"> </span>python3-numpy<span class="w"> </span>python3-scipy<span class="w"> </span>python3-matplotlib<span class="w"> </span>python3-mpi4py<span class="w"> </span>python3-h5py<span class="w"> </span>cmake<span class="w"> </span>openmpi-bin<span class="w"> </span>libopenmpi-dev<span class="w"> </span>libhdf5-dev<span class="w"> </span>hdf5-tools<span class="w"> </span>libmedc-dev<span class="w"> </span>libmed-dev<span class="w"> </span>libmedimport-dev<span class="w"> </span>libmed-tools<span class="w"> </span>libmetis-dev<span class="w"> </span>libmumps-dev<span class="w"> </span>libscalapack-openmpi-dev<span class="w"> </span>libblas-dev<span class="w"> </span>liblapack-dev<span class="w"> </span>wget<span class="w"> </span>curl
 </pre></div>
 </div>
-<p><strong>TELEMAC on Ubuntu 24.04 and Linux Mint 22</strong>:</p>
+</div>
+<input id="sd-tab-item-3" name="sd-tab-set-1" type="radio">
+<label class="sd-tab-label" for="sd-tab-item-3">
+Ubuntu 24.04 and Linux Mint 22</label><div class="sd-tab-content docutils">
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
 sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>git<span class="w"> </span>git-lfs<span class="w"> </span>build-essential<span class="w"> </span>gfortran<span class="w"> </span>g++<span class="w"> </span>make<span class="w"> </span>m4<span class="w"> </span>python3<span class="w"> </span>python3-dev<span class="w"> </span>python3-venv<span class="w"> </span>python3-pip<span class="w"> </span>python3-numpy<span class="w"> </span>python3-scipy<span class="w"> </span>python3-matplotlib<span class="w"> </span>python3-mpi4py<span class="w"> </span>python3-h5py<span class="w"> </span>cmake<span class="w"> </span>file<span class="w"> </span>openmpi-bin<span class="w"> </span>libopenmpi-dev<span class="w"> </span>libhdf5-openmpi-dev<span class="w"> </span>libmedc-dev<span class="w"> </span>libmed-dev<span class="w"> </span>libmedimport-dev<span class="w"> </span>libmed-tools<span class="w"> </span>libmetis-dev<span class="w"> </span>libmumps-dev<span class="w"> </span>libscalapack-openmpi-dev<span class="w"> </span>libblas-dev<span class="w"> </span>liblapack-dev<span class="w"> </span>wget<span class="w"> </span>curl
 </pre></div>
+</div>
+</div>
 </div>
 <p>SALOME, which aXqua does not need, has a list of about 90 packages of its own; the wizard adds it only when a SALOME archive is selected. The build of TELEMAC for a graphics card needs no further package: its compiler goes into the home folder (<a class="reference internal" href="simulation-software.html#install-gpu-compiler"><span class="std std-ref">Compiler for the GPU</span></a>).</p>
 <p><strong>OpenFOAM compiled from its source code</strong> (OpenFOAM, its third-party libraries, Olsen’s solvers and the outflow boundary of the BAW):</p>
@@ -583,13 +598,25 @@ sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w
 <p>The <em>Check</em> tab still lists the packages of the compilation of OpenFOAM in this case and says that most of them are not needed.</p>
 <p><strong>ParaView and VisIt</strong> (ParaView of the distribution, and the libraries the VisIt build needs):</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
-sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>--no-install-recommends<span class="w"> </span>paraview<span class="w"> </span>libsm6<span class="w"> </span>libice6<span class="w"> </span>fontconfig<span class="w"> </span>libfreetype6<span class="w"> </span>libxrender1<span class="w"> </span>libxcb-render0<span class="w"> </span>libxcb-render-util0<span class="w"> </span>libxcb-shape0<span class="w"> </span>libxcb-randr0<span class="w"> </span>libxcb-xfixes0<span class="w"> </span>libxcb-xkb1<span class="w"> </span>libxcb-sync1<span class="w"> </span>libxcb-shm0<span class="w"> </span>libxcb-icccm4<span class="w"> </span>libxcb-keysyms1<span class="w"> </span>libxcb-image0<span class="w"> </span>libxcb-util1<span class="w"> </span>libxcb-cursor0<span class="w"> </span>libxkbcommon0<span class="w"> </span>libxkbcommon-x11-0<span class="w"> </span>libx11-6<span class="w"> </span>libx11-xcb1<span class="w"> </span>libxext6<span class="w"> </span>libxfixes3<span class="w"> </span>libxi6<span class="w"> </span>libegl1<span class="w"> </span>libgl1<span class="w"> </span>libxml2
+sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>--no-install-recommends<span class="w"> </span>paraview<span class="w"> </span>libsm6<span class="w"> </span>libice6<span class="w"> </span>fontconfig<span class="w"> </span>libfreetype6<span class="w"> </span>libxrender1<span class="w"> </span>libxcb-render0<span class="w"> </span>libxcb-render-util0<span class="w"> </span>libxcb-shape0<span class="w"> </span>libxcb-randr0<span class="w"> </span>libxcb-xfixes0<span class="w"> </span>libxcb-xkb1<span class="w"> </span>libxcb-sync1<span class="w"> </span>libxcb-shm0<span class="w"> </span>libxcb-icccm4<span class="w"> </span>libxcb-keysyms1<span class="w"> </span>libxcb-image0<span class="w"> </span>libxcb-util1<span class="w"> </span>libxcb-cursor0<span class="w"> </span>libxkbcommon0<span class="w"> </span>libxkbcommon-x11-0<span class="w"> </span>libx11-6<span class="w"> </span>libx11-xcb1<span class="w"> </span>libxext6<span class="w"> </span>libxfixes3<span class="w"> </span>libxi6<span class="w"> </span>libegl1<span class="w"> </span>libgl1<span class="w"> </span>libxml2<span class="w"> </span>cpio
 </pre></div>
 </div>
-<p>With <em>ParaView only</em>, the package <code class="docutils literal notranslate"><span class="pre">paraview</span></code> alone is needed. On Ubuntu 26.04, <code class="docutils literal notranslate"><span class="pre">libxml2</span></code> is called <code class="docutils literal notranslate"><span class="pre">libxml2-16</span></code> and lacks the library <code class="docutils literal notranslate"><span class="pre">libxml2.so.2</span></code> that the VisIt build of Ubuntu 24.04 needs; aXqua adds that library to the folder of VisIt itself, without an administrator.</p>
-<p><strong>A packaged OpenFOAM</strong> (optional, instead of compiling OpenFOAM), after adding the repository of OpenCFD as its instructions describe:</p>
+<p>VisIt’s own install script unpacks its archive with <code class="docutils literal notranslate"><span class="pre">cpio</span></code>, which a full installation of Debian or Ubuntu has and a minimal one (a server, a container) may lack. With <em>ParaView only</em>, the package <code class="docutils literal notranslate"><span class="pre">paraview</span></code> alone is needed. On Ubuntu 26.04, <code class="docutils literal notranslate"><span class="pre">libxml2</span></code> is called <code class="docutils literal notranslate"><span class="pre">libxml2-16</span></code> and lacks the library <code class="docutils literal notranslate"><span class="pre">libxml2.so.2</span></code> that the VisIt build of Ubuntu 24.04 needs; aXqua adds that library to the folder of VisIt itself, without an administrator.</p>
+<p><strong>A packaged OpenFOAM</strong> (optional, instead of compiling OpenFOAM), after adding the repository of OpenCFD as its instructions describe (OpenCFD publishes the packages for Debian 12 and 13 and for Ubuntu 22.04 and 24.04):</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>openfoam2406-default<span class="w">    </span><span class="c1"># or: openfoam2606-default</span>
 </pre></div>
+</div>
+</div>
+<input id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
+<label class="sd-tab-label" for="sd-tab-item-1">
+Windows</label><div class="sd-tab-content docutils">
+<p>Windows itself needs no system package for aXqua: the aXqua program, TELEMAC built in Windows and its compilers are installed into the user folder (<a class="reference internal" href="simulation-software.html#setup-telemac-windows-native"><span class="std std-ref">TELEMAC built on Windows</span></a>). The wizard downloads the compilers from conda-forge, and for parallel runs MS-MPI and METIS, into the installation folder; nothing is registered in Windows. The administrator steps of Windows are listed in the section Windows above.</p>
+<p><strong>Inside WSL 2</strong>, the distribution is Ubuntu 24.04 (<code class="docutils literal notranslate"><span class="pre">wsl</span> <span class="pre">--install</span> <span class="pre">-d</span> <span class="pre">Ubuntu-24.04</span></code>), so OpenFOAM and TELEMAC inside WSL need the packages of Ubuntu 24.04 on the <em>Linux</em> tab. They are installed as the root of the distribution, which needs neither a password nor an administrator of Windows: <em>Run fixes</em> in the wizard does it. By hand, open a root shell of the distribution in a terminal of Windows and enter the <code class="docutils literal notranslate"><span class="pre">apt-get</span></code> commands of the <em>Linux</em> tab without <code class="docutils literal notranslate"><span class="pre">sudo</span></code>:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">wsl</span> <span class="n">-d</span> <span class="n">Ubuntu</span><span class="p">-</span><span class="n">24</span><span class="p">.</span><span class="n">04</span> <span class="n">-u</span> <span class="n">root</span>
+</pre></div>
+</div>
+<p><strong>ParaView and VisIt</strong> are Windows programs on Windows: install them from their websites (the ZIP archive of ParaView needs no administrator) and enter them in the profile (<a class="reference internal" href="postprocessors.html"><span class="doc">Postprocessors</span></a>).</p>
+</div>
 </div>
 </section>
 </section>

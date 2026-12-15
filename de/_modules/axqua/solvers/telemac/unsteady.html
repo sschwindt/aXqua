@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/de/_modules/axqua/solvers/telemac/unsteady.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=6c193661"></script>
+      <script src="../../../../_static/documentation_options.js?v=5be1bc0b"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -183,23 +183,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#finite-elements-and-finite-volumes">Finite Elemente und endliche Volumen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#the-finite-volume-scheme">Das endliche Volumensystem</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC veröffentlicht und das gepatchte TELEMAC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#turbulence-models-in-finite-volumes">Turbulenzmodelle in endlichen Volumina</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#wall-friction-in-finite-volumes">Wandreibung in endlichen Volumina</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#d-and-3d">2D und 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#finite-volumes-on-the-gpu">Finite Volumen auf der GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#hydrology-mode">Hydrologischer Modus</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#green-ampt-infiltration">Grün-Ampt-Infiltration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#finite-volumes-fv-extensions">Finite Volumen (FV) Erweiterungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#hydrology-green-ampt-extensions">Hydrologie / Green-Ampt Erweiterungen</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../engines/openfoam.html">OpenFOAM</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#a-mesh-that-follows-the-riverbed">Ein Rechennetz, das der Flusssohle folgt</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#inflow-and-outflow-boundaries">Zufluss und Ausflussränder</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">Der Ausfluss mit Abflusskurve des BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#baw-stage-discharge-outflow">BAW Ausfluss mit Abflusskurve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#the-rigid-lid">Der starre Deckel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#olsen-s-sediment-solvers">Olsens Sediment Solver</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#openfoam-releases">OpenFOAM veröffentlicht</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#interfoam-on-the-gpu">interFoam auf der GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#interfoam-on-gpus">interFoam auf GPUs</a></li>
 </ul>
 </li>
 </ul>
@@ -503,14 +499,25 @@
             <span class="s2">"needs a varying discharge; a constant Q is the steady case."</span>
         <span class="p">)</span>
     <span class="n">heat</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">heat</span><span class="o">.</span><span class="n">enabled</span>
+    <span class="n">suspended</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">morphodynamics</span><span class="o">.</span><span class="n">suspended_classes</span>
     <span class="n">inflow</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">liquids</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="c1"># the clock of the table is a setting of the heat, which no other run reads</span>
         <span class="n">inflow</span> <span class="o">=</span> <span class="n">hydraulics</span><span class="o">.</span><span class="n">read_line_series</span><span class="p">(</span>
-            <span class="n">Path</span><span class="p">(</span><span class="n">src</span><span class="p">),</span> <span class="n">liquids</span><span class="p">,</span> <span class="n">temperatures</span><span class="o">=</span><span class="n">heat</span><span class="p">,</span>
+            <span class="n">Path</span><span class="p">(</span><span class="n">src</span><span class="p">),</span> <span class="n">liquids</span><span class="p">,</span> <span class="n">temperatures</span><span class="o">=</span><span class="n">heat</span><span class="p">,</span> <span class="n">concentrations</span><span class="o">=</span><span class="n">suspended</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span>
             <span class="n">utc_offset</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">heat</span><span class="o">.</span><span class="n">inflow_utc_offset</span><span class="p">)</span> <span class="k">if</span> <span class="n">heat</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">inflow</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">inflow</span> <span class="o">=</span> <span class="n">hydraulics</span><span class="o">.</span><span class="n">read_inflow</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">src</span><span class="p">),</span> <span class="n">steady</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">inflow</span><span class="o">.</span><span class="n">concentrations</span> <span class="ow">and</span> <span class="n">suspended</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">errors</span>
+
+        <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">ConfigError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">Path</span><span class="p">(</span><span class="n">src</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> gives one suspended sediment concentration, and GAIA carries "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">suspended</span><span class="si">}</span><span class="s2"> classes in suspension (</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">morphodynamics</span><span class="o">.</span><span class="n">tracer_names</span><span class="p">)</span><span class="si">}</span><span class="s2">); "</span>
+            <span class="s2">"a concentration per class is not yet available"</span><span class="p">,</span>
+            <span class="n">subject</span><span class="o">=</span><span class="s2">"boundaries.inflow"</span><span class="p">,</span>
+            <span class="n">remedy</span><span class="o">=</span><span class="s2">"Keep one cohesive class (and suspended_load off for the sands), or remove "</span>
+                   <span class="s2">"the column SSC and set the inflow concentration with GAIA's keywords."</span><span class="p">)</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
     <span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">inflow</span><span class="o">.</span><span class="n">discharge</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
@@ -524,6 +531,21 @@
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">inflow</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_first_concentration</span><span class="p">(</span><span class="n">inflow</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The suspended sediment the inflow brings at the start (kg/m3, weighted by the discharge of its lines), None without a series."""</span>
+    <span class="n">conc</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">inflow</span><span class="p">,</span> <span class="s2">"concentrations"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">conc</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+    <span class="n">lines</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">inflow</span><span class="p">,</span> <span class="s2">"lines"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="n">first</span> <span class="o">=</span> <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">conc</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="k">if</span> <span class="n">lines</span> <span class="ow">and</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">q</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">lines</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">weights</span> <span class="o">=</span> <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">lines</span><span class="p">[</span><span class="n">i</span><span class="p">])[</span><span class="mi">0</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">first</span><span class="p">}</span>
+        <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">first</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">weights</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">first</span><span class="p">)</span> <span class="o">/</span> <span class="nb">sum</span><span class="p">(</span><span class="n">weights</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">first</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">first</span><span class="p">)</span>
 
 
 <span class="c1"># Callable Q -&gt; downstream WSE matching the outflow condition (None if free); one implementation for the build and the unsteady run.</span>
@@ -734,6 +756,13 @@
 
     <span class="n">liquids</span> <span class="o">=</span> <span class="n">_load_liquids</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
     <span class="n">inflow</span> <span class="o">=</span> <span class="n">load_hydrograph</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">liquids</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">morphodynamics</span><span class="o">.</span><span class="n">suspended_classes</span> <span class="ow">or</span> <span class="n">cfg</span><span class="o">.</span><span class="n">heat</span><span class="o">.</span><span class="n">enabled</span><span class="p">:</span>
+        <span class="n">cli</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">model_path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">boundary_cli</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">cli</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="p">(</span><span class="n">mended</span> <span class="o">:=</span> <span class="n">boundary</span><span class="o">.</span><span class="n">mend_tracer_codes</span><span class="p">(</span><span class="n">cli</span><span class="p">)):</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"</span><span class="si">%s</span><span class="s2"> was built without tracers; </span><span class="si">%d</span><span class="s2"> liquid row(s) now prescribe the "</span>
+                        <span class="s2">"tracers at the inflow and let them leave at the outflow (code 5 and "</span>
+                        <span class="s2">"4), or no suspended sediment or temperature would enter the model"</span><span class="p">,</span>
+                        <span class="n">cli</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">mended</span><span class="p">)</span>
     <span class="n">_warn_about_the_first_discharge</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">inflow</span><span class="p">)</span>
     <span class="n">_synthesize_rating</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">inflow</span><span class="p">)</span>
     <span class="n">wse_fn</span> <span class="o">=</span> <span class="n">_outflow_wse_fn</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
@@ -773,7 +802,7 @@
     <span class="n">outflow_wse</span> <span class="o">=</span> <span class="n">wse_fn</span><span class="p">(</span><span class="n">q0</span><span class="p">)</span> <span class="k">if</span> <span class="n">wse_fn</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
 
     <span class="n">sections</span> <span class="o">=</span> <span class="n">write_control_sections</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span> <span class="k">if</span> <span class="n">control_sections</span> <span class="k">else</span> <span class="kc">None</span>
-    <span class="n">gaia</span> <span class="o">=</span> <span class="n">steering</span><span class="o">.</span><span class="n">write_gaia_cas</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+    <span class="n">gaia</span> <span class="o">=</span> <span class="n">steering</span><span class="o">.</span><span class="n">write_gaia_cas</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">initial_concentration</span><span class="o">=</span><span class="n">_first_concentration</span><span class="p">(</span><span class="n">inflow</span><span class="p">))</span>
     <span class="n">turb</span> <span class="o">=</span> <span class="n">_turbulence_model</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
 
     <span class="c1"># internal losing/gaining source regions (percolation) carry over to the</span>
@@ -855,7 +884,7 @@
     <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac</span><span class="w"> </span><span class="kn">import</span> <span class="n">threed</span>
 
     <span class="n">liquids</span><span class="p">,</span> <span class="n">inflow</span><span class="p">,</span> <span class="n">liq</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_prepare_forcing</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
-    <span class="n">gaia</span> <span class="o">=</span> <span class="n">steering</span><span class="o">.</span><span class="n">write_gaia_cas</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+    <span class="n">gaia</span> <span class="o">=</span> <span class="n">steering</span><span class="o">.</span><span class="n">write_gaia_cas</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">initial_concentration</span><span class="o">=</span><span class="n">_first_concentration</span><span class="p">(</span><span class="n">inflow</span><span class="p">))</span>
     <span class="n">setup</span> <span class="o">=</span> <span class="n">threed</span><span class="o">.</span><span class="n">build_3d_cas</span><span class="p">(</span>
         <span class="n">cfg</span><span class="p">,</span> <span class="n">unsteady</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">liquid_boundaries_file</span><span class="o">=</span><span class="n">liq</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span>
         <span class="n">total_time_factor</span><span class="o">=</span><span class="n">total_time_factor</span><span class="p">,</span> <span class="n">gaia_cas</span><span class="o">=</span><span class="n">gaia</span><span class="o">.</span><span class="n">name</span> <span class="k">if</span> <span class="n">gaia</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>

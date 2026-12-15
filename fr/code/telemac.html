@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/code/telemac.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=99ea0169"></script>
+      <script src="../_static/documentation_options.js?v=ae128b03"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -187,23 +187,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Éléments finis et volumes finis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">Le schéma du volume fini</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC tel qu’il a été libéré et le TELEMAC patché</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#turbulence-models-in-finite-volumes">Modèles de turbulence en volumes finis</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#wall-friction-in-finite-volumes">Frottement mural en volumes finis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D et 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-on-the-gpu">Volumes finis sur le GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-mode">Mode hydrologie</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#green-ampt-infiltration">Infiltration verte-modifiée</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-fv-extensions">Extension des volumes finis (FV)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-green-ampt-extensions">Hydrologie / Extensions Green-Ampt</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../engines/openfoam.html">Ouvrir</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#a-mesh-that-follows-the-riverbed">Un maillage qui suit le lit de la rivière</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow et frontières de sortie</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">La sortie d’étape de la BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">Sortie d’évacuation au stade BAW</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">Le couvercle rigide</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Solveurs des sédiments d’Olsen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">Sorties OpenFOAM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-the-gpu">interFoam sur le GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam sur les GPU</a></li>
 </ul>
 </li>
 </ul>
@@ -1458,6 +1454,21 @@ line up with the boundary numbering TELEMAC derives from the geometry.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="axqua.solvers.telemac.boundary.mend_tracer_codes">
+<span class="sig-prename descclassname"><span class="pre">axqua.solvers.telemac.boundary.</span></span><span class="sig-name descname"><span class="pre">mend_tracer_codes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/telemac/boundary.html#mend_tracer_codes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.telemac.boundary.mend_tracer_codes" title="Lien vers cette définition"></a></dt>
+<dd><p>Give the liquid rows of a <code class="docutils literal notranslate"><span class="pre">.cli</span></code> the tracer codes that transported tracers need; returns how many rows changed.</p>
+<p><a class="reference internal" href="#axqua.solvers.telemac.boundary.write_cli" title="axqua.solvers.telemac.boundary.write_cli"><code class="xref py py-func docutils literal notranslate"><span class="pre">write_cli()</span></code></a> writes them only where the case had tracers when it was built, and the hydrograph run reuses the file of the build: a case built without GAIA’s suspended classes or the water temperature, and switched to one afterwards, kept the code of a wall (2) at its inflow, so TELEMAC let no sediment in and none out, without a message. An inflow row (prescribed velocity or discharge, LIUBOR 5 or 6) gets 5, every other liquid row 4; walls (2 2 2) keep theirs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(dans Python v3.15)"><em>Path</em></a>)</p>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(dans Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="axqua.solvers.telemac.boundary.liquid_boundary_hops">
 <span class="sig-prename descclassname"><span class="pre">axqua.solvers.telemac.boundary.</span></span><span class="sig-name descname"><span class="pre">liquid_boundary_hops</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">geometry</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cli</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/telemac/boundary.html#liquid_boundary_hops"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.telemac.boundary.liquid_boundary_hops" title="Lien vers cette définition"></a></dt>
 <dd><p>How many mesh nodes each node lies from the nearest liquid boundary.</p>
@@ -1482,7 +1493,7 @@ inflow when it prescribes the velocity or the discharge (code 5 or 6).</p>
 <span id="steering-and-friction-files"></span><h2>Dossiers de direction et de friction<a class="headerlink" href="#module-axqua.solvers.telemac.steering" title="Lien vers cette rubrique"></a></h2>
 <p>Stage 4 - steering files: friction <code class="docutils literal notranslate"><span class="pre">.tbl</span></code> and the TELEMAC <code class="docutils literal notranslate"><span class="pre">.cas</span></code> (+ GAIA stub).</p>
 <p>The friction table lists one row per MATID zone (<code class="docutils literal notranslate"><span class="pre">&lt;id&gt;</span> <span class="pre">&lt;LAW&gt;</span> <span class="pre">&lt;coef&gt;</span> <span class="pre">NULL</span></code>,
-terminated by <code class="docutils literal notranslate"><span class="pre">END</span></code>); node-to-zone linkage is carried by the <code class="docutils literal notranslate"><span class="pre">FRIC_ID</span></code>
+terminated by <code class="docutils literal notranslate"><span class="pre">END</span></code>); node-to-zone linkage is given by the <code class="docutils literal notranslate"><span class="pre">FRIC_ID</span></code>
 variable in the geometry SELAFIN (written in stage 2). HydroBayesCal perturbs the
 coefficient column of this table during calibration.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">.cas</span></code> is assembled from a small set of building blocks plus user overrides
@@ -1491,7 +1502,7 @@ with the liquid-boundary numbering from stage 3.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="axqua.solvers.telemac.steering.COLEBROOK_WHITE_MDEF">
 <span class="sig-prename descclassname"><span class="pre">axqua.solvers.telemac.steering.</span></span><span class="sig-name descname"><span class="pre">COLEBROOK_WHITE_MDEF</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.02</span></span><a class="headerlink" href="#axqua.solvers.telemac.steering.COLEBROOK_WHITE_MDEF" title="Lien vers cette définition"></a></dt>
-<dd><p>Manning value a Colebrook-White row carries in its Mdef column (TELEMAC’s default of
+<dd><p>Manning value a Colebrook-White row has in its Mdef column (TELEMAC’s default of
 MANNING DEFAULT VALUE FOR COLEBROOK-WHITE LAW); friction_read.f reads that column
 for COWH rows only, and a row without it fails to read.</p>
 </dd></dl>
@@ -1794,7 +1805,7 @@ jagged as the bed and leave a depth « dam » at every channel/floodplain edge
 which diverges at t=0 on steep terrain.</p></li>
 </ul>
 <p>Whatever the mode, nodes that would receive less than
-<code class="docutils literal notranslate"><span class="pre">initialization.prewet_min_depth</span></code> are left dry: a feathered seed margin carries
+<code class="docutils literal notranslate"><span class="pre">initialization.prewet_min_depth</span></code> are left dry: a feathered seed margin has
 no flow worth hotstarting and is exactly what turns into stagnant film.</p>
 <p><strong>Drainable seeding</strong> (<code class="docutils literal notranslate"><span class="pre">initialization.drainable_prewet</span></code>, on by default): the
 depth is measured from the node’s <em>spill</em> elevation (<a class="reference internal" href="#axqua.solvers.telemac.steering.spill_elevations" title="axqua.solvers.telemac.steering.spill_elevations"><code class="xref py py-func docutils literal notranslate"><span class="pre">spill_elevations()</span></code></a>)
@@ -1848,8 +1859,8 @@ node share, exactly as the steady prescribed flowrates, or the hydrograph of eac
 line where the table has one, <code class="docutils literal notranslate"><span class="pre">inflow.lines</span></code>) and <code class="docutils literal notranslate"><span class="pre">SL(i)</span></code> for
 prescribed-elevation outflows (<code class="docutils literal notranslate"><span class="pre">outflow_wse_fn(Q)</span></code> - the rating-curve stage at
 that discharge). A free (Neumann) outflow prescribes nothing and gets no column.
-Where the series carries water temperatures (<code class="docutils literal notranslate"><span class="pre">inflow.temperatures</span></code>), one column
-<code class="docutils literal notranslate"><span class="pre">TR(i,1)</span></code> per inflow line follows (<code class="docutils literal notranslate"><span class="pre">TR(i,m)</span></code> for each of <em>n_tracers</em> temperatures, which all enter alike). The first column is the time <code class="docutils literal notranslate"><span class="pre">T</span></code> in seconds. <em>outflow_wse_fn</em> may be <code class="docutils literal notranslate"><span class="pre">{index:</span>
+Where the series has water temperatures (<code class="docutils literal notranslate"><span class="pre">inflow.temperatures</span></code>), one column
+<code class="docutils literal notranslate"><span class="pre">TR(i,1)</span></code> per inflow line follows (<code class="docutils literal notranslate"><span class="pre">TR(i,m)</span></code> for each of <em>n_tracers</em> temperatures, which all enter alike). Where it has suspended sediment (<code class="docutils literal notranslate"><span class="pre">inflow.concentrations</span></code>, kg/m3), the column of GAIA’s suspended class follows, the tracer after those of the steering file. The first column is the time <code class="docutils literal notranslate"><span class="pre">T</span></code> in seconds. <em>outflow_wse_fn</em> may be <code class="docutils literal notranslate"><span class="pre">{index:</span>
 <span class="pre">callable}</span></code> where the outflow lines of a hydrology case have conditions of their own.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
@@ -1904,7 +1915,7 @@ Hence the <code class="docutils literal notranslate"><span class="pre">#</span><
 run to <code class="docutils literal notranslate"><span class="pre">cfg.cas_file</span></code> (<code class="docutils literal notranslate"><span class="pre">steady2d.cas</span></code>). With <code class="docutils literal notranslate"><span class="pre">unsteady=True</span></code> and a
 <code class="docutils literal notranslate"><span class="pre">liquid_boundaries_file</span></code> it writes a hydrograph-driven run (Q(t)/SL(t) read
 from that file, total time from <code class="docutils literal notranslate"><span class="pre">duration</span></code>) - the pipeline emits it as
-<code class="docutils literal notranslate"><span class="pre">unsteady2d.cas</span></code> when the inflow carries a varying series, and
+<code class="docutils literal notranslate"><span class="pre">unsteady2d.cas</span></code> when the inflow has a varying series, and
 <a class="reference internal" href="#module-axqua.solvers.telemac.unsteady" title="axqua.solvers.telemac.unsteady"><code class="xref py py-mod docutils literal notranslate"><span class="pre">axqua.solvers.telemac.unsteady</span></code></a> writes the recommended one hotstarted from the steady
 result.</p>
 <p><em>turbulence_model</em> is the resolved TELEMAC model number (see
@@ -1977,7 +1988,7 @@ results file is renamed so the run does not clobber its hotstart input, and
 <code class="docutils literal notranslate"><span class="pre">DURATION</span></code> is capped at <em>duration</em> - the simulated time the initial run needed
 to reach a sustained boundary-flux balance (<code class="docutils literal notranslate"><span class="pre">flux_convergence.find_steady_window</span></code>).
 Everything else - notably the constant <code class="docutils literal notranslate"><span class="pre">PRESCRIBED</span> <span class="pre">FLOWRATES</span></code> /
-<code class="docutils literal notranslate"><span class="pre">PRESCRIBED</span> <span class="pre">ELEVATIONS</span></code> - is carried over unchanged, so the hotstart drives the
+<code class="docutils literal notranslate"><span class="pre">PRESCRIBED</span> <span class="pre">ELEVATIONS</span></code> - is kept unchanged, so the hotstart drives the
 same steady Q and downstream H as the initial run. <em>results_name</em> names the
 results file (default <code class="docutils literal notranslate"><span class="pre">&lt;results</span> <span class="pre">stem&gt;-hotstart.slf</span></code>).</p>
 <dl class="field-list simple">
@@ -2080,7 +2091,7 @@ results file (default <code class="docutils literal notranslate"><span class="pr
 
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.solvers.telemac.steering.gaia_cas_lines">
-<span class="sig-prename descclassname"><span class="pre">axqua.solvers.telemac.steering.</span></span><span class="sig-name descname"><span class="pre">gaia_cas_lines</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/telemac/steering.html#gaia_cas_lines"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.telemac.steering.gaia_cas_lines" title="Lien vers cette définition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">axqua.solvers.telemac.steering.</span></span><span class="sig-name descname"><span class="pre">gaia_cas_lines</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_concentration</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/telemac/steering.html#gaia_cas_lines"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.telemac.steering.gaia_cas_lines" title="Lien vers cette définition"></a></dt>
 <dd><p>The lines of the GAIA steering file (bedload and/or suspended load + bed processes), or None where sediment transport is off.</p>
 <p>Emits a structurally valid GAIA <code class="docutils literal notranslate"><span class="pre">.cas</span></code> - referencing the same <code class="docutils literal notranslate"><span class="pre">GEOMETRY</span> <span class="pre">FILE</span></code>
 and <code class="docutils literal notranslate"><span class="pre">BOUNDARY</span> <span class="pre">CONDITIONS</span> <span class="pre">FILE</span></code> as the coupled hydrodynamic run (GAIA needs both
@@ -2104,11 +2115,13 @@ bends; <code class="docutils literal notranslate"><span class="pre">NUMBER</span
 Sediment-transport tuning is otherwise left to the user / calibration (e.g. the
 Shields parameters or class diameters perturbed by HydroBayesCal via <code class="docutils literal notranslate"><span class="pre">gaia*</span></code>).</p>
 <p><em>start_file</em> names the file of the bed of every node (<code class="xref py py-mod docutils literal notranslate"><span class="pre">axqua.solvers.telemac.gaia_bed</span></code>, the soil zones of a hydrology case); GAIA then takes the thickness, the masses and the cohesive parameters of its layers from it instead of from the layer keywords.</p>
+<p><em>initial_concentration</em> (kg/m3) is the suspended sediment the water holds at the start, the first value of the inflow’s series in a hydrograph run: the steady result it starts from contains none, and a model of clear water would first have to fill with sediment from the inflow.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>cfg</strong> (<a class="reference internal" href="configuration.html#axqua.config.Config" title="axqua.config.Config"><em>Config</em></a>)</p></li>
 <li><p><strong>start_file</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>initial_concentration</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)"><em>float</em></a><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
@@ -2119,13 +2132,14 @@ Shields parameters or class diameters perturbed by HydroBayesCal via <code class
 
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.solvers.telemac.steering.write_gaia_cas">
-<span class="sig-prename descclassname"><span class="pre">axqua.solvers.telemac.steering.</span></span><span class="sig-name descname"><span class="pre">write_gaia_cas</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/telemac/steering.html#write_gaia_cas"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.telemac.steering.write_gaia_cas" title="Lien vers cette définition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">axqua.solvers.telemac.steering.</span></span><span class="sig-name descname"><span class="pre">write_gaia_cas</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_concentration</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/telemac/steering.html#write_gaia_cas"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.telemac.steering.write_gaia_cas" title="Lien vers cette définition"></a></dt>
 <dd><p>Write the GAIA steering file of <a class="reference internal" href="#axqua.solvers.telemac.steering.gaia_cas_lines" title="axqua.solvers.telemac.steering.gaia_cas_lines"><code class="xref py py-func docutils literal notranslate"><span class="pre">gaia_cas_lines()</span></code></a>; None where sediment transport is off.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>cfg</strong> (<a class="reference internal" href="configuration.html#axqua.config.Config" title="axqua.config.Config"><em>Config</em></a>)</p></li>
 <li><p><strong>start_file</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>initial_concentration</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)"><em>float</em></a><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
@@ -2167,7 +2181,7 @@ its flux balance could not be judged at all:</p>
 </div>
 <p>Three things differ and each is handled explicitly. (1) There is no
 <code class="docutils literal notranslate"><span class="pre">VOLUME</span> <span class="pre">IN</span> <span class="pre">THE</span> <span class="pre">DOMAIN</span></code> line; the domain volume is <code class="docutils literal notranslate"><span class="pre">VOLUME</span> <span class="pre">AT</span> <span class="pre">THE</span> <span class="pre">PRESENT</span> <span class="pre">TIME</span>
-<span class="pre">STEP</span></code>. (2) <strong>The block carries no time.</strong> TELEMAC-3D prints it only in the
+<span class="pre">STEP</span></code>. (2) <strong>The block has no time.</strong> TELEMAC-3D prints it only in the
 <code class="docutils literal notranslate"><span class="pre">ITERATION</span> <span class="pre">...</span> <span class="pre">TIME</span> <span class="pre">...</span> <span class="pre">(</span> <span class="pre">N</span> <span class="pre">S)</span></code> header that immediately precedes the block, so that
 header’s time is attached to the block that follows it - still a single-pass
 association made while reading, not two sequences zipped afterwards, so it cannot
@@ -2196,7 +2210,7 @@ so a listing truncated mid-block by a crash or a still-running job yields the
 blocks written so far instead of raising.</p></li>
 </ul>
 <p>Parallel runs write one main listing plus a <code class="docutils literal notranslate"><span class="pre">*_p0000N.sortie</span></code> per processor; only
-the main one carries the merged balance. <a class="reference internal" href="#axqua.solvers.telemac.sortie.latest_sortie" title="axqua.solvers.telemac.sortie.latest_sortie"><code class="xref py py-func docutils literal notranslate"><span class="pre">latest_sortie()</span></code></a> returns it.</p>
+the main one contains the merged balance. <a class="reference internal" href="#axqua.solvers.telemac.sortie.latest_sortie" title="axqua.solvers.telemac.sortie.latest_sortie"><code class="xref py py-func docutils literal notranslate"><span class="pre">latest_sortie()</span></code></a> returns it.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="axqua.solvers.telemac.sortie.Sortie">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">axqua.solvers.telemac.sortie.</span></span><span class="sig-name descname"><span class="pre">Sortie</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">study</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exec_seconds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iteration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">volume</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fluxes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">volume_error</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dimension</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'2d'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">liquid_boundaries</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/telemac/sortie.html#Sortie"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.telemac.sortie.Sortie" title="Lien vers cette définition"></a></dt>
@@ -2331,7 +2345,7 @@ fixed time step: <code class="docutils literal notranslate"><span class="pre">LI
 <dt class="sig sig-object py" id="axqua.solvers.telemac.sortie.read_sortie">
 <span class="sig-prename descclassname"><span class="pre">axqua.solvers.telemac.sortie.</span></span><span class="sig-name descname"><span class="pre">read_sortie</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/telemac/sortie.html#read_sortie"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.telemac.sortie.read_sortie" title="Lien vers cette définition"></a></dt>
 <dd><p>Parse the water-volume balance history out of a <code class="docutils literal notranslate"><span class="pre">.sortie</span></code> listing.</p>
-<p>Reads both the TELEMAC-2D and the TELEMAC-3D balance block (see the module docstring); which one a listing carried is reported as <a class="reference internal" href="#axqua.solvers.telemac.sortie.Sortie.dimension" title="axqua.solvers.telemac.sortie.Sortie.dimension"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Sortie.dimension</span></code></a>.</p>
+<p>Reads both the TELEMAC-2D and the TELEMAC-3D balance block (see the module docstring); which one a listing contained is reported as <a class="reference internal" href="#axqua.solvers.telemac.sortie.Sortie.dimension" title="axqua.solvers.telemac.sortie.Sortie.dimension"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Sortie.dimension</span></code></a>.</p>
 <p>Raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(dans Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a> when the listing holds no complete balance block - normally because the run was launched without <code class="docutils literal notranslate"><span class="pre">-s</span></code> or without <code class="docutils literal notranslate"><span class="pre">PRINTING</span> <span class="pre">CUMULATED</span> <span class="pre">FLOWRATES</span> <span class="pre">:</span> <span class="pre">YES</span></code>. Blocks without any boundary flux are complete only when the listing itself says the run had no liquid boundary (a closed catchment of the hydrology mode): the domain of that run decides, not the case as it is built now.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
@@ -2348,7 +2362,7 @@ fixed time step: <code class="docutils literal notranslate"><span class="pre">LI
 <span class="sig-prename descclassname"><span class="pre">axqua.solvers.telemac.sortie.</span></span><span class="sig-name descname"><span class="pre">latest_sortie</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cas_name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/telemac/sortie.html#latest_sortie"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.telemac.sortie.latest_sortie" title="Lien vers cette définition"></a></dt>
 <dd><p>Newest <strong>main</strong> listing for <em>cas_name</em> in <em>model_dir</em>.</p>
 <p>TELEMAC names it <code class="docutils literal notranslate"><span class="pre">&lt;cas&gt;_&lt;YYYY-MM-DD-HHhMMminSSs&gt;.sortie</span></code>; a parallel run adds a
-<code class="docutils literal notranslate"><span class="pre">_p0000N</span></code> copy per processor, which carries only that subdomain’s balance and
+<code class="docutils literal notranslate"><span class="pre">_p0000N</span></code> copy per processor, which contains only that subdomain’s balance and
 is skipped here.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
@@ -2511,7 +2525,7 @@ GAIA run stayed mass-conservative.</p>
 <span class="sig-prename descclassname"><span class="pre">axqua.solvers.telemac.sortie.</span></span><span class="sig-name descname"><span class="pre">tracer_mass_profile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/telemac/sortie.html#tracer_mass_profile"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.telemac.sortie.tracer_mass_profile" title="Lien vers cette définition"></a></dt>
 <dd><p>Tracer mass balance per tracer over the run.</p>
 <p>Returns <code class="docutils literal notranslate"><span class="pre">{tracer_number:</span> <span class="pre">{&quot;total&quot;:</span> <span class="pre">array,</span> <span class="pre">&quot;error&quot;:</span> <span class="pre">array}}</span></code>, one entry per
-listing printout. GAIA carries suspended sediment as TELEMAC tracers, so this is
+listing printout. GAIA computes suspended sediment as TELEMAC tracers, so this is
 how a suspended-load run is mass-checked. The listing’s <code class="docutils literal notranslate"><span class="pre">WATER</span></code> balance block
 uses the same wording and is skipped.</p>
 <dl class="field-list simple">
@@ -2904,7 +2918,7 @@ package (see the module docstring).</p>
 <p>A steady run can balance its boundary fluxes perfectly and still be wrong about
 <em>where</em> the water is. The two failure modes this module measures are:</p>
 <p><strong>Stagnant film.</strong> A 2D model has neither infiltration nor evaporation, so any water
-that ends up somewhere the flow cannot carry it away from stays there for the rest of
+that ends up somewhere the flow cannot transport it away from stays there for the rest of
 the run. That happens when the initial condition seeds a water surface above the one
 the run converges to: the excess drains only where it can flow, and on flat ground
 over coarse gravel it stops as a one-to-five-centimetre immobile film. The film does
@@ -3272,7 +3286,7 @@ than per point (<a class="reference internal" href="workflow.html#module-axqua.l
 <dt class="sig sig-object py" id="axqua.solvers.telemac.sections.write_line_discharges">
 <span class="sig-prename descclassname"><span class="pre">axqua.solvers.telemac.sections.</span></span><span class="sig-name descname"><span class="pre">write_line_discharges</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">results</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lines</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">geometry</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name_field</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crs_epsg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Baffle</span> <span class="pre">Name'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">discharge_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'discharge</span> <span class="pre">(m3/s)'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/solvers/telemac/sections.html#write_line_discharges"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.solvers.telemac.sections.write_line_discharges" title="Lien vers cette définition"></a></dt>
 <dd><p>Extract the section discharges and write the two-column CSV to <em>out</em>.</p>
-<p>The CSV carries exactly the section name and its discharge in m3/s; the full
+<p>The CSV has exactly the section name and its discharge in m3/s; the full
 table (wetted width, mean depth, mean velocity) is returned for logging.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
@@ -3664,7 +3678,7 @@ setups as <code class="docutils literal notranslate"><span class="pre">{&quot;hy
 hydrostatic solver), constant in-file Q/H, marching <em>hydrostatic_steps</em>
 (default <code class="xref py py-data docutils literal notranslate"><span class="pre">HYDROSTATIC_N_STEPS</span></code>) fixed steps with a short listing period
 (<em>hydrostatic_listing</em>, default <code class="xref py py-data docutils literal notranslate"><span class="pre">HYDROSTATIC_LISTING_PERIOD</span></code>) so the
-sortie carries enough <code class="docutils literal notranslate"><span class="pre">FLUX</span> <span class="pre">BOUNDARY</span></code> printouts to check <strong>when the boundary
+sortie contains enough <code class="docutils literal notranslate"><span class="pre">FLUX</span> <span class="pre">BOUNDARY</span></code> printouts to check <strong>when the boundary
 fluxes converge</strong> in a steady telemac3d run.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">hotstart3d_hydrodyn.cas</span></code> - the steady <strong>non-hydrostatic</strong> run with the same
 in-file prescribed Q (inflow) and H (outflow).</p></li>
@@ -4210,7 +4224,7 @@ meters or so that surface is planar to within a few centimeters, so it is repres
 here as</p>
 <div class="math notranslate nohighlight">
 \[z_{wt}(x, y) = c_0 + c_x (x - x_0) + c_y (y - y_0)\]</div>
-<p>fitted by least squares through sample points along the internal lines, each carrying
+<p>fitted by least squares through sample points along the internal lines, each with
 its own water level.</p>
 <p>Two consumers need it, and they need it to agree:</p>
 <ul class="simple">

@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/de/_modules/axqua/solvers/openfoam/mesh.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=6c193661"></script>
+      <script src="../../../../_static/documentation_options.js?v=5be1bc0b"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -183,23 +183,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#finite-elements-and-finite-volumes">Finite Elemente und endliche Volumen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#the-finite-volume-scheme">Das endliche Volumensystem</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC veröffentlicht und das gepatchte TELEMAC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#turbulence-models-in-finite-volumes">Turbulenzmodelle in endlichen Volumina</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#wall-friction-in-finite-volumes">Wandreibung in endlichen Volumina</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#d-and-3d">2D und 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#finite-volumes-on-the-gpu">Finite Volumen auf der GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#hydrology-mode">Hydrologischer Modus</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#green-ampt-infiltration">Grün-Ampt-Infiltration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#finite-volumes-fv-extensions">Finite Volumen (FV) Erweiterungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../engines/telemac.html#hydrology-green-ampt-extensions">Hydrologie / Green-Ampt Erweiterungen</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../engines/openfoam.html">OpenFOAM</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#a-mesh-that-follows-the-riverbed">Ein Rechennetz, das der Flusssohle folgt</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#inflow-and-outflow-boundaries">Zufluss und Ausflussränder</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">Der Ausfluss mit Abflusskurve des BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#baw-stage-discharge-outflow">BAW Ausfluss mit Abflusskurve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#the-rigid-lid">Der starre Deckel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#olsen-s-sediment-solvers">Olsens Sediment Solver</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#openfoam-releases">OpenFOAM veröffentlicht</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#interfoam-on-the-gpu">interFoam auf der GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#interfoam-on-gpus">interFoam auf GPUs</a></li>
 </ul>
 </li>
 </ul>
@@ -786,7 +782,7 @@
 <span class="sd">        Read off the mesh that was actually built rather than listed as a constant,</span>
 <span class="sd">        because `structures` exists only when the case has solid structures to blank.</span>
 <span class="sd">        The top patch is excluded even under a rigid lid, where it IS a wall: an</span>
-<span class="sd">        air-water interface carries negligible shear, so it takes slip.</span>
+<span class="sd">        air-water interface transmits negligible shear, so it takes slip.</span>
 <span class="sd">        """</span>
         <span class="n">top</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">top_patch</span>
         <span class="k">return</span> <span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">polymesh</span><span class="o">.</span><span class="n">patches</span>
@@ -1295,7 +1291,7 @@
 <span class="sd">    * **``lid: follow`` with a 2D seed** - a freeboard above that same surface, then</span>
 <span class="sd">      smoothed, so most air cells never exist but the surface can still move;</span>
 <span class="sd">    * **``lid: flat``, or no seed at all** - a horizontal plane over the whole reach,</span>
-<span class="sd">      which is correct and carries the full air column;</span>
+<span class="sd">      which is correct and contains the full air column;</span>
 <span class="sd">    * **``lid_elevation``** - pinned where the case says, in any mode.</span>
 
 <span class="sd">    The floor keeps the column from closing onto the bed: ``min_water_depth`` under a</span>
@@ -1339,7 +1335,7 @@
 <span class="w">    </span><span class="sd">"""Sigma layers per column, after the rigid-lid roughness check.</span>
 
 <span class="sd">    Under a rigid lid the layers span the WATER only (isar: 0.2-1.0 m), not water plus</span>
-<span class="sd">    freeboard (0.7-1.8 m), so a count carried over from a two-phase case gives cells</span>
+<span class="sd">    freeboard (0.7-1.8 m), so a count taken over from a two-phase case gives cells</span>
 <span class="sd">    three to four times thinner. Past a point they are thinner than the grains on the</span>
 <span class="sd">    bed - meaningless, and thin enough that the bed's variation within one plan cell</span>
 <span class="sd">    folds them, which ``checkMesh`` rejects as incorrectly oriented face pyramids.</span>
@@ -1404,7 +1400,7 @@
 <span class="w">    </span><span class="sd">"""*cfg*, with the sub-model's own liquid lines in place of the case's.</span>
 
 <span class="sd">    A cropped OpenFOAM domain no longer touches the boundaries the reach enters and</span>
-<span class="sd">    leaves by, so it carries its own - swapped in here rather than in the case config,</span>
+<span class="sd">    leaves by, so it has its own - swapped in here rather than in the case config,</span>
 <span class="sd">    which the 2D run is converged against.</span>
 <span class="sd">    """</span>
     <span class="n">override</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam</span><span class="p">,</span> <span class="s2">"liquid_boundaries"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>

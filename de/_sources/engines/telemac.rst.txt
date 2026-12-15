@@ -3,7 +3,7 @@
 TELEMAC
 =======
 
-aXqua runs TELEMAC-2D for every river case and TELEMAC-3D where the vertical distribution of the velocity matters. The sequence of the runs is explained in :ref:`warm-up-concept`, the settings of a run in :ref:`help-hydraulics-telemac`. This page explains the numerical methods that aXqua selects in TELEMAC, the changes that aXqua makes to TELEMAC (the patched TELEMAC, installed by default), and the computation on a graphics processor (GPU).
+aXqua runs TELEMAC-2D for every river case and TELEMAC-3D where the vertical distribution of the velocity matters. The sequence of the runs is explained in :ref:`warm-up-concept`, the settings of a run in :ref:`help-hydraulics-telemac`. This page explains the numerical methods that aXqua selects in TELEMAC, the changes that aXqua makes to TELEMAC (the patched TELEMAC, installed by default), and the computation on a graphics processing unit (GPU). The extensions of aXqua are grouped in two sections: :ref:`engines-telemac-fv-extensions` and :ref:`engines-telemac-hydrology-extensions`.
 
 .. _engines-telemac-fv:
 
@@ -31,7 +31,7 @@ With finite volumes, aXqua writes these keywords (the setting of the case in bra
      - the HLLC Riemann solver
    * - ``FINITE VOLUME SCHEME SPACE ORDER : 2`` (``hydrodynamics.fv_space_order``)
      - the MUSCL reconstruction with slope limiters
-   * - ``VARIABLE TIME-STEP : YES`` and ``DESIRED COURANT NUMBER : 0.3`` (``hydrodynamics.desired_courant``)
+   * - ``VARIABLE TIME-STEP : YES`` and ``DESIRED COURANT NUMBER : 0.7`` (``hydrodynamics.desired_courant``)
      - the time step follows the Courant number
    * - ``TURBULENCE MODEL`` (``hydrodynamics.turbulence_model``, chosen from the mesh and the depth by default)
      - any model with the patched TELEMAC; model 1 with TELEMAC as released
@@ -42,7 +42,7 @@ All other keywords of the finite volumes keep the defaults of TELEMAC, which are
 
 **Computing time.** The finite volumes are explicit in time: their time step follows the Courant number of the flow velocity plus the celerity of a surface wave, on the cells around each node, while the time step of the finite elements follows the flow velocity alone. On a shallow reach with a mesh of about 1 m, the finite volumes therefore take many more time steps for the same simulated time.
 
-On the Isar example (about 26,500 nodes, smallest triangle height 0.42 m, k-epsilon model), the time step of the finite volumes stays at 0.023 s for the whole run. A steady run over 6000 s of simulated time took 66 minutes on 8 processor cores of a laptop, against 7 minutes with finite elements on the same computer. Inflow and outflow balanced to 0.1 % after 3100 s (finite volumes) and 3900 s (finite elements) of simulated time. At the 25 calibration verticals that are wet in both runs, the velocities of the two methods differ by 0.07 m/s on average and by 0.25 m/s at most. The Isar example computes with finite volumes since aXqua 1.8.0. Its calibration with 12 such simulations took 11 hours on the same laptop and gave the same roughness values as with finite elements (0.28 m and 0.30 m). In its validation against the other flow situation, the mean differences between model and measurements differ from those of the finite elements by less than 0.01 m/s for the velocity and by 0.01 m for the water depth. The guide of the example explains how to run it with finite elements in less than an hour. On the GPU of the same laptop, the run took 61 minutes on one process (:ref:`engines-telemac-gpu`).
+On the Isar example (about 26,500 nodes, smallest triangle height 0.42 m, k-epsilon model), the time step of the finite volumes stays at 0.023 s for the whole run. A steady run over 6000 s of simulated time took 66 minutes on 8 processor cores of a laptop, against 7 minutes with finite elements on the same computer. Inflow and outflow balanced to 0.1 % after 3100 s (finite volumes) and 3900 s (finite elements) of simulated time. At the 25 calibration verticals that are wet in both runs, the velocities of the two methods differ by 0.07 m/s on average and by 0.25 m/s at most. The Isar example computes with finite volumes since aXqua 1.8.0. Its calibration with 12 such simulations took 11 hours on the same laptop and gave the same roughness values as with finite elements (0.28 m and 0.30 m). In its validation against the other flow situation, the mean differences between model and measurements differ from those of the finite elements by less than 0.01 m/s for the velocity and by 0.01 m for the water depth. The guide of the example explains how to run it with finite elements in less than an hour. With its GPU, the same laptop took 61 minutes on one process (:ref:`engines-telemac-gpu`).
 
 .. _engines-telemac-fv-scheme:
 
@@ -53,7 +53,7 @@ This section describes what TELEMAC-2D computes in one time step of the finite v
 
 **Dual cells.** The finite volumes of TELEMAC are vertex-centered: the unknowns (the water depth :math:`h` and the discharges per unit width :math:`hu` and :math:`hv`) belong to the nodes of the triangular mesh, and each node owns a dual cell. The dual cell is bounded by the lines that join the centers of gravity of the triangles around the node with the midpoints of their edges. The flux across the common boundary of two dual cells is computed once per edge of the mesh (TELEMAC calls an edge a segment) from the states on both sides. For this reason, the mesh that aXqua writes serves both methods unchanged.
 
-**Fluxes: the HLLC Riemann solver.** ``FINITE VOLUME SCHEME : 5`` computes the flux of water and momentum across each edge with the HLLC solver (Toro et al. 1994). It approximates the waves that leave the edge by a slow and a fast surface wave and, between them, the contact wave that carries the velocity along the edge and any tracer. Keeping the contact wave matters in a river, where the velocity parallel to an edge often changes across it, for instance between the channel and a bank. TELEMAC offers further schemes (0 Roe, 1 kinetic, 3 Zokagoa, 4 Tchamen, 6 WAF); aXqua uses HLLC, which is also the only scheme of the GPU kernels (:ref:`engines-telemac-gpu`).
+**Fluxes: the HLLC Riemann solver.** ``FINITE VOLUME SCHEME : 5`` computes the flux of water and momentum across each edge with the HLLC solver (Toro et al. 1994). It approximates the waves that leave the edge by a slow and a fast surface wave and, between them, the contact wave, across which the velocity along the edge and any tracer change. Keeping the contact wave matters in a river, where the velocity parallel to an edge often changes across it, for instance between the channel and a bank. TELEMAC offers further schemes (0 Roe, 1 kinetic, 3 Zokagoa, 4 Tchamen, 6 WAF); aXqua uses HLLC, which is also the only scheme with kernels for GPUs (:ref:`engines-telemac-gpu`).
 
 **Hydrostatic reconstruction.** A bed that changes between two neighbor nodes exerts a pressure force that a flux computed from the two depths alone would not balance: water at rest over an uneven bed would start to move. The hydrostatic reconstruction compares the water levels on both sides of an edge and reconstructs the depths there relative to the higher of the two bed elevations, which keeps a lake at rest exactly at rest and keeps every depth positive. ``OPTION OF THE HYDROSTATIC RECONSTRUCTION`` selects the method: 1 (the default, used for river cases) after Audusse et al. (2004), and 2 after Chen and Noelle (2017), which aXqua writes in the hydrology mode (:ref:`engines-telemac-hydrology`).
 
@@ -65,16 +65,34 @@ This section describes what TELEMAC-2D computes in one time step of the finite v
 
    \Delta t = C \, \frac{d}{\sqrt{g h} + |\mathbf{u}|}, \qquad d = \frac{A}{L},
 
-where :math:`C` is ``DESIRED COURANT NUMBER`` (``hydrodynamics.desired_courant``, 0.3 in aXqua; TELEMAC's default is 1), :math:`A` the area of the dual cell, :math:`L` the length of its boundary, :math:`g` the gravitational acceleration, :math:`h` the water depth and :math:`\mathbf{u}` the velocity. ``TIME STEP`` is then only the first and the largest time step. In a parallel run, all processes take the smallest time step of all of them. Diffusion adds a second condition, that of Fourier, from the viscosity and the size of the cells: with a turbulence model, the eddy viscosity often decides the time step in the wake of a structure. For Elder's model, the largest eigenvalue of its viscosity tensor is used, and for the Spalart-Allmaras model the diffusivity of its variable, :math:`1.5(\nu + \tilde\nu)`, which can exceed the eddy viscosity.
+where :math:`C` is ``DESIRED COURANT NUMBER`` (``hydrodynamics.desired_courant``; TELEMAC's default is 1), :math:`A` the area of the dual cell, :math:`L` the length of its boundary, :math:`g` the gravitational acceleration, :math:`h` the water depth and :math:`\mathbf{u}` the velocity. ``TIME STEP`` is then only the first and the largest time step. In a parallel run, all processes take the smallest time step of all of them. Diffusion adds a second condition, that of Fourier, from the viscosity and the size of the cells: with a turbulence model, the eddy viscosity often decides the time step in the wake of a structure. For Elder's model, the largest eigenvalue of its viscosity tensor is used, and for the Spalart-Allmaras model the diffusivity of its variable, :math:`1.5(\nu + \tilde\nu)`, which can exceed the eddy viscosity.
+
+**Courant number.** A case that does not set ``hydrodynamics.desired_courant`` runs the finite volumes at 0.7 and the finite elements at 0.3. TELEMAC's user manual recommends 0.9 for the finite volumes, and 0.7 keeps a margin below it. Because the time step is proportional to the Courant number, 0.7 takes 2.3 times fewer time steps than 0.3: on the Inn reach KB15 (128,000 nodes, 16 processes), the time step was 0.0057 s at 0.3 and 0.017 s at 0.9. Until version 1.8.1, aXqua wrote 0.3 for both kernels; a case that names its value keeps it.
 
 **Order in time.** ``FINITE VOLUME SCHEME TIME ORDER`` is 1 by default (explicit Euler), and aXqua leaves it there. A second order in time (2, a Newmark scheme with ``NEWMARK TIME INTEGRATION COEFFICIENT``) is available in TELEMAC; it halves the time step from the second step on.
 
 **Diffusion and sources.** The viscous and turbulent diffusion of the velocity is computed with ``FINITE VOLUME SCHEME FOR VELOCITY DIFFUSION : 1`` (explicit P1 finite elements on the same mesh, the default; 2 and 3 are two-point fluxes). The bed friction is treated semi-implicitly, cell by cell, which keeps a thin film of water on a rough bed stable. The wall friction of the patched TELEMAC is treated in the same way (:ref:`engines-telemac-fv-wall`).
 
+.. _engines-telemac-2d3d:
+
+2D and 3D
+---------
+
+A TELEMAC-3D run of aXqua always starts from the steady TELEMAC-2D result of the same case (:ref:`hydraulics-hotstarts`): the 3D mesh is the 2D mesh extruded into horizontal layers that follow the riverbed and the water surface (sigma layers), and the 2D water depth and velocity fill it at the start. The 3D run therefore only has to develop the vertical velocity profile, not fill the reach. The number of layers is checked with the vertical convergence study in the same way as the mesh with the mesh convergence study.
+
+TELEMAC-3D of v9.1 computes only with finite elements, and aXqua writes finite elements for every TELEMAC-3D run. The multilayer finite volumes of the branch of aXqua are described in :ref:`engines-telemac-fv-3d`.
+
+.. _engines-telemac-fv-extensions:
+
+Finite volumes (FV) extensions
+------------------------------
+
+aXqua extends the finite volumes of TELEMAC. The first part below explains how the extensions reach a computer (the patched TELEMAC); each further part describes one extension: every turbulence model, the wall friction, multilayer finite volumes for TELEMAC-3D, and the computation on graphics processing units (GPUs).
+
 .. _engines-telemac-fv-patched:
 
 TELEMAC as released and the patched TELEMAC
--------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 TELEMAC v9.1 as released limits its finite volumes in two ways that matter for a river:
 
@@ -85,17 +103,17 @@ TELEMAC v9.1 as released limits its finite volumes in two ways that matter for a
 
 #. The k-epsilon model in finite volumes from the development branch of TELEMAC (planned for its release 9.2), with four corrections of the same branch: memory accesses beyond the arrays and divisions by zero of the Roe scheme on dry cells, the boundary conditions and the dimensions of the k-epsilon sources, the assembly of the tracer fluxes at the boundary in parallel runs and the reductions of the mass balance, and a cleanup of the allocations of the finite volumes.
 #. Elder's model, Smagorinsky's model, the mixing length model and the Spalart-Allmaras model in finite volumes, written by aXqua (:ref:`engines-telemac-fv-turbulence`).
-#. The kernels for the GPU (:ref:`engines-telemac-gpu`).
+#. The kernels for GPUs (:ref:`engines-telemac-gpu`).
 #. The wall friction in finite volumes (:ref:`engines-telemac-fv-wall`).
 #. A correction of TELEMAC-3D that also concerns the finite elements: the friction on lateral boundaries (``TBORD``) took the velocity of another node than the wall node in parallel runs, so that the wall friction of TELEMAC-3D depended on the partition of the mesh. It now takes the wall node, and a parallel run equals the sequential one.
 #. A correction of the tracer transport of the finite volumes in parallel runs (``FLUX_TRAC``): the limiter term of an edge on the interface between two parts of the mesh was counted twice. Because k and epsilon are transported like tracers, this correction also concerns the k-epsilon model.
 
-**How aXqua recognizes the patched TELEMAC.** aXqua reads the source file ``sources/telemac2d/telemac2d_fv.F`` of the installation that a run uses, without starting TELEMAC. If the file carries the mark of the wall friction of the patch and lacks the refusal of TELEMAC as released, aXqua writes the turbulence model of the case and the wall friction keywords with finite volumes. Otherwise, for example for a TELEMAC built elsewhere or with missing sources, it writes model 1 and no wall friction, as for TELEMAC as released. The listing of a run therefore never stops because of a keyword that the installation cannot handle.
+**How aXqua recognizes the patched TELEMAC.** aXqua reads the source file ``sources/telemac2d/telemac2d_fv.F`` of the installation that a run uses, without starting TELEMAC. If the file contains the mark of the wall friction of the patch and lacks the refusal of TELEMAC as released, aXqua writes the turbulence model of the case and the wall friction keywords with finite volumes. Otherwise, for example for a TELEMAC built elsewhere or with missing sources, it writes model 1 and no wall friction, as for TELEMAC as released. The listing of a run therefore never stops because of a keyword that the installation cannot handle.
 
 .. _engines-telemac-fv-turbulence:
 
 Turbulence models in finite volumes
------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 A depth-averaged model never resolves eddies smaller than the depth: they are three-dimensional, and the turbulence that the bed generates is always modeled. By default, aXqua chooses the model from the size of the channel cells and the depth (:ref:`help-hydraulics-telemac`): k-epsilon on meshes coarser than about one depth, Smagorinsky's model (depth-averaged large-eddy simulation) on finer meshes, and a constant viscosity in the hydrology mode. ``hydrodynamics.turbulence_model`` selects a model explicitly. In the patched TELEMAC, every model of TELEMAC-2D works with finite volumes:
 
@@ -125,7 +143,7 @@ A depth-averaged model never resolves eddies smaller than the depth: they are th
 .. _engines-telemac-fv-wall:
 
 Wall friction in finite volumes
--------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The banks of a river and the side walls of a structure slow the flow down. In a depth-averaged model, this friction is an additional stress on the cells along the walls, which matters most in narrow channels, fishways and flumes. TELEMAC-2D computes it with a wall function (the wall model): it does not resolve the boundary layer at the wall, but assumes a logarithmic velocity profile between the wall and the first node and takes the wall shear stress from it.
 
@@ -138,48 +156,46 @@ The banks of a river and the side walls of a structure slow the flow down. In a 
 
 **Verification.** On a 200 m long and 4 m wide test channel, the rise of the water level that the wall friction causes differs by less than 0.4 cm between finite volumes and finite elements.
 
-.. _engines-telemac-2d3d:
+.. _engines-telemac-fv-3d:
 
-2D and 3D
----------
+Multilayer finite volumes in TELEMAC-3D
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-A TELEMAC-3D run of aXqua always starts from the steady TELEMAC-2D result of the same case (:ref:`hydraulics-hotstarts`): the 3D mesh is the 2D mesh extruded into horizontal layers that follow the riverbed and the water surface (sigma layers), and the 2D water depth and velocity fill it at the start. The 3D run therefore only has to develop the vertical velocity profile, not fill the reach. The number of layers is checked with the vertical convergence study in the same way as the mesh with the mesh convergence study.
-
-TELEMAC-3D of v9.1 computes only with finite elements. The branch ``axqua-fv`` adds a **multilayer finite-volume kernel for TELEMAC-3D** (keywords ``FINITE VOLUMES`` and ``DESIRED COURANT NUMBER``), written after Audusse, Bristeau, Perthame and Sainte-Marie (2011): the water column is cut into layers that exchange mass and momentum across their interfaces, and each layer is solved with the finite volumes of the 2D kernel, including the wall friction. On TELEMAC's test case gouttedo, it reproduces the 2D finite volumes of the same order exactly, and a run on three processes equals the sequential run. It is hydrostatic and first order in space. Its numerical viscosity is therefore large wherever lateral shear matters, so a second-order reconstruction and the non-hydrostatic pressure correction come next. This kernel is not part of the patch that the installer applies.
+The branch ``axqua-fv`` of aXqua adds a **multilayer finite-volume kernel for TELEMAC-3D** (keywords ``FINITE VOLUMES`` and ``DESIRED COURANT NUMBER``), written after Audusse, Bristeau, Perthame and Sainte-Marie (2011): the water column is cut into layers that exchange mass and momentum across their interfaces, and each layer is solved with the finite volumes of the 2D kernel, including the wall friction. On TELEMAC's test case gouttedo, it reproduces the 2D finite volumes of the same order exactly, and a run on three processes equals the sequential run. It is hydrostatic and first order in space. Its numerical viscosity is therefore large wherever lateral shear matters, so a second-order reconstruction and the non-hydrostatic pressure correction come next. This kernel is not part of the patch that the installer applies.
 
 The 3D finite volumes are not yet available from aXqua: aXqua writes finite elements for every TELEMAC-3D run.
 
 .. _engines-telemac-gpu:
 
-Finite volumes on the GPU
--------------------------
+Finite volumes on GPUs
+~~~~~~~~~~~~~~~~~~~~~~
 
-The patched TELEMAC can compute the most expensive parts of a finite-volume time step on a graphics processor (GPU). This section explains what runs there, how to install and select it, and what was measured.
+The patched TELEMAC can compute the most expensive parts of a finite-volume time step on a graphics processing unit (GPU). This section explains what runs there, how to install and select it, and what was measured.
 
-**What runs on the GPU.** Three kernels replace the routines of the processor:
+**What runs on a GPU.** Three kernels replace the routines of the processor:
 
 * the HLLC fluxes with the hydrostatic reconstruction of Audusse et al. (2004), computed per edge;
 * the MUSCL reconstruction with its limiters and its time step limit;
 * the transport of tracers and of k and epsilon (``FLUX_TRAC``).
 
-On the Isar example with k-epsilon, these three parts take four fifths of the computing time of a time step. The kernels loop over the edges instead of the triangles, so that every edge is one independent task for the GPU. The mesh, the reconstruction and the fluxes stay in the memory of the GPU from one step to the next, because copying them in each step would take longer than computing them: only the water depth and the velocity go to the GPU in each step, and only what the processor needs afterwards comes back. The rest of the step (diffusion, bed and wall friction, the turbulence sources, the update of the water depth) stays on the processor for now.
+On the Isar example with k-epsilon, these three parts take four fifths of the computing time of a time step. The kernels loop over the edges instead of the triangles, so that every edge is one independent task for a GPU. The mesh, the reconstruction and the fluxes stay in GPU memory from one step to the next, because copying them in each step would take longer than computing them: only the water depth and the velocity go to GPU memory in each step, and only what the processor needs afterwards comes back. The rest of the step (diffusion, bed and wall friction, the turbulence sources, the update of the water depth) stays on the processor for now.
 
-**One source code for NVIDIA and AMD.** The kernels are written with OpenMP offloading, so one source code compiles for NVIDIA GPUs (with nvfortran of the NVIDIA HPC SDK) and for AMD GPUs (with amdflang of AMD). Compiled without OpenMP, the same code runs on the processor, which is how it is tested with any compiler. Neither compiler needs administrator rights: both can be unpacked into a folder of the user, which the wizard *Compiler for the GPU* does (:ref:`Compiler for the GPU <install-gpu-compiler>`). The installation for the GPU is a second build of the patched TELEMAC beside the one for the processor, with its own environment script (``configs/pysource.<system>-gpu.sh``), which the installer of aXqua makes when it finds a graphics card and its compiler (:ref:`TELEMAC for the graphics card <install-telemac-gpu>`).
+**One source code for NVIDIA and AMD.** The kernels are written with OpenMP offloading, so one source code compiles for NVIDIA GPUs (with nvfortran of the NVIDIA HPC SDK) and for AMD GPUs (with amdflang of AMD). Compiled without OpenMP, the same code runs on the processor, which is how it is tested with any compiler. Neither compiler needs administrator rights: both can be unpacked into a folder of the user, which the wizard *Compiler for the GPU* does (:ref:`Compiler for the GPU <install-gpu-compiler>`). The installation for GPUs is a second build of the patched TELEMAC beside the one for the processor, with its own environment script (``configs/pysource.<system>-gpu.sh``), which the installer of aXqua makes when it finds a graphics card and its compiler (:ref:`TELEMAC for the graphics card <install-telemac-gpu>`).
 
 **When the kernels switch themselves on.** At the start of a run, the kernels check three conditions and write their decision into the listing (lines beginning with ``FV_GPU:``):
 
 #. **A GPU is found** by OpenMP. Otherwise the original routines of the processor run, and the listing says nothing.
-#. **The scheme is HLLC with the first hydrostatic reconstruction** (``FINITE VOLUME SCHEME : 5``, ``OPTION OF THE HYDROSTATIC RECONSTRUCTION : 1``). The kernels share their arrays on the GPU, and only the flux kernel of this scheme exists: with the fluxes on the processor, the other kernels would read the fluxes of the previous step. Otherwise the listing says ``THE KERNELS NEED THE HLLC SCHEME (5) AND HYDROSTATIC RECONSTRUCTION 1: OFF``.
-#. **The run has one process.** A run on several processes splits the mesh into parts that exchange the values at their common edges in every step, and the copies kept on the GPU would miss that exchange. Otherwise the listing says ``... PROCESSES, THE KERNELS RUN ON ONE PROCESS ONLY: OFF``.
+#. **The scheme is HLLC with the first hydrostatic reconstruction** (``FINITE VOLUME SCHEME : 5``, ``OPTION OF THE HYDROSTATIC RECONSTRUCTION : 1``). The kernels share their arrays in GPU memory, and only the flux kernel of this scheme exists: with the fluxes on the processor, the other kernels would read the fluxes of the previous step. Otherwise the listing says ``THE KERNELS NEED THE HLLC SCHEME (5) AND HYDROSTATIC RECONSTRUCTION 1: OFF``.
+#. **The run has one process.** A run on several processes splits the mesh into parts that exchange the values at their common edges in every step, and the copies kept in GPU memory would miss that exchange. Otherwise the listing says ``... PROCESSES, THE KERNELS RUN ON ONE PROCESS ONLY: OFF``.
 
 When all three hold, the listing says ``FV_GPU: FINITE VOLUME KERNELS ON 1 GRAPHICS PROCESSOR(S)``. Two environment variables change the decision, for testing: ``AXQUA_FV_GPU=0`` switches the kernels off, and ``AXQUA_FV_GPU=host`` runs them on the processor even where a GPU is found (with nvfortran, ``OMP_TARGET_OFFLOAD=DISABLED`` is needed as well, which the listing says).
 
-**To compute a case on the GPU:**
+**To compute a case on a GPU:**
 
-#. Install TELEMAC with the installer of aXqua on a computer with an NVIDIA or AMD graphics card and its compiler: the installation enters the environment script of the build for the GPU in the profile of the computer as ``telemac_gpu``. For a TELEMAC built otherwise, bind its script there by hand (:doc:`../installation/plugin-setup`), or set ``telemac.gpu_pysource`` or the environment variable ``AXQUA_TELEMAC_GPU_PYSOURCE``.
+#. Install TELEMAC with the installer of aXqua on a computer with an NVIDIA or AMD graphics card and its compiler: the installation enters the environment script of the build for GPUs in the profile of the computer as ``telemac_gpu``. For a TELEMAC built otherwise, bind its script there by hand (:doc:`../installation/plugin-setup`), or set ``telemac.gpu_pysource`` or the environment variable ``AXQUA_TELEMAC_GPU_PYSOURCE``.
 #. Set ``telemac.device: gpu`` and ``hydrodynamics.finite_volumes: true`` in the case.
 
-Every TELEMAC run of the case then uses the installation for the GPU. A run of TELEMAC-2D in finite volumes with the HLLC scheme computes on one process with the kernels on the GPU, whatever number of processes the job or the profile names. Every other run (finite elements, TELEMAC-3D, the hydrology mode with its second hydrostatic reconstruction) keeps the processes of the job and computes on the processor cores of the same installation. The calibration with HydroBayesCal receives the same installation and the same number of processes. Jobs that compute on the GPU take turns, because two runs on one GPU share its memory.
+Every TELEMAC run of the case then uses the installation for GPUs. A run of TELEMAC-2D in finite volumes with the HLLC scheme computes on one process with the kernels on a GPU, whatever number of processes the job or the profile names. Every other run (finite elements, TELEMAC-3D, the hydrology mode with its second hydrostatic reconstruction) keeps the processes of the job and computes on the processor cores of the same installation. The calibration with HydroBayesCal receives the same installation and the same number of processes. Jobs that compute on a GPU take turns, because two runs on one GPU share its memory.
 
 **Measurements** on a laptop with an NVIDIA RTX 3060 Laptop GPU and 8 processor cores:
 
@@ -199,14 +215,21 @@ Every TELEMAC run of the case then uses the installation for the GPU. A run of T
      - 66 min on 8 processes
      - 61 min on one process
 
-The results of the GPU equal those of a run on one processor core: after 625 s of the Isar example with k-epsilon, the GPU and the processor of the same installation differ by 4e-7 m/s on average (root mean square), and the GPU and the installation for the processor, which is built with another compiler, by 5e-5 m/s. A run on 8 processes differs from a run on one process in any case, by 5 mm/s on average and up to 0.2 m/s at a few nodes on this example while the reach fills, because the finite volumes of TELEMAC treat the edges between the parts of the mesh slightly differently. After the 6000 s of a steady run, the run on the GPU (one process) and the run on 8 processes differ by 0.07 m/s on average at the calibration verticals of the example, as much as finite volumes and finite elements, and the run on the GPU had not yet balanced inflow and outflow to 0.1 %. Calibrate and validate a case with the same device and the same number of processes, and give a run on the GPU a longer duration. On a mesh of this size, the GPU on one process is somewhat faster than all cores of the laptop together. The gain grows with the number of nodes and with the share of the time step that runs on the GPU.
+Results computed on a GPU equal those of a run on one processor core: after 625 s of the Isar example with k-epsilon, a run on a GPU and a run on the processor with the same installation differ by 4e-7 m/s on average (root mean square), and a run on a GPU and a run with the installation for the processor, which is built with another compiler, by 5e-5 m/s. A run on 8 processes differs from a run on one process in any case, by 5 mm/s on average and up to 0.2 m/s at a few nodes on this example while the reach fills, because the finite volumes of TELEMAC treat the edges between the parts of the mesh slightly differently. After the 6000 s of a steady run, a run on a GPU (one process) and a run on 8 processes differ by 0.07 m/s on average at the calibration verticals of the example, as much as finite volumes and finite elements, and the run on a GPU had not yet balanced inflow and outflow to 0.1 %. Calibrate and validate a case with the same device and the same number of processes, and give a run on a GPU a longer duration. On a mesh of this size, a GPU on one process is somewhat faster than all cores of the laptop together. The gain grows with the number of nodes and with the share of the time step that runs on a GPU.
 
-The GPU kernels are not yet available as a tested feature: they have been checked on one NVIDIA GPU, and for AMD GPUs only the compilation has been checked, because no AMD GPU was at hand.
+The kernels for GPUs are not yet available as a tested feature: they have been checked on one NVIDIA GPU, and for AMD GPUs only the compilation has been checked, because no AMD GPU was at hand.
+
+.. _engines-telemac-hydrology-extensions:
+
+Hydrology / Green-Ampt extensions
+---------------------------------
+
+In the hydrology mode, aXqua chooses three settings of TELEMAC-2D that differ from a river case and replaces the Green-Ampt infiltration of TELEMAC with a routine of its own.
 
 .. _engines-telemac-hydrology:
 
 Hydrology mode
---------------
+~~~~~~~~~~~~~~
 
 In the hydrology mode (:ref:`help-hydrology`), TELEMAC-2D computes the runoff of rain over a catchment or a field. Three choices of aXqua differ from a river case, each found on a synthetic V-shaped catchment:
 
@@ -219,9 +242,9 @@ Wind is applied through TELEMAC's own wind keywords. Evaporation is computed by 
 .. _engines-telemac-greenampt:
 
 Green-Ampt infiltration
------------------------
+~~~~~~~~~~~~~~~~~~~~~~~
 
-TELEMAC has carried one Green-Ampt model since release 8.4 (``RAINFALL-RUNOFF MODEL : 3``, the integral form of Travert et al., 2022; first implemented by Broich et al., 2022), with two shortcomings for a rain event: the rain intensity is a constant in the source code, and water standing on the ground after the rain no longer infiltrates. aXqua therefore generates its own infiltration routine (``user_fortran/runoff_greenampt.f``) with TELEMAC's interface, which TELEMAC compiles with the case:
+TELEMAC has included one Green-Ampt model since release 8.4 (``RAINFALL-RUNOFF MODEL : 3``, the integral form of Travert et al., 2022; first implemented by Broich et al., 2022), with two shortcomings for a rain event: the rain intensity is a constant in the source code, and water standing on the ground after the rain no longer infiltrates. aXqua therefore generates its own infiltration routine (``user_fortran/runoff_greenampt.f``) with TELEMAC's interface, which TELEMAC compiles with the case:
 
 * **Three solutions of the Green-Ampt equation** (``hydrology.green_ampt``): ``sadeghi`` (default), after de Vos et al. (2024), with the explicit solution of Sadeghi et al. (2024) after ponding; ``exact``, the implicit Green-Ampt equation solved exactly; and ``travert``, TELEMAC's own. Under constant rain the default infiltrates 1.4 to 4 % less than the exact solution.
 * **Rain and evaporation from a time series** (a file of the case), not a constant.

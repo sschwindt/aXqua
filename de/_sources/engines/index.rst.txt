@@ -7,8 +7,8 @@ aXqua computes with two simulation engines: TELEMAC for depth-averaged (2D) and 
 
 Most changes are made through the input files that aXqua writes for an unchanged engine, for example the Fortran routines that aXqua generates for TELEMAC. A few need a patched engine, which the installation wizards of aXqua install by default (:doc:`../installation/simulation-software`):
 
-* :doc:`telemac`: finite elements and finite volumes in TELEMAC-2D, the finite-volume scheme in detail, the patched TELEMAC with every turbulence model and wall friction in finite volumes, 2D and 3D, the finite volumes on a graphics processor (GPU), the hydrology mode and the Green-Ampt infiltration.
-* :doc:`openfoam`: the mesh that follows the riverbed, the inflow and outflow boundaries with the stage-discharge outflow of the BAW, the rigid lid, the sediment solvers of Nils Reidar B. Olsen, the supported releases of OpenFOAM, and OpenFOAM on the GPU.
+* :doc:`telemac`: finite elements and finite volumes in TELEMAC-2D, the finite-volume scheme in detail, 2D and 3D, the finite volumes (FV) extensions (the patched TELEMAC, every turbulence model, wall friction, multilayer finite volumes for TELEMAC-3D, and finite volumes on graphics processing units, GPUs), and the hydrology / Green-Ampt extensions.
+* :doc:`openfoam`: the mesh that follows the riverbed, the inflow and outflow boundaries with the BAW stage-discharge outflow, the rigid lid, the sediment solvers of Nils Reidar B. Olsen, the supported releases of OpenFOAM, and OpenFOAM on GPUs.
 
 .. toctree::
    :maxdepth: 2

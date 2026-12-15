@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/code/install.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=1166ed6b"></script>
+      <script src="../_static/documentation_options.js?v=269e6701"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -185,23 +185,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite elements and finite volumes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">The finite-volume scheme</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC as released and the patched TELEMAC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#turbulence-models-in-finite-volumes">Turbulence models in finite volumes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#wall-friction-in-finite-volumes">Wall friction in finite volumes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D and 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-on-the-gpu">Finite volumes on the GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-mode">Hydrology mode</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#green-ampt-infiltration">Green-Ampt infiltration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-fv-extensions">Finite volumes (FV) extensions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-green-ampt-extensions">Hydrology / Green-Ampt extensions</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../engines/openfoam.html">OpenFOAM</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#a-mesh-that-follows-the-riverbed">A mesh that follows the riverbed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow and outflow boundaries</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">The stage-discharge outflow of the BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">BAW stage-discharge outflow</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">The rigid lid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Olsen’s sediment solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">OpenFOAM releases</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-the-gpu">interFoam on the GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam on GPUs</a></li>
 </ul>
 </li>
 </ul>
@@ -404,17 +400,24 @@
 <p>What kind of computer this is, as far as an installation is concerned.</p>
 <p>The installer scripts exist per operating system release, so the first thing an
 installation needs to know is which release it runs on. The answer is the <em>base</em> of the
-system, the release whose packages it uses: <code class="docutils literal notranslate"><span class="pre">debian12</span></code>, <code class="docutils literal notranslate"><span class="pre">ubuntu22</span></code> or <code class="docutils literal notranslate"><span class="pre">ubuntu24</span></code>.
+system, the release whose packages it uses: <code class="docutils literal notranslate"><span class="pre">debian12</span></code>, <code class="docutils literal notranslate"><span class="pre">debian13</span></code>, <code class="docutils literal notranslate"><span class="pre">ubuntu22</span></code> or
+<code class="docutils literal notranslate"><span class="pre">ubuntu24</span></code>.
 Linux Mint reports its Ubuntu base in <code class="docutils literal notranslate"><span class="pre">UBUNTU_CODENAME</span></code> and is mapped through it. A
 derivative that is not recognized has no base, and a user who knows the base of their
 system can name it (<code class="docutils literal notranslate"><span class="pre">--base</span></code>).</p>
 <p>A release <strong>newer</strong> than the newest base of its family gets that base, marked as newer
-(<a class="reference internal" href="#axqua.install.host.Host.newer" title="axqua.install.host.Host.newer"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Host.newer</span></code></a>): Debian 13 and Debian testing run the installer of Debian 12,
+(<a class="reference internal" href="#axqua.install.host.Host.newer" title="axqua.install.host.Host.newer"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Host.newer</span></code></a>): Debian 14 and Debian testing run the installer of Debian 13,
 Ubuntu 26.04 and Linux Mint 23 the one of Ubuntu 24.04 (the user’s order of
 2026-12-09, after the installation on an Ubuntu 26.04 workstation stopped with “there
 is no installer for this system”). The installer scripts check no release themselves,
 so the base decides alone; a plan says that the release is newer than the installers
 were tested on. A release older than the oldest base still has none.</p>
+<p><strong>Debian 13 is a base of its own</strong> (the user’s order of 2026-12-14, “make sure all
+installer scripts natively work with Debian 13 and later”): the Debian installer script
+serves Debian 12 and 13, and TELEMAC v9.1.2 with aXqua’s patch was installed with it on
+Debian 13.8 and ran TELEMAC’s gouttedo on two processes equal to its reference. VisIt
+publishes no build for Debian 13, so that base gets the build of Debian 12
+(<a class="reference internal" href="#axqua.install.host.VISIT_BUILDS" title="axqua.install.host.VISIT_BUILDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">VISIT_BUILDS</span></code></a>).</p>
 <p><code class="docutils literal notranslate"><span class="pre">ID_LIKE</span></code> is deliberately not enough to assign a base: Ubuntu itself says it is like
 Debian, and its packages are not Debian’s. The rule and the three bases are the ones of
 the installer scripts, so that aXqua never offers an installation the scripts refuse.</p>
@@ -425,8 +428,21 @@ OpenFOAM installer refuses it.</p>
 <p>Standard library only.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="axqua.install.host.BASES">
-<span class="sig-prename descclassname"><span class="pre">axqua.install.host.</span></span><span class="sig-name descname"><span class="pre">BASES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'debian12':</span> <span class="pre">'Debian</span> <span class="pre">12',</span> <span class="pre">'ubuntu22':</span> <span class="pre">'Ubuntu</span> <span class="pre">22.04',</span> <span class="pre">'ubuntu24':</span> <span class="pre">'Ubuntu</span> <span class="pre">24.04'}</span></span><a class="headerlink" href="#axqua.install.host.BASES" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">axqua.install.host.</span></span><span class="sig-name descname"><span class="pre">BASES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'debian12':</span> <span class="pre">'Debian</span> <span class="pre">12',</span> <span class="pre">'debian13':</span> <span class="pre">'Debian</span> <span class="pre">13',</span> <span class="pre">'ubuntu22':</span> <span class="pre">'Ubuntu</span> <span class="pre">22.04',</span> <span class="pre">'ubuntu24':</span> <span class="pre">'Ubuntu</span> <span class="pre">24.04'}</span></span><a class="headerlink" href="#axqua.install.host.BASES" title="Link to this definition"></a></dt>
 <dd><p>The releases the installer scripts support, with the name a person reads.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="axqua.install.host.VISIT_BUILDS">
+<span class="sig-prename descclassname"><span class="pre">axqua.install.host.</span></span><span class="sig-name descname"><span class="pre">VISIT_BUILDS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'debian13':</span> <span class="pre">'debian12'}</span></span><a class="headerlink" href="#axqua.install.host.VISIT_BUILDS" title="Link to this definition"></a></dt>
+<dd><p>VisIt 3.5.0 is published for
+Debian 12, Ubuntu 22.04 and Ubuntu 24.04 only, and Debian 13 still has every library
+that the build of Debian 12 needs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The VisIt build of a base that has none of its own</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py class">
@@ -599,6 +615,20 @@ what the system reports.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.install.host.visit_build">
+<span class="sig-prename descclassname"><span class="pre">axqua.install.host.</span></span><span class="sig-name descname"><span class="pre">visit_build</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/install/host.html#visit_build"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.install.host.visit_build" title="Link to this definition"></a></dt>
+<dd><p>The VisIt build that a computer of <em>base</em> gets (<a class="reference internal" href="#axqua.install.host.VISIT_BUILDS" title="axqua.install.host.VISIT_BUILDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">VISIT_BUILDS</span></code></a>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>base</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
 </dd>
 </dl>
 </dd></dl>

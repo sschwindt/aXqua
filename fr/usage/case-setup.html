@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/usage/case-setup.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=99ea0169"></script>
+      <script src="../_static/documentation_options.js?v=ae128b03"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -187,23 +187,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Éléments finis et volumes finis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">Le schéma du volume fini</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC tel qu’il a été libéré et le TELEMAC patché</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#turbulence-models-in-finite-volumes">Modèles de turbulence en volumes finis</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#wall-friction-in-finite-volumes">Frottement mural en volumes finis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D et 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-on-the-gpu">Volumes finis sur le GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-mode">Mode hydrologie</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#green-ampt-infiltration">Infiltration verte-modifiée</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-fv-extensions">Extension des volumes finis (FV)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-green-ampt-extensions">Hydrologie / Extensions Green-Ampt</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../engines/openfoam.html">Ouvrir</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#a-mesh-that-follows-the-riverbed">Un maillage qui suit le lit de la rivière</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow et frontières de sortie</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">La sortie d’étape de la BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">Sortie d’évacuation au stade BAW</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">Le couvercle rigide</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Solveurs des sédiments d’Olsen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">Sorties OpenFOAM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-the-gpu">interFoam sur le GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam sur les GPU</a></li>
 </ul>
 </li>
 </ul>
@@ -642,12 +638,12 @@
 <p>Les valeurs par défaut produisent une fine maillage. Un tronçon de 0,3 km2 puis a plusieurs centaines de milliers de triangles. Utilisez des longueurs de bord plus grandes tandis que frontières et rugosité sont encore en cours de vérification, et affiner ensuite. L’étude de convergence en maillage détermine quelle résolution est suffisante (<a class="reference internal" href="mesh-convergence.html"><span class="doc">Convergence en maillage</span></a>).</p>
 <p>Sans zones de maillage et axe du chenal, aXqua crée un maillage de résolution uniforme (<code class="docutils literal notranslate"><span class="pre">default_size</span></code>).</p>
 <p><strong>Mode hydrologie.</strong> Le case à cocher <em>Hydrology mode</em> en haut du cadre <em>TELEMAC mesh</em> change le cas en pluviosité-runoff au-dessus d’un bassin versant (<a class="reference internal" href="#case-hydrology"><span class="std std-ref">Hydrologie</span></a>). Un bassin versant n’a pas chenal pour aligner les cellules avec, de sorte que le maillage se compose de triangles presque égaux partout : la longueur de bord de chaque zone de maillage applique isotropiquement, <code class="docutils literal notranslate"><span class="pre">default_size</span></code> applique en dehors des zones, et les flux dessinés comme <code class="docutils literal notranslate"><span class="pre">geodata.breaklines</span></code> sont affinés à <code class="docutils literal notranslate"><span class="pre">breakline_size</span></code>. Entre les zones, la longueur du bord augmente au plus <code class="docutils literal notranslate"><span class="pre">growth_ratio</span></code> par triangle. Le chenal axe du chenal n’est pas utilisé et est grisé.</p>
-<p><strong>OpenFOAM treillis.</strong> Le modèle OpenFOAM est construit sur un réseau de colonnes en plan avec couches dans la verticale (<a class="reference internal" href="preprocessing.html#preprocessing-openfoam-choices"><span class="std std-ref">Choix OpenFOAM</span></a>). Sa résolution est définie sur la même page des paramètres cas, dans le cadre <em>OpenFOAM lattice</em>. Avec <code class="docutils literal notranslate"><span class="pre">openfoam.cell_size_factor</span></code>, la taille de maille du treillis suit la longueur de bord dans le chenal : 3 rend le treillis trois fois plus grossier que le TELEMAC maillage, de sorte qu’un changement du TELEMAC maillage se prolonge. Sans le facteur, <code class="docutils literal notranslate"><span class="pre">openfoam.cell_size</span></code> est utilisé tel quel. <code class="docutils literal notranslate"><span class="pre">openfoam.n_layers</span></code> est le nombre de couches dans la verticale.</p>
+<p><strong>OpenFOAM treillis.</strong> Le modèle OpenFOAM est construit sur un réseau de colonnes en plan avec couches dans la verticale (<a class="reference internal" href="preprocessing.html#preprocessing-openfoam-choices"><span class="std std-ref">Choix OpenFOAM</span></a>). Sa résolution est définie sur la même page des paramètres cas, dans le cadre <em>OpenFOAM lattice</em>. Avec <code class="docutils literal notranslate"><span class="pre">openfoam.cell_size_factor</span></code>, la taille de maille du réseau suit la longueur de bord dans le chenal : 3 rend le réseau trois fois plus grossier que le TELEMAC maillage, de sorte que le réseau suit un changement du TELEMAC maillage. Sans le facteur, <code class="docutils literal notranslate"><span class="pre">openfoam.cell_size</span></code> est utilisé tel quel. <code class="docutils literal notranslate"><span class="pre">openfoam.n_layers</span></code> est le nombre de couches dans la verticale.</p>
 </section>
 <section id="wall-roughness">
 <span id="case-roughness"></span><h2>Rugosité des parois<a class="headerlink" href="#wall-roughness" title="Lien vers cette rubrique"></a></h2>
 <p>L’eau qui coule connaît des forces de friction au lit de la rivière et sur les rives. Ces forces dépendent de la rugosité des surfaces mouillées, et elles déterminent la hauteur d’eau pour un débit donné. La rugosité est donc le paramètre le plus important d’un modèle hydraulique, et c’est le paramètre habituellement étalonné.</p>
-<p>aXqua décrit rugosité par la <strong>rugosité équivalente de sable</strong> <span class="math notranslate nohighlight">\(k_s\)</span> (en mètres) après Nikuradse, qui est une longueur de l’ordre des grains grossiers du lit. Chaque polygone de la couche <code class="docutils literal notranslate"><span class="pre">roughness_zones</span></code> porte un entier <code class="docutils literal notranslate"><span class="pre">Zone</span> <span class="pre">ID</span></code>, et le tableau <code class="docutils literal notranslate"><span class="pre">roughness_table</span></code> attribue une valeur <span class="math notranslate nohighlight">\(k_s\)</span> à chaque ID :</p>
+<p>aXqua décrit rugosité par la <strong>rugosité équivalente de sable</strong> <span class="math notranslate nohighlight">\(k_s\)</span> (en mètres) après Nikuradse, qui est une longueur de l’ordre des grains grossiers du lit. Chaque polygone de la couche <code class="docutils literal notranslate"><span class="pre">roughness_zones</span></code> a un entier <code class="docutils literal notranslate"><span class="pre">Zone</span> <span class="pre">ID</span></code>, et le tableau <code class="docutils literal notranslate"><span class="pre">roughness_table</span></code> attribue une valeur <span class="math notranslate nohighlight">\(k_s\)</span> à chaque ID :</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>zone_id,ks
 1,0.2
 2,0.5

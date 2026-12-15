@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/_modules/axqua/core/surfaces.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=99ea0169"></script>
+      <script src="../../../_static/documentation_options.js?v=ae128b03"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -183,23 +183,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#finite-elements-and-finite-volumes">Éléments finis et volumes finis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#the-finite-volume-scheme">Le schéma du volume fini</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC tel qu’il a été libéré et le TELEMAC patché</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#turbulence-models-in-finite-volumes">Modèles de turbulence en volumes finis</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#wall-friction-in-finite-volumes">Frottement mural en volumes finis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#d-and-3d">2D et 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#finite-volumes-on-the-gpu">Volumes finis sur le GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#hydrology-mode">Mode hydrologie</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#green-ampt-infiltration">Infiltration verte-modifiée</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#finite-volumes-fv-extensions">Extension des volumes finis (FV)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/telemac.html#hydrology-green-ampt-extensions">Hydrologie / Extensions Green-Ampt</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../engines/openfoam.html">Ouvrir</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#a-mesh-that-follows-the-riverbed">Un maillage qui suit le lit de la rivière</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow et frontières de sortie</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">La sortie d’étape de la BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#baw-stage-discharge-outflow">Sortie d’évacuation au stade BAW</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#the-rigid-lid">Le couvercle rigide</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#olsen-s-sediment-solvers">Solveurs des sédiments d’Olsen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#openfoam-releases">Sorties OpenFOAM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#interfoam-on-the-gpu">interFoam sur le GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../engines/openfoam.html#interfoam-on-gpus">interFoam sur les GPU</a></li>
 </ul>
 </li>
 </ul>
@@ -583,7 +579,7 @@
 <span class="sd">        Two pairs determine a similarity transform exactly; more are fitted by least</span>
 <span class="sd">        squares (the Umeyama solution, restricted to a similarity). This is how a</span>
 <span class="sd">        georeference is normally established when bounding boxes cannot be matched -</span>
-<span class="sd">        a construction sheet carries plans, sections and a title block, so its extent</span>
+<span class="sd">        a construction sheet contains plans, sections and a title block, so its extent</span>
 <span class="sd">        is not the structure's - and it needs only two features a person can identify</span>
 <span class="sd">        in both the CAD and the drawing: a corner, a slot, an axis intersection.</span>
 <span class="sd">        """</span>
@@ -677,7 +673,7 @@
 <span class="sd">    path : Path</span>
 <span class="sd">        The ``.stl`` file.</span>
 <span class="sd">    name : str, optional</span>
-<span class="sd">        Label carried on the surface; defaults to the file stem.</span>
+<span class="sd">        Label of the surface; defaults to the file stem.</span>
 <span class="sd">    max_triangles : int, optional</span>
 <span class="sd">        Raise rather than read beyond this many triangles. A guard for the callers</span>
 <span class="sd">        that hold several parts in memory at once: a CAD export of a real structure</span>
@@ -941,7 +937,7 @@
 <a class="viewcode-back" href="../../../code/core.html#axqua.core.surfaces.coverage_polygon">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">coverage_polygon</span><span class="p">(</span><span class="n">grid</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">transform</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">nodata</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="o">-</span><span class="mf">9999.0</span><span class="p">,</span>
                      <span class="n">simplify</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""The polygon of the cells that carry data, as the ROI of a CAD-defined case."""</span>
+<span class="w">    </span><span class="sd">"""The polygon of the cells that hold data, as the ROI of a CAD-defined case."""</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">rasterio</span><span class="w"> </span><span class="kn">import</span> <span class="n">features</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">shapely.geometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">shape</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">shapely.ops</span><span class="w"> </span><span class="kn">import</span> <span class="n">unary_union</span>
@@ -985,7 +981,7 @@
 <span class="sd">    concrete wall arrived as two ribbons 3-4 cm wide with its 0.24 m core left open.</span>
 <span class="sd">    Measured on the Munich fishway, that put 2.9 m of stagnant water *inside* the</span>
 <span class="sd">    walls (a free surface 2 m above the channel one cell away, which is what a rigid</span>
-<span class="sd">    lid cannot carry) and opened a phantom conduit beside the pass carrying 15-57% of</span>
+<span class="sd">    lid cannot represent) and opened a phantom conduit beside the pass conveying 15-57% of</span>
 <span class="sd">    the discharge. Casting rays across the 14 baffles, the old rule found three</span>
 <span class="sd">    openings per baffle with the widest, 0.71 m, straight through solid concrete; the</span>
 <span class="sd">    union finds one, at the slot, 0.353 m against a CAD truth of 0.380 m.</span>

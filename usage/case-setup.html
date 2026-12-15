@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/usage/case-setup.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=1166ed6b"></script>
+      <script src="../_static/documentation_options.js?v=269e6701"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -186,23 +186,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite elements and finite volumes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">The finite-volume scheme</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC as released and the patched TELEMAC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#turbulence-models-in-finite-volumes">Turbulence models in finite volumes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#wall-friction-in-finite-volumes">Wall friction in finite volumes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D and 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-on-the-gpu">Finite volumes on the GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-mode">Hydrology mode</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#green-ampt-infiltration">Green-Ampt infiltration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-fv-extensions">Finite volumes (FV) extensions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-green-ampt-extensions">Hydrology / Green-Ampt extensions</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../engines/openfoam.html">OpenFOAM</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#a-mesh-that-follows-the-riverbed">A mesh that follows the riverbed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow and outflow boundaries</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">The stage-discharge outflow of the BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">BAW stage-discharge outflow</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">The rigid lid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Olsen’s sediment solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">OpenFOAM releases</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-the-gpu">interFoam on the GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam on GPUs</a></li>
 </ul>
 </li>
 </ul>
@@ -641,12 +637,12 @@
 <p>The default values produce a fine mesh. A reach of 0.3 km² then has several hundred thousand triangles. Use larger edge lengths while boundaries and roughness are still being checked, and refine afterwards. The mesh convergence study determines which resolution is sufficient (<a class="reference internal" href="mesh-convergence.html"><span class="doc">Mesh convergence</span></a>).</p>
 <p>Without mesh zones and a centerline, aXqua creates a mesh of uniform resolution (<code class="docutils literal notranslate"><span class="pre">default_size</span></code>).</p>
 <p><strong>Hydrology mode.</strong> The check box <em>Hydrology mode</em> at the top of the frame <em>TELEMAC mesh</em> switches the case to rainfall-runoff over a catchment (<a class="reference internal" href="#case-hydrology"><span class="std std-ref">Hydrology</span></a>). A catchment has no channel to align cells with, so the mesh then consists of near-equal triangles everywhere: the edge length of each mesh zone applies isotropically, <code class="docutils literal notranslate"><span class="pre">default_size</span></code> applies outside the zones, and streams drawn as <code class="docutils literal notranslate"><span class="pre">geodata.breaklines</span></code> are refined to <code class="docutils literal notranslate"><span class="pre">breakline_size</span></code>. Between zones the edge length grows by at most <code class="docutils literal notranslate"><span class="pre">growth_ratio</span></code> per triangle. The channel centerline is not used and is grayed out.</p>
-<p><strong>OpenFOAM lattice.</strong> The OpenFOAM model is built on a lattice of columns in plan with layers in the vertical (<a class="reference internal" href="preprocessing.html#preprocessing-openfoam-choices"><span class="std std-ref">OpenFOAM choices</span></a>). Its resolution is set on the same page of the case settings, in the frame <em>OpenFOAM lattice</em>. With <code class="docutils literal notranslate"><span class="pre">openfoam.cell_size_factor</span></code>, the cell size of the lattice follows the edge length in the channel: 3 makes the lattice three times coarser than the TELEMAC mesh, so that a change of the TELEMAC mesh carries over. Without the factor, <code class="docutils literal notranslate"><span class="pre">openfoam.cell_size</span></code> is used as it is. <code class="docutils literal notranslate"><span class="pre">openfoam.n_layers</span></code> is the number of layers in the vertical.</p>
+<p><strong>OpenFOAM lattice.</strong> The OpenFOAM model is built on a lattice of columns in plan with layers in the vertical (<a class="reference internal" href="preprocessing.html#preprocessing-openfoam-choices"><span class="std std-ref">OpenFOAM choices</span></a>). Its resolution is set on the same page of the case settings, in the frame <em>OpenFOAM lattice</em>. With <code class="docutils literal notranslate"><span class="pre">openfoam.cell_size_factor</span></code>, the cell size of the lattice follows the edge length in the channel: 3 makes the lattice three times coarser than the TELEMAC mesh, so that the lattice follows a change of the TELEMAC mesh. Without the factor, <code class="docutils literal notranslate"><span class="pre">openfoam.cell_size</span></code> is used as it is. <code class="docutils literal notranslate"><span class="pre">openfoam.n_layers</span></code> is the number of layers in the vertical.</p>
 </section>
 <section id="wall-roughness">
 <span id="case-roughness"></span><h2>Wall roughness<a class="headerlink" href="#wall-roughness" title="Link to this heading"></a></h2>
 <p>Flowing water experiences friction forces at the riverbed and the banks. These forces depend on the roughness of the wetted surfaces, and they determine the water depth for a given discharge. Roughness is therefore the most important parameter of a hydraulic model, and it is the parameter that is usually calibrated.</p>
-<p>aXqua describes roughness by the <strong>equivalent sand roughness</strong> <span class="math notranslate nohighlight">\(k_s\)</span> (in meters) after Nikuradse, which is a length of the order of the coarse grains of the bed. Each polygon of the layer <code class="docutils literal notranslate"><span class="pre">roughness_zones</span></code> carries an integer <code class="docutils literal notranslate"><span class="pre">Zone</span> <span class="pre">ID</span></code>, and the table <code class="docutils literal notranslate"><span class="pre">roughness_table</span></code> assigns a <span class="math notranslate nohighlight">\(k_s\)</span> value to each ID:</p>
+<p>aXqua describes roughness by the <strong>equivalent sand roughness</strong> <span class="math notranslate nohighlight">\(k_s\)</span> (in meters) after Nikuradse, which is a length of the order of the coarse grains of the bed. Each polygon of the layer <code class="docutils literal notranslate"><span class="pre">roughness_zones</span></code> has an integer <code class="docutils literal notranslate"><span class="pre">Zone</span> <span class="pre">ID</span></code>, and the table <code class="docutils literal notranslate"><span class="pre">roughness_table</span></code> assigns a <span class="math notranslate nohighlight">\(k_s\)</span> value to each ID:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>zone_id,ks
 1,0.2
 2,0.5

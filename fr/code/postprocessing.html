@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/code/postprocessing.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=99ea0169"></script>
+      <script src="../_static/documentation_options.js?v=ae128b03"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -186,23 +186,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Éléments finis et volumes finis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">Le schéma du volume fini</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#telemac-as-released-and-the-patched-telemac">TELEMAC tel qu’il a été libéré et le TELEMAC patché</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#turbulence-models-in-finite-volumes">Modèles de turbulence en volumes finis</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#wall-friction-in-finite-volumes">Frottement mural en volumes finis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D et 3D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-on-the-gpu">Volumes finis sur le GPU</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-mode">Mode hydrologie</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#green-ampt-infiltration">Infiltration verte-modifiée</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-fv-extensions">Extension des volumes finis (FV)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-green-ampt-extensions">Hydrologie / Extensions Green-Ampt</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../engines/openfoam.html">Ouvrir</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#a-mesh-that-follows-the-riverbed">Un maillage qui suit le lit de la rivière</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow et frontières de sortie</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-stage-discharge-outflow-of-the-baw">La sortie d’étape de la BAW</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">Sortie d’évacuation au stade BAW</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">Le couvercle rigide</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Solveurs des sédiments d’Olsen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">Sorties OpenFOAM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-the-gpu">interFoam sur le GPU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam sur les GPU</a></li>
 </ul>
 </li>
 </ul>
@@ -582,7 +578,7 @@ scene definition serves any backend that implements that name.</p>
 <dd><p>Alternative requirement sets, tried in order when <code class="docutils literal notranslate"><span class="pre">requires</span></code> is unmet.
 This is how one scene covers both the two-phase and the rigid-lid case:
 under a rigid lid there is no <code class="docutils literal notranslate"><span class="pre">alpha.water</span></code> to contour, but there IS a lid
-patch carrying the (prescribed) surface.</p>
+patch with the (prescribed) surface.</p>
 </dd></dl>
 
 </dd></dl>
@@ -710,7 +706,7 @@ directory, so a dataset could never report it.</p>
 <dt class="sig sig-object py" id="axqua.postproc.render.measurement_points">
 <span class="sig-prename descclassname"><span class="pre">axqua.postproc.render.</span></span><span class="sig-name descname"><span class="pre">measurement_points</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/postproc/render.html#measurement_points"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.postproc.render.measurement_points" title="Lien vers cette définition"></a></dt>
 <dd><p>The verticals the <code class="docutils literal notranslate"><span class="pre">profiles</span></code> scene samples along.</p>
-<p>Each carries the bed elevation and the measured depth, so the lineout spans
+<p>Each has the bed elevation and the measured depth, so the lineout spans
 the actual water column rather than a guessed range.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type renvoyé<span class="colon">:</span></dt>
@@ -1012,7 +1008,7 @@ geometry file (<code class="docutils literal notranslate"><span class="pre">geom
 same rule for sampling). Without a geometry file the coordinates of the result are
 used, and <a class="reference internal" href="#axqua.postproc.selafin_vtk.Export.notes" title="axqua.postproc.selafin_vtk.Export.notes"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Export.notes</span></code></a> says how coarse they are. The files are written in
 double precision either way.</p>
-<p>Each file carries its time twice, as <code class="docutils literal notranslate"><span class="pre">TimeValue</span></code> (which ParaView reads) and as
+<p>Each file stores its time twice, as <code class="docutils literal notranslate"><span class="pre">TimeValue</span></code> (which ParaView reads) and as
 <code class="docutils literal notranslate"><span class="pre">TIME</span></code> and <code class="docutils literal notranslate"><span class="pre">CYCLE</span></code> (which VisIt reads), so that a single <code class="docutils literal notranslate"><span class="pre">.vtu</span></code> opened by itself
 still knows when it is.</p>
 <dl class="py class">
