@@ -4,7 +4,7 @@ qgisMinimumVersion=3.44
 qgisMaximumVersion=4.99
 description=Guides you through the entire modeling of rivers, lakes, reservoirs, hydraulic structures and catchments with TELEMAC and OpenFOAM, from the geodata to the calibrated, validated and post-processed model, with jobs that keep running after QGIS is closed.
 about=aXqua walks hydraulic engineers through the entire modeling procedure. It prepares and organizes the geodata and the field measurements, plans field surveys, and pre-processes the model, from the terrain and the meshing to the boundary conditions and the steering files. It runs mesh convergence studies, calibrates hydrodynamic and morphodynamic models with Bayesian inference assisted by supervised learning (HydroBayesCal: a Gaussian-process surrogate model trained by Bayesian active learning), and validates the calibrated model in another flow situation. The models are TELEMAC-2D and TELEMAC-3D with the sediment transport module GAIA, and OpenFOAM free-surface flow, including fine sediment over a fixed bed. On top of TELEMAC as released, aXqua installs its own changes: finite volumes of TELEMAC-2D with every turbulence model and with wall friction (the default of new cases, in parallel on the processor cores), which can also compute on an NVIDIA graphics card (GPU; the build for AMD cards is not yet tested). On top of OpenFOAM (v2406 or v2606), aXqua installs Olsen's sediment solvers and the stage-discharge outflow boundary of the German Federal Waterways Engineering and Research Institute (BAW); a build of both for NVIDIA graphics cards is prepared but not yet tested. A hydrology mode simulates rainfall-runoff in catchments together with their rivers and lakes in one physics-based model (TELEMAC with Green-Ampt infiltration, wind and evaporation). Post-processing draws maps in QGIS, exports results to ParaView and VisIt, and renders movies. Simulations run as detached system jobs, so they survive closing QGIS, and are found again with their live state when QGIS reopens. The plugin drives the aXqua command-line tool, installed separately with 'pip install axqua', and needs a working TELEMAC and/or OpenFOAM installation.
-version=1.8.1
+version=1.8.2
 author=Sebastian Schwindt
 email=schwindt.water@gmail.com
 
@@ -25,7 +25,33 @@ deprecated=False
 server=False
 hasProcessingProvider=yes
 
-changelog=1.8.1
+changelog=1.8.2
+    - New: once its first 25 iterations have run, the active learning
+      of a calibration checks after every iteration whether the last
+      five form a plateau, and stops there. It checked only at the end
+      of each step of five, so a plateau that began within a step cost
+      up to four more parameter sets, each of them hours of simulation.
+    - Fix: the verdict of a calibration that has not converged ran past
+      the right edge of the evidence figure of the calibration report.
+      It is now wrapped inside the figure.
+    - New: an inflow series may give the suspended sediment
+      concentration in a column "SSC [unit]". It is prescribed at the
+      inflow and is the initial concentration, and the results contain
+      the concentration of every suspended class.
+    - Change: a case that does not set the Courant number computes the
+      finite volumes at 0.7; the finite elements stay at 0.3.
+    - Fix: a morphodynamic case without a measured bed change is a
+      warning, not an error.
+    - New: Debian 13 is an installation base of its own, offered by the
+      installation wizard; TELEMAC and OpenFOAM with Olsen's solvers and
+      the BAW outflow were tested on Debian 13.8.
+    - Fix: VisIt's installation unpacks with cpio, which a minimal
+      system lacks, so VisIt could be missing after an installation that
+      ended without an error. The installation now adds cpio.
+    - Docs: the requirements in a Linux and a Windows tab, the extensions
+      of TELEMAC grouped by topic, and the German and French
+      translations updated.
+    1.8.1
     - Fix: the plugin repository refused 1.8.0 because its Qt6 check
       found an enumeration in the Survey planner written in a form
       Qt6 no longer accepts.
