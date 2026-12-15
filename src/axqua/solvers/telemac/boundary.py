@@ -871,8 +871,8 @@ def mend_tracer_codes(path: str | Path) -> int:
                 # the 8th column is LITBOR; rewrite it in place and keep the rest of the row
                 fields = parts[0].split(" ")
                 seen = -1
-                for k, field in enumerate(fields):
-                    if field:
+                for k, column in enumerate(fields):
+                    if column:
                         seen += 1
                         if seen == 7:
                             fields[k] = want
