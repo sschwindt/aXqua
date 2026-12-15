@@ -649,6 +649,8 @@ def plot_zone_map(cfg, summary: dict, zones, tables, path: Path) -> Path:
 #: The line with which TELEMAC's launcher opens the listing of every run.
 _RUN_START = re.compile(r"Running your CAS file\(s\) for:")
 _TITLE = re.compile(r"MOTCAR\(\s*1\)=\s*(.+)")
+#: What TELEMAC prints when a run ends normally.
+_RUN_END = "CORRECT END OF RUN"
 
 
 def run_balances(listing: Path, tolerance: float) -> dict | None:
@@ -661,8 +663,9 @@ def run_balances(listing: Path, tolerance: float) -> dict | None:
     to the inflow, against *tolerance* (``hydrodynamics.flux_tolerance``). The user's
     rule of 2026-11-22: the runs have to last until the discharge has converged; the
     inn-KB15 trial of 2026-11-16 to 19 did not, with 49 of its 150 runs ending with
-    inflow and outflow more than 0.1 % apart over their last 500 s, up to 5.4 %. None
-    when the log holds no run.
+    inflow and outflow more than 0.1 % apart over their last 500 s, up to 5.4 %. The
+    last run is not judged when it did not reach TELEMAC's end (``cut_off``): a cancel
+    stopped it. None when the log holds no run.
     """
     import tempfile
 
@@ -694,11 +697,19 @@ def run_balances(listing: Path, tolerance: float) -> dict | None:
                 entry["window"] = net_window(history.time)
                 entry["net"], entry["swing"] = measured
             runs.append(entry)
+    cut = None
+    if runs and _RUN_END not in text[starts[-1]:]:
+        # The last run never reached its end: the calibration was cancelled during it
+        # (since 1.8.3 the job then writes this report) or the run failed. Its volume
+        # was still changing because it was stopped, which says nothing about whether
+        # the runs last long enough.
+        cut = runs[-1]["run"]
+        runs[-1]["net"] = None
     judged = [r for r in runs if r["net"] is not None]
     off = [r for r in judged if r["net"] > tolerance]
     return {"window_share": NET_SHARE, "window_min": NET_WINDOW,
             "tolerance": float(tolerance), "runs": len(runs),
-            "judged": len(judged), "unbalanced": len(off),
+            "judged": len(judged), "unbalanced": len(off), "cut_off": cut,
             "worst_net": max((r["net"] for r in judged), default=None),
             "unbalanced_runs": [{key: r[key] for key in
                                  ("run", "title", "end", "window", "net", "swing")}

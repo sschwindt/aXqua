@@ -577,3 +577,30 @@ def test_the_calibration_report_reads_the_balance_of_every_run_from_the_job_log(
     assert off["net"] == pytest.approx(0.006, rel=0.01)
     assert off["window"] == pytest.approx(660.0, abs=20.0)        # the last third of 1,980 s
     assert (balance["window_share"], balance["window_min"]) == (pytest.approx(1 / 3), 500.0)
+
+
+def test_the_run_a_cancel_cut_off_is_not_judged(tmp_path):
+    """Since 1.8.3 a cancelled calibration writes its report, and its last run was
+    stopped in the middle: the volume was still changing because of the stop (the Inn
+    KB15 trial, run 100 of the log at 1,375 of 3,000 s, 4.4 %). Only a run that
+    reached TELEMAC's end is judged."""
+    from axqua.calibration_report import run_balances
+
+    times = np.arange(20.0, 2020.0, 20.0)
+    steady = _two_boundary(0.004 * np.sin(times / 15.0))
+    filling = _two_boundary(np.full(times.size, 0.006))
+    text = ""
+    for k, (fluxes, ended) in enumerate(((steady, True), (filling, False))):
+        path = _write_sortie(tmp_path, fluxes, times=times, stamp=f"run{k}",
+                             study=f"case calibration flow-{k}")
+        text += ("Running your CAS file(s) for:\n MOTCAR(  1)= case calibration "
+                 f"flow-{k}\n" + path.read_text()
+                 + ("\n CORRECT END OF RUN\n" if ended else ""))
+    log = tmp_path / "stdout.log"
+    log.write_text(text)
+    balance = run_balances(log, 1e-3)
+    assert (balance["runs"], balance["judged"], balance["unbalanced"]) == (2, 1, 0)
+    assert balance["cut_off"] == 2
+    log.write_text(text + "\n CORRECT END OF RUN\n")       # the same run, ended
+    balance = run_balances(log, 1e-3)
+    assert (balance["judged"], balance["unbalanced"], balance["cut_off"]) == (2, 1, None)
