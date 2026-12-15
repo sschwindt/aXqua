@@ -599,9 +599,13 @@ msgstr "**OpenFAM.** La boîte *Calibration of the OpenFOAM model (BAL)* sur l'o
 msgid "Quality analysis"
 msgstr "Analyse de la qualité"
 
-# machine translation: argos edd4c225e27f
-msgid "HydroBayesCal writes its results into the folder ``auto-saved-results-HydroBayesCal`` within ``axqua-case/calibration-validation/`` (``multiflow/`` for calibration situations). After a successful calibration, aXqua writes a report into the folder ``report`` next to it:"
-msgstr "HydroBayesCal écrit ses résultats dans le dossier ``auto-saved-results-HydroBayesCal`` à l'intérieur ``axqua-case/calibration-validation/`` (``multiflow/`` pour les situations calage). Après un calage réussi, aXqua écrit un rapport dans le dossier ``report`` à côté :"
+# machine translation: argos 8768ea3dcaa1
+msgid "HydroBayesCal writes its results into the folder ``auto-saved-results-HydroBayesCal`` within ``axqua-case/calibration-validation/`` (``multiflow/`` for calibration situations). After a calibration, aXqua writes a report into the folder ``report`` next to it, also when the calibration was cancelled during its active learning: the report then covers the iterations that were saved, and *Load results* of the cancelled job shows it. A cancel stops HydroBayesCal and the simulation that runs, which is lost, and puts the roughness table of the built case back. A calibration cancelled during its initial simulations has no report yet."
+msgstr "HydroBayesCal écrit ses résultats dans le dossier ``auto-saved-results-HydroBayesCal`` à l'intérieur ``axqua-case/calibration-validation/`` (``multiflow/`` pour les situations calage). Après un calage, aXqua écrit un rapport dans le dossier ``report`` à côté, aussi quand le calage a été annulé pendant son apprentissage actif : le rapport couvre ensuite les itérations qui ont été enregistrées, et *Load results* de la tâche annulée le montre. Une annulation arrête HydroBayesCal et la simulation qui tourne, qui est perdue, et remet la table de rugosité du cas construit. Un calage annulé lors de ses simulations initiales n'a pas encore de rapport."
+
+# machine translation: argos 8dfbf13539ba
+msgid "The report contains:"
+msgstr "Le rapport contient :"
 
 # machine translation: argos 2b42a58d6ed5
 msgid "For each calibrated parameter, the prior (its range) and the posterior of the last iteration, with the calibrated value marked, and one line that states the number of calibration points in the zone and whether the posterior is narrow, not identifiable, or at a limit of its range."

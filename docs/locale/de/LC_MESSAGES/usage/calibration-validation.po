@@ -599,9 +599,13 @@ msgstr "**OpenFOAM.** Die Box *Calibration of the OpenFOAM model (BAL)* unter Re
 msgid "Quality analysis"
 msgstr "Qualitätsanalyse"
 
-# machine translation: argos c2bbf73b364c
-msgid "HydroBayesCal writes its results into the folder ``auto-saved-results-HydroBayesCal`` within ``axqua-case/calibration-validation/`` (``multiflow/`` for calibration situations). After a successful calibration, aXqua writes a report into the folder ``report`` next to it:"
-msgstr "HydroBayesCal schreibt seine Ergebnisse in den Ordner ``auto-saved-results-HydroBayesCal`` innerhalb ``axqua-case/calibration-validation/`` (``multiflow/`` für Kalibrierungssituationen). Nach einer erfolgreichen Kalibrierung schreibt aXqua einen Bericht in den Ordner ``report`` daneben:"
+# machine translation: argos 544b60317f47
+msgid "HydroBayesCal writes its results into the folder ``auto-saved-results-HydroBayesCal`` within ``axqua-case/calibration-validation/`` (``multiflow/`` for calibration situations). After a calibration, aXqua writes a report into the folder ``report`` next to it, also when the calibration was cancelled during its active learning: the report then covers the iterations that were saved, and *Load results* of the cancelled job shows it. A cancel stops HydroBayesCal and the simulation that runs, which is lost, and puts the roughness table of the built case back. A calibration cancelled during its initial simulations has no report yet."
+msgstr "HydroBayesCal schreibt seine Ergebnisse in den Ordner ``auto-saved-results-HydroBayesCal`` unter ``axqua-case/calibration-validation/`` (``multiflow/`` für Kalibrierungssituationen). Nach einer Kalibrierung schreibt aXqua einen Bericht in den Ordner ``report`` neben ihm, auch wenn die Kalibrierung während des aktiven Lernens storniert wurde: Der Bericht deckt dann die Iterationen ab, die gespeichert wurden, und *Load results* des stornierten Jobs zeigt es. Eine Stornierung stoppt HydroBayesCal und die Simulation, die läuft, die verloren geht, und legt die Rauheitstabelle des gebauten Fall zurück. Eine während der ersten Simulationen stornierte Kalibrierung hat noch keinen Bericht."
+
+# machine translation: argos 8dfbf13539ba
+msgid "The report contains:"
+msgstr "Der Bericht enthält:"
 
 # machine translation: argos 9fa638ca8e59
 msgid "For each calibrated parameter, the prior (its range) and the posterior of the last iteration, with the calibrated value marked, and one line that states the number of calibration points in the zone and whether the posterior is narrow, not identifiable, or at a limit of its range."
