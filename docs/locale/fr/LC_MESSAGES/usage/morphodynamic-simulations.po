@@ -67,9 +67,9 @@ msgstr "Couche active à la surface du lit de la rivière et du substrat couches
 msgid "The active layer at the surface of the riverbed is in contact with the flow. The substratum layers below can have different grain size compositions. Figure by Schwindt (`hydro-informatics.com <https://hydro-informatics.com>`_, CC BY-NC-ND), conceptually after du Boys (1879) and Church and Haschenburger (2017)."
 msgstr "La couche actif à la surface du lit de la rivière est en contact avec le flux. Les couches substratum ci-dessous peuvent avoir différentes compositions taille des grains. Figure par Schwindt (`hydro-informatique.com <https://hydro-informatics.com>`_, CC BY-NC-ND), conceptuellement après du Boys (1879) et Church and Haschenburger (2017)."
 
-# machine translation: argos 1f6cbe6c1cae
-msgid "**Fine sediment in a stable bed.** Between floods, the gravel of a riverbed does not move, and two terrain surveys show no bed change. The bed nevertheless changes: sand and silt that the flow carries settle onto it and into its pores, and faster flow removes them again. The quantity that describes this change is the share of fine sediment in the bed material, not the bed elevation."
-msgstr "**Sédiments fins dans un lit stable.** Entre les inondations, le gravier d'un lit de la rivière ne bouge pas, et deux relevés de terrain ne montrent aucun changement de lit. Le lit change néanmoins : le sable et le limon que le flux porte s'installent sur lui et dans ses pores, et un débit plus rapide les enlève à nouveau. La quantité qui décrit ce changement est la part des sédiments fins dans le matériau du lit, et non la cote du fond."
+# machine translation: argos c58e60b3d296
+msgid "**Fine sediment in a stable bed.** Between floods, the gravel of a riverbed does not move, and two terrain surveys show no bed change. The bed nevertheless changes: sand and silt transported by the flow settle onto it and into its pores, and faster flow removes them again. The quantity that describes this change is the share of fine sediment in the bed material, not the bed elevation."
+msgstr "**Sédiments fins dans un lit stable.** Entre les inondations, le gravier d'un lit de la rivière ne bouge pas, et deux relevés de terrain ne montrent aucun changement de lit. Le lit change néanmoins : le sable et le limon transportés par l'écoulement s'installent sur lui et dans ses pores, et l'écoulement plus rapide les enlève à nouveau. La quantité qui décrit ce changement est la part des sédiments fins dans le matériau du lit, et non la cote du fond."
 
 # machine translation: argos 8663605ad204
 msgid "**Reference data.** A model of a moving bed is assessed against measured bed changes, which are obtained as the difference of two terrain surveys (:ref:`case-morphodynamics`). A model of fine sediment over a stable bed is assessed against the share of fines in bed samples that were taken at two dates."
@@ -143,9 +143,9 @@ msgstr "Nombre de la formule pour la concentration d'équilibre du sable en susp
 msgid "The erodible layer of the bed and the erosion of a cohesive bed. The *Sediment transport wizard* of the hydrology mode sets them for a soil (:ref:`hydrology-sediment`)."
 msgstr "La couche érodée du lit et l'érosion d'un lit cohésif. Le mode *Sediment transport wizard* de l'hydrologie les définit pour un sol (:ref:`hydrology-sediment`)."
 
-# machine translation: argos 38d5a509bfa1
-msgid "A class of ``sediment_classes`` may carry its own ``type`` (``CO`` cohesive or ``NCO`` non-cohesive) and ``fraction``. GAIA computes the transport at every time step of the flow; the setting ``coupling_period`` of earlier versions of aXqua is ignored, because TELEMAC v9.1.1 has no such keyword and stopped at it."
-msgstr "Une classe de ``sediment_classes`` peut porter sa propre ``type`` (``CO`` cohésive ou ``NCO`` non cohésive) et ``fraction``. GAIA calcule le transport à chaque pas de temps du flux ; le paramètre ``coupling_period`` des versions antérieures de aXqua est ignoré, car TELEMAC v9.1.1 n'a pas de tel mot-clé et s'y est arrêté."
+# machine translation: argos 9ddf6d463b3f
+msgid "A class of ``sediment_classes`` may have its own ``type`` (``CO`` cohesive or ``NCO`` non-cohesive) and ``fraction``. GAIA computes the transport at every time step of the flow; the setting ``coupling_period`` of earlier versions of aXqua is ignored, because TELEMAC v9.1.1 has no such keyword and stopped at it."
+msgstr "Une classe de ``sediment_classes`` peut avoir sa propre ``type`` (``CO`` cohésion ou ``NCO`` non cohésive) et ``fraction``. GAIA calcule le transport à chaque pas de temps du flux ; le paramètre ``coupling_period`` des versions antérieures de aXqua est ignoré, car TELEMAC v9.1.1 n'a pas de tel mot-clé et s'y est arrêté."
 
 # machine translation: argos 49dd162e1b06
 msgid "**In the hydrology mode**, GAIA is coupled into the hydrology run, and the *Sediment transport wizard...* on the sub-tab *Simulations > Hydrology* recommends the classes and formulas for the soil and the slope of the catchment (:ref:`hydrology-sediment`)."
@@ -159,6 +159,14 @@ msgstr "Des changements importants se produisent lors des inondations. Une simul
 msgid "The GAIA results are written next to the hydraulic results. The variable for the bed change is the cumulated bed evolution."
 msgstr "Les résultats GAIA sont écrits à côté des résultats hydrauliques. La variable pour le changement de lit est l'évolution cumulée du lit."
 
+# machine translation: argos 5fdf34e2f5e8
+msgid "**Suspended sediment at the inflow.** Where GAIA transports a class in suspension (a cohesive class, or a non-cohesive one with ``suspended_load``), the time series may give the concentration of the inflowing water in a column ``SSC`` whose name holds its unit: ``SSC [g/m3]``, ``SSC [mg/l]``, ``SSC [kg/m3]`` or ``SSC [g/l]``, for example the record of a gauge upstream moved by the travel time to the reach. aXqua converts it to the kg/m³ of GAIA and prescribes it at every inflow line, or with ``SSC <name of the line>`` per line, and the water of the reach holds the first value at the start of the run. A column without a unit is refused, because the two units of gauge records and of GAIA differ by a factor of 1000. Without the column, GAIA takes the inflow concentration from its own keywords. The concentration in the reach is written to the results file of TELEMAC-2D, one variable per suspended class (``COH SEDIMENT1`` for the first cohesive class), because GAIA computes the suspended classes as tracers of TELEMAC-2D. One column for several suspended classes is not yet available in this version."
+msgstr "**Sédiments en suspension à l'entrée.** Lorsque le GAIA transporte une classe en suspension (une classe cohésive, ou une classe non cohésive avec ``suspended_load``), les séries chronologiques peuvent donner la concentration de l'eau entrante dans une colonne ``SSC`` dont le nom tient son unité : ``SSC [g/m3]``, ``SSC [mg/l]``, ``SSC [kg/m3]`` ou ``SSC [g/l]``, par exemple, l'enregistrement d'une station hydrométrique déplacée en amont par le temps de voyage vers le tronçon. aXqua le convertit en kg/m3 de GAIA et le prescrit à chaque ligne d'entrée, ou avec ``SSC <name of the line>`` par ligne, et l'eau du tronçon détient la première valeur au début de la course. Une colonne sans unité est refusée, car les deux unités des enregistrements de station hydrométrique et de GAIA diffèrent par un facteur de 1000. Sans la colonne, GAIA prend la concentration d'entrée de ses propres mots clés. La concentration dans le tronçon est écrite au fichier des résultats de TELEMAC-2D, une variable par classe suspendue (``COH SEDIMENT1`` pour la première classe cohésive), car GAI calcule les classes suspendues comme traceurs de TELEMAC-2D. Une colonne pour plusieurs classes suspendues n'est pas encore disponible dans cette version."
+
+# machine translation: argos 4cc038818337
+msgid "A measured bed change (``geodata.dem_target`` or ``geodata.dem_of_difference``, :ref:`case-morphodynamics`) is the reference that a computed bed change is compared with. A simulation runs without it, and the log says that its bed change has no reference."
+msgstr "Un changement de lit mesuré (``geodata.dem_target`` ou ``geodata.dem_of_difference``, :ref:`case-morphodynamics`) est la référence à laquelle un changement de lit calculé est comparé. Une simulation fonctionne sans elle, et le journal indique que son changement de lit n'a aucune référence."
+
 # machine translation: argos 34293f63625b
 msgid "The grain size classes are entered by hand. The automatic derivation of the classes from measured grain size distributions is not yet available in this version."
 msgstr "Les classes taille des grains sont entrées à la main. La dérivation automatique des classes de courbes granulométriques mesurées n'est pas encore disponible dans cette version."
@@ -167,9 +175,9 @@ msgstr "Les classes taille des grains sont entrées à la main. La dérivation a
 msgid "OpenFOAM Setup"
 msgstr "Configuration OpenFOAM"
 
-# machine translation: argos 69ba5f3b2df1
-msgid "With OpenFOAM, aXqua simulates **fine sediment over a riverbed that stays in place**. The simulation shows where sand or silt that the flow carries settles onto the bed, and where the flow picks it up again. The bed elevation does not change. Use this simulation where surveys show no measurable bed change while the share of fine sediment in the bed differs from one sampling date to the next. Use TELEMAC and GAIA where the bed moves."
-msgstr "Avec OpenFOAM, aXqua simule **sédiments fins sur un lit de la rivière qui reste en place**. La simulation montre où le sable ou le limon que transporte l'écoulement se dépose sur le lit, et où l'écoulement reprend. La cote du fond ne change pas. Utilisez cette simulation où les enquêtes ne montrent aucun changement mesurable de lit tandis que la part de sédiments fins dans le lit diffère d'une date d'échantillonnage à l'autre. Utilisez TELEMAC et GAIA où le lit se déplace."
+# machine translation: argos a84b2d1b8ec4
+msgid "With OpenFOAM, aXqua simulates **fine sediment over a riverbed that stays in place**. The simulation shows where sand or silt transported by the flow settles onto the bed, and where the flow picks it up again. The bed elevation does not change. Use this simulation where surveys show no measurable bed change while the share of fine sediment in the bed differs from one sampling date to the next. Use TELEMAC and GAIA where the bed moves."
+msgstr "Avec OpenFOAM, aXqua simule **sédiments fins sur un lit de la rivière qui reste en place**. La simulation montre où le sable ou le limon transporté par l'écoulement se dépose sur le lit, et où l'écoulement reprend. La cote du fond ne change pas. Utilisez cette simulation où les enquêtes ne montrent aucun changement mesurable de lit tandis que la part de sédiments fins dans le lit diffère d'une date d'échantillonnage à l'autre. Utilisez TELEMAC et GAIA où le lit se déplace."
 
 # machine translation: argos 11b31c3fe1e8
 msgid "The simulation uses the solver ``sediDriftFoam2`` of Nils Reidar B. Olsen (`documentation <https://www.pvv.ntnu.no/~nilsol/sediDriftFoam/>`_). The solver computes a steady, three-dimensional flow below a fixed water surface, and the concentration of one grain size in that flow. The grains travel with the water, sink with their settling velocity and are mixed by turbulence. At the bed, two processes exchange sediment:"
@@ -199,9 +207,9 @@ msgstr "**Paramètres.** La simulation est définie dans le bloc ``fine_sediment
 msgid "Entry in ``fine_sediment``"
 msgstr "Entrée ``fine_sediment``"
 
-# machine translation: argos 8d91b20d85fb
-msgid "Diameter of the grains [m]. The simulation carries one grain size, up to 0.002 m."
-msgstr "Diamètre des grains [m]. La simulation porte une taille des grains, jusqu'à 0,002 m."
+# machine translation: argos ce4e1ab9a217
+msgid "Diameter of the grains [m]. The simulation computes one grain size, up to 0.002 m."
+msgstr "Diamètre des grains [m]. La simulation calcule une taille des grains, jusqu'à 0,002 m."
 
 # machine translation: argos 9eef657db0b6
 msgid "Settling velocity of the grains in still water [m/s]. If empty, it is computed from the grain size (Ferguson and Church 2004)."
