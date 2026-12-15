@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/_modules/axqua/hbc.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=ae128b03"></script>
+      <script src="../../_static/documentation_options.js?v=0a6a0f1a"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -420,7 +420,9 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">contextvars</span><span class="w"> </span><span class="kn">import</span> <span class="n">ContextVar</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.environment</span><span class="w"> </span><span class="kn">import</span> <span class="n">SolverEnvironment</span>
@@ -811,8 +813,89 @@
         <span class="n">merged</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">env</span><span class="o">.</span><span class="n">items</span><span class="p">()}}</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.environment</span><span class="w"> </span><span class="kn">import</span> <span class="n">process_args</span>
 
-    <span class="k">return</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">process_args</span><span class="p">(</span><span class="n">argv</span><span class="p">),</span> <span class="n">env</span><span class="o">=</span><span class="n">merged</span><span class="p">)</span><span class="o">.</span><span class="n">returncode</span></div>
+    <span class="n">should_stop</span> <span class="o">=</span> <span class="n">_STOP</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">should_stop</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">process_args</span><span class="p">(</span><span class="n">argv</span><span class="p">),</span> <span class="n">env</span><span class="o">=</span><span class="n">merged</span><span class="p">)</span><span class="o">.</span><span class="n">returncode</span>
+    <span class="k">return</span> <span class="n">_run_stoppable</span><span class="p">(</span><span class="n">process_args</span><span class="p">(</span><span class="n">argv</span><span class="p">),</span> <span class="n">merged</span><span class="p">,</span> <span class="n">should_stop</span><span class="p">)</span></div>
 
+
+
+<div class="viewcode-block" id="DriverStopped">
+<a class="viewcode-back" href="../../code/workflow.html#axqua.hbc.DriverStopped">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DriverStopped</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The calibration driver was stopped on request (a cancelled job).</span>
+
+<span class="sd">    What HydroBayesCal saved before the stop stays where it is: the caller can still</span>
+<span class="sd">    write the report of the iterations that ran (:func:`axqua.bayescal.report`).</span>
+<span class="sd">    """</span></div>
+
+
+
+<span class="c1">#: Seconds the driver and the solver runs it started get between SIGTERM and SIGKILL</span>
+<span class="c1">#: when the job is cancelled. Short, because ``axqua cancel`` waits 20 s for the job to</span>
+<span class="c1">#: end by itself before it ends the whole process tree, and the report of what was</span>
+<span class="c1">#: saved is written after the driver has stopped (about 2 s for the Inn KB15 trial).</span>
+<span class="n">DRIVER_STOP_GRACE</span> <span class="o">=</span> <span class="mf">8.0</span>
+
+<span class="n">_STOP</span><span class="p">:</span> <span class="n">ContextVar</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[],</span> <span class="nb">bool</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="n">ContextVar</span><span class="p">(</span><span class="s2">"axqua_hbc_should_stop"</span><span class="p">,</span>
+                                                          <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="stoppable">
+<a class="viewcode-back" href="../../code/workflow.html#axqua.hbc.stoppable">[docs]</a>
+<span class="nd">@contextmanager</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">stoppable</span><span class="p">(</span><span class="n">should_stop</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="nb">bool</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="kc">None</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Let *should_stop* end every driver :func:`launch_driver` starts inside the block.</span>
+
+<span class="sd">    A job passes its cancel token, so that a cancel stops HydroBayesCal and its</span>
+<span class="sd">    simulations and the job ends by itself, with its report written and the built case</span>
+<span class="sd">    restored (:func:`axqua.bayescal.case_as_built`). Without it the driver ran to its</span>
+<span class="sd">    end unasked, and ``axqua cancel`` ended the whole process tree after waiting:</span>
+<span class="sd">    nothing wrote the report of the iterations that had run, so *Load results* of a</span>
+<span class="sd">    stopped calibration found nothing, and the friction table kept the values of the</span>
+<span class="sd">    last run (the calibration video, 2026-12-15). With None, nothing changes.</span>
+<span class="sd">    """</span>
+    <span class="n">token</span> <span class="o">=</span> <span class="n">_STOP</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">should_stop</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">yield</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">_STOP</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="n">token</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_run_stoppable</span><span class="p">(</span><span class="n">args</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">env</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+                   <span class="n">should_stop</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="nb">bool</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Run the driver, asking *should_stop* every quarter second; raise</span>
+<span class="sd">    :class:`DriverStopped` once it has stopped on request.</span>
+
+<span class="sd">    The driver gets a session of its own, so that the stop reaches the TELEMAC or</span>
+<span class="sd">    OpenFOAM processes it started (:func:`axqua.env._terminate_tree`), as for a</span>
+<span class="sd">    solver run of a job.</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.env</span><span class="w"> </span><span class="kn">import</span> <span class="n">STOP_POLL_SECONDS</span><span class="p">,</span> <span class="n">_terminate_tree</span>
+
+    <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"nt"</span><span class="p">:</span>
+        <span class="n">kwargs</span><span class="p">[</span><span class="s2">"creationflags"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">subprocess</span><span class="p">,</span> <span class="s2">"CREATE_NO_WINDOW"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">kwargs</span><span class="p">[</span><span class="s2">"start_new_session"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">proc</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">Popen</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="n">env</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">proc</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">STOP_POLL_SECONDS</span><span class="p">)</span>
+            <span class="k">except</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">TimeoutExpired</span><span class="p">:</span>
+                <span class="k">pass</span>
+            <span class="k">if</span> <span class="n">should_stop</span><span class="p">():</span>
+                <span class="k">break</span>
+    <span class="k">except</span> <span class="ne">BaseException</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">proc</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>            <span class="c1"># an error here must not leave the driver</span>
+            <span class="n">_terminate_tree</span><span class="p">(</span><span class="n">proc</span><span class="p">,</span> <span class="n">grace</span><span class="o">=</span><span class="n">DRIVER_STOP_GRACE</span><span class="p">)</span>
+        <span class="k">raise</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">stopping the calibration on request; what HydroBayesCal saved stays"</span><span class="p">,</span>
+          <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">_terminate_tree</span><span class="p">(</span><span class="n">proc</span><span class="p">,</span> <span class="n">grace</span><span class="o">=</span><span class="n">DRIVER_STOP_GRACE</span><span class="p">)</span>
+    <span class="k">raise</span> <span class="n">DriverStopped</span><span class="p">(</span><span class="s2">"the calibration driver was stopped on request"</span><span class="p">)</span>
 
 
 <span class="c1">#: The name of the log a HydroBayesCal driver keeps in its results folder, and the line</span>

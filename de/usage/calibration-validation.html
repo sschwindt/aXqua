@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/de/usage/calibration-validation.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=5be1bc0b"></script>
+      <script src="../_static/documentation_options.js?v=ff993812"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -799,7 +799,8 @@ axqua submit &lt;case-file&gt; --kind calibration
 </section>
 <section id="quality-analysis">
 <span id="calibration-quality"></span><h2>Qualitätsanalyse<a class="headerlink" href="#quality-analysis" title="Link to this heading"></a></h2>
-<p>HydroBayesCal schreibt seine Ergebnisse in den Ordner <code class="docutils literal notranslate"><span class="pre">auto-saved-results-HydroBayesCal</span></code> innerhalb <code class="docutils literal notranslate"><span class="pre">axqua-case/calibration-validation/</span></code> (<code class="docutils literal notranslate"><span class="pre">multiflow/</span></code> für Kalibrierungssituationen). Nach einer erfolgreichen Kalibrierung schreibt aXqua einen Bericht in den Ordner <code class="docutils literal notranslate"><span class="pre">report</span></code> daneben:</p>
+<p>HydroBayesCal schreibt seine Ergebnisse in den Ordner <code class="docutils literal notranslate"><span class="pre">auto-saved-results-HydroBayesCal</span></code> unter <code class="docutils literal notranslate"><span class="pre">axqua-case/calibration-validation/</span></code> (<code class="docutils literal notranslate"><span class="pre">multiflow/</span></code> für Kalibrierungssituationen). Nach einer Kalibrierung schreibt aXqua einen Bericht in den Ordner <code class="docutils literal notranslate"><span class="pre">report</span></code> neben ihm, auch wenn die Kalibrierung während des aktiven Lernens storniert wurde: Der Bericht deckt dann die Iterationen ab, die gespeichert wurden, und <em>Load results</em> des stornierten Jobs zeigt es. Eine Stornierung stoppt HydroBayesCal und die Simulation, die läuft, die verloren geht, und legt die Rauheitstabelle des gebauten Fall zurück. Eine während der ersten Simulationen stornierte Kalibrierung hat noch keinen Bericht.</p>
+<p>Der Bericht enthält:</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 34.0%" />

@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/usage/calibration-validation.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=269e6701"></script>
+      <script src="../_static/documentation_options.js?v=82e6e318"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -798,7 +798,8 @@ axqua submit &lt;case-file&gt; --kind calibration
 </section>
 <section id="quality-analysis">
 <span id="calibration-quality"></span><h2>Quality analysis<a class="headerlink" href="#quality-analysis" title="Link to this heading"></a></h2>
-<p>HydroBayesCal writes its results into the folder <code class="docutils literal notranslate"><span class="pre">auto-saved-results-HydroBayesCal</span></code> within <code class="docutils literal notranslate"><span class="pre">axqua-case/calibration-validation/</span></code> (<code class="docutils literal notranslate"><span class="pre">multiflow/</span></code> for calibration situations). After a successful calibration, aXqua writes a report into the folder <code class="docutils literal notranslate"><span class="pre">report</span></code> next to it:</p>
+<p>HydroBayesCal writes its results into the folder <code class="docutils literal notranslate"><span class="pre">auto-saved-results-HydroBayesCal</span></code> within <code class="docutils literal notranslate"><span class="pre">axqua-case/calibration-validation/</span></code> (<code class="docutils literal notranslate"><span class="pre">multiflow/</span></code> for calibration situations). After a calibration, aXqua writes a report into the folder <code class="docutils literal notranslate"><span class="pre">report</span></code> next to it, also when the calibration was cancelled during its active learning: the report then covers the iterations that were saved, and <em>Load results</em> of the cancelled job shows it. A cancel stops HydroBayesCal and the simulation that runs, which is lost, and puts the roughness table of the built case back. A calibration cancelled during its initial simulations has no report yet.</p>
+<p>The report contains:</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 34.0%" />

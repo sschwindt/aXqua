@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/code/workflow.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=269e6701"></script>
+      <script src="../_static/documentation_options.js?v=82e6e318"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -6027,6 +6027,45 @@ which is exactly the sort of thing not to do to the caller’s own process.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="axqua.hbc.DriverStopped">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">axqua.hbc.</span></span><span class="sig-name descname"><span class="pre">DriverStopped</span></span><a class="reference internal" href="../_modules/axqua/hbc.html#DriverStopped"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.hbc.DriverStopped" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#Exception" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Exception</span></code></a></p>
+<p>The calibration driver was stopped on request (a cancelled job).</p>
+<p>What HydroBayesCal saved before the stop stays where it is: the caller can still
+write the report of the iterations that ran (<a class="reference internal" href="#axqua.bayescal.report" title="axqua.bayescal.report"><code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.bayescal.report()</span></code></a>).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="axqua.hbc.DRIVER_STOP_GRACE">
+<span class="sig-prename descclassname"><span class="pre">axqua.hbc.</span></span><span class="sig-name descname"><span class="pre">DRIVER_STOP_GRACE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8.0</span></span><a class="headerlink" href="#axqua.hbc.DRIVER_STOP_GRACE" title="Link to this definition"></a></dt>
+<dd><p>Seconds the driver and the solver runs it started get between SIGTERM and SIGKILL
+when the job is cancelled. Short, because <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">cancel</span></code> waits 20 s for the job to
+end by itself before it ends the whole process tree, and the report of what was
+saved is written after the driver has stopped (about 2 s for the Inn KB15 trial).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.hbc.stoppable">
+<span class="sig-prename descclassname"><span class="pre">axqua.hbc.</span></span><span class="sig-name descname"><span class="pre">stoppable</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">should_stop</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/hbc.html#stoppable"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.hbc.stoppable" title="Link to this definition"></a></dt>
+<dd><p>Let <em>should_stop</em> end every driver <a class="reference internal" href="#axqua.hbc.launch_driver" title="axqua.hbc.launch_driver"><code class="xref py py-func docutils literal notranslate"><span class="pre">launch_driver()</span></code></a> starts inside the block.</p>
+<p>A job passes its cancel token, so that a cancel stops HydroBayesCal and its
+simulations and the job ends by itself, with its report written and the built case
+restored (<a class="reference internal" href="#axqua.bayescal.case_as_built" title="axqua.bayescal.case_as_built"><code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.bayescal.case_as_built()</span></code></a>). Without it the driver ran to its
+end unasked, and <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">cancel</span></code> ended the whole process tree after waiting:
+nothing wrote the report of the iterations that had run, so <em>Load results</em> of a
+stopped calibration found nothing, and the friction table kept the values of the
+last run (the calibration video, 2026-12-15). With None, nothing changes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>should_stop</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>Callable</em></a><em>[</em><em>[</em><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>] </em><em>| </em><em>None</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><em>Iterator</em></a>[None]</p>
 </dd>
 </dl>
 </dd></dl>

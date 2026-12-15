@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/usage/calibration-validation.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=ae128b03"></script>
+      <script src="../_static/documentation_options.js?v=0a6a0f1a"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -799,7 +799,8 @@ axqua submit &lt;case-file&gt; --kind calibration
 </section>
 <section id="quality-analysis">
 <span id="calibration-quality"></span><h2>Analyse de la qualité<a class="headerlink" href="#quality-analysis" title="Lien vers cette rubrique"></a></h2>
-<p>HydroBayesCal écrit ses résultats dans le dossier <code class="docutils literal notranslate"><span class="pre">auto-saved-results-HydroBayesCal</span></code> à l’intérieur <code class="docutils literal notranslate"><span class="pre">axqua-case/calibration-validation/</span></code> (<code class="docutils literal notranslate"><span class="pre">multiflow/</span></code> pour les situations calage). Après un calage réussi, aXqua écrit un rapport dans le dossier <code class="docutils literal notranslate"><span class="pre">report</span></code> à côté :</p>
+<p>HydroBayesCal écrit ses résultats dans le dossier <code class="docutils literal notranslate"><span class="pre">auto-saved-results-HydroBayesCal</span></code> à l’intérieur <code class="docutils literal notranslate"><span class="pre">axqua-case/calibration-validation/</span></code> (<code class="docutils literal notranslate"><span class="pre">multiflow/</span></code> pour les situations calage). Après un calage, aXqua écrit un rapport dans le dossier <code class="docutils literal notranslate"><span class="pre">report</span></code> à côté, aussi quand le calage a été annulé pendant son apprentissage actif : le rapport couvre ensuite les itérations qui ont été enregistrées, et <em>Load results</em> de la tâche annulée le montre. Une annulation arrête HydroBayesCal et la simulation qui tourne, qui est perdue, et remet la table de rugosité du cas construit. Un calage annulé lors de ses simulations initiales n’a pas encore de rapport.</p>
+<p>Le rapport contient :</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 34.0%" />
