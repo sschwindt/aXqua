@@ -810,6 +810,14 @@ class RunnerClient:
                 args += [flag, ",".join(keys)]
         return self._workflow_call(args)
 
+    def roughness(self, case: str | os.PathLike, options: dict, *, apply: bool = False) -> dict:
+        """``{ks, ks_min, ks_max, steps, notes, applied}``: the bed roughness from a grain size. *options* are the options of ``axqua roughness`` without the dashes; empty ones are left out. With *apply*, the value is entered in the case."""
+        args = ["roughness", str(case)]
+        for name, value in options.items():
+            if value not in (None, ""):
+                args += [f"--{name}", str(value)]
+        return self._newer_call(args + (["--apply"] if apply else []), 120, "The window Bed roughness", WORKFLOW_SINCE)
+
     def _workflow_call(self, args: list[str]) -> dict:
         return self._newer_call(args, 60, "The window Workflow", WORKFLOW_SINCE)
 

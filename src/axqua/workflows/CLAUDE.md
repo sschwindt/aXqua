@@ -14,3 +14,7 @@ Rules that were found on real cases (KB15, example-isar, isar-heat):
 - Only a step without a test can be marked as done; one with a test can be skipped.
 
 The package imports nothing heavy (pinned), because the plugin asks for the state often. A new workflow needs: its entry in `catalog.py`, its tests in `TESTS`, `docs/workflows/<key>.rst` with one heading and label per step, its line in `gui/sections.WINDOWS` and `MENU_ENTRIES`, `OUTLINE` and `HELP_LABELS` in `tests/test_docs_outline.py`, and a new copy for the plugin tests (`AXQUA_UPDATE_COPIES=1`).
+
+## The roughness estimate (`axqua/roughness.py`, `axqua roughness`, the window *Bed roughness*)
+
+Step `roughness` of the workflows: ks from one grain size in millimeters (the user's order), entered alike for all zones. Sources and checks are in the module docstring and on `usage/case-setup`. Three things to keep: **forms that the terrain model and mesh resolve add nothing** (longer than ten channel cells, so riffles and pools nearly never), because a 2D model computes their resistance already; the factor 4.5 for dm is derived from the three factors of López and Barragán, who give none for dm; and the range is symmetric (0.3 to 1.7), because the nominal value of a zone is the middle of its range. `tests/test_roughness_estimate.py` (`test_roughness.py` is about the roughness zones).

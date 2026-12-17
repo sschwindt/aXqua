@@ -61,14 +61,14 @@
     {
      "key": "roughness",
      "title": "Estimate the bed roughness",
-     "text": "Enter one roughness value for the whole bed, as a first estimate. It does not have to be exact: this model only prepares the survey, and the calibration adjusts the roughness of every zone later.",
+     "text": "Enter a representative grain size of the bed in millimeters. The window *Bed roughness* computes a roughness from it, adds an allowance for ripples, dunes or steps where they occur, and enters the same value for all roughness zones. It does not have to be exact: this model only prepares the survey, and the calibration adjusts the roughness of every zone later.",
      "state": "open",
      "optional": false,
      "confirmable": false,
      "action": {
-      "kind": "settings",
-      "target": "friction",
-      "label": "Open the wall roughness"
+      "kind": "window",
+      "target": "roughness-estimate",
+      "label": "Estimate the roughness..."
      },
      "waits_for": [],
      "label": "workflow-river-roughness"

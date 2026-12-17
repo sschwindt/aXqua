@@ -56,7 +56,9 @@ If a flood is among the goals, draw the outline around the floodplain from the b
 Estimate the bed roughness
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Enter one roughness value for the whole bed on the page *Wall roughness* (:ref:`case-roughness`). If roughness zones are drawn already, give all of them the same value in the roughness table. The survey plan is not sensitive to this estimate: an error of the roughness shifts the water depths of the whole reach by a similar amount, while the pattern of shallow and deep, slow and fast water remains.
+Enter a representative **grain size in millimeters** in the window *Bed roughness*. It computes a roughness :math:`k_s` from it and enters the same value for all roughness zones, no matter how many are drawn (:ref:`roughness estimate <help-roughness-estimate>`). A photograph of the bed with a scale or a count of 100 pebbles on a gravel bar is sufficient. Select the state of the bed if the model does not resolve its forms: ripples and dunes in sand, or steps in a steep stream.
+
+The survey plan is not sensitive to this estimate: an error of the roughness shifts the water depths of the whole reach by a similar amount, while the pattern of shallow and deep, slow and fast water remains.
 
 .. _workflow-river-baseflow:
 

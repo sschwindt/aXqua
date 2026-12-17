@@ -15,8 +15,8 @@ GEODATA = Step(
 
 ROUGHNESS = Step(
     "roughness", "Estimate the bed roughness",
-    "Enter one roughness value for the whole bed, as a first estimate. It does not have to be exact: this model only prepares the survey, and the calibration adjusts the roughness of every zone later.",
-    Action("settings", "friction", "Open the wall roughness"), done="roughness", before_data=True)
+    "Enter a representative grain size of the bed in millimeters. The window *Bed roughness* computes a roughness from it, adds an allowance for ripples, dunes or steps where they occur, and enters the same value for all roughness zones. It does not have to be exact: this model only prepares the survey, and the calibration adjusts the roughness of every zone later.",
+    Action("window", "roughness-estimate", "Estimate the roughness..."), done="roughness", before_data=True)
 
 BASEFLOW = Step(
     "baseflow", "Set the baseflow discharge",

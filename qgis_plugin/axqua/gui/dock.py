@@ -393,7 +393,21 @@ class AxquaDock(QDockWidget):
             self.show_section("calibration")
             self.page("calibration").survey.open_wizard()
             return
+        if key == "roughness-estimate":
+            self.open_roughness()
+            return
         self.ctx.warn("This function is not available.")
+
+    def open_roughness(self):
+        """The window that estimates the bed roughness of the active case from a grain size; returns it (for a test)."""
+        from .roughness_dialog import RoughnessDialog
+
+        case = self.ctx.active_case_or_warn()
+        if case is None:
+            return None
+        self._roughness_dialog = RoughnessDialog(self.ctx, case, parent=self)     # kept, or the window is collected at once
+        self._roughness_dialog.show()
+        return self._roughness_dialog
 
     # -- the list of cases --------------------------------------------------------
     def _remember_cases(self) -> None:

@@ -643,6 +643,12 @@ def _run_workflow(argv: list[str]) -> int:
     return workflowcli.run_workflow(argv)
 
 
+def _run_roughness(argv: list[str]) -> int:
+    """``axqua roughness`` - a first roughness of the bed from a grain size (:mod:`axqua.roughnesscli`)."""
+    from axqua import roughnesscli
+    return roughnesscli.run_roughness(argv)
+
+
 def _run_validation(argv: list[str]) -> int:
     """``axqua validation`` - what a case has for one (:mod:`axqua.validationcli`)."""
     from axqua import validationcli
@@ -796,6 +802,7 @@ _DISPATCH = {
     "validation": lambda argv: _run_validation(argv),
     "survey": lambda argv: _run_survey(argv),
     "workflow": lambda argv: _run_workflow(argv),
+    "roughness": lambda argv: _run_roughness(argv),
     "example": lambda argv: _run_example(argv),
     "hydrology": lambda argv: _run_hydrology(argv),
     "schema": lambda argv: _case_cli("run_schema", argv),

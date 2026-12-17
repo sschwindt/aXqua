@@ -198,6 +198,7 @@ def test_every_button_of_a_step_leads_somewhere(panel, monkeypatch):
     opened = []
     monkeypatch.setattr(panel.case_tab, "edit_case", lambda block="": opened.append(block))
     monkeypatch.setattr(panel.page("calibration").survey, "open_wizard", lambda: opened.append("survey planner"))
+    monkeypatch.setattr(panel, "open_roughness", lambda: opened.append("bed roughness"))
     window = panel.open_workflow("river")
     for key, step in window._steps.items():
         select(window, key)
@@ -211,7 +212,7 @@ def test_every_button_of_a_step_leads_somewhere(panel, monkeypatch):
             assert target in (section, f"{section}-{sub}")
         elif kind != "none":
             assert len(opened) == count + 1, key
-    assert "friction" in opened and "survey planner" in opened
+    assert {"geodata", "boundaries", "survey planner", "bed roughness"} <= set(opened)
     assert panel.iface.bar.messages == []
 
 

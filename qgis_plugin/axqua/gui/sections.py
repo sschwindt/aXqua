@@ -108,6 +108,7 @@ WINDOWS: dict[str, tuple[str, str]] = {
     "survey-wizard": ("usage/calibration-validation", "help-survey-planner"),
     "calibration-parameters": ("usage/calibration-validation",
                                "help-calibration-parameters"),
+    "roughness-estimate": ("usage/case-setup", "help-roughness-estimate"),
     "workflows": ("workflows/index", "help-workflows"),
     "workflow-river": ("workflows/river", "help-workflow-river"),
 }

@@ -1104,8 +1104,8 @@ def test_every_tab_and_sub_tab_opens_a_label_that_exists_on_its_page():
     from axqua_plugin.gui import sections
 
     keys = sections.help_keys()
-    # 7 tabs, 8 sub-tabs, 4 installation wizards (the compiler for the GPU since 2026-12-11), 2 Setup Wizards and the windows of the example case, of the import of a TELEMAC case, of Clean Up, of the hydrology data wizard, of the sediment transport wizard, of the survey planner and of the calibration parameters, and the overview of the workflows with one page per workflow
-    assert len(keys) == len({key for key, _, _ in keys}) == 7 + 8 + 4 + 2 + 7 + 2
+    # 7 tabs, 8 sub-tabs, 4 installation wizards (the compiler for the GPU since 2026-12-11), 2 Setup Wizards and the windows of the example case, of the import of a TELEMAC case, of Clean Up, of the hydrology data wizard, of the sediment transport wizard, of the survey planner and of the calibration parameters, and the roughness estimate, the overview of the workflows and one page per workflow
+    assert len(keys) == len({key for key, _, _ in keys}) == 7 + 8 + 4 + 2 + 7 + 3
     for key, page, label in keys:
         text = (DOCS / f"{page}.rst").read_text(encoding="utf-8")
         assert f".. _{label}:" in text, f"{key}: {label} is not on {page}"
