@@ -24,10 +24,14 @@ from axqua.survey.settings import SurveySettings
 
 #: Days after which a plan stops counting and says the survey is too large.
 MAX_DAYS = 30
+CHANGE = "Change to another access point by road"
 
 
-def plan_ground(flow: FlowField, settings: SurveySettings, needs, access, *, sun=None, walkable=None) -> dict:
-    """Plan the wading survey from the access point ``(x, y)``. *walkable* is the union of the areas in which dry ground can be walked on."""
+def plan_ground(flow: FlowField, settings: SurveySettings, needs, access, *, sun=None, walkable=None, more_access=(), crossings=()) -> dict:
+    """Plan the wading survey from the access point ``(x, y)``. *walkable* is the union of the areas in which dry ground can be walked on.
+
+    *more_access* are the other access points, typically on the other bank of a river that cannot be crossed: the surveyors change to them by road where that is the fastest way, or the only one. *crossings* are the bridges of the reach (:class:`axqua.survey.walk.Crossing`).
+    """
     g = settings.ground
     if access is None:
         raise SurveyError("a ground-based survey needs an access point", remedy="Set one point with the role 'access' in the layer access_points of survey-plan.gpkg: the place where the surveyors reach the river.")
@@ -38,8 +42,11 @@ def plan_ground(flow: FlowField, settings: SurveySettings, needs, access, *, sun
     if nearest > max(2000.0, reach):
         raise SurveyError(f"the access point lies {nearest:.0f} m from the water of the model", remedy="Move the access point to the river bank of the modeled reach.")
     warnings: list[str] = []
-    grid = walk.build_grid(flow, g, [(ax, ay)], walkable=walkable)
-    warnings += walk.link_warnings(grid)
+    others = [(float(x), float(y)) for x, y in more_access]
+    by_road = walk.transfers([(ax, ay), *others], g)
+    grid = walk.build_grid(flow, g, [(ax, ay)], walkable=walkable, crossings=[*crossings, *by_road])
+    warnings += walk.link_warnings(grid, several=bool(others or crossings))
+    warnings += walk.unreached_warnings(grid, flow, ax, ay)
     wadeable = g.wadeable(flow.depth, flow.speed)
     allowed = placement.reachable_mask(flow, g.min_depth) & wadeable & walk.reachable_nodes(grid, flow, ax, ay)
     points = placement.place(flow, needs, allowed, min_spacing=settings.min_spacing, what="wading measurement")
@@ -99,14 +106,8 @@ def plan_ground(flow: FlowField, settings: SurveySettings, needs, access, *, sun
     for event in events:
         if event["kind"] not in ("walk", "return"):
             continue
-        a, b = event["from"], event["site"]
-        coords = router.line(a, b)
-        paths.append({
-            "who": "surveyor", "number": event["surveyor"], "day": event["day"] + 1, "order": event["order"], "kind": event["kind"],
-            "from": "access" if a == 0 else label_of.get(a, ""), "to": "access" if b == 0 else label_of.get(b, ""),
-            "start": fmt_clock(event["start"]), "minutes": round(event["end"] - event["start"], 1), "length": round(walk.length(coords), 1),
-            "in_water": round(router.wet_share(a, b), 2), "coords": coords,
-        })
+        for path in router.path_rows(event["from"], event["site"], event["start"], who="surveyor", number=event["surveyor"], day=event["day"] + 1, order=event["order"], kind=event["kind"]):
+            paths.append({**path, "from": "access" if path["from"] == 0 else label_of.get(path["from"], ""), "to": "access" if path["to"] == 0 else label_of.get(path["to"], "")})
 
     dgps = _dgps(router, team_of, measured, settings, sun) if several else {"paths": [], "rovers": 1, "lag": 0.0}
     for path in dgps["paths"]:
@@ -148,7 +149,7 @@ def timetable(router, run, service, settings: SurveySettings, sun, surveyor: int
 
     def go_home(now: float, day_number: int) -> float:
         back = seconds[here, 0] / 60.0
-        events.append({"kind": "return", "surveyor": surveyor, "day": day_number, "order": order + 1, "from": here, "site": 0, "start": now, "end": now + back})
+        events.append({"kind": "return", "surveyor": surveyor, "day": day_number, "order": order + 1, "from": here, "site": 0, "start": now, "end": now + back, "by_road": router.road_minutes(here, 0)})
         events.append({"kind": "end", "surveyor": surveyor, "day": day_number, "site": 0, "start": now + back, "end": now + back})
         return now + back
 
@@ -173,7 +174,7 @@ def timetable(router, run, service, settings: SurveySettings, sun, surveyor: int
             now += pause
             state["breaks"].taken(now, kind)
         order += 1
-        events.append({"kind": "walk", "surveyor": surveyor, "day": day, "order": order, "from": here, "site": site, "start": now, "end": now + there})
+        events.append({"kind": "walk", "surveyor": surveyor, "day": day, "order": order, "from": here, "site": site, "start": now, "end": now + there, "by_road": router.road_minutes(here, site)})
         now += there
         if adjust:
             now = _pressure(now, site, day)
@@ -199,13 +200,10 @@ def _dgps(router, team_of: dict, measured, settings: SurveySettings, sun) -> dic
                 there = router.seconds[here, event["site"]] / 60.0
                 arrive = now + there
                 worst = max(worst, arrive - event["end"])
-                coords = router.line(here, event["site"])
-                paths.append({"who": "DGPS", "number": rover + 1, "day": day + 1, "order": order, "kind": "walk", "from": here, "to": event["site"], "start": fmt_clock(now), "minutes": round(there, 1), "length": round(walk.length(coords), 1), "in_water": round(router.wet_share(here, event["site"]), 2), "coords": coords})
+                paths += router.path_rows(here, event["site"], now, who="DGPS", number=rover + 1, day=day + 1, order=order, kind="walk")
                 now = max(arrive, event["start"]) + g.dgps_seconds / 60.0
                 here = event["site"]
-            back = router.seconds[here, 0] / 60.0
-            coords = router.line(here, 0)
-            paths.append({"who": "DGPS", "number": rover + 1, "day": day + 1, "order": len(todo) + 1, "kind": "return", "from": here, "to": 0, "start": fmt_clock(now), "minutes": round(back, 1), "length": round(walk.length(coords), 1), "in_water": round(router.wet_share(here, 0), 2), "coords": coords})
+            paths += router.path_rows(here, 0, now, who="DGPS", number=rover + 1, day=day + 1, order=len(todo) + 1, kind="return")
     return {"paths": paths, "rovers": rovers, "lag": max(worst, 0.0)}
 
 
@@ -215,12 +213,15 @@ def _timeline(events, label_of) -> list[dict]:
     rows = []
     for event in sorted(events, key=lambda e: (e["surveyor"], e["day"], e["start"], e["end"])):
         kind = event["kind"]
-        if kind == "walk":
+        by_road = event.get("by_road", 0.0)
+        if kind == "walk" and not by_road:
             continue
-        if kind == "measure":
+        if kind == "walk":
+            text, kind = CHANGE, "transfer"
+        elif kind == "measure":
             text = f"Vertical {label_of.get(event['site'], '')}"
         elif kind == "return":
-            text = "Walk back to the access point"
+            text = "Change of the bank by road, back to the access point" if by_road else "Walk back to the access point"
         else:
             text = names[kind]
         rows.append({"surveyor": event["surveyor"], "day": event["day"] + 1, "start": fmt_clock(event["start"]), "end": fmt_clock(event["end"]), "what": text, "kind": kind})
@@ -236,11 +237,12 @@ def _summary(events, rows, paths, runs, dgps, settings: SurveySettings, sun) -> 
         window = day_window(settings.time, sun, day)
         per_day.append({"day": day + 1, "date": window.date, "start": fmt_clock(min(e["start"] for e in todays)), "end": fmt_clock(max(e["end"] for e in todays)), "verticals": sum(e["kind"] == "measure" for e in todays), "limit": window.limit, "latest_end": fmt_clock(window.end)})
     own = [p for p in paths if p["who"] == "surveyor"]
+    by_road = float(sum(e.get("by_road", 0.0) for e in events))
     return {
         "verticals": len(rows), "one_depth": sum(r["n_depths"] == 1 for r in rows), "two_depths": sum(r["n_depths"] == 2 for r in rows), "three_depths": sum(r["n_depths"] == 3 for r in rows),
         "readings": int(sum(r["n_depths"] for r in rows)), "surveyors": len(runs), "dgps_rovers": dgps["rovers"], "dgps_lag_minutes": round(dgps["lag"], 1),
         "days": days, "per_day": per_day,
-        "measuring_minutes": round(total(("measure",)), 1), "walking_minutes": round(total(("walk", "return")), 1), "break_minutes": round(total(("break", "long break")), 1), "pressure_minutes": round(total(("pressure",)), 1),
+        "measuring_minutes": round(total(("measure",)), 1), "walking_minutes": round(total(("walk", "return")) - by_road, 1), "road_minutes": round(by_road, 1), "bank_changes": sum(bool(e.get("by_road")) for e in events), "break_minutes": round(total(("break", "long break")), 1), "pressure_minutes": round(total(("pressure",)), 1),
         "pressure_adjustments": sum(e["kind"] == "pressure" for e in events),
         "walk_length": round(sum(p["length"] for p in own), 0), "walk_in_water": round(sum(p["length"] * p["in_water"] for p in own), 0),
         "max_depth": max(r["depth"] for r in rows), "max_velocity": max(r["velocity"] for r in rows),

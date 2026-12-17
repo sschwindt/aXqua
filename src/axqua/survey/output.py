@@ -1,6 +1,6 @@
 """What a survey plan leaves on the disk: the layers of ``survey-plan.gpkg`` and one map per kind of survey.
 
-``survey-plan.gpkg`` always holds the same layers (:data:`LAYERS`), in the coordinate system of the case. The layers ``access_points`` and ``walkable_areas`` belong to the user: aXqua creates them empty and never writes into them again. The other layers are the plan and are replaced by every plan; the layers of a kind of survey that is not planned are empty.
+``survey-plan.gpkg`` always holds the same layers (:data:`LAYERS`), in the coordinate system of the case. The layers ``access_points``, ``walkable_areas`` and ``crossings`` belong to the user: aXqua creates them empty and never writes into them again. The other layers are the plan and are replaced by every plan; the layers of a kind of survey that is not planned are empty.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ GPKG_NAME = "survey-plan.gpkg"
 ACCESS_LAYER = "access_points"
 #: The polygons in which dry ground can be walked on; everywhere else a walk on land keeps to the bank strip along the wetted edge.
 WALKABLE_LAYER = "walkable_areas"
+CROSSING_LAYER = "crossings"
 #: The roles a point of ``access_points`` can have, with what each is for.
 ROLES = {
     "access": "where the surveyors reach the river: the start and the end of a wading survey, the put-in of the kayaks, and the take-off point of the drone unless one is set",
@@ -53,7 +54,7 @@ def _layers_of(path: Path) -> list[str]:
 
 
 def ensure_user_layers(path: Path, epsg) -> bool:
-    """Create ``survey-plan.gpkg`` with the empty layers ``access_points`` and ``walkable_areas`` as far as it lacks them. True when the layer of the access points was created."""
+    """Create ``survey-plan.gpkg`` with the empty layers of the user (``access_points``, ``walkable_areas``, ``crossings``) as far as it lacks them. True when the layer of the access points was created."""
     import geopandas as gpd
     import pandas as pd
 
@@ -65,6 +66,8 @@ def ensure_user_layers(path: Path, epsg) -> bool:
         empty(("role", "name")).to_file(path, layer=ACCESS_LAYER, driver="GPKG", geometry_type="Point")
     if WALKABLE_LAYER not in have:               # also in the file of a plan from before the layer existed
         empty(("name",)).to_file(path, layer=WALKABLE_LAYER, driver="GPKG", geometry_type="Polygon")
+    if CROSSING_LAYER not in have:
+        empty(("name",)).to_file(path, layer=CROSSING_LAYER, driver="GPKG", geometry_type="LineString")
     return ACCESS_LAYER not in have
 
 
@@ -83,8 +86,8 @@ def role_of(text) -> str:
 
 
 def read_access(path: Path, epsg) -> dict:
-    """The points of ``access_points`` by role: ``{"access": (x, y) | None, "leave": ..., "takeoff": ..., "count", "notes"}`` in the coordinate system of the case."""
-    out = {"access": None, "leave": None, "takeoff": None, "count": 0, "notes": [], "names": {}}
+    """The points of ``access_points`` by role: ``{"access": (x, y) | None, "leave": ..., "takeoff": ..., "more_access": [(x, y), ...], "count", "notes"}`` in the coordinate system of the case. A river that cannot be crossed needs an access point per bank, so all of them count; the survey starts at the first."""
+    out = {"more_access": [], "access": None, "leave": None, "takeoff": None, "count": 0, "notes": [], "names": {}}
     if ACCESS_LAYER not in _layers_of(path):
         return out
     import geopandas as gpd
@@ -106,8 +109,10 @@ def read_access(path: Path, epsg) -> dict:
             out[role] = (float(point.x), float(point.y))
             name = row.get("name")
             out["names"][role] = "" if name is None or str(name) in ("nan", "None") else str(name)
+        elif role == "access":
+            out["more_access"].append((float(point.x), float(point.y)))
     for role, count in seen.items():
-        if count > 1:
+        if count > 1 and role != "access":
             out["notes"].append(f"the layer {ACCESS_LAYER} has {count} points with the role '{role}': the first is used")
     return out
 
@@ -139,6 +144,33 @@ def read_walkable(path: Path, epsg) -> dict:
     if polygons:
         union = shapely.unary_union(polygons)
         out["geometry"], out["area"] = union, float(union.area)
+    return out
+
+
+def read_crossings(path: Path, epsg) -> dict:
+    """The lines of ``crossings``: ``{"lines": [{"start", "end", "length" [m], "name"}], "count", "notes"}`` in the coordinate system of the case. A line is a bridge or another way over water that cannot be waded, from the one bank to the other."""
+    out = {"lines": [], "count": 0, "notes": []}
+    if CROSSING_LAYER not in _layers_of(path):
+        return out
+    import geopandas as gpd
+    import shapely
+
+    frame = gpd.read_file(path, layer=CROSSING_LAYER)
+    frame = frame[frame.geometry.notna() & ~frame.geometry.is_empty]
+    if frame.crs is not None and epsg and frame.crs.to_epsg() != int(epsg):
+        frame = frame.to_crs(_crs(epsg))
+    other = 0
+    for _, row in frame.iterrows():
+        geometry = shapely.line_merge(row.geometry) if row.geometry.geom_type == "MultiLineString" else row.geometry
+        if geometry.geom_type != "LineString" or not geometry.length > 0:
+            other += 1
+            continue
+        name = row.get("name")
+        (x0, y0), (x1, y1) = geometry.coords[0][:2], geometry.coords[-1][:2]
+        out["lines"].append({"start": (float(x0), float(y0)), "end": (float(x1), float(y1)), "length": float(geometry.length), "name": "" if name is None or str(name) in ("nan", "None") else str(name)})
+    out["count"] = len(out["lines"])
+    if other:
+        out["notes"].append(f"{other} feature{'s' if other > 1 else ''} of the layer {CROSSING_LAYER} {'are' if other > 1 else 'is'} no line from one bank to the other: not used")
     return out
 
 
@@ -197,6 +229,8 @@ def _cell(value, kind: str, default):
 
 INK = "#1f1f1e"
 MUTED = "#6b6a66"
+#: The line style of a change to another access point by road.
+ROAD = (0, (6, 2, 1, 2))
 HALO = "#ffffff"
 #: Who walks, floats or flies: colors that stand on blue water, told apart by the labels and line styles too.
 WHO = ("#c8501e", "#5b3fc4", "#0a6b2d", "#a3176b", "#7a5200", "#33414e")
@@ -296,7 +330,9 @@ def draw_map(flow: FlowField, kind: str, plan: dict, path: Path, *, access: dict
         if kind == "ground":
             surveyors = sorted({p["number"] for p in plan.get("paths", []) if p["who"] == "surveyor"}) or [1]
             for p in plan.get("paths", []):
-                if str(p["who"]).lower() == "dgps":
+                if p["kind"] == "road":
+                    arrow_line(p["coords"], MUTED, width=1.0, style=ROAD, z=3)
+                elif str(p["who"]).lower() == "dgps":
                     arrow_line(p["coords"], WHO[5], style=(0, (4, 2)), width=1.0, z=4)
                 else:
                     arrow_line(p["coords"], WHO[(p["number"] - 1) % 5], width=1.3 if p["kind"] == "walk" else 1.0, style="-" if p["kind"] == "walk" else (0, (1, 1.5)))
@@ -351,7 +387,8 @@ def draw_map(flow: FlowField, kind: str, plan: dict, path: Path, *, access: dict
                     label(*plan[key], text, weight="bold", dx=7, dy=-10)
         elif kind == "temperature":
             for p in plan.get("paths", []):
-                arrow_line(p["coords"], INK, width=1.0, style="-" if p["kind"] == "walk" else (0, (1, 1.5)))
+                road = p["kind"] == "road"
+                arrow_line(p["coords"], MUTED if road else INK, width=1.0, style=ROAD if road else "-" if p["kind"] == "walk" else (0, (1, 1.5)))
             logger = plan.get("summary", {}).get("method") == "loggers"
             for row in plan.get("points", []):
                 on_foot = row["reach"] == "wading"
@@ -367,9 +404,16 @@ def draw_map(flow: FlowField, kind: str, plan: dict, path: Path, *, access: dict
             if plan.get("paths"):
                 handles.append(Line2D([], [], color=INK, linewidth=1.0, label="Walk (arrows: direction)"))
 
+        if any(p["kind"] == "road" for p in plan.get("paths", [])):
+            handles.append(Line2D([], [], color=MUTED, linewidth=1.0, linestyle=ROAD, label="Change of the access point by road (not walked)"))
         if kind in ("ground", "temperature") and access.get("access") is not None:
-            ax.plot(*access["access"], "D", markersize=10, markerfacecolor=HALO, markeredgecolor=INK, markeredgewidth=1.4, zorder=8)
-            label(*access["access"], "Access", weight="bold", dx=7, dy=-10)
+            others = access.get("more_access") or []
+            for number, place in enumerate([access["access"], *others], start=1):
+                ax.plot(*place, "D", markersize=10, markerfacecolor=HALO, markeredgecolor=INK, markeredgewidth=1.4, zorder=8)
+                label(*place, f"Access {number}" if others else "Access", weight="bold", dx=7, dy=-10)
+            for crossing in (access.get("crossings") or {}).get("lines") or []:
+                ax.plot(*zip(crossing["start"], crossing["end"]), color=INK, linewidth=3.0, solid_capstyle="butt", zorder=6)
+                label(*crossing["end"], crossing["name"] or "Crossing", dx=5, dy=5)
             handles.append(Line2D([], [], marker="D", linestyle="", markerfacecolor=HALO, markeredgecolor=INK, markersize=8, label="Access point"))
 
         ax.set_xlim(x0, x1)
@@ -460,7 +504,7 @@ def _extent_points(kind: str, plan: dict, access: dict) -> tuple[np.ndarray, np.
         if plan.get(key) is not None:
             add([plan[key]])
     if kind in ("ground", "temperature") and access.get("access") is not None and (xs or kind == "ground"):
-        add([access["access"]])
+        add([access["access"], *(access.get("more_access") or [])])
     return np.asarray(xs), np.asarray(ys)
 
 
@@ -472,4 +516,4 @@ def _nice(length: float) -> float:
     return max(step * power for step in (1.0, 2.0, 5.0) if step * power <= length)
 
 
-__all__ = ["ACCESS_LAYER", "GPKG_NAME", "LAYERS", "ROLES", "WALKABLE_LAYER", "draw_map", "ensure_user_layers", "read_access", "read_walkable", "role_of", "write_layers"]
+__all__ = ["ACCESS_LAYER", "CROSSING_LAYER", "GPKG_NAME", "LAYERS", "ROLES", "WALKABLE_LAYER", "draw_map", "ensure_user_layers", "read_access", "read_crossings", "read_walkable", "role_of", "write_layers"]

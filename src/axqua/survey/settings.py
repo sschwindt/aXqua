@@ -60,6 +60,7 @@ class GroundSettings:
     surveyors: int = 1
     surveyors_per_dgps: int = 3
     dgps_seconds: float = 30.0          # recording one position, with data reception
+    bank_change_minutes: float = 30.0   # from one access point to another by road, packing and unpacking included
 
     def depths_at(self, depth: float) -> int:
         """How many depths a vertical of water depth *depth* is measured at."""
@@ -198,6 +199,8 @@ class SurveySettings:
         g = self.ground
         if g.surveyors < 1:
             out.append("a ground-based survey needs at least one surveyor")
+        if not g.bank_change_minutes >= 0:
+            out.append("the time to change to another access point must not be negative")
         if not g.depth_two_points <= g.depth_three_points:
             out.append("the depth from which three depths are measured lies below the one for two depths")
         for value, text in ((g.speed_land, "the walking speed on land"), (g.speed_with_current, "the walking speed with the current"), (self.time.day_hours, "the working day"), (self.airborne.altitude, "the flight altitude"), (self.airborne.hover_seconds, "the hover time"), (self.kayak.log_interval, "the DGPS interval of the kayak"),

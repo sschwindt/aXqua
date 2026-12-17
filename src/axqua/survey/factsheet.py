@@ -443,6 +443,7 @@ def _ground(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
         ("Surveyors", f"{s.get('surveyors', 1)} with a probe, {rovers} with a DGPS rover"),
         ("Measuring", fmt_duration(s.get("measuring_minutes", 0))),
         ("Walking", f"{fmt_duration(s.get('walking_minutes', 0))} over {_g(s.get('walk_length', 0) / 1000.0)} km, {_g(s.get('walk_in_water', 0) / 1000.0)} km of it in water"),
+        ("Change of the bank", f"{_count(s['bank_changes'], 'change')} to another access point by road, {fmt_duration(s.get('road_minutes', 0))} in all" if s.get("bank_changes") else ""),
         ("Breaks", f"{fmt_duration(s.get('break_minutes', 0))}; {_count(s.get('pressure_adjustments', 0), 'pressure adjustment')} of {_g(g.pressure_minutes)} min"),
         ("Deepest, fastest", f"{_g(s.get('max_depth', 0))} m, {_g(s.get('max_velocity', 0))} m/s at a vertical"),
         ("Verticals for", _served(plan.get("points") or [])),
@@ -455,7 +456,7 @@ def _ground(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
     limits = ", ".join(f"up to {_g(d)} m depth not faster than {_g(v)} m/s" for d, v in sorted(g.velocity_limits))
     against = ", ".join(f"{_g(v)} km/h where deeper than {_g(d)} m" for d, v in sorted(g.speed_against_current))
     sheet.para(f"not deeper than {_g(g.max_depth)} m; {limits}.", "Wading:")
-    sheet.para(f"{_g(g.speed_land)} km/h on land, {_g(g.speed_with_current)} km/h in water with the current; against the current {against}. {_land(context, s)}", "Walking:")
+    sheet.para(f"{_g(g.speed_land)} km/h on land, {_g(g.speed_with_current)} km/h in water with the current; against the current {against}. {_land(context, s)}" + (f" The change to another access point by road is planned with {_g(g.bank_change_minutes)} min." if s.get("bank_changes") else ""), "Walking:")
     sheet.para(f"{_g(g.time_per_depth)} s per measured depth, {_g(g.time_probe_height)} s to set the probe to each height and {_g(g.time_water_depth)} s for the water depth. One depth ({', '.join(_g(h) + ' h' for h in g.heights_one)}) below {_g(g.depth_two_points)} m of water, two ({', '.join(_g(h) + ' h' for h in g.heights_two)}) from {_g(g.depth_two_points)} m, three ({', '.join(_g(h) + ' h' for h in g.heights_three)}) from {_g(g.depth_three_points)} m; h is the water depth, and the heights count from the riverbed.", "At a vertical:")
     sheet.para(f"The pressure sensor of the probe is adjusted to the atmosphere at the start and every {_g(g.pressure_interval_h)} h ({_g(g.pressure_minutes)} min, star on the map). {_breaks(settings)} No vertical lies closer than 15 mesh nodes to the inflow or the outflow of the model.", "Day:")
     _warnings(sheet, plan, level)

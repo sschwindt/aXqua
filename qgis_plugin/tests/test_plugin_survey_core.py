@@ -141,6 +141,15 @@ def test_the_areas_of_the_walkable_layer_in_lines():
     assert field.unit == "m" and field.low > 0.0 and "walkable areas" in field.tip
 
 
+def test_a_second_access_point_and_the_bridges_in_lines():
+    lines = survey.access_lines({"access": [700060.0, 5340001.0], "more_access": [[700060.0, 5340059.0]], "leave": [700160.0, 5340001.0]})
+    assert lines == ["access: 700060.0, 5340001.0", "access 2: 700060.0, 5340059.0", "leave: 700160.0, 5340001.0"]
+    nothing = ["No bridge is drawn: the plan crosses the river only where it can be waded."]
+    assert survey.crossing_lines({}) == survey.crossing_lines(None) == survey.crossing_lines({"lines": [], "count": 0, "notes": []}) == nothing
+    drawn = {"lines": [{"length": 61.6, "name": "footbridge"}, {"length": 40.0, "name": ""}], "count": 2, "notes": ["a note"]}
+    assert survey.crossing_lines(drawn) == ["footbridge: 62 m, walked in both directions", "crossing: 40 m, walked in both directions", "a note"]
+
+
 def test_daylight_weather_and_coverage_in_lines():
     answer = {"days": [{"date": "2026-06-20", "sunrise_text": "05:12", "sunset_text": "21:17", "weather": "light rain", "t_min": 11.4, "t_max": 19.6, "precipitation": 2.34, "gusts": 9.6},
                        {"date": "2026-06-21", "sunrise_text": "05:12", "sunset_text": "21:17"}, {"date": "2026-06-22"}, {"date": "2026-06-23"}],

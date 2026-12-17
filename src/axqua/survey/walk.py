@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from axqua.survey.field import FlowField, SurveyError
+from axqua.survey.schedule import fmt_clock
 from axqua.survey.settings import GroundSettings
 
 #: Slower than this the water has no direction that matters for walking [m/s].
@@ -29,7 +30,24 @@ STILL = 0.05
 AREA_REACH = 150.0
 #: A straight line from a site to ground that can be walked on is worth a warning from this length on [m].
 LONG_LINK = 10.0
+#: Water beyond a channel that cannot be crossed is worth a warning from this share of the water that can be waded.
+UNREACHED_SHARE = 0.05
 KMH = 1.0 / 3.6
+
+
+@dataclass
+class Crossing:
+    """A way between two points that the walking raster does not know: a bridge the user drew, or the change from one access point to another by road (``transfer``)."""
+
+    start: tuple[float, float]
+    end: tuple[float, float]
+    seconds: float
+    name: str = ""
+    transfer: bool = False
+
+    @property
+    def length(self) -> float:
+        return float(np.hypot(self.end[0] - self.start[0], self.end[1] - self.start[1]))
 
 
 @dataclass
@@ -50,6 +68,7 @@ class WalkGrid:
     strip: float = 0.0          # the width of the bank strip that was asked for [m]
     strip_walked: float = 0.0   # the width the raster walks on: whole cells, at least one ring of them [m]
     links: list = field(default_factory=list)    # (x, y, length [m]) of the sites joined to the walkable ground by a straight line
+    crossings: dict = field(default_factory=dict)       # (row, row) of the graph -> the Crossing between the two cells
 
     def cell_of(self, x: float, y: float) -> int:
         ix = int(np.clip((x - self.x0) // self.cell, 0, self.nx - 1))
@@ -86,12 +105,15 @@ def against_speed(ground: GroundSettings, depth: np.ndarray) -> np.ndarray:
     return speed * KMH
 
 
-def build_grid(flow: FlowField, ground: GroundSettings, sites_xy, *, walkable=None, max_cells: int = 2_500_000, min_cell: float = 1.0, margin: float = 30.0) -> WalkGrid:
-    """The raster of walking times around the wetted reach and the *sites_xy* ``[(x, y), ...]``. *walkable* is the union of the polygons in which dry ground can be walked on (a shapely geometry), or None."""
+def build_grid(flow: FlowField, ground: GroundSettings, sites_xy, *, walkable=None, crossings=(), max_cells: int = 2_500_000, min_cell: float = 1.0, margin: float = 30.0) -> WalkGrid:
+    """The raster of walking times around the wetted reach and the *sites_xy* ``[(x, y), ...]``. *walkable* is the union of the polygons in which dry ground can be walked on (a shapely geometry), or None. The *crossings* join their two ends in both directions, whatever lies between them."""
     from scipy.ndimage import distance_transform_edt
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
 
+    crossings = list(crossings)
+    n_sites = len(sites_xy)
+    sites_xy = [*sites_xy, *(end for crossing in crossings for end in (crossing.start, crossing.end))]
     wet = flow.wet
     xs = np.concatenate([flow.x[wet] if wet.any() else flow.x, [p[0] for p in sites_xy]])
     ys = np.concatenate([flow.y[wet] if wet.any() else flow.y, [p[1] for p in sites_xy]])
@@ -178,8 +200,9 @@ def build_grid(flow: FlowField, ground: GroundSettings, sites_xy, *, walkable=No
     targets = nodes[joined[part] & passable.ravel()[nodes]] if count else nodes
     if len(targets):
         tx, ty = x0 + (targets % nx + 0.5) * cell, y0 + (targets // nx + 0.5) * cell
-        for (x, y), here in zip(sites_xy, site_cells):
-            if water.flat[here] or (passable.flat[here] and joined[part[node_of[here]]]):
+        for number, ((x, y), here) in enumerate(zip(sites_xy, site_cells)):
+            # the end of a bridge may be drawn above water that cannot be waded; a site there is left alone
+            if (water.flat[here] and number < n_sites) or (passable.flat[here] and joined[part[node_of[here]]]):
                 continue
             distance = np.hypot(tx - x, ty - y)
             nearest = int(np.argmin(distance))
@@ -190,8 +213,17 @@ def build_grid(flow: FlowField, ground: GroundSettings, sites_xy, *, walkable=No
             extra[1].extend((b, a))
             extra[2].extend((seconds, seconds))
             links.append((float(x), float(y), float(distance[nearest])))
+    ways = {}
+    for number, crossing in enumerate(crossings):
+        a, b = (int(node_of[site_cells[n_sites + 2 * number + end]]) for end in (0, 1))
+        if a != b and (a, b) not in ways or a != b and crossing.seconds < ways[a, b].seconds:      # a bridge between two access points: the faster way counts
+            ways[a, b] = ways[b, a] = crossing
+    for (a, b), crossing in ways.items():
+        extra[0].append(a)
+        extra[1].append(b)
+        extra[2].append(max(crossing.seconds, 1.0))          # a time of zero would be no edge
     graph = coo_matrix((np.concatenate([times, extra[2]]), (np.concatenate([rows, extra[0]]).astype(np.int64), np.concatenate([cols, extra[1]]).astype(np.int64))), shape=(count, count)).tocsr()
-    return WalkGrid(x0=float(x0), y0=float(y0), cell=float(cell), nx=nx, ny=ny, depth=depth, u=u, v=v, water=water, passable=passable, graph=graph, nodes=nodes, node_of=node_of, strip=strip, strip_walked=rings * cell, links=links)
+    return WalkGrid(x0=float(x0), y0=float(y0), cell=float(cell), nx=nx, ny=ny, depth=depth, u=u, v=v, water=water, passable=passable, graph=graph, nodes=nodes, node_of=node_of, strip=strip, strip_walked=rings * cell, links=links, crossings=ways)
 
 
 def _river_goes_on(flow: FlowField, cells: np.ndarray, gx: np.ndarray, gy: np.ndarray, reach: float) -> np.ndarray:
@@ -217,21 +249,63 @@ def _river_goes_on(flow: FlowField, cells: np.ndarray, gx: np.ndarray, gy: np.nd
     return out
 
 
-def link_warnings(grid: WalkGrid, what: str = "the access point") -> list[str]:
-    """What to say about a site that only a straight line joins to the ground that can be walked on."""
-    return [f"{what} lies {distance:.0f} m from ground the plan can walk on (the strip of {grid.strip_walked or grid.strip:g} m along the wetted edge and the walkable areas): the plan takes the straight line between them; draw a walkable area where the way there is another"
-            for _x, _y, distance in grid.links if distance > LONG_LINK]
+def link_warnings(grid: WalkGrid, *, several: bool = False) -> list[str]:
+    """What to say about a site that only a straight line joins to the ground that can be walked on. With *several* access points or crossings the place is named."""
+    return [f"{f'the access point or the end of a crossing at {x:.0f}, {y:.0f}' if several else 'the access point'} lies {distance:.0f} m from ground the plan can walk on (the strip of {grid.strip_walked or grid.strip:g} m along the wetted edge and the walkable areas): the plan takes the straight line between them; draw a walkable area where the way there is another"
+            for x, y, distance in grid.links if distance > LONG_LINK]
 
 
-def reachable_nodes(grid: WalkGrid, flow: FlowField, x: float, y: float) -> np.ndarray:
-    """The mesh nodes a surveyor can walk to from ``(x, y)`` and back."""
+def transfers(access_points, ground: GroundSettings) -> list[Crossing]:
+    """The changes between the *access_points* ``[(x, y), ...]`` by road, each taking the time of the settings."""
+    points = [(float(x), float(y)) for x, y in access_points]
+    return [Crossing(points[i], points[j], float(ground.bank_change_minutes) * 60.0, transfer=True) for i in range(len(points)) for j in range(i + 1, len(points))]
+
+
+def unreached(grid: WalkGrid, flow: FlowField, x: float, y: float) -> dict:
+    """The water that can be waded but not reached from ``(x, y)``: its ``area`` [m2], its ``share`` of all water that can be waded, and ``place``, a point on dry ground beside its largest part from where it can be reached (None where there is none)."""
+    from scipy.sparse.csgraph import connected_components
+
+    ok = _reachable_rows(grid, x, y)
+    wade = (grid.water & grid.passable).ravel()[grid.nodes]
+    total, missed = int(wade.sum()), wade & ~ok
+    out = {"area": float(missed.sum()) * grid.cell ** 2, "share": float(missed.sum()) / total if total else 0.0, "place": None}
+    if not missed.any():
+        return out
+    _, part = connected_components(grid.graph, directed=False)
+    largest = int(np.argmax(np.bincount(part[missed])))
+    dry = (part == largest) & ~grid.water.ravel()[grid.nodes]
+    if dry.any():
+        cx, cy = grid.center(grid.nodes[dry])
+        mx, my = grid.center(grid.nodes[missed & (part == largest)])
+        nearest = int(np.argmin(np.hypot(cx - mx.mean(), cy - my.mean())))
+        out["place"] = (float(cx[nearest]), float(cy[nearest]))
+    return out
+
+
+def unreached_warnings(grid: WalkGrid, flow: FlowField, x: float, y: float) -> list[str]:
+    """What to say about water that can be waded but lies beyond a channel that cannot: before this warning the plan left it out without a word."""
+    missed = unreached(grid, flow, x, y)
+    if missed["share"] < UNREACHED_SHARE:
+        return []
+    place = f", for example near {missed['place'][0]:.0f}, {missed['place'][1]:.0f}" if missed["place"] else ""
+    return [f"the river cannot be crossed on foot at this discharge: {100 * missed['share']:.0f} % of the water that can be waded ({missed['area']:.0f} m2) cannot be reached and gets no measurement; "
+            f"add an access point on the other bank{place}, or draw the bridge that leads there in the layer crossings"]
+
+
+def _reachable_rows(grid: WalkGrid, x: float, y: float) -> np.ndarray:
+    """Whether a surveyor can walk from ``(x, y)`` to a cell of the graph and back, per row."""
     from scipy.sparse.csgraph import dijkstra
 
     start = grid.node(grid.nearest_passable(x, y))
     there = dijkstra(grid.graph, directed=True, indices=start)
     back = dijkstra(grid.graph.T.tocsr(), directed=True, indices=start)
+    return np.isfinite(there) & np.isfinite(back)
+
+
+def reachable_nodes(grid: WalkGrid, flow: FlowField, x: float, y: float) -> np.ndarray:
+    """The mesh nodes a surveyor can walk to from ``(x, y)`` and back."""
     ok = np.zeros(grid.nx * grid.ny, dtype=bool)
-    ok[grid.nodes] = np.isfinite(there) & np.isfinite(back)
+    ok[grid.nodes] = _reachable_rows(grid, x, y)
     ok = ok.reshape(grid.ny, grid.nx)
     ix = np.clip(((flow.x - grid.x0) // grid.cell).astype(int), 0, grid.nx - 1)
     iy = np.clip(((flow.y - grid.y0) // grid.cell).astype(int), 0, grid.ny - 1)
@@ -262,15 +336,63 @@ class Router:
 
     def line(self, i: int, j: int) -> list[tuple[float, float]]:
         """The walk from site *i* to site *j* as coordinates, from the one to the other."""
-        previous, cells = self._previous[i], [self.cells[j]]
-        while cells[-1] != self.cells[i]:
-            before = int(previous[cells[-1]])
+        rows = self._rows(i, j)
+        return self._coords(rows, i, j) if rows else [self.xy[i], self.xy[j]]
+
+    def _rows(self, i: int, j: int) -> list[int]:
+        """The rows of the graph from site *i* to site *j*; empty where no walk leads there."""
+        previous, rows = self._previous[i], [self.cells[j]]
+        while rows[-1] != self.cells[i]:
+            before = int(previous[rows[-1]])
             if before < 0:
-                return [self.xy[i], self.xy[j]]
-            cells.append(before)
-        cx, cy = self.grid.center(self.grid.nodes[np.asarray(cells[::-1])])
-        coords = [self.xy[i]] + list(zip(cx.tolist()[1:-1], cy.tolist()[1:-1])) + [self.xy[j]]
+                return []
+            rows.append(before)
+        return rows[::-1]
+
+    def _coords(self, rows: list[int], i: int | None, j: int | None) -> list[tuple[float, float]]:
+        """The centers of the cells *rows*, with the site itself at the end that is one (*i*, *j*; None at an end that is none)."""
+        cx, cy = self.grid.center(self.grid.nodes[np.asarray(rows)])
+        coords = list(zip(cx.tolist(), cy.tolist()))
+        if len(coords) == 1:
+            coords *= 2
+        if i is not None:
+            coords[0] = self.xy[i]
+        if j is not None:
+            coords[-1] = self.xy[j]
         return _simplify(coords, 0.4 * self.grid.cell)
+
+    def road_minutes(self, i: int, j: int) -> float:
+        """How much of the way from *i* to *j* is a change to another access point by road [min]."""
+        rows = self._rows(i, j)
+        ways = (self.grid.crossings.get(pair) for pair in zip(rows, rows[1:]))
+        return sum(way.seconds for way in ways if way is not None and way.transfer) / 60.0
+
+    def parts(self, i: int, j: int) -> list[dict]:
+        """The way from *i* to *j* cut where the surveyors change to another access point by road: ``{"coords", "by_road", "minutes", "in_water"}`` per part, in order. A way without such a change is one part."""
+        rows = self._rows(i, j)
+        changes = [k for k, pair in enumerate(zip(rows, rows[1:])) if pair in self.grid.crossings and self.grid.crossings[pair].transfer]
+        if not changes:
+            return [{"coords": self.line(i, j), "by_road": False, "minutes": self.seconds[i, j] / 60.0, "in_water": self.wet_share(i, j)}]
+        out, first = [], 0
+        for k in [*changes, len(rows) - 1]:
+            walked = rows[first:k + 1]
+            if len(walked) > 1:
+                seconds = float(np.asarray(self.grid.graph[walked[:-1], walked[1:]]).sum())
+                wet = self.grid.water.ravel()[self.grid.nodes[np.asarray(walked[1:])]]
+                out.append({"coords": self._coords(walked, i if first == 0 else None, j if k == len(rows) - 1 else None), "by_road": False, "minutes": seconds / 60.0, "in_water": float(wet.mean())})
+            if k < len(rows) - 1:
+                out.append({"coords": self._coords(rows[k:k + 2], None, None), "by_road": True, "minutes": self.grid.crossings[rows[k], rows[k + 1]].seconds / 60.0, "in_water": 0.0})
+            first = k + 1
+        return out
+
+    def path_rows(self, i: int, j: int, start: float, **row) -> list[dict]:
+        """The way from *i* to *j* as rows of the layer ``walk_paths``, beginning at *start* [min]: one row per part. The part by road belongs to nobody who walks and has no length, because the road is not known."""
+        out, now = [], float(start)
+        for part in self.parts(i, j):
+            own = {**row, "from": i, "to": j, "start": fmt_clock(now), "minutes": round(part["minutes"], 1), "length": round(length(part["coords"]), 1), "in_water": round(part["in_water"], 2), "coords": part["coords"]}
+            out.append({**own, "who": "road", "kind": "road", "length": None} if part["by_road"] else own)
+            now += part["minutes"]
+        return out
 
     def wet_share(self, i: int, j: int) -> float:
         """The share of the walk from *i* to *j* that is in water."""
@@ -380,4 +502,4 @@ def deal_tour(seconds: np.ndarray, order, service, parts: int, start: int = 0) -
     return [run for run in runs if run]
 
 
-__all__ = ["Router", "WalkGrid", "against_speed", "build_grid", "deal_tour", "length", "link_warnings", "order_sites", "reachable_nodes", "split_tour", "tour_seconds"]
+__all__ = ["Crossing", "Router", "WalkGrid", "against_speed", "build_grid", "deal_tour", "length", "link_warnings", "order_sites", "reachable_nodes", "split_tour", "tour_seconds", "transfers", "unreached", "unreached_warnings"]

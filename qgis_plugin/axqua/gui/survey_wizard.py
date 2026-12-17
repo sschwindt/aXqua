@@ -46,6 +46,9 @@ KIND_NOTES = {
 ACCESS_INTRO = ("Set the points where the surveyors reach the river in the layer <b>access_points</b> of survey-plan.gpkg. <i>Set points on the map</i> creates the layer, adds it to the map and "
                 "starts the tool that adds a point: click on the map, choose the role of the point and give it a name if you like. <i>Save the points</i> writes them into the file.")
 
+CROSSING_INTRO = ("Where the river cannot be waded across, a plan from one access point ends at the deep water. There are two ways to the other bank: set a second point with the role <b>access</b> there, and the surveyors drive to it; "
+                  "or draw a bridge as a line from bank to bank in the layer <b>crossings</b>: <i>Draw bridges on the map</i> starts the tool (click both ends, right-click to finish), <i>Save the bridges</i> writes them into the file.")
+
 WALKABLE_INTRO = ("Terrain beside a river is often next to impassable. On land the plan therefore walks only along the wetted edge of the model result, within the strip set on the tab Ground-based (1 m by default). "
                   "Where a gravel bar, a path or a meadow can be walked on, draw it as a polygon in the layer <b>walkable_areas</b>: <i>Draw areas on the map</i> starts the tool (click the corners, right-click to finish), "
                   "<i>Save the areas</i> writes them into the file. An access point away from the water is joined to it by a straight line unless an area leads there.")
@@ -261,6 +264,21 @@ class SurveyWizard(QDialog):
         self.walkable_label = _label("")
         box.addWidget(self.walkable_label)
         layout.addWidget(ground)
+        layout.addWidget(_label(CROSSING_INTRO, rich=True))
+        row = QHBoxLayout()
+        self.draw_bridges = QPushButton("Draw bridges on the map")
+        self.draw_bridges.clicked.connect(self.start_crossings)
+        row.addWidget(self.draw_bridges)
+        self.save_bridges = QPushButton("Save the bridges")
+        self.save_bridges.clicked.connect(self.save_crossings)
+        row.addWidget(self.save_bridges)
+        row.addStretch(1)
+        layout.addLayout(row)
+        bridges = QGroupBox("Bridges the plan will walk over")
+        box = QVBoxLayout(bridges)
+        self.crossing_label = _label("")
+        box.addWidget(self.crossing_label)
+        layout.addWidget(bridges)
         layout.addStretch(1)
         return page
 
@@ -396,6 +414,7 @@ class SurveyWizard(QDialog):
         self.show_parameters(survey.parameter_rows(self.info))
         self.show_access(self.info.get("access") or {})
         self.show_walkable(self.info.get("walkable") or {})
+        self.show_crossings(self.info.get("crossings") or {})
         roles = self.info.get("roles") or {}
         self.roles_label.setText("<ul>" + "".join(f"<li><b>{role}</b>: {text}</li>" for role, text in roles.items()) + "</ul>" if roles else "")
         notes = []
@@ -667,6 +686,51 @@ class SurveyWizard(QDialog):
 
         run_async("aXqua: reading the walkable areas", lambda: client.survey_init(case), on_success=done, on_error=self._failed, owner=self)
 
+    # -- the crossings ------------------------------------------------------------
+    def show_crossings(self, crossings: dict) -> None:
+        self.crossing_label.setText("\n".join(survey.crossing_lines(crossings)))
+
+    def start_crossings(self) -> None:
+        client, case = self.client, self.case
+        self.status.setText("Creating the layer of the crossings...")
+        self.draw_bridges.setEnabled(False)
+
+        def failed(exc) -> None:
+            self.draw_bridges.setEnabled(True)
+            self._failed(exc)
+
+        run_async("aXqua: creating the layer of the crossings", lambda: client.survey_init(case), on_success=self._crossings_ready, on_error=failed, owner=self)
+
+    def _crossings_ready(self, answer: dict) -> None:
+        self.draw_bridges.setEnabled(True)
+        gpkg = answer.get("gpkg")
+        self.info["gpkg"] = gpkg
+        if not answer.get("crossing_layer"):
+            self.status.setText("The installed aXqua does not know bridges in a survey plan yet. Update aXqua, or set a second access point on the other bank.")
+            return
+        layer = survey_layers.show_crossings(gpkg, iface=self.ctx.iface) if gpkg else None
+        if layer is None:
+            self.status.setText("The layer of the crossings could not be opened in QGIS.")
+            return
+        self.show_crossings(answer.get("crossings") or {})
+        self.status.setText("Click both ends of a bridge on the map, right-click to finish it, then click Save the bridges.")
+
+    def save_crossings(self) -> None:
+        gpkg = self.info.get("gpkg")
+        wrong = survey_layers.commit_crossings(gpkg) if gpkg else ""
+        if wrong:
+            self.status.setText(f"The bridges could not be saved: {wrong}")
+            return
+        client, case = self.client, self.case
+        self.status.setText("Reading the bridges...")
+
+        def done(answer: dict) -> None:
+            self.info["crossings"] = answer.get("crossings") or {}
+            self.show_crossings(self.info["crossings"])
+            self.status.setText("The bridges are saved." if self.info["crossings"].get("count") else "The layer holds no bridge yet.")
+
+        run_async("aXqua: reading the crossings", lambda: client.survey_init(case), on_success=done, on_error=self._failed, owner=self)
+
     # -- daylight, weather, coverage ----------------------------------------------
     def ask_conditions(self) -> None:
         settings = self._checked_settings()
@@ -716,6 +780,11 @@ class SurveyWizard(QDialog):
             self.tabs.setCurrentIndex(1)
             self.status.setText(f"The walkable areas could not be saved: {wrong}")
             return
+        wrong = survey_layers.commit_crossings(gpkg) if gpkg else ""
+        if wrong:
+            self.tabs.setCurrentIndex(1)
+            self.status.setText(f"The bridges could not be saved: {wrong}")
+            return
         self._shown_before = survey_layers.shown_plan(gpkg) if gpkg else []
         if gpkg:
             survey_layers.remove_plan(gpkg)          # the library replaces these layers in the file
@@ -751,12 +820,17 @@ class SurveyWizard(QDialog):
         if self.answer.get("walkable"):
             self.info["walkable"] = self.answer["walkable"]
             self.show_walkable(self.answer["walkable"])
+        if self.answer.get("crossings"):
+            self.info["crossings"] = self.answer["crossings"]
+            self.show_crossings(self.answer["crossings"])
         planned = [survey.KIND_TITLES[kind] for kind in survey.KINDS if kind in (self.answer.get("plans") or {})]
         self.status.setText(("Planned: " + ", ".join(planned) + ".") if planned else "Nothing could be planned; the reasons are listed above.")
         if self.add_to_map.isChecked() and self.answer.get("gpkg"):
             layers = survey_layers.show_plan(self.answer)
             if (self.answer.get("walkable") or {}).get("count"):
                 survey_layers.show_walkable(self.answer["gpkg"], edit=False)
+            if (self.answer.get("crossings") or {}).get("count"):
+                survey_layers.show_crossings(self.answer["gpkg"], edit=False)
             access = survey_layers.show_access(self.answer["gpkg"], self.info.get("roles"), edit=False)
             survey_layers.zoom_to(self.ctx.iface, layers + ([access] if access is not None else []))
 

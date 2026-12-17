@@ -115,6 +115,25 @@ def test_walkable_areas_are_read_as_one_area_in_the_coordinate_system_of_the_cas
     assert output.read_walkable(tmp_path / "missing.gpkg", 25832)["count"] == 0
 
 
+def test_crossings_are_read_from_bank_to_bank_in_the_coordinate_system_of_the_case(tmp_path):
+    import geopandas as gpd
+    from shapely.geometry import LineString, MultiLineString
+
+    path = tmp_path / output.GPKG_NAME
+    output.ensure_user_layers(path, 25832)
+    assert output.read_crossings(path, 25832) == {"lines": [], "count": 0, "notes": []} == output.read_crossings(tmp_path / "missing.gpkg", 25832)
+    bent = LineString([(700100.0, 5339999.0), (700102.0, 5340030.0), (700100.0, 5340061.0)])
+    apart = MultiLineString([[(0, 0), (1, 1)], [(5, 5), (6, 6)]])
+    frame = gpd.GeoDataFrame({"name": ["footbridge", None]}, geometry=gpd.GeoSeries([bent, apart], crs="EPSG:25832").to_crs("EPSG:4326"))
+    frame.to_file(path, layer=output.CROSSING_LAYER, driver="GPKG")
+    found = output.read_crossings(path, 25832)
+    assert found["count"] == 1 and found["lines"][0]["name"] == "footbridge" and found["lines"][0]["length"] == pytest.approx(bent.length, abs=0.01)
+    assert found["lines"][0]["start"] == pytest.approx((700100.0, 5339999.0), abs=0.01) and found["lines"][0]["end"] == pytest.approx((700100.0, 5340061.0), abs=0.01)
+    assert found["notes"] == ["1 feature of the layer crossings is no line from one bank to the other: not used"]
+    output.ensure_user_layers(path, 25832)
+    assert output.read_crossings(path, 25832)["count"] == 1                      # what the user drew is never emptied
+
+
 @pytest.mark.parametrize("text, role", [
     ("access", "access"), ("Access point", "access"), ("", "access"), (None, "access"), (float("nan"), "access"), ("put-in", "access"),
     ("leave", "leave"), ("Take-out", "leave"), ("exit", "leave"), ("pick-up", "leave"),
@@ -137,7 +156,7 @@ def test_points_are_read_by_role_in_the_coordinate_system_of_the_case(tmp_path):
     assert found["takeoff"] is None and found["count"] == 4 and found["names"] == {"access": "bridge", "leave": ""}
     text = " | ".join(found["notes"])
     assert "has the role 'parking', which is none of access, leave, takeoff: it is not used" in text
-    assert "has 2 points with the role 'access': the first is used" in text
+    assert found["more_access"] == [pytest.approx((700070.0, 5340002.0), abs=0.01)] and "the first is used" not in text      # one access point per bank
     assert output.read_access(tmp_path / "missing.gpkg", 25832)["access"] is None
 
 
@@ -148,7 +167,7 @@ def test_the_plan_layers_are_replaced_and_the_access_points_kept(planned):
     cfg, _, result = planned
     gpkg = Path(result["gpkg"])
     layers = {str(name): str(kind) for name, kind in pyogrio.list_layers(gpkg)}
-    assert set(layers) == set(output.LAYERS) | {output.ACCESS_LAYER, output.WALKABLE_LAYER}
+    assert set(layers) == set(output.LAYERS) | {output.ACCESS_LAYER, output.WALKABLE_LAYER, output.CROSSING_LAYER}
     assert result["layers"] == {name: len(gpd.read_file(gpkg, layer=name)) for name in output.LAYERS}
     assert len(gpd.read_file(gpkg, layer=output.ACCESS_LAYER)) == 2
     points = gpd.read_file(gpkg, layer="flowtracker_points")

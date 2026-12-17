@@ -53,6 +53,9 @@ ACCESS_NAME = "Access points (survey plan)"
 #: The layer of ``survey-plan.gpkg`` the user draws the dry ground in that can be walked on.
 WALKABLE_LAYER = "walkable_areas"
 WALKABLE_NAME = "Walkable areas (survey plan)"
+#: The layer of ``survey-plan.gpkg`` the user draws the bridges in, for a river that cannot be waded across.
+CROSSING_LAYER = "crossings"
+CROSSING_NAME = "Crossings (survey plan)"
 GROUP_NAME = "Survey plan"
 
 
@@ -91,6 +94,7 @@ GROUND = (
     Group("Walking", (
         Field("ground.speed_land", "On land", unit="km/h", low=0.1, high=10.0, decimals=1),
         Field("ground.bank_strip", "On land, no farther from the wetted edge than", unit="m", low=0.1, high=500.0, decimals=1, step=0.5, tip="Terrain beside a river is often next to impassable, so the plan walks on dry ground only within this strip along the water of the model result, and inside the walkable areas drawn on the tab Access."),
+        Field("ground.bank_change_minutes", "Change to another access point by road", unit="min", high=600.0, decimals=0, step=5.0, tip="Where the river cannot be crossed on foot, set an access point on each bank. The surveyors then drive from one to the other in this time, packing and unpacking included."),
         Field("ground.speed_with_current", "In the water, with the current", unit="km/h", low=0.05, high=10.0, decimals=1),
         Field("ground.speed_against_current", "In the water, against the current", kind="pairs", unit="deeper than m: km/h", tip="Against the current the speed falls with the depth. The default: deeper than 0.3 m 1 km/h, deeper than 0.5 m 0.5 km/h, deeper than 0.8 m 0.1 km/h. In shallower water the speed with the current applies."),
     )),
@@ -305,6 +309,8 @@ def access_lines(access: dict, roles: dict | None = None) -> list[str]:
         if point:
             name = f" \"{names[role]}\"" if names.get(role) else ""
             lines.append(f"{role}{name}: {float(point[0]):.1f}, {float(point[1]):.1f}")
+        if role == "access":
+            lines += [f"access {number}: {float(x):.1f}, {float(y):.1f}" for number, (x, y) in enumerate(access.get("more_access") or [], start=2)]
     if not lines:
         lines.append("No point is set yet.")
     elif not access.get("access"):
@@ -324,6 +330,14 @@ def walkable_lines(walkable: dict) -> list[str]:
     else:
         lines = ["No area is drawn: on land the plan walks along the wetted edge only."]
     return lines + [str(note) for note in walkable.get("notes") or []]
+
+
+def crossing_lines(crossings: dict) -> list[str]:
+    """What the layer ``crossings`` gives the plan."""
+    crossings = crossings or {}
+    found = crossings.get("lines") or []
+    lines = [f"{line.get('name') or 'crossing'}: {float(line.get('length') or 0.0):.0f} m, walked in both directions" for line in found]
+    return (lines or ["No bridge is drawn: the plan crosses the river only where it can be waded."]) + [str(note) for note in crossings.get("notes") or []]
 
 
 def conditions_lines(answer: dict, *, days: int = 3) -> list[str]:

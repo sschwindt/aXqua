@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import re
 import types
 
 import numpy as np
@@ -779,6 +780,81 @@ def test_a_zone_that_cannot_be_waded_is_named_with_what_to_do(flow):
     text = " | ".join(plan["warnings"])
     assert "zone3: no wading measurement can be placed for roughness zone 3" in text and "the zone is not calibrated" in text
     assert "roughness zone 3 is too deep or too fast to wade at this discharge (depth up to 1.6 m" in text and "airborne or a kayak survey" in text
+
+
+#: Only the margins of the channel can be waded: nobody crosses it on foot.
+NO_WAY_ACROSS = {"max_depth": 0.2}
+OTHER_BANK = (ACCESS[0], Y0 + survey_case.HEIGHT - (ACCESS[1] - Y0))
+
+
+def test_water_beyond_a_channel_that_cannot_be_crossed_is_not_left_out_in_silence(flow):
+    settings = day_settings(**NO_WAY_ACROSS)
+    plan = plan_ground(flow, settings, zone_needs(), ACCESS)
+    assert all(p["y"] < Y0 + 30.0 for p in plan["points"])
+    warning = next(w for w in plan["warnings"] if "cannot be crossed on foot" in w)
+    x, y = (float(number) for number in re.search(r"near (\d+), (\d+)", warning).groups())
+    assert y > Y0 + 50.0 and X0 <= x <= X0 + survey_case.WIDTH              # the place it names is on the other bank
+    again = plan_ground(flow, settings, zone_needs(), ACCESS, more_access=[(x, y)])
+    assert not any("cannot be crossed" in w for w in again["warnings"])     # following the advice solves it
+    assert not any("cannot be crossed" in w for w in plan_ground(flow, day_settings(), zone_needs(), ACCESS)["warnings"])
+
+
+def test_a_second_access_point_brings_the_other_bank_into_the_same_day(flow):
+    settings = day_settings(bank_change_minutes=25.0, **NO_WAY_ACROSS)
+    plan = plan_ground(flow, settings, zone_needs(), ACCESS, more_access=[OTHER_BANK])
+    sides = [p["y"] > Y0 + 30.0 for p in plan["points"]]
+    assert any(sides) and not all(sides)
+    assert sum(a != b for a, b in zip(sides, sides[1:])) == 1               # one bank after the other, not to and fro
+    s = plan["summary"]
+    assert s["bank_changes"] == 2 and s["road_minutes"] == pytest.approx(50.0) and s["days"] == 1     # there, and back to the first access point
+    first, last = plan["points"][0], plan["points"][-1]
+    assert last["end_min"] - first["start_min"] > s["measuring_minutes"] + 25.0
+    assert [row["what"] for row in plan["timeline"] if "road" in row["what"]] == ["Change to another access point by road", "Change of the bank by road, back to the access point"]
+    road = [p for p in plan["paths"] if p["kind"] == "road"]
+    assert len(road) == 2 and all(p["who"] == "road" and p["minutes"] == 25.0 and p["length"] is None for p in road)
+    walked = [p for p in plan["paths"] if p["who"] == "surveyor"]
+    assert s["walk_length"] == pytest.approx(sum(walk.length(p["coords"]) for p in walked), abs=1.0)
+    assert not any(min(y for _x, y in p["coords"]) < Y0 + 20.0 and max(y for _x, y in p["coords"]) > Y0 + 40.0 for p in walked)     # no walk is drawn through the deep water
+    assert sum(p["minutes"] for p in walked) == pytest.approx(s["walking_minutes"], abs=0.05 * len(walked))
+
+
+def test_a_bridge_drawn_from_one_access_point_to_the_other_is_the_way_that_counts(flow):
+    bridge = walk.Crossing(ACCESS, OTHER_BANK, 70.0, "footbridge")
+    plan = plan_ground(flow, day_settings(**NO_WAY_ACROSS), zone_needs(), ACCESS, more_access=[OTHER_BANK], crossings=[bridge])
+    assert {p["y"] > Y0 + 30.0 for p in plan["points"]} == {True, False} and plan["summary"]["bank_changes"] == 0
+    grid = walk.build_grid(flow, GroundSettings(**NO_WAY_ACROSS), [ACCESS], crossings=[bridge, *walk.transfers([ACCESS, OTHER_BANK], GroundSettings())])
+    assert walk.Router(grid, [ACCESS, OTHER_BANK]).seconds[0, 1] == pytest.approx(70.0)
+
+
+def test_a_bridge_is_walked_over_water_that_cannot_be_waded(flow):
+    bridge = walk.Crossing((X0 + 100.0, Y0 - 0.5), (X0 + 100.0, Y0 + 60.5), 61.0 / (3.0 * walk.KMH), "footbridge")
+    plan = plan_ground(flow, day_settings(**NO_WAY_ACROSS), zone_needs(), ACCESS, crossings=[bridge])
+    sides = {p["y"] > Y0 + 30.0 for p in plan["points"]}
+    assert sides == {True, False} and plan["summary"]["bank_changes"] == 0
+    assert not any("cannot be crossed" in w for w in plan["warnings"])
+    over = [p for p in plan["paths"] if min(y for _x, y in p["coords"]) < Y0 + 10.0 and max(y for _x, y in p["coords"]) > Y0 + 50.0]
+    assert len(over) == 2 and all(any(abs(x - X0 - 100.0) < 2.0 for x, _y in p["coords"]) for p in over)
+    assert all(p["length"] == pytest.approx(walk.length(p["coords"]), abs=0.1) for p in over)          # a bridge is walked
+
+
+def test_a_bridge_whose_end_is_drawn_above_deep_water_still_leads_to_the_bank(flow):
+    bridge = walk.Crossing((X0 + 100.0, Y0 + 8.0), (X0 + 100.0, Y0 + 52.0), 60.0)
+    assert not GroundSettings(**NO_WAY_ACROSS).wadeable(*[float(value[0]) for value in flow.sample([X0 + 100.0], [Y0 + 8.0])[:2]])
+    grid = walk.build_grid(flow, GroundSettings(**NO_WAY_ACROSS), [ACCESS], crossings=[bridge])
+    assert walk.unreached(grid, flow, *ACCESS)["share"] == 0.0
+
+
+def test_a_second_access_point_is_only_used_where_it_is_faster(flow):
+    """On a river that can be waded, the second point on the same bank changes nothing: walking there is faster than the road."""
+    alone = plan_ground(flow, day_settings(), zone_needs(), ACCESS)
+    both = plan_ground(flow, day_settings(), zone_needs(), ACCESS, more_access=[(ACCESS[0] + 80.0, ACCESS[1])])
+    assert both["summary"]["bank_changes"] == 0 and both["summary"]["walk_length"] == alone["summary"]["walk_length"]
+
+
+def test_temperature_points_on_the_other_bank_are_reached_over_a_second_access_point(flow):
+    settings = SurveySettings.from_dict({"ground": NO_WAY_ACROSS, "temperature": {"method": "probe", "points": 12}})
+    waded = [{p["y"] > Y0 + 30.0 for p in plan_temperature(flow, settings, ACCESS, more_access=more)["points"] if p["reach"] == "wading"} for more in ([], [OTHER_BANK])]
+    assert waded == [{False}, {True, False}]
 
 
 def test_a_wading_survey_needs_an_access_point_at_the_river(flow):

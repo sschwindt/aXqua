@@ -27,7 +27,7 @@ import numpy as np
 
 from axqua.survey import conditions as conditions_module
 from axqua.survey.field import FlowField, SurveyError, load_field, result_path
-from axqua.survey.output import ACCESS_LAYER, GPKG_NAME, LAYERS, ROLES, WALKABLE_LAYER, draw_map, ensure_user_layers, read_access, read_walkable, write_layers
+from axqua.survey.output import ACCESS_LAYER, CROSSING_LAYER, GPKG_NAME, LAYERS, ROLES, WALKABLE_LAYER, draw_map, ensure_user_layers, read_access, read_crossings, read_walkable, write_layers
 from axqua.survey.placement import case_needs
 from axqua.survey.schedule import day_window, fmt_clock
 from axqua.survey.settings import KIND_TITLES, KINDS, RULES, ParameterNeed, SurveySettings
@@ -118,6 +118,7 @@ def info(cfg) -> dict:
         "access": read_access(gpkg, cfg.crs_epsg),
         "walkable_layer": WALKABLE_LAYER,
         "walkable": _areas(read_walkable(gpkg, cfg.crs_epsg)),
+        "crossings": read_crossings(gpkg, cfg.crs_epsg),
         "layers": {name: geometry for name, (geometry, _) in LAYERS.items()},
         "crs_epsg": cfg.crs_epsg,
         "has_zones": cfg.geodata.roughness_zones is not None,
@@ -134,13 +135,13 @@ def _areas(walkable: dict) -> dict:
 
 
 def init(cfg) -> dict:
-    """Create ``survey-plan.gpkg`` with the empty layers ``access_points`` and ``walkable_areas`` as far as the case lacks them."""
+    """Create ``survey-plan.gpkg`` with the empty layers of the user (``access_points``, ``walkable_areas``, ``crossings``) as far as the case lacks them."""
     gpkg = gpkg_path(cfg)
     try:
         created = ensure_user_layers(gpkg, cfg.crs_epsg)
     except Exception as exc:  # noqa: BLE001 - whatever the driver calls a folder it cannot write to
         raise SurveyError(f"{GPKG_NAME} could not be created in {gpkg.parent}: {exc}", subject=str(gpkg), remedy="Check that the folder of the case can be written to.") from exc
-    return plain({"gpkg": gpkg, "layer": ACCESS_LAYER, "created": created, "roles": ROLES, "crs_epsg": cfg.crs_epsg, "access": read_access(gpkg, cfg.crs_epsg), "walkable_layer": WALKABLE_LAYER, "walkable": _areas(read_walkable(gpkg, cfg.crs_epsg))})
+    return plain({"gpkg": gpkg, "layer": ACCESS_LAYER, "created": created, "roles": ROLES, "crs_epsg": cfg.crs_epsg, "access": read_access(gpkg, cfg.crs_epsg), "walkable_layer": WALKABLE_LAYER, "walkable": _areas(read_walkable(gpkg, cfg.crs_epsg)), "crossing_layer": CROSSING_LAYER, "crossings": read_crossings(gpkg, cfg.crs_epsg)})
 
 
 def conditions(cfg, settings: SurveySettings, *, online: bool | None = None) -> dict:
@@ -183,11 +184,19 @@ def ground_level(cfg, flow: FlowField, point) -> float | None:
         return None
 
 
+def _ways(access: dict, settings: SurveySettings) -> dict:
+    """The other access points and the crossings, as the surveys that walk take them."""
+    from axqua.survey.walk import KMH, Crossing
+
+    lines = (access.get("crossings") or {}).get("lines") or []
+    return {"more_access": access.get("more_access") or [], "crossings": [Crossing(line["start"], line["end"], line["length"] / (settings.ground.speed_land * KMH), line["name"]) for line in lines]}
+
+
 def _plan_kind(kind: str, cfg, flow: FlowField, settings: SurveySettings, needs, access: dict, sun, walkable=None) -> dict:
     if kind == "ground":
         from axqua.survey.ground import plan_ground
 
-        return plan_ground(flow, settings, needs, access["access"], sun=sun, walkable=walkable)
+        return plan_ground(flow, settings, needs, access["access"], sun=sun, walkable=walkable, **_ways(access, settings))
     if kind == "airborne":
         from axqua.survey.drone import plan_airborne
 
@@ -199,7 +208,7 @@ def _plan_kind(kind: str, cfg, flow: FlowField, settings: SurveySettings, needs,
         return plan_kayak(flow, settings, needs, access["access"], access["leave"], sun=sun)
     from axqua.survey.temperature import plan_temperature
 
-    return plan_temperature(flow, settings, access["access"], sun=sun, walkable=walkable)
+    return plan_temperature(flow, settings, access["access"], sun=sun, walkable=walkable, **_ways(access, settings))
 
 
 def _writable(path: Path) -> bool:
@@ -243,6 +252,8 @@ def make_plan(cfg, settings: SurveySettings, *, online: bool | None = None, case
     notes += access["notes"]
     walkable = read_walkable(gpkg, cfg.crs_epsg)
     notes += walkable["notes"]
+    access["crossings"] = read_crossings(gpkg, cfg.crs_epsg)
+    notes += access["crossings"]["notes"]
     found = conditions_module.look_up(cfg, flow, settings, online=online)
     sun = conditions_module.sun_of(found)
     first = day_window(settings.time, sun, 0)
@@ -330,6 +341,7 @@ def make_plan(cfg, settings: SurveySettings, *, online: bool | None = None, case
         "parameters": _needs_as_dicts(needs),
         "access": access,
         "walkable": _areas(walkable),
+        "crossings": access["crossings"],
         "conditions": found,
         "plans": plans,
         "skipped": skipped,

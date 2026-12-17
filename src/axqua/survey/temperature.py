@@ -29,8 +29,8 @@ def classify(depth, speed, slow_velocity: float, shallow_depth: float) -> np.nda
     return (np.asarray(speed) >= float(slow_velocity)).astype(int) * 2 + (np.asarray(depth) >= float(shallow_depth)).astype(int)
 
 
-def plan_temperature(flow: FlowField, settings: SurveySettings, access=None, *, sun=None, walkable=None) -> dict:
-    from axqua.survey.ground import timetable
+def plan_temperature(flow: FlowField, settings: SurveySettings, access=None, *, sun=None, walkable=None, more_access=(), crossings=()) -> dict:
+    from axqua.survey.ground import CHANGE, timetable
 
     t = settings.temperature
     loggers = t.method == "loggers"
@@ -41,8 +41,9 @@ def plan_temperature(flow: FlowField, settings: SurveySettings, access=None, *, 
     wadeable = settings.ground.wadeable(flow.depth, flow.speed)
     grid = None
     if access is not None:
-        grid = walk.build_grid(flow, settings.ground, [tuple(access)], walkable=walkable)
-        warnings += walk.link_warnings(grid)
+        by_road = walk.transfers([tuple(access), *more_access], settings.ground)
+        grid = walk.build_grid(flow, settings.ground, [tuple(access)], walkable=walkable, crossings=[*crossings, *by_road])
+        warnings += walk.link_warnings(grid, several=bool(more_access or crossings))
         on_foot = wadeable & walk.reachable_nodes(grid, flow, access[0], access[1])
     else:
         on_foot = wadeable
@@ -95,17 +96,17 @@ def plan_temperature(flow: FlowField, settings: SurveySettings, access=None, *, 
             if event["kind"] == "measure":
                 when[event["site"]] = event
             if event["kind"] in ("walk", "return"):
-                a, b = event["from"], event["site"]
-                coords = router.line(a, b)
-                paths.append({"who": "temperature", "number": 1, "day": event["day"] + 1, "order": event["order"], "kind": event["kind"], "from": "access" if a == 0 else label[a], "to": "access" if b == 0 else label[b], "start": fmt_clock(event["start"]), "minutes": round(event["end"] - event["start"], 1), "length": round(walk.length(coords), 1), "in_water": round(router.wet_share(a, b), 2), "coords": coords})
+                for path in router.path_rows(event["from"], event["site"], event["start"], who="temperature", number=1, day=event["day"] + 1, order=event["order"], kind=event["kind"]):
+                    paths.append({**path, "from": "access" if path["from"] == 0 else label[path["from"]], "to": "access" if path["to"] == 0 else label[path["to"]]})
             if event["kind"] in ("break", "long break"):
                 marks.append({"kind": event["kind"], "survey": "temperature", "day": event["day"] + 1, "at": "access" if event["site"] == 0 else label[event["site"]], "start": fmt_clock(event["start"]), "end": fmt_clock(event["end"]), "minutes": round(event["end"] - event["start"], 1), "x": sites[event["site"]][0], "y": sites[event["site"]][1]})
         names = {"start": "Start at the access point", "break": "Break", "long break": "Long break", "end": "Back at the access point", "return": "Walk back to the access point"}
         for event in sorted(events, key=lambda e: (e["day"], e["start"], e["end"])):
-            if event["kind"] == "walk":
+            by_road = event.get("by_road", 0.0)
+            if event["kind"] == "walk" and not by_road:
                 continue
-            what = (f"{'Install logger' if loggers else 'Reading'} {label[event['site']]}" if event["kind"] == "measure" else names[event["kind"]])
-            timeline.append({"day": event["day"] + 1, "start": fmt_clock(event["start"]), "end": fmt_clock(event["end"]), "what": what, "kind": event["kind"]})
+            what = CHANGE if event["kind"] == "walk" else (f"{'Install logger' if loggers else 'Reading'} {label[event['site']]}" if event["kind"] == "measure" else names[event["kind"]])
+            timeline.append({"day": event["day"] + 1, "start": fmt_clock(event["start"]), "end": fmt_clock(event["end"]), "what": what, "kind": "transfer" if event["kind"] == "walk" else event["kind"]})
 
     rows = []
     for position, site in enumerate(order, start=1):
@@ -119,6 +120,7 @@ def plan_temperature(flow: FlowField, settings: SurveySettings, access=None, *, 
         })
     patches = class_patches(flow, t.slow_velocity, t.shallow_depth)
     total = lambda kinds: float(sum(e["end"] - e["start"] for e in events if e["kind"] in kinds))  # noqa: E731
+    road = float(sum(e.get("by_road", 0.0) for e in events))
     wet_nodes = max(int(flow.wet.sum()), 1)
     summary = {
         "points": len(rows), "method": t.method, "by_class": {CLASSES[c]: int(sum(k == c for k in classes)) for c in range(4)},
@@ -126,8 +128,8 @@ def plan_temperature(flow: FlowField, settings: SurveySettings, access=None, *, 
         "slow_velocity": float(t.slow_velocity), "shallow_depth": float(t.shallow_depth),
         "days": (max(e["day"] for e in events) + 1) if events else 0,
         "start": fmt_clock(min(e["start"] for e in events)) if events else "", "end": fmt_clock(max(e["end"] for e in events)) if events else "",
-        "walking_minutes": round(total(("walk", "return")), 1), "working_minutes": round(total(("measure",)), 1), "break_minutes": round(total(("break", "long break")), 1),
-        "walk_length": round(sum(p["length"] for p in paths)), "not_on_foot": int(sum(r["reach"] != "wading" for r in rows)),
+        "walking_minutes": round(total(("walk", "return")) - road, 1), "road_minutes": round(road, 1), "bank_changes": sum(bool(e.get("by_road")) for e in events), "working_minutes": round(total(("measure",)), 1), "break_minutes": round(total(("break", "long break")), 1),
+        "walk_length": round(sum(p["length"] for p in paths if p["kind"] != "road")), "not_on_foot": int(sum(r["reach"] != "wading" for r in rows)),
     }
     if grid is not None:
         summary.update(bank_strip=grid.strip_walked, cell=grid.cell)

@@ -137,6 +137,9 @@ def style(layer, name: str) -> None:
         categories = []
         for who, number in _values(layer, "who", "number"):
             who_text, n = str(who), _int(number, 1)
+            if who_text == "road":                  # not a walk: nobody wades along this line
+                categories.append((f"road-{n}", _arrow_line("#8a8984", width=0.4, dashed=True), "change of the access point by road"))
+                continue
             if who_text.lower() == "dgps":
                 symbol, text = _arrow_line(DGPS_COLOR, width=0.4, dashed=True), f"DGPS surveyor {n}"
             elif who_text == "temperature":
@@ -226,20 +229,20 @@ def commit_access(gpkg: str | Path) -> str:
     return _commit(gpkg, survey.ACCESS_LAYER, "access points")
 
 
-# -- the walkable areas -------------------------------------------------------------
-def show_walkable(gpkg: str | Path, *, iface=None, edit: bool = True):
-    """Add the layer of the walkable areas to the map (once), below the plan, and switch it to editing with the tool that draws a polygon. Returns the layer, or None when the file has none."""
-    from qgis.core import QgsProject, QgsSingleSymbolRenderer, QgsVectorLayer
+# -- the walkable areas and the crossings -------------------------------------------
+def _show_drawn(gpkg: str | Path, name: str, title: str, renderer, *, iface=None, edit: bool = True):
+    """Add a layer the user draws in to the map (once), at the bottom of the group so that the plan is drawn over it, and switch it to editing with the tool that adds a feature. Returns the layer, or None when the file has none."""
+    from qgis.core import QgsProject, QgsVectorLayer
 
-    existing = open_layers(gpkg).get(survey.WALKABLE_LAYER) or []
-    layer = existing[0] if existing else QgsVectorLayer(survey.layer_uri(gpkg, survey.WALKABLE_LAYER), survey.WALKABLE_NAME, "ogr")
+    existing = open_layers(gpkg).get(name) or []
+    layer = existing[0] if existing else QgsVectorLayer(survey.layer_uri(gpkg, name), title, "ogr")
     if not layer.isValid():
         return None
     if not existing:
-        layer.setRenderer(QgsSingleSymbolRenderer(_fill(WALKABLE_COLOR, opacity=0.45, outline="#4f6b2c")))
+        layer.setRenderer(renderer())
         _no_form(layer)
         QgsProject.instance().addMapLayer(layer, False)
-        _group().addLayer(layer)                    # at the bottom of the group: the plan is drawn over it
+        _group().addLayer(layer)
     if edit:
         if not layer.isEditable():
             layer.startEditing()
@@ -250,6 +253,20 @@ def show_walkable(gpkg: str | Path, *, iface=None, edit: bool = True):
             except (AttributeError, RuntimeError):      # a QGIS without that tool, or without a window
                 pass
     return layer
+
+
+def show_walkable(gpkg: str | Path, *, iface=None, edit: bool = True):
+    """The layer of the walkable areas on the map (:func:`_show_drawn`)."""
+    from qgis.core import QgsSingleSymbolRenderer
+
+    return _show_drawn(gpkg, survey.WALKABLE_LAYER, survey.WALKABLE_NAME, lambda: QgsSingleSymbolRenderer(_fill(WALKABLE_COLOR, opacity=0.45, outline="#4f6b2c")), iface=iface, edit=edit)
+
+
+def show_crossings(gpkg: str | Path, *, iface=None, edit: bool = True):
+    """The layer of the crossings on the map (:func:`_show_drawn`); None also for a file that an older aXqua wrote."""
+    from qgis.core import QgsLineSymbol, QgsSingleSymbolRenderer
+
+    return _show_drawn(gpkg, survey.CROSSING_LAYER, survey.CROSSING_NAME, lambda: QgsSingleSymbolRenderer(QgsLineSymbol.createSimple({"line_color": INK, "line_width": "1.2", "capstyle": "flat"})), iface=iface, edit=edit)
 
 
 def _no_form(layer) -> None:
@@ -266,6 +283,11 @@ def _no_form(layer) -> None:
 def commit_walkable(gpkg: str | Path) -> str:
     """Save the edits of the layer of the walkable areas. Returns what went wrong, or an empty text."""
     return _commit(gpkg, survey.WALKABLE_LAYER, "walkable areas")
+
+
+def commit_crossings(gpkg: str | Path) -> str:
+    """Save the edits of the layer of the crossings. Returns what went wrong, or an empty text."""
+    return _commit(gpkg, survey.CROSSING_LAYER, "crossings")
 
 
 # -- the plan -----------------------------------------------------------------------

@@ -56,8 +56,8 @@ def _geometry(kind: str, coordinates):
     return ogr.CreateGeometryFromWkt(f"MULTIPOLYGON ((({ring(coordinates)})))")
 
 
-def write_gpkg(path: Path, *, plan: bool = True, access=(), walkable=()) -> Path:
-    """``survey-plan.gpkg`` as the library writes it: the layers of the access points and of the walkable areas and, with *plan*, the layers of a plan."""
+def write_gpkg(path: Path, *, plan: bool = True, access=(), walkable=(), crossings=()) -> Path:
+    """``survey-plan.gpkg`` as the library writes it: the layers of the access points, the walkable areas and the crossings and, with *plan*, the layers of a plan."""
     from osgeo import ogr, osr
 
     ogr.UseExceptions()
@@ -66,7 +66,8 @@ def write_gpkg(path: Path, *, plan: bool = True, access=(), walkable=()) -> Path
     system = osr.SpatialReference()
     system.ImportFromEPSG(25832)
     layers = {"access_points": ("Point", [("role", str), ("name", str)], [(xy, (role, f"the {role}")) for role, xy in access]),
-              "walkable_areas": ("Polygon", [("name", str)], [(ring, ("dry ground",)) for ring in walkable])}
+              "walkable_areas": ("Polygon", [("name", str)], [(ring, ("dry ground",)) for ring in walkable]),
+              "crossings": ("LineString", [("name", str)], [(line, ("footbridge",)) for line in crossings])}
     if plan:
         layers.update(PLAN)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -313,6 +314,8 @@ class _Client:
         self.fail = fail or {}
         self.access = access or {"access": None, "leave": None, "takeoff": None, "count": 0, "notes": [], "names": {}}
         self.walkable = walkable or {"count": 0, "area": 0.0, "notes": []}
+        self.crossings = {"lines": [], "count": 0, "notes": []}
+        self.crossing_layer = "crossings"
         self.parameters = parameters if parameters is not None else [
             {"name": "zone1", "rule": "zone", "zone": 1, "points": 6, "use": True, "declared": True, "note": "", "limits": [0.02, 0.3]},
             {"name": "zone2", "rule": "zone", "zone": 2, "points": 6, "use": True, "declared": True, "note": "", "limits": [0.05, 0.6]},
@@ -336,7 +339,7 @@ class _Client:
 
     def survey_init(self, case):
         self.calls.append(("init", str(case)))
-        return self._answer("init", {"gpkg": str(self.gpkg), "layer": "access_points", "created": True, "roles": dict(ROLES), "crs_epsg": 25832, "access": copy.deepcopy(self.access), "walkable_layer": "walkable_areas", "walkable": copy.deepcopy(self.walkable)})
+        return self._answer("init", {"gpkg": str(self.gpkg), "layer": "access_points", "created": True, "roles": dict(ROLES), "crs_epsg": 25832, "access": copy.deepcopy(self.access), "walkable_layer": "walkable_areas", "walkable": copy.deepcopy(self.walkable), "crossing_layer": self.crossing_layer, "crossings": copy.deepcopy(self.crossings)})
 
     def survey_conditions(self, case, settings=None, *, offline=False):
         self.calls.append(("conditions", copy.deepcopy(settings), offline))
@@ -578,6 +581,37 @@ def test_the_walkable_areas_are_drawn_on_the_map_and_saved(planner, project, tmp
     assert not layer.isEditable() and layer.featureCount() == 2 and window.walkable_label.text().startswith("2 areas, 640 m")
     names = _tree_names(project)
     assert names[0] == "Access points (survey plan)" and names[-1] == "Walkable areas (survey plan)" and len(names) == 11
+
+
+def test_a_bridge_is_drawn_on_the_map_and_saved(planner, project, tmp_path):
+    gpkg = write_gpkg(tmp_path / "survey-plan" / "survey-plan.gpkg")
+    window, client = planner(gpkg=gpkg)
+    assert window.crossing_label.text().startswith("No bridge is drawn")
+    window.start_crossings()
+    assert client.calls[-1][0] == "init" and window.draw_bridges.isEnabled() and "both ends of a bridge" in window.status.text()
+    layer = project.mapLayersByName("Crossings (survey plan)")[0]
+    assert layer.isEditable() and int(layer.editFormConfig().suppress()) == 1
+    feature = QgsFeature(layer.fields())
+    feature.setGeometry(QgsGeometry.fromPolylineXY([QgsPointXY(X0 + 100, Y0 - 1), QgsPointXY(X0 + 100, Y0 + 61)]))
+    layer.addFeature(feature)
+    client.crossings = {"lines": [{"length": 62.0, "name": ""}], "count": 1, "notes": []}
+    window.save_crossings()
+    assert not layer.isEditable() and layer.featureCount() == 1 and window.status.text() == "The bridges are saved."
+    assert window.crossing_label.text() == "crossing: 62 m, walked in both directions"
+
+    # a bridge that is still being drawn is saved before the plan is made
+    window.start_crossings()
+    layer.addFeature(feature)
+    client.plan_answer = dict(answer_of(gpkg), crossings=client.crossings)
+    window.plan()
+    assert not layer.isEditable() and layer.featureCount() == 2 and "Crossings (survey plan)" in _tree_names(project)
+
+
+def test_an_older_library_without_bridges_is_named(planner, project, tmp_path):
+    window, client = planner(gpkg=write_gpkg(tmp_path / "survey-plan" / "survey-plan.gpkg"))
+    client.crossing_layer = None
+    window.start_crossings()
+    assert "Update aXqua" in window.status.text() and window.draw_bridges.isEnabled() and not project.mapLayersByName("Crossings (survey plan)")
 
 
 def test_a_layer_that_cannot_be_made_is_reported(planner, tmp_path):
