@@ -1,0 +1,16 @@
+# The guided workflows (`axqua/workflows/`, `axqua workflow`)
+
+Five workflows by the user's design of 2026-12-11 (I rivers, II rivers with hydraulic structures, III reservoirs and lakes, IV catchments, V ecohydraulics), implemented one after the other and released one by one. `Workflow.available` is whether it has phases; one without is listed as "not yet available" in the menu, in `axqua workflow list` and on `docs/workflows/index.rst`.
+
+- `model.py`: `Workflow` > `Phase` > `Step` > `Action`, frozen. A phase that is a `goal` counts only where the user chose it. `Step.needs` names earlier steps only (pinned). A `before_data` step prepares a survey.
+- `catalog.py`: the definition, data only. The texts are for the plugin: button and tab names between single asterisks, no reST.
+- `state.py`: `TESTS` (`name -> predicate on the config`) recognizes finished steps by the files of the case; `evaluate` puts them together with the `Choices` of the user, which are the only thing stored (`<sim_dir>/workflow-<case file>.json`).
+
+Rules that were found on real cases (KB15, example-isar, isar-heat):
+
+- **The rough run before the survey is not the run of the surveyed flow.** Building and simulating again count only when the files are newer than *all* measurement files (`built-after-data`, `steady-after-data`); a missing measurement file makes them not done.
+- A step without a test is done when the user says so, **or when a step that needs it is done**: whoever has simulated the surveyed flow has set its discharge.
+- A case that names measurement files has measurements at hand, also where one of the files is missing; the next step is then to enter it, not to plan a survey.
+- Only a step without a test can be marked as done; one with a test can be skipped.
+
+The package imports nothing heavy (pinned), because the plugin asks for the state often. A new workflow needs: its entry in `catalog.py`, its tests in `TESTS`, `docs/workflows/<key>.rst` with one heading and label per step, its line in `gui/sections.WINDOWS` and `MENU_ENTRIES`, `OUTLINE` and `HELP_LABELS` in `tests/test_docs_outline.py`, and a new copy for the plugin tests (`AXQUA_UPDATE_COPIES=1`).

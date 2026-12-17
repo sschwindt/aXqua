@@ -27,8 +27,8 @@ from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import (QDockWidget, QGroupBox, QHBoxLayout, QPushButton, QSplitter,
                                  QTabWidget, QVBoxLayout, QWidget)
 
-from ..compat import (CRITICAL, INFO, WARNING, enum_value, exec_dialog, log_message,
-                      push_message)
+from ..compat import (CRITICAL, INFO, WARNING, enum_value, exec_dialog, is_deleted,
+                      log_message, push_message)
 from ..core import styles
 from ..core import project as project_io
 from ..core.runner_client import RunnerClient, submit_warnings, user_text
@@ -215,6 +215,7 @@ class AxquaDock(QDockWidget):
         self.iface = iface
         self.setObjectName("AxquaDock")
         self.ctx = PluginContext(iface, self)
+        self.workflow_window = None               # the window of a guided workflow, while one is open
 
         container = QWidget()
         layout = QVBoxLayout(container)
@@ -358,6 +359,42 @@ class AxquaDock(QDockWidget):
         self._cleanup_dialog = dialog          # kept, or the window is collected at once
         return dialog
 
+    # -- the guided workflows ------------------------------------------------------
+    def open_workflow(self, key: str):
+        """The window of the workflow *key* for the active case; the one that is open already where it is for both."""
+        from .workflow_window import WorkflowWindow
+
+        case = self.ctx.active_case_or_warn()
+        if case is None:
+            self.show()
+            self.show_section("case")
+            return None
+        window = self.workflow_window
+        if window is not None and not is_deleted(window):
+            if (window.key, window.case) == (key, case):
+                window.show()
+                window.raise_()
+                window.activateWindow()
+                return window
+            self.close_workflow()
+        self.workflow_window = WorkflowWindow(self.ctx, key, case, self.iface.mainWindow())
+        self.workflow_window.show()
+        return self.workflow_window
+
+    def close_workflow(self) -> None:
+        window, self.workflow_window = self.workflow_window, None
+        if window is not None and not is_deleted(window):
+            window.close()
+            window.deleteLater()
+
+    def open_window(self, key: str) -> None:
+        """A window that belongs to a box of a tab, opened with its tab: what a step of a workflow names."""
+        if key == "survey-planner":
+            self.show_section("calibration")
+            self.page("calibration").survey.open_wizard()
+            return
+        self.ctx.warn("This function is not available.")
+
     # -- the list of cases --------------------------------------------------------
     def _remember_cases(self) -> None:
         """Keep the list of cases in the settings of QGIS, so that it survives a
@@ -464,6 +501,8 @@ class AxquaDock(QDockWidget):
         for page in self.pages.values():
             if hasattr(page, "apply"):
                 page.apply(view)
+        if self.workflow_window is not None and not is_deleted(self.workflow_window) and self.workflow_window.isVisible():
+            self.workflow_window.refresh()
 
     def profile_changed(self, profile) -> None:
         for page in self.pages.values():

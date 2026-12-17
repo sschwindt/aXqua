@@ -41,6 +41,13 @@ OUTLINE: list[tuple[str, str, list[tuple[str, str, list[str] | None]]]] = [
           "Keep jobs running after the connection is closed",
           "Install the simulation software", "Check the installation"]),
     ]),
+    # which functions to use in which order for a task, the user's order of 2026-12-17; the
+    # headings inside a page are compared with the definition in tests/test_workflows.py
+    ("Workflow Templates", "workflows/index", [
+        ("I. River simulations", "river",
+         ["From the map to the survey", "Steady hydraulics", "Unsteady hydraulics and floods",
+          "Water temperature", "Sediment transport and morphodynamics"]),
+    ]),
     ("Usage", "usage/index", [
         # the names of the pages of the case settings (the user's corrections of
         # 2026-10-16: Project settings, Liquid boundaries, Initial conditions)
@@ -108,6 +115,7 @@ HELP_LABELS = [
     "help-postprocessing-visit", "help-batch", "help-hydrology",
     "help-hydrology-wizard",
     "help-sediment-wizard",
+    "help-workflows", "help-workflow-river",
     "help-survey-planner",        # the survey planner, the user's order of 2026-11-14
 ]
 

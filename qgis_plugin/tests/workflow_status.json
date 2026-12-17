@@ -1,0 +1,473 @@
+{
+ "workflow": {
+  "key": "river",
+  "numeral": "I",
+  "title": "River simulations",
+  "summary": "From the terrain model to a calibrated and validated model of a river reach with TELEMAC, and on to floods, water temperature and sediment transport as far as you need.",
+  "fits": "For river reaches without considerable concrete structures and without pressurized flow. A pier or a small weir is no obstacle to this workflow.",
+  "available": true,
+  "page": "workflows/river",
+  "label": "help-workflow-river",
+  "goals": [
+   {
+    "key": "unsteady",
+    "title": "Unsteady hydraulics and floods",
+    "text": "Flood waves and other discharges that change in time. The run starts from the steady result (hotstart)."
+   },
+   {
+    "key": "temperature",
+    "title": "Water temperature",
+    "text": "The temperature over the day and along the reach. It needs more data than the flow: the weather, the temperature of the inflow, and loggers in the river."
+   },
+   {
+    "key": "morphodynamics",
+    "title": "Sediment transport and morphodynamics",
+    "text": "Sediment transport and bed elevation change with GAIA, the sediment module of TELEMAC."
+   }
+  ]
+ },
+ "choices": {
+  "workflow": "river",
+  "data_at_hand": false,
+  "goals": [
+   "unsteady"
+  ],
+  "confirmed": [],
+  "skipped": []
+ },
+ "phases": [
+  {
+   "key": "prepare",
+   "title": "From the map to the survey",
+   "text": "A first, rough model shows where to measure. Skip to the measurements if you have them already.",
+   "goal": false,
+   "active": true,
+   "steps": [
+    {
+     "key": "geodata",
+     "title": "Draw the geodata layers",
+     "text": "The model needs a terrain model (GeoTIFF), the outline of the model area, and the lines where water enters and leaves. Mesh zones, a channel centerline and roughness zones improve the model. Draw the layers in QGIS as GeoPackages in the reference system of the project, and select them in the case settings on the pages *Geodata* and *Liquid boundaries*.",
+     "state": "open",
+     "optional": false,
+     "confirmable": false,
+     "action": {
+      "kind": "settings",
+      "target": "geodata",
+      "label": "Open the case settings"
+     },
+     "waits_for": [],
+     "label": "workflow-river-geodata"
+    },
+    {
+     "key": "roughness",
+     "title": "Estimate the bed roughness",
+     "text": "Enter one roughness value for the whole bed, as a first estimate. It does not have to be exact: this model only prepares the survey, and the calibration adjusts the roughness of every zone later.",
+     "state": "open",
+     "optional": false,
+     "confirmable": false,
+     "action": {
+      "kind": "settings",
+      "target": "friction",
+      "label": "Open the wall roughness"
+     },
+     "waits_for": [],
+     "label": "workflow-river-roughness"
+    },
+    {
+     "key": "baseflow",
+     "title": "Set the baseflow discharge",
+     "text": "Enter the discharge that you expect on the day of the survey, usually a baseflow at which the river can be waded. The gauging station nearest to the reach is the best source. The outflow line needs a water level or a stage-discharge relation at this discharge.",
+     "state": "open",
+     "optional": false,
+     "confirmable": false,
+     "action": {
+      "kind": "settings",
+      "target": "boundaries",
+      "label": "Open the liquid boundaries"
+     },
+     "waits_for": [],
+     "label": "workflow-river-baseflow"
+    },
+    {
+     "key": "build",
+     "title": "Build the model",
+     "text": "The preprocessing checks the layers, generates the mesh and writes the input files of TELEMAC. Read the checkup table first: it names what is missing.",
+     "state": "waiting",
+     "optional": false,
+     "confirmable": false,
+     "action": {
+      "kind": "tab",
+      "target": "preprocessing",
+      "label": "Go to Preprocessing"
+     },
+     "waits_for": [
+      "Draw the geodata layers",
+      "Set the baseflow discharge"
+     ],
+     "label": "workflow-river-build"
+    },
+    {
+     "key": "basic-run",
+     "title": "Run a basic steady simulation",
+     "text": "Run the box *Steady 2D* from the dry bed until inflow and outflow agree. The result shows where the water is deep, shallow, fast and slow, which is all the survey planner needs. Do not interpret it beyond that: nothing in this model is calibrated.",
+     "state": "waiting",
+     "optional": false,
+     "confirmable": false,
+     "action": {
+      "kind": "tab",
+      "target": "hydraulics-telemac",
+      "label": "Go to the simulations"
+     },
+     "waits_for": [
+      "Build the model"
+     ],
+     "label": "workflow-river-basic-run"
+    },
+    {
+     "key": "survey-plan",
+     "title": "Plan the survey",
+     "text": "The survey planner places measurements where they inform the calibration, and plans the working day: wading with a velocity probe, drone video, drifting kayaks, or water temperature. It writes a map and a one-page factsheet for the field.",
+     "state": "waiting",
+     "optional": false,
+     "confirmable": false,
+     "action": {
+      "kind": "window",
+      "target": "survey-planner",
+      "label": "Open the survey planner"
+     },
+     "waits_for": [
+      "Run a basic steady simulation"
+     ],
+     "label": "workflow-river-survey-plan"
+    },
+    {
+     "key": "survey",
+     "title": "Run the survey",
+     "text": "Measure in the field as the factsheet says, and record the position of every point with a DGPS receiver. Note the discharge of the gauging station at the time of the survey. Mark this step as done when the data are on your computer.",
+     "state": "waiting",
+     "optional": false,
+     "confirmable": true,
+     "action": {
+      "kind": "none",
+      "target": "",
+      "label": ""
+     },
+     "waits_for": [
+      "Plan the survey"
+     ],
+     "label": "workflow-river-survey"
+    },
+    {
+     "key": "measurements",
+     "title": "Enter the measurements",
+     "text": "Select the files with the measured values and their positions in the case settings, page *Calibration and validation*, frame *Measurements*. Keep measurements from a second discharge apart: they are for the validation, not for the calibration.",
+     "state": "waiting",
+     "optional": false,
+     "confirmable": false,
+     "action": {
+      "kind": "settings",
+      "target": "ground_truth",
+      "label": "Open the measurements"
+     },
+     "waits_for": [
+      "Run the survey"
+     ],
+     "label": "workflow-river-measurements"
+    }
+   ]
+  },
+  {
+   "key": "steady-flow",
+   "title": "Steady hydraulics",
+   "text": "With measurements, the model becomes defensible: an adequate mesh, calibrated parameters, and a test against independent data.",
+   "goal": false,
+   "active": true,
+   "steps": [
+    {
+     "key": "survey-discharge",
+     "title": "Set the discharge of the survey",
+     "text": "Enter the discharge of the survey day, and the water level at the outflow line that belongs to it. The model is compared with the measurements, so it has to compute the flow in which they were taken. Mark this step as done when both values are those of the survey.",
+     "state": "waiting",
+     "optional": false,
+     "confirmable": true,
+     "action": {
+      "kind": "settings",
+      "target": "boundaries",
+      "label": "Open the liquid boundaries"
+     },
+     "waits_for": [
+      "Enter the measurements"
+     ],
+     "label": "workflow-river-survey-discharge"
+    },
+    {
+     "key": "model",
+     "title": "Build the model for the surveyed flow",
+     "text": "Build the model again, so that its input files have the discharge of the survey and the measurements become calibration points. Check the checkup table for points outside of the model and for elevations that disagree with the terrain model.",
+     "state": "waiting",
+     "optional": false,
+     "confirmable": false,
+     "action": {
+      "kind": "tab",
+      "target": "preprocessing",
+      "label": "Go to Preprocessing"
+     },
+     "waits_for": [
+      "Draw the geodata layers",
+      "Set the discharge of the survey"
+     ],
+     "label": "workflow-river-model"
+    },
+    {
+     "key": "steady",
+     "title": "Simulate the surveyed flow",
+     "text": "Run the box *Steady 2D* until inflow and outflow agree. This run is the starting point of the mesh study, of the calibration, and of every unsteady simulation.",
+     "state": "waiting",
+     "optional": false,
+     "confirmable": false,
+     "action": {
+      "kind": "tab",
+      "target": "hydraulics-telemac",
+      "label": "Go to the simulations"
+     },
+     "waits_for": [
+      "Build the model for the surveyed flow"
+     ],
+     "label": "workflow-river-steady"
+    },
+    {
+     "key": "steady-3d",
+     "title": "Add a 3D simulation",
+     "text": "TELEMAC-3D starts from the steady 2D result. It is worth its computing time where the velocity changes over the depth in a way a depth average hides, for example in bends, at confluences or in deep pools. In a shallow reach it adds little.",
+     "state": "waiting",
+     "optional": true,
+     "confirmable": false,
+     "action": {
+      "kind": "tab",
+      "target": "hydraulics-telemac",
+      "label": "Go to the simulations"
+     },
+     "waits_for": [
+      "Simulate the surveyed flow"
+     ],
+     "label": "workflow-river-steady-3d"
+    },
+    {
+     "key": "mesh-convergence",
+     "title": "Study the mesh convergence",
+     "text": "The study repeats the steady simulation on a series of finer and coarser meshes and reports how much the result depends on the mesh. Choose the mesh before the calibration, because calibrated parameters belong to the mesh they were calibrated on.",
+     "state": "waiting",
+     "optional": false,
+     "confirmable": false,
+     "action": {
+      "kind": "tab",
+      "target": "hydraulics-mesh",
+      "label": "Go to the mesh study"
+     },
+     "waits_for": [
+      "Simulate the surveyed flow"
+     ],
+     "label": "workflow-river-mesh-convergence"
+    },
+    {
+     "key": "calibration",
+     "title": "Calibrate the model",
+     "text": "The Bayesian calibration adjusts the roughness of every zone, and other parameters you name, to the measurements, and reports how certain the calibrated values are.",
+     "state": "waiting",
+     "optional": false,
+     "confirmable": false,
+     "action": {
+      "kind": "tab",
+      "target": "calibration",
+      "label": "Go to the calibration"
+     },
+     "waits_for": [
+      "Enter the measurements",
+      "Study the mesh convergence"
+     ],
+     "label": "workflow-river-calibration"
+    },
+    {
+     "key": "validation",
+     "title": "Validate the model",
+     "text": "Compare the calibrated model with measurements from another flow situation. Without a second survey, the model is calibrated but not validated: say so when you report its results.",
+     "state": "waiting",
+     "optional": false,
+     "confirmable": false,
+     "action": {
+      "kind": "tab",
+      "target": "calibration",
+      "label": "Go to the validation"
+     },
+     "waits_for": [
+      "Calibrate the model"
+     ],
+     "label": "workflow-river-validation"
+    }
+   ]
+  },
+  {
+   "key": "unsteady",
+   "title": "Unsteady hydraulics and floods",
+   "text": "Flood waves and other discharges that change in time. The run starts from the steady result (hotstart).",
+   "goal": true,
+   "active": true,
+   "steps": [
+    {
+     "key": "hydrograph",
+     "title": "Enter the hydrograph",
+     "text": "Select a table with the time and the discharge of every inflow line as *Inflow* on the page *Liquid boundaries*, and build the model again. The first discharge of the table should equal the discharge of the steady run. Use a stage-discharge relation at the outflow, because its water level rises with the flood.",
+     "state": "open",
+     "optional": false,
+     "confirmable": false,
+     "action": {
+      "kind": "settings",
+      "target": "boundaries",
+      "label": "Open the liquid boundaries"
+     },
+     "waits_for": [],
+     "label": "workflow-river-hydrograph"
+    },
+    {
+     "key": "unsteady-run",
+     "title": "Run the unsteady simulation",
+     "text": "Submit the box *Unsteady 2D*. Banks and floodplains that were dry at baseflow become part of the river in a flood, so check that the outline of the model reaches beyond the flooded area and that the floodplain has roughness zones of its own.",
+     "state": "waiting",
+     "optional": false,
+     "confirmable": false,
+     "action": {
+      "kind": "tab",
+      "target": "hydraulics-telemac",
+      "label": "Go to the simulations"
+     },
+     "waits_for": [
+      "Simulate the surveyed flow",
+      "Enter the hydrograph"
+     ],
+     "label": "workflow-river-unsteady-run"
+    },
+    {
+     "key": "unsteady-3d",
+     "title": "Run the flood in 3D",
+     "text": "The box *Unsteady 3D* repeats the hydrograph with TELEMAC-3D. It starts from the steady 2D result as well.",
+     "state": "waiting",
+     "optional": true,
+     "confirmable": false,
+     "action": {
+      "kind": "tab",
+      "target": "hydraulics-telemac",
+      "label": "Go to the simulations"
+     },
+     "waits_for": [
+      "Run the unsteady simulation"
+     ],
+     "label": "workflow-river-unsteady-3d"
+    }
+   ]
+  },
+  {
+   "key": "temperature",
+   "title": "Water temperature",
+   "text": "The temperature over the day and along the reach. It needs more data than the flow: the weather, the temperature of the inflow, and loggers in the river.",
+   "goal": true,
+   "active": false,
+   "steps": [
+    {
+     "key": "temperature-data",
+     "title": "Enter weather and temperatures",
+     "text": "Tick *Simulate the water temperature in the unsteady run* on the page *Hydraulic simulation*. Select the weather series, the surface model for the shade, and the loggers with their positions. The table of the inflow needs a temperature column for every inflow line.",
+     "state": "open",
+     "optional": false,
+     "confirmable": false,
+     "action": {
+      "kind": "settings",
+      "target": "heat",
+      "label": "Open the water temperature"
+     },
+     "waits_for": [],
+     "label": "workflow-river-temperature-data"
+    },
+    {
+     "key": "temperature-run",
+     "title": "Run the temperature simulation",
+     "text": "The temperature is part of the box *Unsteady 2D*. The run ends with a comparison with the loggers.",
+     "state": "waiting",
+     "optional": false,
+     "confirmable": false,
+     "action": {
+      "kind": "tab",
+      "target": "hydraulics-telemac",
+      "label": "Go to the simulations"
+     },
+     "waits_for": [
+      "Simulate the surveyed flow",
+      "Enter weather and temperatures"
+     ],
+     "label": "workflow-river-temperature-run"
+    },
+    {
+     "key": "temperature-calibration",
+     "title": "Calibrate the temperature",
+     "text": "Calibrate the flow first. Then tick *Calibrate the water temperature instead of the flow* in the box of the calibration. Start with the sensitivity, which shows what the loggers can determine.",
+     "state": "waiting",
+     "optional": true,
+     "confirmable": false,
+     "action": {
+      "kind": "tab",
+      "target": "calibration",
+      "label": "Go to the calibration"
+     },
+     "waits_for": [
+      "Run the temperature simulation"
+     ],
+     "label": "workflow-river-temperature-calibration"
+    }
+   ]
+  },
+  {
+   "key": "morphodynamics",
+   "title": "Sediment transport and morphodynamics",
+   "text": "Sediment transport and bed elevation change with GAIA, the sediment module of TELEMAC.",
+   "goal": true,
+   "active": false,
+   "steps": [
+    {
+     "key": "sediment-data",
+     "title": "Enter the sediment data",
+     "text": "Switch on the sediment transport on the page *Morphodynamic simulation*, and enter the grain sizes and the transport formula. Grain sizes are needed for the whole bed. A morphodynamic model can be calibrated only with observations of two points in time.",
+     "state": "open",
+     "optional": false,
+     "confirmable": false,
+     "action": {
+      "kind": "settings",
+      "target": "morphodynamics",
+      "label": "Open the morphodynamics"
+     },
+     "waits_for": [],
+     "label": "workflow-river-sediment-data"
+    },
+    {
+     "key": "sediment-run",
+     "title": "Run with sediment transport",
+     "text": "Build the model again. GAIA then runs together with the steady and the unsteady simulation. A flood moves more sediment than a baseflow, so the unsteady simulation is usually the one of interest.",
+     "state": "waiting",
+     "optional": false,
+     "confirmable": false,
+     "action": {
+      "kind": "tab",
+      "target": "hydraulics-morphodynamics",
+      "label": "Go to the morphodynamics"
+     },
+     "waits_for": [
+      "Simulate the surveyed flow",
+      "Enter the sediment data"
+     ],
+     "label": "workflow-river-sediment-run"
+    }
+   ]
+  }
+ ],
+ "next": "geodata",
+ "done": 0,
+ "total": 16
+}

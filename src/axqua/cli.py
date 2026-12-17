@@ -637,6 +637,12 @@ def _run_survey(argv: list[str]) -> int:
     return surveycli.run_survey(argv)
 
 
+def _run_workflow(argv: list[str]) -> int:
+    """``axqua workflow`` - the guided workflows and the state of a case in its own (:mod:`axqua.workflowcli`)."""
+    from axqua import workflowcli
+    return workflowcli.run_workflow(argv)
+
+
 def _run_validation(argv: list[str]) -> int:
     """``axqua validation`` - what a case has for one (:mod:`axqua.validationcli`)."""
     from axqua import validationcli
@@ -789,6 +795,7 @@ _DISPATCH = {
     "calibration": lambda argv: _run_calibration(argv),
     "validation": lambda argv: _run_validation(argv),
     "survey": lambda argv: _run_survey(argv),
+    "workflow": lambda argv: _run_workflow(argv),
     "example": lambda argv: _run_example(argv),
     "hydrology": lambda argv: _run_hydrology(argv),
     "schema": lambda argv: _case_cli("run_schema", argv),

@@ -108,6 +108,8 @@ WINDOWS: dict[str, tuple[str, str]] = {
     "survey-wizard": ("usage/calibration-validation", "help-survey-planner"),
     "calibration-parameters": ("usage/calibration-validation",
                                "help-calibration-parameters"),
+    "workflows": ("workflows/index", "help-workflows"),
+    "workflow-river": ("workflows/river", "help-workflow-river"),
 }
 
 #: Where a capability nobody has placed is shown: with the simulations of its solver.

@@ -789,6 +789,30 @@ class RunnerClient:
             except OSError:
                 pass
 
+    # -- the guided workflows ---------------------------------------------------------
+    def workflow_status(self, case: str | os.PathLike) -> dict:
+        """``{workflow, choices, phases, next, done, total}``: the steps of the workflow of a case and their states."""
+        return self._workflow_call(["workflow", "status", str(case)])
+
+    def workflow_start(self, case: str | os.PathLike, key: str) -> dict:
+        """Choose the workflow *key* for a case; a case that follows it already keeps its choices."""
+        return self._workflow_call(["workflow", "start", str(case), "--workflow", key])
+
+    def workflow_set(self, case: str | os.PathLike, *, data_at_hand: bool | None = None, goals=None, done=(), undone=(), skip=(), unskip=()) -> dict:
+        """Change the choices of a case. ``goals`` are all goals, not the added ones."""
+        args = ["workflow", "set", str(case)]
+        if data_at_hand is not None:
+            args += ["--data-at-hand", "yes" if data_at_hand else "no"]
+        if goals is not None:
+            args += ["--goals", ",".join(goals)]
+        for flag, keys in (("--done", done), ("--undone", undone), ("--skip", skip), ("--unskip", unskip)):
+            if keys:
+                args += [flag, ",".join(keys)]
+        return self._workflow_call(args)
+
+    def _workflow_call(self, args: list[str]) -> dict:
+        return self._newer_call(args, 60, "The window Workflow", WORKFLOW_SINCE)
+
     def _survey_call(self, args: list[str], timeout: float) -> dict:
         """One call of ``axqua survey`` (:meth:`_newer_call`)."""
         return self._newer_call(args, timeout, "the Survey planner", SURVEY_SINCE)
@@ -885,6 +909,8 @@ ONE_CORE_SINCE = (1, 3, 5)
 
 #: The first aXqua with ``axqua survey`` (the Survey planner of the tab Calibration and validation).
 SURVEY_SINCE = "1.4.0"
+#: The first aXqua with ``axqua workflow`` (the menu Workflows).
+WORKFLOW_SINCE = "1.9.0"
 #: The first aXqua with ``axqua calibration --parameters``, ``axqua case import`` and the
 #: map layers of a case's own results in ``axqua export --list``.
 FEATURES_SINCE = "1.5.0"

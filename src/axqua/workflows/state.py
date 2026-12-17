@@ -1,0 +1,246 @@
+"""How far a case has come in its workflow.
+
+What can be read from the case and its files is read (:data:`TESTS`), so that it is never out of date. Only the choices of the user are stored, in ``workflow-<case>.json`` beside the folders of the results: the workflow, the goals, whether measurements are at hand, the steps the user marked as done, and the steps the user skips.
+
+Standard library only. A test never fails: what cannot be read counts as not done.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable
+
+from axqua.workflows import catalog
+from axqua.workflows.model import Step, Workflow, WorkflowError
+
+#: The states of a step. ``waiting``: a step it builds on is open. ``unneeded``: it prepares a survey, and measurements are at hand.
+STATES = ("done", "open", "waiting", "skipped", "unneeded")
+
+
+# --------------------------------------------------------------------------- #
+# what the case and its files say
+# --------------------------------------------------------------------------- #
+
+
+def _is_file(path) -> bool:
+    return bool(path) and Path(path).is_file()
+
+
+def _all_files(*paths) -> bool:
+    return all(_is_file(path) for path in paths)
+
+
+def _result(cfg, name: str) -> Path:
+    return Path(cfg.model_dir) / name
+
+
+def _measurement_files(cfg) -> list[Path]:
+    truth = cfg.ground_truth
+    files = [source.values for source in truth.sources] + [source.positions for source in truth.sources]
+    files.append(truth.targets.file if truth.targets is not None else None)
+    if not truth.sources and truth.targets is None:
+        files.append(truth.measurements)
+    return [Path(path) for path in files if path]
+
+
+def _names_measurements(cfg) -> bool:
+    try:
+        return bool(_measurement_files(cfg))
+    except (AttributeError, TypeError):
+        return False
+
+
+def _newer(result: Path, files: list[Path]) -> bool:
+    return _all_files(result, *files) and all(result.stat().st_mtime >= path.stat().st_mtime for path in files)
+
+
+def _after_data(cfg, name: str) -> bool:
+    """The file *name* of the model is from after the survey: the rough model that prepared it does not count."""
+    files = _measurement_files(cfg)
+    return bool(files) and _newer(_result(cfg, name), files)
+
+
+def _geodata(cfg) -> bool:
+    produced = cfg.surfaces_produce()
+    layers = {"dem_initial": cfg.geodata.dem_initial, "boundary": cfg.geodata.boundary, "liquid_boundaries": cfg.boundaries.liquid_boundaries}
+    return all(name in produced or _is_file(path) for name, path in layers.items())
+
+
+def _sediment_run(cfg) -> bool:
+    """A result written after GAIA was set up."""
+    steering = _result(cfg, cfg.gaia_cas)
+    return cfg.morphodynamics.enabled and any(_newer(_result(cfg, name), [steering]) for name in (cfg.results_slf, cfg.results_unsteady_slf))
+
+
+def _any(folder, pattern: str) -> bool:
+    return any(Path(folder).glob(pattern))
+
+
+#: Test name (``Step.done``) -> whether the files of the case show the finished step.
+TESTS: dict[str, Callable] = {
+    "geodata": _geodata,
+    "roughness": lambda cfg: "friction" in cfg.declared_blocks or _is_file(cfg.geodata.roughness_table),
+    "discharge": lambda cfg: cfg.boundaries.prescribed_flowrate is not None or _is_file(cfg.boundaries.inflow),
+    "built": lambda cfg: _all_files(_result(cfg, cfg.geometry_slf), _result(cfg, cfg.cas_file)),
+    "steady": lambda cfg: _is_file(_result(cfg, cfg.results_slf)),
+    "survey-plan": lambda cfg: _is_file(Path(cfg.calibration_dir) / "survey-plan" / "survey-plan.json"),
+    "measurements": lambda cfg: bool(_measurement_files(cfg)) and _all_files(*_measurement_files(cfg)),
+    "built-after-data": lambda cfg: _after_data(cfg, cfg.cas_file),
+    "steady-after-data": lambda cfg: _after_data(cfg, cfg.results_slf),
+    "steady-3d": lambda cfg: _is_file(_result(cfg, cfg.results3d_slf)) or _is_file(_result(cfg, "r3d-hydrostatic.slf")),
+    "mesh-study": lambda cfg: _any(Path(cfg.postprocessing_dir) / "mesh-convergence", "mesh-convergence.*"),
+    "calibration": lambda cfg: _any(cfg.calibration_dir, "auto-saved-results*/restart_data") or _any(cfg.calibration_dir, "multiflow/**/restart_data"),
+    "validation": lambda cfg: _any(Path(cfg.calibration_dir) / "validation", "validation-*.json"),
+    "hydrograph": lambda cfg: _is_file(cfg.boundaries.inflow),
+    "unsteady": lambda cfg: _is_file(_result(cfg, cfg.results_unsteady_slf)),
+    "unsteady-3d": lambda cfg: _is_file(_result(cfg, cfg.results3d_unsteady_slf)),
+    "temperature-data": lambda cfg: cfg.heat.enabled and _is_file(cfg.heat.weather),
+    "temperature-run": lambda cfg: cfg.heat.enabled and _newer(_result(cfg, cfg.results_unsteady_slf), [_result(cfg, cfg.waqtel_cas)]),
+    "temperature-calibration": lambda cfg: _any(Path(cfg.calibration_dir) / "heat", "**/restart_data"),
+    "sediment-data": lambda cfg: bool(cfg.morphodynamics.enabled),
+    "sediment-run": _sediment_run,
+}
+
+
+def finished(cfg, step: Step) -> bool:
+    """Whether the files of the case show that *step* is done."""
+    if not step.done:
+        return False
+    try:
+        return bool(TESTS[step.done](cfg))
+    except (OSError, AttributeError, TypeError, ValueError):
+        return False
+
+
+# --------------------------------------------------------------------------- #
+# what the user chose
+# --------------------------------------------------------------------------- #
+
+
+@dataclass
+class Choices:
+    """What the user decided, as stored beside the results of the case."""
+
+    workflow: str = ""
+    data_at_hand: bool = False
+    goals: list[str] = field(default_factory=list)
+    confirmed: list[str] = field(default_factory=list)
+    skipped: list[str] = field(default_factory=list)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Choices":
+        def words(key: str) -> list[str]:
+            value = data.get(key)
+            return [str(word) for word in value] if isinstance(value, list) else []
+
+        return cls(str(data.get("workflow") or ""), data.get("data_at_hand") is True, words("goals"), words("confirmed"), words("skipped"))
+
+    def as_dict(self) -> dict:
+        return {"workflow": self.workflow, "data_at_hand": self.data_at_hand, "goals": self.goals, "confirmed": self.confirmed, "skipped": self.skipped}
+
+
+def choices_path(cfg, case: str | Path) -> Path:
+    """Where the choices for the case file *case* are kept. Several case files can share one folder of results, so the file has the name of the case file."""
+    return Path(cfg.model_dir).parent / f"workflow-{Path(case).stem}.json"
+
+
+def read_choices(cfg, case: str | Path) -> Choices:
+    """The stored choices; those of a fresh case where there are none, or none that can be read."""
+    try:
+        data = json.loads(choices_path(cfg, case).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return Choices()
+    return Choices.from_dict(data) if isinstance(data, dict) else Choices()
+
+
+def write_choices(cfg, case: str | Path, choices: Choices) -> Path:
+    path = choices_path(cfg, case)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_name(path.name + ".part")
+    part.write_text(json.dumps(choices.as_dict(), indent=2) + "\n", encoding="utf-8")
+    part.replace(path)
+    return path
+
+
+def change(choices: Choices, *, workflow: str | None = None, data_at_hand: bool | None = None, goals: list[str] | None = None,
+           done=(), undone=(), skip=(), unskip=()) -> Choices:
+    """*choices* with the named changes. Another workflow starts with its own steps, so what was confirmed or skipped in the one before is dropped."""
+    new = Choices.from_dict(choices.as_dict())
+    if workflow is not None:
+        chosen = catalog.get(workflow)
+        if not chosen.available:
+            raise WorkflowError(f"the workflow {chosen.title!r} is not yet available", subject="workflow")
+        if chosen.key != new.workflow:
+            new = Choices(workflow=chosen.key, data_at_hand=new.data_at_hand)
+    if not new.workflow:
+        raise WorkflowError("no workflow is chosen for this case", subject="workflow", remedy="Choose one first: " + ", ".join(w.key for w in catalog.WORKFLOWS if w.available))
+    current = catalog.get(new.workflow)
+    if data_at_hand is not None:
+        new.data_at_hand = bool(data_at_hand)
+    if goals is not None:
+        known = [phase.key for phase in current.goals]
+        unknown = [goal for goal in goals if goal not in known]
+        if unknown:
+            raise WorkflowError(f"the workflow {current.title!r} has no goal {unknown[0]!r}", subject="goals", remedy="Its goals: " + ", ".join(known))
+        new.goals = [goal for goal in known if goal in goals]
+    for key in done:
+        if current.step(key).done:
+            raise WorkflowError(f"the step {current.step(key).title!r} is recognized by its files and cannot be marked as done", subject=key, remedy="Skip it, if your case does not need it.")
+    for names, add, remove in ((new.confirmed, done, undone), (new.skipped, skip, unskip)):
+        for key in (*add, *remove):
+            current.step(key)
+        names[:] = [step.key for step in current.steps if (step.key in names or step.key in add) and step.key not in remove]
+    return new
+
+
+# --------------------------------------------------------------------------- #
+# both together
+# --------------------------------------------------------------------------- #
+
+
+def evaluate(cfg, choices: Choices) -> dict[str, str]:
+    """``step key -> state`` for every step of the chosen workflow.
+
+    A step without a test counts as done, besides by the word of the user, when a step that builds on it is done: whoever has simulated the surveyed flow has set its discharge. A case that names measurement files has measurements at hand, whether the user ticked it or not; where one of the files is missing, the next step is to enter it and not to plan a survey.
+    """
+    workflow = catalog.get(choices.workflow)
+    done = {step.key for step in workflow.steps if step.key in choices.confirmed or finished(cfg, step)}
+    done |= {step.key for step in workflow.steps if not step.done and any(step.key in later.needs and later.key in done for later in workflow.steps)}
+    data_at_hand = choices.data_at_hand or _names_measurements(cfg)
+    states: dict[str, str] = {}
+    for step in workflow.steps:
+        if step.key in done:
+            states[step.key] = "done"
+        elif step.key in choices.skipped:
+            states[step.key] = "skipped"
+        elif data_at_hand and step.before_data:
+            states[step.key] = "unneeded"
+        else:
+            states[step.key] = "waiting" if any(states.get(key) in ("open", "waiting") for key in step.needs) else "open"
+    return states
+
+
+def status(cfg, case: str | Path, choices: Choices | None = None) -> dict:
+    """Everything the plugin shows: the workflow, its phases and steps with their states, and the step to do next."""
+    choices = choices if choices is not None else read_choices(cfg, case)
+    if not choices.workflow:
+        return {"workflow": None, "choices": choices.as_dict(), "phases": [], "next": "", "done": 0, "total": 0}
+    workflow: Workflow = catalog.get(choices.workflow)
+    states = evaluate(cfg, choices)
+    phases, following, count, total = [], "", 0, 0
+    for phase in workflow.phases:
+        active = not phase.goal or phase.key in choices.goals
+        rows = []
+        for step in phase.steps:
+            state = states[step.key]
+            if active and not step.optional and state not in ("skipped", "unneeded"):
+                total += 1
+                count += state == "done"
+                if not following and state == "open":
+                    following = step.key
+            rows.append({"key": step.key, "title": step.title, "text": step.text, "state": state, "optional": step.optional, "confirmable": not step.done, "action": step.action.as_dict(),
+                         "waits_for": [workflow.step(key).title for key in step.needs if states.get(key) in ("open", "waiting")] if state == "waiting" else [], "label": workflow.label(step)})
+        phases.append({"key": phase.key, "title": phase.title, "text": phase.text, "goal": phase.goal, "active": active, "steps": rows})
+    return {"workflow": workflow.as_dict(), "choices": choices.as_dict(), "phases": phases, "next": following, "done": count, "total": total}

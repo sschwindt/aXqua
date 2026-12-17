@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import logging
 
-from qgis.PyQt.QtWidgets import QAction
+from qgis.PyQt.QtWidgets import QAction, QMenu
 
 from .compat import DOCK_RIGHT, icon, theme_icon
 
@@ -32,6 +32,7 @@ class AxquaPlugin:
         self.dock = None
         self.provider = None
         self._actions: list[QAction] = []
+        self._workflows: QMenu | None = None
 
     # -- lifecycle ----------------------------------------------------------------
     def initGui(self) -> None:      # noqa: N802 - QGIS calls this name
@@ -58,6 +59,8 @@ class AxquaPlugin:
                            self.iface.mainWindow())
         settings.triggered.connect(lambda: self.dock.open_settings())
         self._register(settings)
+
+        self._add_workflows()
 
         layout = QAction("Add the default A3 print layout", self.iface.mainWindow())
         layout.triggered.connect(self._add_layout)
@@ -93,7 +96,12 @@ class AxquaPlugin:
             # with three copies of every entry.
             action.deleteLater()
         self._actions.clear()
+        if self._workflows is not None:
+            self.iface.removePluginMenu(MENU, self._workflows.menuAction())
+            self._workflows.deleteLater()
+            self._workflows = None
         if self.dock is not None:
+            self.dock.close_workflow()
             self.iface.removeDockWidget(self.dock)
             self.dock.deleteLater()
             self.dock = None
@@ -105,6 +113,21 @@ class AxquaPlugin:
         if toolbar:
             self.iface.addToolBarIcon(action)
         self._actions.append(action)
+
+    def _add_workflows(self) -> None:
+        """The submenu *Workflows*: one entry per workflow, those that are not available yet grayed out."""
+        from .gui import help as help_pages
+        from .gui.workflow_window import MENU_ENTRIES
+
+        menu = QMenu("Workflows", self.iface.mainWindow())
+        for key, text, available in MENU_ENTRIES:
+            entry = menu.addAction(text if available else f"{text} (not yet available)")
+            entry.setEnabled(available)
+            entry.triggered.connect(lambda _checked=False, chosen=key: self.dock.open_workflow(chosen))
+        menu.addSeparator()
+        menu.addAction("Which workflow fits?").triggered.connect(lambda: help_pages.open_window_help("workflows"))
+        self.iface.addPluginToMenu(MENU, menu.menuAction())
+        self._workflows = menu
 
     def _mark_menu(self) -> None:
         """Give the entry aXqua in the menu Plugins the icon of aXqua.

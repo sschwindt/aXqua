@@ -1,0 +1,252 @@
+"""The guided workflows: their definition, the state of a case, and ``axqua workflow``.
+
+No simulation program and no geodata: the tests of the steps look at which files exist and which is newer, so empty files stand in for results.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from axqua.config import load_config
+from axqua.workflows import WORKFLOWS, WorkflowError, get, state
+from axqua.workflows.model import ACTION_KINDS
+
+REPO = Path(__file__).resolve().parents[1]
+AVAILABLE = [workflow for workflow in WORKFLOWS if workflow.available]
+CASE = """
+project: {name: reach, crs_epsg: 25832, sim_dir: axqua-case}
+telemac: {solver: telemac2d}
+"""
+
+
+@pytest.fixture
+def case(tmp_path):
+    path = tmp_path / "reach.axq-case"
+    path.write_text(CASE)
+    return path
+
+
+def touch(path: Path, when: float = 1000.0) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("x")
+    os.utime(path, (when, when))
+    return path
+
+
+def states(case, **changes) -> dict[str, str]:
+    cfg = load_config(case)
+    return state.evaluate(cfg, state.change(state.Choices(), workflow="river", **changes))
+
+
+# -- the definition ---------------------------------------------------------------
+
+
+def test_the_five_workflows_are_in_the_order_of_the_menu():
+    assert [(w.numeral, w.key) for w in WORKFLOWS] == [("I", "river"), ("II", "structures"), ("III", "reservoir"), ("IV", "catchment"), ("V", "ecohydraulics")]
+    assert get("i") is get("river")
+    with pytest.raises(WorkflowError):
+        get("glacier")
+
+
+@pytest.mark.parametrize("workflow", AVAILABLE, ids=lambda w: w.key)
+def test_every_step_can_be_followed(workflow):
+    keys = [step.key for step in workflow.steps]
+    assert len(set(keys)) == len(keys)
+    for index, step in enumerate(workflow.steps):
+        assert step.action.kind in ACTION_KINDS and step.title and step.text
+        assert (step.action.kind == "none") == (not step.action.target)
+        assert not step.done or step.done in state.TESTS, step.done
+        assert all(key in keys[:index] for key in step.needs), f"{step.key} builds on a later step"
+
+
+@pytest.mark.parametrize("workflow", AVAILABLE, ids=lambda w: w.key)
+def test_a_step_opens_what_the_plugin_and_the_case_settings_have(workflow):
+    from axqua.core import schema_meta
+
+    source = (REPO / "qgis_plugin/axqua/gui/sections.py").read_text(encoding="utf-8")
+    namespace: dict = {"__name__": "sections"}
+    sys.modules.setdefault("sections", type(sys)("sections"))
+    exec(compile(source, "sections.py", "exec"), namespace)  # noqa: S102 - pure data, no Qt
+    tabs = {item.key for item in namespace["SECTIONS"]} | {f"{item.key}-{sub.key}" for item in namespace["SECTIONS"] for sub in item.subsections}
+    blocks = {block for block, _title, _label in schema_meta.BLOCKS}
+    for step in workflow.steps:
+        if step.action.kind == "tab":
+            assert step.action.target in tabs
+        if step.action.kind == "settings":
+            assert step.action.target in blocks
+
+
+def test_the_package_imports_nothing_heavy():
+    code = "import sys, axqua.workflows.state; print([m for m in ('numpy', 'pandas', 'gmsh', 'rasterio', 'geopandas') if m in sys.modules])"
+    answer = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    assert answer.stdout.strip() == "[]"
+
+
+# -- the state of a case ------------------------------------------------------------
+
+
+def test_a_fresh_case_starts_with_the_geodata(case):
+    cfg = load_config(case)
+    answer = state.status(cfg, case, state.change(state.Choices(), workflow="river"))
+    assert answer["next"] == "geodata" and answer["done"] == 0
+    found = {step["key"]: step for phase in answer["phases"] for step in phase["steps"]}
+    assert found["build"]["state"] == "waiting"
+    assert found["build"]["waits_for"] == ["Draw the geodata layers", "Set the baseflow discharge"]
+    assert [phase["key"] for phase in answer["phases"] if not phase["active"]] == ["unsteady", "temperature", "morphodynamics"]
+
+
+def test_measurements_at_hand_make_the_preparation_of_the_survey_unneeded(case):
+    found = states(case, data_at_hand=True)
+    assert [key for key, value in found.items() if value == "unneeded"] == ["roughness", "baseflow", "build", "basic-run", "survey-plan", "survey"]
+    assert found["geodata"] == "open" and found["measurements"] == "open"
+
+
+def test_the_rough_run_before_the_survey_is_not_the_run_of_the_surveyed_flow(case):
+    """The steady result of the rough model is there when the survey data arrive. It must not count as the simulation of the surveyed flow, or nobody would set the discharge of the survey day."""
+    folder = case.parent
+    data = yaml_of(case)
+    data["boundaries"] = {"prescribed_flowrate": 12.0}
+    write(case, data)
+    model = folder / "axqua-case/simulation"
+    for name in ("geometry.slf", "steady2d.cas", "r2d.slf"):
+        touch(model / name, 1000)
+    found = states(case)
+    assert found["basic-run"] == "done" and found["survey-plan"] == "open" and found["survey"] == "waiting"
+    data["ground_truth"] = {"sources": [{"category": "hydraulics", "values": "points.xlsx", "positions": "points.gpkg"}]}
+    write(case, data)
+    touch(folder / "points.xlsx", 2000)
+    found = states(case)                                    # the positions are missing: enter them, no new survey
+    assert found["survey-plan"] == "unneeded" and found["measurements"] == "open" and found["steady"] != "done"
+    touch(folder / "points.gpkg", 2000)
+    found = states(case)
+    assert found["measurements"] == "done" and found["survey"] == "done"
+    assert found["survey-discharge"] == "open" and found["model"] == "waiting" and found["steady"] == "waiting"
+    touch(model / "steady2d.cas", 3000)
+    touch(model / "r2d.slf", 3500)
+    found = states(case)
+    assert found["survey-discharge"] == found["model"] == found["steady"] == "done"
+
+
+def test_an_unreadable_case_entry_counts_as_not_done():
+    assert state.finished(object(), get("river").step("geodata")) is False
+
+
+def test_a_goal_counts_only_when_it_is_chosen(case):
+    cfg = load_config(case)
+    base = state.status(cfg, case, state.change(state.Choices(), workflow="river"))
+    flood = state.status(cfg, case, state.change(state.Choices(), workflow="river", goals=["unsteady"]))
+    assert flood["total"] == base["total"] + 2             # the 3D flood is optional
+
+
+# -- the choices --------------------------------------------------------------------
+
+
+def test_choices_survive_and_belong_to_one_case_file(case):
+    cfg = load_config(case)
+    chosen = state.change(state.Choices(), workflow="I", goals=["temperature", "unsteady"], done=["survey"], skip=["survey-plan"])
+    path = state.write_choices(cfg, case, chosen)
+    assert path == case.parent / "axqua-case/workflow-reach.json"
+    again = state.read_choices(cfg, case)
+    assert again == chosen and again.goals == ["unsteady", "temperature"]      # in the order of the workflow
+    assert state.read_choices(cfg, case.with_name("other.axq-case")) == state.Choices()
+    path.write_text("not json")
+    assert state.read_choices(cfg, case) == state.Choices()
+
+
+def test_only_steps_without_a_test_can_be_marked_as_done():
+    chosen = state.change(state.Choices(), workflow="river")
+    with pytest.raises(WorkflowError, match="recognized by its files"):
+        state.change(chosen, done=["steady"])
+    with pytest.raises(WorkflowError, match="no step"):
+        state.change(chosen, skip=["nothing"])
+    with pytest.raises(WorkflowError, match="no goal"):
+        state.change(chosen, goals=["fame"])
+    assert state.change(state.change(chosen, done=["survey"]), undone=["survey"]).confirmed == []
+
+
+def test_a_workflow_that_is_not_yet_available_cannot_be_started():
+    for workflow in WORKFLOWS:
+        if not workflow.available:
+            with pytest.raises(WorkflowError, match="not yet available"):
+                state.change(state.Choices(), workflow=workflow.key)
+
+
+# -- the command --------------------------------------------------------------------
+
+
+def test_the_command_starts_a_workflow_and_names_the_next_step(case, capsys):
+    from axqua.cli import main
+
+    assert main(["workflow", "start", str(case), "--workflow", "river", "--goals", "unsteady", "--json"]) == 0
+    answer = json.loads(capsys.readouterr().out)
+    assert answer["ok"] and answer["data"]["next"] == "geodata"
+    assert main(["workflow", "set", str(case), "--skip", "geodata", "--data-at-hand", "yes"]) == 0
+    out = capsys.readouterr().out
+    assert "[-] Draw the geodata layers [geodata] (skipped)" in out and "[measurements] <- next" in out
+    assert main(["workflow", "list"]) == 0
+    assert "not yet available" in capsys.readouterr().out
+    assert main(["workflow", "status", "--json"]) != 0
+    assert json.loads(capsys.readouterr().out)["error"]["subject"] == "case"
+
+
+def test_a_case_without_a_workflow_says_how_to_choose_one(case, capsys):
+    from axqua.cli import main
+
+    assert main(["workflow", "status", str(case), "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["data"]["workflow"] is None
+    assert main(["workflow", "set", str(case), "--goals", "unsteady", "--json"]) != 0
+    assert "no workflow is chosen" in json.loads(capsys.readouterr().out)["error"]["message"]
+
+
+def yaml_of(path: Path) -> dict:
+    import yaml
+    return yaml.safe_load(path.read_text())
+
+
+def write(path: Path, data: dict) -> None:
+    import yaml
+    path.write_text(yaml.safe_dump(data))
+
+
+# -- the documentation ----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("workflow", AVAILABLE, ids=lambda w: w.key)
+def test_the_page_of_a_workflow_has_its_phases_and_steps(workflow):
+    """The page, the window of the plugin and the definition say the same, in the same order. Steps are ``~`` headings with the label the window opens."""
+    lines = (REPO / "docs" / f"{workflow.page}.rst").read_text(encoding="utf-8").splitlines()
+    headings = [(line.strip(), rule[0]) for line, rule in zip(lines, lines[1:]) if line.strip() and rule and set(rule) <= {"-"} | {"~"} and len(set(rule)) == 1 and len(rule) >= len(line)]
+    expected = [(title, mark) for phase in workflow.phases for title, mark in [(phase.title, "-"), *((step.title, "~") for step in phase.steps)]]
+    assert [h for h in headings if h in expected] == expected
+    labels = re.findall(r"^\.\. _([a-z0-9-]+):$", "\n".join(lines), re.M)
+    assert workflow.label() in labels
+    for step in workflow.steps:
+        assert workflow.label(step) in labels, step.key
+
+
+def test_the_menu_of_the_plugin_has_the_same_workflows():
+    """The menu exists before the plugin has asked axqua anything, so it keeps its own list (read as text: the plugin needs QGIS)."""
+    import ast
+
+    tree = ast.parse((REPO / "qgis_plugin/axqua/gui/workflow_window.py").read_text(encoding="utf-8"))
+    entries = next(ast.literal_eval(node.value) for node in tree.body if isinstance(node, ast.Assign) and node.targets[0].id == "MENU_ENTRIES")
+    assert list(entries) == [(w.key, f"{w.numeral}. {w.title}", w.available) for w in WORKFLOWS]
+
+
+def test_the_copy_the_plugin_tests_use_is_what_the_library_answers():
+    """After a change of the workflow, run this test with ``AXQUA_UPDATE_COPIES=1``: it writes the copy."""
+    from types import SimpleNamespace
+
+    copy = REPO / "qgis_plugin/tests/workflow_status.json"
+    cfg = SimpleNamespace(sim_dir=Path("/nowhere"))
+    answer = json.loads(json.dumps(state.status(cfg, Path("/nowhere/reach.axq-case"), state.change(state.Choices(), workflow="river", goals=["unsteady"]))))
+    if os.environ.get("AXQUA_UPDATE_COPIES"):
+        copy.write_text(json.dumps(answer, indent=1) + "\n", encoding="utf-8")
+    assert json.loads(copy.read_text(encoding="utf-8")) == answer

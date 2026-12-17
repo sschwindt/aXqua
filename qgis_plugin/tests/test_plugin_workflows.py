@@ -1,0 +1,245 @@
+"""The menu *Workflows* and the window *Workflow*.
+
+A fake client answers with ``workflow_status.json``, a copy of what ``axqua workflow`` answers for an empty case. ``tests/test_workflows.py`` compares the copy with the library, which is not there under QGIS.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import os
+from pathlib import Path
+
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+pytest.importorskip("qgis.core", reason="PyQGIS is not importable in this interpreter")
+
+COPY = Path(__file__).with_name("workflow_status.json")
+
+
+def test_the_client_names_the_version_it_needs_and_sends_the_choices():
+    from axqua_plugin.core import runner_client
+
+    sent = []
+    client = runner_client.RunnerClient("stub")
+    client.call = lambda args, **kwargs: sent.append(args) or type("Answer", (), {"data": {"ok": 1}})()
+    client.workflow_start("/c/a.axq-case", "river")
+    client.workflow_set("/c/a.axq-case", data_at_hand=False, goals=[], done=["survey"])
+    assert sent == [["workflow", "start", "/c/a.axq-case", "--workflow", "river"],
+                    ["workflow", "set", "/c/a.axq-case", "--data-at-hand", "no", "--goals", "", "--done", "survey"]]
+
+    def refuses(args, **kwargs):
+        raise runner_client.RunnerError("unrecognized arguments", subject="arguments")
+
+    client.call, client._version = refuses, lambda: "1.8.3"
+    with pytest.raises(runner_client.RunnerError, match="needs aXqua 1.9.0 or newer"):
+        client.workflow_status("/c/a.axq-case")
+
+
+class Bar:
+    def __init__(self):
+        self.messages = []
+
+    def pushMessage(self, *args, **kwargs):      # noqa: N802 - QGIS naming
+        self.messages.append(args)
+
+
+class Iface:
+    """What the plugin needs of QGIS, and a record of the menu entries that are there."""
+
+    def __init__(self):
+        self.bar, self.menu = Bar(), []
+
+    def messageBar(self):                        # noqa: N802 - QGIS naming
+        return self.bar
+
+    def mainWindow(self):                        # noqa: N802 - QGIS naming
+        return None
+
+    def addPluginToMenu(self, _menu, action):    # noqa: N802 - QGIS naming
+        self.menu.append(action)
+
+    def removePluginMenu(self, _menu, action):   # noqa: N802 - QGIS naming
+        self.menu.remove(action)
+
+    def addDockWidget(self, *_args):             # noqa: N802 - QGIS naming
+        pass
+
+    def __getattr__(self, name):
+        if name in ("addToolBarIcon", "removeToolBarIcon", "removeDockWidget"):
+            return lambda *args: None
+        raise AttributeError(name)
+
+
+class Client:
+    """Answers with the copy and records what it was asked."""
+
+    def __init__(self):
+        self.answer = json.loads(COPY.read_text(encoding="utf-8"))
+        self.asked = []
+
+    def workflow_start(self, case, key):
+        self.asked.append(("start", key))
+        return copy.deepcopy(self.answer)
+
+    def workflow_status(self, case):
+        self.asked.append(("status",))
+        return copy.deepcopy(self.answer)
+
+    def workflow_set(self, case, **changes):
+        self.asked.append(("set", changes))
+        return copy.deepcopy(self.answer)
+
+    def step(self, key):
+        return next(step for phase in self.answer["phases"] for step in phase["steps"] if step["key"] == key)
+
+
+@pytest.fixture
+def panel(qgis_app, monkeypatch, tmp_path):
+    from axqua_plugin.core import runner_client
+    from axqua_plugin.gui import dock as dock_module
+    from axqua_plugin.gui import workflow_window
+
+    def no_axqua(*args, **kwargs):
+        raise FileNotFoundError("axqua is not installed in this test")
+
+    def at_once(_description, work, *, on_success=None, on_error=None, **_kwargs):
+        try:
+            answer = work()
+        except Exception as exc:  # noqa: BLE001 - as the real task does
+            on_error(exc)
+        else:
+            on_success(answer)
+
+    monkeypatch.setattr(runner_client.subprocess, "run", no_axqua)
+    monkeypatch.setattr(dock_module, "_stored_cases", lambda: "")
+    monkeypatch.setattr(dock_module.AxquaDock, "_remember_cases", lambda self: None)
+    monkeypatch.setattr(workflow_window, "run_async", at_once)
+    case = tmp_path / "reach.axq-case"
+    case.write_text("project: {name: reach}\n")
+    dock = dock_module.AxquaDock(Iface())
+    dock.ctx.project.add_case(case)
+    dock.ctx.client, dock.ctx.runner_ok, dock.ctx.runner_checked = Client(), True, True
+    yield dock
+    dock.close_workflow()
+    dock.deleteLater()
+
+
+def select(window, key):
+    window.tree.setCurrentItem(window._items[key])
+    return window.current_step()
+
+
+def test_the_menu_has_the_workflows_of_the_library_and_leaves_with_the_plugin(qgis_app, monkeypatch):
+    from axqua_plugin.core import runner_client
+    from axqua_plugin.gui import dock as dock_module
+    from axqua_plugin.gui.workflow_window import MENU_ENTRIES
+    from axqua_plugin.plugin import AxquaPlugin
+
+    monkeypatch.setattr(runner_client.subprocess, "run", lambda *a, **k: (_ for _ in ()).throw(FileNotFoundError("no axqua")))
+    monkeypatch.setattr(dock_module, "_stored_cases", lambda: "")
+    iface = Iface()
+    plugin = AxquaPlugin(iface)
+    plugin.initGui()
+    submenu = next(action.menu() for action in iface.menu if action.menu() is not None)
+    entries = [action for action in submenu.actions() if action.text()]
+    assert submenu.title() == "Workflows" and entries[-1].text() == "Which workflow fits?"
+    assert [(entry.text().replace(" (not yet available)", ""), entry.isEnabled()) for entry in entries[:-1]] == [(text, available) for _key, text, available in MENU_ENTRIES]
+    plugin.unload()
+    assert iface.menu == []
+
+
+def test_the_window_shows_the_steps_and_starts_at_the_next_one(panel):
+    window = panel.open_workflow("river")
+    assert panel.ctx.client.asked == [("start", "river")]
+    assert window.title.text() == "I. River simulations"
+    assert [window.tree.topLevelItem(i).text(0) for i in range(window.tree.topLevelItemCount())] == ["From the map to the survey", "Steady hydraulics", "Unsteady hydraulics and floods"]
+    assert window.current_step()["key"] == "geodata" and window._items["geodata"].text(1) == "next"
+    assert set(window.goal_boxes) == {"unsteady", "temperature", "morphodynamics"} and window.goal_boxes["unsteady"].isChecked()
+    select(window, "build")
+    assert window.waits.text() == "First: Draw the geodata layers, Set the baseflow discharge"
+    assert "*" not in window.step_text.toPlainText()
+    assert panel.open_workflow("river") is window                 # no second window
+
+
+def test_the_choices_are_sent_to_axqua(panel):
+    window = panel.open_workflow("river")
+    asked = panel.ctx.client.asked
+    window.at_hand.setChecked(True)
+    assert asked[-1] == ("set", {"data_at_hand": True})
+    window.goal_boxes["temperature"].setChecked(True)
+    assert asked[-1] == ("set", {"goals": ["unsteady", "temperature"]})
+    select(window, "survey")
+    assert not window.done_button.isHidden()
+    window.toggle_done()
+    assert asked[-1] == ("set", {"done": ["survey"]})
+    select(window, "build")
+    assert window.done_button.isHidden()                          # recognized by its files
+    window.toggle_skip()
+    assert asked[-1] == ("set", {"skip": ["build"]})
+
+
+def test_a_finished_step_moves_the_window_to_the_next_one(panel):
+    window = panel.open_workflow("river")
+    client = panel.ctx.client
+    client.step("geodata")["state"] = "done"
+    client.answer["next"] = "roughness"
+    panel._apply_case_view(None)                                  # the panel has read the case again
+    assert client.asked[-1] == ("status",) and window.current_step()["key"] == "roughness"
+    select(window, "calibration")                                 # whoever reads ahead stays there
+    client.answer["next"] = "baseflow"
+    window.refresh()
+    assert window.current_step()["key"] == "calibration"
+
+
+def test_every_button_of_a_step_leads_somewhere(panel, monkeypatch):
+    opened = []
+    monkeypatch.setattr(panel.case_tab, "edit_case", lambda block="": opened.append(block))
+    monkeypatch.setattr(panel.page("calibration").survey, "open_wizard", lambda: opened.append("survey planner"))
+    window = panel.open_workflow("river")
+    for key, step in window._steps.items():
+        select(window, key)
+        kind, target = step["action"]["kind"], step["action"]["target"]
+        assert window.action_button.isHidden() == (kind == "none")
+        panel.show_section("configuration")
+        count = len(opened)
+        window.run_action()
+        if kind == "tab":
+            section, sub = panel.current_section()
+            assert target in (section, f"{section}-{sub}")
+        elif kind != "none":
+            assert len(opened) == count + 1, key
+    assert "friction" in opened and "survey planner" in opened
+    assert panel.iface.bar.messages == []
+
+
+def test_help_opens_the_section_of_the_step(panel, monkeypatch):
+    from axqua_plugin.gui import help as help_pages
+
+    urls = []
+    monkeypatch.setattr(help_pages, "open_url", urls.append)
+    window = panel.open_workflow("river")
+    select(window, "calibration")
+    window.open_step_help()
+    window.open_help()
+    assert urls == ["https://axqua.eu/workflows/river.html#workflow-river-calibration", "https://axqua.eu/workflows/river.html#help-workflow-river"]
+
+
+def test_a_refused_choice_goes_back_and_says_why(panel):
+    window = panel.open_workflow("river")
+
+    def refuses(case, **changes):
+        raise RuntimeError("the disk is full")
+
+    panel.ctx.client.workflow_set = refuses
+    window.at_hand.setChecked(True)
+    assert not window.at_hand.isChecked()
+    assert any("the disk is full" in " ".join(map(str, message)) for message in panel.iface.bar.messages)
+
+
+def test_without_a_case_the_window_does_not_open(panel):
+    panel.ctx.project.remove_case(panel.ctx.project.active_case_path())
+    assert panel.open_workflow("river") is None
+    assert panel.current_section()[0] == "case" and panel.iface.bar.messages

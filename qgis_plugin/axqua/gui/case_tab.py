@@ -160,8 +160,8 @@ class CaseTab(QWidget):
         self.ctx.add_case(path)
         self.edit_case()
 
-    def edit_case(self) -> None:
-        """Read the active case and the table of settings, then open the editor."""
+    def edit_case(self, block: str = "") -> None:
+        """Read the active case and the table of settings, then open the editor, on the page with the settings of *block* where one is named."""
         case = self.ctx.active_case_or_warn()
         client = self.ctx.client_or_warn()
         if case is None or client is None:
@@ -172,10 +172,10 @@ class CaseTab(QWidget):
             return client.case_read(case), (known or client.schema())
 
         run_async("aXqua: reading the case", read,
-                  on_success=lambda answer: self._open_editor(case, *answer),
+                  on_success=lambda answer: self._open_editor(case, *answer, block=block),
                   on_error=lambda exc: self.ctx.error(user_text(exc)), owner=self)
 
-    def _open_editor(self, case: Path, read: dict, schema: dict) -> None:
+    def _open_editor(self, case: Path, read: dict, schema: dict, block: str = "") -> None:
         from .case_editor import CaseEditor
 
         self._schema = schema
@@ -183,6 +183,8 @@ class CaseTab(QWidget):
                             parent=self)
         if self.findings:
             editor.show_findings(self.findings)
+        if block:
+            editor.show_block(block)
         exec_dialog(editor)
         if editor.saved_once:
             self.show_findings(editor.findings, checked=True)
