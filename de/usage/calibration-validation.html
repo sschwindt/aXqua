@@ -108,6 +108,17 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Workflow-Vorlagen</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Flusssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Steady Hydraulik</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Wassertemperatur</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Sedimenttransport und Morphodynamik</a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Nutzung</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="case-setup.html">aXqua Fall Setup</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="case-setup.html#project-settings">Projekteinstellungen</a></li>
@@ -398,6 +409,19 @@
 <span id="help-calibration"></span><h1>Kalibrierung und Validierung<a class="headerlink" href="#calibration-validation" title="Link to this heading"></a></h1>
 <p>Ein numerisches Modell enthält Parameter, die nicht direkt gemessen werden können, vor allem die Rauheit der Flusssohle. <strong>Kalibrierung</strong> passt diese Parameter an, bis das Modell Feldmessungen wiedergibt. <strong>Validierung</strong> testet dann das kalibrierte Modell mit Messungen, die nicht für die Kalibrierung verwendet wurden. aXqua führt beides mit <a class="reference external" href="https://hydrobayescal.readthedocs.io">HydroBayesCal</a> durch.</p>
 <p>In diesem Abschnitt werden zwei Begriffe verwendet. <strong>Kalibrierparameter</strong> sind die unsicheren Eingaben des Modells, die angepasst werden, zum Beispiel die Rauheit einer Zone. <strong>Kalibrierungsziele</strong> sind die gemessenen Größen, mit denen das Modell verglichen wird, beispielsweise die Wassertiefe an vermessenen Punkten.</p>
+<div class="tip dropdown admonition">
+<p class="admonition-title">Beobachten Sie das aXqua Kalibrier- und Validierungs-Tutorial auf YouTube</p>
+<div class="video-embed">
+  <iframe
+    src="https://www.youtube.com/embed/_bUUwujPwac"
+    title="TELEMAC 2D simulations with aXqua: dry start"
+    loading="lazy"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen>
+  </iframe>
+</div><p><a class="reference external" href="https://youtu.be/_bUUwujPwac">Öffnen Sie das Tutorial auf YouTube</a>.</p>
+</div>
 <section id="introduction-to-bayesian-calibration">
 <span id="calibration-introduction"></span><h2>Einführung in die Bayessche Kalibrierung<a class="headerlink" href="#introduction-to-bayesian-calibration" title="Link to this heading"></a></h2>
 <p>Eine Kalibrierung durch Versuch und Irrtum endet mit einem Satz von Parameterwerten und keiner Aussage darüber, wie zuverlässig diese Werte sind. Bayessche Kalibrierung beantwortet eine nützlichere Frage: Welche Parameterwerte sind angesichts der Messungen und ihrer Fehler wahrscheinlich?</p>
@@ -504,7 +528,7 @@
 <td><p>Die zu planenden Umfragetypen, der Kalibrierparameter mit der Regel, die ihre Messungen festlegt, die Anzahl der Messungen pro Parameter und die zu planende Ergebnisdatei (der stetige Ablauf des Falls, es sei denn, eine andere Datei wird benannt).</p></td>
 </tr>
 <tr class="row-odd"><td><p><em>Access</em></p></td>
-<td><p>Die Punkte, an denen die Vermesser Flussabschnitt und den Fluss verlassen. <em>Set points on the map</em> erstellt <code class="docutils literal notranslate"><span class="pre">survey-plan.gpkg</span></code> mit Layer <code class="docutils literal notranslate"><span class="pre">access_points</span></code>, fügt Layer zur Karte hinzu und beginnt mit der Bearbeitung. Klicken Sie auf die Karte, um einen Punkt festzulegen und wählen Sie dessen Rolle aus: <code class="docutils literal notranslate"><span class="pre">access</span></code> (Start und Ende einer Waterhebung, Einsetzen der Kajaks), <code class="docutils literal notranslate"><span class="pre">leave</span></code> (Ausfahren der Kajaks) oder <code class="docutils literal notranslate"><span class="pre">takeoff</span></code> (Startpunkt der Drohne, wenn es nicht der Zugangspunkt ist). <em>Save the points</em> beendet die Bearbeitung. <em>Draw areas on the map</em> und <em>Save the areas</em> tun dasselbe für Layer <code class="docutils literal notranslate"><span class="pre">walkable_areas</span></code>, die Polygone des trockenen Bodens, auf dem man gehen kann (siehe bodenbasierte Geschwindigkeitsmessung unten).</p></td>
+<td><p>Die Punkte, an denen die Befrager Flussabschnitt und verlassen den Fluss. <em>Set points on the map</em> erstellt <code class="docutils literal notranslate"><span class="pre">survey-plan.gpkg</span></code> mit der Layer <code class="docutils literal notranslate"><span class="pre">access_points</span></code>, fügt die Layer auf die Karte hinzu und beginnt, sie zu bearbeiten. Klicken Sie auf die Karte, um einen Punkt zu setzen und wählen Sie seine Rolle: <code class="docutils literal notranslate"><span class="pre">access</span></code> (Start und Ende einer Wading-Umfrage, Einsetzen der Kajaks), <code class="docutils literal notranslate"><span class="pre">leave</span></code> (Ausnahme der Kajaks), oder <code class="docutils literal notranslate"><span class="pre">takeoff</span></code> (Ausnahmepunkt der Drohne, wenn es nicht der Access Point ist). <em>Save the points</em> beendet die Bearbeitung. <em>Draw areas on the map</em> und <em>Save the areas</em> tun dies für die Layer <code class="docutils literal notranslate"><span class="pre">walkable_areas</span></code>, die Polygone des trockenen Bodens, die zu Fuß gehen können, und <em>Draw bridges on the map</em> und <em>Save the bridges</em> für die Layer <code class="docutils literal notranslate"><span class="pre">crossings</span></code> (siehe Boden-basierte Velocimetrie unten).</p></td>
 </tr>
 <tr class="row-even"><td><p><em>Ground-based</em>, <em>Airborne</em>, <em>Kayak</em>, <em>Temperature</em></p></td>
 <td><p>Die Annahmen für jede Art von Umfrage, mit den unten beschriebenen Standardwerten. Jeder Wert kann geändert werden.</p></td>
@@ -550,7 +574,8 @@
 </tbody>
 </table>
 <p>Keine Messung wird näher als 15 Rechennetzknoten an einem Zufluss oder Ausflussrand platziert, da der Fluss dort von der Randbedingung vorgegeben und nicht vom Modell berechnet wird. Pro Parameter sind standardmäßig sechs Messungen geplant.</p>
-<p><strong>Ground-basierte Velokimetrie.</strong> Ein Vermessungsleiter verzichtet vom Access Point auf jede Messhöhe mit einer Geschwindigkeitssonde, beispielsweise einem SonTek FlowTracker2, und kehrt zum Access Point am Ende des Tages zurück. Der Planer platziert nur vertikal in Wasser, das aufgegeben werden kann, ordnet die Vertikalen in eine kurze Runde, und führt den Spaziergang auf einem Gitter von 1 m Zellen mit der Wassertiefen und Fließgeschwindigkeiten des Ergebnisses. Gelände neben einem Fluss ist oft neben unpassbarem (Reifenwald, Rippap, steile Banken, Privatland), und das Modell enthält keine Informationen darüber. Auf trockenem Boden bleibt der Spaziergang daher innerhalb eines Streifens von 1 m entlang der benetzten Kante des Ergebnisses, die die benetzte Kante am Abfluss des Umfragetages ist. Dies gilt für Kiesstangen im Modell und für die Banken außerhalb des Modells. Trockener Boden, der über den Streifen hinaus geführt werden kann, wie eine Kiesstange, ein Pfad oder eine Wiese, wird als Polygon in der Layer <code class="docutils literal notranslate"><span class="pre">walkable_areas</span></code> (Registerkarte <em>Access</em>) gezogen; die Flächen gelten nur für trockenen Boden und führen nicht den Spaziergang über Wasser, das nicht verworfen werden kann. Ein Access Point, dass weder der Streifen noch ein Bereich mit dem Wasser verbunden ist, wird mit dem nächsten begehbaren Boden durch eine gerade Linie verbunden, und der Plan gibt eine Warnung aus, wenn diese Linie länger als 10 m ist, weil nichts anzeigt, dass es begehbar ist. Der Streifen endet am Zufluss und Ausflussränder des Modells, wo der Fluss weitergeht, so dass der Spaziergang den Fluss nur dort überquert, wo das Ergebnis das abnehmbare Wasser zeigt. Die Standardeinstellungen sind:</p>
+<p><strong>Ground-basierte Velokimetrie.</strong> Ein Vermessungsleiter verzichtet vom Access Point auf jede Messhöhe mit einer Geschwindigkeitssonde, beispielsweise einem SonTek FlowTracker2, und kehrt zum Access Point am Ende des Tages zurück. Der Planer platziert nur vertikal in Wasser, das aufgegeben werden kann, ordnet die Vertikalen in eine kurze Runde, und führt den Spaziergang auf einem Gitter von 1 m Zellen mit der Wassertiefen und Fließgeschwindigkeiten des Ergebnisses. Gelände neben einem Fluss ist oft neben unpassbarem (Reifenwald, Rippap, steile Banken, Privatland), und das Modell enthält keine Informationen darüber. Auf trockenem Boden bleibt der Spaziergang daher innerhalb eines Streifens von 1 m entlang der benetzten Kante des Ergebnisses, die die benetzte Kante am Abfluss des Umfragetages ist. Dies gilt für Kiesstangen im Modell und für die Banken außerhalb des Modells. Trockener Boden, der über den Streifen hinaus geführt werden kann, wie eine Kiesstange, ein Pfad oder eine Wiese, wird als Polygon in der Layer <code class="docutils literal notranslate"><span class="pre">walkable_areas</span></code> (Registerkarte <em>Access</em>) gezogen; die Flächen gelten nur für trockenen Boden und führen nicht den Spaziergang über Wasser, das nicht verworfen werden kann. Ein Access Point, dass weder der Streifen noch ein Bereich mit dem Wasser verbunden ist, wird mit dem nächsten begehbaren Boden durch eine gerade Linie verbunden, und der Plan gibt eine Warnung aus, wenn diese Linie länger als 10 m ist, weil nichts anzeigt, dass es begehbar ist. Der Streifen endet am Zufluss und Ausflussränder des Modells, wo der Fluss weitergeht, so dass der Spaziergang den Fluss nur dort überquert, wo das Ergebnis das abnehmbare Wasser zeigt.</p>
+<p>Viele Flüsse können nicht zu Fuß am Abfluss des Umfragetages überquert werden. Der Plan deckt dann nur das Wasser auf der Seite des Zugangspunktes ab, und eine Warnung gibt an, wie viel des abnehmbaren Wassers nicht erreicht wird und wo ein Zugangspunkt auf der anderen Bank es erreichen würde. Setzen Sie diesen zweiten Punkt auch mit der Rolle <code class="docutils literal notranslate"><span class="pre">access</span></code>. Die Vermessungspersonen messen dann eine Bank, ändern Sie auf den anderen Access Point per Straße (30 min standardmäßig), messen Sie die andere Bank und kehren zurück. Wenn es eine Brücke im Flussabschnitt gibt, ziehen Sie es als eine Linie von der Bank an die Bank in der Layer <code class="docutils literal notranslate"><span class="pre">crossings</span></code> und der Spaziergang nutzt die Brücke. Ein niedrigerer Abfluss, eine Lufterhebung oder eine Kajak-Umfrage sind die Alternativen. Die Standardeinstellungen sind:</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 34.0%" />
@@ -568,32 +593,35 @@
 <tr class="row-odd"><td><p>Gehgeschwindigkeit</p></td>
 <td><p>3 km/h an Land und 1,5 km/h im Wasser mit der Strömung. Gegen den Strom 1 km/h in Wasser tiefer als 0,3 m, 0,5 km/h in Wasser tiefer als 0,5 m und 0,1 km/h in Wasser tiefer als 0,8 m.</p></td>
 </tr>
-<tr class="row-even"><td><p>Trockener Boden</p></td>
+<tr class="row-even"><td><p>Änderung der Bank</p></td>
+<td><p>Über eine Brücke derLayer <code class="docutils literal notranslate"><span class="pre">crossings</span></code> an der Gehgeschwindigkeit auf dem Land oder auf dem Weg zu einem anderen Access Point in 30 min, einschließlich Verpackung und Auspacken. Der schnellere Weg wird verwendet.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Trockener Boden</p></td>
 <td><p>Innerhalb von 1 m vom benetzten Rand und innerhalb der begehbaren Bereiche, nirgendwo sonst. Die Breite des Streifens ist die Einstellung <em>On land, no farther from the wetted edge than</em> auf der Registerkarte <em>Ground-based</em>.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Zeit in der Vertikalen</p></td>
+<tr class="row-even"><td><p>Zeit in der Vertikalen</p></td>
 <td><p>60 s für die Wassertiefe und für jede gemessene Tiefe 40 s, um die Sonde auf ihre Höhe und 60 s Geschwindigkeitsdurchschnitt einzustellen.</p></td>
 </tr>
-<tr class="row-even"><td><p>Gemessene Tiefe</p></td>
+<tr class="row-odd"><td><p>Gemessene Tiefe</p></td>
 <td><p>Eine Tiefe im Wasser seichter als 0,3 m (bei 0,6 der Wassertiefe über der Flusssohle), zwei Tiefen von 0,3 m (0,2 und 0,8) und drei Tiefen von 0,5 m (0,2, 0,6 und 0,8). Die Karte zeigt die drei Arten von Vertikalen mit verschiedenen Symbolen.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Drucksensor</p></td>
+<tr class="row-even"><td><p>Drucksensor</p></td>
 <td><p>Der Drucksensor der Sonde wird zu Beginn und alle 4 h auf den Atmosphärendruck eingestellt. Die Karte zeigt wo.</p></td>
 </tr>
-<tr class="row-even"><td><p>Positionen</p></td>
+<tr class="row-odd"><td><p>Positionen</p></td>
 <td><p>Ein zweiter Vermessungsmesser zeichnet die Position jeder Vertikalen mit einem DGPS-Rover auf, während die Geschwindigkeit gemessen wird. Die DGPS verzögert die Umfrage daher nur dann, wenn sie ihren Datenempfang verliert.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Besichtiger</p></td>
+<tr class="row-even"><td><p>Besichtiger</p></td>
 <td><p>Ein Landvermesser mit einer Sonde. Mit mehr Vermessern erhält jeder Vermesser einen eigenen Wanderweg, und der DGPS-Vermesser erhält einen separaten Pfad, der seine Vertikalen besucht. Es werden höchstens drei Sonden pro DGPS-Rover empfohlen.</p></td>
 </tr>
-<tr class="row-even"><td><p>Arbeitstag</p></td>
+<tr class="row-odd"><td><p>Arbeitstag</p></td>
 <td><p>höchstens 8 h, mit einer Pause von 10 min alle 2 h und von 30 min alle 4 h. Eine Umfrage, die nicht in einen Tag passt, wird am nächsten Tag vom Access Point aus fortgesetzt.</p></td>
 </tr>
 </tbody>
 </table>
 <p><strong>Luftgeschwindigkeitsmessung.</strong> Eine Kameradrohne schwebt über dem Fluss und filmt Tracer auf dem Wasserspiegel. Partikelverfolgung oder Partikelbildgeschwindigkeit (PTV oder PIV) mit <a class="reference external" href="https://pxv.readthedocs.io/">pXv</a> verwandelt jedes Video in die Oberflächengeschwindigkeit des gefilmten Bereichs, so dass eine Schwebeposition viele Vertikalen ersetzt, auch wenn das Wasser zu tief oder zu schnell ist, um zu waten. Der Planer geht von einer DJI-Kameradrohne aus, bei der die Kamera gerade nach unten zeigt und plant die Schwebeflugpositionen, die Flughöhe über dem Wasserspiegel (40 m standardmäßig, maximal 120 m), die Überschrift des Rahmens, die Dauer jedes Videos (180 s), die Route und den Batteriewechsel. Das Factsheet listet die Koordinaten jeder Schwebeposition, die Flugeinstellungen, die Größe des Rahmens auf dem Wasser, die Größe eines Tracers in Pixeln und Hinweise auf Bodenkontrollpunkte und auf das Kalibrierfeld für die Objektivkorrektur auf. Beachten Sie, dass das Video die Geschwindigkeit des Wasserspiegels zeigt, die größer ist als die Tiefe-gemittelte Geschwindigkeit eines 2D-Modells.</p>
 <p><strong>Kayak-Drifter-Velocimetrie.</strong> Ein Kajak, das nicht gepaddelt ist, driftet mit der Geschwindigkeit des Wasserspiegels. Ein DGPS-Rover auf dem Kajak, der alle 5 s eine Position protokolliert, erfasst daher die Oberflächengeschwindigkeit entlang der Driftlinie: Nur die horizontale Position und der Abstand zwischen zwei aufeinanderfolgenden Positionen zählen (Barker et al. 2018). Der Planer benötigt einen Access Point und einen Leave Point. Es zeichnet Driftlinien durch das Strömungsfeld des Modells nach, berechnet die Dauer eines Schwimmers aus der modellierten Geschwindigkeit und markiert Patches, die schneller als 3 m / s sind, die zu vermeiden sind. Zwei Kajakfahrer sind aus Sicherheitsgründen standardmäßig; ein einziger Kajakfahrer schwimmt den Flussabschnitt zweimal. Eine Pause von 10 min ist alle 2 h geplant, und nur ein DGPS, der seine Verbindung verliert, verzögert einen Float. Die Methode ist für lange Flussabschnitte effizient, erfordert jedoch eine Sedimentaufnahme am Austrittsort und den Transport der Kajaks. Geschwindigkeiten, die an einigen Punkten mit einem ADV oder einem ADCP gemessen werden, beziehen sich auf die Oberflächengeschwindigkeit und die Tiefenmittelgeschwindigkeit und unterstützen die Validierung.</p>
-<p><strong>Wassertemperatur.</strong> Der Planer sortiert den benetzten Flussabschnitt in vier Arten von Wasser: langsam oder schnell (begrenzt 0,2 m/s) und flach oder tief (begrenzt 0,3 m). Langsames, flaches Wasser erwärmt sich in der Sonne innerhalb einer Stunde, während tiefes, schnelles Wasser die Temperatur des Flusses stromaufwärts hält, so dass jede Art von Wasser, das auftritt, mindestens einen Punkt erhält. Die Punkte sind entweder feste Logger, die im Fluss bleiben oder die Messwerte einer mobilen Sonde, die von Punkt zu Punkt bewegt wird. Der Spaziergang zu den Punkten folgt den Regeln der Bodenerhebung, einschließlich des Streifens entlang der benetzten Kante und der begehbaren Bereiche.</p>
+<p><strong>Wassertemperatur.</strong> Der Planer sortiert den benetzten Flussabschnitt in vier Arten von Wasser: langsam oder schnell (begrenzt 0,2 m/s) und flach oder tief (begrenzt 0,3 m). Langsames, flaches Wasser erwärmt sich in der Sonne innerhalb einer Stunde, während tiefes, schnelles Wasser die Temperatur des Flusses stromaufwärts hält, so dass jede Art von Wasser, das auftritt, mindestens einen Punkt erhält. Die Punkte sind entweder feste Logger, die im Fluss bleiben oder die Messwerte einer mobilen Sonde, die von Punkt zu Punkt bewegt wird. Der Spaziergang zu den Punkten folgt den Regeln der Bodenbefragung, einschließlich der Streifen entlang der benetzten Kante, die begehbaren Bereiche, die Brücken und weitere Access Points.</p>
 <p><strong>Zeit, Wetter und Netzabdeckung.</strong> Ohne Startzeit beginnt der Zeitplan eines Plans um 00:00 Uhr und gibt die Dauer an. Mit dem Vermessungstag und <em>Look up</em> berechnet der Planer Sonnenauf- und -untergang für den Flussabschnitt, liest die Wettervorhersage von <a class="reference external" href="https://open-meteo.com/">Open-Meteo</a> und schlägt eine Startzeit vor, die den Arbeitstag bei Tageslicht und Regen und starkem Wind hält. Mit einem Umfragetag und einer Startzeit endet der Arbeitstag spätestens bei Sonnenuntergang, und eine Startzeit nach Sonnenuntergang wird abgelehnt, es sei denn, <em>End before sunset when the day is known</em> wird gelöscht. Für die Netzabdeckung werden die Abdeckungskarte der nationalen Regulierungsbehörde und die Echtzeitkorrekturdienste des DGPS für Deutschland, die Schweiz, Frankreich, Österreich, Italien, die Niederlande, die Tschechische Republik, Dänemark, Schweden, Kanada, China und die Vereinigten Zustände genannt. In der Schweiz liest sie auch das Coverage-Modell des Bundesamtes für Kommunikation am Flussabschnitt und überall zählt sie die Mobilmasten, die OpenStreetMap innerhalb von 5 km zeigt. Es gibt auch keine Messung der Rezeption auf dem Fluss, daher gibt jedes Factsheet an, woher seine Informationen stammen, und fordert die Vermesser auf, die Abdeckung vor der Umfrage zu überprüfen. Das Kontrollkästchen für den Look-up kann auf einem Computer ohne Internetzugang gelöscht werden; der Plan enthält dann nur Sonnenaufgang und Sonnenuntergang.</p>
 <p><strong>Der Plan.</strong> <em>Plan the survey</em> schreibt den Ordner <code class="docutils literal notranslate"><span class="pre">axqua-case/calibration-validation/survey-plan/</span></code>:</p>
 <table class="docutils align-default">
@@ -608,7 +636,7 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">survey-plan.gpkg</span></code></p></td>
-<td><p>Das Layer, das QGIS zeigt: die Zugangspunkte, die begehbaren Bereiche, die Vertikalen (<code class="docutils literal notranslate"><span class="pre">flowtracker_points</span></code>), die Gehwege mit ihrer Richtung (<code class="docutils literal notranslate"><span class="pre">walk_paths</span></code>), Pausen, Druckanpassungen und Batteriewechsel (<code class="docutils literal notranslate"><span class="pre">survey_events</span></code>), die Schwebepositionen, Rahmen und Route der Drohne, die Driftlinien der Kajaks mit den Patches zu vermeiden, und die Temperaturpunkte mit den vier Arten von Wasser.</p></td>
+<td><p>Die Layer, die QGIS zeigt: die Zutrittspunkte, die begehbaren Bereiche, die Brücken (<code class="docutils literal notranslate"><span class="pre">crossings</span></code>), die Vertikalen (<code class="docutils literal notranslate"><span class="pre">flowtracker_points</span></code>), die Gehwege mit ihrer Richtung (<code class="docutils literal notranslate"><span class="pre">walk_paths</span></code>; ein Straßenwechsel hat die Art <code class="docutils literal notranslate"><span class="pre">road</span></code>), Pausen, Druckeinstellungen und Batteriewechsel (<code class="docutils literal notranslate"><span class="pre">survey_events</span></code>), die Hover-Positionen, Frames und Weg der Drohne, die Driftleitungen</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">survey-map-&lt;kind&gt;.pdf</span></code> und <code class="docutils literal notranslate"><span class="pre">.png</span></code></p></td>
 <td><p>Eine Karte pro Erhebungsart auf einem A4-Blatt.</p></td>
@@ -621,7 +649,7 @@
 </tr>
 </tbody>
 </table>
-<p>Die Zugangspunkte und die begehbaren Bereiche werden beibehalten, wenn eine Umfrage erneut geplant wird; alle anderen Schichten werden ersetzt. Die Layer werden erst ersetzt, nachdem die Karten und Factsheets des neuen Plans gezeichnet wurden, so dass ein Plan, der fehlschlägt, den vorherigen Plan an Ort und Stelle lässt. Eine Art Umfrage, die nicht geplant werden kann, zum Beispiel eine Kajak-Umfrage ohne Urlaubspunkt, stoppt die anderen nicht und wird mit ihrem Grund aufgeführt. Der gleiche Plan ist unter Terminal verfügbar:</p>
+<p>Die Zutrittspunkte, die begehbaren Bereiche und die Brücken werden beibehalten, wenn eine Umfrage wieder geplant ist; alle anderen Layer werden ersetzt. Die Layer werden erst nach der Erstellung der Karten und Factsheets des neuen Plans ersetzt, so dass ein Plan, der den vorherigen Plan nicht verlässt. Eine Art Umfrage, die nicht geplant werden kann, z.B. eine Kajak-Umfrage ohne Abgangspunkt, hält die anderen nicht auf und ist mit ihrem Grund aufgeführt. Der gleiche Plan ist in der Terminal erhältlich:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>axqua survey init &lt;case-file&gt;
 axqua survey plan &lt;case-file&gt; --kinds ground,kayak --date 2026-06-15 --start 08:00
 </pre></div>

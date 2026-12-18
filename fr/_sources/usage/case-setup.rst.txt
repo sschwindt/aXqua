@@ -328,6 +328,41 @@ In this example, zone 1 is the gravel bed of the channel and zone 2 is a vegetat
 
 The :math:`k_s` values of the zones are starting values. The calibration adjusts them within the limits set by the user (:doc:`calibration-validation`).
 
+.. _help-roughness-estimate:
+
+**Estimate the roughness from a grain size.** Where no experience with a reach exists, the window *Bed roughness* computes a starting value. It opens from the step *Estimate the bed roughness* of the :doc:`river workflow <../workflows/river>`. The only required entry is a representative **grain size in millimeters**, with the information which one it is (the mean diameter :math:`d_m`, :math:`D_{50}`, :math:`D_{84}` or :math:`D_{90}`). *Estimate* shows the result with its calculation, and *Enter in the case* sets the same value for all roughness zones, with a range from 0.3 to 1.7 times the estimate for the calibration. A case without roughness zones gets one value for the whole bed. The files from before are kept as copies that end with ``.bak``.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 40 36
+
+   * - Bed
+     - Roughness
+     - Source
+   * - Gravel, cobbles, boulders (from 2 mm)
+     - :math:`k_s` = 6.1 :math:`D_{50}` = 2.8 :math:`D_{84}` = 2.4 :math:`D_{90}`, and 4.5 :math:`d_m`
+     - López and Barragán (2008), from natural gravel-bed rivers. The factor for :math:`d_m` is derived from their three factors with a lognormal grain size distribution.
+   * - Sand without bedforms
+     - :math:`k_s` = 2.5 :math:`D_{50}` or 3 :math:`D_{90}`
+     - Engelund and Hansen (1967), van Rijn (1982)
+   * - Sand with ripples or dunes
+     - From the grain size, the water depth and the flow velocity. Ripples in slow water have a :math:`k_s` of up to 150 :math:`D_{50}`, and dunes of about 3 to 4 % of the water depth.
+     - van Rijn (2007)
+   * - Steps and pools, and other forms of a known size
+     - Grain roughness + :math:`1.1\,H\,(1 - e^{-25 H/L})` for forms of the height :math:`H` and the spacing :math:`L`
+     - van Rijn (1982)
+
+A common rule of thumb of 2 to 3 times the mean diameter yields smaller values than the factor 4.5. The factors of López and Barragán (2008) were fitted to the total resistance of natural gravel-bed reaches. They therefore also contain the resistance of small forms such as clusters of cobbles, which are smaller than a mesh cell. On the Inn reach KB15 with a :math:`D_{84}` of 64 mm, the estimate is 0.18 m with a range from 0.05 to 0.31 m; the calibration with measured velocities resulted in 0.14 m for the main channel.
+
+**Riffles, pools and steps.** A form that the terrain model shows and that the mesh resolves slows the water down in the model already. Adding its resistance to :math:`k_s` would count it twice. Forms that are longer than ten channel cells therefore add nothing, which applies to almost every sequence of riffles and pools, whose spacing is about six channel widths. Steps in a steep stream are short and are added. Without other entries, they have the height of :math:`D_{84}` and a spacing of six times their height. This assumption agrees with measurements at high flow in the Rio Cordon, Italy, where :math:`k_s` was 3.1 to 4.2 times :math:`D_{84}` (computed from Comiti et al. 2007 and Yochum et al. 2014), compared with 3.9 in the estimate. At low flow, the same reaches had values of 1.1 to 2.2 times :math:`D_{84}`: where the water is shallower than the roughness is high, a single :math:`k_s` is valid only near one discharge.
+
+The same estimate is available in the terminal:
+
+.. code-block:: text
+
+   axqua roughness --grain-size 64 --size d84
+   axqua roughness my-reach.axq-case --grain-size 0.4 --bed dunes --depth 2 --apply
+
 .. _case-hydraulics:
 
 Hydraulic simulation
@@ -418,3 +453,17 @@ Where the riverbed stays in place and only its content of fine sediment changes,
      pick_up: off
 
 This simulation is computed with OpenFOAM. All entries of the block are explained in :ref:`help-morphodynamics-openfoam`.
+
+.. rubric:: References
+
+Comiti, F., Mao, L., Wilcox, A., Wohl, E. E., Lenzi, M. A., 2007. Field-derived relationships for flow velocity and resistance in high-gradient streams. Journal of Hydrology 340, 48–62.
+
+Engelund, F., Hansen, E., 1967. A monograph on sediment transport in alluvial streams. Teknisk Forlag, Copenhagen.
+
+López, R., Barragán, J., 2008. Equivalent roughness of gravel-bed rivers. Journal of Hydraulic Engineering 134(6), 847–851.
+
+van Rijn, L. C., 1982. Equivalent roughness of alluvial bed. Journal of the Hydraulics Division 108(10), 1215–1218.
+
+van Rijn, L. C., 2007. Unified view of sediment transport by currents and waves. I: Initiation of motion, bed roughness, and bed-load transport. Journal of Hydraulic Engineering 133(6), 649–667.
+
+Yochum, S. E., Comiti, F., Wohl, E., David, G. C. L., Mao, L., 2014. Photographic guidance for selecting flow resistance coefficients in high-gradient channels. General Technical Report RMRS-GTR-323, USDA Forest Service, Fort Collins.

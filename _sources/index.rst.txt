@@ -21,6 +21,8 @@ Building a numerical model by hand involves many steps in which input files can 
 #. **Calibration and validation** adjust uncertain model parameters to field measurements with a surrogate-assisted Bayesian method (Oladyshkin et al. 2020) and report the remaining uncertainty (:doc:`usage/calibration-validation`) based on the `hydroBayesCal <https://hydrobayescal.readthedocs.io>`_ project.
 #. **Postprocessing** turns results into maps and figures (:doc:`usage/postprocessing`) via QGIS, `ParaView <https://www.paraview.org/>`_, and `Visit DAV <https://visit-dav.github.io/visit-website/index.html>`_.
 
+The :doc:`workflow templates <workflows/index>` lead through these steps for a given kind of water body.
+
 aXqua is operated from a QGIS plugin, because the geodata of a reach is usually open in GIS software already. **Simulations** run as independent jobs outside of QGIS and **continue when QGIS is closed**. Every function is also available from a terminal without QGIS (:doc:`automation/index`).
 
 
@@ -37,6 +39,7 @@ Oladyshkin, S., Mohammadi, F., Kroeker, I., and Nowak, W. (2020). "Bayesian3 act
 
    Purpose <self>
    installation/index
+   workflows/index
    usage/index
    engines/index
    automation/index

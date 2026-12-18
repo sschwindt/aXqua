@@ -1,0 +1,72 @@
+.. _help-workflows:
+
+Workflow Templates
+==================
+
+The section :doc:`../usage/index` describes what each function of aXqua does. This section describes the order in which to use the functions for a given task, for example a flood simulation of a river reach for which no measurements exist yet. Each workflow template leads from the first geodata layer to a model whose results can be defended, and it can be left at any step: a project that needs water depths at one discharge ends with the steady simulation, and another one continues to floods, water temperature or sediment transport.
+
+Choose the workflow that fits the water body:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 8 34 58
+
+   * -
+     - Workflow
+     - Water body
+   * - I
+     - :doc:`river`
+     - River reaches without considerable concrete structures and without pressurized flow.
+   * - II
+     - River simulations with hydraulic structures
+     - Rivers and channels with prominent concrete structures or pressurized flow. Not yet available.
+   * - III
+     - Reservoir and lake simulations
+     - Reservoirs, lakes and estuaries. Not yet available.
+   * - IV
+     - Agro-hydrologic and catchment simulations
+     - Rain, infiltration and runoff on fields and in catchments. Not yet available as a workflow; the simulation itself is described in :doc:`../usage/hydrology-simulations`.
+   * - V
+     - Ecohydraulics
+     - Habitat, fish passability, stranding risk and habitat restoration, based on the results of the other workflows. Not yet available.
+
+.. _workflow-window:
+
+**In the plugin.** In the menu of QGIS, *Plugins > aXqua > Workflows* lists the workflows. An entry opens the window *Workflow* for the active case. On the left, the window lists the steps with their state; on the right, it explains the selected step, and its button opens the tab, the page of the case settings or the window in which the step is done. The window can stay open next to the panel while you work.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 80
+
+   * - State
+     - Meaning
+   * - done
+     - aXqua found the files of the finished step in the case, or you marked the step as done. A step finished in a terminal counts as well.
+   * - next
+     - The step to do next.
+   * - open
+     - The step can be done now.
+   * - waiting
+     - The step builds on another step that is not done yet. The window names it.
+   * - not needed
+     - The step prepares a survey, and measurements are available already.
+   * - skipped
+     - You decided that the case does not need the step.
+
+Two choices at the top of the window adapt the workflow to the project. *Measurements are available already* removes the steps that prepare a survey. The check boxes under *Goals* add what is to be simulated beyond steady hydraulics. The workflow only guides: no tab or button of aXqua is locked because a step is open. The choices are stored next to the results of the case, in ``axqua-case/workflow-<case>.json``.
+
+**In a terminal.** The same workflows are available without QGIS:
+
+.. code-block:: text
+
+   axqua workflow list
+   axqua workflow start <case-file> --workflow river --goals unsteady
+   axqua workflow status <case-file>
+   axqua workflow set <case-file> --data-at-hand yes --skip survey-plan
+
+``status`` lists the steps with their states and the name of each step in brackets. ``set`` changes the choices: ``--goals``, ``--data-at-hand``, ``--done`` and ``--undone`` for the steps that leave no file behind, and ``--skip`` and ``--unskip``.
+
+.. toctree::
+   :maxdepth: 2
+
+   river

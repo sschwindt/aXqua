@@ -107,6 +107,17 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Workflow Templates</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. River simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Steady hydraulics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Unsteady hydraulics and floods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Water temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Sediment transport and morphodynamics</a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Usage</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="case-setup.html">aXqua case setup</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="case-setup.html#project-settings">Project settings</a></li>
@@ -397,6 +408,19 @@
 <span id="help-calibration"></span><h1>Calibration &amp; validation<a class="headerlink" href="#calibration-validation" title="Link to this heading"></a></h1>
 <p>A numerical model contains parameters that cannot be measured directly, most importantly the roughness of the riverbed. <strong>Calibration</strong> adjusts these parameters until the model reproduces field measurements. <strong>Validation</strong> then tests the calibrated model against measurements that were not used for the calibration. aXqua performs both with <a class="reference external" href="https://hydrobayescal.readthedocs.io">HydroBayesCal</a>.</p>
 <p>Two terms are used throughout this section. <strong>Calibration parameters</strong> are the uncertain inputs of the model that are adjusted, for example the roughness of a zone. <strong>Calibration targets</strong> are the measured quantities that the model is compared with, for example the water depth at surveyed points.</p>
+<div class="tip dropdown admonition">
+<p class="admonition-title">Watch the aXqua calibration and validation tutorial on YouTube</p>
+<div class="video-embed">
+  <iframe
+    src="https://www.youtube.com/embed/_bUUwujPwac"
+    title="TELEMAC 2D simulations with aXqua: dry start"
+    loading="lazy"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen>
+  </iframe>
+</div><p><a class="reference external" href="https://youtu.be/_bUUwujPwac">Open the tutorial on YouTube</a>.</p>
+</div>
 <section id="introduction-to-bayesian-calibration">
 <span id="calibration-introduction"></span><h2>Introduction to Bayesian calibration<a class="headerlink" href="#introduction-to-bayesian-calibration" title="Link to this heading"></a></h2>
 <p>A calibration by trial and error ends with one set of parameter values and no statement about how reliable these values are. Bayesian calibration answers a more useful question: which parameter values are probable, given the measurements and their errors?</p>
@@ -503,7 +527,7 @@
 <td><p>The kinds of survey to plan, the calibration parameters with the rule that places their measurements, the number of measurements per parameter, and the result file to plan with (the steady run of the case unless another file is named).</p></td>
 </tr>
 <tr class="row-odd"><td><p><em>Access</em></p></td>
-<td><p>The points where the surveyors reach and leave the river. <em>Set points on the map</em> creates <code class="docutils literal notranslate"><span class="pre">survey-plan.gpkg</span></code> with the layer <code class="docutils literal notranslate"><span class="pre">access_points</span></code>, adds the layer to the map, and starts editing it. Click on the map to set a point and select its role: <code class="docutils literal notranslate"><span class="pre">access</span></code> (start and end of a wading survey, put-in of the kayaks), <code class="docutils literal notranslate"><span class="pre">leave</span></code> (take-out of the kayaks), or <code class="docutils literal notranslate"><span class="pre">takeoff</span></code> (take-off point of the drone, if it is not the access point). <em>Save the points</em> ends the editing. <em>Draw areas on the map</em> and <em>Save the areas</em> do the same for the layer <code class="docutils literal notranslate"><span class="pre">walkable_areas</span></code>, the polygons of dry ground that can be walked on (see ground-based velocimetry below).</p></td>
+<td><p>The points where the surveyors reach and leave the river. <em>Set points on the map</em> creates <code class="docutils literal notranslate"><span class="pre">survey-plan.gpkg</span></code> with the layer <code class="docutils literal notranslate"><span class="pre">access_points</span></code>, adds the layer to the map, and starts editing it. Click on the map to set a point and select its role: <code class="docutils literal notranslate"><span class="pre">access</span></code> (start and end of a wading survey, put-in of the kayaks), <code class="docutils literal notranslate"><span class="pre">leave</span></code> (take-out of the kayaks), or <code class="docutils literal notranslate"><span class="pre">takeoff</span></code> (take-off point of the drone, if it is not the access point). <em>Save the points</em> ends the editing. <em>Draw areas on the map</em> and <em>Save the areas</em> do the same for the layer <code class="docutils literal notranslate"><span class="pre">walkable_areas</span></code>, the polygons of dry ground that can be walked on, and <em>Draw bridges on the map</em> and <em>Save the bridges</em> for the layer <code class="docutils literal notranslate"><span class="pre">crossings</span></code> (see ground-based velocimetry below).</p></td>
 </tr>
 <tr class="row-even"><td><p><em>Ground-based</em>, <em>Airborne</em>, <em>Kayak</em>, <em>Temperature</em></p></td>
 <td><p>The assumptions of each kind of survey, with the defaults described below. Every value can be changed.</p></td>
@@ -549,7 +573,8 @@
 </tbody>
 </table>
 <p>No measurement is placed closer than 15 mesh nodes to an inflow or outflow boundary, because the flow there is prescribed by the boundary condition and not computed by the model. Six measurements are planned per parameter by default.</p>
-<p><strong>Ground-based velocimetry.</strong> A surveyor wades from the access point to each measurement vertical with a velocity probe, for example a SonTek FlowTracker2, and returns to the access point at the end of the day. The planner places verticals only in water that can be waded, orders the verticals into a short round, and routes the walk on a grid of 1 m cells with the water depths and flow velocities of the result. Terrain beside a river is often next to impassable (riparian forest, riprap, steep banks, private land), and the model contains no information about it. On dry ground, the walk therefore stays within a strip of 1 m along the wetted edge of the result, which is the wetted edge at the discharge of the survey day. This holds for gravel bars inside the model and for the banks outside it. Dry ground that can be walked on beyond the strip, such as a gravel bar, a path or a meadow, is drawn as a polygon in the layer <code class="docutils literal notranslate"><span class="pre">walkable_areas</span></code> (tab <em>Access</em>); the areas apply to dry ground only and do not lead the walk across water that cannot be waded. An access point that neither the strip nor an area connects to the water is joined to the nearest walkable ground by a straight line, and the plan issues a warning if this line is longer than 10 m, because nothing indicates that it can be walked. The strip ends at the inflow and outflow boundaries of the model, where the river continues, so the walk crosses the river only where the result shows wadeable water. The defaults are:</p>
+<p><strong>Ground-based velocimetry.</strong> A surveyor wades from the access point to each measurement vertical with a velocity probe, for example a SonTek FlowTracker2, and returns to the access point at the end of the day. The planner places verticals only in water that can be waded, orders the verticals into a short round, and routes the walk on a grid of 1 m cells with the water depths and flow velocities of the result. Terrain beside a river is often next to impassable (riparian forest, riprap, steep banks, private land), and the model contains no information about it. On dry ground, the walk therefore stays within a strip of 1 m along the wetted edge of the result, which is the wetted edge at the discharge of the survey day. This holds for gravel bars inside the model and for the banks outside it. Dry ground that can be walked on beyond the strip, such as a gravel bar, a path or a meadow, is drawn as a polygon in the layer <code class="docutils literal notranslate"><span class="pre">walkable_areas</span></code> (tab <em>Access</em>); the areas apply to dry ground only and do not lead the walk across water that cannot be waded. An access point that neither the strip nor an area connects to the water is joined to the nearest walkable ground by a straight line, and the plan issues a warning if this line is longer than 10 m, because nothing indicates that it can be walked. The strip ends at the inflow and outflow boundaries of the model, where the river continues, so the walk crosses the river only where the result shows wadeable water.</p>
+<p>Many rivers cannot be crossed on foot at the discharge of the survey day. The plan then covers only the water on the side of the access point, and a warning states how much of the wadeable water is not reached and where an access point on the other bank would reach it. Set this second point with the role <code class="docutils literal notranslate"><span class="pre">access</span></code> as well. The surveyors then measure one bank, change to the other access point by road (30 min by default), measure the other bank, and return. If there is a bridge in the reach, draw it as a line from bank to bank in the layer <code class="docutils literal notranslate"><span class="pre">crossings</span></code>, and the walk uses the bridge. A lower discharge, an airborne survey or a kayak survey are the alternatives. The defaults are:</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 34.0%" />
@@ -567,32 +592,35 @@
 <tr class="row-odd"><td><p>Walking speed</p></td>
 <td><p>3 km/h on land and 1.5 km/h in the water with the current. Against the current 1 km/h in water deeper than 0.3 m, 0.5 km/h in water deeper than 0.5 m, and 0.1 km/h in water deeper than 0.8 m.</p></td>
 </tr>
-<tr class="row-even"><td><p>Dry ground</p></td>
+<tr class="row-even"><td><p>Change of the bank</p></td>
+<td><p>Over a bridge of the layer <code class="docutils literal notranslate"><span class="pre">crossings</span></code> at the walking speed on land, or by road to another access point in 30 min, including packing and unpacking. The faster way is used.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Dry ground</p></td>
 <td><p>Walked on within 1 m of the wetted edge and inside the walkable areas, nowhere else. The width of the strip is the setting <em>On land, no farther from the wetted edge than</em> on the tab <em>Ground-based</em>.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Time at a vertical</p></td>
+<tr class="row-even"><td><p>Time at a vertical</p></td>
 <td><p>60 s for the water depth, and for every measured depth 40 s to set the probe to its height and 60 s of velocity averaging.</p></td>
 </tr>
-<tr class="row-even"><td><p>Measured depths</p></td>
+<tr class="row-odd"><td><p>Measured depths</p></td>
 <td><p>One depth in water shallower than 0.3 m (at 0.6 of the water depth above the riverbed), two depths from 0.3 m (0.2 and 0.8), and three depths from 0.5 m (0.2, 0.6 and 0.8). The map shows the three kinds of verticals with different symbols.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Pressure sensor</p></td>
+<tr class="row-even"><td><p>Pressure sensor</p></td>
 <td><p>The pressure sensor of the probe is adjusted to the atmospheric pressure at the start and every 4 h. The map shows where.</p></td>
 </tr>
-<tr class="row-even"><td><p>Positions</p></td>
+<tr class="row-odd"><td><p>Positions</p></td>
 <td><p>A second surveyor records the position of every vertical with a DGPS rover while the velocity is measured. The DGPS therefore delays the survey only where it loses its data reception.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Surveyors</p></td>
+<tr class="row-even"><td><p>Surveyors</p></td>
 <td><p>One surveyor with a probe. With more surveyors, every surveyor gets a walk path of their own, and the DGPS surveyor gets a separate path that visits their verticals. At most three probes per DGPS rover are recommended.</p></td>
 </tr>
-<tr class="row-even"><td><p>Working day</p></td>
+<tr class="row-odd"><td><p>Working day</p></td>
 <td><p>8 h at most, with a break of 10 min every 2 h and of 30 min every 4 h. A survey that does not fit into one day continues on the next day from the access point.</p></td>
 </tr>
 </tbody>
 </table>
 <p><strong>Airborne velocimetry.</strong> A camera drone hovers above the river and films tracers on the water surface. Particle tracking or particle image velocimetry (PTV or PIV) with <a class="reference external" href="https://pxv.readthedocs.io/">pXv</a> turns each video into the surface velocity of the filmed area, so one hover position replaces many verticals, also where the water is too deep or too fast to wade. The planner assumes a DJI camera drone with the camera pointing straight down and plans the hover positions, the flight height above the water surface (40 m by default, 120 m at most), the heading of the frame, the duration of each video (180 s), the route, and the battery changes. The factsheet lists the coordinates of every hover position, the flight settings, the size of the frame on the water, the size of a tracer in pixels, and hints on ground control points and on the calibration panel for the lens correction. Note that the video shows the velocity of the water surface, which is larger than the depth-averaged velocity of a 2D model.</p>
 <p><strong>Kayak drifter velocimetry.</strong> A kayak that is not paddled drifts at the velocity of the water surface. A DGPS rover on the kayak that logs a position every 5 s therefore records the surface velocity along the drift line: only the horizontal position and the distance between two consecutive positions matter (Barker et al. 2018). The planner needs an access point and a leave point. It traces drift lines through the flow field of the model, computes the duration of a float from the modeled velocity, and marks patches faster than 3 m/s, which are to be avoided. Two kayakers are the default for safety reasons; a single kayaker floats the reach twice. A break of 10 min is planned every 2 h, and only a DGPS that loses its connection delays a float. The method is efficient for long reaches, but it requires a pick-up at the leave point and the transport of the kayaks. Velocities measured at a few points with an ADV or an ADCP relate the surface velocity to the depth-averaged velocity and support the validation.</p>
-<p><strong>Water temperature.</strong> The planner sorts the wetted reach into four kinds of water: slow or fast (limit 0.2 m/s) and shallow or deep (limit 0.3 m). Slow, shallow water warms up in the sun within an hour, while deep, fast water keeps the temperature of the river upstream, so every kind of water that occurs gets at least one point. The points are either fixed loggers that stay in the river or the readings of a mobile probe that is moved from point to point. The walk to the points follows the rules of the ground-based survey, including the strip along the wetted edge and the walkable areas.</p>
+<p><strong>Water temperature.</strong> The planner sorts the wetted reach into four kinds of water: slow or fast (limit 0.2 m/s) and shallow or deep (limit 0.3 m). Slow, shallow water warms up in the sun within an hour, while deep, fast water keeps the temperature of the river upstream, so every kind of water that occurs gets at least one point. The points are either fixed loggers that stay in the river or the readings of a mobile probe that is moved from point to point. The walk to the points follows the rules of the ground-based survey, including the strip along the wetted edge, the walkable areas, the bridges and further access points.</p>
 <p><strong>Time, weather and network coverage.</strong> Without a start time, the timetable of a plan starts at 00:00 and states durations. With the survey day and <em>Look up</em>, the planner computes sunrise and sunset for the reach, reads the weather forecast from <a class="reference external" href="https://open-meteo.com/">Open-Meteo</a>, and suggests a start time that keeps the working day within daylight and out of rain and strong wind. With a survey day and a start time, the working day ends at sunset at the latest, and a start time after sunset is refused unless <em>End before sunset when the day is known</em> is cleared. For the network coverage it names the coverage map of the national regulator and the real-time correction services of the DGPS for Germany, Switzerland, France, Austria, Italy, the Netherlands, the Czech Republic, Denmark, Sweden, Canada, China and the United States. In Switzerland it also reads the coverage model of the Federal Office of Communications at the reach, and everywhere it counts the mobile masts that OpenStreetMap shows within 5 km. Neither is a measurement of the reception on the river, so every factsheet states where its information comes from and asks the surveyors to check the coverage before the survey. The check box for the look-up can be cleared on a computer without internet access; the plan then contains sunrise and sunset only.</p>
 <p><strong>The plan.</strong> <em>Plan the survey</em> writes the folder <code class="docutils literal notranslate"><span class="pre">axqua-case/calibration-validation/survey-plan/</span></code>:</p>
 <table class="docutils align-default">
@@ -607,7 +635,7 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">survey-plan.gpkg</span></code></p></td>
-<td><p>The layers that QGIS shows: the access points, the walkable areas, the verticals (<code class="docutils literal notranslate"><span class="pre">flowtracker_points</span></code>), the walk paths with their direction (<code class="docutils literal notranslate"><span class="pre">walk_paths</span></code>), breaks, pressure adjustments and battery changes (<code class="docutils literal notranslate"><span class="pre">survey_events</span></code>), the hover positions, frames and route of the drone, the drift lines of the kayaks with the patches to avoid, and the temperature points with the four kinds of water.</p></td>
+<td><p>The layers that QGIS shows: the access points, the walkable areas, the bridges (<code class="docutils literal notranslate"><span class="pre">crossings</span></code>), the verticals (<code class="docutils literal notranslate"><span class="pre">flowtracker_points</span></code>), the walk paths with their direction (<code class="docutils literal notranslate"><span class="pre">walk_paths</span></code>; a change by road has the kind <code class="docutils literal notranslate"><span class="pre">road</span></code>), breaks, pressure adjustments and battery changes (<code class="docutils literal notranslate"><span class="pre">survey_events</span></code>), the hover positions, frames and route of the drone, the drift lines of the kayaks with the patches to avoid, and the temperature points with the four kinds of water.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">survey-map-&lt;kind&gt;.pdf</span></code> and <code class="docutils literal notranslate"><span class="pre">.png</span></code></p></td>
 <td><p>One map per kind of survey on an A4 sheet.</p></td>
@@ -620,7 +648,7 @@
 </tr>
 </tbody>
 </table>
-<p>The access points and the walkable areas are kept when a survey is planned again; all other layers are replaced. The layers are replaced only after the maps and factsheets of the new plan have been drawn, so a plan that fails leaves the previous plan in place. A kind of survey that cannot be planned, for example a kayak survey without a leave point, does not stop the others and is listed with its reason. The same plan is available in the terminal:</p>
+<p>The access points, the walkable areas and the bridges are kept when a survey is planned again; all other layers are replaced. The layers are replaced only after the maps and factsheets of the new plan have been drawn, so a plan that fails leaves the previous plan in place. A kind of survey that cannot be planned, for example a kayak survey without a leave point, does not stop the others and is listed with its reason. The same plan is available in the terminal:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>axqua survey init &lt;case-file&gt;
 axqua survey plan &lt;case-file&gt; --kinds ground,kayak --date 2026-06-15 --start 08:00
 </pre></div>

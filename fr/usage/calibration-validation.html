@@ -108,6 +108,17 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Modèles de flux de travail</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Simulations fluviales</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Hydraulique stationnaire</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Température de l’eau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Utilisation</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="case-setup.html">Configuration de aXqua cas</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="case-setup.html#project-settings">Paramètres du projet</a></li>
@@ -398,6 +409,19 @@
 <span id="help-calibration"></span><h1>Calage et validation<a class="headerlink" href="#calibration-validation" title="Lien vers cette rubrique"></a></h1>
 <p>Un modèle numérique contient des paramètres qui ne peuvent être mesurés directement, surtout la rugosité du lit de la rivière. <strong>Calage</strong> ajuste ces paramètres jusqu’à ce que le modèle reproduit mesures de terrain. <strong>Validation</strong> puis teste le modèle étalonné en fonction de mesures qui n’ont pas été utilisées pour le calage. aXqua effectue les deux avec <a class="reference external" href="https://hydrobayescal.readthedocs.io">HydroBayesCal</a>.</p>
 <p>Deux termes sont utilisés dans cette section. <strong>Paramètres de calage</strong> sont les entrées incertaines du modèle qui sont ajustées, par exemple la rugosité d’une zone. <strong>Cibles de calage</strong> sont les quantités mesurées que le modèle est comparé, par exemple la hauteur d’eau aux points étudiés.</p>
+<div class="tip dropdown admonition">
+<p class="admonition-title">Regardez le tutoriel aXqua calage et validation sur YouTube</p>
+<div class="video-embed">
+  <iframe
+    src="https://www.youtube.com/embed/_bUUwujPwac"
+    title="TELEMAC 2D simulations with aXqua: dry start"
+    loading="lazy"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen>
+  </iframe>
+</div><p><a class="reference external" href="https://youtu.be/_bUUwujPwac">Ouvrez le tutoriel sur YouTube</a>.</p>
+</div>
 <section id="introduction-to-bayesian-calibration">
 <span id="calibration-introduction"></span><h2>Introduction au calage bayésien<a class="headerlink" href="#introduction-to-bayesian-calibration" title="Lien vers cette rubrique"></a></h2>
 <p>Un calage par essai et erreur se termine avec un ensemble de valeurs de paramètre et aucune déclaration sur la fiabilité de ces valeurs. Bayesian calage répond à une question plus utile : quelles valeurs de paramètre sont probables compte tenu des mesures et de leurs erreurs ?</p>
@@ -504,7 +528,7 @@
 <td><p>Les types d’arpentage à planifier, les paramètres de calage avec la règle qui place leurs mesures, le nombre de mesures par paramètre, et le fichier de résultat à planifier avec (l’exécution régulière du cas sauf si un autre fichier est nommé).</p></td>
 </tr>
 <tr class="row-odd"><td><p><em>Access</em></p></td>
-<td><p>Les points où les arpenteurs tronçon et quitter la rivière. <em>Set points on the map</em> crée <code class="docutils literal notranslate"><span class="pre">survey-plan.gpkg</span></code> avec la couche <code class="docutils literal notranslate"><span class="pre">access_points</span></code>, ajoute la couche à la carte, et commence à l’éditer. Cliquez sur la carte pour définir un point et sélectionnez son rôle : <code class="docutils literal notranslate"><span class="pre">access</span></code> (début et fin d’une enquête de déroutement, mise en place des kayaks), <code class="docutils literal notranslate"><span class="pre">leave</span></code> (départ des kayaks), ou <code class="docutils literal notranslate"><span class="pre">takeoff</span></code> (départ du drone, si ce n’est pas le point d’accès). <em>Save the points</em> termine le montage. <em>Draw areas on the map</em> et <em>Save the areas</em> faire la même chose pour la couche <code class="docutils literal notranslate"><span class="pre">walkable_areas</span></code>, les polygones du sol sec sur lesquels on peut marcher (voir la vélocimétrie au sol ci-dessous).</p></td>
+<td><p>Les points où les arpenteurs tronçon et quitter la rivière. <em>Set points on the map</em> crée <code class="docutils literal notranslate"><span class="pre">survey-plan.gpkg</span></code> avec la couche <code class="docutils literal notranslate"><span class="pre">access_points</span></code>, ajoute la couche à la carte, et commence à l’éditer. Cliquez sur la carte pour définir un point et sélectionnez son rôle : <code class="docutils literal notranslate"><span class="pre">access</span></code> (début et fin d’une enquête de déroutement, mise en place des kayaks), <code class="docutils literal notranslate"><span class="pre">leave</span></code> (départ des kayaks), ou <code class="docutils literal notranslate"><span class="pre">takeoff</span></code> (départ du drone, si ce n’est pas le point d’accès). <em>Save the points</em> termine l’édition. <em>Draw areas on the map</em> et <em>Save the areas</em> faire la même chose pour la couche <code class="docutils literal notranslate"><span class="pre">walkable_areas</span></code>, les polygones de terre sèche sur lesquels on peut marcher, et <em>Draw bridges on the map</em> et <em>Save the bridges</em> pour la couche <code class="docutils literal notranslate"><span class="pre">crossings</span></code> (voir la vélocimétrie au sol ci-dessous).</p></td>
 </tr>
 <tr class="row-even"><td><p><em>Ground-based</em>, <em>Airborne</em>, <em>Kayak</em>, <em>Temperature</em></p></td>
 <td><p>Les hypothèses de chaque type d’enquête, avec les défauts décrits ci-dessous. Chaque valeur peut être changée.</p></td>
@@ -550,7 +574,8 @@
 </tbody>
 </table>
 <p>Aucune mesure n’est placée plus près de 15 nœuds du maillage à un afflux ou frontière de sortie, car le débit y est prescrit par la condition aux limites et non calculé par le modèle. Six mesures sont prévues par paramètre par défaut.</p>
-<p><strong>Vélocimétrie au sol.</strong> Un arpenteur se déplace du point d’accès à chaque mesure verticale avec une sonde de vitesse, par exemple un SonTek FlowTracker2, et retourne au point d’accès à la fin de la journée. Le planificateur place des verticales seulement dans l’eau qui peut être balayée, ordonne les verticales dans un court tour, et fait marcher sur une grille de 1 m cellules avec le hauteurs d’eau et vitesses d’écoulement du résultat. Le terrain à côté d’une rivière est souvent à côté de l’impraticable (forêt riveraine, berges raides, terres privées), et le modèle ne contient aucune information à ce sujet. Sur terre sèche, la promenade reste donc dans une bande de 1 m le long du bord mouillé du résultat, qui est le bord mouillé à la débit de la journée de sondage. Cela vaut pour les barres de gravier à l’intérieur du modèle et pour les rives à l’extérieur. Le sol sec qui peut être parcouru au-delà de la bande, comme une barre de gravier, un sentier ou une prairie, est dessiné comme un polygone dans le couche <code class="docutils literal notranslate"><span class="pre">walkable_areas</span></code> (tab <em>Access</em>) ; les zones s’appliquent uniquement au sol sec et ne conduisent pas la marche à travers l’eau qui ne peut pas être balayée. Un point d’accès que ni la bande ni une zone se connecte à l’eau est joint au sol le plus proche marchable par une ligne droite, et le plan émet un avertissement si cette ligne est plus de 10 m, parce que rien n’indique qu’il peut être marché. La bande se termine à l’entrée et frontières de sortie du modèle, où la rivière continue, de sorte que la promenade traverse la rivière seulement où le résultat montre l’eau wadeable. Les valeurs par défaut sont :</p>
+<p><strong>Vélocimétrie au sol.</strong> Un arpenteur se déplace du point d’accès à chaque mesure verticale avec une sonde de vitesse, par exemple un SonTek FlowTracker2, et retourne au point d’accès à la fin de la journée. Le planificateur place des verticales seulement dans l’eau qui peut être balayée, ordonne les verticales dans un court tour, et fait marcher sur une grille de 1 m cellules avec le hauteurs d’eau et vitesses d’écoulement du résultat. Le terrain à côté d’une rivière est souvent à côté de l’impraticable (forêt riveraine, berges raides, terres privées), et le modèle ne contient aucune information à ce sujet. Sur terre sèche, la promenade reste donc dans une bande de 1 m le long du bord mouillé du résultat, qui est le bord mouillé à la débit de la journée de sondage. Cela vaut pour les barres de gravier à l’intérieur du modèle et pour les rives à l’extérieur. Le sol sec qui peut être parcouru au-delà de la bande, comme une barre de gravier, un sentier ou une prairie, est dessiné comme un polygone dans le couche <code class="docutils literal notranslate"><span class="pre">walkable_areas</span></code> (tab <em>Access</em>) ; les zones s’appliquent uniquement au sol sec et ne conduisent pas la marche à travers l’eau qui ne peut pas être balayée. Un point d’accès que ni la bande ni une zone se connecte à l’eau est joint au sol le plus proche marchable par une ligne droite, et le plan émet un avertissement si cette ligne est plus de 10 m, parce que rien n’indique qu’il peut être marché. La bande se termine à l’entrée et frontières de sortie du modèle, où la rivière continue, de sorte que la promenade traverse la rivière seulement où le résultat montre l’eau wadeable.</p>
+<p>De nombreuses rivières ne peuvent pas être traversées à pied au débit de la journée de levé. Le plan ne couvre alors que l’eau du côté du point d’accès, et un avertissement indique combien d’eau n’est pas atteinte et où un point d’accès sur l’autre rive l’atteindrait. Définissez ce deuxième point avec le rôle <code class="docutils literal notranslate"><span class="pre">access</span></code> aussi. Les arpenteurs mesurent ensuite une banque, changent de point d’accès par route (30 min par défaut), mesurent l’autre banque et retournent. S’il y a un pont dans le tronçon, dessinez-le comme une ligne de rive à rive dans la couche <code class="docutils literal notranslate"><span class="pre">crossings</span></code>, et la promenade utilise le pont. Un débit inférieur, un levé aérien ou un levé en kayak sont les alternatives. Les valeurs par défaut sont :</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 34.0%" />
@@ -568,32 +593,35 @@
 <tr class="row-odd"><td><p>Vitesse de marche</p></td>
 <td><p>3 km/h sur terre et 1,5 km/h dans l’eau avec le courant. Contre le courant de 1 km/h dans des eaux plus profondes que 0,3 m, 0,5 km/h dans des eaux plus profondes que 0,5 m et 0,1 km/h dans des eaux plus profondes que 0,8 m.</p></td>
 </tr>
-<tr class="row-even"><td><p>Sol sec</p></td>
+<tr class="row-even"><td><p>Changement de banque</p></td>
+<td><p>Sur un pont de la couche <code class="docutils literal notranslate"><span class="pre">crossings</span></code> à la vitesse de marche sur terre, ou par la route à un autre point d’accès en 30 min, y compris l’emballage et le déballage. Le moyen le plus rapide est utilisé.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Sol sec</p></td>
 <td><p>Marcher à moins de 1 m du bord mouillé et à l’intérieur des zones piétonnes, nulle part ailleurs. La largeur de la bande est le réglage <em>On land, no farther from the wetted edge than</em> sur l’onglet <em>Ground-based</em>.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Temps à une verticale</p></td>
+<tr class="row-even"><td><p>Temps à une verticale</p></td>
 <td><p>60 s pour la hauteur d’eau, et pour chaque profondeur mesurée 40 s pour régler la sonde à sa hauteur et 60 s de vitesse moyenne.</p></td>
 </tr>
-<tr class="row-even"><td><p>Profondeurs mesurées</p></td>
+<tr class="row-odd"><td><p>Profondeurs mesurées</p></td>
 <td><p>Une profondeur d’eau plus faible que 0,3 m (à 0,6 m de la hauteur d’eau au-dessus du lit de la rivière), deux profondeurs de 0,3 m (0,2 et 0,8) et trois profondeurs de 0,5 m (0,2, 0,6 et 0,8). La carte montre les trois types de verticales avec des symboles différents.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Capteur de pression</p></td>
+<tr class="row-even"><td><p>Capteur de pression</p></td>
 <td><p>Le capteur de pression de la sonde est réglé à la pression atmosphérique au début et toutes les 4 h. La carte montre où.</p></td>
 </tr>
-<tr class="row-even"><td><p>Fonctions</p></td>
+<tr class="row-odd"><td><p>Fonctions</p></td>
 <td><p>Un deuxième arpenteur enregistre la position de chaque verticale avec un rover DGPS pendant que la vitesse est mesurée. La DGPS ne retarde donc l’enquête que lorsqu’elle perd sa réception des données.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Enquêteurs</p></td>
+<tr class="row-even"><td><p>Enquêteurs</p></td>
 <td><p>Un arpenteur avec une sonde. Avec plus d’arpenteurs, chaque arpenteur obtient son propre chemin de marche, et l’arpenteur DGPS obtient un chemin séparé qui visite ses verticales. Trois sondes au maximum par rover DGPS sont recommandées.</p></td>
 </tr>
-<tr class="row-even"><td><p>Jour ouvrable</p></td>
+<tr class="row-odd"><td><p>Jour ouvrable</p></td>
 <td><p>8 h au maximum, avec une pause de 10 min toutes les 2 h et de 30 min toutes les 4 h. Un sondage qui ne correspond pas à un jour se poursuit le lendemain à partir du point d’accès.</p></td>
 </tr>
 </tbody>
 </table>
 <p><strong>Vélocimétrie aéroportée.</strong> Un drone de caméra survole la rivière et filme des traceurs sur la surface libre. Le suivi des particules ou la vélocimétrie de l’image des particules (PTV ou PIV) avec <a class="reference external" href="https://pxv.readthedocs.io/">pXv</a> transforme chaque vidéo en vitesse de surface de la zone filmée, de sorte qu’une position de vol stationnaire remplace de nombreuses verticales, aussi là où l’eau est trop profonde ou trop rapide pour se déplacer. Le planificateur prend un drone de caméra DJI avec la caméra pointée tout droit vers le bas et planifie les positions de vol stationnaire, la hauteur de vol au-dessus de la surface libre (40 m par défaut, 120 m au plus), le cap du cadre, la durée de chaque vidéo (180 s), l’itinéraire, et la batterie change. La fiche d’information énumère les coordonnées de chaque position de vol stationnaire, les paramètres de vol, la taille du cadre sur l’eau, la taille d’un traceur en pixels et les indications sur les points de contrôle au sol et sur le panneau calage pour la correction de l’objectif. Notez que la vidéo montre la vitesse de la surface libre, qui est plus grande que la vitesse moyenne en profondeur d’un modèle 2D.</p>
 <p><strong>Vélocimétrie de la dériveuse kayak.</strong> Un kayak qui n’est pas pagayé dérive à la vitesse de la surface libre. Un rover DGPS sur le kayak qui enregistre une position tous les 5 s enregistre donc la vitesse de surface le long de la ligne de dérive : seule la position horizontale et la distance entre deux positions consécutives comptent (Barker et al. 2018). Le planificateur a besoin d’un point d’accès et d’un point de départ. Il trace des lignes de dérive à travers le champ d’écoulement du modèle, calcule la durée d’un flotteur à partir de la vitesse modélisée, et marque des patchs plus rapides que 3 m/s, qui doivent être évités. Deux kayakistes sont par défaut pour des raisons de sécurité ; un seul kayakiste flotte le tronçon deux fois. Une pause de 10 min est prévue toutes les 2 h, et seul un DGPS qui perd sa connexion retarde un flotteur. La méthode est efficace pour les longs tronçons, mais elle nécessite un entraînement au point de départ et le transport des kayaks. Les vitesses mesurées à quelques points avec un ADV ou un ADCP relient la vitesse de surface à la vitesse moyenne de profondeur et supportent la validation.</p>
-<p><strong>Température de l’eau.</strong> Le planificateur trie le tronçon mouillé en quatre sortes d’eau : lente ou rapide (limite 0,2 m/s) et peu profonde ou profonde (limite 0,3 m). L’eau lente et peu profonde se réchauffe au soleil en une heure, tandis que l’eau profonde et rapide maintient la température de la rivière en amont, de sorte que chaque type d’eau qui se produit obtient au moins un point. Les points sont des bûcherons fixes qui restent dans la rivière ou les lectures d’une sonde mobile qui est déplacée de point en point. La marche jusqu’aux points suit les règles de l’étude au sol, y compris la bande le long du bord mouillé et les zones marchables.</p>
+<p><strong>Température de l’eau.</strong> Le planificateur trie le tronçon mouillé en quatre sortes d’eau : lente ou rapide (limite 0,2 m/s) et peu profonde ou profonde (limite 0,3 m). L’eau lente et peu profonde se réchauffe au soleil en une heure, tandis que l’eau profonde et rapide maintient la température de la rivière en amont, de sorte que chaque type d’eau qui se produit obtient au moins un point. Les points sont des bûcherons fixes qui restent dans la rivière ou les lectures d’une sonde mobile qui est déplacée de point en point. La marche jusqu’aux points suit les règles du levé au sol, y compris la bande le long du bord mouillé, les zones à pied, les ponts et d’autres points d’accès.</p>
 <p><strong>Heure, météo et couverture du réseau</strong> Sans une heure de départ, le calendrier d’un plan commence à 00:00 et indique les durées. Avec le jour de l’enquête et <em>Look up</em>, le planificateur calcule le lever et le coucher du soleil pour le tronçon, lit les prévisions météorologiques de <a class="reference external" href="https://open-meteo.com/">Open-Meteo</a>, et suggère une heure de départ qui garde la journée de travail en plein jour et hors de la pluie et du vent fort. Avec une journée d’enquête et une heure de début, la journée de travail se termine au plus tard au coucher du soleil, et une heure de début après le coucher du soleil est refusée à moins que <em>End before sunset when the day is known</em> ne soit effacé. Pour la couverture du réseau, il désigne la carte de couverture du régulateur national et les services de correction en temps réel de la DGPS pour l’Allemagne, la Suisse, la France, l’Autriche, l’Italie, les Pays-Bas, la République tchèque, le Danemark, la Suède, le Canada, la Chine et les États-Unis. En Suisse, elle lit également le modèle de couverture de l’Office fédéral des communications du tronçon, et partout elle compte les mâts mobiles qu’OpenStreetMap affiche à moins de 5 km. Il n’y a pas non plus de mesure de la réception sur la rivière, de sorte que chaque fiche d’information indique d’où proviennent ses informations et demande aux arpenteurs de vérifier la couverture avant l’enquête. La case à cocher pour la recherche peut être effacé sur un ordinateur sans accès à Internet ; le plan contient alors le lever et le coucher du soleil seulement.</p>
 <p><strong>Le plan.</strong> <em>Plan the survey</em> écrit le dossier <code class="docutils literal notranslate"><span class="pre">axqua-case/calibration-validation/survey-plan/</span></code>:</p>
 <table class="docutils align-default">
@@ -608,7 +636,7 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">survey-plan.gpkg</span></code></p></td>
-<td><p>Les couches que QGIS montre : les points d’accès, les zones marchables, les verticales (<code class="docutils literal notranslate"><span class="pre">flowtracker_points</span></code>), les chemins de randonnée avec leur direction (<code class="docutils literal notranslate"><span class="pre">walk_paths</span></code>), les pauses, les réglages de pression et les changements de batterie (<code class="docutils literal notranslate"><span class="pre">survey_events</span></code>), les positions de vol stationnaire, les cadres et l’itinéraire du drone, les lignes de dérive des kayaks avec les patchs à éviter, et les points de température avec les quatre types d’eau.</p></td>
+<td><p>Les couches que le QGIS montre : les points d’accès, les zones accessibles à pied, les ponts (<code class="docutils literal notranslate"><span class="pre">crossings</span></code>), les verticales (<code class="docutils literal notranslate"><span class="pre">flowtracker_points</span></code>), les chemins de promenade avec leur direction (<code class="docutils literal notranslate"><span class="pre">walk_paths</span></code>; un changement par route a le genre <code class="docutils literal notranslate"><span class="pre">road</span></code>), les pauses, les réglages de pression et les changements de batterie (<code class="docutils literal notranslate"><span class="pre">survey_events</span></code>), les positions de vol stationnaire, les cadres et l’itinéraire du drone, les lignes de dérive des kayaks avec les patchs à éviter, et les points de température avec les quatre types d’eau.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">survey-map-&lt;kind&gt;.pdf</span></code> et <code class="docutils literal notranslate"><span class="pre">.png</span></code></p></td>
 <td><p>Une carte par type de relevé sur une feuille A4.</p></td>
@@ -621,7 +649,7 @@
 </tr>
 </tbody>
 </table>
-<p>Les points d’accès et les zones à pied sont conservés lorsqu’un relevé est prévu à nouveau ; toutes les autres Coupes sont remplacées. Les couches ne sont remplacées qu’après avoir dressé les cartes et les fiches d’information du nouveau plan, de sorte qu’un plan qui échoue laisse le plan précédent en place. Une sorte d’enquête qui ne peut être planifiée, par exemple une enquête sur le kayak sans point de départ, n’arrête pas les autres et est énumérée avec sa raison. Le même plan est disponible à terminal:</p>
+<p>Les points d’accès, les zones à pied et les ponts sont conservés lorsqu’un relevé est prévu à nouveau ; toutes les autres Coupes sont remplacées. Les couches ne sont remplacées qu’après avoir dressé les cartes et les fiches d’information du nouveau plan, de sorte qu’un plan qui échoue laisse le plan précédent en place. Une sorte d’enquête qui ne peut être planifiée, par exemple une enquête sur le kayak sans point de départ, n’arrête pas les autres et est énumérée avec sa raison. Le même plan est disponible à terminal:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>axqua survey init &lt;case-file&gt;
 axqua survey plan &lt;case-file&gt; --kinds ground,kayak --date 2026-06-15 --start 08:00
 </pre></div>

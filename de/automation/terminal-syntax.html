@@ -107,6 +107,17 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Workflow-Vorlagen</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Flusssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Steady Hydraulik</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Wassertemperatur</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Sedimenttransport und Morphodynamik</a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="../usage/index.html">Nutzung</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../usage/case-setup.html">aXqua Fall Setup</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#project-settings">Projekteinstellungen</a></li>
@@ -520,6 +531,12 @@ axqua<span class="w"> </span>--version
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">survey</span> <span class="pre">plan</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
 <td><p>Planen Sie eine Feldumfrage im Flussfeld des Steady Runs und schreiben Sie den Ordner <code class="docutils literal notranslate"><span class="pre">survey-plan</span></code> mit Layer, Karten und Factsheets (<a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">Umfrageplaner</span></a>). <code class="docutils literal notranslate"><span class="pre">--kinds</span> <span class="pre">ground,airborne,kayak,temperature</span></code> wählt die Art der Umfrage aus, <code class="docutils literal notranslate"><span class="pre">--date</span></code> und <code class="docutils literal notranslate"><span class="pre">--start</span></code> legen den Umfragetag und die Startzeit fest und <code class="docutils literal notranslate"><span class="pre">--offline</span></code> plant, ohne nach Wetter und Netzwerkabdeckung zu suchen. <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">survey</span> <span class="pre">init</span></code> erzeugt das Layer der Zugangspunkte, <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">survey</span> <span class="pre">info</span></code> zeigt die Einstellungen und was der Plan verwenden würde, und <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">survey</span> <span class="pre">conditions</span></code> zeigt Tageslicht, Wetter und Netzwerkabdeckung.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">roughness</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--grain-size</span> <span class="pre">&lt;mm&gt;</span></code></p></td>
+<td><p>Geschätzt wird das Bett Rauheit von einer Korngröße, mit einem Zuschuss für Rippen, Dünen oder Stufen (<a class="reference internal" href="../usage/case-setup.html#help-roughness-estimate"><span class="std std-ref">RauheitSchätzung</span></a>). <code class="docutils literal notranslate"><span class="pre">--apply</span></code> gibt den Wert für alle Rauheitszonen ein. Ohne Falldatei berechnet der Befehl nur.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">status</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
+<td><p>Zeigen Sie die Schritte des geführten Workflows einer Fall, die getan werden, und die nächste ist (<a class="reference internal" href="../workflows/index.html#help-workflows"><span class="std std-ref">Workflow Vorlagen</span></a>). <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">list</span></code> listet die Workflows auf, <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">start</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--workflow</span> <span class="pre">river</span></code> wählt einen aus und <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">set</span> <span class="pre">&lt;case-file&gt;</span></code> ändert die Ziele und Sprungschritte.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">check-gt</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
 <td><p>Vergleichen Sie die Höhen der Messpunkte mit dem Gelände-Modell.</p></td>

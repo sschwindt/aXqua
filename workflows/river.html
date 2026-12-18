@@ -1,0 +1,634 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I. River simulations &mdash; aXqua</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../_static/axqua.css?v=bf862e3e" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.ico"/>
+    <link rel="canonical" href="https://axqua.eu/workflows/river.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=82e6e318"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script>let toggleHintShow = 'Click to show';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/video-embed.js?v=830180e0"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Usage" href="../usage/index.html" />
+    <link rel="prev" title="Workflow Templates" href="index.html" /> 
+<!-- axqua-i18n --><link rel="alternate" hreflang="en" href="https://axqua.eu/workflows/river.html"><link rel="alternate" hreflang="de" href="https://axqua.eu/de/workflows/river.html"><link rel="alternate" hreflang="fr" href="https://axqua.eu/fr/workflows/river.html"><link rel="alternate" hreflang="x-default" href="https://axqua.eu/workflows/river.html"><link rel="stylesheet" href="../_i18n/lang.css"><script src="../_i18n/lang.js" data-lang="en" data-root="../" data-page="workflows/river.html"></script></head>
+
+<body class="wy-body-for-nav"><details class="axqua-lang"><summary title="Language / Sprache / Langue" aria-label="Language / Sprache / Langue"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/></svg><span>EN</span></summary><ul role="menu"><li><strong aria-current="true" lang="en">English</strong></li><li><a href="../de/workflows/river.html" hreflang="de" lang="de" data-axqua-lang="de">Deutsch</a></li><li><a href="../fr/workflows/river.html" hreflang="fr" lang="fr" data-axqua-lang="fr">Français</a></li></ul></details> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            aXqua
+              <img src="../_static/aXqua-icon-reduced.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../index.html">Purpose</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/index.html">Installation &amp; Configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../installation/requirements.html">Requirements</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#hardware">Hardware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#linux">Linux</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#windows">Windows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#system-packages-for-administrators">System packages for administrators</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/qgis-plugin.html">QGIS plugin</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-qgis">Install QGIS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-the-axqua-plugin-qgis">Install the aXqua plugin (QGIS)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-the-axqua-program-backend">Install the aXqua program (backend)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#upgrade-the-backend">Upgrade the backend</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-from-the-source-code-development">Install from the source code (development)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#connect-the-plugin-to-the-axqua-program">Connect the plugin to the aXqua program</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#find-the-path-of-the-installed-program">Find the path of the installed program</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#axqua-panel-layout">aXqua panel layout</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/simulation-software.html">Simulation Software</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/simulation-software.html#installation-wizards-short-version">Installation wizards (short version)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/simulation-software.html#user-rights">User rights</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/simulation-software.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/simulation-software.html#openfoam">OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/plugin-setup.html">Plugin setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/plugin-setup.html#plugin-profile">Plugin profile</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/plugin-setup.html#define-solver-bindings">Define solver bindings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/plugin-setup.html#job-execution">Job execution</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/postprocessors.html">Postprocessors</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/postprocessors.html#visit">VisIt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/postprocessors.html#paraview">ParaView</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/remote-ssh.html">Installation over ssh without administrator rights</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#connect-with-x-forwarding">Connect with X forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#check-the-remote-computer">Check the remote computer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-axqua-program-backend">Install the aXqua program (backend)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-axqua-plugin">Install the aXqua plugin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Keep jobs running after the connection is closed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-simulation-software">Install the simulation software</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#check-the-installation">Check the installation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Workflow Templates</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">I. River simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#steady-hydraulics">Steady hydraulics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#unsteady-hydraulics-and-floods">Unsteady hydraulics and floods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#water-temperature">Water temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sediment-transport-and-morphodynamics">Sediment transport and morphodynamics</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/index.html">Usage</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../usage/case-setup.html">aXqua case setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#project-settings">Project settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#geodata">Geodata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#liquid-boundaries">Liquid boundaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#initial-conditions">Initial conditions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#mesh-configuration">Mesh configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#wall-roughness">Wall roughness</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydraulic-simulation">Hydraulic simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydrology">Hydrology</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#morphodynamic-simulation">Morphodynamic simulation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/preprocessing.html">Preprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#axqua-workflow">aXqua workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#meshing">Meshing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#pre-processing-checkup">Pre-processing checkup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#telemac-choices">TELEMAC choices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#openfoam-choices">OpenFOAM choices</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/hydraulic-simulations.html">Hydraulic simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua warm-up concept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC dry runs 2D/3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#temperature-dynamics">Temperature dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#openfoam">OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/mesh-convergence.html">Mesh convergence</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#mesh-study-setup">Mesh study setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#run-mesh-convergence-study">Run mesh convergence study</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#study-report">Study report</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/morphodynamic-simulations.html">Morphodynamic simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#concept">Concept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#telemac-gaia-setup">TELEMAC-GAIA Setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#openfoam-setup">OpenFOAM Setup</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/hydrology-simulations.html">Hydrology</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#concept">Concept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#case-setup">Case setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#data-setup">Data setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#wind-and-evaporation">Wind and evaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#boundaries-and-outlet">Boundaries and outlet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#sediment-transport">Sediment transport</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#preprocessing">Preprocessing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#run-and-results">Run and results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#mesh-resolution-calibration-and-limits">Mesh resolution, calibration and limits</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/calibration-validation.html">Calibration &amp; validation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#introduction-to-bayesian-calibration">Introduction to Bayesian calibration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#ground-truth-data-setup">Ground truth data setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#bayesian-calibration-validation-setup">Bayesian calibration &amp; validation setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#run-hydrobayescal">Run HydroBayesCal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#quality-analysis">Quality analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/postprocessing.html">Postprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#qgis-map-generation">QGIS map generation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#paraview">ParaView</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#visit">VisIt</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/batch-processing.html">Batch-processing (visual automation)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#a-sequence-of-steps">A sequence of steps</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: jobs continue without QGIS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequences with the QGIS model designer</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../engines/index.html">Simulation Engines</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite elements and finite volumes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">The finite-volume scheme</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D and 3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-fv-extensions">Finite volumes (FV) extensions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-green-ampt-extensions">Hydrology / Green-Ampt extensions</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../engines/openfoam.html">OpenFOAM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#a-mesh-that-follows-the-riverbed">A mesh that follows the riverbed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow and outflow boundaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">BAW stage-discharge outflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">The rigid lid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Olsen’s sediment solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">OpenFOAM releases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam on GPUs</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../automation/index.html">Automation &amp; Terminal Usage</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../automation/terminal-syntax.html">Terminal syntax</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#open-a-terminal">Open a terminal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#commands">Commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#options-for-scripts">Options for scripts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#scripts-in-the-case-folder">Scripts in the case folder</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (headless)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#jobs">Jobs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#monitor-and-control-jobs">Monitor and control jobs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#sequences-of-jobs">Sequences of jobs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#how-jobs-are-detached">How jobs are detached</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../code/index.html">Code documentation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../code/structure-uml.html">General structure &amp; UML</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#design-rules">Design rules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#packages">Packages</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#capabilities">Capabilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#licenses">Licenses</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/configuration.html">Configuration</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.config">Case description</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.casefile">Case file type</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.schema">Classification of settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.schema_meta">Table of settings for forms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.casecheck">Check of a case</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#profile-of-the-computer">Profile of the computer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.diagnostics">Findings of checks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.errors">Error types</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.machine">Location of the simulation software</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.environment">Environments of the simulation codes</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/core.html">Solver-agnostic core</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.geodata">Geodata and rasters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.boundaries">Boundaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.structures">Structures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.surfaces">Terrain from CAD surfaces</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.selafin">SELAFIN file format</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.examples">Example cases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#capabilities-and-backend-registry">Capabilities and backend registry</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/telemac.html">TELEMAC backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.pipeline">Build sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.mesh">Mesh and mesh quality</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.boundary">Boundary conditions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.steering">Steering and friction files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.sortie">Evaluation of runs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.threed">TELEMAC-3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.unsteady">Varying discharge</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.gainlose">Exchange with a porous body</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.backend">Backend adapter</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/openfoam.html">OpenFOAM backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.polymesh">Mesh</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.hotstart">Initial state from a TELEMAC result</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.dicts">Dictionaries and case assembly</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Runs and evaluation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Calibration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Single-phase free surface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Fine sediment over a fixed bed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend adapter</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/workflow.html">Workflow, studies and calibration</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.dem">Terrain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.hydraulics">Discharge data and rating curves</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.ground_truth">Field measurements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.workflow">Shared steps of the case scripts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.convergence">Mesh convergence study</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.vertical_convergence">Study of the vertical layers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.calibration">Calibration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.validation">Validation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.progress">Progress display and logging</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/jobs.html">Job system</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.model">Job description and storage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.procs">Processes and state reconciliation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.profiles">Solver profiles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.events">Progress events and logs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.submit">Submission and execution</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.launcher">Detached launchers</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/install.html">Installation of the simulation software</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.host">Operating system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.recipes">Installation plans</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.telemac_examples">Example cases of TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.runner">Running an installation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/postprocessing.html">Postprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.dataset">Result description</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.scenes">Figures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.visit">VisIt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.selafin_vtk">Export of TELEMAC results</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/cli.html">Command line</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.cli">Case commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.jobcli">Job commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.profilecli">Profile commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.installcli">Installation commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.exportcli">Export commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.casecli">Case file commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.examplecli">Example case commands</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/plugin.html">QGIS plugin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../code/build-docs.html">Building the documentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/build-docs.html#languages-and-publication">Languages and publication</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/build-docs.html#rules-for-the-structure">Rules for the structure</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting/index.html">Troubleshooting</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/tips-logfiles.html">General tips &amp; logfiles</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#tips">Tips</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#logfiles">Logfiles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#freeing-disk-space">Freeing disk space</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#reporting-a-problem">Reporting a problem</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/warnings.html">Warning messages</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#case-file">Case file</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#preprocessing">Preprocessing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#simulations">Simulations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#check-of-a-case">Check of a case</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#hydrology-checkup">Hydrology checkup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#profile-of-this-computer">Profile of this computer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#installation-of-the-simulation-software">Installation of the simulation software</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#simulation-software">Simulation software</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/errors.html">Error messages</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#installation">Installation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#installation-of-the-simulation-software">Installation of the simulation software</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#check-of-a-case">Check of a case</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#hydrology-checkup">Hydrology checkup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#profile-of-this-computer">Profile of this computer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#case-file">Case file</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#preprocessing-and-simulations">Preprocessing and simulations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#jobs">Jobs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#plugin">Plugin</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../license.html">License and disclaimer</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#license">License</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#disclaimer">Disclaimer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#third-party-software">Third-party software</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">aXqua</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Workflow Templates</a></li>
+      <li class="breadcrumb-item active">I. River simulations</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/workflows/river.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="i-river-simulations">
+<span id="help-workflow-river"></span><h1>I. River simulations<a class="headerlink" href="#i-river-simulations" title="Link to this heading"></a></h1>
+<p>This workflow leads to a calibrated and validated model of a river reach with TELEMAC. It begins with the geodata, uses a first, rough model to plan the field survey, and then builds the model that the project needs. Floods, water temperature and sediment transport can be added afterwards.</p>
+<div class="info admonition">
+<p class="admonition-title">When to use this workflow</p>
+<p>The workflow fits river reaches without considerable concrete structures and without pressurized flow, that is, where the water has a free surface everywhere. TELEMAC solves the flow averaged over the water depth (2D) or in layers that follow the water surface (3D), and both suit long reaches. A small weir or a bridge pier is no obstacle: it is drawn in the layer <code class="docutils literal notranslate"><span class="pre">structures</span></code> (<a class="reference internal" href="../usage/case-setup.html#case-geodata"><span class="std std-ref">Geodata</span></a>). A weir with gates, a fishway or a culvert that flows full needs a model that resolves the structure, which is the task of <a class="reference internal" href="../usage/hydraulic-simulations.html#help-hydraulics-openfoam"><span class="std std-ref">OpenFOAM</span></a>.</p>
+</div>
+<p><strong>The idea.</strong> A model needs measurements to be calibrated, and a survey needs a model to be planned, because the model shows where the water can be waded and where a measurement informs the calibration. The workflow resolves this in two rounds. The first round builds a rough model with one estimated roughness value, only to plan the survey. The second round repeats the simulation for the discharge of the survey and calibrates the model with the measurements. Where measurements exist already, tick <em>Measurements are available already</em> in the window <em>Workflow</em>, and the first round shrinks to the geodata.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 37.0%" />
+<col style="width: 37.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p>First round</p></th>
+<th class="head"><p>Second round</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Purpose</p></td>
+<td><p>Plan the survey</p></td>
+<td><p>Answer the question of the project</p></td>
+</tr>
+<tr class="row-odd"><td><p>Discharge</p></td>
+<td><p>Expected on the survey day</p></td>
+<td><p>Observed on the survey day</p></td>
+</tr>
+<tr class="row-even"><td><p>Roughness</p></td>
+<td><p>One estimated value</p></td>
+<td><p>Calibrated per roughness zone</p></td>
+</tr>
+<tr class="row-odd"><td><p>Mesh</p></td>
+<td><p>Edge lengths chosen by experience</p></td>
+<td><p>Verified with a mesh convergence study</p></td>
+</tr>
+<tr class="row-even"><td><p>Use of the results</p></td>
+<td><p>Only for the survey plan</p></td>
+<td><p>Reports, design, further simulations</p></td>
+</tr>
+</tbody>
+</table>
+<section id="from-the-map-to-the-survey">
+<h2>From the map to the survey<a class="headerlink" href="#from-the-map-to-the-survey" title="Link to this heading"></a></h2>
+<section id="draw-the-geodata-layers">
+<span id="workflow-river-geodata"></span><h3>Draw the geodata layers<a class="headerlink" href="#draw-the-geodata-layers" title="Link to this heading"></a></h3>
+<p>Create a case on the tab <em>Case Setup</em> with <em>New case…</em>, then draw or select its layers. Three inputs are required:</p>
+<ul class="simple">
+<li><p>a <strong>digital elevation model</strong> (GeoTIFF) that includes the riverbed below the water. A terrain model from airborne laser scanning usually ends at the water surface, and a model built on it has too little space for the water;</p></li>
+<li><p>the <strong>outline of the model</strong>, a polygon around the area that can become wet;</p></li>
+<li><p>the <strong>liquid boundaries</strong>, one line where the water enters and one where it leaves the model. Place both in straight sections with a uniform flow, well upstream and downstream of the part of the reach that matters.</p></li>
+</ul>
+<p>If a flood is among the goals, draw the outline around the floodplain from the beginning. Three more layers improve the model: <strong>mesh zones</strong> for the edge lengths of the triangles, a <strong>channel centerline</strong> along which the triangles are stretched, and <strong>roughness zones</strong>, which become the calibration parameters. Draw one roughness zone for each kind of surface that looks different in the field or in an aerial image, such as the gravel bed, riprap, or vegetated banks. All layers need the coordinate reference system of the project, with meters as the unit. See <a class="reference internal" href="../usage/case-setup.html#case-geodata"><span class="std std-ref">Geodata</span></a>, <a class="reference internal" href="../usage/case-setup.html#case-boundaries"><span class="std std-ref">Liquid boundaries</span></a> and <a class="reference internal" href="../usage/case-setup.html#case-mesh"><span class="std std-ref">Mesh configuration</span></a>.</p>
+</section>
+<section id="estimate-the-bed-roughness">
+<span id="workflow-river-roughness"></span><h3>Estimate the bed roughness<a class="headerlink" href="#estimate-the-bed-roughness" title="Link to this heading"></a></h3>
+<p>Enter a representative <strong>grain size in millimeters</strong> in the window <em>Bed roughness</em>. It computes a roughness <span class="math notranslate nohighlight">\(k_s\)</span> from it and enters the same value for all roughness zones, no matter how many are drawn (<a class="reference internal" href="../usage/case-setup.html#help-roughness-estimate"><span class="std std-ref">roughness estimate</span></a>). A photograph of the bed with a scale or a count of 100 pebbles on a gravel bar is sufficient. Select the state of the bed if the model does not resolve its forms: ripples and dunes in sand, or steps in a steep stream.</p>
+<p>The survey plan is not sensitive to this estimate: an error of the roughness shifts the water depths of the whole reach by a similar amount, while the pattern of shallow and deep, slow and fast water remains.</p>
+</section>
+<section id="set-the-baseflow-discharge">
+<span id="workflow-river-baseflow"></span><h3>Set the baseflow discharge<a class="headerlink" href="#set-the-baseflow-discharge" title="Link to this heading"></a></h3>
+<p>Choose the discharge at which the survey will probably take place, for example the mean low flow or the typical discharge of the season in which you plan to measure. The nearest gauging station is the best source. Enter it as <em>Prescribed flowrate</em> on the page <em>Liquid boundaries</em>, and select the condition of the outflow line: a water level, or a stage-discharge relation, which aXqua derives from the cross-section at the outflow line if no rating curve is available (<a class="reference internal" href="../usage/case-setup.html#case-boundaries"><span class="std std-ref">Liquid boundaries</span></a>).</p>
+</section>
+<section id="build-the-model">
+<span id="workflow-river-build"></span><h3>Build the model<a class="headerlink" href="#build-the-model" title="Link to this heading"></a></h3>
+<p>The tab <em>Preprocessing</em> lists in its checkup table what the case has and what is missing. <em>Build</em> generates the mesh and writes the input files of TELEMAC (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-workflow"><span class="std std-ref">aXqua workflow</span></a>). For this first model, a coarse mesh is sufficient: edge lengths of one tenth of the channel width show the pattern of the flow.</p>
+</section>
+<section id="run-a-basic-steady-simulation">
+<span id="workflow-river-basic-run"></span><h3>Run a basic steady simulation<a class="headerlink" href="#run-a-basic-steady-simulation" title="Link to this heading"></a></h3>
+<p>Submit the box <em>Steady 2D</em> on the tab <em>Simulations &gt; Baseline (Telemac)</em>. The simulation fills the dry reach until the same discharge leaves the model that enters it (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-dry-runs"><span class="std std-ref">TELEMAC dry runs 2D/3D</span></a>). Compare the wetted area with an aerial image taken at a similar discharge. Large differences at this point usually stem from the terrain model or from the water level at the outflow, not from the roughness.</p>
+</section>
+<section id="plan-the-survey">
+<span id="workflow-river-survey-plan"></span><h3>Plan the survey<a class="headerlink" href="#plan-the-survey" title="Link to this heading"></a></h3>
+<p>The <a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">Survey planner</span></a> reads the result of the basic run. It places measurements in every roughness zone, routes the surveyors through water that can be waded, and adds up the time. Choose the kinds of survey that the river and the equipment permit:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 37.0%" />
+<col style="width: 37.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Kind of survey</p></th>
+<th class="head"><p>Suits</p></th>
+<th class="head"><p>Does not provide</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Ground-based (wading)</p></td>
+<td><p>Water that can be waded; point velocities at one to three depths, and water depths</p></td>
+<td><p>Data from deep or fast water</p></td>
+</tr>
+<tr class="row-odd"><td><p>Airborne (drone video)</p></td>
+<td><p>Velocity fields of large areas, also in deep and fast water</p></td>
+<td><p>Water depths, and velocities below the surface</p></td>
+</tr>
+<tr class="row-even"><td><p>Kayak (drifter)</p></td>
+<td><p>Long reaches of several kilometers</p></td>
+<td><p>Water depths, and velocities below the surface</p></td>
+</tr>
+<tr class="row-odd"><td><p>Water temperature</p></td>
+<td><p>The goal water temperature</p></td>
+<td><p>Hydraulic data</p></td>
+</tr>
+</tbody>
+</table>
+<p>A drone and a kayak measure the velocity of the water surface. The calibration compares velocities inside the water column, so a conversion is needed that assumes a velocity profile, for example a logarithmic one. Plan some ground-based verticals with several depths in the same reach, to verify that the assumed profile holds.</p>
+<p>If sediment transport is among the goals, plan grain size samples for every part of the bed on the same days.</p>
+</section>
+<section id="run-the-survey">
+<span id="workflow-river-survey"></span><h3>Run the survey<a class="headerlink" href="#run-the-survey" title="Link to this heading"></a></h3>
+<p>The factsheet of the planner has the timetable, the settings and the safety limits on one page, and the map shows where to measure. The discharge of the survey day will differ from the planned one. Move a point that turns out to be too deep or too fast, and record the position of the place that was measured. Note the discharge of the gauging station at the beginning and at the end of the survey, and measure the water level near the outflow line of the model: both become boundary conditions in the second round. If the project permits it, plan a second survey at a clearly different discharge, because the validation requires one.</p>
+<p>aXqua cannot see that a survey has taken place. Mark the step with <em>Mark as done</em>; entering the measurements does the same.</p>
+</section>
+<section id="enter-the-measurements">
+<span id="workflow-river-measurements"></span><h3>Enter the measurements<a class="headerlink" href="#enter-the-measurements" title="Link to this heading"></a></h3>
+<p>Select the files with the measured values and the layer with their positions on the page <em>Calibration and validation</em> of the case settings, in the table <em>Measurement files</em> (<a class="reference internal" href="../usage/calibration-validation.html#calibration-ground-truth"><span class="std std-ref">Ground truth data setup</span></a>). Set <em>Use for</em> to <em>Calibration</em> for the survey of the discharge to calibrate, and to <em>Validation</em> for a survey at another discharge. aXqua reads the files of the SonTek FlowTracker2 directly; other measurements are entered as a point layer or with the workbook of <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">targets</span></code>.</p>
+</section>
+</section>
+<section id="steady-hydraulics">
+<h2>Steady hydraulics<a class="headerlink" href="#steady-hydraulics" title="Link to this heading"></a></h2>
+<section id="set-the-discharge-of-the-survey">
+<span id="workflow-river-survey-discharge"></span><h3>Set the discharge of the survey<a class="headerlink" href="#set-the-discharge-of-the-survey" title="Link to this heading"></a></h3>
+<p>Replace the planned baseflow by the discharge observed during the survey, and the water level at the outflow line by the one that belongs to it. The calibration attributes every difference between model and measurement to its parameters. With a wrong discharge, the calibrated roughness therefore compensates for an error that is not its own.</p>
+</section>
+<section id="build-the-model-for-the-surveyed-flow">
+<span id="workflow-river-model"></span><h3>Build the model for the surveyed flow<a class="headerlink" href="#build-the-model-for-the-surveyed-flow" title="Link to this heading"></a></h3>
+<p>Build the model again on the tab <em>Preprocessing</em>. The new input files have the discharge of the survey, and the measurements become calibration points. Read the warnings of the build: a measurement outside of the model, or one whose elevation disagrees with the terrain model by decimeters, points to an error in the positions or in the height reference (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-checkup"><span class="std std-ref">Pre-processing checkup</span></a>).</p>
+</section>
+<section id="simulate-the-surveyed-flow">
+<span id="workflow-river-steady"></span><h3>Simulate the surveyed flow<a class="headerlink" href="#simulate-the-surveyed-flow" title="Link to this heading"></a></h3>
+<p>Submit <em>Steady 2D</em> again. The simulation is complete when inflow and outflow differ by less than the tolerance, 0.1 % by default. Every later simulation starts from this result (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-hotstarts"><span class="std std-ref">TELEMAC hotstarts</span></a>).</p>
+</section>
+<section id="add-a-3d-simulation">
+<span id="workflow-river-steady-3d"></span><h3>Add a 3D simulation<a class="headerlink" href="#add-a-3d-simulation" title="Link to this heading"></a></h3>
+<p>This step is optional. A depth-averaged model describes most river reaches well, because a river is much wider than deep. TELEMAC-3D is worth its additional computing time where the velocity profile itself matters, such as in sharp bends, at confluences and in deep pools. In shallow water, few layers fit over the depth, and the 3D result adds little. Build and submit the box <em>Steady 3D</em> (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-dry-runs"><span class="std std-ref">TELEMAC dry runs 2D/3D</span></a>).</p>
+</section>
+<section id="study-the-mesh-convergence">
+<span id="workflow-river-mesh-convergence"></span><h3>Study the mesh convergence<a class="headerlink" href="#study-the-mesh-convergence" title="Link to this heading"></a></h3>
+<p>The study repeats the steady simulation on four meshes and reports how much the results depend on the edge length (<a class="reference internal" href="../usage/mesh-convergence.html"><span class="doc">Mesh convergence</span></a>). It comes before the calibration for a reason: a coarse mesh has a numerical resistance of its own, which the calibration would compensate with a smaller roughness. If the study recommends another mesh, enter its edge lengths, build the model again and repeat the steady simulation.</p>
+</section>
+<section id="calibrate-the-model">
+<span id="workflow-river-calibration"></span><h3>Calibrate the model<a class="headerlink" href="#calibrate-the-model" title="Link to this heading"></a></h3>
+<p>Set the range of every roughness zone, then submit the box of the calibration (<a class="reference internal" href="../usage/calibration-validation.html#calibration-setup"><span class="std std-ref">Bayesian calibration &amp; validation setup</span></a>). The calibration runs the model many times and ends with a probable value and a range for every parameter. A parameter whose range did not become narrower was not informed by the measurements: report it as such, or measure in its zone.</p>
+</section>
+<section id="validate-the-model">
+<span id="workflow-river-validation"></span><h3>Validate the model<a class="headerlink" href="#validate-the-model" title="Link to this heading"></a></h3>
+<p>The validation computes another flow situation with the calibrated values and compares it with the measurements of that situation (<a class="reference internal" href="../usage/calibration-validation.html#validation-setup"><span class="std std-ref">validation</span></a>). It answers whether the roughness describes the river or only the day of the survey. Measurements held back from the calibration survey cannot answer this question, because they stem from the same flow field.</p>
+</section>
+</section>
+<section id="unsteady-hydraulics-and-floods">
+<span id="workflow-river-unsteady"></span><h2>Unsteady hydraulics and floods<a class="headerlink" href="#unsteady-hydraulics-and-floods" title="Link to this heading"></a></h2>
+<p>A roughness that was calibrated at baseflow describes the bed of the baseflow channel. In a flood, the water also flows over banks and floodplains, whose roughness the baseflow survey cannot inform. If possible, validate the model with water levels of an observed flood, such as flood marks, before using it for flood depths.</p>
+<section id="enter-the-hydrograph">
+<span id="workflow-river-hydrograph"></span><h3>Enter the hydrograph<a class="headerlink" href="#enter-the-hydrograph" title="Link to this heading"></a></h3>
+<p>Select a table with the time and the discharge of every inflow line as <em>Inflow</em> on the page <em>Liquid boundaries</em>, and build the model again (<a class="reference internal" href="../usage/case-setup.html#case-boundaries"><span class="std std-ref">Liquid boundaries</span></a>). The first discharge of the table should equal the discharge of the steady simulation, because the flood starts from its result. Use a stage-discharge relation at the outflow line, since a constant water level would hold the flood back or draw it down.</p>
+</section>
+<section id="run-the-unsteady-simulation">
+<span id="workflow-river-unsteady-run"></span><h3>Run the unsteady simulation<a class="headerlink" href="#run-the-unsteady-simulation" title="Link to this heading"></a></h3>
+<p>Submit the box <em>Unsteady 2D</em> (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-hotstarts"><span class="std std-ref">TELEMAC hotstarts</span></a>). Afterwards, verify that the water never reached the closed outline of the model at the peak of the flood. Where it did, the outline acts as a wall that the river does not have.</p>
+</section>
+<section id="run-the-flood-in-3d">
+<span id="workflow-river-unsteady-3d"></span><h3>Run the flood in 3D<a class="headerlink" href="#run-the-flood-in-3d" title="Link to this heading"></a></h3>
+<p>This step is optional. The box <em>Unsteady 3D</em> repeats the hydrograph with TELEMAC-3D.</p>
+</section>
+</section>
+<section id="water-temperature">
+<span id="workflow-river-temperature"></span><h2>Water temperature<a class="headerlink" href="#water-temperature" title="Link to this heading"></a></h2>
+<p>The simulation of the water temperature is described in <a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-temperature"><span class="std std-ref">Temperature dynamics</span></a>. Note that it needs its own survey data: the temperature of the inflow as a time series, the weather of a station near the reach, and temperature loggers inside the reach.</p>
+<section id="enter-weather-and-temperatures">
+<span id="workflow-river-temperature-data"></span><h3>Enter weather and temperatures<a class="headerlink" href="#enter-weather-and-temperatures" title="Link to this heading"></a></h3>
+<p>Tick <em>Simulate the water temperature in the unsteady run</em> on the page <em>Hydraulic simulation</em>, and select the weather series, the surface model for the shade, and the loggers with their positions. The inflow table needs a temperature column for every inflow line. Enter the offset of every clock from UTC: a wrong offset shifts the sun against the water.</p>
+</section>
+<section id="run-the-temperature-simulation">
+<span id="workflow-river-temperature-run"></span><h3>Run the temperature simulation<a class="headerlink" href="#run-the-temperature-simulation" title="Link to this heading"></a></h3>
+<p>The temperature is computed in the run <em>Unsteady 2D</em>, which ends with a comparison with the loggers. Compare the errors with those of the inflow temperature without a model, which aXqua reports beside them: a simulation is useful only if it is better.</p>
+</section>
+<section id="calibrate-the-temperature">
+<span id="workflow-river-temperature-calibration"></span><h3>Calibrate the temperature<a class="headerlink" href="#calibrate-the-temperature" title="Link to this heading"></a></h3>
+<p>This step is optional. Calibrate the flow first. Then tick <em>Calibrate the water temperature instead of the flow</em> in the box of the calibration. The sensitivity shows first which parameters the loggers can determine.</p>
+</section>
+</section>
+<section id="sediment-transport-and-morphodynamics">
+<span id="workflow-river-morphodynamics"></span><h2>Sediment transport and morphodynamics<a class="headerlink" href="#sediment-transport-and-morphodynamics" title="Link to this heading"></a></h2>
+<p>The module GAIA of TELEMAC computes the sediment transport and the change of the bed elevation (<a class="reference internal" href="../usage/morphodynamic-simulations.html#help-morphodynamics-telemac"><span class="std std-ref">TELEMAC-GAIA Setup</span></a>). The transport depends strongly on the bed shear stress, which in turn depends on the roughness. A morphodynamic simulation therefore requires calibrated hydraulics.</p>
+<section id="enter-the-sediment-data">
+<span id="workflow-river-sediment-data"></span><h3>Enter the sediment data<a class="headerlink" href="#enter-the-sediment-data" title="Link to this heading"></a></h3>
+<p>Switch on the sediment transport on the page <em>Morphodynamic simulation</em>, and enter the grain sizes and the transport formula (<a class="reference internal" href="../usage/case-setup.html#case-morphodynamics"><span class="std std-ref">Morphodynamic simulation</span></a>). The grain sizes should cover the whole bed. To calibrate the sediment transport, observations of two points in time are required, such as two bathymetric surveys before and after a flood. A change of the bed is measured only where it exceeds the combined error of both surveys.</p>
+</section>
+<section id="run-with-sediment-transport">
+<span id="workflow-river-sediment-run"></span><h3>Run with sediment transport<a class="headerlink" href="#run-with-sediment-transport" title="Link to this heading"></a></h3>
+<p>Build the model again, then submit the steady or the unsteady simulation: GAIA runs together with both. Most of the sediment moves during floods, so the unsteady simulation is usually the relevant one.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="Workflow Templates" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../usage/index.html" class="btn btn-neutral float-right" title="Usage" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Sebastian Schwindt.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

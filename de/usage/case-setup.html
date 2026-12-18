@@ -108,6 +108,17 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Workflow-Vorlagen</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Flusssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Steady Hydraulik</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Wassertemperatur</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Sedimenttransport und Morphodynamik</a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Nutzung</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">aXqua Fall Setup</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#project-settings">Projekteinstellungen</a></li>
@@ -657,6 +668,45 @@
 </pre></div>
 </div>
 <p>Die <span class="math notranslate nohighlight">\(k_s\)</span> Werte der Zonen sind Startwerte. Die Kalibrierung passt sie innerhalb der vom Benutzer festgelegten Grenzen an (<a class="reference internal" href="calibration-validation.html"><span class="doc">Kalibrierung und Validierung</span></a>).</p>
+<p id="help-roughness-estimate"><strong>Schätzung der Rauheit von Korngröße.</strong> Gibt es keine Erfahrung mit einem Flussabschnitt, so berechnet das Fenster <em>Bed roughness</em> einen Startwert. Es öffnet sich aus dem Schritt <em>Estimate the bed roughness</em> der <a class="reference internal" href="../workflows/river.html"><span class="doc">Fluss</span></a>. Der einzige Eintrag ist ein Vertreter <strong>Korngröße in Millimetern</strong>, mit den Informationen, die er ist (der mittlere Durchmesser <span class="math notranslate nohighlight">\(d_m\)</span>,:math:<cite>D_{50}</cite>,:math:<cite>D_{84}</cite> oder <span class="math notranslate nohighlight">\(D_{90}\)</span>). <em>Estimate</em> zeigt das Ergebnis mit seiner Berechnung, und <em>Enter in the case</em> setzt den gleichen Wert für alle Rauheitszonen, mit einem Bereich von 0,3 bis 1,7 mal die Schätzung für die Kalibrierung. Ein Fall ohne Rauheitszonen erhält einen Wert für das ganze Bett. Die Dateien von vorn werden als Kopien aufbewahrt, die mit <code class="docutils literal notranslate"><span class="pre">.bak</span></code> enden.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 40.0%" />
+<col style="width: 36.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Bett</p></th>
+<th class="head"><p>Rauheit</p></th>
+<th class="head"><p>Quelle</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kiesel, Kieselsteine (ab 2 mm)</p></td>
+<td><p><span class="math notranslate nohighlight">\(k_s\)</span> = 6.1 <span class="math notranslate nohighlight">\(D_{50}\)</span> = 2.8 <span class="math notranslate nohighlight">\(D_{84}\)</span> = 2.4 <span class="math notranslate nohighlight">\(D_{90}\)</span>, und 4.5 <span class="math notranslate nohighlight">\(d_m\)</span></p></td>
+<td><p>López und Barragán (2008), von natürlichen Kiesbettflüssen. Der Faktor für <span class="math notranslate nohighlight">\(d_m\)</span> wird von ihren drei Faktoren mit einem lognormalen Korngrößenverteilung.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Sand ohne Bettformen</p></td>
+<td><p><span class="math notranslate nohighlight">\(k_s\)</span> = 2.5 <span class="math notranslate nohighlight">\(D_{50}\)</span> oder 3 <span class="math notranslate nohighlight">\(D_{90}\)</span></p></td>
+<td><p>Engelund und Hansen (1967), van Rijn (1982)</p></td>
+</tr>
+<tr class="row-even"><td><p>Sand mit Rippeln oder Dünen</p></td>
+<td><p>Von der Korngröße, der Wassertiefe und der Fließgeschwindigkeit. Ripples in langsamem Wasser haben eine <span class="math notranslate nohighlight">\(k_s\)</span> von bis zu 150 <span class="math notranslate nohighlight">\(D_{50}\)</span> und Dünen von etwa 3 bis 4 % der Wassertiefe.</p></td>
+<td><p>van Rijn (2007)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Stufen und Pools und andere Formen bekannter Größe</p></td>
+<td><p>Grain roughness + <span class="math notranslate nohighlight">\(1.1\,H\,(1 - e^{-25 H/L})\)</span> for forms of the height <span class="math notranslate nohighlight">\(H\)</span> and the spacing <span class="math notranslate nohighlight">\(L\)</span></p></td>
+<td><p>van Rijn (1982)</p></td>
+</tr>
+</tbody>
+</table>
+<p>Eine gemeinsame Daumenregel von 2 bis 3 mal mittlerem Durchmesser ergibt kleinere Werte als der Faktor 4.5. Die Faktoren von López und Barragán (2008) wurden an die Gesamtresistenz der natürlichen Kiesbett Flussabschnitte angepasst. Sie enthalten daher auch den Widerstand von kleinen Formen, wie z.B. von Kieseln, die kleiner sind als eine Rechennetzzelle. Auf dem Inn Flussabschnitt KB15 mit einem <span class="math notranslate nohighlight">\(D_{84}\)</span> von 64 mm beträgt die Schätzung 0,18 m mit einem Bereich von 0,05 bis 0,31 m; die Kalibrierung mit gemessenen Geschwindigkeiten ergab 0,14 m für die Hauptgerinne.</p>
+<p><strong>Riffles, Pools und Stufen.</strong> Eine Form, die das Gelände-Modell zeigt und das Rechennetz das Wasser bereits im Modell verlangsamt. Der Widerstand an <span class="math notranslate nohighlight">\(k_s\)</span> würde ihn zweimal zählen. Formen, die länger als zehn Gerinne-Zellen sind, addieren daher nichts, was für fast jede Sequenz von Riffles und Pools gilt, deren Abstand etwa sechs Gerinnebreiten beträgt. Schritte in einem steilen Strom sind kurz und werden hinzugefügt. Ohne andere Einträge haben sie die Höhe von <span class="math notranslate nohighlight">\(D_{84}\)</span> und einen Abstand von sechs mal ihrer Höhe. Diese Annahme stimmt mit Messungen am hohen Fluss in Rio Cordon (Italien) überein, bei denen <span class="math notranslate nohighlight">\(k_s\)</span> 3,1 bis 4,2 mal <span class="math notranslate nohighlight">\(D_{84}\)</span> (aus Comiti et al. 2007 und Yochum et al. 2014) verglichen mit 3,9 in der Schätzung. Bei niedrigem Fluss hatten die gleichen Flussabschnitte Werte von 1,1 bis 2,2 mal <span class="math notranslate nohighlight">\(D_{84}\)</span>: wenn das Wasser flacher ist als die Rauheit hoch, ist eine einzelne <span class="math notranslate nohighlight">\(k_s\)</span> nur in der Nähe eines Abflusses gültig.</p>
+<p>Die gleiche Schätzung ist in der Terminal erhältlich:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>axqua roughness --grain-size 64 --size d84
+axqua roughness my-reach.axq-case --grain-size 0.4 --bed dunes --depth 2 --apply
+</pre></div>
+</div>
 </section>
 <section id="hydraulic-simulation">
 <span id="case-hydraulics"></span><h2>Hydraulische Simulation<a class="headerlink" href="#hydraulic-simulation" title="Link to this heading"></a></h2>
@@ -725,6 +775,13 @@
 </pre></div>
 </div>
 <p>Diese Simulation wird mit OpenFOAM berechnet. Alle Einträge des Blocks werden in <a class="reference internal" href="morphodynamic-simulations.html#help-morphodynamics-openfoam"><span class="std std-ref">OpenFOAM Setup</span></a> erklärt.</p>
+<p class="rubric">Referenzen</p>
+<p>Comiti, F., Mao, L., Wilcox, A., Wohl, E. E., Lenzi, M. A., 2007. Field-derived relationships for flow velocity and resistance in high-gradient streams. Journal of Hydrology 340, 48–62.</p>
+<p>Engelund, F., Hansen, E., 1967. A monograph on sediment transport in alluvial streams. Teknisk Forlag, Copenhagen.</p>
+<p>López, R., Barragán, J., 2008. Equivalent roughness of gravel-bed rivers. Journal of Hydraulic Engineering 134(6), 847–851.</p>
+<p>van Rijn, L. C., 1982. Gleichwertige Rauheit des Alluvialbettes. Journal of the Hydraulics Division 108(10), 1215–1218.</p>
+<p>van Rijn, L. C., 2007. Einheitliche Sicht auf den Sedimenttransport durch Ströme und Wellen. I: Einleitung von Bewegung, Bett Rauheit und Geschiebe Transport. Journal of Hydraulic Engineering 133(6), 649–667.</p>
+<p>Yochum, S. E., Comiti, F., Wohl, E., David, G. C. L., Mao, L., 2014. Photographic guidance for selecting flow resistance coefficients in high-gradient channels. General Technical Report RMRS-GTR-323, USDA Forest Service, Fort Collins.</p>
 </section>
 </section>
 

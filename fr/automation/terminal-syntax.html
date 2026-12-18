@@ -107,6 +107,17 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Modèles de flux de travail</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Simulations fluviales</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Hydraulique stationnaire</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Température de l’eau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="../usage/index.html">Utilisation</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../usage/case-setup.html">Configuration de aXqua cas</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#project-settings">Paramètres du projet</a></li>
@@ -520,6 +531,12 @@ axqua<span class="w"> </span>--version
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">survey</span> <span class="pre">plan</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
 <td><p>Planifiez une enquête sur le terrain dans le champ de flux de la course régulière et écrivez le dossier <code class="docutils literal notranslate"><span class="pre">survey-plan</span></code> avec les couches, cartes et fiches d’information (<a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">planificateur d’enquête</span></a>). <code class="docutils literal notranslate"><span class="pre">--kinds</span> <span class="pre">ground,airborne,kayak,temperature</span></code> sélectionne les types de sondage, <code class="docutils literal notranslate"><span class="pre">--date</span></code> et <code class="docutils literal notranslate"><span class="pre">--start</span></code> définir le jour de sondage et l’heure de début, et <code class="docutils literal notranslate"><span class="pre">--offline</span></code> plans sans regarder la météo et la couverture du réseau. <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">survey</span> <span class="pre">init</span></code> crée la couche des points d’accès, <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">survey</span> <span class="pre">info</span></code> montre les paramètres et ce que le plan utiliserait, et <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">survey</span> <span class="pre">conditions</span></code> montre le jour, la météo et la couverture réseau.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">roughness</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--grain-size</span> <span class="pre">&lt;mm&gt;</span></code></p></td>
+<td><p>Estimer le lit rugosité d’une taille des grains, avec une allocation pour les ondulations, dunes ou pas (<a class="reference internal" href="../usage/case-setup.html#help-roughness-estimate"><span class="std std-ref">Rugosité estimée</span></a>). <code class="docutils literal notranslate"><span class="pre">--apply</span></code> entre la valeur de toutes les zones de rugosité. Sans un fichier de cas, la commande ne calcule que.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">status</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
+<td><p>Afficher les étapes du workflow guidé d’un cas, qui sont faites, et lequel est le suivant (<a class="reference internal" href="../workflows/index.html#help-workflows"><span class="std std-ref">Modèles de flux de travail</span></a>). <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">list</span></code> liste les workflows, <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">start</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--workflow</span> <span class="pre">river</span></code> choisit un, et <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">set</span> <span class="pre">&lt;case-file&gt;</span></code> change les objectifs et saute les étapes.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">check-gt</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
 <td><p>Comparez les élévations des points de mesure avec le modèle de terrain.</p></td>

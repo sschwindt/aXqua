@@ -108,6 +108,17 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Modèles de flux de travail</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Simulations fluviales</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Hydraulique stationnaire</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Température de l’eau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Utilisation</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Configuration de aXqua cas</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#project-settings">Paramètres du projet</a></li>
@@ -657,6 +668,45 @@
 </pre></div>
 </div>
 <p>Les valeurs <span class="math notranslate nohighlight">\(k_s\)</span> des zones sont des valeurs de départ. Le calage les ajuste dans les limites fixées par l’utilisateur (<a class="reference internal" href="calibration-validation.html"><span class="doc">Calage et validation</span></a>).</p>
+<p id="help-roughness-estimate"><strong>Estimez la rugosité d’une taille des grains.</strong> Lorsqu’il n’existe aucune expérience avec un tronçon, la fenêtre <em>Bed roughness</em> calcule une valeur de départ. Elle s’ouvre à partir de l’étape <em>Estimate the bed roughness</em> du <a class="reference internal" href="../workflows/river.html"><span class="doc">flux de travail</span></a>. La seule entrée requise est un représentant <strong>taille des grains en millimètres</strong>, avec l’information qu’il est (diamètre moyen <span class="math notranslate nohighlight">\(d_m\)</span>, <span class="math notranslate nohighlight">\(D_{50}\)</span>, <span class="math notranslate nohighlight">\(D_{84}\)</span> ou <span class="math notranslate nohighlight">\(D_{90}\)</span>). <em>Estimate</em> montre le résultat avec son calcul, et <em>Enter in the case</em> définit la même valeur pour toutes les zones de rugosité, avec une fourchette de 0,3 à 1,7 fois l’estimation du calage. Un cas sans zones de rugosité obtient une valeur pour tout le lit. Les fichiers d’avant sont conservés comme des copies qui se terminent par <code class="docutils literal notranslate"><span class="pre">.bak</span></code>.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 40.0%" />
+<col style="width: 36.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Lit</p></th>
+<th class="head"><p>Rugosité</p></th>
+<th class="head"><p>Source</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Graveau, galets, blocs (à partir de 2 mm)</p></td>
+<td><p><span class="math notranslate nohighlight">\(k_s\)</span> = 6.1 <span class="math notranslate nohighlight">\(D_{50}\)</span> = 2.8 <span class="math notranslate nohighlight">\(D_{84}\)</span> = 2.4 <span class="math notranslate nohighlight">\(D_{90}\)</span>, et 4.5 <span class="math notranslate nohighlight">\(d_m\)</span></p></td>
+<td><p>López et Barragán (2008), des rivières de gravier naturelles. Le facteur pour <span class="math notranslate nohighlight">\(d_m\)</span> est dérivé de leurs trois facteurs avec un lognormal courbe granulométrique.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Sable sans forme de lit</p></td>
+<td><p><span class="math notranslate nohighlight">\(k_s\)</span> = 2.5 <span class="math notranslate nohighlight">\(D_{50}\)</span> ou 3 <span class="math notranslate nohighlight">\(D_{90}\)</span></p></td>
+<td><p>Engelund et Hansen (1967), van Rijn (1982)</p></td>
+</tr>
+<tr class="row-even"><td><p>Sable aux ondulations ou dunes</p></td>
+<td><p>De la taille des grains, de la hauteur d’eau et de la vitesse d’écoulement. Les ipples en eau lente ont un <span class="math notranslate nohighlight">\(k_s\)</span> allant jusqu’à 150 <span class="math notranslate nohighlight">\(D_{50}\)</span>, et des dunes d’environ 3 à 4 % de la hauteur d’eau.</p></td>
+<td><p>van Rijn (2007)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Étapes et bassins, et autres formes d’une taille connue</p></td>
+<td><p>Grain roughness + <span class="math notranslate nohighlight">\(1.1\,H\,(1 - e^{-25 H/L})\)</span> for forms of the height <span class="math notranslate nohighlight">\(H\)</span> and the spacing <span class="math notranslate nohighlight">\(L\)</span></p></td>
+<td><p>Van Rijn (1982)</p></td>
+</tr>
+</tbody>
+</table>
+<p>Une règle de pouce commune de 2 à 3 fois le diamètre moyen donne des valeurs inférieures au facteur 4.5. Les facteurs de López et de Barragán (2008) ont été adaptés à la résistance totale des tronçons de gravier naturels. Ils contiennent donc aussi la résistance de petites formes telles que des amas de galets, qui sont plus petits qu’une cellule de maillage. Sur l’Inn tronçon KB15 avec un <span class="math notranslate nohighlight">\(D_{84}\)</span> de 64 mm, l’estimation est de 0,18 m avec une plage allant de 0,05 à 0,31 m ; le calage avec vitesses mesurées a donné lieu à 0,14 m pour le chenal principal.</p>
+<p><strong>Riffles, piscines et pas.</strong> Une forme que le modèle de terrain montre et que le maillage résout ralentit déjà l’eau dans le modèle. Ajouter sa résistance à <span class="math notranslate nohighlight">\(k_s\)</span> le compterait deux fois. Les formes qui sont plus longues que dix cellules de chenal ne ajoutent donc rien, ce qui s’applique à presque toutes les séquences de truffes et de bassins, dont l’espacement est d’environ six largeurs de chenal. Les étapes dans un ruisseau escarpé sont courtes et sont ajoutées. Sans autres entrées, ils ont la hauteur de <span class="math notranslate nohighlight">\(D_{84}\)</span> et un espacement de six fois leur hauteur. Cette hypothèse est d’accord avec les mesures à débit élevé dans le Rio Cordon, Italie, où <span class="math notranslate nohighlight">\(k_s\)</span> était de 3,1 à 4,2 fois <span class="math notranslate nohighlight">\(D_{84}\)</span> (calculé à partir de Comiti et al. 2007 et Yochum et al. 2014), contre 3,9 dans l’estimation. À faible débit, les mêmes tronçons avaient des valeurs de 1,1 à 2,2 fois <span class="math notranslate nohighlight">\(D_{84}\)</span>: où l’eau est plus faible que la rugosité est élevée, un seul <span class="math notranslate nohighlight">\(k_s\)</span> est valide seulement près d’un débit.</p>
+<p>La même estimation est disponible dans le terminal:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>axqua roughness --grain-size 64 --size d84
+axqua roughness my-reach.axq-case --grain-size 0.4 --bed dunes --depth 2 --apply
+</pre></div>
+</div>
 </section>
 <section id="hydraulic-simulation">
 <span id="case-hydraulics"></span><h2>Simulation hydraulique<a class="headerlink" href="#hydraulic-simulation" title="Lien vers cette rubrique"></a></h2>
@@ -725,6 +775,13 @@
 </pre></div>
 </div>
 <p>Cette simulation est calculée avec OpenFOAM. Toutes les entrées du bloc sont expliquées à <a class="reference internal" href="morphodynamic-simulations.html#help-morphodynamics-openfoam"><span class="std std-ref">Configuration OpenFOAM</span></a>.</p>
+<p class="rubric">Références</p>
+<p>Comiti, F., Mao, L., Wilcox, A., Wohl, E. E., Lenzi, M. A., 2007. Field-derived relationships for flow velocity and resistance in high-gradient streams. Journal of Hydrology 340, 48–62.</p>
+<p>Engelund, F., Hansen, E., 1967. A monograph on sediment transport in alluvial streams. Teknisk Forlag, Copenhagen.</p>
+<p>López, R., Barragán, J., 2008. Equivalent roughness of gravel-bed rivers. Journal of Hydraulic Engineering 134(6), 847–851.</p>
+<p>Van Rijn, L. C., 1982. Rugosité équivalente de lit alluvial. Journal of the Hydraulics Division 108(10), 1215–1218.</p>
+<p>Van Rijn, L. C., 2007. Vue unifiée du transport des sédiments par les courants et les vagues. I : Lancement du mouvement, lit rugosité, et charriage transport. Journal of Hydraulic Engineering 133(6), 649-667.</p>
+<p>Yochum, S. E., Comiti, F., Wohl, E., David, G. C. L., Mao, L., 2014. Photographic guidance for selecting flow resistance coefficients in high-gradient channels. General Technical Report RMRS-GTR-323, USDA Forest Service, Fort Collins.</p>
 </section>
 </section>
 

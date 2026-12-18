@@ -107,6 +107,17 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Workflow Templates</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. River simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Steady hydraulics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Unsteady hydraulics and floods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Water temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Sediment transport and morphodynamics</a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Usage</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">aXqua case setup</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#project-settings">Project settings</a></li>
@@ -656,6 +667,45 @@
 </pre></div>
 </div>
 <p>The <span class="math notranslate nohighlight">\(k_s\)</span> values of the zones are starting values. The calibration adjusts them within the limits set by the user (<a class="reference internal" href="calibration-validation.html"><span class="doc">Calibration &amp; validation</span></a>).</p>
+<p id="help-roughness-estimate"><strong>Estimate the roughness from a grain size.</strong> Where no experience with a reach exists, the window <em>Bed roughness</em> computes a starting value. It opens from the step <em>Estimate the bed roughness</em> of the <a class="reference internal" href="../workflows/river.html"><span class="doc">river workflow</span></a>. The only required entry is a representative <strong>grain size in millimeters</strong>, with the information which one it is (the mean diameter <span class="math notranslate nohighlight">\(d_m\)</span>, <span class="math notranslate nohighlight">\(D_{50}\)</span>, <span class="math notranslate nohighlight">\(D_{84}\)</span> or <span class="math notranslate nohighlight">\(D_{90}\)</span>). <em>Estimate</em> shows the result with its calculation, and <em>Enter in the case</em> sets the same value for all roughness zones, with a range from 0.3 to 1.7 times the estimate for the calibration. A case without roughness zones gets one value for the whole bed. The files from before are kept as copies that end with <code class="docutils literal notranslate"><span class="pre">.bak</span></code>.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 40.0%" />
+<col style="width: 36.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Bed</p></th>
+<th class="head"><p>Roughness</p></th>
+<th class="head"><p>Source</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Gravel, cobbles, boulders (from 2 mm)</p></td>
+<td><p><span class="math notranslate nohighlight">\(k_s\)</span> = 6.1 <span class="math notranslate nohighlight">\(D_{50}\)</span> = 2.8 <span class="math notranslate nohighlight">\(D_{84}\)</span> = 2.4 <span class="math notranslate nohighlight">\(D_{90}\)</span>, and 4.5 <span class="math notranslate nohighlight">\(d_m\)</span></p></td>
+<td><p>López and Barragán (2008), from natural gravel-bed rivers. The factor for <span class="math notranslate nohighlight">\(d_m\)</span> is derived from their three factors with a lognormal grain size distribution.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Sand without bedforms</p></td>
+<td><p><span class="math notranslate nohighlight">\(k_s\)</span> = 2.5 <span class="math notranslate nohighlight">\(D_{50}\)</span> or 3 <span class="math notranslate nohighlight">\(D_{90}\)</span></p></td>
+<td><p>Engelund and Hansen (1967), van Rijn (1982)</p></td>
+</tr>
+<tr class="row-even"><td><p>Sand with ripples or dunes</p></td>
+<td><p>From the grain size, the water depth and the flow velocity. Ripples in slow water have a <span class="math notranslate nohighlight">\(k_s\)</span> of up to 150 <span class="math notranslate nohighlight">\(D_{50}\)</span>, and dunes of about 3 to 4 % of the water depth.</p></td>
+<td><p>van Rijn (2007)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Steps and pools, and other forms of a known size</p></td>
+<td><p>Grain roughness + <span class="math notranslate nohighlight">\(1.1\,H\,(1 - e^{-25 H/L})\)</span> for forms of the height <span class="math notranslate nohighlight">\(H\)</span> and the spacing <span class="math notranslate nohighlight">\(L\)</span></p></td>
+<td><p>van Rijn (1982)</p></td>
+</tr>
+</tbody>
+</table>
+<p>A common rule of thumb of 2 to 3 times the mean diameter yields smaller values than the factor 4.5. The factors of López and Barragán (2008) were fitted to the total resistance of natural gravel-bed reaches. They therefore also contain the resistance of small forms such as clusters of cobbles, which are smaller than a mesh cell. On the Inn reach KB15 with a <span class="math notranslate nohighlight">\(D_{84}\)</span> of 64 mm, the estimate is 0.18 m with a range from 0.05 to 0.31 m; the calibration with measured velocities resulted in 0.14 m for the main channel.</p>
+<p><strong>Riffles, pools and steps.</strong> A form that the terrain model shows and that the mesh resolves slows the water down in the model already. Adding its resistance to <span class="math notranslate nohighlight">\(k_s\)</span> would count it twice. Forms that are longer than ten channel cells therefore add nothing, which applies to almost every sequence of riffles and pools, whose spacing is about six channel widths. Steps in a steep stream are short and are added. Without other entries, they have the height of <span class="math notranslate nohighlight">\(D_{84}\)</span> and a spacing of six times their height. This assumption agrees with measurements at high flow in the Rio Cordon, Italy, where <span class="math notranslate nohighlight">\(k_s\)</span> was 3.1 to 4.2 times <span class="math notranslate nohighlight">\(D_{84}\)</span> (computed from Comiti et al. 2007 and Yochum et al. 2014), compared with 3.9 in the estimate. At low flow, the same reaches had values of 1.1 to 2.2 times <span class="math notranslate nohighlight">\(D_{84}\)</span>: where the water is shallower than the roughness is high, a single <span class="math notranslate nohighlight">\(k_s\)</span> is valid only near one discharge.</p>
+<p>The same estimate is available in the terminal:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>axqua roughness --grain-size 64 --size d84
+axqua roughness my-reach.axq-case --grain-size 0.4 --bed dunes --depth 2 --apply
+</pre></div>
+</div>
 </section>
 <section id="hydraulic-simulation">
 <span id="case-hydraulics"></span><h2>Hydraulic simulation<a class="headerlink" href="#hydraulic-simulation" title="Link to this heading"></a></h2>
@@ -724,6 +774,13 @@
 </pre></div>
 </div>
 <p>This simulation is computed with OpenFOAM. All entries of the block are explained in <a class="reference internal" href="morphodynamic-simulations.html#help-morphodynamics-openfoam"><span class="std std-ref">OpenFOAM Setup</span></a>.</p>
+<p class="rubric">References</p>
+<p>Comiti, F., Mao, L., Wilcox, A., Wohl, E. E., Lenzi, M. A., 2007. Field-derived relationships for flow velocity and resistance in high-gradient streams. Journal of Hydrology 340, 48–62.</p>
+<p>Engelund, F., Hansen, E., 1967. A monograph on sediment transport in alluvial streams. Teknisk Forlag, Copenhagen.</p>
+<p>López, R., Barragán, J., 2008. Equivalent roughness of gravel-bed rivers. Journal of Hydraulic Engineering 134(6), 847–851.</p>
+<p>van Rijn, L. C., 1982. Equivalent roughness of alluvial bed. Journal of the Hydraulics Division 108(10), 1215–1218.</p>
+<p>van Rijn, L. C., 2007. Unified view of sediment transport by currents and waves. I: Initiation of motion, bed roughness, and bed-load transport. Journal of Hydraulic Engineering 133(6), 649–667.</p>
+<p>Yochum, S. E., Comiti, F., Wohl, E., David, G. C. L., Mao, L., 2014. Photographic guidance for selecting flow resistance coefficients in high-gradient channels. General Technical Report RMRS-GTR-323, USDA Forest Service, Fort Collins.</p>
 </section>
 </section>
 
