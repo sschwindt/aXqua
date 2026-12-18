@@ -324,6 +324,9 @@ _COLUMN_ALIASES = {
     "measured_depth": "h_meas",
     # the same quantity as a FRACTION of the column, again from the surface
     "% depth": "pct_depth", "pct depth": "pct_depth", "pct_depth": "pct_depth",
+    # the point layers that pXv reads as ground truth spell the units into the names
+    "v_x_m_s": "u", "v_y_m_s": "v", "v_z_m_s": "w",
+    "meas_depth_m": "h_meas", "total_depth_m": "h",
 }
 
 

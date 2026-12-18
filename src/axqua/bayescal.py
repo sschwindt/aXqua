@@ -172,9 +172,11 @@ def build_velocity_csv(cfg: Config, *, vel_err_floor: float = campaigns.VELOCITY
         raise SystemExit(f"no 'hydraulics' tab in {cfg.ground_truth_path}; check "
                          "ground_truth.sources in case-config.yml")
     df = tables["hydraulics"].reset_index(drop=True)
-    for col in ("x", "y", "u", "v", "h"):
+    for col in ("x", "y", "u", "v"):
         if col not in df.columns:
             raise SystemExit(f"hydraulics ground truth missing '{col}' (has {list(df.columns)})")
+    if "h" not in df.columns:                    # a survey of the water surface measures no depth
+        df["h"] = np.nan
     out = campaigns.assemble_velocity_csv(
         df["x"], df["y"], df["z"] if "z" in df.columns else 0.0,
         df["u"], df["v"],
@@ -182,6 +184,7 @@ def build_velocity_csv(cfg: Config, *, vel_err_floor: float = campaigns.VELOCITY
         df["v_err"] if "v_err" in df.columns else 0.0,
         df["h"], [f"pt-{i + 1}" for i in range(len(df))],
         vel_err_floor, depth_err_floor).drop(columns="label")
+    out = with_every_target(cfg, out)
     out = _inside_the_model(cfg, out)
     out = _away_from_liquid_boundaries(cfg, out)
     if positional:
@@ -190,6 +193,23 @@ def build_velocity_csv(cfg: Config, *, vel_err_floor: float = campaigns.VELOCITY
     path.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(path, index=False)
     return path, out
+
+
+def with_every_target(cfg: Config, points: pd.DataFrame) -> pd.DataFrame:
+    """Leave out the points at which a calibrated quantity was not measured.
+
+    HydroBayesCal needs every quantity at every point. A point of a drone or kayak
+    survey has a velocity and no water depth, so it serves a calibration of the
+    velocity and not one that also has the water depth as a target.
+    """
+    needed = [c for c in (f"{q}_DATA" for q in cfg.calibration.calibration_quantities) if c in points.columns]
+    if points.empty or not needed:
+        return points
+    complete = points[needed].notna().all(axis=1)
+    if not complete.all():
+        log.warning("%d of %d measurement points are not used: %s was not measured there, and the calibration compares it at every point",
+                    int((~complete).sum()), len(points), " and ".join(c[:-len("_DATA")] for c in needed if points[c].isna().any()))
+    return points.loc[complete].reset_index(drop=True)
 
 
 def _with_positional_error(cfg: Config, points: pd.DataFrame) -> pd.DataFrame:
