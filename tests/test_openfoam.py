@@ -562,7 +562,7 @@ def test_alpha_is_the_submerged_fraction_of_each_cell():
         pass
 
     m = _M()
-    m.grid, m.z, m.n_cells = grid, z, 4
+    m.grid, m.z, m.n_cells, m.removed = grid, z, 4, None
     m.cell_column, m.cell_layer = column, layer
     m.column_wse = np.array([2.5])          # halfway through the third 1 m layer
     m.cell_bounds = ofmesh.OpenFoamMesh.cell_bounds.fget(m)
@@ -584,7 +584,7 @@ def test_a_column_that_is_dry_in_the_2d_result_starts_dry():
         pass
 
     m = _M()
-    m.grid, m.z, m.n_cells = grid, z, 8
+    m.grid, m.z, m.n_cells, m.removed = grid, z, 8, None
     m.cell_column, m.cell_layer = column, layer
     m.column_wse = np.array([2.5, 2.5])     # the dry node stands 2.5 m above this ground
     m.column_depth = np.array([2.5, 0.0])

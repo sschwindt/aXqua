@@ -887,6 +887,13 @@ def build_case(cfg, *, state=None, hotstart: str | Path | None = None,
                    "too high at the steps. Set openfoam.allow_stepped_lid to build "
                    "the case all the same; the result then says how far the lid was "
                    "from applying.") from exc
+    if of_mesh.removed is not None:
+        raise errors.MeshError(
+            "a bridge deck or the roof of a culvert reaches into the water",
+            subject="geodata.structures",
+            remedy="sediDriftFoam2 needs water columns from the bed to the water surface, so "
+                   "flow under pressure below a deck is not yet available for fine sediment. "
+                   "Choose a discharge at which the water stays below the deck.")
     notes: list[str] = []          # what a reader of the RESULT has to know
     floor = float(work.openfoam.min_water_depth)
     largest = 0.5 * float((of_mesh.z[:, -1] - of_mesh.z[:, 0]).min())

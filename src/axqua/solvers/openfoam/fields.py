@@ -185,9 +185,23 @@ def initial_velocity(of_mesh, alpha: np.ndarray, state=None) -> np.ndarray:
         return out
     if of_mesh.column_uv is None:
         return out
-    uv = np.asarray(of_mesh.column_uv, dtype=float)[of_mesh.cell_column]
+    uv = np.asarray(of_mesh.column_uv, dtype=float)
+    if getattr(of_mesh, "removed", None) is not None:
+        uv = uv * _narrowing(of_mesh, alpha)[:, None]
+    uv = uv[of_mesh.cell_column]
     out[:, :2] = np.where(np.isfinite(uv), uv, 0.0) * alpha[:, None]
     return out
+
+
+def _narrowing(of_mesh, alpha: np.ndarray) -> np.ndarray:
+    """How much faster the water of the 2D result has to flow in each column: its depth over the height of the water that a bridge deck leaves. 1 in a column without a deck."""
+    z_lo, z_hi = of_mesh.cell_bounds
+    water = np.bincount(of_mesh.cell_column, weights=alpha * (z_hi - z_lo), minlength=of_mesh.grid.n_columns)
+    cut = of_mesh.removed.any(axis=1) & (water > 0) & (of_mesh.column_depth is not None)
+    factor = np.ones(water.size)
+    if cut.any():
+        factor[cut] = np.clip(np.asarray(of_mesh.column_depth, dtype=float)[cut] / water[cut], 1.0, 3.0)
+    return factor
 
 
 def turbulence_scales(state, cfg) -> tuple[float, float, float]:

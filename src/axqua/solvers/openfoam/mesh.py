@@ -37,9 +37,8 @@ from axqua.config import Config
 from axqua.core import geodata
 from axqua.core.geodata import dataset
 from axqua.core.raster import sample_raster_at
-from axqua.core.structures import (
-    CEILING, PIPE, SOLID, apply_to_bed, load_structures, solid_footprint,
-)
+from axqua.core.structures import PIPE, SOLID, apply_to_bed, load_structures
+from axqua.solvers.openfoam import decks
 from axqua.solvers.openfoam.polymesh import PolyMesh, assemble, validate
 
 log = logging.getLogger("axqua")
@@ -356,6 +355,8 @@ class OpenFoamMesh:
     #: two-phase lid, where the surface is solved and the question does not arise.
     lid_step_median: float | None = None
     lid_step_p99: float | None = None
+    #: (n_columns, n_layers) True where a bridge deck took the cell out; `None` for a mesh of whole columns
+    removed: np.ndarray | None = None
     inlet_patches: list[str] = field(default_factory=list)
     outlet_patches: list[str] = field(default_factory=list)
     inlet_discharge: dict[str, float] = field(default_factory=dict)
@@ -400,7 +401,17 @@ class OpenFoamMesh:
         usually the thickest, so the layers above it are thinner wherever a column is
         shallow. The Courant condition sees the thinnest of them.
         """
-        return float(np.diff(self.z, axis=1).min())
+        if self.removed is None:
+            return float(np.diff(self.z, axis=1).min())
+        corners = column_corner_vertices(self.grid)
+        return float(np.diff(self.z, axis=1)[corners].min(axis=1)[~self.removed].min())
+
+    @property
+    def bed_columns(self) -> np.ndarray:
+        """The column of every bed face, in the order of the patch: all of them, unless a deck stands on the ground."""
+        if self.removed is None:
+            return np.arange(self.grid.n_columns)
+        return self.cell_column[self.polymesh.owner[self.polymesh.patch_face_ids(BED_PATCH)]]
 
     @property
     def cell_bounds(self) -> tuple[np.ndarray, np.ndarray]:
@@ -414,7 +425,10 @@ class OpenFoamMesh:
         corners = column_corner_vertices(self.grid)
         z_corner = self.z[corners]                       # (n_columns, 4, n_layers+1)
         level = z_corner.mean(axis=1)                    # (n_columns, n_layers+1)
-        return level[:, :-1].ravel(), level[:, 1:].ravel()
+        low, high = level[:, :-1], level[:, 1:]
+        if self.removed is None:
+            return low.ravel(), high.ravel()
+        return low[self.cell_column, self.cell_layer], high[self.cell_column, self.cell_layer]
 
 
 def column_corner_vertices(grid: PlanGrid) -> np.ndarray:
@@ -437,20 +451,31 @@ def _levels_to_points(grid: PlanGrid, z: np.ndarray) -> np.ndarray:
     return np.column_stack([xy, z.ravel()])
 
 
+def vertex_levels(bed: np.ndarray, lid: np.ndarray, n_layers: int, *, bed_layer: float | None = None,
+                  expansion: float = 1.0, min_height: float = 0.05) -> np.ndarray:
+    """The elevations of the levels at every plan vertex, ``(NV, n_layers + 1)``."""
+    height = np.maximum(lid - bed, min_height)
+    s = sigma_levels(height, n_layers, bed_layer=bed_layer, expansion=expansion)
+    return bed[:, None] + height[:, None] * s
+
+
 def extrude(grid: PlanGrid, bed: np.ndarray, lid: np.ndarray, n_layers: int, *,
             bed_layer: float | None = None, expansion: float = 1.0,
-            min_height: float = 0.05) -> tuple[PolyMesh, np.ndarray, np.ndarray,
-                                               np.ndarray, np.ndarray, dict]:
+            min_height: float = 0.05, levels: np.ndarray | None = None
+            ) -> tuple[PolyMesh, np.ndarray, np.ndarray,
+                       np.ndarray, np.ndarray, dict]:
     """Extrude *grid* between the per-vertex *bed* and *lid* into a hex mesh.
+
+    *levels* are the elevations of the levels at every vertex where they are not the
+    ordinary ones (:func:`vertex_levels`), as beside a bridge deck.
 
     Returns ``(polymesh, z, cell_centres, cell_column, cell_layer, side_faces)``
     where ``side_faces`` maps each exposed lateral face group to the arrays the
     patch classifier needs.
     """
     nk = n_layers + 1
-    height = np.maximum(lid - bed, min_height)
-    s = sigma_levels(height, n_layers, bed_layer=bed_layer, expansion=expansion)
-    z = bed[:, None] + height[:, None] * s
+    z = levels if levels is not None else vertex_levels(
+        bed, lid, n_layers, bed_layer=bed_layer, expansion=expansion, min_height=min_height)
     points = _levels_to_points(grid, z)
 
     corners = column_corner_vertices(grid)          # (nc, 4)
@@ -1106,7 +1131,8 @@ def build_mesh(cfg: Config, *, state=None, dem: str | Path | None = None,
     notes.append(f"footprint: {how}")
 
     structures = load_structures(cfg)
-    blocked = solid_footprint(structures)
+    # a pier or an abutment under a deck ends at the deck: it is closed with it
+    blocked = decks.solids_under(structures)[0]
     dry_footprint = None
     if rigid and state is not None:
         # Water only: a dry column has no water column to mesh, and keeping it would
@@ -1131,11 +1157,11 @@ def build_mesh(cfg: Config, *, state=None, dem: str | Path | None = None,
     if n_solid:
         notes.append(f"{n_solid} solid structure(s) removed from the domain: their "
                      "sides become no-slip walls from bed to lid")
-    left_out = [s.name for s in structures if s.mode in (CEILING, PIPE)]
+    left_out = [s.name for s in structures if s.mode == PIPE]
     if left_out:
         notes.append(f"left out: {', '.join(left_out)}. The OpenFOAM model does not represent "
-                     "a bridge deck or a culvert yet, so the result holds only while the water "
-                     "stays below the deck and the culvert conveys nothing")
+                     "a culvert that is drawn as a line, so the result holds only while the culvert "
+                     "conveys nothing. Draw a culvert wider than two cells as walls and a roof")
         log.warning("%s", notes[-1])
 
     angle = flow_angle(cfg) if of.align_to_flow else 0.0
@@ -1239,6 +1265,10 @@ def build_mesh(cfg: Config, *, state=None, dem: str | Path | None = None,
             notes.append(message)
             log.warning("%s", message)
 
+    # ---- bridge decks and culvert roofs -------------------------------------
+    roofs, lid = decks.place(structures, grid, bed, lid,
+                             freeboard=None if rigid else freeboard, floor=floor, notes=notes)
+
     # ---- bed layer sized against the roughness ------------------------------
     bed_ks = _roughness_at(cfg, grid.cell_xy)
     bed_layer = of.bed_layer_height
@@ -1275,10 +1305,30 @@ def build_mesh(cfg: Config, *, state=None, dem: str | Path | None = None,
 
     n_layers = resolve_layers(cfg, bed_ks, np.maximum(lid - bed, floor), notes=notes)
 
+    if decks.layers_needed(roofs) > n_layers:
+        notes.append(f"{n_layers} layers raised to {decks.layers_needed(roofs)}: the opening "
+                     "below a deck, the deck and the water above it need layers of their own")
+        n_layers = decks.layers_needed(roofs)
+    levels = vertex_levels(bed, lid, n_layers, bed_layer=bed_layer,
+                           expansion=of.layer_expansion, min_height=floor)
+    cut = decks.cut(roofs, grid, bed, lid, levels, bed_layer=bed_layer,
+                    expansion=of.layer_expansion, floor=floor, notes=notes) if roofs else None
+
     (points, internal, (bed_quads, bed_owner), (top_quads, top_owner), sides,
      z, cell_centres, cell_column, cell_layer) = extrude(
-        grid, bed, lid, n_layers, bed_layer=bed_layer,
-        expansion=of.layer_expansion, min_height=floor)
+        grid, bed, lid, n_layers, levels=cut.levels if cut else levels)
+    deck_quads, deck_owner, removed = None, None, None
+    if cut is not None:
+        (points, internal, (bed_quads, bed_owner), (top_quads, top_owner), sides,
+         (deck_quads, deck_owner), kept, lost, cell_column, cell_layer, cell_centres
+         ) = decks.take_out(cut.removed, points, internal, (bed_quads, bed_owner),
+                            (top_quads, top_owner), sides, cell_column, cell_layer, cell_centres)
+        removed = ~kept.reshape(grid.n_columns, n_layers)
+        if lost:
+            notes.append(f"{lost:,} cells have no connection to the rest of the model beside a "
+                         "deck and are left out")
+        if bed_ks is not None:
+            bed_ks = bed_ks[cell_column[bed_owner]]
 
     liquid_tolerance = liquid_line_tolerance(cfg, grid.dx)
     lines_without_patch: list[str] = []
@@ -1320,9 +1370,12 @@ def build_mesh(cfg: Config, *, state=None, dem: str | Path | None = None,
     # face can stand up to that far from the solid it bounds.
     edge, on_structure = split_structure_sides(sides["midpoint"], banks, blocked, dx)
     boundary.append((BANKS_PATCH, "wall", sides["owner"][edge], sides["quads"][edge]))
+    if on_structure.any() or cut is not None:
+        owners, quads = sides["owner"][on_structure], sides["quads"][on_structure]
+        if cut is not None:
+            owners, quads = np.concatenate([owners, deck_owner]), np.concatenate([quads, deck_quads])
+        boundary.append((STRUCTURES_PATCH, "wall", owners, quads))
     if on_structure.any():
-        boundary.append((STRUCTURES_PATCH, "wall",
-                         sides["owner"][on_structure], sides["quads"][on_structure]))
         notes.append(
             f"{int(on_structure.sum()):,} lateral faces bound a solid structure and "
             f"are patched as '{STRUCTURES_PATCH}', apart from the {int(edge.sum()):,} "
@@ -1356,13 +1409,13 @@ def build_mesh(cfg: Config, *, state=None, dem: str | Path | None = None,
         cell_centres=cell_centres, cell_column=cell_column, cell_layer=cell_layer,
         column_bed=column_bed, column_wse=column_wse, column_depth=column_depth,
         column_uv=column_uv, bed_ks=bed_ks,
-        rigid_lid=rigid,
+        rigid_lid=rigid, removed=removed,
         lid_step_median=lid_step_median, lid_step_p99=lid_step_p99,
         inlet_patches=[n for n in liquid_names if n.startswith(INLET_PREFIX)],
         outlet_patches=[n for n in liquid_names if n.startswith(OUTLET_PREFIX)],
         inlet_discharge=discharges, notes=notes, liquid_tolerance=liquid_tolerance,
         lines_without_patch=lines_without_patch,
     )
-    log.info("OpenFOAM mesh: %d cells (%d columns x %d layers), %d faces",
+    log.info("OpenFOAM mesh: %d cells (%d columns x up to %d layers), %d faces",
              mesh.n_cells, grid.n_columns, n_layers, mesh.n_faces)
     return result

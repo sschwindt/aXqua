@@ -391,7 +391,8 @@ def _assess_wall_function(of_mesh, report: MeshReport, *, state,
     from axqua.solvers.openfoam.mesh import column_corner_vertices
 
     corners = column_corner_vertices(of_mesh.grid)
-    first = of_mesh.first_layer_height[corners].mean(axis=1)   # per column [m]
+    columns = of_mesh.bed_columns                   # the column of each bed face
+    first = of_mesh.first_layer_height[corners].mean(axis=1)[columns]   # per bed face [m]
     report.n_bed_faces = int(first.size)
     report.bed_layer_min = float(first.min())
     report.bed_layer_median = float(np.median(first))
@@ -404,7 +405,7 @@ def _assess_wall_function(of_mesh, report: MeshReport, *, state,
     # vegetation ks (isar: 0.5 m) under no water at all; counting it would report a
     # wall-function failure that has no bearing on the flow, and would drown the
     # places where it does matter.
-    wet = (of_mesh.column_depth > 0.0) if of_mesh.column_depth is not None \
+    wet = (of_mesh.column_depth[columns] > 0.0) if of_mesh.column_depth is not None \
         else np.ones(ks.shape, dtype=bool)
     if not wet.any():
         wet = np.ones(ks.shape, dtype=bool)
