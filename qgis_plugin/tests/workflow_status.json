@@ -55,6 +55,7 @@
       "target": "geodata",
       "label": "Open the case settings"
      },
+     "jobs": [],
      "waits_for": [],
      "label": "workflow-river-geodata"
     },
@@ -70,6 +71,7 @@
       "target": "roughness-estimate",
       "label": "Estimate the roughness..."
      },
+     "jobs": [],
      "waits_for": [],
      "label": "workflow-river-roughness"
     },
@@ -85,6 +87,7 @@
       "target": "boundaries",
       "label": "Open the liquid boundaries"
      },
+     "jobs": [],
      "waits_for": [],
      "label": "workflow-river-baseflow"
     },
@@ -100,6 +103,9 @@
       "target": "preprocessing",
       "label": "Go to Preprocessing"
      },
+     "jobs": [
+      "preprocessing"
+     ],
      "waits_for": [
       "Draw the geodata layers",
       "Set the baseflow discharge"
@@ -118,6 +124,9 @@
       "target": "hydraulics-telemac",
       "label": "Go to the simulations"
      },
+     "jobs": [
+      "steady"
+     ],
      "waits_for": [
       "Build the model"
      ],
@@ -135,6 +144,7 @@
       "target": "survey-planner",
       "label": "Open the survey planner"
      },
+     "jobs": [],
      "waits_for": [
       "Run a basic steady simulation"
      ],
@@ -152,6 +162,7 @@
       "target": "",
       "label": ""
      },
+     "jobs": [],
      "waits_for": [
       "Plan the survey"
      ],
@@ -169,6 +180,7 @@
       "target": "ground_truth",
       "label": "Open the measurements"
      },
+     "jobs": [],
      "waits_for": [
       "Run the survey"
      ],
@@ -195,6 +207,7 @@
       "target": "boundaries",
       "label": "Open the liquid boundaries"
      },
+     "jobs": [],
      "waits_for": [
       "Enter the measurements"
      ],
@@ -212,6 +225,9 @@
       "target": "preprocessing",
       "label": "Go to Preprocessing"
      },
+     "jobs": [
+      "preprocessing"
+     ],
      "waits_for": [
       "Draw the geodata layers",
       "Set the discharge of the survey"
@@ -230,6 +246,9 @@
       "target": "hydraulics-telemac",
       "label": "Go to the simulations"
      },
+     "jobs": [
+      "steady"
+     ],
      "waits_for": [
       "Build the model for the surveyed flow"
      ],
@@ -247,6 +266,10 @@
       "target": "hydraulics-telemac",
       "label": "Go to the simulations"
      },
+     "jobs": [
+      "build-3d",
+      "steady-3d"
+     ],
      "waits_for": [
       "Simulate the surveyed flow"
      ],
@@ -264,6 +287,9 @@
       "target": "hydraulics-mesh",
       "label": "Go to the mesh study"
      },
+     "jobs": [
+      "mesh-convergence"
+     ],
      "waits_for": [
       "Simulate the surveyed flow"
      ],
@@ -281,6 +307,10 @@
       "target": "calibration",
       "label": "Go to the calibration"
      },
+     "jobs": [
+      "calibration",
+      "calibration-multiflow"
+     ],
      "waits_for": [
       "Enter the measurements",
       "Study the mesh convergence"
@@ -299,6 +329,9 @@
       "target": "calibration",
       "label": "Go to the validation"
      },
+     "jobs": [
+      "validation"
+     ],
      "waits_for": [
       "Calibrate the model"
      ],
@@ -325,6 +358,7 @@
       "target": "boundaries",
       "label": "Open the liquid boundaries"
      },
+     "jobs": [],
      "waits_for": [],
      "label": "workflow-river-hydrograph"
     },
@@ -340,6 +374,9 @@
       "target": "hydraulics-telemac",
       "label": "Go to the simulations"
      },
+     "jobs": [
+      "unsteady"
+     ],
      "waits_for": [
       "Simulate the surveyed flow",
       "Enter the hydrograph"
@@ -358,6 +395,9 @@
       "target": "hydraulics-telemac",
       "label": "Go to the simulations"
      },
+     "jobs": [
+      "unsteady"
+     ],
      "waits_for": [
       "Run the unsteady simulation"
      ],
@@ -384,6 +424,7 @@
       "target": "heat",
       "label": "Open the water temperature"
      },
+     "jobs": [],
      "waits_for": [],
      "label": "workflow-river-temperature-data"
     },
@@ -399,6 +440,9 @@
       "target": "hydraulics-telemac",
       "label": "Go to the simulations"
      },
+     "jobs": [
+      "unsteady"
+     ],
      "waits_for": [
       "Simulate the surveyed flow",
       "Enter weather and temperatures"
@@ -417,6 +461,9 @@
       "target": "calibration",
       "label": "Go to the calibration"
      },
+     "jobs": [
+      "calibration"
+     ],
      "waits_for": [
       "Run the temperature simulation"
      ],
@@ -443,6 +490,7 @@
       "target": "morphodynamics",
       "label": "Open the morphodynamics"
      },
+     "jobs": [],
      "waits_for": [],
      "label": "workflow-river-sediment-data"
     },
@@ -458,6 +506,10 @@
       "target": "hydraulics-morphodynamics",
       "label": "Go to the morphodynamics"
      },
+     "jobs": [
+      "steady",
+      "unsteady"
+     ],
      "waits_for": [
       "Simulate the surveyed flow",
       "Enter the sediment data"

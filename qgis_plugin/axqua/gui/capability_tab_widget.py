@@ -81,6 +81,7 @@ class CapabilityTab(QWidget):
         self.ctx = context
         self._fields: dict[str, QWidget] = {}          # options of the run
         self._build_fields: dict[str, QWidget] = {}    # options of a build of its own
+        self._options_of: tuple = ()                   # the kinds of jobs and the case they belong to
         self._build()
         self.apply(view)
 
@@ -147,6 +148,12 @@ class CapabilityTab(QWidget):
         The build of the OpenFOAM model has one, *Use TELEMAC warm-up*. Only the options
         of the run were shown, so that check box did not exist in the plugin.
         """
+        # The case is read again whenever one of its jobs ends. The same options of the same
+        # case stay as they are then, because somebody may be setting them.
+        wanted = (kind, build_kind, getattr(getattr(self.ctx, "project", None), "active_case", ""))
+        if wanted == self._options_of:
+            return
+        self._options_of = wanted
         while self.options_form.rowCount():
             self.options_form.removeRow(0)
         self._fields, self._build_fields = {}, {}

@@ -394,6 +394,23 @@ def test_a_build_lands_in_the_case_folders_where_the_run_looks_for_it(
     assert captured["model_dir"] == original
 
 
+def test_the_status_of_a_build_names_its_stage(fake_case, fake_backend):
+    """The progress of a build stood at 0/5 from its first to its last second (2026-12-19)."""
+    from axqua.logsetup import log_step
+
+    seen = []
+
+    def build(cfg, capability=None, *, ctx=None, **kw):
+        for number, name in ((1, "clip DEM(s)"), (2, "generate mesh")):
+            with log_step(f"stage {number}/5: {name}"):
+                progress = read_status(ctx.job_dir).progress      # already written while the stage runs
+                seen.append((progress.step, progress.n_steps, progress.step_name))
+    fake_backend.build = build
+
+    assert executor.execute(_create(fake_case, JobKind.PREPROCESSING)) == 0
+    assert seen == [(1, 5, "clip DEM(s)"), (2, 5, "generate mesh")]
+
+
 def test_a_build_can_still_be_kept_in_its_own_job_directory(fake_case, fake_backend):
     """``--workspace job``: a self-contained build, for a run that names it."""
     captured = {}

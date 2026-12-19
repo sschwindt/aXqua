@@ -244,3 +244,72 @@ def test_without_a_case_the_window_does_not_open(panel):
     panel.ctx.project.remove_case(panel.ctx.project.active_case_path())
     assert panel.open_workflow("river") is None
     assert panel.current_section()[0] == "case" and panel.iface.bar.messages
+
+
+# -- the jobs of the steps --------------------------------------------------------------
+
+
+def job(panel, kind, state, number=1, **status):
+    """A job of the active case, as ``axqua list`` names it and with its own ``status.json``."""
+    case = panel.ctx.project.active_case_path()
+    root = Path(case).parent / f"job-{number}"
+    root.mkdir(exist_ok=True)
+    (root / "status.json").write_text(json.dumps({"state": state, **status}), encoding="utf-8")
+    return {"job_id": root.name, "root": str(root), "kind": kind, "case_name": "reach", "source_config": str(case), "state": state}
+
+
+def prepared(panel):
+    """The window of a case that can be built: everything before the first build is done."""
+    window = panel.open_workflow("river")
+    client = panel.ctx.client
+    for key in ("geodata", "roughness", "baseflow"):
+        client.step(key)["state"] = "done"
+    client.step("build").update(state="open", waits_for=[])
+    client.step("basic-run")["waits_for"] = [client.step("build")["title"]]
+    client.answer["next"] = "build"
+    window.refresh()
+    return window
+
+
+def test_a_step_is_running_while_its_job_runs_and_the_next_one_is_queued(panel):
+    window = prepared(panel)
+    assert window._items["build"].text(1) == "next"
+    panel.jobs_tab._rows_arrived([job(panel, "steady", "QUEUED", 2), job(panel, "preprocessing", "RUNNING", progress={"kind": "preprocessing", "step": 2, "n_steps": 5, "step_name": "mesh"})])
+    assert window._items["build"].text(1) == "running" and window.waits.text() == "Running: 2/5 mesh"
+    assert window._items["basic-run"].text(1) == "queued"
+    assert window._items["model"].text(1) == "waiting"            # the second build is another step
+    other = job(panel, "preprocessing", "RUNNING")
+    panel.jobs_tab._rows_arrived([{**other, "source_config": "/another/reach.axq-case"}])
+    assert window._items["build"].text(1) == "next"
+
+
+def test_the_case_is_read_again_when_one_of_its_jobs_ends(panel, monkeypatch):
+    window = prepared(panel)
+    read = []
+    monkeypatch.setattr(panel, "refresh_case", lambda: read.append(1))
+    panel.jobs_tab._rows_arrived([job(panel, "preprocessing", "RUNNING")])
+    assert not read
+    job(panel, "preprocessing", "FAILED")
+    panel.jobs_tab.table_model.get("job-1")._mtime = 0.0
+    panel.jobs_tab._tick()
+    assert read == [1]
+    assert window._items["build"].text(1) == "next, failed" and "View logs" in window.waits.text()
+    panel.jobs_tab._rows_arrived([job(panel, "preprocessing", "FAILED")])
+    assert read == [1]                                            # it ended once
+    panel.jobs_tab._rows_arrived([job(panel, "preprocessing", "COMPLETED", 3), job(panel, "preprocessing", "FAILED")])
+    assert window._items["build"].text(1) == "next"               # a later job did it
+
+
+def test_options_survive_a_refresh_of_the_same_case(panel):
+    from axqua_plugin.gui.capability_tab_widget import CapabilityTab
+    from axqua_plugin.gui.capability_tabs import CapabilityView
+
+    view = CapabilityView(name="steady2d", solver="telemac", implemented="yes", configured=True, built=True, run=False)
+    tab = CapabilityTab(view, panel.ctx)
+    key, field = next(iter(tab._fields.items()))
+    tab.apply(view)
+    assert tab._fields[key] is field
+    panel.ctx.project.active_case = "other.axq-case"
+    tab.apply(view)
+    assert tab._fields[key] is not field
+    tab.deleteLater()

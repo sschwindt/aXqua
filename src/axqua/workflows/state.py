@@ -240,7 +240,7 @@ def status(cfg, case: str | Path, choices: Choices | None = None) -> dict:
                 count += state == "done"
                 if not following and state == "open":
                     following = step.key
-            rows.append({"key": step.key, "title": step.title, "text": step.text, "state": state, "optional": step.optional, "confirmable": not step.done, "action": step.action.as_dict(),
+            rows.append({"key": step.key, "title": step.title, "text": step.text, "state": state, "optional": step.optional, "confirmable": not step.done, "action": step.action.as_dict(), "jobs": list(step.jobs),
                          "waits_for": [workflow.step(key).title for key in step.needs if states.get(key) in ("open", "waiting")] if state == "waiting" else [], "label": workflow.label(step)})
         phases.append({"key": phase.key, "title": phase.title, "text": phase.text, "goal": phase.goal, "active": active, "steps": rows})
     return {"workflow": workflow.as_dict(), "choices": choices.as_dict(), "phases": phases, "next": following, "done": count, "total": total}

@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import time
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
@@ -344,7 +345,7 @@ def _run(jd: JobDir, *, sink: Any = None) -> int:
             log.info("running %s.%s for %s", spec.solver, meta.verb, spec.kind.value)
             kwargs = _with_processes(spec, spec.options.as_kwargs())
             kwargs.update(_pre_step(spec, cfg, ctx))
-            with _surfaced(manifest):
+            with _surfaced(manifest), _stages_of_the_build(spec, status_sink):
                 artifacts = verb(cfg, meta.capability, ctx=ctx, **kwargs)
             cancel.check()
 
@@ -411,18 +412,45 @@ class _Collector(logging.Handler):
             found.append(text)
 
 
+class _StageReader(logging.Handler):
+    """Writes the stage a build has started into the status of its job. The pipeline names its stages in the log only."""
+
+    STAGE = re.compile(r"START\s+stage (\d+)/(\d+): (.+)")
+
+    def __init__(self, sink: events.StatusFileSink) -> None:
+        super().__init__(level=logging.INFO)
+        self.sink = sink
+
+    def emit(self, record: logging.LogRecord) -> None:
+        try:
+            found = self.STAGE.match(record.getMessage())
+            if found:
+                self.sink.progress(step=int(found[1]), n_steps=int(found[2]), step_name=found[3])
+                self.sink.state_changed()           # written now: the next stage may take minutes
+        except Exception:                           # noqa: BLE001 - never break a job
+            return
+
+
 @contextmanager
-def _surfaced(manifest: results.ResultManifest):
-    """Put the warnings of :data:`SURFACED_LOGGERS` into *manifest* while the block runs."""
-    collector = _Collector(manifest)
-    loggers = [logging.getLogger(name) for name in SURFACED_LOGGERS]
+def _listening(handler: logging.Handler, names):
+    loggers = [logging.getLogger(name) for name in names]
     for one in loggers:
-        one.addHandler(collector)
+        one.addHandler(handler)
     try:
         yield
     finally:
         for one in loggers:
-            one.removeHandler(collector)
+            one.removeHandler(handler)
+
+
+def _surfaced(manifest: results.ResultManifest):
+    """Put the warnings of :data:`SURFACED_LOGGERS` into *manifest* while the block runs."""
+    return _listening(_Collector(manifest), SURFACED_LOGGERS)
+
+
+def _stages_of_the_build(spec: JobSpec, sink: events.StatusFileSink):
+    """Only for a build of its own: a study builds one model per mesh and counts its meshes."""
+    return _listening(_StageReader(sink), ("axqua",) if spec.kind is JobKind.PREPROCESSING else ())
 
 
 def _with_processes(spec: JobSpec, options: dict[str, Any]) -> dict[str, Any]:

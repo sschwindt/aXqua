@@ -253,6 +253,7 @@ class AxquaDock(QDockWidget):
         jobs_layout = QVBoxLayout(jobs_box)
         jobs_layout.setContentsMargins(2, 2, 2, 2)
         self.jobs_tab = JobsWidget(self.ctx)
+        self.jobs_tab.changed.connect(self._jobs_changed)
         jobs_layout.addWidget(self.jobs_tab)
         splitter.addWidget(jobs_box)
         splitter.setStretchFactor(0, 3)
@@ -589,6 +590,15 @@ class AxquaDock(QDockWidget):
     def job_submitted(self, job_id: str) -> None:
         # The job list is below every tab, so there is nowhere to switch to.
         self.jobs_tab.refresh()
+
+    def _jobs_changed(self, ended: list) -> None:
+        """Read the active case again when one of its jobs has ended: what is built and what has results is different now."""
+        case = self.ctx.project.active_case_path()
+        if any(job.belongs_to(case) for job in ended):
+            self.refresh_case()
+        window = self.workflow_window
+        if window is not None and not is_deleted(window) and window.isVisible():
+            window.show_jobs()
 
     def load_latest_results(self, kind: str) -> None:
         """Load the newest completed job of *kind* for the active case."""

@@ -17,6 +17,7 @@ from qgis.PyQt.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QLabel, QProgr
                                  QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from ..compat import USER_ROLE, enum_value
+from ..core.job_model import step_jobs
 from ..core.runner_client import user_text
 from ..core.tasks import run_async
 from . import help as help_pages
@@ -53,6 +54,7 @@ class WorkflowWindow(QDialog):
         self.data: dict = {}
         self._steps: dict[str, dict] = {}
         self._items: dict[str, QTreeWidgetItem] = {}
+        self._jobs: dict = {}                     # step -> its job that runs, waits or has failed
         self._filling = False
         self._busy = False
         self._again = False
@@ -217,6 +219,7 @@ class WorkflowWindow(QDialog):
         self.tree.blockSignals(True)
         self.tree.clear()
         self._steps, self._items = {}, {}
+        self._jobs = self._step_jobs()
         for phase in self.data["phases"]:
             if not phase["active"]:
                 continue
@@ -228,8 +231,7 @@ class WorkflowWindow(QDialog):
             self.tree.addTopLevelItem(top)
             for step in phase["steps"]:
                 is_next = step["key"] == self.data.get("next")
-                words = ["next" if is_next else STATE_TEXT.get(step["state"], step["state"]), "optional" if step["optional"] and step["state"] != "done" else ""]
-                item = QTreeWidgetItem([step["title"], ", ".join(word for word in words if word)])
+                item = QTreeWidgetItem([step["title"], self._state_text(step)])
                 item.setData(0, USER_ROLE, step["key"])
                 if is_next:
                     item_font = item.font(0)
@@ -245,6 +247,41 @@ class WorkflowWindow(QDialog):
         self.tree.resizeColumnToContents(0)
         self.tree.blockSignals(False)
 
+    def _step_jobs(self) -> dict:
+        return step_jobs(self.data.get("phases") or [], self.ctx.dock.jobs_tab.table_model, self.case)
+
+    def _state_text(self, step: dict) -> str:
+        """What stands behind a step: the state of its files or, while a job does the step, that of the job."""
+        job = self._jobs.get(step["key"])
+        if job is not None and job.is_active:
+            return "running" if job.state in ("RUNNING", "POSTPROCESSING") else "queued"
+        words = ["next" if step["key"] == self.data.get("next") else STATE_TEXT.get(step["state"], step["state"]), "failed" if job is not None else "",
+                 "optional" if step["optional"] and step["state"] != "done" else ""]
+        return ", ".join(word for word in words if word)
+
+    def show_jobs(self) -> None:
+        """Show which steps run, without asking axqua: a job has moved on."""
+        if not self.data:
+            return
+        self._jobs = self._step_jobs()
+        for key, item in self._items.items():
+            item.setText(1, self._state_text(self._steps[key]))
+        self._show_waits()
+
+    def _show_waits(self) -> None:
+        """The line below the text of a step: its job, or the steps that come first."""
+        step = self.current_step()
+        job = self._jobs.get(step["key"]) if step else None
+        text = ""
+        if job is not None and job.is_active:
+            text = f"{self._state_text(step).capitalize()}: {job.progress_text}".rstrip(": ")
+        elif job is not None:
+            text = "The last job of this step failed. Select it in the job list and click View logs."
+        elif step and step["waits_for"]:
+            text = "First: " + ", ".join(step["waits_for"])
+        self.waits.setText(text)
+        self.waits.setVisible(bool(text))
+
     def current_step(self) -> dict | None:
         item = self.tree.currentItem()
         return self._steps.get(item.data(0, USER_ROLE)) if item is not None else None
@@ -253,9 +290,7 @@ class WorkflowWindow(QDialog):
         step = self.current_step()
         self.step_title.setText(step["title"] if step else "Select a step")
         self.step_text.setHtml(f"<p>{to_html(step['text'])}</p>" if step else "")
-        waits = step["waits_for"] if step else []
-        self.waits.setText("First: " + ", ".join(waits) if waits else "")
-        self.waits.setVisible(bool(waits))
+        self._show_waits()
         action = (step or {}).get("action") or {}
         self.action_button.setText(action.get("label") or "")
         self.action_button.setVisible(action.get("kind", "none") != "none")

@@ -2,7 +2,7 @@
 
 Five workflows by the user's design of 2026-12-11 (I rivers, II rivers with hydraulic structures, III reservoirs and lakes, IV catchments, V ecohydraulics), implemented one after the other and released one by one. `Workflow.available` is whether it has phases; one without is listed as "not yet available" in the menu, in `axqua workflow list` and on `docs/workflows/index.rst`.
 
-- `model.py`: `Workflow` > `Phase` > `Step` > `Action`, frozen. A phase that is a `goal` counts only where the user chose it. `Step.needs` names earlier steps only (pinned). A `before_data` step prepares a survey.
+- `model.py`: `Workflow` > `Phase` > `Step` > `Action`, frozen. A phase that is a `goal` counts only where the user chose it. `Step.needs` names earlier steps only (pinned). A `before_data` step prepares a survey. `Step.jobs` are the kinds of jobs that do the step (pinned: every step with the action `tab` has them), for the state *running* in the plugin.
 - `catalog.py`: the definition, data only. The texts are for the plugin: button and tab names between single asterisks, no reST.
 - `state.py`: `TESTS` (`name -> predicate on the config`) recognizes finished steps by the files of the case; `evaluate` puts them together with the `Choices` of the user, which are the only thing stored (`<sim_dir>/workflow-<case file>.json`).
 

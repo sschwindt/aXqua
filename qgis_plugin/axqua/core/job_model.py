@@ -3,7 +3,8 @@
 A naive timer over a scratch volume with hundreds of jobs becomes its own performance
 problem, so the policy is explicit (plan §18):
 
-* **Poll only what is visible and not terminal.** A COMPLETED job never changes again.
+* **Poll only what is not terminal.** A COMPLETED job never changes again. Whether the row
+  is on screen does not matter: the end of a job also changes the tabs and the workflow.
 * **Stat before parse.** Compare ``status.json``'s mtime and skip the read when it has
   not moved. This is the single biggest saving, because most polls find nothing new -
   a solver that writes status every two seconds is still idle from the dashboard's point
@@ -22,6 +23,7 @@ every mutation.
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -68,6 +70,8 @@ class Job:
     kind: str = ""
     solver: str = ""
     case_name: str = ""
+    #: The case file the job was submitted with.
+    source: str = ""
     state: str = "QUEUED"
     created: str = ""
     updated: str = ""
@@ -85,6 +89,10 @@ class Job:
     @property
     def is_active(self) -> bool:
         return self.state in ACTIVE_STATES
+
+    def belongs_to(self, case: str | Path | None) -> bool:
+        """Whether the job was submitted with the case file *case*."""
+        return bool(case and self.source) and os.path.realpath(self.source) == os.path.realpath(case)
 
     @property
     def status_path(self) -> Path:
@@ -132,7 +140,7 @@ class Job:
                 text += f", {p['flow']}" + (f" ({k}/{n})" if k and n else "")
             return text + (f"  best {best:.4g}" if best is not None else "")
         if kind == "preprocessing":
-            return f"{p.get('step_name') or ''} {p.get('step', 0)}/{p.get('n_steps', 5)}"
+            return f"{p.get('step', 0)}/{p.get('n_steps', 5)} {p.get('step_name') or ''}".strip()
         if kind == "openfoam_build":
             cells = _number(p.get("cells"))
             if cells:
@@ -163,6 +171,7 @@ class Job:
             kind=str(row.get("kind") or ""),
             solver=str(row.get("solver") or ""),
             case_name=str(row.get("case_name") or ""),
+            source=str(row.get("source_config") or ""),
             state=str(row.get("state") or "QUEUED"),
             created=str(row.get("created") or ""),
             updated=str(row.get("updated") or ""),
@@ -204,6 +213,29 @@ class Job:
             # the job as broken here would be wrong and alarming.
             return False
         return self.apply_status(payload) if isinstance(payload, dict) else False
+
+
+def step_jobs(phases: list[dict], jobs, case: str | Path) -> dict[str, Job]:
+    """``step key -> job`` for the steps of a workflow whose job of *case* is running, waiting or failed.
+
+    Several steps can be done by one kind of job: the model is built before the survey and again for the surveyed flow. A job belongs to the first step that is neither done nor waiting for a step that nothing works on. *jobs* are in the order of the job list, the newest first.
+    """
+    own = [job for job in jobs if job.belongs_to(case)]
+    found: dict[str, Job] = {}
+    at_work, taken = set(), set()
+    for step in (step for phase in phases if phase.get("active") for step in phase["steps"]):
+        if step["state"] not in ("open", "waiting") or not set(step.get("waits_for") or ()) <= at_work:
+            continue
+        mine = [job for job in own if job.kind in (step.get("jobs") or ())]
+        job = next((job for job in mine if job.is_active and job.job_id not in taken), None)
+        if job is not None:
+            at_work.add(step["title"])
+        elif mine and mine[0].state == "FAILED" and mine[0].job_id not in taken:
+            job = mine[0]
+        if job is not None:
+            found[step["key"]] = job
+            taken.add(job.job_id)
+    return found
 
 
 class JobTable:

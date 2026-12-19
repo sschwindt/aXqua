@@ -27,12 +27,12 @@ BASEFLOW = Step(
 BUILD = Step(
     "build", "Build the model",
     "The preprocessing checks the layers, generates the mesh and writes the input files of TELEMAC. Read the checkup table first: it names what is missing.",
-    Action("tab", "preprocessing", "Go to Preprocessing"), done="built", needs=("geodata", "baseflow"), before_data=True)
+    Action("tab", "preprocessing", "Go to Preprocessing"), done="built", jobs=("preprocessing",), needs=("geodata", "baseflow"), before_data=True)
 
 BASIC_RUN = Step(
     "basic-run", "Run a basic steady simulation",
     "Run the box *Steady 2D* from the dry bed until inflow and outflow agree. The result shows where the water is deep, shallow, fast and slow, which is all the survey planner needs. Do not interpret it beyond that: nothing in this model is calibrated.",
-    Action("tab", "hydraulics-telemac", "Go to the simulations"), done="steady", needs=("build",), before_data=True)
+    Action("tab", "hydraulics-telemac", "Go to the simulations"), done="steady", jobs=("steady",), needs=("build",), before_data=True)
 
 SURVEY_PLAN = Step(
     "survey-plan", "Plan the survey",
@@ -57,32 +57,32 @@ SURVEY_DISCHARGE = Step(
 MODEL = Step(
     "model", "Build the model for the surveyed flow",
     "Build the model again, so that its input files have the discharge of the survey and the measurements become calibration points. Check the checkup table for points outside of the model and for elevations that disagree with the terrain model.",
-    Action("tab", "preprocessing", "Go to Preprocessing"), done="built-after-data", needs=("geodata", "survey-discharge"))
+    Action("tab", "preprocessing", "Go to Preprocessing"), done="built-after-data", jobs=("preprocessing",), needs=("geodata", "survey-discharge"))
 
 STEADY = Step(
     "steady", "Simulate the surveyed flow",
     "Run the box *Steady 2D* until inflow and outflow agree. This run is the starting point of the mesh study, of the calibration, and of every unsteady simulation.",
-    Action("tab", "hydraulics-telemac", "Go to the simulations"), done="steady-after-data", needs=("model",))
+    Action("tab", "hydraulics-telemac", "Go to the simulations"), done="steady-after-data", jobs=("steady",), needs=("model",))
 
 STEADY_3D = Step(
     "steady-3d", "Add a 3D simulation",
     "TELEMAC-3D starts from the steady 2D result. It is worth its computing time where the velocity changes over the depth in a way a depth average hides, for example in bends, at confluences or in deep pools. In a shallow reach it adds little.",
-    Action("tab", "hydraulics-telemac", "Go to the simulations"), done="steady-3d", needs=("steady",), optional=True)
+    Action("tab", "hydraulics-telemac", "Go to the simulations"), done="steady-3d", jobs=("build-3d", "steady-3d"), needs=("steady",), optional=True)
 
 MESH_STUDY = Step(
     "mesh-convergence", "Study the mesh convergence",
     "The study repeats the steady simulation on a series of finer and coarser meshes and reports how much the result depends on the mesh. Choose the mesh before the calibration, because calibrated parameters belong to the mesh they were calibrated on.",
-    Action("tab", "hydraulics-mesh", "Go to the mesh study"), done="mesh-study", needs=("steady",))
+    Action("tab", "hydraulics-mesh", "Go to the mesh study"), done="mesh-study", jobs=("mesh-convergence",), needs=("steady",))
 
 CALIBRATION = Step(
     "calibration", "Calibrate the model",
     "The Bayesian calibration adjusts the roughness of every zone, and other parameters you name, to the measurements, and reports how certain the calibrated values are.",
-    Action("tab", "calibration", "Go to the calibration"), done="calibration", needs=("measurements", "mesh-convergence"))
+    Action("tab", "calibration", "Go to the calibration"), done="calibration", jobs=("calibration", "calibration-multiflow"), needs=("measurements", "mesh-convergence"))
 
 VALIDATION = Step(
     "validation", "Validate the model",
     "Compare the calibrated model with measurements from another flow situation. Without a second survey, the model is calibrated but not validated: say so when you report its results.",
-    Action("tab", "calibration", "Go to the validation"), done="validation", needs=("calibration",))
+    Action("tab", "calibration", "Go to the validation"), done="validation", jobs=("validation",), needs=("calibration",))
 
 PREPARE = Phase(
     "prepare", "From the map to the survey",
@@ -103,10 +103,10 @@ UNSTEADY = Phase(
           Action("settings", "boundaries", "Open the liquid boundaries"), done="hydrograph"),
      Step("unsteady-run", "Run the unsteady simulation",
           "Submit the box *Unsteady 2D*. Banks and floodplains that were dry at baseflow become part of the river in a flood, so check that the outline of the model reaches beyond the flooded area and that the floodplain has roughness zones of its own.",
-          Action("tab", "hydraulics-telemac", "Go to the simulations"), done="unsteady", needs=("steady", "hydrograph")),
+          Action("tab", "hydraulics-telemac", "Go to the simulations"), done="unsteady", jobs=("unsteady",), needs=("steady", "hydrograph")),
      Step("unsteady-3d", "Run the flood in 3D",
           "The box *Unsteady 3D* repeats the hydrograph with TELEMAC-3D. It starts from the steady 2D result as well.",
-          Action("tab", "hydraulics-telemac", "Go to the simulations"), done="unsteady-3d", needs=("unsteady-run",), optional=True)),
+          Action("tab", "hydraulics-telemac", "Go to the simulations"), done="unsteady-3d", jobs=("unsteady",), needs=("unsteady-run",), optional=True)),
     goal=True)
 
 TEMPERATURE = Phase(
@@ -117,10 +117,10 @@ TEMPERATURE = Phase(
           Action("settings", "heat", "Open the water temperature"), done="temperature-data"),
      Step("temperature-run", "Run the temperature simulation",
           "The temperature is part of the box *Unsteady 2D*. The run ends with a comparison with the loggers.",
-          Action("tab", "hydraulics-telemac", "Go to the simulations"), done="temperature-run", needs=("steady", "temperature-data")),
+          Action("tab", "hydraulics-telemac", "Go to the simulations"), done="temperature-run", jobs=("unsteady",), needs=("steady", "temperature-data")),
      Step("temperature-calibration", "Calibrate the temperature",
           "Calibrate the flow first. Then tick *Calibrate the water temperature instead of the flow* in the box of the calibration. Start with the sensitivity, which shows what the loggers can determine.",
-          Action("tab", "calibration", "Go to the calibration"), done="temperature-calibration", needs=("temperature-run",), optional=True)),
+          Action("tab", "calibration", "Go to the calibration"), done="temperature-calibration", jobs=("calibration",), needs=("temperature-run",), optional=True)),
     goal=True)
 
 MORPHODYNAMICS = Phase(
@@ -131,7 +131,7 @@ MORPHODYNAMICS = Phase(
           Action("settings", "morphodynamics", "Open the morphodynamics"), done="sediment-data"),
      Step("sediment-run", "Run with sediment transport",
           "Build the model again. GAIA then runs together with the steady and the unsteady simulation. A flood moves more sediment than a baseflow, so the unsteady simulation is usually the one of interest.",
-          Action("tab", "hydraulics-morphodynamics", "Go to the morphodynamics"), done="sediment-run", needs=("steady", "sediment-data"))),
+          Action("tab", "hydraulics-morphodynamics", "Go to the morphodynamics"), done="sediment-run", jobs=("steady", "unsteady"), needs=("steady", "sediment-data"))),
     goal=True)
 
 RIVER = Workflow(

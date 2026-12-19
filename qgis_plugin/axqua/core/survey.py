@@ -419,10 +419,14 @@ def _days(summary: dict) -> str:
 
 
 def _span(summary: dict) -> str:
+    """From when to when the survey takes; without a start time the clock of a plan starts at 00:00, so its end is a duration."""
     per_day = summary.get("per_day") or []
-    if per_day:
-        return f"{per_day[0].get('start', '')} to {per_day[-1].get('end', '')}" + (f" on day {len(per_day)}" if len(per_day) > 1 else "")
-    return f"{summary.get('start', '')} to {summary.get('end', '')}"
+    start, end = (per_day[0] if per_day else summary).get("start", ""), (per_day[-1] if per_day else summary).get("end", "")
+    text = f"{start} to {end}"
+    if start == "00:00" and ":" in end:
+        hours, minutes = end.split(":")
+        text = f"{int(hours)} h {minutes} min" if int(hours) else f"{int(minutes)} min"
+    return text + (f" on day {len(per_day)}" if len(per_day) > 1 else "")
 
 
 def kind_line(kind: str, plan: dict) -> str:

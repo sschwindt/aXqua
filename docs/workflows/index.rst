@@ -32,7 +32,7 @@ Choose the workflow that fits the water body:
 
 .. _workflow-window:
 
-**In the plugin.** In the menu of QGIS, *Plugins > aXqua > Workflows* lists the workflows. An entry opens the window *Workflow* for the active case. On the left, the window lists the steps with their state; on the right, it explains the selected step, and its button opens the tab, the page of the case settings or the window in which the step is done. The window can stay open next to the panel while you work.
+**In the plugin.** In the menu of QGIS, *Plugins > aXqua > Workflows* lists the workflows. An entry opens the window *Workflow* for the active case. On the left, the window lists the steps with their state; on the right, it explains the selected step, and its button opens the tab, the page of the case settings or the window in which the step is done. The window can stay open next to the panel while you work: when a job of the case ends, the window and the tabs read the case again.
 
 .. list-table::
    :header-rows: 1
@@ -48,6 +48,10 @@ Choose the workflow that fits the water body:
      - The step can be done now.
    * - waiting
      - The step builds on another step that is not done yet. The window names it.
+   * - running, queued
+     - A job of the case does the step now, or the job waits for another one. Below the text of the step, the window shows the progress of the job.
+   * - failed
+     - The last job of the step failed. Select it in the job list and click *View logs* for the reason.
    * - not needed
      - The step prepares a survey, and measurements are available already.
    * - skipped

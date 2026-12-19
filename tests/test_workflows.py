@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from axqua.config import load_config
+from axqua.jobs.model import JobKind
 from axqua.workflows import WORKFLOWS, WorkflowError, get, state
 from axqua.workflows.model import ACTION_KINDS
 
@@ -64,6 +65,9 @@ def test_every_step_can_be_followed(workflow):
         assert (step.action.kind == "none") == (not step.action.target)
         assert not step.done or step.done in state.TESTS, step.done
         assert all(key in keys[:index] for key in step.needs), f"{step.key} builds on a later step"
+        # what is done on a tab of the simulations is a job, and the plugin shows the step as running by its kind
+        assert bool(step.jobs) == (step.action.kind == "tab"), step.key
+        assert set(step.jobs) <= {kind.value for kind in JobKind}
 
 
 @pytest.mark.parametrize("workflow", AVAILABLE, ids=lambda w: w.key)

@@ -180,6 +180,10 @@ PLAN = {
 
 def test_a_plan_in_lines():
     assert survey.kind_line("ground", PLAN["plans"]["ground"]) == "16 verticals (2 at one depth, 5 at two, 9 at three), 2 surveyors with a probe, 2.3 km on foot, 2 days, 08:00 to 10:05 on day 2"
+    # without a start time the clock of a plan starts at 00:00, and what it shows is how long the survey takes
+    assert survey.kind_line("temperature", {"summary": {"points": 5, "per_day": [{"start": "00:00", "end": "03:09"}]}}).endswith("3 h 09 min")
+    assert survey.kind_line("kayak", {"summary": {"start": "00:00", "end": "00:45"}}).endswith(", 45 min")
+    assert survey.kind_line("temperature", {"summary": {"points": 5, "per_day": [{"start": "00:00", "end": "08:00"}, {"start": "00:00", "end": "01:30"}]}}).endswith("1 h 30 min on day 2")
     assert survey.kind_line("airborne", PLAN["plans"]["airborne"]) == "4 hover positions at 40 m above the water, 21 min in the air with 1 battery, 08:00 to 08:35"
     assert survey.kind_line("kayak", PLAN["plans"]["kayak"]) == "2 drifts of 1.84 km by 1 kayaker, about 410 positions, 08:00 to 09:25"
     assert survey.kind_line("temperature", PLAN["plans"]["temperature"]) == "8 loggers, 1 day, 08:00 to 10:10"
