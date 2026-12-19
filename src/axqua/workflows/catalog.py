@@ -36,7 +36,7 @@ BASIC_RUN = Step(
 
 SURVEY_PLAN = Step(
     "survey-plan", "Plan the survey",
-    "The survey planner places measurements where they inform the calibration, and plans the working day: wading with a velocity probe, drone video, drifting kayaks, or water temperature. It writes a map and a one-page factsheet for the field.",
+    "The survey planner places measurements where they inform the calibration, and plans the working day: wading with a velocity probe, drone video, or drifting kayaks. Select *Water temperature* and *Riverbed sediment* as well if the model is to simulate them. If the river cannot be crossed on foot, set an access point on each bank. The planner writes a map and a one-page factsheet for the field.",
     Action("window", "survey-planner", "Open the survey planner"), done="survey-plan", needs=("basic-run",), before_data=True)
 
 SURVEY = Step(
@@ -46,7 +46,7 @@ SURVEY = Step(
 
 MEASUREMENTS = Step(
     "measurements", "Enter the measurements",
-    "Select the files with the measured values and their positions in the case settings, page *Calibration and validation*, frame *Measurements*. Keep measurements from a second discharge apart: they are for the validation, not for the calibration.",
+    "Select the files with the measured values and their positions in the case settings, page *Calibration and validation*, frame *Measurements*. Velocities from a drone or a kayak are measured at the water surface: convert them first with *Surface velocity...* on the tab *Calibration*. Keep measurements from a second discharge apart: they are for the validation, not for the calibration.",
     Action("settings", "ground_truth", "Open the measurements"), done="measurements", needs=("survey",))
 
 SURVEY_DISCHARGE = Step(
@@ -111,7 +111,7 @@ UNSTEADY = Phase(
 
 TEMPERATURE = Phase(
     "temperature", "Water temperature",
-    "The temperature over the day and along the reach. It needs more data than the flow: the weather, the temperature of the inflow, and loggers in the river.",
+    "The temperature over the day and along the reach. It needs more data than the flow: the weather, the temperature of the inflow, and loggers in the river. The survey *Water temperature* of the survey planner places the loggers.",
     (Step("temperature-data", "Enter weather and temperatures",
           "Tick *Simulate the water temperature in the unsteady run* on the page *Hydraulic simulation*. Select the weather series, the surface model for the shade, and the loggers with their positions. The table of the inflow needs a temperature column for every inflow line.",
           Action("settings", "heat", "Open the water temperature"), done="temperature-data"),
@@ -127,7 +127,7 @@ MORPHODYNAMICS = Phase(
     "morphodynamics", "Sediment transport and morphodynamics",
     "Sediment transport and bed elevation change with GAIA, the sediment module of TELEMAC.",
     (Step("sediment-data", "Enter the sediment data",
-          "Switch on the sediment transport on the page *Morphodynamic simulation*, and enter the grain sizes and the transport formula. Grain sizes are needed for the whole bed. A morphodynamic model can be calibrated only with observations of two points in time.",
+          "Switch on the sediment transport on the page *Morphodynamic simulation*, and enter the grain sizes and the transport formula. Grain sizes are needed for the whole bed, and a calibration needs observations of two points in time: the survey *Riverbed sediment* of the survey planner covers both.",
           Action("settings", "morphodynamics", "Open the morphodynamics"), done="sediment-data"),
      Step("sediment-run", "Run with sediment transport",
           "Build the model again. GAIA then runs together with the steady and the unsteady simulation. A flood moves more sediment than a baseflow, so the unsteady simulation is usually the one of interest.",

@@ -86,7 +86,7 @@ Submit the box *Steady 2D* on the tab *Simulations > Baseline (Telemac)*. The si
 Plan the survey
 ~~~~~~~~~~~~~~~
 
-The :ref:`Survey planner <help-survey-planner>` reads the result of the basic run. It places measurements in every roughness zone, routes the surveyors through water that can be waded, and adds up the time. Choose the kinds of survey that the river and the equipment permit:
+The :ref:`Survey planner <help-survey-planner>` reads the result of the basic run. It places measurements in every roughness zone, routes the surveyors through water that can be waded, and adds up the time. Choose the kinds of survey that the river and the equipment permit, and those that the goals of the model require:
 
 .. list-table::
    :header-rows: 1
@@ -105,12 +105,15 @@ The :ref:`Survey planner <help-survey-planner>` reads the result of the basic ru
      - Long reaches of several kilometers
      - Water depths, and velocities below the surface
    * - Water temperature
-     - The goal water temperature
+     - Required for the goal water temperature: loggers inside the reach, at every inflow and at the outflow
+     - Hydraulic data
+   * - Riverbed sediment
+     - Required for the goal sediment transport: grain sizes of the whole riverbed, and elevations or fine sediment measured again after a flood
      - Hydraulic data
 
-A drone and a kayak measure the velocity of the water surface. The calibration compares velocities inside the water column, so a conversion is needed that assumes a velocity profile, for example a logarithmic one. Plan some ground-based verticals with several depths in the same reach, to verify that the assumed profile holds.
+If the river is too deep or too fast to be crossed on foot, one access point reaches one bank only. The planner says how much of the water it leaves out. Set a second access point on the other bank, or draw a bridge (:ref:`survey planner <help-survey-planner>`).
 
-If sediment transport is among the goals, plan grain size samples for every part of the bed on the same days.
+A drone and a kayak measure the velocity of the water surface, whereas the calibration compares velocities at 0.6 of the water depth above the riverbed. aXqua converts them with a logarithmic velocity profile (:ref:`surface velocity <help-surface-velocity>`). Whether this profile holds in the reach can only be seen in measurements at several depths, so plan a ground-based survey together with the drone or the kayaks: the planner then places at least five verticals with two or more depths in the filmed water.
 
 .. _workflow-river-survey:
 
@@ -126,7 +129,7 @@ aXqua cannot see that a survey has taken place. Mark the step with *Mark as done
 Enter the measurements
 ~~~~~~~~~~~~~~~~~~~~~~
 
-Select the files with the measured values and the layer with their positions on the page *Calibration and validation* of the case settings, in the table *Measurement files* (:ref:`calibration-ground-truth`). Set *Use for* to *Calibration* for the survey of the discharge to calibrate, and to *Validation* for a survey at another discharge. aXqua reads the files of the SonTek FlowTracker2 directly; other measurements are entered as a point layer or with the workbook of ``axqua targets``.
+Select the files with the measured values and the layer with their positions on the page *Calibration and validation* of the case settings, in the table *Measurement files* (:ref:`calibration-ground-truth`). Set *Use for* to *Calibration* for the survey of the discharge to calibrate, and to *Validation* for a survey at another discharge. aXqua reads the files of the SonTek FlowTracker2 directly; other measurements are entered as a point layer or with the workbook of ``axqua targets``. Velocities from a drone or a kayak are measured at the water surface: convert them first with the window *Surface velocity* (:ref:`surface velocity <help-surface-velocity>`), and enter the point layer that it writes.
 
 Steady hydraulics
 -----------------
@@ -213,7 +216,7 @@ This step is optional. The box *Unsteady 3D* repeats the hydrograph with TELEMAC
 Water temperature
 -----------------
 
-The simulation of the water temperature is described in :ref:`hydraulics-temperature`. Note that it needs its own survey data: the temperature of the inflow as a time series, the weather of a station near the reach, and temperature loggers inside the reach.
+The simulation of the water temperature is described in :ref:`hydraulics-temperature`. Note that it needs its own survey data: the temperature of the inflow as a time series, the weather of a station near the reach, and temperature loggers inside the reach. The kind of survey *Water temperature* of the :ref:`survey planner <help-survey-planner>` plans the loggers, and warns if the reach is too short or too deep for the sun to warm the water noticeably.
 
 .. _workflow-river-temperature-data:
 
@@ -248,7 +251,7 @@ The module GAIA of TELEMAC computes the sediment transport and the change of the
 Enter the sediment data
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-Switch on the sediment transport on the page *Morphodynamic simulation*, and enter the grain sizes and the transport formula (:ref:`case-morphodynamics`). The grain sizes should cover the whole bed. To calibrate the sediment transport, observations of two points in time are required, such as two bathymetric surveys before and after a flood. A change of the bed is measured only where it exceeds the combined error of both surveys.
+Switch on the sediment transport on the page *Morphodynamic simulation*, and enter the grain sizes and the transport formula (:ref:`case-morphodynamics`). The grain sizes should cover the whole bed. To calibrate the sediment transport, observations of two points in time are required, such as elevations at fixed points before and after a flood. A change of the bed is measured only where it exceeds the combined error of both surveys, and only if points on stable ground show no change. The kind of survey *Riverbed sediment* of the :ref:`survey planner <help-survey-planner>` plans both.
 
 .. _workflow-river-sediment-run:
 
