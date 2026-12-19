@@ -13,9 +13,10 @@ The window decides nothing: what the case can calibrate is the answer of ``axqua
 from __future__ import annotations
 
 import html
+import os
 from pathlib import Path
 
-from qgis.PyQt.QtCore import QUrl
+from qgis.PyQt.QtCore import QEvent, QUrl
 from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import (QButtonGroup, QDialog, QFormLayout, QGroupBox,
                                  QHBoxLayout, QLabel, QLineEdit, QPushButton,
@@ -27,6 +28,7 @@ from ..core import calibration_parameters as cp
 from ..core.runner_client import user_text
 from ..core.tasks import run_async
 from . import help as help_pages
+from .style import AXQUA_PURPLE
 
 TABS = ("Roughness zones", "Outflow level", "Further parameters", "Save")
 
@@ -117,6 +119,7 @@ class CalibrationParametersWizard(QDialog):
         self.client = context.client
         self.case = Path(case)
         self.answer: dict | None = None
+        self._table_read = 0.0              # when the roughness table was written that the window shows
         self.saved = False
         #: the range typed for each way of calibrating the outflow level
         self._ranges: dict[str, list[str]] = {}
@@ -165,6 +168,9 @@ class CalibrationParametersWizard(QDialog):
         layout.addWidget(_label(ZONES_TEXT))
         self.zone_table = _table(("Zone", "Roughness height ks"))
         layout.addWidget(self.zone_table)
+        self.zones_advice = _label("")
+        self.zones_advice.setStyleSheet(f"color: {AXQUA_PURPLE};")
+        layout.addWidget(self.zones_advice)
         self.table_label = _label("")
         layout.addWidget(self.table_label)
         row = QHBoxLayout()
@@ -259,14 +265,39 @@ class CalibrationParametersWizard(QDialog):
                   lambda: client.calibration_parameters(case),
                   on_success=self.show_answer, on_error=self._failed, owner=self)
 
-    def show_answer(self, answer: dict) -> None:
-        self.answer = answer or {}
-        self.status.setText("")
-        zones = self.answer.get("zones") or []
+    def changeEvent(self, event) -> None:                    # noqa: N802 - Qt calls this name
+        """The roughness table is changed in another program: its zones are read again when the user comes back."""
+        super().changeEvent(event)
+        if event.type() == enum_value(QEvent, "Type.ActivationChange", "ActivationChange") and self.isActiveWindow():
+            self.zones_again()
+
+    def zones_again(self) -> None:
+        """Read the zones again if the table changed, and nothing else: the other tabs may hold what the user typed."""
+        if self.answer is None or self._table_time() == self._table_read:
+            return
+        self._table_read = self._table_time()
+        client, case = self.client, self.case
+        run_async("aXqua: reading the roughness table", lambda: client.calibration_parameters(case), on_success=lambda answer: self._show_zones((answer or {}).get("zones") or []),
+                  on_error=self._failed, owner=self)
+
+    def _table_time(self) -> float:
+        try:
+            return os.stat((self.answer or {}).get("roughness_table") or "").st_mtime
+        except OSError:
+            return 0.0
+
+    def _show_zones(self, zones: list[dict]) -> None:
         self.zone_table.setRowCount(len(zones))
         for row, zone in enumerate(zones):
             self.zone_table.setItem(row, 0, _item(f"Zone {zone['zone']}"))
             self.zone_table.setItem(row, 1, _item(cp.zone_text(zone)))
+        self.zones_advice.setText(cp.zones_advice(zones))
+
+    def show_answer(self, answer: dict) -> None:
+        self.answer = answer or {}
+        self._table_read = self._table_time()
+        self.status.setText("")
+        self._show_zones(self.answer.get("zones") or [])
         table = self.answer.get("roughness_table") or ""
         self.table_label.setText(f"Roughness table: {table}" if table else
                                  "The case has no roughness table.")

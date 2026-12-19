@@ -368,7 +368,7 @@ The routine ``user_sl.f`` then holds the outflow cross-section and solves the ra
    * - Tab
      - Content
    * - Roughness zones
-     - The zones of the roughness table with their ranges, and whether they are calibrated. The ranges and the column ``calibration`` are changed in the table itself (*Open the roughness table*).
+     - The zones of the roughness table with their ranges, and whether they are calibrated. The ranges (columns ``ks_min`` and ``ks_max``, in meters) and the column ``calibration`` are changed in the table itself (*Open the roughness table*); the window reads a changed table when you come back to it.
    * - Outflow level
      - Not calibrated, the energy slope at the outlet, or an offset of the outflow level. An option that the case cannot use is grayed out with the reason, for example a rating curve that is not the one of the outflow cross-section. The energy slope is suggested from 1·10⁻⁵ up to the bed slope of the reach, which the window shows. *Show the outflow levels* gives, for the discharge of every calibration situation, the level of the rating curve and the range of levels that the entered range sets; a smaller energy slope holds the water higher.
    * - Further parameters

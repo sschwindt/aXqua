@@ -46,6 +46,8 @@ class JobsWidget(QWidget):
         super().__init__(parent)
         self.ctx = context                 # PluginContext: client, project, messages
         self.table_model = JobTable()
+        #: Whether axqua has named the jobs since QGIS started.
+        self.listed = False
         #: Which table row each job is on, so a changed job can be repainted alone.
         self._rows: dict[str, int] = {}
         self._timer = QTimer(self)
@@ -104,6 +106,7 @@ class JobsWidget(QWidget):
                   on_error=lambda exc: self.ctx.warn(user_text(exc)), owner=self)
 
     def _rows_arrived(self, rows) -> None:
+        self.listed = True
         active = {job.job_id for job in self.table_model if job.is_active}
         self.table_model.replace(rows or [])
         # Seed each row from its own status.json so the progress column is populated

@@ -174,7 +174,7 @@ The study repeats the steady simulation on four meshes and reports how much the 
 Calibrate the model
 ~~~~~~~~~~~~~~~~~~~
 
-Set the range of every roughness zone, then submit the box of the calibration (:ref:`calibration-setup`). The calibration runs the model many times and ends with a probable value and a range for every parameter. A parameter whose range did not become narrower was not informed by the measurements: report it as such, or measure in its zone.
+Give every roughness zone with measurements a smallest and a largest :math:`k_s` in the roughness table, in the columns ``ks_min`` and ``ks_max``. The window *Calibration parameters* shows which zones the calibration varies and adds further parameters. Then submit the box of the calibration (:ref:`calibration-setup`). The calibration runs the model many times and ends with a probable value and a range for every parameter. A parameter whose range did not become narrower was not informed by the measurements: report it as such, or measure in its zone.
 
 .. _workflow-river-validation:
 

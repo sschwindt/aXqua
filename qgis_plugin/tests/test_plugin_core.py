@@ -611,13 +611,16 @@ def test_a_hydrology_case_says_why_it_offers_no_steady_run_and_no_calibration():
     for name in ("calibration", "unsteady2d", "mesh_convergence"):
         assert "relevant block" not in telemac.capability(name).reason
     river = CaseView.from_payload(payload(False)).solver("telemac")
-    assert "relevant block" in river.capability("calibration").reason
+    assert "relevant block" in river.capability("mesh_convergence").reason
+    # a river case is told where the two things a calibration needs are entered (trial of 2026-12-19)
+    assert "measurement files" in river.capability("calibration").reason and "Calibration parameters..." in river.capability("calibration").reason
     # the mode is TELEMAC's: an OpenFOAM box of the same case keeps its own advice
     mixed = payload(True)
     mixed["solvers"].append({"solver": "openfoam", "enabled": False, "capabilities": [
-        {"capability": "mesh_convergence", "implemented": "yes", "configured": False}]})
+        {"capability": name, "implemented": "yes", "configured": False} for name in ("mesh_convergence", "calibration")]})
     openfoam = CaseView.from_payload(mixed).solver("openfoam")
-    assert "relevant block" in openfoam.capability("mesh_convergence").reason
+    for name in ("mesh_convergence", "calibration"):      # OpenFOAM has no roughness zones to calibrate
+        assert "relevant block" in openfoam.capability(name).reason
 
 
 def test_morphodynamics_runs_with_the_flow_and_the_tab_says_so():

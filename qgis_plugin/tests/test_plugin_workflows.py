@@ -283,6 +283,23 @@ def test_a_step_is_running_while_its_job_runs_and_the_next_one_is_queued(panel):
     assert window._items["build"].text(1) == "next"
 
 
+def test_a_job_that_outlived_qgis_is_shown_without_a_click(panel, monkeypatch):
+    """After a restart of QGIS the job list was empty until Refresh was clicked, and the step of a running study read "next" (trial of 2026-12-19)."""
+    from axqua_plugin.gui.capability_tabs import CaseView
+    from axqua_plugin.gui import jobs_widget
+
+    window = prepared(panel)
+    asked = []
+    rows = [job(panel, "preprocessing", "RUNNING")]
+    panel.ctx.client.list_jobs = lambda: asked.append(1) or rows
+    monkeypatch.setattr(jobs_widget, "run_async", lambda _text, work, *, on_success=None, **_kwargs: on_success(work()))
+    case = panel.ctx.project.active_case_path()
+    panel._case_status_arrived(case, CaseView.from_payload({}))
+    assert asked == [1] and window._items["build"].text(1) == "running"
+    panel._case_status_arrived(case, CaseView.from_payload({}))
+    assert asked == [1]                                           # once; the list follows its jobs by itself
+
+
 def test_the_case_is_read_again_when_one_of_its_jobs_ends(panel, monkeypatch):
     window = prepared(panel)
     read = []

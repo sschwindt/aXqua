@@ -111,12 +111,16 @@ NOT_CONFIGURED_REASON = (
 #: :data:`FIXED_OPTIONS`), and a future one still gets this text rather than dead buttons.
 NO_JOB_KIND_REASON = "{title} with {solver} cannot be started from the plugin yet."
 
-#: What a capability that is switched on in the case settings says while it is off,
+#: What a TELEMAC capability that is set up in the case settings says while it is not,
 #: in place of :data:`NOT_CONFIGURED_REASON`.
 HOW_TO_CONFIGURE = {
     "hydrology": ("This case is not in hydrology mode. Switch on Hydrology mode in Case "
                   "settings, on the page Mesh configuration or Hydrology, and build the "
                   "case on the tab Preprocessing."),
+    "calibration": ("A calibration needs measurements and something to vary. Select the "
+                    "measurement files in the case settings, on the page Calibration and "
+                    "validation, and click Calibration parameters... to see which "
+                    "roughness zones and which other parameters the calibration varies."),
 }
 #: Why a case in hydrology mode does not offer a capability, in place of the advice to add a block: the block may well be in the case file, and the mode is what rules it out.
 NOT_IN_HYDROLOGY_MODE = {
@@ -244,8 +248,9 @@ class CapabilityView:
             if (self.hydrology_mode and self.solver == "telemac"
                     and self.name in NOT_IN_HYDROLOGY_MODE):
                 return NOT_IN_HYDROLOGY_MODE[self.name]
-            return HOW_TO_CONFIGURE.get(self.name) or NOT_CONFIGURED_REASON.format(
-                title=self.title)
+            # these texts describe TELEMAC too: its mode and its roughness zones
+            own = HOW_TO_CONFIGURE.get(self.name) if self.solver == "telemac" else None
+            return own or NOT_CONFIGURED_REASON.format(title=self.title)
         return ""
 
     @property

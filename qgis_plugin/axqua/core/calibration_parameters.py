@@ -94,6 +94,16 @@ def summary(outflow: str, outflow_range: tuple[float, float] | None,
     return lines
 
 
+def zones_advice(zones: list[dict]) -> str:
+    """What to write into the roughness table while it gives no zone a range: a table of one ks per zone is complete for a simulation, and says nothing about a calibration."""
+    if not zones or any(zone.get("calibrated") for zone in zones):
+        return ""
+    zone = zones[0]
+    low, high = (f"{factor * float(zone['ks']):.2g}" for factor in (0.3, 1.7))
+    return ("The roughness table calibrates no zone yet. Add the columns ks_min and ks_max to the table, and enter the smallest and the largest ks in meters for each zone that the "
+            f"calibration should vary, for example {low} and {high} for zone {zone['zone']}. A zone without these values stays fixed.")
+
+
 def zone_text(zone: dict) -> str:
     """One roughness zone of the table, as the window lists it."""
     if zone.get("calibrated"):

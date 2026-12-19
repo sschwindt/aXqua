@@ -105,3 +105,28 @@ def test_an_option_the_case_cannot_use_is_disabled_with_its_reason(qgis_app, tmp
     assert "'trapezoid'" in wizard.outflow_reasons["slope"].text()
     assert wizard.outflow_buttons["offset"].isEnabled()
     wizard.deleteLater()
+
+
+def test_the_zones_are_read_again_when_the_table_was_changed(qgis_app, tmp_path, monkeypatch):
+    import os
+
+    from axqua_plugin.gui import calibration_parameters_wizard as wizard_module
+
+    monkeypatch.setattr(wizard_module, "run_async", lambda title, call, on_success=None, on_error=None, owner=None: on_success(call()))
+    table = tmp_path / "table.csv"
+    table.write_text("zone_id,ks\n4,0.05\n")
+    client = _Client()
+    zones = [{"zone": 4, "ks": 0.05, "calibrated": False}]
+    client.calibration_parameters = lambda case, **given: client.asked.append(given) or {**ANSWER, "roughness_table": str(table), "zones": [dict(zone) for zone in zones]}
+    wizard = wizard_module.CalibrationParametersWizard(type("Ctx", (), {"client": client})(), tmp_path / "c.axq-case")
+    assert "ks_min" in wizard.zones_advice.text()
+    wizard.outflow_buttons["slope"].setChecked(True)
+    wizard.high.setText("2.0e-3")
+    wizard.zones_again()
+    assert len(client.asked) == 1                      # the table is as it was
+    zones[0].update(calibrated=True, ks_min=0.015, ks_max=0.085)
+    os.utime(table, (1, 1))
+    wizard.zones_again()
+    assert wizard.zone_table.item(0, 1).text() == "calibrated between 1.5 and 8.5 cm" and not wizard.zones_advice.text()
+    assert wizard.high.text() == "2.0e-3"              # what was typed elsewhere stays
+    wizard.deleteLater()

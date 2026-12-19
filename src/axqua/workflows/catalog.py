@@ -76,7 +76,7 @@ MESH_STUDY = Step(
 
 CALIBRATION = Step(
     "calibration", "Calibrate the model",
-    "The Bayesian calibration adjusts the roughness of every zone, and other parameters you name, to the measurements, and reports how certain the calibrated values are.",
+    "The Bayesian calibration adjusts the roughness of the zones and other parameters to the measurements, and reports how certain the calibrated values are. Click *Calibration parameters...* first: the window shows what the calibration varies and within which range.",
     Action("tab", "calibration", "Go to the calibration"), done="calibration", jobs=("calibration", "calibration-multiflow"), needs=("measurements", "mesh-convergence"))
 
 VALIDATION = Step(

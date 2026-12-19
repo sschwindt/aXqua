@@ -67,3 +67,11 @@ def test_the_summary_says_what_save_writes():
     assert "calibration.outflow_slope" in lines[0] and "MINE: 1 to 2" in lines[1]
     assert cp.zone_text(ANSWER["zones"][0]) == "calibrated between 1 and 30 cm"
     assert cp.zone_text(ANSWER["zones"][1]) == "fixed at 50 cm"
+
+
+def test_a_table_of_one_ks_per_zone_says_how_a_zone_is_calibrated():
+    """A new user reads "fixed at 5 cm" and has no example of the columns a range needs (trial of 2026-12-19)."""
+    fixed = [{"zone": 4, "ks": 0.05, "calibrated": False}, {"zone": 5, "ks": 0.22, "calibrated": False}]
+    text = cp.zones_advice(fixed)
+    assert "ks_min and ks_max" in text and "0.015 and 0.085 for zone 4" in text
+    assert cp.zones_advice(ANSWER["zones"]) == "" and cp.zones_advice([]) == ""

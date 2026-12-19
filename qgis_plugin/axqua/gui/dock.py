@@ -483,6 +483,9 @@ class AxquaDock(QDockWidget):
         if case != self.ctx.project.active_case_path():
             return                  # the answer of a case that is no longer the active one
         self._apply_case_view(view)
+        if not self.jobs_tab.listed:
+            # A job outlives QGIS: after a restart, the list and the steps of the workflow show it without a click on Refresh. Asked here because axqua has just answered.
+            self.jobs_tab.refresh()
         self._check_environments(case)
 
     def _check_environments(self, case: Path) -> None:
