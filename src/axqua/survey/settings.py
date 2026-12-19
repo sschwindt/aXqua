@@ -9,13 +9,14 @@ import dataclasses
 from dataclasses import dataclass, field
 
 #: The kinds of survey a plan can hold, in the order they are reported.
-KINDS = ("ground", "airborne", "kayak", "temperature")
+KINDS = ("ground", "airborne", "kayak", "temperature", "sediment")
 
 KIND_TITLES = {
     "ground": "Ground-based velocimetry (wading)",
     "airborne": "Airborne velocimetry (drone video)",
     "kayak": "Kayak drifter velocimetry",
     "temperature": "Water temperature",
+    "sediment": "Riverbed sediment",
 }
 
 #: Where the measurements of a calibration parameter are placed.
@@ -142,6 +143,32 @@ class TemperatureSettings:
 
 
 @dataclass
+class SedimentSettings:
+    """Grain sizes of the whole riverbed, samples of the fine sediment, and elevations that show a change of the bed."""
+
+    samples: int = 12                   # places whose grain size is determined
+    photos: bool = True                 # dry bed is photographed, and an algorithm evaluates the photos
+    photo_checks: int = 2               # places where stones are counted too, to check the algorithm
+    photo_minutes: float = 10.0
+    stones: int = 400                   # counted at one place
+    count_minutes: float = 60.0
+    count_depth: float = 0.6            # deeper, nobody reaches the bed by hand [m]
+    boat_samples: int = 0               # more places in deeper water, sampled from a boat with a grab sampler
+    bar_height: float = 1.0             # dry ground up to this height above the water is riverbed [m]
+    fine_samples: int = 4               # samples for sieving, where fine sediment settles
+    fine_minutes: float = 20.0
+    fine_largest_grain: float = 20.0    # larger stones are sorted out of these samples [mm]
+    second_survey: str = "points"       # points | dem | fines | none: what is measured again after a flood
+    elevation_points: int = 20
+    elevation_seconds: float = 60.0
+    control_points: int = 10            # on ground that cannot have moved
+    control_minutes: float = 3.0        # for one of them, with the way there
+    dgps_accuracy: float = 0.03         # vertical, one standard deviation [m]
+    dem_accuracy: float = 0.1           # vertical, one standard deviation [m]
+    smallest_change: float = 0.1        # of the bed elevation that the second survey is to show [m]
+
+
+@dataclass
 class TimeSettings:
     """The working day."""
 
@@ -181,6 +208,7 @@ class SurveySettings:
     airborne: AirborneSettings = field(default_factory=AirborneSettings)
     kayak: KayakSettings = field(default_factory=KayakSettings)
     temperature: TemperatureSettings = field(default_factory=TemperatureSettings)
+    sediment: SedimentSettings = field(default_factory=SedimentSettings)
     time: TimeSettings = field(default_factory=TimeSettings)
 
     def as_dict(self) -> dict:
@@ -235,6 +263,16 @@ class SurveySettings:
             out.append("the temperature method is 'loggers' or 'probe'")
         for name, text in (("logger_accuracy", "the accuracy of a logger"), ("campaign_days", "the days the loggers stay in the river"), ("interval_minutes", "the interval between two readings of a logger")):
             if not getattr(self.temperature, name) > 0:
+                out.append(f"{text} must be larger than 0")
+        b = self.sediment
+        if b.second_survey not in ("points", "dem", "fines", "none"):
+            out.append("the second survey of the sediment is 'points', 'dem', 'fines' or 'none'")
+        if b.samples < 1:
+            out.append("a sediment survey needs at least one place whose grain size is determined")
+        if not 0 < b.fine_largest_grain <= 128:
+            out.append("the largest grain of a sample for sieving lies between 0 and 128 mm")
+        for name, text in (("dgps_accuracy", "the vertical accuracy of the DGPS"), ("dem_accuracy", "the vertical accuracy of the terrain model"), ("smallest_change", "the change of the bed elevation to detect")):
+            if not getattr(b, name) > 0:
                 out.append(f"{text} must be larger than 0")
         for text in (self.time.date,):
             if text and _date(text) is None:
@@ -310,4 +348,4 @@ def _fill(target, data: dict):
     return target
 
 
-__all__ = ["AirborneSettings", "GroundSettings", "KINDS", "KIND_TITLES", "KayakSettings", "ParameterNeed", "RULES", "SurveySettings", "TemperatureSettings", "TimeSettings", "clock_minutes"]
+__all__ = ["AirborneSettings", "GroundSettings", "KINDS", "KIND_TITLES", "KayakSettings", "ParameterNeed", "RULES", "SedimentSettings", "SurveySettings", "TemperatureSettings", "TimeSettings", "clock_minutes"]

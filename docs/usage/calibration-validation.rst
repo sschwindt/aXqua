@@ -230,6 +230,36 @@ Not every reach can be used to calibrate a temperature model. On a short or deep
 
 Thermal images from a drone show the temperature of the water surface only. The sensors drift during the flight (`Dugdale et al. 2019 <https://doi.org/10.1002/hyp.13395>`_), and the images need loggers in the water to be corrected. In a side channel with 24 loggers, an error of 0.53 °C remained after such a correction (`Collas et al. 2019 <https://doi.org/10.3390/rs11202367>`_). They help to find cold or warm patches before the loggers are placed, but do not replace loggers.
 
+**Riverbed sediment.** A simulation of sediment transport (:ref:`help-morphodynamics`) needs the grain sizes of the whole riverbed, and a calibration of it needs a second survey after a flood, because it compares a simulated change with a measured change. The planner covers both:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Data
+     - Plan
+   * - Grain sizes of the whole riverbed
+     - The flow sorts the sediment: stones stay where the current is strong, and fine sediment settles where it is weak. The planner sorts the wetted riverbed into three equal areas of weak, medium and strong current by the bed shear stress of the steady run and adds the dry riverbed beside the water. Every part gets at least one of the 12 places, and the places are spread over the roughness zones because the roughness of a zone follows from its grain size.
+   * - Dry riverbed
+     - Photos that an algorithm evaluates, such as `GRAINet <https://doi.org/10.5194/hess-25-2567-2021>`_, which needs approximately 0.25 cm per pixel (a drone 10 m above the ground). The algorithm has to be checked for the sediment of the reach, so stones are also counted at two of these places. Draw gravel bars as walkable areas, or the plan cannot reach them.
+   * - Riverbed under water
+     - Counts of 400 stones by hand in water up to 0.6 m deep, because photos through water do not work. 400 stones determine the median grain size to within approximately 10 %, and 100 stones have nearly twice this error (`Bunte and Abt 2001 <https://www.fs.usda.gov/rm/pubs/rmrs_gtr074.pdf>`_). In deeper water, samples need a boat and a grab sampler. The plan states how much of the riverbed cannot be sampled by hand.
+   * - Fine sediment
+     - Four samples for sieving in calm water, where fine sediment settles. The largest grain sets the mass of a sample: 11 kg for 20 mm. Larger stones are sorted out and weighed in the field.
+   * - Second survey
+     - One of three: elevations at 20 fixed points with a DGPS, a second terrain model, or the fine sediment at the same places. Choose the fine sediment if the riverbed stays in place and only fine sediment moves.
+   * - Check points
+     - Ten points on ground that cannot have moved, such as a road, a bridge or a wall, measured in both surveys.
+
+An elevation difference is a change of the riverbed only if it is larger than the errors of both surveys together. The smallest detectable change is :math:`1.96 \sqrt{\sigma_1^2 + \sigma_2^2}` at a confidence of 95 %, with the vertical standard deviations :math:`\sigma_1` and :math:`\sigma_2` of the two surveys (`Lane et al. 2003 <https://doi.org/10.1002/esp.483>`_, `Wheaton et al. 2010 <https://doi.org/10.1002/esp.1886>`_). Two DGPS surveys with 0.03 m each detect changes larger than 0.08 m, whereas a DGPS survey compared with a terrain model with an error of 0.1 m detects only changes larger than 0.2 m. The elevation points are therefore measured twice, before and after the flood.
+
+.. admonition:: Check points show errors that look like erosion
+   :class: important
+
+   If the DGPS is set up differently in the second survey, for example with another reference station or rod height, all elevations shift by the same amount. This looks like erosion or deposition along the whole reach. Compare the check points first: with ten check points, their mean difference must be smaller than 0.03 m. Otherwise, do not use the elevation differences.
+
+The grain sizes are entered in the tab ``morphodynamics`` of the table of calibration targets (``axqua targets``).
+
 **Time, weather and network coverage.** Without a start time, the timetable of a plan starts at 00:00 and states durations. With the survey day and *Look up*, the planner computes sunrise and sunset for the reach, reads the weather forecast from `Open-Meteo <https://open-meteo.com/>`_, and suggests a start time that keeps the working day within daylight and out of rain and strong wind. With a survey day and a start time, the working day ends at sunset at the latest, and a start time after sunset is refused unless *End before sunset when the day is known* is cleared. For the network coverage it names the coverage map of the national regulator and the real-time correction services of the DGPS for Germany, Switzerland, France, Austria, Italy, the Netherlands, the Czech Republic, Denmark, Sweden, Canada, China and the United States. In Switzerland it also reads the coverage model of the Federal Office of Communications at the reach, and everywhere it counts the mobile masts that OpenStreetMap shows within 5 km. Neither is a measurement of the reception on the river, so every factsheet states where its information comes from and asks the surveyors to check the coverage before the survey. The check box for the look-up can be cleared on a computer without internet access; the plan then contains sunrise and sunset only.
 
 **The plan.** *Plan the survey* writes the folder ``axqua-case/calibration-validation/survey-plan/``:
@@ -241,7 +271,7 @@ Thermal images from a drone show the temperature of the water surface only. The 
    * - File
      - Content
    * - ``survey-plan.gpkg``
-     - The layers that QGIS shows: the access points, the walkable areas, the bridges (``crossings``), the verticals (``flowtracker_points``), the walk paths with their direction (``walk_paths``; a change by road has the kind ``road``), breaks, pressure adjustments and battery changes (``survey_events``), the hover positions, frames and route of the drone, the drift lines of the kayaks with the patches to avoid, and the temperature points with the four kinds of water.
+     - The layers that QGIS shows: the access points, the walkable areas, the bridges (``crossings``), the verticals (``flowtracker_points``), the walk paths with their direction (``walk_paths``; a change by road has the kind ``road``), breaks, pressure adjustments and battery changes (``survey_events``), the hover positions, frames and route of the drone, the drift lines of the kayaks with the patches to avoid, the temperature points with the four kinds of water, and the places of the sediment survey (``sediment_points``).
    * - ``survey-map-<kind>.pdf`` and ``.png``
      - One map per kind of survey on an A4 sheet.
    * - ``survey-factsheet-<kind>.odt``

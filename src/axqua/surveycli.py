@@ -74,7 +74,7 @@ def _plan_lines(data: dict) -> list[str]:
     for kind, files in data["files"].items():
         plan = data["plans"][kind]
         summary = plan.get("summary") or {}
-        first = {"ground": f"{summary.get('verticals', 0)} verticals", "airborne": f"{summary.get('stations', 0)} hover stations", "kayak": f"{summary.get('floats', 0)} floats", "temperature": f"{summary.get('points', 0)} points"}[kind]
+        first = {"ground": f"{summary.get('verticals', 0)} verticals", "airborne": f"{summary.get('stations', 0)} hover stations", "kayak": f"{summary.get('floats', 0)} floats", "temperature": f"{summary.get('points', 0)} points", "sediment": f"{summary.get('grain_samples', 0)} places for the grain size, {summary.get('fine_samples', 0)} samples of fine sediment, {summary.get('elevation_points', 0)} elevations"}[kind]
         lines.append(f"{KIND_TITLES[kind]}: {first}; factsheet {Path(files['factsheet']).name}, map {Path(files['map_pdf']).name}")
         lines += [f"  warning: {text}" for text in plan.get("warnings") or []]
     for entry in data["skipped"].values():

@@ -6,6 +6,7 @@ A calibration can only settle a parameter where a measurement feels it: the roug
 * **Airborne**: the video of a hovering drone, evaluated by particle tracking or particle image velocimetry (pXv);
 * **Kayak**: drifting kayaks that carry a DGPS rover (Barker et al., 2018);
 * **Water temperature**: fixed loggers or a mobile probe, in slow and shallow as well as fast and deep water.
+* **Riverbed sediment**: grain sizes of the whole riverbed, samples of the fine sediment, and elevations measured again after a flood.
 
 One window with a tab per step, visited in any order, with *Back* and *Next* walking through them: Survey (kinds and parameters), Access (the points where the surveyors reach the river, set on the map, and the dry ground that can be walked on, drawn on the map), one tab of settings per kind, Time and weather, Plan. The window is not modal, because the access points are set on the map while it is open. It decides nothing: the forms are the tables of :mod:`..core.survey`, and every step is a call of ``axqua survey``. The plan is written to ``survey-plan.gpkg``, one map and one factsheet per kind in the folder ``survey-plan`` of the case.
 """
@@ -28,9 +29,9 @@ from . import help as help_pages
 from . import survey_layers
 from .style import REQUIRED_STYLE
 
-TABS = ("Survey", "Access", "Ground-based", "Airborne", "Kayak", "Temperature", "Time and weather", "Plan")
+TABS = ("Survey", "Access", "Ground-based", "Airborne", "Kayak", "Temperature", "Sediment", "Time and weather", "Plan")
 #: The tab of the settings of each kind of survey.
-KIND_TABS = {"ground": 2, "airborne": 3, "kayak": 4, "temperature": 5}
+KIND_TABS = {"ground": 2, "airborne": 3, "kayak": 4, "temperature": 5, "sediment": 6}
 PLAN_TAB = len(TABS) - 1
 
 INTRO = ("A calibration can only settle a parameter where a measurement feels it. The planner places measurements where each calibration parameter of the case acts, in the water of the steady run, "
@@ -41,6 +42,7 @@ KIND_NOTES = {
     "airborne": "The video of a hovering drone, evaluated by particle tracking or particle image velocimetry (pXv). It gives the velocity at the water surface.",
     "kayak": "Kayaks that drift with the flow and carry a DGPS rover. Efficient on long reaches; it needs a pick-up at the lower end.",
     "temperature": "Fixed loggers or a mobile probe, in slow and shallow as well as fast and deep water.",
+    "sediment": "Grain sizes of the whole riverbed, samples of the fine sediment, and elevations that show a change of the riverbed after a flood. A simulation of sediment transport needs it.",
 }
 
 ACCESS_INTRO = ("Set the points where the surveyors reach the river in the layer <b>access_points</b> of survey-plan.gpkg. <i>Set points on the map</i> creates the layer, adds it to the map and "
@@ -60,11 +62,13 @@ AIRBORNE_INTRO = ("The plan assumes a DJI drone that hovers over one position af
 KAYAK_INTRO = ("After Barker et al. (2018): a kayak that is not paddled floats at the velocity of the flow, so the distance between two DGPS positions divided by the time between them is the velocity at the surface. "
                "The kayaks are put in at the access point and taken out at the point with the role leave.")
 TEMPERATURE_INTRO = "Slow, shallow water follows the air temperature and the sun; deep, fast water follows the river. The points are shared among these patches so that both are measured."
+SEDIMENT_INTRO = ("The flow sorts the sediment: stones stay where the current is strong, and fine sediment settles where it is weak. The plan places samples in all parts of the riverbed, also on dry gravel bars that are drawn as walkable areas, "
+                  "and measures elevations at points that are surveyed again after a flood.")
 TIME_INTRO = ("With a survey day, the plan looks up sunrise and sunset, the weather forecast and what is known about the mobile network and the DGPS correction service at the reach. "
               "Without a start, times count from 00:00.")
 ONLINE_TEXT = "Look up the weather and the network coverage on the internet (Open-Meteo, OpenStreetMap)"
 
-FORM_INTROS = {"ground": GROUND_INTRO, "airborne": AIRBORNE_INTRO, "kayak": KAYAK_INTRO, "temperature": TEMPERATURE_INTRO}
+FORM_INTROS = {"ground": GROUND_INTRO, "airborne": AIRBORNE_INTRO, "kayak": KAYAK_INTRO, "temperature": TEMPERATURE_INTRO, "sediment": SEDIMENT_INTRO}
 PARAMETER_COLUMNS = ("Use", "Calibration parameter", "Measure", "Zone", "Points", "")
 _EDITABLE = enum_value(Qt, "ItemFlag.ItemIsEditable", "ItemIsEditable")
 _CHECKABLE = enum_value(Qt, "ItemFlag.ItemIsUserCheckable", "ItemIsUserCheckable")
@@ -120,7 +124,7 @@ class SurveyWizard(QDialog):
     def _build(self) -> None:
         outer = QVBoxLayout(self)
         self.tabs = QTabWidget()
-        pages = (self._survey_page(), self._access_page(), self._form_page("ground"), self._form_page("airborne"), self._form_page("kayak"), self._form_page("temperature"), self._time_page(), self._plan_page())
+        pages = (self._survey_page(), self._access_page(), self._form_page("ground"), self._form_page("airborne"), self._form_page("kayak"), self._form_page("temperature"), self._form_page("sediment"), self._time_page(), self._plan_page())
         for title, page in zip(TABS, pages):
             self.tabs.addTab(_scrolling(page), title)
         self.tabs.setUsesScrollButtons(False)        # the last tab is the plan; it must not hide behind an arrow

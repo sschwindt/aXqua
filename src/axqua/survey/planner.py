@@ -46,7 +46,7 @@ _HEAVY = ("coords", "polygon", "geometry", "grid")
 #: What a plan must hold to be worth a map and a factsheet, by kind of survey.
 #: The water this far beside the drift line of a kayak counts as surveyed [m].
 BESIDE_A_KAYAK = 5.0
-_CONTENT = {"ground": "points", "airborne": "stations", "kayak": "tracks", "temperature": "points"}
+_CONTENT = {"ground": "points", "airborne": "stations", "kayak": "tracks", "temperature": "points", "sediment": "points"}
 
 
 def folder(cfg) -> Path:
@@ -210,6 +210,11 @@ def _plan_kind(kind: str, cfg, flow: FlowField, settings: SurveySettings, needs,
         from axqua.survey.kayak import plan_kayak
 
         return plan_kayak(flow, settings, needs, access["access"], access["leave"], sun=sun)
+    if kind == "sediment":
+        from axqua.survey.sediment import plan_sediment
+        from axqua.survey.surface import case_ks
+
+        return plan_sediment(flow, settings, access["access"], sun=sun, walkable=walkable, ks=case_ks(cfg, flow), **_ways(access, settings))
     from axqua.survey.temperature import plan_temperature
 
     return plan_temperature(flow, settings, access["access"], sun=sun, walkable=walkable, where=where, porous=bool(cfg.gain_lose.enabled), **_ways(access, settings))
@@ -234,6 +239,18 @@ def _needs_profiles(plans: dict, settings: SurveySettings) -> None:
     for kind in ("airborne", "kayak"):
         if kind in plans:
             plans[kind].setdefault("warnings", []).insert(0, text)
+
+
+def _of_the_processes(cfg, settings: SurveySettings) -> list[str]:
+    """What the processes the case computes need from the field and the chosen kinds of survey do not measure."""
+    notes = []
+    if cfg.heat.enabled and "temperature" not in settings.kinds:
+        notes.append(f"the case computes the water temperature: plan the survey '{KIND_TITLES['temperature']}' as well, because the model needs the temperature of every inflow")
+    if (cfg.morphodynamics.enabled or cfg.fine_sediment.enabled) and "sediment" not in settings.kinds:
+        notes.append(f"the case computes sediment transport: plan the survey '{KIND_TITLES['sediment']}' as well, because the model needs the grain sizes of the whole riverbed")
+    if cfg.fine_sediment.enabled and "sediment" in settings.kinds and settings.sediment.second_survey in ("points", "dem"):
+        notes.append("the case computes fine sediment over a riverbed that stays in place: choose the fine sediment as the second survey of the sediment, because the model computes no change of the bed elevation")
+    return notes
 
 
 def _writable(path: Path) -> bool:
@@ -269,6 +286,7 @@ def make_plan(cfg, settings: SurveySettings, *, online: bool | None = None, case
         needs = list(needs) + [ParameterNeed(name="flow field", rule="everywhere", points=max(int(settings.points_per_parameter), 1))]
         notes.append("no calibration parameter is selected: the measurements are spread over the wetted model")
     notes += [f"{need.name}: {need.note}" for need in needs if need.note]
+    notes += _of_the_processes(cfg, settings)
 
     out_dir = folder(cfg)
     gpkg = out_dir / GPKG_NAME
@@ -287,7 +305,7 @@ def make_plan(cfg, settings: SurveySettings, *, online: bool | None = None, case
 
     plans: dict[str, dict] = {}
     skipped: dict[str, dict] = {}
-    for kind in ("airborne", "kayak", "ground", "temperature"):      # the wading survey knows which water the others see at its surface
+    for kind in ("airborne", "kayak", "ground", "temperature", "sediment"):      # the wading survey knows which water the others see at its surface
         if kind not in settings.kinds:
             continue
         log.info("planning: %s", KIND_TITLES[kind])

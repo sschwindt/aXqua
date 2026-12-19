@@ -20,9 +20,9 @@ def test_the_form_edits_every_setting_of_the_library_once():
     keys = [item.key for item in survey.fields()]
     assert len(keys) == len(set(keys))
     in_forms = set(keys)
-    document = {f"{block}.{name}" for block in ("ground", "airborne", "kayak", "temperature", "time") for name in DEFAULTS[block]}
+    document = {f"{block}.{name}" for block in ("ground", "airborne", "kayak", "temperature", "sediment", "time") for name in DEFAULTS[block]}
     assert in_forms == document - {"time.date", "time.start"}                      # the day and its start are a date and a time field of the window
-    assert set(survey.FORMS) == {"ground", "airborne", "kayak", "temperature", "time"} and tuple(DEFAULTS["kinds"]) == ("ground",)
+    assert set(survey.FORMS) == {"ground", "airborne", "kayak", "temperature", "sediment", "time"} and tuple(DEFAULTS["kinds"]) == ("ground",)
     for item in survey.fields():
         value = survey.get(DEFAULTS, item.key)
         assert item.label and item.kind in ("float", "int", "bool", "choice", "pairs", "numbers"), item.key
@@ -184,6 +184,9 @@ def test_a_plan_in_lines():
     assert survey.kind_line("kayak", PLAN["plans"]["kayak"]) == "2 drifts of 1.84 km by 1 kayaker, about 410 positions, 08:00 to 09:25"
     assert survey.kind_line("temperature", PLAN["plans"]["temperature"]) == "8 loggers, 1 day, 08:00 to 10:10"
     assert "readings of a mobile probe" in survey.kind_line("temperature", {"summary": {"points": 5, "method": "probe"}})
+    sediment = {"grain_samples": 12, "fine_samples": 4, "elevation_points": 20, "control_points": 10, "days": 3, "start": "08:00", "end": "15:47"}
+    assert survey.kind_line("sediment", {"summary": sediment}).startswith("grain sizes at 12 places, 4 samples of the fine sediment, 20 elevation points, 10 check points, 3 days, ")
+    assert "elevation" not in survey.kind_line("sediment", {"summary": {**sediment, "elevation_points": 0}})
     lines = survey.plan_lines(PLAN)
     assert lines[0].startswith("Ground-based velocimetry (wading): 16 verticals") and lines[1] == "    Warning: zone 3 has no water that can be waded"
     assert [line.split(":")[0] for line in lines[2:5]] == ["Airborne velocimetry (drone video)", "Kayak drifter velocimetry", "Water temperature"]

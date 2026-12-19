@@ -42,7 +42,7 @@ def case(tmp_path):
 
 @pytest.fixture(scope="module")
 def planned(tmp_path_factory):
-    """One plan of all four kinds, made once: ``(cfg, case file, what make_plan returned)``."""
+    """One plan of all kinds, made once: ``(cfg, case file, what make_plan returned)``."""
     case_file = survey_case.write_case(tmp_path_factory.mktemp("survey"))
     cfg = load(case_file)
     survey_case.set_points(cfg, access=survey_case.ACCESS, leave=survey_case.LEAVE)
@@ -174,9 +174,11 @@ def test_the_plan_layers_are_replaced_and_the_access_points_kept(planned):
     assert points.crs.to_epsg() == 25832 and set(points["n_depths"]) <= {1, 2, 3} and points["label"].is_unique
     assert {"label", "sequence", "depth_m", "velocity_ms", "n_depths", "heights", "start_time"} <= set(points.columns)
     walks = gpd.read_file(gpkg, layer="walk_paths")
-    assert set(walks["survey"]) == {"ground", "temperature"} and set(walks.geom_type) == {"LineString"}
+    assert set(walks["survey"]) == {"ground", "temperature", "sediment"} and set(walks.geom_type) == {"LineString"}
     first = walks[(walks["survey"] == "ground") & (walks["leg"] == walks[walks["survey"] == "ground"]["leg"].min())].iloc[0]
     assert first["from_point"] == "access" and first.geometry.coords[0] == pytest.approx(survey_case.ACCESS)
+    samples = gpd.read_file(gpkg, layer="sediment_points")
+    assert set(samples["what"]) == {"grain size", "fine sediment", "elevation"} and {"method", "current", "shear_stress_nm2", "zone", "reach"} <= set(samples.columns)
     assert "pressure adjustment" in set(gpd.read_file(gpkg, layer="survey_events")["kind"])
     assert set(gpd.read_file(gpkg, layer="drone_footprints").geom_type) == {"Polygon"}
 
@@ -341,7 +343,7 @@ def test_init_creates_the_geopackage_and_says_so_once(case):
 # --------------------------------------------------------------------------- #
 
 
-def test_a_plan_of_all_four_kinds_writes_its_folder(planned):
+def test_a_plan_of_all_kinds_writes_its_folder(planned):
     cfg, _, result = planned
     assert set(result["plans"]) == set(KINDS) and result["skipped"] == {} and result["case"] == "survey-test"
     folder = Path(result["folder"])
@@ -382,6 +384,9 @@ def test_a_factsheet_is_an_open_document_in_arial_10_with_narrow_margins(planned
         assert needed in ground
     temperature = zipfile.ZipFile(result["files"]["temperature"]["factsheet"]).read("content.xml").decode()
     assert "note its height above the riverbed and the water depth there" in temperature
+    bed = zipfile.ZipFile(result["files"]["sediment"]["factsheet"]).read("content.xml").decode()
+    for text in ("The check points must agree within", "changes of the bed larger than 0.08 m", "Count 400 stones on a grid wider than the largest stone", "Press an open barrel into the bed"):
+        assert text in bed
     kayak = zipfile.ZipFile(result["files"]["kayak"]["factsheet"]).read("content.xml").decode()
     assert "Barker" in kayak and "every 5 s" in kayak
 
@@ -653,7 +658,7 @@ def test_a_wading_survey_measures_profiles_in_the_water_that_is_filmed(planned):
     filmed = shapely.unary_union(list(pd.concat([frames.geometry, drifts.geometry.buffer(5.1)])))
     assert all(filmed.contains(shapely.Point(p["x"], p["y"])) and len(p["heights"]) >= 2 for p in found)
     assert not any("nothing shows how the velocity changes" in text for kind in plans for text in plans[kind].get("warnings") or [])
-    assert list(plans) == [kind for kind in ("ground", "airborne", "kayak", "temperature") if kind in plans]
+    assert list(plans) == [kind for kind in KINDS if kind in plans]
 
 
 def test_a_survey_of_the_surface_alone_says_what_it_does_not_measure(case):

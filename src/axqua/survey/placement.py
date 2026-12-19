@@ -29,7 +29,7 @@ MARGIN_DEPTH = 0.15
 
 ZONE_NOTE = "a roughness zone of the zone map that the calibration of the case does not name yet"
 OUTFLOW_NOTE = "the outflow level: the water depths read at every vertical the other parameters place inform it, so it needs no points of its own"
-SEDIMENT_NOTE = "a sediment parameter: velocities and depths say little about it; survey grain sizes and the fine sediment of the riverbed for it"
+SEDIMENT_NOTE = "a sediment parameter: velocities and depths say little about it; plan the survey of the riverbed sediment for it"
 
 
 def guess_rule(name: str) -> tuple[str, int | None, str]:

@@ -12,7 +12,7 @@ from qgis.PyQt.QtWidgets import QGroupBox, QHBoxLayout, QLabel, QPushButton, QVB
 from ..compat import is_deleted
 
 INTRO = ("Before the field work: where does the calibration need measurements, and how long does the survey take? The planner places measurements in every roughness zone and where the other "
-         "calibration parameters act, and plans a ground-based survey with a velocity probe, drone videos, drifting kayaks or a water temperature survey, "
+         "calibration parameters act, and plans a ground-based survey with a velocity probe, drone videos, drifting kayaks, or a survey of the water temperature or the riverbed sediment, "
          "with a map and a one-page factsheet for the field.")
 NEEDS = "It plans in the water of the steady run, so build the model and run the steady simulation at the discharge you expect on the survey day first."
 

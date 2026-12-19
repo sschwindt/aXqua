@@ -1109,5 +1109,5 @@ def test_temperature_points_without_an_access_point_have_no_walk(flow):
     assert any("no access point is set" in text for text in plan["warnings"])
 
 
-def test_the_kinds_of_survey_are_the_four_the_user_named():
-    assert KINDS == ("ground", "airborne", "kayak", "temperature")
+def test_the_kinds_of_survey_are_those_the_user_named():
+    assert KINDS == ("ground", "airborne", "kayak", "temperature", "sediment")     # the sediment since 2026-12-19, step 5d of the river workflow

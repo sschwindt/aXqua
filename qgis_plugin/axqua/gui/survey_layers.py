@@ -18,6 +18,8 @@ DANGER = "#c62828"
 PURPLE = "#2e014b"
 WALKABLE_COLOR = "#7d9a55"
 WATER_COLORS = {"slow, shallow": "#f6d9a3", "slow, deep": "#d99a2b", "fast, shallow": "#b4d3ee", "fast, deep": "#3f7fbf"}
+#: Marker and fill of the places of the sediment survey by what is determined there.
+SEDIMENT_MARKERS = {"grain size": ("circle", "#ffffff"), "fine sediment": ("triangle", "#c98b4b"), "elevation": ("square", "#1f1f1f")}
 DEPTH_MARKERS = {1: ("circle", "one depth"), 2: ("triangle", "two depths"), 3: ("square", "three depths")}
 EVENT_MARKERS = {"break": ("diamond", "#6b6a66"), "pressure adjustment": ("star", DANGER), "battery change": ("cross_fill", "#5b3fc4")}
 
@@ -170,6 +172,13 @@ def style(layer, name: str) -> None:
     elif name == "temperature_points":
         categories = [(water, _marker("circle", INK, fill=WATER_COLORS.get(str(water), "#ffffff"), size=3.0, width=0.4), str(water)) for (water,) in _values(layer, "water")]
         _categorized(layer, "water", categories)
+        _label(layer, "\"label\"", size=7.0)
+    elif name == "sediment_points":
+        categories = []
+        for (what,) in _values(layer, "what"):
+            shape, fill = SEDIMENT_MARKERS.get(str(what), ("circle", "#ffffff"))
+            categories.append((what, _marker(shape, INK, fill=fill, size=1.8 if str(what) == "elevation" else 3.2, width=0.4), str(what)))
+        _categorized(layer, "what", categories)
         _label(layer, "\"label\"", size=7.0)
     elif name == "temperature_patches":
         categories = [(water, _fill(WATER_COLORS.get(str(water), "#cccccc"), opacity=0.6), f"{water} water") for (water,) in _values(layer, "water")]

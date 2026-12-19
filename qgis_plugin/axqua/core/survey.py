@@ -8,13 +8,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-KINDS = ("ground", "airborne", "kayak", "temperature")
+KINDS = ("ground", "airborne", "kayak", "temperature", "sediment")
 
 KIND_TITLES = {
     "ground": "Ground-based velocimetry (wading)",
     "airborne": "Airborne velocimetry (drone video)",
     "kayak": "Kayak drifter velocimetry",
     "temperature": "Water temperature",
+    "sediment": "Riverbed sediment",
 }
 
 #: The layers of ``survey-plan.gpkg`` a plan fills, in the order they are drawn (the last on top), with the kind of survey each belongs to and its name in the layer tree.
@@ -27,6 +28,7 @@ PLAN_LAYERS = (
     ("walk_paths", "", "Walk paths"),
     ("drone_positions", "airborne", "Drone: hover positions"),
     ("temperature_points", "temperature", "Temperature: points"),
+    ("sediment_points", "sediment", "Sediment: samples and elevations"),
     ("survey_events", "", "Breaks and adjustments"),
     ("flowtracker_points", "ground", "Velocity verticals"),
 )
@@ -184,6 +186,35 @@ TEMPERATURE = (
     ), note="The points are shared among slow and shallow, slow and deep, fast and shallow, and fast and deep water, because these patches warm and cool differently."),
 )
 
+SEDIMENT = (
+    Group("Grain sizes", (
+        Field("sediment.samples", "Places whose grain size is determined", kind="int", low=1, high=500),
+        Field("sediment.photos", "Photograph dry riverbed instead of counting stones", kind="bool", tip="An algorithm evaluates the photos. Photos through water do not work."),
+        Field("sediment.photo_checks", "Count stones too at", unit="places", kind="int", low=0, high=100, tip="At some of the photographed places, to check the algorithm."),
+        Field("sediment.photo_minutes", "One photo takes", unit="min", high=240.0, decimals=0, step=5.0),
+        Field("sediment.stones", "Stones counted at one place", kind="int", low=50, high=2000, tip="400 stones determine the median grain size to within about 10 %, 100 stones have nearly twice this error."),
+        Field("sediment.count_minutes", "One stone count takes", unit="min", low=1.0, high=480.0, decimals=0, step=5.0),
+        Field("sediment.count_depth", "Reach the bed by hand down to", unit="m", low=0.1, high=2.0, tip="In deeper water, samples need a boat and a grab sampler."),
+        Field("sediment.boat_samples", "More places sampled from a boat", kind="int", low=0, high=500),
+        Field("sediment.bar_height", "Dry riverbed lies at most this high above the water", unit="m", low=0.1, high=10.0, decimals=1, tip="Draw gravel bars as walkable areas, or the plan does not reach them."),
+    ), note="The places are shared among riverbed with weak, medium and strong current and dry riverbed, because the flow sorts the sediment by its size."),
+    Group("Fine sediment", (
+        Field("sediment.fine_samples", "Samples for sieving", kind="int", low=0, high=500, tip="In calm water, where fine sediment settles."),
+        Field("sediment.fine_minutes", "One sample takes", unit="min", high=240.0, decimals=0, step=5.0),
+        Field("sediment.fine_largest_grain", "Largest grain of these samples", unit="mm", low=1.0, high=128.0, decimals=0, step=1.0, tip="It sets the mass of a sample. Larger stones are sorted out in the field."),
+    )),
+    Group("Second survey", (
+        Field("sediment.second_survey", "Measured again after a flood", kind="choice", choices=(("points", "elevations at fixed points with a DGPS"), ("dem", "a second terrain model"), ("fines", "the fine sediment only (the bed stays in place)"), ("none", "nothing"))),
+        Field("sediment.elevation_points", "Elevation points", kind="int", low=0, high=2000),
+        Field("sediment.elevation_seconds", "One elevation takes", unit="s", low=1.0, high=3600.0, decimals=0, step=10.0),
+        Field("sediment.control_points", "Check points on stable ground", kind="int", low=0, high=200, tip="On a road, a bridge or a wall. They must show the same elevation in both surveys. Otherwise, the difference is an error of the survey."),
+        Field("sediment.control_minutes", "One check point takes", unit="min", high=120.0, decimals=0, step=1.0, tip="With the way there."),
+        Field("sediment.dgps_accuracy", "Vertical accuracy of the DGPS", unit="m", low=0.001, high=1.0, decimals=3, tip="One standard deviation."),
+        Field("sediment.dem_accuracy", "Vertical accuracy of the terrain model", unit="m", low=0.001, high=5.0, tip="One standard deviation."),
+        Field("sediment.smallest_change", "Smallest change of the bed to detect", unit="m", low=0.01, high=10.0, tip="The plan warns if two surveys of this accuracy cannot show it."),
+    ), note="A calibration of sediment transport compares a change with a change, so something has to be measured at two points in time."),
+)
+
 TIME = (
     Group("Working day", (
         Field("time.day_hours", "Longest working day", unit="h", low=0.5, high=24.0, decimals=1, step=0.5),
@@ -197,7 +228,7 @@ TIME = (
     )),
 )
 
-FORMS = {"ground": GROUND, "airborne": AIRBORNE, "kayak": KAYAK, "temperature": TEMPERATURE, "time": TIME}
+FORMS = {"ground": GROUND, "airborne": AIRBORNE, "kayak": KAYAK, "temperature": TEMPERATURE, "sediment": SEDIMENT, "time": TIME}
 
 
 def fields(form: str | None = None) -> list[Field]:
@@ -413,6 +444,10 @@ def kind_line(kind: str, plan: dict) -> str:
         what = "loggers" if s.get("method") == "loggers" else "readings of a mobile probe"
         at_ends = int(s.get("boundary_points") or 0)
         return f"{s.get('points', 0)} {what}" + (f" and {at_ends} logger{'s' if at_ends > 1 else ''} at the inflows and outflows" if at_ends else "") + f", {_days(s)}, {_span(s)}"
+    if kind == "sediment":
+        parts = [f"grain sizes at {s.get('grain_samples', 0)} places"]
+        parts += [f"{s[key]} {text}" for key, text in (("fine_samples", "samples of the fine sediment"), ("elevation_points", "elevation points"), ("control_points", "check points")) if s.get(key)]
+        return ", ".join(parts) + f", {_days(s)}, {_span(s)}"
     return ""
 
 

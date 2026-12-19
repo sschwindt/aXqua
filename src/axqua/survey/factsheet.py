@@ -214,7 +214,7 @@ def _span(row: dict, several_days: bool) -> str:
 
 
 _SHORT = {"pressure": "Pressure adjustment of the probe", "long break": "Long break"}
-_GROUPS = {"ground": ("measure", "Verticals"), "temperature": ("measure", "Points"), "airborne": ("hover", "Stations")}
+_GROUPS = {"ground": ("measure", "Verticals"), "temperature": ("measure", "Points"), "sediment": ("measure", "Places"), "airborne": ("hover", "Stations")}
 
 
 def _label(kind: str, what: str) -> str:
@@ -370,6 +370,7 @@ def _warnings(sheet: Sheet, plan: dict, level: int) -> None:
 
 
 def _hints(sheet: Sheet, hints: list[str], level: int) -> None:
+    hints = [text for text in hints if text]
     keep = (len(hints), len(hints), len(hints), max(len(hints) - 2, 3), 3, 2)[min(level, LEVELS - 1)]
     sheet.heading("In the field")
     for text in hints[:keep]:
@@ -430,7 +431,7 @@ def _served(rows: list[dict]) -> str:
 
 
 # --------------------------------------------------------------------------- #
-# the four kinds
+# the kinds of survey
 # --------------------------------------------------------------------------- #
 
 
@@ -599,7 +600,48 @@ def _temperature(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
     ], level)
 
 
-_WRITERS = {"ground": _ground, "airborne": _airborne, "kayak": _kayak, "temperature": _temperature}
+def _sediment(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
+    s, settings = plan.get("summary") or {}, context["settings"]
+    b = settings.sediment
+    second, checks = s.get("second_survey"), s.get("control_points", 0)
+    elevations = second in ("points", "dem")
+    _facts(sheet, [
+        ("Grain sizes", f"{_count(s.get('grain_samples', 0), 'place')}: {_count(s.get('photos', 0), 'photo')}, {_count(s.get('counts', 0), 'stone count')}" + (f", {s['not_on_foot']} by boat" if s.get("not_on_foot") else "")),
+        ("Fine sediment", f"{_count(s.get('fine_samples', 0), 'sample')} of {_g(s.get('sample_mass', 0), 0)} kg" if s.get("fine_samples") else ""),
+        ("Elevations", f"{_count(s.get('elevation_points', 0), 'point')}" if s.get("elevation_points") else ""),
+        ("Check points", f"{checks} on ground that cannot have moved" if checks else ""),
+        ("Detectable", f"changes of the bed larger than {_g(s['detectable'])} m" if s.get("detectable") else ""),
+        ("Time", _period(s)),
+        ("Places by bed", ", ".join(f"{name}: {count}" for name, count in (s.get("by_current") or {}).items() if count)),
+        ("Riverbed", ", ".join(f"{name}: {_g(100 * float(value), 0)} %" for name, value in (s.get("area_share") or {}).items() if value)),
+        ("Walking", f"{fmt_duration(s.get('walking_minutes', 0))} over {_g(s.get('walk_length', 0) / 1000.0)} km" if s.get("walk_length") else ""),
+    ])
+    _timetable(sheet, "sediment", plan, level)
+    _daylight(sheet, plan, context)
+    _network(sheet, context, "The position and the elevation of every place are recorded with the DGPS.")
+    sheet.heading("Assumptions")
+    sheet.para(f"The wetted bed is sorted into three equal areas of weak, medium and strong current by the bed shear stress of the model; dry ground up to {_g(b.bar_height)} m above the water counts as riverbed where it can be walked on. "
+               f"A photo takes {_g(b.photo_minutes)} min, a count of {b.stones} stones {_g(b.count_minutes)} min, a sample of the fine sediment {_g(b.fine_minutes)} min. Stones are counted and samples taken in water up to {_g(b.count_depth)} m deep; the walk follows the wading rules of a ground-based survey (not deeper than {_g(settings.ground.max_depth)} m). {_land(context, s)} {_breaks(settings)}")
+    again = {
+        "points": f"measure the elevations at the same points again after a flood. Against a terrain model with an error of {_g(b.dem_accuracy)} m, only changes larger than {_g(s.get('detectable_against_dem', 0))} m show.",
+        "dem": f"record a second terrain model after a flood, with the check points in both (error of each {_g(b.dem_accuracy)} m).",
+        "fines": "take the samples of the fine sediment again after a flood or a flushing, at the same places, with the same sampler and the same largest grain.",
+    }.get(second)
+    if again:
+        if checks and elevations:
+            again += f" The check points must agree within {_g(s.get('check_limit', 0))} m on average, or the difference is an error of the survey and not a change of the riverbed."
+        sheet.para(again, "Second survey:")
+    _warnings(sheet, plan, level)
+    _hints(sheet, [
+        "The flow at low water is only a guide to where the grain size changes: walk the reach first, and add a place wherever the riverbed looks different.",
+        (f"Photograph dry bed straight from above with a scale in the picture, or from a drone about 10 m above the ground (0.25 cm per pixel), and count stones at {s.get('checked', 0)} of these places, too, to check the algorithm." if s.get("photos") else ""),
+        f"Count {b.stones} stones on a grid wider than the largest stone, and measure the middle one of their three axes. 100 stones have nearly twice the error.",
+        (f"Press an open barrel into the bed before you take the fine sediment, or the flow washes it out of the sample. Sort out stones larger than {_g(s.get('largest_grain', 0), 0)} mm and weigh them in the field." if s.get("fine_samples") else ""),
+        ("Use the same reference station, rod height and coordinate system in both surveys, and note them." if elevations else ""),
+    ], level)
+
+
+_WRITERS = {"ground": _ground, "airborne": _airborne, "kayak": _kayak, "temperature": _temperature, "sediment": _sediment}
 
 
 def build(kind: str, plan: dict, context: dict, level: int = 0) -> Sheet:

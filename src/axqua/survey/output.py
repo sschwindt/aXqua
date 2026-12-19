@@ -11,10 +11,13 @@ from pathlib import Path
 import numpy as np
 
 from axqua.survey.field import FlowField, SurveyError
+from axqua.survey.sediment import CHECKED, COUNT, ELEVATION, FINES, GRAINS, PHOTO
 from axqua.survey.settings import KIND_TITLES
 from axqua.survey.temperature import REACH
 
 GPKG_NAME = "survey-plan.gpkg"
+#: The kinds of survey that walk from an access point.
+WALKED = ("ground", "temperature", "sediment")
 ACCESS_LAYER = "access_points"
 #: The polygons in which dry ground can be walked on; everywhere else a walk on land keeps to the bank strip along the wetted edge.
 WALKABLE_LAYER = "walkable_areas"
@@ -38,6 +41,7 @@ LAYERS: dict[str, tuple] = {
     "kayak_tracks": ("LineString", [("float_no", "float", _I), ("round_no", "round", _I), ("kayaker", "kayaker", _I), ("day", "day", _I), ("discharge_share", "share_of_discharge", _F), ("length_m", "length", _F), ("minutes", "minutes", _F), ("drift_minutes", "drift_minutes", _F), ("start_time", "start", _S), ("end_time", "end", _S), ("positions", "fixes", _I), ("velocity_mean", "velocity_mean", _F), ("velocity_max", "velocity_max", _F), ("depth_min", "depth_min", _F), ("spacing_min_m", "spacing_min", _F), ("spacing_max_m", "spacing_max", _F), ("too_fast_m", "fast_m", _F), ("too_shallow_m", "shallow_m", _F), ("serves", "serves", _S)]),
     "kayak_avoid": ("MultiPolygon", [("area_m2", "area", _F), ("velocity_max", "velocity_max", _F)]),
     "temperature_points": ("Point", [("label", "label", _S), ("stop", "order", _I), ("method", "method", _S), ("role", "role", _S), ("sensors", "sensors", _I), ("water", "water", _S), ("depth_m", "depth", _F), ("velocity_ms", "velocity", _F), ("reach", "reach", _S), ("day", "day", _I), ("start_time", "start", _S), ("end_time", "end", _S)]),
+    "sediment_points": ("Point", [("label", "label", _S), ("stop", "order", _I), ("what", "what", _S), ("method", "method", _S), ("current", "current", _S), ("depth_m", "depth", _F), ("velocity_ms", "velocity", _F), ("shear_stress_nm2", "stress", _F), ("zone", "zone", _I), ("reach", "reach", _S), ("day", "day", _I), ("start_time", "start", _S), ("end_time", "end", _S)]),
     "temperature_patches": ("MultiPolygon", [("water", "water", _S), ("area_m2", "area", _F)]),
 }
 
@@ -182,12 +186,12 @@ def write_layers(path: Path, epsg, plans: dict) -> dict[str, int]:
     from shapely.geometry import LineString, MultiPolygon, Point, Polygon
 
     ensure_user_layers(path, epsg)
-    ground, air, kayak, temperature = (plans.get(kind) or {} for kind in ("ground", "airborne", "kayak", "temperature"))
+    ground, air, kayak, temperature, sediment = (plans.get(kind) or {} for kind in ("ground", "airborne", "kayak", "temperature", "sediment"))
     line = lambda row: LineString(row["coords"]) if len(row["coords"]) > 1 else LineString([row["coords"][0], row["coords"][0]])  # noqa: E731
     point = lambda row: Point(row["x"], row["y"])  # noqa: E731
     multi = lambda row: row["geometry"] if row["geometry"].geom_type == "MultiPolygon" else MultiPolygon([row["geometry"]])  # noqa: E731
-    events = [dict(e, survey=e.get("survey", "ground")) for plan in (ground, air, kayak, temperature) for e in plan.get("events", [])]
-    walks = [dict(p, survey="ground") for p in ground.get("paths", [])] + [dict(p, survey="temperature") for p in temperature.get("paths", [])]
+    events = [dict(e, survey=e.get("survey", "ground")) for plan in (ground, air, kayak, temperature, sediment) for e in plan.get("events", [])]
+    walks = [dict(p, survey=kind) for kind, plan in (("ground", ground), ("temperature", temperature), ("sediment", sediment)) for p in plan.get("paths", [])]
     content = {
         "flowtracker_points": (ground.get("points", []), point),
         "walk_paths": (walks, line),
@@ -198,6 +202,7 @@ def write_layers(path: Path, epsg, plans: dict) -> dict[str, int]:
         "kayak_tracks": (kayak.get("tracks", []), line),
         "kayak_avoid": (kayak.get("avoid", []), multi),
         "temperature_points": (temperature.get("points", []), point),
+        "sediment_points": (sediment.get("points", []), point),
         "temperature_patches": (temperature.get("patches", []), multi),
     }
     kinds = {_S: "str", _I: "int64", _F: "float64"}
@@ -239,6 +244,15 @@ DANGER = "#c62828"
 WALKABLE_FILL, WALKABLE_EDGE = "#e3ecd3", "#7d9a55"
 #: Slow water warm, fast water blue; shallow light, deep dark.
 WATER_CLASS = {"slow, shallow": "#f6d9a3", "slow, deep": "#d99a2b", "fast, shallow": "#b4d3ee", "fast, deep": "#3f7fbf"}
+#: Marker, size, fill and legend of a place of the sediment survey.
+SEDIMENT_MARKERS = {
+    PHOTO: ("s", 7, HALO, "Grain size: photo of dry bed"),
+    CHECKED: ("s", 7, "#f2b134", "Grain size: photo and stone count"),
+    COUNT: ("o", 7, HALO, "Grain size: stone count"),
+    "boat": ("X", 8, HALO, "Grain size: grab sampler from a boat"),
+    FINES: ("v", 7.5, "#c98b4b", "Sample of the fine sediment"),
+    ELEVATION: (".", 6, INK, "Elevation (DGPS)"),
+}
 DEPTH_MARKERS = {1: ("o", "one depth"), 2: ("^", "two depths"), 3: ("s", "three depths")}
 
 
@@ -282,7 +296,7 @@ def draw_map(flow: FlowField, kind: str, plan: dict, path: Path, *, access: dict
         from matplotlib.tri import Triangulation
 
         tri = Triangulation(flow.x, flow.y, flow.triangles, mask=~wet[flow.triangles].all(axis=1))
-        if walkable is not None and not walkable.is_empty and kind in ("ground", "temperature"):
+        if walkable is not None and not walkable.is_empty and kind in WALKED:
             ax.add_patch(_patch(walkable, facecolor=WALKABLE_FILL, edgecolor=WALKABLE_EDGE, linewidth=0.6, zorder=0.5))
             handles.append(Patch(facecolor=WALKABLE_FILL, edgecolor=WALKABLE_EDGE, linewidth=0.6, label="Walkable area on land"))
         if kind == "temperature":
@@ -407,10 +421,28 @@ def draw_map(flow: FlowField, kind: str, plan: dict, path: Path, *, access: dict
                 handles.append(Line2D([], [], marker="s" if logger else "o", linestyle="", markerfacecolor="#ffd23f", markeredgecolor=INK, markersize=7, label="... not reached by wading"))
             if plan.get("paths"):
                 handles.append(Line2D([], [], color=INK, linewidth=1.0, label="Walk (arrows: direction)"))
+        elif kind == "sediment":
+            for p in plan.get("paths", []):
+                road = p["kind"] == "road"
+                arrow_line(p["coords"], MUTED if road else INK, width=1.0, style=ROAD if road else "-" if p["kind"] == "walk" else (0, (1, 1.5)))
+            present = set()
+            for row in plan.get("points", []):
+                key = "boat" if row["reach"] == "boat" else row["method"] if row["what"] == GRAINS else row["what"]
+                marker, big, fill, _ = SEDIMENT_MARKERS[key]
+                present.add(key)
+                ax.plot(row["x"], row["y"], marker, markersize=big, markerfacecolor=fill, markeredgecolor=INK, markeredgewidth=1.3, zorder=6 if row["what"] == ELEVATION else 7)
+                label(row["x"], row["y"], row["label"], size=6 if row["what"] == ELEVATION else 7)
+            handles += [Line2D([], [], marker=marker, linestyle="", markerfacecolor=fill, markeredgecolor=INK, markersize=big, label=text) for key, (marker, big, fill, text) in SEDIMENT_MARKERS.items() if key in present]
+            for event in plan.get("events", []):
+                mark(event["x"], event["y"], "P", markersize=8, markerfacecolor=HALO, markeredgecolor=INK, markeredgewidth=0.8)
+            if plan.get("events"):
+                handles.append(Line2D([], [], marker="P", linestyle="", markerfacecolor=HALO, markeredgecolor=INK, markersize=8, label="Break"))
+            if plan.get("paths"):
+                handles.append(Line2D([], [], color=INK, linewidth=1.0, label="Walk (arrows: direction)"))
 
         if any(p["kind"] == "road" for p in plan.get("paths", [])):
             handles.append(Line2D([], [], color=MUTED, linewidth=1.0, linestyle=ROAD, label="Change of the access point by road (not walked)"))
-        if kind in ("ground", "temperature") and access.get("access") is not None:
+        if kind in WALKED and access.get("access") is not None:
             others = access.get("more_access") or []
             for number, place in enumerate([access["access"], *others], start=1):
                 ax.plot(*place, "D", markersize=10, markerfacecolor=HALO, markeredgecolor=INK, markeredgewidth=1.4, zorder=8)
@@ -507,7 +539,7 @@ def _extent_points(kind: str, plan: dict, access: dict) -> tuple[np.ndarray, np.
     for key in ("takeoff", "put_in", "take_out"):
         if plan.get(key) is not None:
             add([plan[key]])
-    if kind in ("ground", "temperature") and access.get("access") is not None and (xs or kind == "ground"):
+    if kind in WALKED and access.get("access") is not None and (xs or kind == "ground"):
         add([access["access"], *(access.get("more_access") or [])])
     return np.asarray(xs), np.asarray(ys)
 

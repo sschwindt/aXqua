@@ -41,7 +41,7 @@ The mesh-convergence study (`axqua/convergence.py`, r = 1.3 four-mesh ladder, GC
 
 ## The survey planner: where to measure before a calibration (`axqua/survey/`, `axqua survey`)
 
-Documented in `src/axqua/survey/CLAUDE.md` (the four kinds of survey, parameters and their rules, the walk on a directed graph, the working day and the lookups, the one-page factsheet, `survey-plan.gpkg`, the snapshots shared with the plugin tests); the window of the plugin in `qgis_plugin/CLAUDE.md`. A plan rests on the result of a steady run and is written to `axqua-case/calibration-validation/survey-plan/`. **No test reaches the internet**, heights of a velocity reading count from the riverbed, and `survey/outlines.py` is written by `scripts/build_country_outlines.py`, never by hand.
+Documented in `src/axqua/survey/CLAUDE.md` (the five kinds of survey, parameters and their rules, the walk on a directed graph, the working day and the lookups, the one-page factsheet, `survey-plan.gpkg`, the snapshots shared with the plugin tests); the window of the plugin in `qgis_plugin/CLAUDE.md`. A plan rests on the result of a steady run and is written to `axqua-case/calibration-validation/survey-plan/`. **No test reaches the internet**, heights of a velocity reading count from the riverbed, and `survey/outlines.py` is written by `scripts/build_country_outlines.py`, never by hand.
 
 ## The guided workflows (`axqua/workflows/`, `axqua workflow`, the menu *Workflows*)
 

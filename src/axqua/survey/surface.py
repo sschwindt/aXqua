@@ -154,11 +154,11 @@ def roughness_length(cfg, flow: FlowField, profiles: list[dict]) -> dict:
         factor = math.exp(scatter) if len(good) >= MIN_PROFILES else max(math.exp(scatter), 3.0)
         value = float(np.exp(np.median(logs)))
         return {"z0": np.full(len(flow.x), value), "value": value, "factor": float(np.clip(factor, LEAST_FACTOR, ASSUMED_FACTOR)), "measured": True, "profiles": len(several), "logarithmic": len(good)}
-    ks = _case_ks(cfg, flow)
+    ks = case_ks(cfg, flow)
     return {"z0": ks / 30.0, "value": float(np.median(ks[flow.wet]) / 30.0) if flow.wet.any() else float(np.median(ks) / 30.0), "factor": ASSUMED_FACTOR, "measured": False, "profiles": len(several), "logarithmic": 0}
 
 
-def _case_ks(cfg, flow: FlowField) -> np.ndarray:
+def case_ks(cfg, flow: FlowField) -> np.ndarray:
     """The bed roughness ks of the case at every node [m]."""
     ks = np.full(len(flow.x), _as_ks(cfg.friction.default_law, cfg.friction.default_coefficient))
     if cfg.geodata.roughness_table is not None and flow.zone is not None:
