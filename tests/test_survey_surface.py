@@ -33,7 +33,7 @@ def at(z: float, depth: float, top: float, z0: float = Z0) -> float:
     return top * math.log(z / z0) / math.log(depth / z0)
 
 
-def write_pxv(path: Path, flow, *, factor: float = 1.0, turn: float = 0.0, crs: str | None = "EPSG:25832", rows=range(40, 120)) -> Path:
+def write_pxv(path: Path, flow, *, factor: float = 1.0, turn: float = 0.0, crs: str | None = "EPSG:25832", rows=range(80, 260)) -> Path:
     """A field as pXv writes it (``pxv.export.datasets.write_gpkg``): a vector every half meter, the surface velocity 1.2 times the velocity of the model."""
     import geopandas as gpd
 
@@ -53,7 +53,7 @@ def write_verticals(path: Path, flow, *, n: int = 6, shares=(0.2, 0.8), logarith
 
     rows, places = [], []
     for i in range(n):
-        x, y = X0 + 24.0 + 5.0 * i, Y0 + 24.0 + 2.0 * i
+        x, y = X0 + 40.0 + 6.0 * i, Y0 + 24.0 + 2.0 * i
         depth, u, _, _ = (float(a[0]) for a in flow.sample([x], [y]))
         for share in shares:
             speed = at(share * depth, depth, 1.2 * u) if logarithmic else 1.2 * u * (1.3 - share)
@@ -115,9 +115,13 @@ def test_the_depth_of_the_model_never_becomes_a_measured_depth(tmp_path, case, f
 
 
 def test_without_a_measured_profile_the_result_says_that_it_rests_on_an_assumption(tmp_path, case, flow):
+    import geopandas as gpd
+
     cfg = load_config(case)
     answer = surface.surface_points(cfg, write_pxv(tmp_path / "b.gpkg", flow), points=12)
     s = answer["summary"]
+    errors = gpd.read_file(answer["files"]["points"])["u_err"]
+    assert errors.notna().all() and errors.gt(0).all()                          # also where the roughness length is uncertain up to the limit of the law
     assert not s["z0_measured"] and s["z0_factor"] == surface.ASSUMED_FACTOR
     assert s["z0"] in (pytest.approx(0.2 / 30.0), pytest.approx(0.5 / 30.0))      # ks / 30 of the roughness zones of the case
     assert any("was never measured" in w and "before the model is calibrated" in w for w in answer["warnings"])

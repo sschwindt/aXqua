@@ -4,7 +4,7 @@ A drone video evaluated with pXv (PTV or PIV) and a drifting kayak see the veloc
 
     u(0.6 h) / u(h) = 1 + ln(0.6) / ln(h / z0)
 
-so the conversion rests on the roughness length ``z0``, which no video contains. It is taken from verticals at which the velocity was measured at two heights or more (:func:`measured_profiles`); the same verticals show whether the logarithmic law holds in the reach at all, and whether the surface field agrees with a measurement in the water (:func:`check`). Without such verticals, ``z0`` is assumed from the bed roughness of the case (``ks / 30``), every point gets a wide error, and the result says that its profile is an assumption.
+so the conversion rests on the roughness length ``z0``, which no video contains. It is taken from verticals at which the velocity was measured at two heights or more (:func:`measured_profiles`); the same verticals show whether the logarithmic law holds in the reach at all, and whether the surface field agrees with a measurement in the water (:func:`check`). Without such verticals, ``z0`` is assumed from the bed roughness of the case (``ks / 30``), the error of every point takes in how much the ratio scatters between natural rivers (:data:`RATIO_SCATTER`), because the logarithmic shape itself is then an assumption, and the result says so.
 
 The water depth comes from the model, because neither survey measures it. It only enters a logarithm, and it is stored as ``model_depth``: a column named ``h`` would be read as a *measured* water depth and become a calibration target.
 """
@@ -32,6 +32,8 @@ MIN_LOG_SHARE = 0.5
 MIN_SUBMERGENCE = 30.0
 #: The factor the roughness length is uncertain by, where it is assumed, and the least where it is measured.
 ASSUMED_FACTOR, LEAST_FACTOR = 10.0, 1.5
+#: Relative standard deviation of the ratio between the velocity in the water and at the surface from one natural river to another, for a reach whose profile was never measured: 5 to 95 % of 3611 gaugings at 176 sites have a depth-averaged velocity of 0.7 to 0.9 times the surface velocity, 0.8 in the mean (Hauet, Morlot and Daubagnan 2018, doi:10.1051/e3sconf/20184006015).
+RATIO_SCATTER = 0.1 / 1.645 / 0.8
 #: Relative error of a surface velocity from the scale of the video: 2 m of flight height at 40 m.
 SCALE_ERROR = 0.05
 #: The converted velocity may differ from the measured one by this share before the result warns.
@@ -48,7 +50,7 @@ def ratio(depth, z0, height: float = 0.6):
     depth, z0 = np.asarray(depth, dtype=float), np.asarray(z0, dtype=float)
     with np.errstate(divide="ignore", invalid="ignore"):
         out = 1.0 + math.log(height) / np.log(depth / z0)
-        return np.where(depth / z0 >= MIN_SUBMERGENCE, out, np.nan)
+        return np.where(depth / z0 >= MIN_SUBMERGENCE * (1.0 - 1e-9), out, np.nan)      # a ratio set to the limit itself is not lost to rounding
 
 
 # --------------------------------------------------------------------------- #
@@ -208,7 +210,7 @@ def convert(field: dict, flow: FlowField, rough: dict, profiles: list[dict], *, 
     factor = float(rough["factor"])
     r = ratio(depth, z0)
     with np.errstate(invalid="ignore"):
-        least, most = ratio(depth, np.minimum(z0 * factor, depth / MIN_SUBMERGENCE)), ratio(depth, z0 / factor)
+        least, most = ratio(depth, np.maximum(np.minimum(z0 * factor, depth / MIN_SUBMERGENCE), z0)), ratio(depth, z0 / factor)
     wet = inside & (depth > max(flow.wet_depth, SHALLOW))
     free = reachable_mask(flow, 0.0)[node] if n else np.zeros(0, dtype=bool)
     usable = wet & free & np.isfinite(r) & (speed > 0)
@@ -234,7 +236,7 @@ def convert(field: dict, flow: FlowField, rough: dict, profiles: list[dict], *, 
     rows = []
     for number, i in enumerate(sorted(picks, key=lambda i: (x[i], y[i])), start=1):
         band = 0.5 * abs(float(most[i] - least[i]))
-        error = math.sqrt((float(r[i]) * float(scatter[i])) ** 2 + (float(r[i]) * scale_error * float(speed[i])) ** 2 + (band * float(speed[i])) ** 2)
+        error = math.sqrt((float(r[i]) * float(scatter[i])) ** 2 + (float(r[i]) * scale_error * float(speed[i])) ** 2 + (band * float(speed[i])) ** 2 + (0.0 if rough["measured"] else float(r[i]) * RATIO_SCATTER * float(speed[i])) ** 2)
         rows.append({"ID": f"S{number:03d}", "x": float(x[i]), "y": float(y[i]), "u": float(us[i] * r[i]), "v": float(vs[i] * r[i]), "u_err": error, "v_err": error, "u_surface": float(us[i]), "v_surface": float(vs[i]),
                      "ratio": float(r[i]), "model_depth": float(depth[i]), "cells": int(count[i]), "survey": field["name"]})
 
@@ -279,7 +281,7 @@ def _profile_warnings(rough: dict) -> list[str]:
     n, good = rough["profiles"], rough["logarithmic"]
     advice = f"Measure at least {MIN_PROFILES} verticals at two heights or more in the filmed water, for example at 0.2 and 0.8 of the depth"
     if not n:
-        return [f"the velocity profile of this reach was never measured: the roughness length of {1000 * rough['value']:.1f} mm is an assumption from the bed roughness of the case, and the errors of the points are wide. {advice}, before the model is calibrated with these points"]
+        return [f"the velocity profile of this reach was never measured: the roughness length of {1000 * rough['value']:.1f} mm is an assumption from the bed roughness of the case, and the errors of the points include how much natural rivers differ. {advice}, before the model is calibrated with these points"]
     if good < MIN_LOG_SHARE * n:
         return [f"only {good} of {n} measured profiles are logarithmic: the velocity at the surface says little about the velocity below it in this reach (vegetation, wind, backwater or a bed as rough as the water is deep). Do not calibrate with these points; use the velocities measured in the water"]
     if good < MIN_PROFILES:
