@@ -201,6 +201,35 @@ Many rivers cannot be crossed on foot at the discharge of the survey day. The pl
 
 **Water temperature.** The planner sorts the wetted reach into four kinds of water: slow or fast (limit 0.2 m/s) and shallow or deep (limit 0.3 m). Slow, shallow water warms up in the sun within an hour, while deep, fast water keeps the temperature of the river upstream, so every kind of water that occurs gets at least one point. The points are either fixed loggers that stay in the river or the readings of a mobile probe that is moved from point to point. The walk to the points follows the rules of the ground-based survey, including the strip along the wetted edge, the walkable areas, the bridges and further access points.
 
+The temperature model (:ref:`hydraulics-temperature`) needs more data than the points inside the reach, and the plan and its factsheet account for them:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Data
+     - Requirement
+   * - Temperature of every inflow
+     - The model reads it as an input over the whole period. The planner therefore places one more logger at every inflow, in well-mixed water where most of the discharge passes, and one at the outflow, which shows how much the reach changes the temperature. These loggers stay in the river even if a mobile probe reads the other points, because the river warms during a round with the probe.
+   * - Discharge of every inflow
+     - Over the same period, for example from a gauging station.
+   * - Weather
+     - Air temperature, humidity and global radiation of a station nearby, at least hourly. Wind and air pressure improve the result.
+   * - Shade
+     - A surface model with trees and buildings, if they shade the water.
+   * - Loggers
+     - An accuracy of 0.2 °C, a reading every 10 min and a period of 7 days by default. Intervals of several hours miss the highest temperature of the day (`Dunham et al. 2005 <https://www.fs.usda.gov/rm/pubs/rmrs_gtr150.pdf>`_, `Heck et al. 2018 <https://pubs.usgs.gov/publication/tm3A25>`_). Compare all loggers in one water bath before and after the campaign.
+   * - Protection from the sun
+     - A white tube that is open to the flow. In shallow, still water, the sun raised the reading of unprotected loggers by 0.4 °C on average and by up to 1.6 °C (`Johnson and Wilby 2013 <https://doi.org/10.3390/w5041622>`_).
+   * - Deep, slow pools
+     - Two sensors, one near the bed and one near the surface, in slow water deeper than 1 m, because such a pool can be stratified while the 2D model computes the mean over the depth.
+   * - Second period
+     - A validation needs measurements from a period with other weather or another discharge.
+
+Not every reach can be used to calibrate a temperature model. On a short or deep reach, the water leaves the model before the sun warms it noticeably, and loggers in the main channel only repeat the temperature of the inflow. The planner estimates the largest warming between inflow and outflow around noon of a clear day from the water depth, the residence time and the heat flux through the water surface. It warns if this warming is less than three times the accuracy of a logger. Slow, shallow margins and side arms warm more, so the plan then puts only one point into each kind of fast water and the others into slow water. A longer reach or a lower discharge gives a stronger signal.
+
+Thermal images from a drone show the temperature of the water surface only. The sensors drift during the flight (`Dugdale et al. 2019 <https://doi.org/10.1002/hyp.13395>`_), and the images need loggers in the water to be corrected. In a side channel with 24 loggers, an error of 0.53 °C remained after such a correction (`Collas et al. 2019 <https://doi.org/10.3390/rs11202367>`_). They help to find cold or warm patches before the loggers are placed, but do not replace loggers.
+
 **Time, weather and network coverage.** Without a start time, the timetable of a plan starts at 00:00 and states durations. With the survey day and *Look up*, the planner computes sunrise and sunset for the reach, reads the weather forecast from `Open-Meteo <https://open-meteo.com/>`_, and suggests a start time that keeps the working day within daylight and out of rain and strong wind. With a survey day and a start time, the working day ends at sunset at the latest, and a start time after sunset is refused unless *End before sunset when the day is known* is cleared. For the network coverage it names the coverage map of the national regulator and the real-time correction services of the DGPS for Germany, Switzerland, France, Austria, Italy, the Netherlands, the Czech Republic, Denmark, Sweden, Canada, China and the United States. In Switzerland it also reads the coverage model of the Federal Office of Communications at the reach, and everywhere it counts the mobile masts that OpenStreetMap shows within 5 km. Neither is a measurement of the reception on the river, so every factsheet states where its information comes from and asks the surveyors to check the coverage before the survey. The check box for the look-up can be cleared on a computer without internet access; the plan then contains sunrise and sunset only.
 
 **The plan.** *Plan the survey* writes the folder ``axqua-case/calibration-validation/survey-plan/``:

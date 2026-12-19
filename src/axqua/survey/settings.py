@@ -134,6 +134,11 @@ class TemperatureSettings:
     shallow_depth: float = 0.3          # shallower counts as shallow [m]
     reading_seconds: float = 60.0       # a probe needs this to settle
     install_minutes: float = 10.0       # fixing one logger
+    boundary_loggers: bool = True       # one more logger at every inflow and outflow
+    two_sensors_depth: float = 1.0      # slow water this deep gets a sensor near the bed and one near the surface [m]
+    logger_accuracy: float = 0.2        # of a calibrated logger [deg C]
+    campaign_days: float = 7.0          # how long the loggers stay
+    interval_minutes: float = 10.0      # between two readings of a logger
 
 
 @dataclass
@@ -228,6 +233,9 @@ class SurveySettings:
             out.append("a kayak survey needs at least one kayaker")
         if self.temperature.method not in ("loggers", "probe"):
             out.append("the temperature method is 'loggers' or 'probe'")
+        for name, text in (("logger_accuracy", "the accuracy of a logger"), ("campaign_days", "the days the loggers stay in the river"), ("interval_minutes", "the interval between two readings of a logger")):
+            if not getattr(self.temperature, name) > 0:
+                out.append(f"{text} must be larger than 0")
         for text in (self.time.date,):
             if text and _date(text) is None:
                 out.append(f"the date {text!r} is not of the form YYYY-MM-DD")

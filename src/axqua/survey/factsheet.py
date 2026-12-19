@@ -523,7 +523,7 @@ def _airborne(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
         "Switch on the video captions of the DJI drone: pXv reads the position and the height of the camera from the flight record (SRT file) of the video. Without it, lay out at least four ground control points per frame on both banks, at the level of the water surface, and survey them with the DGPS.",
         "Film a calibration panel (checkerboard) with the resolution and the zoom of the flight before take-off, so that the lens distortion can be corrected.",
         ("Set the height above the take-off point that the plan lists, or check the height above the water on the first station" if above else "The controller shows the height above the take-off point: add the height of the take-off point above the water, or check the flight height on the first station") + f"; an error of 2 m at {_g(s.get('altitude', a.altitude))} m is {_g(200.0 / max(float(s.get('altitude', a.altitude)), 1.0), 0)} % in every velocity.",
-        "Seed tracers upstream of the frame where the surface carries no foam or debris, across the whole width, and keep both banks in the frame: the video is stabilized on them.",
+        "Seed tracers upstream of the frame where the surface has no foam or debris, across the whole width, and keep both banks in the frame: the video is stabilized on them.",
         f"The video shows the velocity of the water surface, which is faster than the velocity in the water that the model is calibrated with. Measure at least {MIN_PROFILES} verticals at two depths or more in the same frames on the same day: they give the velocity profile.",
         "The files pxv-station-NN.yaml beside the plan start the evaluation of each video in pXv. Convert its result with Surface velocity... in aXqua.",
         f"Do not fly in rain or in gusts above {_g(GUST_LIMIT_DRONE)} m/s, keep the drone in sight, and check the airspace and the permits of the reach (nature reserves, people, bridges, power lines).",
@@ -569,6 +569,10 @@ def _temperature(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
     by_class, share = s.get("by_class") or {}, s.get("area_share") or {}
     _facts(sheet, [
         ("Method", f"{s.get('points', 0)} fixed loggers" if loggers else f"mobile probe, {s.get('points', 0)} readings"),
+        ("In- and outflow", f"{_count(s.get('boundary_points', 0), 'more logger')} (triangles on the map)" if s.get("boundary_points") else ""),
+        ("To bring", f"{_count(s.get('loggers', 0), 'logger')} accurate to {_g(t.logger_accuracy)} °C" if s.get("loggers") else ""),
+        ("Recording", f"every {_g(t.interval_minutes)} min for {_g(t.campaign_days)} days ({s.get('readings', 0)} readings)" if s.get("loggers") else ""),
+        ("Warming", f"at most {_g(s['warming'])} °C in {_g(s.get('residence_hours', 0), 1)} h through the model" if s.get("warming") is not None else ""),
         ("Time", _period(s)),
         ("Slow water", f"slower than {_g(t.slow_velocity)} m/s"),
         ("Shallow water", f"shallower than {_g(t.shallow_depth)} m"),
@@ -583,12 +587,14 @@ def _temperature(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
     sheet.heading("Assumptions")
     work = f"Installing a logger takes {_g(t.install_minutes)} min; the same walk collects the loggers at the end of the campaign." if loggers else f"The probe settles for {_g(t.reading_seconds)} s at every point."
     sheet.para(f"The wetted reach of the model is sorted into slow or fast water (limit {_g(t.slow_velocity)} m/s) and shallow or deep water (limit {_g(t.shallow_depth)} m). Every kind of water that exists gets at least one point; the others are dealt by wetted area. {work} The walk follows the wading rules of a ground-based survey (not deeper than {_g(settings.ground.max_depth)} m). {_land(context, s)} {_breaks(settings)}")
+    sheet.para("temperature and discharge of every inflow over the whole period; air temperature, humidity and global radiation of a nearby weather station, at least hourly; a surface model where trees or buildings shade the water; a second period for the validation."
+               + (" Put one logger where the water of the porous body returns to the river." if s.get("returning_water") else ""), "The model also needs:")
     _warnings(sheet, plan, level)
     _hints(sheet, [
-        "Slow, shallow water warms in the sun within an hour, while deep, fast water carries the temperature of the river upstream: measure both kinds on the same day, and note the time of every reading.",
-        ("Shade every logger from direct sun (a white tube open to the flow), fix it to a stone or a steel bar, and note its height above the riverbed and the water depth there." if loggers else "Hold the probe in flowing water upstream of your legs and wait until the reading is steady."),
-        ("Set all loggers to the same clock and the same interval, and leave them together in a bucket of water for an hour before and after the campaign to compare them." if loggers else "Compare the probe with a reference thermometer before and after the round."),
-        "A slow, deep pool can be stratified or fed by groundwater: measure near the bed and near the surface there.",
+        "Slow, shallow water warms in the sun within an hour, while deep, fast water keeps the temperature of the river upstream: measure both kinds on the same day, and note the time of every reading.",
+        ("Shade every logger from direct sun (a white tube open to the flow; in shallow, still water the sun adds 0.4 °C on average and up to 1.6 °C), fix it to a stone or a steel bar, and note its height above the riverbed and the water depth there." if loggers else "Hold the probe in flowing water upstream of your legs and wait until the reading is steady."),
+        ("Set all loggers to the same clock and the same interval, and leave them together in a bucket of water for an hour before and after the campaign to compare them." if loggers else "Compare the probe with a reference thermometer before and after the round. The river warms during the round: the loggers at the inflow and the outflow show by how much."),
+        f"A slow, deep pool can be stratified or fed by groundwater: where it is deeper than {_g(t.two_sensors_depth)} m, put one sensor near the bed and one near the surface.",
         "Record the position of every point with the DGPS, and take a photo of the place.",
     ], level)
 

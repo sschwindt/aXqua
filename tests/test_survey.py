@@ -9,6 +9,7 @@ import datetime
 import json
 import re
 import types
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -20,7 +21,7 @@ from axqua.survey.field import FlowField, SurveyError
 from axqua.survey.ground import plan_ground
 from axqua.survey.kayak import fast_patches, plan_kayak
 from axqua.survey.settings import KINDS, GroundSettings, ParameterNeed, SurveySettings, TimeSettings, clock_minutes
-from axqua.survey.temperature import CLASSES, _deal, class_patches, classify, plan_temperature
+from axqua.survey.temperature import CLASSES, INFLOW, OUTFLOW, REACH, _deal, class_patches, classify, expected_warming, noon_heat_flux, plan_temperature
 
 X0, Y0 = survey_case.X0, survey_case.Y0
 ACCESS, LEAVE = survey_case.ACCESS, survey_case.LEAVE
@@ -1016,8 +1017,8 @@ def test_loggers_stand_in_every_class_of_water(flow):
     settings = SurveySettings.from_dict({"temperature": {"slow_velocity": 0.6, "shallow_depth": 0.4}, "time": {"start": "08:00"}})
     plan = plan_temperature(flow, settings, ACCESS)
     points, summary = plan["points"], plan["summary"]
-    assert summary["points"] == len(points) == 8 and summary["method"] == "loggers"
-    assert [p["label"] for p in points] == [f"T{i:02d}" for i in range(1, 9)]
+    assert summary["points"] == 8 and summary["boundary_points"] == 2 and len(points) == 10 and summary["method"] == "loggers"
+    assert [p["label"] for p in points] == [f"T{i:02d}" for i in range(1, 11)]
     assert sum(summary["by_class"].values()) == 8
     present = {name for name, share in summary["area_share"].items() if share > 0}
     assert present >= {"slow, shallow", "fast, deep"} and all(summary["by_class"][name] >= 1 for name in present)
@@ -1040,8 +1041,55 @@ def test_the_patches_are_classified_with_the_limits_of_the_settings(flow):
 def test_a_mobile_probe_reads_more_points_in_less_time(flow):
     settings = SurveySettings.from_dict({"temperature": {"method": "probe", "points": 12}, "time": {"start": "08:00"}})
     plan = plan_temperature(flow, settings, ACCESS)
-    assert plan["summary"]["points"] == 12 and {p["method"] for p in plan["points"]} == {"probe"}
-    assert plan["summary"]["working_minutes"] == pytest.approx(12.0, abs=0.5)
+    assert plan["summary"]["points"] == 12 and {p["method"] for p in plan["points"] if p["role"] == REACH} == {"probe"}
+    assert plan["summary"]["working_minutes"] == pytest.approx(12.0 + 2 * 10.0, abs=0.5)      # and the two loggers at the inflow and the outflow
+
+
+def test_a_logger_stands_at_the_inflow_and_at_the_outflow(flow):
+    """The temperature of the inflow drives the model over the whole period, so a round with a mobile probe does not replace these loggers."""
+    for method in ("loggers", "probe"):
+        points = plan_temperature(flow, SurveySettings.from_dict({"temperature": {"method": method}}), ACCESS)["points"]
+        ends = {p["role"]: p for p in points if p["role"] != REACH}
+        assert set(ends) == {INFLOW, OUTFLOW} and {p["method"] for p in ends.values()} == {"logger"}
+        assert ends[INFLOW]["x"] < X0 + 30.0 and ends[OUTFLOW]["x"] > X0 + 170.0               # within 15 nodes of 2 m
+        assert all(p["depth"] > 0.6 for p in ends.values())                                     # well-mixed water, not the margin
+    plan = plan_temperature(flow, SurveySettings.from_dict({"temperature": {"boundary_loggers": False}}), ACCESS)
+    assert {p["role"] for p in plan["points"]} == {REACH} and plan["summary"]["boundary_points"] == 0
+
+
+def test_the_discharge_through_the_open_boundaries_is_that_of_the_result(flow):
+    sections = flow.open_sections()
+    y = flow.y[sections[0]["nodes"]]
+    order = np.argsort(y)
+    through = (flow.depth * flow.u)[sections[0]["nodes"]][order]
+    by_hand = float((0.5 * (through[1:] + through[:-1]) * np.diff(y[order])).sum())
+    assert len(sections) == 2 and sorted(np.sign(s["discharge"]) for s in sections) == [-1.0, 1.0]
+    assert max(s["discharge"] for s in sections) == pytest.approx(by_hand, rel=1e-6) and by_hand > 20.0
+    assert flow.water_volume()[0] == pytest.approx(200.0 * 54.0, rel=0.05)
+
+
+def test_a_reach_too_short_to_warm_is_named(flow):
+    """The channel of the tests exchanges its water within minutes: no logger can see the sun in it."""
+    where = {"lat": 48.0, "lon": 11.0, "date": "2026-06-21"}
+    found = expected_warming(flow, where)
+    area, volume = flow.water_volume()
+    seconds = volume / found["discharge"]
+    assert found["warming"] == pytest.approx(found["heat_flux"] * seconds / (4.18e6 * volume / area), rel=1e-6) and found["warming"] < 0.1
+    assert 600.0 < found["heat_flux"] < 950.0 and noon_heat_flux(48.0, 11.0, "2026-12-21") < 0.5 * found["heat_flux"]
+    plan = plan_temperature(flow, SurveySettings(), ACCESS, where=where)
+    assert any("read the temperature of the inflow" in text for text in plan["warnings"])
+    by_class = plan_temperature(flow, SurveySettings.from_dict({"temperature": {"slow_velocity": 0.9, "shallow_depth": 0.4, "loggers": 9}}), ACCESS, where=where)["summary"]["by_class"]
+    assert by_class["fast, deep"] == 1 and by_class["slow, shallow"] + by_class["slow, deep"] == 9 - by_class["fast, deep"] - by_class["fast, shallow"] >= 7      # the fast, deep water is the largest
+    slow = replace(flow, u=flow.u / 100.0, v=flow.v / 100.0, _cache={})
+    assert expected_warming(slow, where)["warming"] > 0.4
+    assert not any("read the temperature of the inflow" in text for text in plan_temperature(slow, SurveySettings(), ACCESS, where=where)["warnings"])
+
+
+def test_a_slow_deep_pool_gets_a_sensor_at_the_bed_and_one_at_the_surface(flow):
+    settings = SurveySettings.from_dict({"temperature": {"slow_velocity": 9.0, "two_sensors_depth": 0.8}})
+    plan = plan_temperature(flow, settings, ACCESS)
+    assert {p["sensors"] for p in plan["points"]} == {1, 2} and all((p["sensors"] == 2) == (p["depth"] >= 0.8) for p in plan["points"])
+    assert plan["summary"]["loggers"] == sum(p["sensors"] for p in plan["points"])
 
 
 def test_water_too_deep_to_wade_gets_its_logger_from_a_boat(flow):

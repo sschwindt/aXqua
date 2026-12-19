@@ -152,6 +152,46 @@ class FlowField:
         liquid = (np.asarray(self.hops)[edges] == 0).all(axis=1) & self.wet[edges].any(axis=1)
         return edges[liquid], edges[~liquid]
 
+    def open_sections(self) -> list[dict]:
+        """The inflows and outflows of the model with the discharge the result has through them: ``[{"nodes", "discharge"}]``, the discharge [m3/s] positive into the model.
+
+        The nodes of one line are connected by outline edges that belong to it, also over a bar that is dry in this result. A line without flow is left out. Trust the discharge of an inflow only: where the water plunges over the outflow line, the values in its last cells do not hold the discharge (Inn KB15: 20 of 47 m3/s at the line, 47.5 m3/s from 6 m upstream of it on).
+        """
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.csgraph import connected_components
+
+        edges = self.outline_edges()
+        if self.hops is None or not len(edges):
+            return []
+        edges = edges[(np.asarray(self.hops)[edges] == 0).all(axis=1)]
+        if not len(edges):
+            return []
+        n = len(self.x)
+        t = self.triangles.astype(np.int64)
+        corners = np.concatenate([t[:, [0, 1, 2]], t[:, [1, 2, 0]], t[:, [2, 0, 1]]])      # an edge of a triangle and the corner across from it
+        key = np.minimum(corners[:, 0], corners[:, 1]) * n + np.maximum(corners[:, 0], corners[:, 1])
+        order = np.argsort(key)
+        a, b = edges[:, 0], edges[:, 1]
+        inner = corners[order[np.searchsorted(key[order], np.minimum(a, b) * n + np.maximum(a, b))], 2]
+        nx, ny = self.y[b] - self.y[a], self.x[a] - self.x[b]                               # normal to the edge, as long as it
+        inwards = np.where(nx * (self.x[inner] - self.x[a]) + ny * (self.y[inner] - self.y[a]) >= 0, 1.0, -1.0)
+        qx, qy = self.depth * self.u, self.depth * self.v
+        through = 0.5 * inwards * (nx * (qx[a] + qx[b]) + ny * (qy[a] + qy[b]))
+        _, part = connected_components(coo_matrix((np.ones(len(a)), (a, b)), shape=(n, n)), directed=False)
+        out = []
+        for label in np.unique(part[a]):
+            own = part[a] == label
+            discharge = float(through[own].sum())
+            if abs(discharge) > 0.0:
+                out.append({"nodes": np.unique(edges[own]), "discharge": discharge})
+        return out
+
+    def water_volume(self) -> tuple[float, float]:
+        """The wetted area [m2] and the volume of water [m3] of the model."""
+        t = self.triangles
+        area = 0.5 * np.abs((self.x[t[:, 1]] - self.x[t[:, 0]]) * (self.y[t[:, 2]] - self.y[t[:, 0]]) - (self.x[t[:, 2]] - self.x[t[:, 0]]) * (self.y[t[:, 1]] - self.y[t[:, 0]]))
+        return float((area * self.wet[t].mean(axis=1)).sum()), float((area * self.depth[t].mean(axis=1)).sum())
+
     def wet_edge_distance(self) -> np.ndarray:
         """How many mesh nodes every wet node lies from the nearest dry node or solid boundary (0 at the edge). A wall of the model is a bank like a dry bar is: without it a channel that is wet from wall to wall would have no banks. The inflow and the outflow are not banks."""
         if "edge_hops" not in self._cache:

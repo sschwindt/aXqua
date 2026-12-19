@@ -196,7 +196,7 @@ def _ways(access: dict, settings: SurveySettings) -> dict:
     return {"more_access": access.get("more_access") or [], "crossings": [Crossing(line["start"], line["end"], line["length"] / (settings.ground.speed_land * KMH), line["name"]) for line in lines]}
 
 
-def _plan_kind(kind: str, cfg, flow: FlowField, settings: SurveySettings, needs, access: dict, sun, walkable=None, surface=None) -> dict:
+def _plan_kind(kind: str, cfg, flow: FlowField, settings: SurveySettings, needs, access: dict, sun, walkable=None, surface=None, where=None) -> dict:
     if kind == "ground":
         from axqua.survey.ground import plan_ground
 
@@ -212,7 +212,7 @@ def _plan_kind(kind: str, cfg, flow: FlowField, settings: SurveySettings, needs,
         return plan_kayak(flow, settings, needs, access["access"], access["leave"], sun=sun)
     from axqua.survey.temperature import plan_temperature
 
-    return plan_temperature(flow, settings, access["access"], sun=sun, walkable=walkable, **_ways(access, settings))
+    return plan_temperature(flow, settings, access["access"], sun=sun, walkable=walkable, where=where, porous=bool(cfg.gain_lose.enabled), **_ways(access, settings))
 
 
 def _surveyed_surface(flow: FlowField, plans: dict):
@@ -292,7 +292,7 @@ def make_plan(cfg, settings: SurveySettings, *, online: bool | None = None, case
             continue
         log.info("planning: %s", KIND_TITLES[kind])
         try:
-            plan = _plan_kind(kind, cfg, flow, settings, needs, access, sun, walkable["geometry"], _surveyed_surface(flow, plans) if kind == "ground" else None)
+            plan = _plan_kind(kind, cfg, flow, settings, needs, access, sun, walkable["geometry"], _surveyed_surface(flow, plans) if kind == "ground" else None, found)
         except SurveyError as exc:
             skipped[kind] = {"title": KIND_TITLES[kind], "reason": exc.message, "remedy": exc.remedy or ""}
             continue

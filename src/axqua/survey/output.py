@@ -12,6 +12,7 @@ import numpy as np
 
 from axqua.survey.field import FlowField, SurveyError
 from axqua.survey.settings import KIND_TITLES
+from axqua.survey.temperature import REACH
 
 GPKG_NAME = "survey-plan.gpkg"
 ACCESS_LAYER = "access_points"
@@ -36,7 +37,7 @@ LAYERS: dict[str, tuple] = {
     "drone_route": ("LineString", [("leg", "order", _I), ("battery", "battery", _I), ("day", "day", _I), ("kind", "kind", _S), ("start_time", "start", _S), ("minutes", "minutes", _F), ("length_m", "length", _F)]),
     "kayak_tracks": ("LineString", [("float_no", "float", _I), ("round_no", "round", _I), ("kayaker", "kayaker", _I), ("day", "day", _I), ("discharge_share", "share_of_discharge", _F), ("length_m", "length", _F), ("minutes", "minutes", _F), ("drift_minutes", "drift_minutes", _F), ("start_time", "start", _S), ("end_time", "end", _S), ("positions", "fixes", _I), ("velocity_mean", "velocity_mean", _F), ("velocity_max", "velocity_max", _F), ("depth_min", "depth_min", _F), ("spacing_min_m", "spacing_min", _F), ("spacing_max_m", "spacing_max", _F), ("too_fast_m", "fast_m", _F), ("too_shallow_m", "shallow_m", _F), ("serves", "serves", _S)]),
     "kayak_avoid": ("MultiPolygon", [("area_m2", "area", _F), ("velocity_max", "velocity_max", _F)]),
-    "temperature_points": ("Point", [("label", "label", _S), ("stop", "order", _I), ("method", "method", _S), ("water", "water", _S), ("depth_m", "depth", _F), ("velocity_ms", "velocity", _F), ("reach", "reach", _S), ("day", "day", _I), ("start_time", "start", _S), ("end_time", "end", _S)]),
+    "temperature_points": ("Point", [("label", "label", _S), ("stop", "order", _I), ("method", "method", _S), ("role", "role", _S), ("sensors", "sensors", _I), ("water", "water", _S), ("depth_m", "depth", _F), ("velocity_ms", "velocity", _F), ("reach", "reach", _S), ("day", "day", _I), ("start_time", "start", _S), ("end_time", "end", _S)]),
     "temperature_patches": ("MultiPolygon", [("water", "water", _S), ("area_m2", "area", _F)]),
 }
 
@@ -392,9 +393,12 @@ def draw_map(flow: FlowField, kind: str, plan: dict, path: Path, *, access: dict
             logger = plan.get("summary", {}).get("method") == "loggers"
             for row in plan.get("points", []):
                 on_foot = row["reach"] == "wading"
-                ax.plot(row["x"], row["y"], "s" if logger else "o", markersize=7, markerfacecolor=HALO if on_foot else "#ffd23f", markeredgecolor=INK, markeredgewidth=1.4, zorder=7)
+                at_boundary = row["role"] != REACH
+                ax.plot(row["x"], row["y"], "^" if at_boundary else "s" if logger else "o", markersize=8 if at_boundary else 7, markerfacecolor=HALO if on_foot else "#ffd23f", markeredgecolor=INK, markeredgewidth=1.4, zorder=7)
                 label(row["x"], row["y"], row["label"])
             handles.append(Line2D([], [], marker="s" if logger else "o", linestyle="", markerfacecolor=HALO, markeredgecolor=INK, markersize=7, label="Temperature logger" if logger else "Reading of the mobile probe"))
+            if any(row["role"] != REACH for row in plan.get("points", [])):
+                handles.append(Line2D([], [], marker="^", linestyle="", markerfacecolor=HALO, markeredgecolor=INK, markersize=8, label="Logger at an inflow or outflow"))
             for event in plan.get("events", []):
                 mark(event["x"], event["y"], "P", markersize=8, markerfacecolor=HALO, markeredgecolor=INK, markeredgewidth=0.8)
             if plan.get("events"):

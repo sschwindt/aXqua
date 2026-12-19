@@ -166,12 +166,19 @@ KAYAK = (
 TEMPERATURE = (
     Group("Instrument", (
         Field("temperature.method", "Method", kind="choice", choices=(("loggers", "fixed loggers that stay in the river"), ("probe", "a mobile probe carried from point to point"))),
-        Field("temperature.loggers", "Loggers", kind="int", low=1, high=500),
+        Field("temperature.loggers", "Loggers inside the reach", kind="int", low=1, high=500),
+        Field("temperature.boundary_loggers", "One more logger at every inflow and outflow", kind="bool", tip="The model needs the temperature of every inflow over the whole period. They stay in the river also if a mobile probe reads the other points."),
         Field("temperature.install_minutes", "Fixing one logger", unit="min", high=240.0, decimals=0, step=1.0),
         Field("temperature.points", "Readings of a mobile probe", kind="int", low=1, high=2000),
         Field("temperature.reading_seconds", "One reading takes", unit="s", low=1.0, high=3600.0, decimals=0, step=10.0, tip="The time a probe needs to settle."),
     )),
+    Group("Recording", (
+        Field("temperature.campaign_days", "Loggers stay in the river for", unit="days", low=0.5, high=400.0, decimals=1, step=1.0, tip="Several full days with different weather. A validation needs a second period."),
+        Field("temperature.interval_minutes", "One reading every", unit="min", low=0.1, high=240.0, decimals=0, step=5.0, tip="Not longer than 30 min, or the highest temperature of the day is missed."),
+        Field("temperature.logger_accuracy", "Accuracy of a logger", unit="°C", low=0.001, high=2.0, tip="The plan warns if the sun warms the water by less than three times this value between inflow and outflow."),
+    )),
     Group("Kinds of water", (
+        Field("temperature.two_sensors_depth", "Two sensors in slow water deeper than", unit="m", low=0.1, high=100.0, tip="One near the bed and one near the surface, because a slow, deep pool can be stratified. The model computes the mean over the depth."),
         Field("temperature.slow_velocity", "Slow is slower than", unit="m/s", low=0.01, high=5.0),
         Field("temperature.shallow_depth", "Shallow is shallower than", unit="m", low=0.01, high=5.0),
     ), note="The points are shared among slow and shallow, slow and deep, fast and shallow, and fast and deep water, because these patches warm and cool differently."),
@@ -404,7 +411,8 @@ def kind_line(kind: str, plan: dict) -> str:
                 f"about {s.get('fixes', 0)} positions, {_span(s)}")
     if kind == "temperature":
         what = "loggers" if s.get("method") == "loggers" else "readings of a mobile probe"
-        return f"{s.get('points', 0)} {what}, {_days(s)}, {_span(s)}"
+        at_ends = int(s.get("boundary_points") or 0)
+        return f"{s.get('points', 0)} {what}" + (f" and {at_ends} logger{'s' if at_ends > 1 else ''} at the inflows and outflows" if at_ends else "") + f", {_days(s)}, {_span(s)}"
     return ""
 
 
