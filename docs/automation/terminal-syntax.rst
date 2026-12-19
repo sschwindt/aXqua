@@ -98,6 +98,8 @@ Preparing and checking a case:
      - Create the workbook for field measurements.
    * - ``axqua survey plan <case-file>``
      - Plan a field survey in the flow field of the steady run and write the folder ``survey-plan`` with the layers, maps and factsheets (:ref:`survey planner <help-survey-planner>`). ``--kinds ground,airborne,kayak,temperature`` selects the kinds of survey, ``--date`` and ``--start`` set the survey day and the start time, and ``--offline`` plans without looking up weather and network coverage. ``axqua survey init`` creates the layer of the access points, ``axqua survey info`` shows the settings and what the plan would use, and ``axqua survey conditions`` shows daylight, weather and network coverage.
+   * - ``axqua survey surface <case-file> --field <layer>``
+     - Convert the surface velocities of a drone or kayak survey into calibration points at 0.6 of the water depth (:ref:`surface velocity <help-surface-velocity>`). ``--verticals`` names a file with velocity profiles measured in the water, ``--points`` the largest number of points.
    * - ``axqua roughness <case-file> --grain-size <mm>``
      - Estimate the bed roughness from a grain size, with an allowance for ripples, dunes or steps (:ref:`roughness estimate <help-roughness-estimate>`). ``--apply`` enters the value for all roughness zones. Without a case file, the command only computes.
    * - ``axqua workflow status <case-file>``

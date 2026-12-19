@@ -329,6 +329,23 @@ def surface_points(cfg, path, *, verticals=(), result: str = "", points: int = 4
     return answer
 
 
+def report_lines(answer: dict) -> list[str]:
+    """What :func:`surface_points` found, in lines for a person. The plugin shows the same facts from the same keys."""
+    s = answer["summary"]
+    lines = [answer["notice"]]
+    if answer["files"].get("points"):
+        lines.append(f"{s['points']} points at 0.6 of the water depth from {s['cells']} surface velocities: {answer['files']['points']}")
+        lines.append(f"velocity at 0.6 h = {s['ratio'][0]:.2f} to {s['ratio'][1]:.2f} times the velocity at the surface; typical error {100 * s['relative_error']:.0f} %")
+    lines.append(f"roughness length {1000 * s['z0']:.1f} mm, " + (f"from {s['logarithmic']} logarithmic of {s['profiles']} measured profiles" if s["z0_measured"] else "assumed from the bed roughness of the case"))
+    if s["agreement"]["verticals"]:
+        lines.append(f"converted over measured velocity at {s['agreement']['verticals']} verticals: {s['agreement']['ratio']:.2f}")
+    left = [f"{s[key]} {text}" for key, text in (("outside", "outside the water of the model"), ("near_boundary", "close to the inflow or the outflow"), ("too_shallow", "in water too shallow for the logarithmic law")) if s[key]]
+    if left:
+        lines.append("averages not used: " + ", ".join(left))
+    lines.append(f"figure: {answer['files']['figure']}")
+    return lines + [f"warning: {text}" for text in answer["warnings"]]
+
+
 def _write_points(path: Path, rows: list[dict], epsg) -> None:
     import geopandas as gpd
     import pandas as pd
@@ -379,4 +396,4 @@ def draw_check(path: Path, profiles: list[dict], rough: dict, agreement: dict) -
     return path
 
 
-__all__ = ["FOLDER", "MIN_PROFILES", "NOTICE", "check", "convert", "draw_check", "measured_profiles", "ratio", "read_field", "read_verticals", "roughness_length", "surface_points"]
+__all__ = ["FOLDER", "MIN_PROFILES", "NOTICE", "check", "convert", "draw_check", "measured_profiles", "ratio", "read_field", "read_verticals", "report_lines", "roughness_length", "surface_points"]

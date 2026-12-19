@@ -513,6 +513,13 @@ class MeasurementTable(QWidget):
                      role, "", None)
         self.editor.changed()
 
+    def add_once(self, path: str) -> None:
+        """Enter *path* unless a row names that file already."""
+        wanted = os.path.normpath(os.path.join(self.editor.folder, path))
+        named = [str(entry["source"].get("values") or "") for entry in self._rows]
+        if wanted not in [os.path.normpath(os.path.join(self.editor.folder, name)) for name in named if name]:
+            self.add(path)
+
     def remove_selected(self) -> None:
         rows = sorted({index.row() for index in self.table.selectedIndexes()},
                       reverse=True)

@@ -196,20 +196,13 @@ def build_velocity_csv(cfg: Config, *, vel_err_floor: float = campaigns.VELOCITY
 
 
 def with_every_target(cfg: Config, points: pd.DataFrame) -> pd.DataFrame:
-    """Leave out the points at which a calibrated quantity was not measured.
+    """Leave out the points at which a calibrated quantity was not measured (:func:`axqua.calibration.every_target_measured`)."""
+    from axqua.calibration import every_target_measured
 
-    HydroBayesCal needs every quantity at every point. A point of a drone or kayak
-    survey has a velocity and no water depth, so it serves a calibration of the
-    velocity and not one that also has the water depth as a target.
-    """
-    needed = [c for c in (f"{q}_DATA" for q in cfg.calibration.calibration_quantities) if c in points.columns]
+    needed = [q for q in cfg.calibration.calibration_quantities if f"{q}_DATA" in points.columns]
     if points.empty or not needed:
         return points
-    complete = points[needed].notna().all(axis=1)
-    if not complete.all():
-        log.warning("%d of %d measurement points are not used: %s was not measured there, and the calibration compares it at every point",
-                    int((~complete).sum()), len(points), " and ".join(c[:-len("_DATA")] for c in needed if points[c].isna().any()))
-    return points.loc[complete].reset_index(drop=True)
+    return points.loc[every_target_measured({q: points[f"{q}_DATA"] for q in needed})].reset_index(drop=True)
 
 
 def _with_positional_error(cfg: Config, points: pd.DataFrame) -> pd.DataFrame:

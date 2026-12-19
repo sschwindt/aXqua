@@ -632,3 +632,79 @@ def test_the_plugin_tests_know_the_defaults_of_the_library():
     snapshot = Path(__file__).parents[1] / "qgis_plugin" / "tests" / "survey_defaults.json"
     written = json.dumps(SurveySettings().as_dict(), indent=2, sort_keys=True) + "\n"
     assert json.loads(snapshot.read_text(encoding="utf-8")) == json.loads(written), f"write the defaults again: {snapshot.name} no longer holds SurveySettings().as_dict()"
+
+
+# --------------------------------------------------------------------------- #
+# a survey of the water surface needs velocity profiles
+# --------------------------------------------------------------------------- #
+def test_a_wading_survey_measures_profiles_in_the_water_that_is_filmed(planned):
+    """Found with one plan of all kinds: the verticals that give the profile lie in a frame of the drone or beside a drift line, at two depths or more."""
+    import geopandas as gpd
+    import pandas as pd
+    import shapely
+
+    from axqua.survey import ground
+
+    _cfg, _case, result = planned
+    plans = result["plans"]
+    found = [point for point in plans["ground"]["points"] if ground.PROFILE in point["serves"]]
+    assert len(found) >= SurveySettings().ground.profile_verticals == 5         # a vertical placed for a roughness zone counts where it lies in that water
+    frames, drifts = (gpd.read_file(result["gpkg"], layer=name) for name in ("drone_footprints", "kayak_tracks"))
+    filmed = shapely.unary_union(list(pd.concat([frames.geometry, drifts.geometry.buffer(5.1)])))
+    assert all(filmed.contains(shapely.Point(p["x"], p["y"])) and len(p["heights"]) >= 2 for p in found)
+    assert not any("nothing shows how the velocity changes" in text for kind in plans for text in plans[kind].get("warnings") or [])
+    assert list(plans) == [kind for kind in ("ground", "airborne", "kayak", "temperature") if kind in plans]
+
+
+def test_a_survey_of_the_surface_alone_says_what_it_does_not_measure(case):
+    cfg = load(case)
+    survey_case.set_points(cfg, access=survey_case.ACCESS, leave=survey_case.LEAVE)
+    result = planner.make_plan(cfg, SurveySettings.from_dict({"kinds": ["airborne", "kayak"]}), online=False)
+    for kind in ("airborne", "kayak"):
+        assert "must not be used to calibrate the model" in result["plans"][kind]["warnings"][0]
+        assert "nothing shows how the velocity changes" in zipfile.ZipFile(result["files"][kind]["factsheet"]).read("content.xml").decode()
+
+
+def test_every_hover_station_gets_a_starter_file_for_pxv(case):
+    """The keys are those of the project file of pXv, which refuses unknown ones (its ``config.py``, read on 2026-12-17)."""
+    yaml = pytest.importorskip("yaml")
+    known = {"name": None, "video": {"path", "step"}, "stabilize": {"enabled"}, "geometry": {"mode", "epsg", "water_offset_m"}, "ptv": {"enabled", "detector", "min_area_px", "max_area_px"}, "piv": {"enabled"}, "grid": {"cell_px"}, "export": {"outdir", "gpkg"}}
+    cfg = load(case)
+    survey_case.set_points(cfg, access=survey_case.ACCESS)
+    folder = planner.folder(cfg)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "pxv-station-99.yaml").write_text("name: of an earlier plan\n", encoding="utf-8")
+    result = planner.make_plan(cfg, SurveySettings.from_dict({"kinds": ["airborne"]}), online=False)
+    stations, files = result["plans"]["airborne"]["stations"], result["files"]["airborne"]["pxv"]
+    assert len(files) == len(stations) > 0 and sorted(path.name for path in folder.glob("pxv-*")) == sorted(Path(name).name for name in files)
+    for station, name in zip(stations, files):
+        project = yaml.safe_load(Path(name).read_text(encoding="utf-8"))
+        assert set(project) == set(known) and all(set(project[key]) <= keys for key, keys in known.items() if keys)
+        assert project["geometry"]["epsg"] == 25832 and project["video"]["step"] == station["frame_step"] and 0 < project["ptv"]["min_area_px"] < project["ptv"]["max_area_px"]
+    # the next plan without a drone leaves no file of this one
+    planner.make_plan(cfg, SurveySettings.from_dict({"kinds": ["ground"]}), online=False)
+    assert not list(folder.glob("pxv-*"))
+
+
+def test_the_height_above_the_water_goes_into_the_file_for_pxv():
+    from axqua.survey import pxv
+
+    station = {"station": 3, "gsd_cm": 1.5, "altitude": 40.0, "above_takeoff": 37.5, "frame_step": 4, "px_per_frame": 2.0}
+    text = pxv.project_text(station, SurveySettings().airborne, 25832, "reach")
+    assert "water_offset_m: 2.50 " in text and "step: 4 " in text and "hover station 3 of reach" in text and "surface only" in text
+    assert "SET THIS" in pxv.project_text(dict(station, above_takeoff=None), SurveySettings().airborne, 25832)
+
+
+def test_axqua_survey_surface(case, tmp_path, capsys):
+    import test_survey_surface
+
+    from axqua.surveycli import run_survey
+
+    flow = load_field(load(case))
+    field, verticals = test_survey_surface.write_pxv(tmp_path / "station-01.gpkg", flow), test_survey_surface.write_verticals(tmp_path / "ft.gpkg", flow, shares=(0.2, 0.6, 0.8))
+    assert run_survey(["surface", str(case), "--field", str(field), "--verticals", str(verticals), "--points", "6", "--json"]) == 0
+    data = answer(capsys)["data"]
+    assert data["summary"]["points"] <= 6 and Path(data["files"]["points"]).is_file() and Path(data["files"]["figure"]).is_file()
+    assert data["lines"][0] == data["notice"] and any("measured profiles" in line for line in data["lines"])
+    assert run_survey(["surface", str(case), "--json"]) != 0
+    assert "no surface velocities are named" in json.dumps(answer(capsys))

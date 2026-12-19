@@ -60,6 +60,7 @@ class GroundSettings:
     surveyors: int = 1
     surveyors_per_dgps: int = 3
     dgps_seconds: float = 30.0          # recording one position, with data reception
+    profile_verticals: int = 5          # verticals at two depths or more in the water that a drone or a kayak surveys at the surface
     bank_change_minutes: float = 30.0   # from one access point to another by road, packing and unpacking included
 
     def depths_at(self, depth: float) -> int:
@@ -199,6 +200,8 @@ class SurveySettings:
         g = self.ground
         if g.surveyors < 1:
             out.append("a ground-based survey needs at least one surveyor")
+        if g.profile_verticals < 0:
+            out.append("the number of velocity profiles must not be negative")
         if not g.bank_change_minutes >= 0:
             out.append("the time to change to another access point must not be negative")
         if not g.depth_two_points <= g.depth_three_points:

@@ -773,6 +773,13 @@ class RunnerClient:
         """Plan the survey; ``{folder, gpkg, layers, plans, skipped, files, notes, ...}``. A reach of some kilometers takes minutes."""
         return self._survey("plan", case, settings, offline, 7200)
 
+    def survey_surface(self, case: str | os.PathLike, field: str, verticals: list[str] = (), points: int = 40) -> dict:
+        """Convert the surface velocities in *field* into points at 0.6 of the water depth; ``{files: {points, figure, report}, lines, warnings, summary, ...}``. *verticals* are files with velocities measured in the water, in addition to those of the case."""
+        args = ["survey", "surface", str(case), "--field", str(field), "--points", str(points)]
+        for path in verticals:
+            args += ["--verticals", str(path)]
+        return self._newer_call(args, 900, "The window Surface velocity", WORKFLOW_SINCE)
+
     def _survey(self, action: str, case, settings: dict | None, offline: bool, timeout: float) -> dict:
         """The settings travel as a JSON file: they are a document, not a handful of options."""
         args = ["survey", action, str(case)] + (["--offline"] if offline else [])

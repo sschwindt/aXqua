@@ -29,8 +29,10 @@ from axqua.survey import conditions as conditions_module
 from axqua.survey.field import FlowField, SurveyError, load_field, result_path
 from axqua.survey.output import ACCESS_LAYER, CROSSING_LAYER, GPKG_NAME, LAYERS, ROLES, WALKABLE_LAYER, draw_map, ensure_user_layers, read_access, read_crossings, read_walkable, write_layers
 from axqua.survey.placement import case_needs
+from axqua.survey.pxv import write_projects
 from axqua.survey.schedule import day_window, fmt_clock
 from axqua.survey.settings import KIND_TITLES, KINDS, RULES, ParameterNeed, SurveySettings
+from axqua.survey.surface import MIN_PROFILES
 
 log = logging.getLogger("axqua")
 
@@ -42,6 +44,8 @@ DRAFT_PREFIX = ".draft-"
 #: Keys of a plan that hold geometry or working data; ``survey-plan.gpkg`` keeps the geometry.
 _HEAVY = ("coords", "polygon", "geometry", "grid")
 #: What a plan must hold to be worth a map and a factsheet, by kind of survey.
+#: The water this far beside the drift line of a kayak counts as surveyed [m].
+BESIDE_A_KAYAK = 5.0
 _CONTENT = {"ground": "points", "airborne": "stations", "kayak": "tracks", "temperature": "points"}
 
 
@@ -192,11 +196,11 @@ def _ways(access: dict, settings: SurveySettings) -> dict:
     return {"more_access": access.get("more_access") or [], "crossings": [Crossing(line["start"], line["end"], line["length"] / (settings.ground.speed_land * KMH), line["name"]) for line in lines]}
 
 
-def _plan_kind(kind: str, cfg, flow: FlowField, settings: SurveySettings, needs, access: dict, sun, walkable=None) -> dict:
+def _plan_kind(kind: str, cfg, flow: FlowField, settings: SurveySettings, needs, access: dict, sun, walkable=None, surface=None) -> dict:
     if kind == "ground":
         from axqua.survey.ground import plan_ground
 
-        return plan_ground(flow, settings, needs, access["access"], sun=sun, walkable=walkable, **_ways(access, settings))
+        return plan_ground(flow, settings, needs, access["access"], sun=sun, walkable=walkable, surveyed_surface=surface, **_ways(access, settings))
     if kind == "airborne":
         from axqua.survey.drone import plan_airborne
 
@@ -209,6 +213,27 @@ def _plan_kind(kind: str, cfg, flow: FlowField, settings: SurveySettings, needs,
     from axqua.survey.temperature import plan_temperature
 
     return plan_temperature(flow, settings, access["access"], sun=sun, walkable=walkable, **_ways(access, settings))
+
+
+def _surveyed_surface(flow: FlowField, plans: dict):
+    """The nodes whose velocity the drone or the kayaks of *plans* measure at the water surface, or None: the frames of the video, and the water beside the drift lines."""
+    import shapely
+
+    areas = [shapely.Polygon(station["polygon"]) for station in (plans.get("airborne") or {}).get("stations", [])]
+    reach = max(BESIDE_A_KAYAK, flow.edge_length)
+    areas += [shapely.LineString(track["coords"]).buffer(reach) for track in (plans.get("kayak") or {}).get("tracks", []) if len(track["coords"]) > 1]
+    return shapely.contains_xy(shapely.unary_union(areas), flow.x, flow.y) & flow.wet if areas else None
+
+
+def _needs_profiles(plans: dict, settings: SurveySettings) -> None:
+    """Say with every survey of the water surface what it does not measure, where no wading survey of the same plan measures it."""
+    if "ground" in plans and settings.ground.profile_verticals > 0:
+        return
+    text = (f"this survey measures the velocity at the water surface only, and nothing shows how the velocity changes towards the riverbed. Measure at least {MIN_PROFILES} verticals at two depths or more in the same water: "
+            "plan a ground-based survey together with this one, which then places them. Without them the surface velocities must not be used to calibrate the model")
+    for kind in ("airborne", "kayak"):
+        if kind in plans:
+            plans[kind].setdefault("warnings", []).insert(0, text)
 
 
 def _writable(path: Path) -> bool:
@@ -262,12 +287,12 @@ def make_plan(cfg, settings: SurveySettings, *, online: bool | None = None, case
 
     plans: dict[str, dict] = {}
     skipped: dict[str, dict] = {}
-    for kind in KINDS:
+    for kind in ("airborne", "kayak", "ground", "temperature"):      # the wading survey knows which water the others see at its surface
         if kind not in settings.kinds:
             continue
         log.info("planning: %s", KIND_TITLES[kind])
         try:
-            plan = _plan_kind(kind, cfg, flow, settings, needs, access, sun, walkable["geometry"])
+            plan = _plan_kind(kind, cfg, flow, settings, needs, access, sun, walkable["geometry"], _surveyed_surface(flow, plans) if kind == "ground" else None)
         except SurveyError as exc:
             skipped[kind] = {"title": KIND_TITLES[kind], "reason": exc.message, "remedy": exc.remedy or ""}
             continue
@@ -276,6 +301,8 @@ def make_plan(cfg, settings: SurveySettings, *, online: bool | None = None, case
             skipped[kind] = {"title": KIND_TITLES[kind], "reason": "nothing could be placed" + (": " + "; ".join(warnings) if warnings else ""), "remedy": "Change the discharge of the steady run, the limits of the survey or the calibration parameters it serves."}
             continue
         plans[kind] = plan
+    plans, skipped = ({kind: entries[kind] for kind in KINDS if kind in entries} for entries in (plans, skipped))
+    _needs_profiles(plans, settings)
     if not plans:
         reasons = "; ".join(f"{entry['title']}: {entry['reason']}" for entry in skipped.values())
         remedy = next((entry["remedy"] for entry in skipped.values() if entry["remedy"]), None)
@@ -295,6 +322,7 @@ def make_plan(cfg, settings: SurveySettings, *, online: bool | None = None, case
     except OSError as exc:
         raise SurveyError(f"the folder of the survey plan cannot be written to: {exc}", subject=str(out_dir), remedy="Check the access rights of the folder, then plan again.") from exc
     try:
+        projects = write_projects(draft, plans["airborne"]["stations"], settings.airborne, cfg.crs_epsg, name) if "airborne" in plans else []
         names = {kind: (f"survey-map-{kind}.png", f"survey-map-{kind}.pdf", f"survey-factsheet-{kind}.odt") for kind in KINDS}
         for kind in KINDS:
             if kind not in plans:
@@ -318,15 +346,22 @@ def make_plan(cfg, settings: SurveySettings, *, online: bool | None = None, case
             for kind in plans:
                 for n in names[kind]:
                     os.replace(draft / n, out_dir / n)
+            for n in projects:
+                os.replace(draft / n, out_dir / n)
         except OSError as exc:
             raise SurveyError(f"the map or the factsheet of the plan could not be written: {exc}", subject=str(out_dir), remedy="Close the factsheet and the map of the earlier plan in other programs, then plan again.") from exc
         for kind in KINDS:
             if kind not in plans:                    # nothing of an earlier plan stays beside a plan it does not belong to
                 for n in names[kind]:
                     _remove(out_dir / n)
+        for left in out_dir.glob("pxv-station-*.yaml"):
+            if left.name not in projects:
+                _remove(left)
     finally:
         shutil.rmtree(draft, ignore_errors=True)
 
+    if projects:
+        files["airborne"]["pxv"] = [str(out_dir / n) for n in projects]
     result = {
         "axqua": __version__,
         "made": made,

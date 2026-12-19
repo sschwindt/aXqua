@@ -184,6 +184,8 @@ Many rivers cannot be crossed on foot at the discharge of the survey day. The pl
      - 60 s for the water depth, and for every measured depth 40 s to set the probe to its height and 60 s of velocity averaging.
    * - Measured depths
      - One depth in water shallower than 0.3 m (at 0.6 of the water depth above the riverbed), two depths from 0.3 m (0.2 and 0.8), and three depths from 0.5 m (0.2, 0.6 and 0.8). The map shows the three kinds of verticals with different symbols.
+   * - Velocity profiles
+     - If a drone or kayaks survey the water surface in the same plan, at least 5 verticals with two or more measured depths lie in the water that is surveyed there (:ref:`surface velocity <help-surface-velocity>`).
    * - Pressure sensor
      - The pressure sensor of the probe is adjusted to the atmospheric pressure at the start and every 4 h. The map shows where.
    * - Positions
@@ -193,7 +195,7 @@ Many rivers cannot be crossed on foot at the discharge of the survey day. The pl
    * - Working day
      - 8 h at most, with a break of 10 min every 2 h and of 30 min every 4 h. A survey that does not fit into one day continues on the next day from the access point.
 
-**Airborne velocimetry.** A camera drone hovers above the river and films tracers on the water surface. Particle tracking or particle image velocimetry (PTV or PIV) with `pXv <https://pxv.readthedocs.io/>`_ turns each video into the surface velocity of the filmed area, so one hover position replaces many verticals, also where the water is too deep or too fast to wade. The planner assumes a DJI camera drone with the camera pointing straight down and plans the hover positions, the flight height above the water surface (40 m by default, 120 m at most), the heading of the frame, the duration of each video (180 s), the route, and the battery changes. The factsheet lists the coordinates of every hover position, the flight settings, the size of the frame on the water, the size of a tracer in pixels, and hints on ground control points and on the calibration panel for the lens correction. Note that the video shows the velocity of the water surface, which is larger than the depth-averaged velocity of a 2D model.
+**Airborne velocimetry.** A camera drone hovers above the river and films tracers on the water surface. Particle tracking or particle image velocimetry (PTV or PIV) with `pXv <https://pxv.readthedocs.io/>`_ turns each video into the surface velocity of the filmed area, so one hover position replaces many verticals, also where the water is too deep or too fast to wade. The planner assumes a DJI camera drone with the camera pointing straight down and plans the hover positions, the flight height above the water surface (40 m by default, 120 m at most), the heading of the frame, the duration of each video (180 s), the route, and the battery changes. The factsheet lists the coordinates of every hover position, the flight settings, the size of the frame on the water, the size of a tracer in pixels, and hints on ground control points and on the calibration panel for the lens correction. The video shows the velocity of the water surface only, so plan a ground-based survey together with the flights: it places verticals for the velocity profile in the filmed water, and :ref:`surface velocity <help-surface-velocity>` describes how both become calibration points.
 
 **Kayak drifter velocimetry.** A kayak that is not paddled drifts at the velocity of the water surface. A DGPS rover on the kayak that logs a position every 5 s therefore records the surface velocity along the drift line: only the horizontal position and the distance between two consecutive positions matter (Barker et al. 2018). The planner needs an access point and a leave point. It traces drift lines through the flow field of the model, computes the duration of a float from the modeled velocity, and marks patches faster than 3 m/s, which are to be avoided. Two kayakers are the default for safety reasons; a single kayaker floats the reach twice. A break of 10 min is planned every 2 h, and only a DGPS that loses its connection delays a float. The method is efficient for long reaches, but it requires a pick-up at the leave point and the transport of the kayaks. Velocities measured at a few points with an ADV or an ADCP relate the surface velocity to the depth-averaged velocity and support the validation.
 
@@ -215,6 +217,8 @@ Many rivers cannot be crossed on foot at the discharge of the survey day. The pl
      - One map per kind of survey on an A4 sheet.
    * - ``survey-factsheet-<kind>.odt``
      - One page per kind of survey for the field: the plan in numbers, the timetable with start, breaks and end, sunrise, sunset and weather, the network coverage, the assumptions, and hints for the field work.
+   * - ``pxv-station-<number>.yaml``
+     - One project file for pXv per hover position, with the coordinate system, the height of the take-off point above the water, the number of frames to skip, and the size of the tracers in the picture.
    * - ``survey-plan.json`` and ``survey-settings.json``
      - Every number of the plan, and the assumptions it is based on. The wizard starts with the assumptions of the last plan.
 
@@ -226,6 +230,28 @@ The access points, the walkable areas and the bridges are kept when a survey is 
    axqua survey plan <case-file> --kinds ground,kayak --date 2026-06-15 --start 08:00
 
 The plan holds for the discharge of the simulation it was computed with. Run the steady simulation again if the discharge on the survey day differs considerably, and move a vertical in the field where the water is deeper or faster than planned. After the survey, the measured values and positions are entered as ground truth as described above.
+
+.. _help-surface-velocity:
+
+**Surface velocity into calibration points.** A drone video and a drifting kayak measure the velocity at the water surface only. The calibration compares the model with the velocity at 0.6 of the water depth above the riverbed, which is lower, so a surface velocity must not be used as it is. After the survey, *Surface velocity...* on the tab *Calibration & validation* converts it. Select the GeoPackage that pXv wrote, and the file with the velocity profiles if the measurement files of the case do not name it yet. *Convert* calculates the velocity at 0.6 of the water depth :math:`h` from the surface velocity with the logarithmic velocity profile:
+
+.. math::
+
+   \frac{u(0.6\,h)}{u(h)} = 1 + \frac{\ln 0.6}{\ln(h / z_0)}
+
+The water depth comes from the steady run of the case, and the roughness length :math:`z_0` is the median of the verticals measured at two depths or more. With a depth of 0.5 m and a roughness length of 5 mm, the velocity at 0.6 of the depth is 0.89 times the surface velocity.
+
+.. important::
+
+   The ratio depends on the shape of the velocity profile, and the video does not show it. Measure at least 5 verticals at two depths or more in the filmed water on the same day. The window compares the converted velocities with these verticals and warns if the profiles are not logarithmic, if both differ by more than 15 %, or if the directions do not agree. A difference that is the same everywhere usually comes from a wrong flight height above the water.
+
+Without measured profiles, the roughness length is assumed from the bed roughness of the case. The result then has larger errors and a warning, because the ratio of the depth-averaged velocity to the surface velocity varies between approximately 0.7 and 0.9 in natural rivers (`Hauet et al. 2018 <https://doi.org/10.1051/e3sconf/20184006015>`_). Water shallower than 30 roughness lengths is left out, because the logarithmic profile does not apply there.
+
+The window writes the folder ``axqua-case/calibration-validation/surface-velocity/`` with the points (``<name>-at-0.6h.gpkg``), a figure of the profiles and the comparison (``<name>-check.png``), and a report. Neighboring velocities of one video are not independent measurements, so averages over small areas become at most 40 points. *Add to the measurement files...* opens the case settings with the points entered. Give them a situation and a discharge if the video was not taken at the discharge of the case, then save. The points have no water depth, so they calibrate the velocity only. In the terminal, the same is:
+
+.. code-block:: text
+
+   axqua survey surface <case-file> --field station-01-velocity.gpkg --verticals flowtracker.gpkg
 
 .. _calibration-setup:
 

@@ -16,6 +16,7 @@ from xml.sax.saxutils import escape
 from axqua.survey.conditions import GUST_LIMIT_DRONE
 from axqua.survey.schedule import fmt_duration
 from axqua.survey.settings import KIND_TITLES, SurveySettings
+from axqua.survey.surface import MIN_PROFILES
 
 #: The text width of the page [cm]: A4 with margins of 1.27 cm.
 WIDTH = 21.0 - 2 * 1.27
@@ -523,7 +524,8 @@ def _airborne(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
         "Film a calibration panel (checkerboard) with the resolution and the zoom of the flight before take-off, so that the lens distortion can be corrected.",
         ("Set the height above the take-off point that the plan lists, or check the height above the water on the first station" if above else "The controller shows the height above the take-off point: add the height of the take-off point above the water, or check the flight height on the first station") + f"; an error of 2 m at {_g(s.get('altitude', a.altitude))} m is {_g(200.0 / max(float(s.get('altitude', a.altitude)), 1.0), 0)} % in every velocity.",
         "Seed tracers upstream of the frame where the surface carries no foam or debris, across the whole width, and keep both banks in the frame: the video is stabilized on them.",
-        "The video shows the velocity of the water surface, which is faster than the depth-averaged velocity of a 2D model. A few verticals measured by wading in the same frames give the ratio.",
+        f"The video shows the velocity of the water surface, which is faster than the velocity in the water that the model is calibrated with. Measure at least {MIN_PROFILES} verticals at two depths or more in the same frames on the same day: they give the velocity profile.",
+        "The files pxv-station-NN.yaml beside the plan start the evaluation of each video in pXv. Convert its result with Surface velocity... in aXqua.",
         f"Do not fly in rain or in gusts above {_g(GUST_LIMIT_DRONE)} m/s, keep the drone in sight, and check the airspace and the permits of the reach (nature reserves, people, bridges, power lines).",
     ], (0, 0, 0, 3, 4, 5)[min(level, LEVELS - 1)])
 
@@ -556,7 +558,7 @@ def _kayak(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
         "Paddle with light strokes only, to keep the kayak on its line and to take it up to or down to the velocity of the water, above all where a riffle runs into a glide. Then let it drift: the kayak floats at flow velocity.",
         "The method pays on long reaches. It needs a pick-up at the take-out and the transport of the kayaks, so arrange both before the survey.",
         "Take enough food and drink, a life jacket and a helmet, and scout the hatched patches from the bank before the first float.",
-        "The kayak measures the surface velocity. Velocities from an ADV or an ADCP, or other ground truth, at a few points of the reach give the ratio to the depth-averaged velocity of the model (Barker et al. found 0.71 at their site) and support the validation.",
+        f"The kayak measures the surface velocity. Measure at least {MIN_PROFILES} verticals at two depths or more (ADV or ADCP) close to the drift lines on the same day: they give the ratio to the velocity that the model is calibrated with (Barker et al. found 0.71 for the depth-averaged velocity at their site).",
     ], level)
 
 

@@ -233,8 +233,8 @@ def _features(flow: FlowField, nodes: np.ndarray, scale: float) -> np.ndarray:
     return np.column_stack([flow.x[nodes] / scale, flow.y[nodes] / scale, 0.5 * speed / u95, 0.5 * depth / h95])
 
 
-def place(flow: FlowField, needs: list[ParameterNeed], allowed: np.ndarray, *, min_spacing: float = 0.0, what: str = "measurement") -> PointSet:
-    """Place the points of *needs* among the nodes of *allowed*."""
+def place(flow: FlowField, needs: list[ParameterNeed], allowed: np.ndarray, *, min_spacing: float = 0.0, what: str = "measurement", within: dict | None = None) -> PointSet:
+    """Place the points of *needs* among the nodes of *allowed*. *within* restricts a need, by its name, to some of the nodes."""
     from scipy.spatial import cKDTree
 
     points = PointSet()
@@ -246,6 +246,8 @@ def place(flow: FlowField, needs: list[ParameterNeed], allowed: np.ndarray, *, m
     extent = max(float(np.ptp(flow.x[everywhere])), float(np.ptp(flow.y[everywhere])), 1.0)
     for need in sorted((n for n in needs if n.use and n.points > 0), key=lambda n: (_ORDER.get(n.rule, 9), n.name)):
         mask, remark = rule_mask(flow, need, allowed)
+        if within and need.name in within:
+            mask = mask & within[need.name]
         if remark:
             points.warnings.append(remark)
         have = [i for i, node in enumerate(points.node) if mask[node]]

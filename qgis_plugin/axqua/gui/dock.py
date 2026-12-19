@@ -393,6 +393,10 @@ class AxquaDock(QDockWidget):
             self.show_section("calibration")
             self.page("calibration").survey.open_wizard()
             return
+        if key == "surface-velocity":
+            self.show_section("calibration")
+            self.page("calibration").survey.open_surface()
+            return
         if key == "roughness-estimate":
             self.open_roughness()
             return

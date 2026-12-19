@@ -1,6 +1,6 @@
 """The box *Survey planner* on the *Calibration & validation* tab.
 
-It stands above the calibration, because that is the order of the work: plan the survey, measure, calibrate, validate. The box only opens the window (:mod:`.survey_wizard`). The window is not modal: the access points of the survey are set on the map while it is open, so the box keeps it and brings it to the front when it is asked for again.
+It stands above the calibration, because that is the order of the work: plan the survey, measure, calibrate, validate. The box only opens the windows (:mod:`.survey_wizard` before the survey, :mod:`.surface_dialog` after a survey of the water surface). The window is not modal: the access points of the survey are set on the map while it is open, so the box keeps it and brings it to the front when it is asked for again.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ class SurveyBox(QGroupBox):
         super().__init__("Survey planner", parent)
         self.ctx = context
         self.wizard = None
+        self.surface = None
         layout = QVBoxLayout(self)
         for text in (INTRO, NEEDS):
             label = QLabel(text)
@@ -33,12 +34,31 @@ class SurveyBox(QGroupBox):
         self.open_button = QPushButton("Survey planner...")
         self.open_button.clicked.connect(self.open_wizard)
         row.addWidget(self.open_button)
+        self.surface_button = QPushButton("Surface velocity...")
+        self.surface_button.setToolTip("After a drone or kayak survey: convert velocities of the water surface into calibration points")
+        self.surface_button.clicked.connect(self.open_surface)
+        row.addWidget(self.surface_button)
         row.addStretch(1)
         layout.addLayout(row)
 
     def _case(self) -> Path | None:
         path = self.ctx.project.active_case_path()
         return Path(path) if path else None
+
+    def open_surface(self):
+        """Show the window that converts surface velocities for the active case."""
+        from .surface_dialog import SurfaceDialog
+
+        case = self._case()
+        if case is None:
+            self.ctx.warn("Add a case on the tab Case Setup first.")
+            return None
+        if self.surface is not None and not is_deleted(self.surface):
+            self.surface.close()
+            self.surface.deleteLater()
+        self.surface = SurfaceDialog(self.ctx, case, parent=self.window())
+        self.surface.show()
+        return self.surface
 
     def open_wizard(self):
         """Show the planner of the active case; the one that is open already where it is for that case."""

@@ -106,6 +106,7 @@ WINDOWS: dict[str, tuple[str, str]] = {
     "hydrology-wizard": ("usage/hydrology-simulations", "help-hydrology-wizard"),
     "sediment-wizard": ("usage/hydrology-simulations", "help-sediment-wizard"),
     "survey-wizard": ("usage/calibration-validation", "help-survey-planner"),
+    "surface-velocity": ("usage/calibration-validation", "help-surface-velocity"),
     "calibration-parameters": ("usage/calibration-validation",
                                "help-calibration-parameters"),
     "roughness-estimate": ("usage/case-setup", "help-roughness-estimate"),

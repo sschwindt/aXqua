@@ -251,6 +251,21 @@ _SELAFIN_VARIABLE = {
 }
 
 
+def every_target_measured(values: Mapping[str, pd.Series]) -> np.ndarray:
+    """Which points have a value of every quantity in *values* (``<QTY>`` -> measured values).
+
+    HydroBayesCal needs every quantity at every point. A point of a drone or kayak
+    survey has a velocity and no water depth, so it serves a calibration of the
+    velocity and not one that also has the water depth as a target.
+    """
+    frame = pd.DataFrame({name: np.asarray(v, dtype=float) for name, v in values.items()})
+    complete = frame.notna().all(axis=1).to_numpy()
+    if not complete.all():
+        log.warning("%d of %d measurement points are not used: %s was not measured there, and the calibration compares it at every point",
+                    int((~complete).sum()), len(frame), " and ".join(name for name in frame if frame[name].isna().any()))
+    return complete
+
+
 def build_calibration_csv(cfg: Config, *,
                           floors: Mapping[str, float] | None = None,
                           path: Path | None = None,
@@ -322,6 +337,7 @@ def build_calibration_csv(cfg: Config, *,
         if keep.shape != (len(df),):
             raise ValueError(f"the point filter returned {keep.shape} for {len(df)} points")
         df = df.loc[keep].reset_index(drop=True)
+    df = df.loc[every_target_measured({q: _resolve_quantity(df, q)[0] for q in quantities})].reset_index(drop=True)
 
     if z_resolver is not None:
         z_column = np.asarray(z_resolver(df), dtype=float)

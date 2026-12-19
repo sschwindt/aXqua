@@ -20,17 +20,21 @@ import numpy as np
 from axqua.survey import placement, walk
 from axqua.survey.field import FlowField, SurveyError
 from axqua.survey.schedule import Breaks, day_window, fmt_clock, fmt_duration
-from axqua.survey.settings import SurveySettings
+from axqua.survey.settings import ParameterNeed, SurveySettings
 
 #: Days after which a plan stops counting and says the survey is too large.
 MAX_DAYS = 30
 CHANGE = "Change to another access point by road"
+#: The purpose of the verticals that give the velocity profile for a survey of the water surface.
+PROFILE = "velocity profile"
 
 
-def plan_ground(flow: FlowField, settings: SurveySettings, needs, access, *, sun=None, walkable=None, more_access=(), crossings=()) -> dict:
+def plan_ground(flow: FlowField, settings: SurveySettings, needs, access, *, sun=None, walkable=None, more_access=(), crossings=(), surveyed_surface=None) -> dict:
     """Plan the wading survey from the access point ``(x, y)``. *walkable* is the union of the areas in which dry ground can be walked on.
 
     *more_access* are the other access points, typically on the other bank of a river that cannot be crossed: the surveyors change to them by road where that is the fastest way, or the only one. *crossings* are the bridges of the reach (:class:`axqua.survey.walk.Crossing`).
+
+    *surveyed_surface* marks the nodes whose velocity a drone or a kayak measures at the water surface in the same plan. Some verticals are then placed in that water at two depths or more (``ground.profile_verticals``): only they turn a surface velocity into one the model can be compared with.
     """
     g = settings.ground
     if access is None:
@@ -49,7 +53,14 @@ def plan_ground(flow: FlowField, settings: SurveySettings, needs, access, *, sun
     warnings += walk.unreached_warnings(grid, flow, ax, ay)
     wadeable = g.wadeable(flow.depth, flow.speed)
     allowed = placement.reachable_mask(flow, g.min_depth) & wadeable & walk.reachable_nodes(grid, flow, ax, ay)
-    points = placement.place(flow, needs, allowed, min_spacing=settings.min_spacing, what="wading measurement")
+    within = {}
+    if surveyed_surface is not None and g.profile_verticals > 0:
+        needs = [*needs, ParameterNeed(PROFILE, points=int(g.profile_verticals))]
+        within[PROFILE] = np.asarray(surveyed_surface, dtype=bool) & (flow.depth >= g.depth_two_points)
+    points = placement.place(flow, needs, allowed, min_spacing=settings.min_spacing, what="wading measurement", within=within)
+    if within and points.served.get(PROFILE, 0) < g.profile_verticals:
+        points.warnings = [text for text in points.warnings if not text.startswith(f"{PROFILE}:")]
+        points.warnings.append(f"{points.served.get(PROFILE, 0)} of {g.profile_verticals} velocity profiles could be placed in the water that is surveyed at its surface: the rest of it cannot be waded or is shallower than {g.depth_two_points:g} m. Measure the missing profiles from a boat or a bridge (ADV or ADCP): without them the surface velocities cannot be converted reliably")
     warnings += points.warnings
     for need in needs:
         if need.use and need.rule == "zone" and points.served.get(need.name, 0) == 0:

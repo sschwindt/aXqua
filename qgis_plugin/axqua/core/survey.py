@@ -105,6 +105,7 @@ GROUND = (
     )),
     Group("Depths of a vertical", (
         Field("ground.depth_two_points", "Two depths from a water depth of", unit="m", high=5.0, tip="Shallower verticals are measured at one depth."),
+        Field("ground.profile_verticals", "Velocity profiles in filmed water", kind="int", high=100, tip="If a drone or kayaks survey the water surface in the same plan, this many verticals are placed in that water at two depths or more. Only they show how the velocity changes with the depth."),
         Field("ground.depth_three_points", "Three depths from a water depth of", unit="m", high=5.0),
         Field("ground.heights_one", "Height of the one reading", kind="numbers", unit="share of the water depth above the riverbed"),
         Field("ground.heights_two", "Heights of the two readings", kind="numbers", unit="shares of the water depth above the riverbed"),
