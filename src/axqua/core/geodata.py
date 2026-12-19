@@ -345,6 +345,37 @@ class Dataset:
         return self.layer("centerline", self.cfg.geodata.channel_centerline)
 
 
+def polygon_of_points(polygons, xs, ys):
+    """Row of the polygon each point lies in (the first of several), else of the nearest one.
+
+    Zones from a classified image have outlines of tens of thousands of vertices. A spatial
+    join tests every point against the whole outline (236 s for 26,600 nodes of the Isar
+    example), a prepared polygon finds the few edges beside the point.
+    """
+    import numpy as np
+    import shapely
+
+    xs, ys = np.asarray(xs, dtype=float), np.asarray(ys, dtype=float)
+    shapes = np.asarray(polygons, dtype=object)
+    usable = np.flatnonzero([g is not None and not g.is_empty for g in shapes])
+    if not len(usable) and len(xs):
+        raise ValueError("the layer has no polygon")
+    rows = np.full(len(xs), -1, dtype=int)
+    left = np.arange(len(xs))
+    for row in usable:
+        if not len(left):
+            break
+        shapely.prepare(shapes[row])
+        inside = shapely.intersects_xy(shapes[row], xs[left], ys[left])
+        rows[left[inside]] = row
+        left = left[~inside]
+    if len(left):
+        found = shapely.STRtree(shapes[usable]).query_nearest(
+            shapely.points(xs[left], ys[left]), all_matches=False)
+        rows[left[found[0]]] = usable[found[1]]
+    return rows
+
+
 @dataclass(frozen=True)
 class ZoneRoughness:
     """One row of the zone-roughness CSV.

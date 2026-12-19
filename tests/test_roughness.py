@@ -20,6 +20,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 
 def _write_fixtures(d: Path) -> Path:
@@ -226,3 +227,33 @@ if __name__ == "__main__":
     import tempfile
 
     run_roughness_test(Path(tempfile.mkdtemp()))
+
+
+def test_polygon_of_points_agrees_with_the_nearest_polygon_of_a_spatial_join():
+    """Inside, on a shared edge, in an overlap (the first polygon) and outside (the nearest one)."""
+    import geopandas as gpd
+    from shapely.geometry import MultiPolygon, Point, box
+
+    from axqua.core.geodata import polygon_of_points
+
+    shapes = gpd.GeoSeries([box(0, 0, 10, 10), None, box(10, 0, 20, 10),
+                            MultiPolygon([box(15, 0, 25, 10), box(0, 20, 10, 30)])], crs=25832)
+    x = np.array([5.0, 10.0, 12.0, 17.0, 24.0, 5.0, -3.0, 28.0, 5.0])
+    y = np.array([5.0, 5.0, 5.0, 5.0, 5.0, 25.0, 5.0, 5.0, 17.0])
+    rows = polygon_of_points(shapes.values, x, y)
+    np.testing.assert_array_equal(rows, [0, 0, 2, 2, 3, 3, 0, 3, 3])
+
+    rng = np.random.default_rng(3)
+    zones = gpd.GeoSeries([Point(px, py).buffer(6) for px, py in rng.uniform(0, 100, (12, 2))], crs=25832)
+    px, py = rng.uniform(-10, 110, (2, 400))
+    found = polygon_of_points(zones.values, px, py)
+    distance = np.array([zones.distance(Point(a, b)).to_numpy() for a, b in zip(px, py)])
+    np.testing.assert_allclose(distance[np.arange(400), found], distance.min(axis=1))
+    assert polygon_of_points(zones.values, [], []).shape == (0,)
+
+
+def test_polygon_of_points_needs_a_polygon():
+    from axqua.core.geodata import polygon_of_points
+
+    with pytest.raises(ValueError, match="no polygon"):
+        polygon_of_points([None], [1.0], [1.0])

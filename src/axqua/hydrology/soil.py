@@ -19,6 +19,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from axqua.core.geodata import polygon_of_points
+
 log = logging.getLogger("axqua")
 
 
@@ -393,9 +395,8 @@ def node_zones(cfg, x: np.ndarray, y: np.ndarray,
             raise ValueError(f"soil_zones {Path(h.soil_zones).name!r} has no "
                              f"'{h.soil_zone_field}' column (has {list(layer.columns)})")
         layer = layer[[field_name, "geometry"]].rename(columns={field_name: "zone_id"})
-        joined = gpd.sjoin_nearest(points, layer, how="left").sort_index()
-        ids = joined[~joined.index.duplicated()]["zone_id"].to_numpy()
-        ids = np.array([int(v) for v in ids])
+        rows = polygon_of_points(layer.geometry.values, x, y)
+        ids = np.array([int(v) for v in layer["zone_id"].to_numpy()[rows]])
         unknown = sorted(set(ids.tolist()) - set(zones))
         if unknown:
             raise ValueError(f"soil zone id(s) {unknown} of "

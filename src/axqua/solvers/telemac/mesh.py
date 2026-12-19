@@ -1065,17 +1065,10 @@ def zone_of_points(zones, xs, ys, epsg: int) -> np.ndarray:
     The rule the mesh nodes get their ``FRIC_ID`` by, so that a measurement point is
     counted in the zone whose roughness acts on it in the model.
     """
-    import geopandas as gpd
-
-    pts = gpd.GeoDataFrame(geometry=gpd.points_from_xy(np.asarray(xs, dtype=float),
-                                                       np.asarray(ys, dtype=float)),
-                           crs=f"EPSG:{epsg}")
-    if not len(pts):
-        return np.zeros(0, dtype=int)
-    joined = gpd.sjoin_nearest(pts, zones, how="left").sort_index()
-    # a point on a shared edge can match >1 polygon; keep the first per point
-    ids = joined[~joined.index.duplicated()]["zone_id"].to_numpy()
-    return ids.astype(int)
+    if zones.crs is not None and zones.crs.to_epsg() not in (None, epsg):
+        zones = zones.to_crs(epsg=epsg)
+    rows = geodata.polygon_of_points(zones.geometry.values, xs, ys)
+    return zones["zone_id"].to_numpy()[rows].astype(int)
 
 
 def interpolate_roughness(cfg: Config, mesh: Mesh) -> Mesh:
