@@ -515,6 +515,18 @@ def take_screenshots() -> None:
         shot(dock, "gui-batch", [first(page, QListWidget), page.submit_button,
                                  page.script_button])
 
+    def workflow() -> None:
+        """The window *Workflow*. It starts the river workflow for the case if the case has none."""
+        window = dock.open_workflow("river")
+        if not until(lambda: bool(window.data) and not window._busy, 60):
+            raise LookupError("axqua did not answer with the steps of the workflow")
+        window.resize(1000, 640)
+        wait(500)
+        shot(window, "gui-workflow", [
+            [window.goals_label, *window.goal_boxes.values()], window.tree,
+            window.step_text, window.action_button])
+        dock.close_workflow()
+
     # ---- the panel in QGIS, with a result on the map -----------------------------
     def window() -> None:
         from qgis.core import QgsMeshLayer, QgsProject
@@ -562,7 +574,7 @@ def take_screenshots() -> None:
                          ("mesh convergence", mesh_convergence),
                          ("fine sediment", fine_sediment),
                          ("calibration", calibration), ("postprocessing", postprocessing),
-                         ("batch", batch), ("window", window),
+                         ("batch", batch), ("workflow", workflow), ("window", window),
                          ("hydrology editor", hydrology_editor),
                          ("hydrology", hydrology),
                          ("hydrology wizard", hydrology_wizard),

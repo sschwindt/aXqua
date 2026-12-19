@@ -34,6 +34,11 @@ Choose the workflow that fits the water body:
 
 **In the plugin.** In the menu of QGIS, *Plugins > aXqua > Workflows* lists the workflows. An entry opens the window *Workflow* for the active case. On the left, the window lists the steps with their state; on the right, it explains the selected step, and its button opens the tab, the page of the case settings or the window in which the step is done. The window can stay open next to the panel while you work: when a job of the case ends, the window and the tabs read the case again.
 
+.. figure:: ../img/gui-workflow.png
+   :alt: The window Workflow with the steps of the river simulations, most of them done, and the explanation of the step that is running
+
+   The window *Workflow* during the simulation of the surveyed flow. (1) The goals, which add steps to the workflow. (2) The steps with their states. (3) The explanation of the selected step. (4) The button that opens the place in aXqua where the step is done.
+
 .. list-table::
    :header-rows: 1
    :widths: 20 80

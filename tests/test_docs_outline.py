@@ -255,6 +255,7 @@ SCREENSHOTS = {
     "usage/postprocessing": ["gui-postprocessing-qgis", "gui-map-streamlines",
                              "gui-postprocessing-paraview"],
     "usage/batch-processing": ["gui-batch"],
+    "workflows/index": ["gui-workflow"],
     "usage/hydrology-simulations": ["gui-case-editor-hydrology", "gui-hydrology-wizard",
                                     "gui-sediment-wizard", "gui-hydrology"],
 }

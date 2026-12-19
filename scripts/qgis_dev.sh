@@ -14,7 +14,8 @@
 #
 # Settings, all optional:
 #
-#   QGIS_ENV      conda environment that holds QGIS, as a name or a folder (qgis-dev)
+#   QGIS_ENV      conda environment that holds QGIS, as a name or a folder (qgis-dev);
+#                 /usr for the QGIS of the system, where it is new enough
 #   QGIS_PROFILE  QGIS user profile to use (axqua-dev)
 #   AXQUA_ENV     conda environment that holds aXqua (axqua-env)
 #   AXQUA_EXE     the axqua program the plugin calls; overrides AXQUA_ENV
@@ -118,7 +119,7 @@ fi
 
 # ---------------------------------------------------------------- start QGIS
 # Activation sets the variables QGIS, GDAL and PROJ of the environment need.
-if [ -n "$conda_base" ] && [ -f "$conda_base/etc/profile.d/conda.sh" ]; then
+if [ -d "$qgis_prefix/conda-meta" ] && [ -n "$conda_base" ] && [ -f "$conda_base/etc/profile.d/conda.sh" ]; then
     set +u
     # shellcheck disable=SC1091
     source "$conda_base/etc/profile.d/conda.sh"
