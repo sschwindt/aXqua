@@ -137,7 +137,7 @@ MORPHODYNAMICS = Phase(
 RIVER = Workflow(
     "river", "I", "River simulations",
     "From the terrain model to a calibrated and validated model of a river reach with TELEMAC, and on to floods, water temperature and sediment transport as far as you need.",
-    fits="For river reaches without considerable concrete structures and without pressurized flow. A pier or a small weir is no obstacle to this workflow.",
+    fits="For river reaches without considerable concrete structures and without pressurized flow. A small weir or a bridge is no obstacle, as long as the project asks for the water levels and velocities of the reach and not for the flow at the structure itself.",
     phases=(PREPARE, STEADY_FLOW, UNSTEADY, TEMPERATURE, MORPHODYNAMICS))
 
 #: The workflows in the order of the menu. One without phases is announced only.

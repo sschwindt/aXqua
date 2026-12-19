@@ -81,6 +81,8 @@ A **dry run** is a simulation that starts from a dry riverbed (:ref:`case-initia
 
 When the run has finished, aXqua evaluates whether the flow is steady. It reads the discharge through every open boundary from the output of TELEMAC and writes the following files into ``axqua-case/simulation/``:
 
+.. _hydraulics-bridge-report:
+
 .. list-table::
    :header-rows: 1
    :widths: 34 66
@@ -97,6 +99,10 @@ When the run has finished, aXqua evaluates whether the flow is steady. It reads 
      - Water surface near the outflow boundary, with a note whether the prescribed water level dams up the flow or draws it down.
    * - ``backwater-reach.png``, ``backwater-reach.csv``, ``backwater-reach.json``
      - How far upstream a change of the water level at the outflow boundary reaches, and how much of it remains at the measurement points (:ref:`backwater reach <calibration-backwater>`).
+   * - ``bridge-report.csv``
+     - Only for cases with a bridge deck: the water level at each bridge (95 % of the discharge stays below it), its distance to the underside of the deck, the depth above the deck, the discharge and the head loss.
+   * - ``culvert-report.csv``
+     - Only for cases with a culvert drawn as a line: the water levels at both ends, the discharge and the kind of flow.
 
 The run is steady when the relative difference between inflow and outflow stays below ``hydrodynamics.flux_tolerance``. If this is not the case at the end of the run, increase ``hydrodynamics.duration`` and repeat the run. The wetting report complements this criterion: a simulation can have balanced discharges and still show water in places where the real reach is dry. Large areas of stagnant film usually indicate a start with too much water or a downstream water level that is too high. The backwater reach answers a question of the calibration: whether the measurement points lie where the water level at the outflow boundary, which is an assumption of the model, still acts on the flow.
 

@@ -495,10 +495,38 @@ class Structures:
     # becomes mesh boundary. A CAD-derived outline carries a vertex every raster cell,
     # and gmsh would put a node on each; 5 mm is far below the 0.17 m that matters.
     cut_simplify: float = 0.005
+    # Bridges and culverts: the parts of a bridge are features of the same layer, told
+    # apart by the type text (abutment, deck, pier); see axqua.core.structures.
+    z_low_field: str = "Z low (m)"      # underside of a deck [m a.s.l.]
+    z_high_field: str = "Z high (m)"    # top of a deck, an abutment or a pier [m a.s.l.]
+    shape_field: str = "Shape"          # shape of a pier in plan: circular, square, ...
+    coefficient_field: str = "Coefficient"  # a coefficient of one feature; empty: below
+    # Discharge coefficient C of the opening under a deck, Q = C A sqrt(2 g dH), as in
+    # HEC-RAS (0.7 to 0.9, 0.8 for most bridges).
+    deck_coefficient: float = 0.8
+    # Discharge over an abutment relative to the ideal broad-crested weir that the
+    # shallow water equations compute (1: no loss at the crest).
+    abutment_coefficient: float = 1.0
+    # Drag coefficient of the piers; empty takes it from the shape of each pier.
+    pier_drag: float | None = None
+    # Manning coefficient of the walls of a culvert drawn as a line (0.013: concrete).
+    culvert_manning: float = 0.013
 
     def validate(self) -> None:
         if self.default_width <= 0:
             raise ValueError("structures.default_width must be > 0")
+        if not 0.3 <= self.deck_coefficient <= 1.0:
+            raise ValueError("structures.deck_coefficient must be between 0.3 and 1, "
+                             f"got {self.deck_coefficient}")
+        if not 0.3 <= self.abutment_coefficient <= 1.0:
+            raise ValueError("structures.abutment_coefficient must be between 0.3 and 1, "
+                             f"got {self.abutment_coefficient}")
+        if not 0.0 < self.culvert_manning <= 0.1:
+            raise ValueError("structures.culvert_manning must be above 0 and at most 0.1, "
+                             f"got {self.culvert_manning}")
+        if self.pier_drag is not None and not 0.0 < self.pier_drag <= 5.0:
+            raise ValueError("structures.pier_drag must be above 0 and at most 5, got "
+                             f"{self.pier_drag}")
         if self.solid_mode not in ("raise", "cut"):
             raise ValueError("structures.solid_mode must be 'raise' or 'cut', "
                              f"got {self.solid_mode!r}")

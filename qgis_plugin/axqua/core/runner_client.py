@@ -825,6 +825,11 @@ class RunnerClient:
                 args += [f"--{name}", str(value)]
         return self._newer_call(args + (["--apply"] if apply else []), 120, "The window Bed roughness", WORKFLOW_SINCE)
 
+    def structure_layers(self, case: str | os.PathLike, out: str = "") -> dict:
+        """``{path, created, layers, type_field, types}``: the GeoPackage of the structures with its two layers, created as far as they are missing."""
+        return self._newer_call(["structures", str(case)] + (["--out", out] if out else []), 120,
+                                "The button Draw of the setting Structures", WORKFLOW_SINCE)
+
     def _workflow_call(self, args: list[str]) -> dict:
         return self._newer_call(args, 60, "The window Workflow", WORKFLOW_SINCE)
 

@@ -654,6 +654,9 @@ class TelemacBackend(BaseBackend):
             for name in ("wetting-report.csv", "outlet-profile.csv"):
                 ctx.record(name, cfg.model_path(name), kind="table")
             _record_backwater(Path(cfg.model_dir), ctx)
+            for name in ("bridge-report.csv", "culvert-report.csv"):
+                if Path(cfg.model_path(name)).exists():
+                    ctx.record(name, cfg.model_path(name), kind="table")
 
     def extract_objective(self, cfg, ctx: Any = None) -> float | None:
         """The number this job was minimizing, when there is one.

@@ -15,6 +15,7 @@ import numpy as np
 import pytest
 from shapely.geometry import LineString, Polygon
 
+from axqua.core import structures
 from axqua.core.structures import (
     OVERFLOW, SOLID, Structure, apply_to_bed, classify_structure, load_structures,
     solid_footprint, solid_mask,
@@ -493,7 +494,7 @@ def test_a_wall_across_the_whole_domain_is_reported_not_silently_halved(caplog):
     assert "solid structures" not in caplog.text
 
 
-def test_solid_mode_cut_removes_the_footprint_from_the_domain(tmp_path):
+def test_solid_mode_cut_removes_the_footprint_from_the_domain(tmp_path, monkeypatch):
     """`raise` paints a wall onto a mesh that does not know it is there, and every
     question about blanking, erosion and medial axes follows from that. `cut` removes
     the footprint from the domain instead, so the wall is a no-slip boundary and the
@@ -514,25 +515,17 @@ def test_solid_mode_cut_removes_the_footprint_from_the_domain(tmp_path):
         def __init__(self, mode):
             self.structures = Structures(solid_mode=mode, cut_simplify=0.0)
 
-    import axqua.solvers.telemac.mesh as meshmod
-    original = meshmod.load_structures if hasattr(meshmod, "load_structures") else None
-    from axqua.core import structures as stmod
-
     made = [Structure("wall", SOLID, wall, crest=5.0)]
-    stmod.load_structures = lambda cfg: made          # noqa: ARG005
-    try:
-        kept = _cut_solids(_Cfg("raise"), roi)
-        assert kept is roi                            # default leaves the ROI alone
+    monkeypatch.setattr("axqua.core.structures.load_structures", lambda cfg: made)
+    kept = _cut_solids(_Cfg("raise"), roi)
+    assert kept is roi                            # default leaves the ROI alone
 
-        cut = _cut_solids(_Cfg("cut"), roi)
-        assert cut.area == pytest.approx(roi.area - wall.intersection(roi).area)
-        # the wall reaches the ROI edge, so it is a notch rather than an island - and
-        # the domain must stay in one piece either way
-        assert cut.geom_type == "Polygon"
-        assert not cut.contains(wall.centroid)
-    finally:
-        stmod.load_structures = original or stmod.load_structures
-    del original
+    cut = _cut_solids(_Cfg("cut"), roi)
+    assert cut.area == pytest.approx(roi.area - wall.intersection(roi).area)
+    # the wall reaches the ROI edge, so it is a notch rather than an island - and
+    # the domain must stay in one piece either way
+    assert cut.geom_type == "Polygon"
+    assert not cut.contains(wall.centroid)
 
 
 def test_solid_mode_cut_makes_an_island_a_hole(tmp_path):
@@ -615,3 +608,66 @@ def test_faces_that_are_not_wall_faces_are_never_claimed_by_either():
     edge, structure = split_structure_sides(midpoints, banks, solid, dx=1.0)
     assert structure.tolist() == [True, False]
     assert edge.tolist() == [False, False]
+
+
+# -- the layers that aXqua creates to draw in -----------------------------------------
+def _reach(tmp_path, layer=None):
+    from axqua.config import load_config
+
+    case = tmp_path / "reach.axq-case"
+    case.write_text("project: {name: reach, crs_epsg: 25832}\n"
+                    + (f"geodata: {{structures: {layer}}}\n" if layer else ""))
+    return load_config(case)
+
+
+def test_the_layers_to_draw_in_have_every_column_that_is_read(tmp_path):
+    from shapely.geometry import box
+
+    path = tmp_path / "geodata" / "structure.gpkg"
+    cfg = _reach(tmp_path, path)
+    assert structures.write_layers(path, 25832, cfg.structures) == ["structures", "structure_lines"]
+    assert structures.write_layers(path, 25832, cfg.structures) == []
+    assert structures.load_structures(cfg) == []                  # nothing drawn yet
+    columns = {name: list(gpd.read_file(path, layer=name).columns) for name in ("structures", "structure_lines")}
+    given = {"structures": {"Type": "bridge deck", "Z low (m)": 101.0, "Z high (m)": 102.0},
+             "structure_lines": {"Type": "culvert", "Width (m)": 1.2}}
+    shapes = {"structures": box(0, 0, 5, 20), "structure_lines": LineString([(0, 30), (20, 30)])}
+    for name, values in given.items():
+        assert set(values) <= set(columns[name])
+        gpd.GeoDataFrame([values], geometry=[shapes[name]], crs="EPSG:25832").to_file(path, layer=name, driver="GPKG", mode="a")
+        assert len(structures.load_structures(_reach(tmp_path, path))) == list(given).index(name) + 1
+    deck, culvert = structures.load_structures(_reach(tmp_path, path))
+    assert (deck.mode, deck.z_low, culvert.mode, culvert.width) == ("ceiling", 101.0, "pipe", 1.2)
+    assert structures.write_layers(path, 25832, cfg.structures) == [] and len(gpd.read_file(path, layer="structures")) == 1
+
+
+def test_a_file_of_the_user_is_not_mixed_with_the_layers(tmp_path):
+    from shapely.geometry import box
+
+    path, sc = tmp_path / "mine.gpkg", _reach(tmp_path).structures
+    gpd.GeoDataFrame({"Type": ["wall"], "Height (m)": [2.0]}, geometry=[box(0, 0, 1, 1)], crs="EPSG:25832").to_file(path, layer="walls")
+    with pytest.raises(ValueError, match="layers of its own"):
+        structures.write_layers(path, 25832, sc)
+    with pytest.raises(ValueError, match="not a GeoPackage"):
+        structures.write_layers(tmp_path / "mine.shp", 25832, sc)
+    assert structures.read_layers(path) is None
+
+
+def test_every_offered_type_is_understood():
+    modes = {text: structures.classify_structure(text) for text in structures.AREA_TYPES}
+    assert modes["bridge deck"] == structures.CEILING and modes["building"] == modes["wall"] == structures.SOLID
+    assert {modes[t] for t in ("weir", "dam", "embankment", "block ramp")} == {structures.OVERFLOW}
+    assert structures._is_pipe("culvert") and not any(structures._is_pipe(t) for t in structures.LINE_TYPES[1:])
+
+
+def test_the_command_creates_the_layers_of_a_case_without_a_terrain(tmp_path, capsys):
+    import json
+
+    from axqua.cli import main
+
+    case = tmp_path / "reach.axq-case"
+    case.write_text("project: {name: reach, crs_epsg: 25832}\n")
+    assert main(["structures", str(case), "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)["data"]
+    assert data["path"] == str(tmp_path / structures.TEMPLATE) and data["created"] == ["structures", "structure_lines"]
+    assert data["type_field"] == "Type" and "pier" in data["types"]["structures"]

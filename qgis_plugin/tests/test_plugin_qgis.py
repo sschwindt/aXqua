@@ -4364,3 +4364,58 @@ def test_the_calibrated_zones_load_labeled_with_their_ks(project, tmp_path, qgis
     (layer,) = loader.load(results)
     assert layer.labelsEnabled() and layer.labeling().settings().fieldName == "label"
     assert loader.warnings == []
+
+
+# -- drawing the structures -----------------------------------------------------------
+def _structure_file(path):
+    from osgeo import ogr, osr
+
+    srs = osr.SpatialReference()
+    srs.ImportFromEPSG(25832)
+    source = ogr.GetDriverByName("GPKG").CreateDataSource(str(path))
+    for name, kind in (("structures", ogr.wkbPolygon), ("structure_lines", ogr.wkbLineString)):
+        layer = source.CreateLayer(name, srs, kind)
+        layer.CreateField(ogr.FieldDefn("Type", ogr.OFTString))
+    source = None
+
+
+def test_the_button_draw_opens_the_layers_of_the_structures(qgis_app, tmp_path, monkeypatch):
+    from qgis.core import QgsProject
+
+    from axqua_plugin.gui import case_editor
+
+    monkeypatch.setattr(case_editor, "run_async",
+                        lambda title, call, on_success=None, on_error=None, owner=None: on_success(call()))
+    path = tmp_path / "user-sources" / "structure.gpkg"
+    path.parent.mkdir()
+    _structure_file(path)
+    asked = []
+
+    class Client(_CaseClient):
+        def structure_layers(self, case, out=""):
+            asked.append(out)
+            return {"path": str(path), "created": [], "type_field": "Type",
+                    "layers": {"structures": "Polygon", "structure_lines": "LineString"},
+                    "types": {"structures": ["abutment", "bridge deck"], "structure_lines": ["culvert"]}}
+
+    schema = {"sections": [{"block": "geodata", "title": "Geodata", "fields": [
+        {"key": "geodata.structures", "label": "Structures", "kind": "vector", "essential": True}]}]}
+    editor = case_editor.CaseEditor(Client(), tmp_path / "reach.axq-case", {}, schema)
+    row = editor.ensure_row("geodata.structures") or editor.rows["geodata.structures"]
+    QgsProject.instance().removeAllMapLayers()
+    try:
+        row.new_button.click()
+        row.new_button.click()                                       # a second time adds nothing
+        layers = {layer.name(): layer for layer in QgsProject.instance().mapLayers().values()}
+        assert sorted(layers) == ["Structures (lines: culverts, walls)", "Structures (polygons)"]
+        areas = layers["Structures (polygons)"]
+        assert areas.isEditable() and not layers["Structures (lines: culverts, walls)"].isEditable()
+        setup = areas.editorWidgetSetup(areas.fields().indexOf("Type"))
+        assert setup.type() == "ValueMap" and {"bridge deck": "bridge deck"} in setup.config()["map"]
+        assert row.text() == "user-sources/structure.gpkg"
+        assert asked == ["", str(path)]
+        assert "Save the case" in editor.status.text()
+    finally:
+        for layer in QgsProject.instance().mapLayers().values():
+            layer.rollBack()
+        QgsProject.instance().removeAllMapLayers()

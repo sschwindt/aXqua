@@ -326,8 +326,19 @@ class Dataset:
         return self._derived["liquid_boundaries"]
 
     def structures(self):
-        """The raw dam / weir / wall / building layer."""
-        return self.layer("structures", self.cfg.geodata.structures)
+        """The raw dam / weir / wall / building / bridge layer.
+
+        A GeoPackage layer holds polygons or lines. Where the file has both layers of
+        :func:`axqua.core.structures.write_layers`, they count as one.
+        """
+        path = self.cfg.geodata.structures
+        if "structures" not in self._layers and path is not None:
+            from axqua.core.structures import read_layers
+
+            both = read_layers(path)
+            if both is not None:
+                self._layers["structures"] = self._to_crs(both)
+        return self.layer("structures", path)
 
     def centerline_frame(self):
         """The raw centerline layer (callers that want the geometries, not tangents)."""

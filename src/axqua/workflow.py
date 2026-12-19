@@ -434,6 +434,27 @@ def report_wetting(cfg: Config) -> list[str]:
         lines.append(f"outlet profile -> {cfg.model_path('outlet-profile.csv')}")
         lines += [f"  {ln}" for ln in prof.summary()]
     lines += report_backwater(cfg)
+    lines += report_bridges(cfg)
+    return lines
+
+
+def report_bridges(cfg: Config) -> list[str]:
+    """Whether the water touches the bridge decks of the case in the steady result and the head loss they cause (``bridge-report.csv`` in ``model_dir``), and what the culverts convey (``culvert-report.csv``). Empty for a case without them; never raises."""
+    from axqua.solvers.telemac import bridges, culverts
+
+    files = {"geometry": cfg.model_path(cfg.geometry_slf), "out": cfg.model_dir}
+    lines = []
+    for name, module in (("bridge", bridges), ("culvert", culverts)):
+        try:
+            found = module.report(cfg, cfg.model_path(cfg.results_slf), **files)
+        except Exception as exc:  # noqa: BLE001 - a diagnostic must not fail a good run
+            lines.append(f"{name} report skipped: {type(exc).__name__}: {exc}")
+            continue
+        if not found:                            # nor the report of an earlier layer
+            cfg.model_path(module.REPORT).unlink(missing_ok=True)
+            continue
+        lines.append(f"{name} report -> {cfg.model_path(module.REPORT)}")
+        lines += [f"  {one if isinstance(one, str) else one.summary()}" for one in found]
     return lines
 
 

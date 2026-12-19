@@ -38,7 +38,7 @@ from axqua.core import geodata
 from axqua.core.geodata import dataset
 from axqua.core.raster import sample_raster_at
 from axqua.core.structures import (
-    SOLID, apply_to_bed, load_structures, solid_footprint,
+    CEILING, PIPE, SOLID, apply_to_bed, load_structures, solid_footprint,
 )
 from axqua.solvers.openfoam.polymesh import PolyMesh, assemble, validate
 
@@ -1131,6 +1131,12 @@ def build_mesh(cfg: Config, *, state=None, dem: str | Path | None = None,
     if n_solid:
         notes.append(f"{n_solid} solid structure(s) removed from the domain: their "
                      "sides become no-slip walls from bed to lid")
+    left_out = [s.name for s in structures if s.mode in (CEILING, PIPE)]
+    if left_out:
+        notes.append(f"left out: {', '.join(left_out)}. The OpenFOAM model does not represent "
+                     "a bridge deck or a culvert yet, so the result holds only while the water "
+                     "stays below the deck and the culvert conveys nothing")
+        log.warning("%s", notes[-1])
 
     angle = flow_angle(cfg) if of.align_to_flow else 0.0
     if of.align_to_flow:

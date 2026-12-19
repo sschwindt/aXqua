@@ -216,6 +216,14 @@ class Row:
             layers.setToolTip("Use a layer that is open in QGIS")
             layers.clicked.connect(lambda: self.pick_layer(layers))
             line.addWidget(layers)
+        if self.key == "geodata.structures":
+            self.new_button = QToolButton()
+            self.new_button.setText("Draw")
+            self.new_button.setToolTip(
+                "Open the layers for polygons and lines in the map, with all columns and a list "
+                "of the types. The file is created if it does not exist.")
+            self.new_button.clicked.connect(lambda: editor.draw_structures(self))
+            line.addWidget(self.new_button)
         self.triangle = fnd.TriangleButton()
         line.addWidget(self.triangle)
 
@@ -1084,6 +1092,36 @@ class CaseEditor(EditorDialog):
         own = [f for f in unreadable
                if f.code != "axqua.config.incomplete" or f.subject not in reported]
         self.show_findings(own + found)
+
+    def draw_structures(self, row: Row) -> None:
+        """Open the layers of the structures in the map; aXqua creates the file where there is none yet."""
+        text = row.text().strip()
+        out = str(self.folder / text) if text else ""        # an absolute path stays one
+        client, path = self.client, self.path
+        row.new_button.setEnabled(False)
+        self.status.setText("Opening the layers of the structures...")
+        run_async("aXqua: layers of the structures", lambda: client.structure_layers(path, out),
+                  on_success=lambda answer: self._structures_open(row, answer),
+                  on_error=lambda exc: self._structures_failed(row, exc), owner=self)
+
+    def _structures_open(self, row: Row, answer: dict) -> None:
+        from .structure_layers import show
+
+        try:
+            from qgis.utils import iface
+        except ImportError:
+            iface = None
+        row.new_button.setEnabled(True)
+        row.widget.setText(stored_path(answer["path"], self.folder))
+        layers = show(answer, iface=iface)
+        self.status.setText(
+            "The layers of the structures are in the map. Save the case, close this window and draw "
+            "each structure with its type and its elevations." if layers else
+            f"QGIS could not open {answer['path']}.")
+
+    def _structures_failed(self, row: Row, exc: Exception) -> None:
+        row.new_button.setEnabled(True)
+        self.status.setText("The layers were not opened: " + user_text(exc))
 
     def _save_failed(self, exc: Exception) -> None:
         self.save_button.setEnabled(True)

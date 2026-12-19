@@ -85,9 +85,10 @@ def _cut_solids(cfg: Config, poly):
     if sc is None or getattr(sc, "solid_mode", "raise") != "cut":
         return poly
 
-    from axqua.core.structures import load_structures, solid_footprint
+    from axqua.core.structures import (depth_averaged_solids, load_structures,
+                                       solid_footprint)
 
-    structures = load_structures(cfg)
+    structures = depth_averaged_solids(load_structures(cfg))
     footprint = solid_footprint(structures)
     if footprint is None or footprint.is_empty:
         return poly
@@ -987,10 +988,17 @@ def interpolate_elevations(mesh: Mesh, dem_path: Path, *, decimals: int = 4,
 def _burn_structures(cfg: Config, mesh: Mesh, z: np.ndarray) -> np.ndarray:
     """Raise the bed for this case's structures (see :func:`interpolate_elevations`)."""
     from axqua.core.structures import (
-        OVERFLOW, SOLID, Structure, apply_to_bed, blanking_area, load_structures,
+        ABUTMENT, OVERFLOW, SOLID, Structure, apply_to_bed, blanking_area,
+        load_structures,
     )
 
-    structures = load_structures(cfg)
+    # a deck hangs above the bed and a pier acts by its drag (bridges.py): neither is terrain
+    # and the top of an abutment is known, so that water above it flows over the road
+    structures = [
+        Structure(name=f"{s.name} (abutment)", mode=OVERFLOW, polygon=s.polygon,
+                  spine=s.spine, crest=s.z_high)
+        if s.kind == ABUTMENT and s.z_high is not None else s
+        for s in load_structures(cfg) if s.mode in (SOLID, OVERFLOW) and not s.is_drag]
     if not structures:
         return z
     xy = np.column_stack([mesh.x, mesh.y])

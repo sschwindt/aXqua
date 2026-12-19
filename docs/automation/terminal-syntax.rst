@@ -151,6 +151,8 @@ Disk space and documentation:
      - List the files of a case that nothing needs any more, by category and with their size. Nothing is removed (:ref:`help-cleanup`).
    * - ``axqua cleanup <case-file> --remove <id> ...``
      - Remove the listed items with these identifiers. ``--category <key>`` removes all items of a category, ``--keep every:10`` keeps every tenth time step of a result instead of the last one only.
+   * - ``axqua structures <case-file>``
+     - Create the GeoPackage for structures, bridges and culverts with its two empty layers (:ref:`how to draw them <case-bridges>`). An existing file keeps what was drawn.
    * - ``axqua docs``
      - Name the copy of this documentation built on this computer, which *Help* in the plugin opens, and the published address.
 

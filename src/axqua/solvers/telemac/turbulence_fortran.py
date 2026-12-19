@@ -114,8 +114,11 @@ def smagor_text(alpha: float) -> str:
 """
 
 
-def corvis_text(shallow: float, length_limit: float) -> str:
-    """Source of the ``CORVIS`` subroutine: the k-epsilon reset on shallow nodes and the length-scale limiter (fixed form)."""
+def corvis_text(shallow: float, length_limit: float, bridges: str = "") -> str:
+    """Source of the ``CORVIS`` subroutine: the k-epsilon reset on shallow nodes and the length-scale limiter (fixed form).
+
+    *bridges* are the lines that add the head loss of bridges to the friction coefficient (:data:`axqua.solvers.telemac.bridges.CORVIS_LINES`): a routine can exist only once, and TELEMAC calls this one in every time step, right after it computes the friction.
+    """
     return f"""{MARKER} k-epsilon: shallow nodes, length <= depth
 !     Written by aXqua (axqua.solvers.telemac.turbulence_fortran) for
 !     TELEMAC-2D v9.1.1. TELEMAC calls CORVIS right after it computes
@@ -134,13 +137,13 @@ def corvis_text(shallow: float, length_limit: float) -> str:
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC2D, ONLY : ITURB,AK,EP,H,VISC,KMIN,EMIN,
-     &                                   PROPNU,CMU
+     &                                   PROPNU,CMU{',CF,T1,EQUA' if bridges else ''}
 !
       IMPLICIT NONE
 !
       INTEGER N,NSHALW
       DOUBLE PRECISION HSHALW,RLMAXK,CMU34,ELIMKE
-!
+{bridges}!
       IF(ITURB.NE.3) RETURN
       HSHALW = {_dbl(shallow)}
       RLMAXK = {_dbl(length_limit)}
@@ -174,16 +177,18 @@ def is_generated(path: str | Path) -> bool:
         return False
 
 
-def routines_for(cfg: Config, model: int) -> dict[str, str]:
-    """``{file name: source}`` of the routines TELEMAC-2D *model* needs for *cfg*."""
+def routines_for(cfg: Config, model: int, bridges: str = "") -> dict[str, str]:
+    """``{file name: source}`` of the routines TELEMAC-2D *model* needs for *cfg*; *bridges* as in :func:`corvis_text`."""
     h = cfg.hydrodynamics
+    routines = {}
     if model == 4 and float(getattr(h, "les_bed_coefficient", 0.0)) > 0.0:
-        return {SMAGOR: smagor_text(float(h.les_bed_coefficient))}
+        routines[SMAGOR] = smagor_text(float(h.les_bed_coefficient))
     shallow = float(getattr(h, "keps_shallow_depth", 0.0))
     limit = float(getattr(h, "keps_length_limit", 0.0))
-    if model == 3 and (shallow > 0.0 or limit > 0.0):
-        return {CORVIS: corvis_text(shallow, limit)}
-    return {}
+    if model == 3 and (shallow > 0.0 or limit > 0.0) or bridges:
+        # without k-epsilon only the bridges act: the routine returns before its reset
+        routines[CORVIS] = corvis_text(shallow, limit, bridges)
+    return routines
 
 
 def write_routines(cfg: Config, model: int) -> Path | None:
@@ -195,7 +200,10 @@ def write_routines(cfg: Config, model: int) -> Path | None:
         folder = Path(cfg.model_path(cfg.user_fortran_dir))
     except Exception:                            # noqa: BLE001 - bare test configs
         return None
-    wanted = routines_for(cfg, model)
+    from axqua.solvers.telemac import bridges
+
+    with_bridges = bridges.generated(cfg)
+    wanted = routines_for(cfg, model, bridges.CORVIS_LINES if with_bridges else "")
     for name in ROUTINES:
         path = folder / name
         if name in wanted:
@@ -212,11 +220,25 @@ def write_routines(cfg: Config, model: int) -> Path | None:
     for name, text in wanted.items():
         path = folder / name
         if path.exists() and not is_generated(path):
+            if name == CORVIS and with_bridges and "AXQ_BRIDGES" not in path.read_text(
+                    encoding="ascii", errors="replace"):
+                raise ValueError(
+                    f"{path} is not aXqua's, and a finite-volume run takes the head loss of "
+                    "the bridges of this case through a routine of this name. Move your own "
+                    "file away, or add the call of AXQ_BRIDGES to it.")
             log.warning("%s is not aXqua's; it is used as it is", path)
             continue
         path.write_text(text, encoding="ascii")
         log.info("  turbulence routine %s (%s)", path, text.splitlines()[0][len(MARKER):].strip())
     return folder
+
+
+def generated_2d(path: str | Path) -> bool:
+    """Whether *path* is a routine that aXqua generated for TELEMAC-2D."""
+    from axqua.solvers.telemac import bridges
+
+    path = Path(path)
+    return path.name in ROUTINES + bridges.ROUTINES and is_generated(path)
 
 
 def three_d_routines(folder: str | Path) -> bool:
@@ -227,7 +249,7 @@ def three_d_routines(folder: str | Path) -> bool:
     for f in folder.iterdir():
         if f.suffix.lower() not in (".f", ".f90") or f.name.startswith("."):
             continue
-        if f.name in ROUTINES and is_generated(f):
+        if generated_2d(f):
             continue
         return True
     return False

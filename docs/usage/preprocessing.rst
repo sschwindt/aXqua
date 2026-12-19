@@ -153,6 +153,53 @@ The locations of infiltration and return follow from the water levels of the cha
 
 Structures that are never overtopped, such as walls and buildings, are represented in the TELEMAC model by a raised bed: aXqua lifts the bed at such structures to the crest elevation plus 2 m (``structures.solid_freeboard_2d``). With ``structures.solid_mode: cut``, their footprint is removed from the mesh instead.
 
+.. _preprocessing-bridges:
+
+**Bridges and culverts in TELEMAC.** A depth-averaged model has one water depth and one velocity per location, so it cannot contain a deck with water below and above it. aXqua therefore represents a bridge by what it does to the flow averaged over the depth (:ref:`how to draw a bridge <case-bridges>`):
+
+* **Abutments** raise the bed to their top. The flow narrows between them, and water above the top flows over them like over a broad-crested weir.
+* **The deck** acts as soon as the water touches its underside. It then causes a head loss
+
+  .. math::
+
+     \Delta H = K \, \frac{U^2}{2g}, \qquad K = \frac{f}{C^2} \, \frac{t}{h} \left( \frac{h}{h-t} \right)^2,
+
+  where :math:`h` is the water depth, :math:`t` the height of the deck that stands in the water, :math:`U` the depth-averaged velocity, :math:`g` the gravitational acceleration and :math:`C` the discharge coefficient of the opening. The factor :math:`f` grows from 0 to 1 while the water rises above the underside, by at most 1.6 times the thickness of the deck, so that the loss begins without a jump. Once the water stands above the top, :math:`t` stays at the thickness of the deck, and the loss coefficient becomes smaller the deeper the deck is submerged.
+* **A pier** acts with its drag force :math:`F = \tfrac{1}{2} \rho \, C_D \, D \, h \, U^2`, where :math:`\rho` is the density of water, :math:`C_D` the drag coefficient of its shape and :math:`D` its width. The mesh does not have to resolve the pier.
+* **A culvert drawn as a line** joins the nodes of the mesh around its two ends. TELEMAC takes the discharge out at the inlet and adds it at the outlet. The discharge follows from the water levels at both ends, for free surface flow and for a full culvert (Bodhaine, 1968), for example for a full culvert with a submerged outlet
+
+  .. math::
+
+     Q = A \sqrt{\frac{2 g \, \Delta h}{1 / C^2 + 2 g L n^2 / R^{4/3}}},
+
+  where :math:`A` is the area of the cross section, :math:`\Delta h` the difference of the water levels, :math:`L` the length, :math:`n` the Manning coefficient of the walls and :math:`R` the hydraulic radius. A pipe is computed as a rectangle with the same height, the same area and the same friction loss in a full pipe. The velocity at the outlet is not transferred to the river, so the result does not show the jet behind a culvert.
+
+Four coefficients can be changed, for all structures in the block ``structures`` or for one feature in the column ``Coefficient`` of the layer:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 14 52
+
+   * - Setting
+     - Default
+     - Meaning
+   * - ``structures.deck_coefficient``
+     - 0.8
+     - Discharge coefficient :math:`C` of the opening under a deck and of a culvert. 0.7 to 0.9 in HEC-RAS for bridges, where 0.8 is the typical value (USACE, 2026). A smaller value causes a higher water level upstream.
+   * - ``structures.abutment_coefficient``
+     - 1.0
+     - Discharge over an abutment relative to an ideal broad-crested weir. 1 adds no loss at the crest.
+   * - ``structures.pier_drag``
+     - from the shape
+     - Drag coefficient of the piers: 1.2 for a circular pier, 1.33 for semicircular ends and 2.0 for a square pier (USACE, 2026).
+   * - ``structures.culvert_manning``
+     - 0.013
+     - Manning coefficient :math:`n` of the walls of a culvert drawn as a line: 0.013 for concrete, 0.024 for corrugated metal.
+
+How far these values can be trusted: the head loss of the deck reproduces the largest loss coefficients of the three-dimensional simulations by Collecutt et al. (2022) for three deck heights within 5 %, and in a straight test flume, TELEMAC added the head loss of a one-dimensional calculation within 7 % where the whole deck stood in the water and within 4 mm where half of it did, with finite elements and with finite volumes. Cells of 1.5 m and 3 m gave the same loss within 2 %. The force of a pier was up to 28 % too high with cells larger than the pier. When water flows over the deck and the abutments at high depth, the weir equation of HEC-RAS gives an upstream energy level that is 0.1 to 0.4 m higher than this formula. A culvert of 1.5 m by 1 m through an embankment conveyed 96 to 100 % of the discharge that the equation gives for the water levels 6 to 10 m away, with cells of 0.8 m, 1.5 m and 3 m and in TELEMAC-3D. Use a bridge or a culvert in TELEMAC to compute the water levels of a reach. The flow at the bridge itself, its scour and the forces on it need a model that resolves the structure.
+
+Two limits apply to the solvers. In finite volumes, TELEMAC has no drag term, so that aXqua adds the loss to the bed friction. A simulation of sediment transport with GAIA then overestimates the bed shear stress at the bridge, and the build warns about it; finite elements do not have this limit. In TELEMAC-3D, the deck and the piers act with the same force as in 2D, concentrated at the height of the deck, so that the water passes below and above it. In the test flume, this added 0.05 m of head loss with 6 and with 12 planes, as in 2D. The 3D result shows where the water passes, but the velocities directly at the deck depend on the number of planes.
+
 .. _preprocessing-openfoam-choices:
 
 OpenFOAM choices
@@ -208,8 +255,14 @@ The simulated time a model needs to reach a steady state depends on how much wat
 
 Barnes, R., Lehman, C., Mulla, D., 2014. Priority-flood: An optimal depression-filling and watershed-labeling algorithm for digital elevation models. Computers & Geosciences 62, 117–127.
 
+Bodhaine, G.L., 1968. Measurement of peak discharge at culverts by indirect methods. Techniques of Water-Resources Investigations of the United States Geological Survey, Book 3, Chapter A3. https://doi.org/10.3133/twri03A3
+
+Collecutt, G., Baeumer, U., Gao, S., Syme, B., 2022. Bridge deck afflux modelling – Benchmarking of CFD and SWE codes to real-world data. Hydrology and Water Resources Symposium (HWRS 2022). ISBN 978-1-925627-64-0
+
 Geuzaine, C., Remacle, J.-F., 2009. Gmsh: A 3-D finite element mesh generator with built-in pre- and post-processing facilities. International Journal for Numerical Methods in Engineering 79, 1309–1331. https://doi.org/10.1002/nme.2579
 
 Rawls, W. J., Brakensiek, D. L., Miller, N., 1983. Green-Ampt infiltration parameters from soils data. Journal of Hydraulic Engineering 109(1), 62–70.
+
+USACE, 2026. HEC-RAS 1D Technical Reference Manual: Modeling Bridges. U.S. Army Corps of Engineers, Hydrologic Engineering Center, Davis, California. https://www.hec.usace.army.mil/confluence/rasdocs/ras1dtechref (accessed 19 December 2026)
 
 Thorenz, C., 2024. Boundary conditions for hydraulic structures modelling with OpenFOAM. 10th International Symposium on Hydraulic Structures, Zurich. https://doi.org/10.3929/ethz-b-000675949

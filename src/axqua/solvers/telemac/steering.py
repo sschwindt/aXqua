@@ -1452,8 +1452,9 @@ def write_cas(cfg: Config, liquids: list[LiquidBoundary],
     # generated turbulence routines (axqua.solvers.telemac.turbulence_fortran): the
     # bed turbulence of depth-averaged LES (smagor.f), the k-epsilon reset on shallow
     # and dry nodes (corvis.f); routines of another model are removed
-    from axqua.solvers.telemac import turbulence_fortran
+    from axqua.solvers.telemac import bridges, culverts, turbulence_fortran
 
+    with_bridges = bridges.generated(cfg)         # written by the build, from the mesh
     turb_fortran = turbulence_fortran.write_routines(cfg, turb_model)
 
     lines += [
@@ -1564,6 +1565,13 @@ def write_cas(cfg: Config, liquids: list[LiquidBoundary],
                 "OPTION'). Set hydrodynamics.finite_volumes: false, or the run will "
                 "abort at the first time step.")
 
+    culvert_lines = culverts.steering_lines(cfg.model_dir)
+    if culvert_lines and any(ln.startswith("SOURCE REGIONS DATA FILE") for ln in lines):
+        raise ValueError(
+            "a culvert drawn as a line and the exchange of a losing-gaining reach over source "
+            "regions cannot be simulated together, because TELEMAC computes all sources of a "
+            "simulation in the same way and the two need different ones. Compute the exchange with "
+            "the routine of aXqua instead (gain_lose.implementation: fortran).")
     # the gain-lose routine above may have named the folder already
     fortran_named = any(ln.startswith("FORTRAN FILE") for ln in lines)
     lines += [
@@ -1619,8 +1627,13 @@ def write_cas(cfg: Config, liquids: list[LiquidBoundary],
            f"on nodes shallower than {float(h.keps_shallow_depth):g} m and keeps the "
            f"turbulent length at most {float(h.keps_length_limit):g} depths"]
           if turb_fortran and turb_model == 3 else []),
+        # bridges: the finite elements take the head loss through this term, which the
+        # finite volumes refuse; they take it through the friction (user_fortran corvis.f)
+        *(["/ bridges: user_fortran axqua_bridges.f adds the head loss of decks and piers",
+           *([] if fv else ["VERTICAL STRUCTURES : YES"])] if with_bridges else []),
         *([f"FORTRAN FILE : '{cfg.user_fortran_dir}'"]
-          if (turb_fortran or needs_fortran) and not fortran_named else []),
+          if (turb_fortran or needs_fortran or with_bridges) and not fortran_named else []),
+        *culvert_lines,
     ]
 
     if cfg.morphodynamics.enabled and gaia_cas:

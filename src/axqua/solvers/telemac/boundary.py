@@ -377,9 +377,10 @@ def _match_tolerance(cfg: Config, mesh: Mesh | None = None) -> float:
 def _solid_footprint(cfg: Config):
     """Union of the case's solid structure footprints, or None when it has none."""
     try:
-        from axqua.core.structures import load_structures, solid_footprint
+        from axqua.core.structures import (depth_averaged_solids, load_structures,
+                                           solid_footprint)
 
-        return solid_footprint(load_structures(cfg))
+        return solid_footprint(depth_averaged_solids(load_structures(cfg)))
     except Exception as error:                       # report-only: never block a build
         log.debug("no solid footprints available for boundary classification: %s", error)
         return None
@@ -396,10 +397,10 @@ def _on_solid(cfg: Config, mesh: Mesh):
     import numpy as np
 
     try:
-        from axqua.core.structures import (blanking_area, load_structures,
-                                           solid_mask)
+        from axqua.core.structures import (blanking_area, depth_averaged_solids,
+                                           load_structures, solid_mask)
 
-        structures = load_structures(cfg)
+        structures = depth_averaged_solids(load_structures(cfg))
     except Exception as error:                       # report-only: never block a build
         log.debug("no solid footprints available for boundary classification: %s", error)
         return None

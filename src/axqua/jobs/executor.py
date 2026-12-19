@@ -393,7 +393,7 @@ def _run(jd: JobDir, *, sink: Any = None) -> int:
 #: shows the ``warnings`` of the result manifest when the results are loaded.
 SURFACED_LOGGERS = ("axqua.near_boundary", "axqua.calibration_zones",
                     "axqua.calibration_design", "axqua.calibration_convergence",
-                    "axqua.backwater")
+                    "axqua.backwater", "axqua.bridges")
 
 
 class _Collector(logging.Handler):

@@ -450,6 +450,15 @@ dem_of_difference:
 # Unrecognized text is treated as overflow: raising the bed keeps the domain
 # connected, whereas wrongly blanking a footprint would silently wall off the reach.
 #
+# A bridge or a culvert is drawn part by part in the same layer (elevations in m a.s.l.):
+#   * Type "abutment"     Z high (m)                 the bed is raised to the top
+#   * Type "bridge deck"  Z low (m) and Z high (m)   underside and top; the opening flows
+#                                                    under pressure once the water touches it
+#   * Type "pier"         Shape (circular, square)   acts by its drag force
+#   * Type "culvert"      drawn as a line            narrower than the mesh, with Width (m)
+#                                                    and Height (m), or Width only for a pipe
+# 'axqua structures <case-file>' creates the file with all columns.
+#
 # geodata:
 #   structures: user-sources/geodata/structures.gpkg
 #
@@ -463,6 +472,10 @@ dem_of_difference:
 #   default_width: 1.0            # [m] when a line carries no width
 #   solid_freeboard_2d: 2.0       # [m] TELEMAC only: how far above the crest a
 #                                 # solid structure is raised so it is not overtopped
+#   deck_coefficient: 0.8         # discharge coefficient of the opening under a deck
+#   abutment_coefficient: 1.0     # over an abutment, relative to an ideal weir
+#   pier_drag:                    # empty: from the Shape of each pier
+#   culvert_manning: 0.013        # walls of the culverts drawn as a line (concrete)
 
 # =============================================================================
 # OPTIONAL: OpenFOAM free-surface (interFoam) extension

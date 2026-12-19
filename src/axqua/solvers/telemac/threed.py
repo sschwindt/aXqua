@@ -56,6 +56,7 @@ import numpy as np
 
 from axqua.core import selafin
 from axqua.config import Config
+from axqua.solvers.telemac import bridges, culverts
 from axqua.solvers.telemac.turbulence_fortran import three_d_routines
 from axqua.solvers.telemac.steering import TURB_NAMES, _global_friction, select_turbulence_model
 from axqua.solvers.telemac.steering import fit_columns as _fit_columns
@@ -423,6 +424,9 @@ def build_3d_cas(cfg: Config, results_2d: str | Path | None = None,
             f"/ INITIAL DEPTH : {vd.depth:.3f}",
         ]
 
+    fortran_folder = bridges.three_d_folder(cfg, model)
+    if cfg.geodata.structures is not None and (model / cfg.geometry_slf).exists():
+        culverts.write_file(cfg, bridges.mesh_of(model / cfg.geometry_slf), model)
     pressure = "non-hydrostatic" if non_hydrostatic else "hydrostatic"
     lines: list[str] = [
         "/" + "-" * 68,
@@ -440,8 +444,9 @@ def build_3d_cas(cfg: Config, results_2d: str | Path | None = None,
         # turbulence produces physical eddy viscosity. See user_fortran/README.
         # (the generated 2D LES routine smagor.f alone is no reason: TELEMAC-3D
         # resolves the bed turbulence with its vertical model)
-        *([f"FORTRAN FILE : {(model / 'user_fortran').name}"]
-          if three_d_routines(model / "user_fortran") else []),
+        # (a bridge brings a folder of its own with its head loss for TELEMAC-3D)
+        *([f"FORTRAN FILE : {fortran_folder}"] if fortran_folder else []),
+        *culverts.steering_lines(model),
         # hydrograph forcing (Q(t)/SL(t)) for the unsteady run
         *([f"LIQUID BOUNDARIES FILE : {liquid_boundaries_file}"]
           if (unsteady and liquid_boundaries_file) else []),

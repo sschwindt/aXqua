@@ -173,8 +173,8 @@ The ``geodata`` block lists the terrain model and the vector layers that describ
      - Roughness value of each zone.
    * - ``structures``
      - polygons or lines
-     - ``Type``, ``Crest (m)`` or ``Height (m)``, ``Width (m)``
-     - Dams, weirs, walls and buildings that the DEM does not contain.
+     - ``Type``, ``Crest (m)`` or ``Height (m)``, ``Width (m)``; for bridges ``Z low (m)``, ``Z high (m)``
+     - Dams, weirs, walls, buildings, bridges and culverts that the DEM does not contain.
    * - ``control_sections``
      - lines
      - a name field
@@ -197,6 +197,36 @@ The vector layers have to fit together: the mesh zones cover the region of inter
 To place a small refinement zone inside a larger zone, cut a hole of the same shape into the larger polygon with the QGIS tool *Add Ring* (*Advanced Digitizing Toolbar*), so that the two polygons do not overlap.
 
 **Structures** are drawn as ordinary features. A line with a ``Width (m)`` describes a wall or the crest of a dam. A polygon describes a building or a pier. ``Crest (m)`` gives a horizontal crest at an absolute elevation, and ``Height (m)`` gives a crest at a constant height above the ground. Structures that water can pass over (dam, weir, embankment) raise the riverbed to the crest. Structures that are never overtopped (wall, building, pier) are removed from the flow area. The distinction is taken from the text in the ``Type`` field.
+
+.. _case-bridges:
+
+**Bridges and culverts** are drawn in the same layer, part by part. Each part is one feature, and the text in its ``Type`` field says which part it is:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 24 56
+
+   * - ``Type``
+     - Columns
+     - What to draw
+   * - ``abutment``
+     - ``Z high (m)``
+     - One polygon on each side where the bridge or the culvert cuts into the terrain and narrows the flow. ``Z high (m)`` is the elevation of its top. Water above this elevation flows over the abutment.
+   * - ``bridge deck`` or ``culvert``, as a polygon
+     - ``Z low (m)``, ``Z high (m)``
+     - The full outline of the structure above the water, from bank to bank. ``Z low (m)`` is the elevation of the underside, and ``Z high (m)`` the elevation of the top, including a closed parapet. Without ``Z high (m)``, the deck has no upper end and no water flows over it.
+   * - ``pier``
+     - ``Shape``
+     - The footprint of each pier (optional). ``Shape`` is, for example, ``circular``, ``square``, ``semicircular ends``, ``elliptical 4:1`` or ``triangular 60``. A pier without a shape is taken as circular if its outline is nearly as long as wide, and as a pier with semicircular ends otherwise.
+   * - ``culvert``, as a line
+     - ``Width (m)``, ``Height (m)``, ``Z low (m)``
+     - A culvert that is narrower than three cells of the mesh, from the water at its inlet to the water at its outlet, with one line for each culvert. ``Width (m)`` is the clear width, and ``Height (m)`` the clear height. Without a height, the culvert is a pipe, and ``Width (m)`` is its diameter. ``Z low (m)`` is the elevation of its floor; without it, aXqua takes the bed at each end.
+
+The easiest way to draw them is the button *Draw* beside the setting *Structures* in the case settings of the plugin. It creates the file ``structure.gpkg`` with one layer for polygons and one for lines, which have all columns and a list of the types, and opens both in the map (in the terminal: ``axqua structures <case-file>``). aXqua reads both layers of such a file, and only the first layer of any other file.
+
+All elevations are in meters above sea level, in the height system of the DEM. The DEM must show the riverbed under the bridge, not the road: many terrain models have the bridge removed already, but their bed under it is then interpolated and should be compared with a survey. Where the abutments are in the DEM, they do not have to be drawn. Give the opening at least five cells across the flow, with a refinement zone if necessary; aXqua warns where it has fewer. The embankment above a culvert that is drawn as a line has to be in the DEM or drawn as an ``embankment`` with its crest; otherwise, the water flows where the embankment should be, and the build warns about it.
+
+The water surface decides how a bridge acts. Below the underside of the deck, only the piers and the abutments act on the flow. From the underside on, the opening flows under pressure, and above the top, water also flows over the deck. After each steady run, aXqua reports for every deck which of these situations has occurred (:ref:`bridge report <hydraulics-bridge-report>`). :ref:`Bridges and culverts in TELEMAC <preprocessing-bridges>` explains the computation and its coefficients. The OpenFOAM model of aXqua removes piers and abutments from the flow area but does not represent a deck or a culvert drawn as a line yet.
 
 For a morphodynamic simulation, aXqua can compute the elevation change between two surveys itself from ``dem_initial`` and ``dem_target`` (:ref:`case-morphodynamics`).
 

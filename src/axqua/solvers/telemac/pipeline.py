@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from axqua import calibration, dem, hydraulics
-from axqua.solvers.telemac import boundary, fortran, mesh, steering
+from axqua.solvers.telemac import boundary, bridges, culverts, fortran, mesh, steering
 from axqua.config import Config
 from axqua.core.boundaries import OUTLET_LEVELS, outlet_level
 from axqua.core.capabilities import refresh_markers
@@ -301,6 +301,8 @@ def _write_river_steering(cfg: Config, the_mesh, liquids, inflow, inflow_q,
             log.info("  percolation USER_RAIN routine -> %s", art.user_fortran)
         else:
             art.source_regions = steering.write_source_regions(cfg, source_regions)
+    bridges.write_routines(cfg, the_mesh)          # before the steering file, which names them
+    culverts.write_file(cfg, the_mesh)
     # the initial run is ALWAYS steady (steady2d.cas)
     art.cas_file = steering.write_cas(
         cfg, liquids, inflow_q, outflow_wse, gaia_cas=gaia_name,
@@ -343,6 +345,8 @@ def _write_hydrology(cfg: Config, the_mesh, liquids, inflow, art: Artifacts) -> 
     if any(lb.kind == "inflow" for lb in liquids):
         art.initial_conditions = steering.write_dry_start_conditions(cfg, the_mesh)
         prev_comp = art.initial_conditions.name if art.initial_conditions else None
+    bridges.write_routines(cfg, the_mesh)
+    culverts.write_file(cfg, the_mesh)
     written = hydrology.write_case(cfg, the_mesh, liquids, inflow,
                                    turbulence_model=turb_model,
                                    previous_computation=prev_comp)

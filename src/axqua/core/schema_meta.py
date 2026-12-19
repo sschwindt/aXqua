@@ -356,7 +356,22 @@ CURATED: dict[str, dict[str, Any]] = {
                              help="A later survey, for the bed change between the two."),
     "geodata.structures": _c("Structures", "vector",
                              help="Dams, weirs, walls and buildings with their crest "
-                                  "level or height."),
+                                  "level or height, and the parts of a bridge or culvert."),
+    "structures.deck_coefficient": _c(
+        "Discharge coefficient under a bridge deck", "number", "-", advanced=True,
+        help="For the opening under a deck that the water touches. Usually 0.7 to 0.9. The "
+             "column Coefficient of the layer overrides it for one deck."),
+    "structures.abutment_coefficient": _c(
+        "Discharge coefficient over an abutment", "number", "-", advanced=True,
+        help="Discharge over an abutment relative to an ideal broad-crested weir. 1 adds no "
+             "loss at the crest."),
+    "structures.culvert_manning": _c(
+        "Manning coefficient of the culverts", "number", "s/m^(1/3)", advanced=True,
+        help="Walls of the culverts drawn as a line: 0.013 for concrete, 0.024 for corrugated "
+             "metal."),
+    "structures.pier_drag": _c(
+        "Drag coefficient of the piers", "number", "-", advanced=True,
+        help="Empty takes it from the shape of each pier, for example 1.2 for a circular one."),
     "geodata.control_sections": _c("Control sections", "vector",
                                    help="Lines across which the discharge is reported."),
     "boundaries.liquid_boundaries": _c("Inflow and outflow lines", "vector",

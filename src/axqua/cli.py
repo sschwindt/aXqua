@@ -692,6 +692,12 @@ def _run_cleanup(argv: list[str]) -> int:
     return cleanupcli.run_cleanup(argv)
 
 
+def _run_structures(argv: list[str]) -> int:
+    """``axqua structures`` - the layer of the structures, ready to draw in (:mod:`axqua.structurescli`)."""
+    from axqua import structurescli
+    return structurescli.run_structures(argv)
+
+
 def _run_profile(argv: list[str]) -> int:
     """``axqua profile`` - late-bound like the job verbs, and for the same reason."""
     from axqua import profilecli
@@ -810,6 +816,7 @@ _DISPATCH = {
     "check": lambda argv: _case_cli("run_check", argv),
     "docs": lambda argv: _run_docs(argv),
     "cleanup": lambda argv: _run_cleanup(argv),
+    "structures": lambda argv: _run_structures(argv),
 }
 
 
