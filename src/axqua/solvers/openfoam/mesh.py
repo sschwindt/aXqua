@@ -869,9 +869,55 @@ def resolve_margin(cfg: Config, state) -> float:
     return float(state.lateral_margin(of.wet_margin, bank_slope=of.bank_slope))
 
 
+def estimated_level(cfg: Config, grid: PlanGrid, bed: np.ndarray, tailwater: float) -> float:
+    """The highest water level [m a.s.l.] to expect without a 2D result: the level at the outflow, raised by how much higher the deepest point of the inflow lies than that of the outflow, as for a flow of equal depth."""
+    import shapely
+
+    from axqua.core.boundaries import liquid_lines
+
+    cfg = _with_submodel_boundaries(cfg)
+    if cfg.boundaries.liquid_boundaries is None:
+        return float(tailwater)
+    points = shapely.points(grid.vert_xy[:, 0], grid.vert_xy[:, 1])
+    deepest = {}
+    for kind, line in liquid_lines(cfg).items():
+        near = shapely.distance(points, line) <= liquid_line_tolerance(cfg, grid.dx)
+        if near.any():
+            deepest[kind] = float(np.nanmin(bed[near]))
+    return float(tailwater) + max(deepest.get("inflow", -np.inf) - deepest.get("outflow", np.inf), 0.0)
+
+
+def still_water(cfg: Config, grid: PlanGrid, column_bed: np.ndarray,
+                tailwater: float) -> tuple[np.ndarray, np.ndarray]:
+    """``(level, depth)`` per column of water at rest at the level of the outflow.
+
+    A run without a 2D result starts from it: the water that the outflow holds in the
+    reach anyway does not have to flow in first. Hollows that no water path joins to an
+    outflow stay dry.
+    """
+    import shapely
+    from scipy import ndimage
+
+    from axqua.core.boundaries import liquid_lines
+
+    below = np.zeros(grid.col_id.shape, dtype=bool)
+    below[grid.keep] = column_bed[grid.col_id[grid.keep]] < tailwater
+    bodies, _ = ndimage.label(below)
+    body = np.zeros(grid.n_columns, dtype=int)
+    body[grid.col_id[grid.keep]] = bodies[grid.keep]
+    line = liquid_lines(_with_submodel_boundaries(cfg)).get("outflow")
+    filled = np.zeros(grid.n_columns, dtype=bool)
+    if line is not None:
+        centers = shapely.points(grid.cell_xy[:, 0], grid.cell_xy[:, 1])
+        at_outflow = shapely.distance(centers, line) <= liquid_line_tolerance(cfg, grid.dx)
+        filled = (body > 0) & np.isin(body, np.unique(body[at_outflow & (body > 0)]))
+    depth = np.where(filled, tailwater - column_bed, 0.0)
+    return column_bed + depth, depth
+
+
 def resolve_lid(cfg: Config, grid: PlanGrid, bed: np.ndarray,
                 wse_v: np.ndarray | None, freeboard: float, *,
-                notes: list[str] | None = None) -> np.ndarray:
+                notes: list[str] | None = None, tailwater: float | None = None) -> np.ndarray:
     """The lid elevation at every plan vertex [m a.s.l.].
 
     Four cases, and which one applies decides what the model can say about the water
@@ -895,8 +941,13 @@ def resolve_lid(cfg: Config, grid: PlanGrid, bed: np.ndarray,
     if wse_v is not None:
         lid = wse_v + freeboard
     else:
-        lid = np.full_like(bed, float(np.nanmax(bed)) + of.freeboard)
-        notes.append("no 2D hotstart: flat lid, so the domain carries the full air column")
+        # above the terrain, and above the water where the walls of a channel are not terrain
+        # but cut out of the model (a case from CAD parts)
+        top = float(np.nanmax(bed))
+        if tailwater is not None:
+            top = max(top, estimated_level(cfg, grid, bed, tailwater))
+        lid = np.full_like(bed, top + of.freeboard)
+        notes.append("no 2D hotstart: flat lid, so the domain has the full air column")
     if rigid:
         # The lid IS the free surface. No freeboard, because a freeboard would be air.
         lid = np.where(np.isfinite(wse_v), wse_v, bed)
@@ -1193,9 +1244,13 @@ def build_mesh(cfg: Config, *, state=None, dem: str | Path | None = None,
         column_wse, column_depth, column_uv = state.sample_columns(grid.cell_xy)
         wse_v = np.where(np.isfinite(wse_v), wse_v, bed)
         wse_v = np.maximum(wse_v, bed)
+    elif tailwater is not None and cfg.boundaries.liquid_boundaries is not None:
+        column_wse, column_depth = still_water(cfg, grid, column_bed, tailwater)
+        notes.append(f"no 2D hotstart: the run starts with still water at {tailwater:.3f} m "
+                     "a.s.l., the level at the outflow, where the bed lies below it")
     freeboard = resolve_headroom(cfg, state, notes=notes) if state is not None \
         else float(of.freeboard)
-    lid = resolve_lid(cfg, grid, bed, wse_v, freeboard, notes=notes)
+    lid = resolve_lid(cfg, grid, bed, wse_v, freeboard, notes=notes, tailwater=tailwater)
     floor = of.min_water_depth if rigid else of.min_column_height
 
     if rigid:

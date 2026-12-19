@@ -19,6 +19,8 @@ digraph uml_jobs {
     HydrologyOptions [label="&#171;dataclass&#187;\nHydrologyOptions"];
     OpenFoamBuildOptions [label="&#171;dataclass&#187;\nOpenFoamBuildOptions"];
     OpenFoamRunOptions [label="&#171;dataclass&#187;\nOpenFoamRunOptions"];
+    OpenFoamUnsteadyBuildOptions [label="&#171;dataclass&#187;\nOpenFoamUnsteadyBuildOptions"];
+    OpenFoamUnsteadyRunOptions [label="&#171;dataclass&#187;\nOpenFoamUnsteadyRunOptions"];
     OpenFoamSedimentBuildOptions [label="&#171;dataclass&#187;\nOpenFoamSedimentBuildOptions"];
     OpenFoamSedimentRunOptions [label="&#171;dataclass&#187;\nOpenFoamSedimentRunOptions"];
     CalibrationOptions [label="&#171;dataclass&#187;\nCalibrationOptions"];
@@ -67,6 +69,8 @@ digraph uml_jobs {
   HydrologyOptions -> Options [arrowhead=empty];
   OpenFoamBuildOptions -> Options [arrowhead=empty];
   OpenFoamRunOptions -> Options [arrowhead=empty];
+  OpenFoamUnsteadyBuildOptions -> Options [arrowhead=empty];
+  OpenFoamUnsteadyRunOptions -> Options [arrowhead=empty];
   OpenFoamSedimentBuildOptions -> Options [arrowhead=empty];
   OpenFoamSedimentRunOptions -> Options [arrowhead=empty];
   CalibrationOptions -> Options [arrowhead=empty];

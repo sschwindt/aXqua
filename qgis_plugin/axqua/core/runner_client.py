@@ -830,6 +830,11 @@ class RunnerClient:
         return self._newer_call(["structures", str(case)] + (["--out", out] if out else []), 120,
                                 "The button Draw of the setting Structures", WORKFLOW_SINCE)
 
+    def blender_parts(self, case: str | os.PathLike, model: str) -> dict:
+        """``{parts, dx, dy, objects, notes}``: the objects of a Blender model as entries of ``surfaces.parts``, written as STL files beside the case. The case file is not changed."""
+        return self._newer_call(["blender", str(case), str(model)], 1800,
+                                "The button Blender of the setting Parts", WORKFLOW_SINCE)
+
     def _workflow_call(self, args: list[str]) -> dict:
         return self._newer_call(args, 60, "The window Workflow", WORKFLOW_SINCE)
 

@@ -229,10 +229,8 @@ def _boundary_numbers(triangles: np.ndarray, n_nodes: int) -> np.ndarray:
     return numbers
 
 
-def write_slf(view: PlanView, path: str | Path) -> Path:
-    """Write *view* as a 2D SELAFIN with the variables of a TELEMAC result."""
-    from axqua.core.selafin import _write_selafin
-
+def node_variables(view: PlanView) -> tuple[np.ndarray, np.ndarray, list[tuple[str, str, np.ndarray]]]:
+    """``(coordinates, triangles, variables)`` of *view* on the nodes of its SELAFIN, with the variables of a TELEMAC result."""
     columns = view.columns
     triangles = lattice_triangles(columns.col_id, columns.xy)
     if triangles.size == 0:
@@ -247,7 +245,7 @@ def write_slf(view: PlanView, path: str | Path) -> Path:
     triangles = number[triangles]
     xy, bed = columns.xy[used], columns.bed[used]
     depth, velocity = view.depth[used], view.velocity[used]
-    variables = [
+    return xy, triangles, [
         ("VELOCITY U", "M/S", velocity[:, 0]),
         ("VELOCITY V", "M/S", velocity[:, 1]),
         ("WATER DEPTH", "M", depth),
@@ -255,11 +253,18 @@ def write_slf(view: PlanView, path: str | Path) -> Path:
         ("BOTTOM", "M", bed),
         ("SCALAR VELOCITY", "M/S", np.hypot(velocity[:, 0], velocity[:, 1])),
     ]
+
+
+def write_slf(view: PlanView, path: str | Path, *, time: float = 0.0) -> Path:
+    """Write *view* as a 2D SELAFIN whose one frame is at *time* [s]."""
+    from axqua.core.selafin import _write_selafin
+
+    xy, triangles, variables = node_variables(view)
     return _write_selafin(
         Path(path), xy[:, 0], xy[:, 1], triangles + 1,
         _boundary_numbers(triangles, xy.shape[0]), variables,
         title=f"aXqua: OpenFOAM result at {view.time} s, depth-averaged",
-        date=(2026, 1, 1, 0, 0, 0), double_precision=True)
+        date=(2026, 1, 1, 0, 0, 0), double_precision=True, time=time)
 
 
 def read(cfg, case_dir: str | Path | None = None, *, time: str | None = None) -> PlanView:

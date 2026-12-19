@@ -27,6 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
+from axqua import surface_stage
 from axqua.config import RIVER_WET_DEPTH, Config
 from axqua.core import errors
 from axqua.core.boundaries import outlet_level
@@ -173,13 +174,14 @@ def _derive_rating(cfg, discharges, *, out):
     return rating.synthesize_outflow_rating(cfg, discharges, out=out)
 
 
-def rating_table(cfg, discharge: float, folder, *, derive=None
+def rating_table(cfg, discharge: float, folder, *, derive=None, discharges=None
                  ) -> list[tuple[float, float]]:
     """The stage-discharge relation an outlet follows: ``[(Q, h), ...]`` sorted by Q.
 
     ``boundaries.stage_discharge`` where it has at least two discharges; otherwise a
     curve derived from the terrain over :data:`RATING_SHARES` of *discharge*, written
     to *folder* (one pair is enough for a fixed level, not for a relation).
+    *discharges* names the discharges of a derived curve in place of those shares.
     """
     from axqua.hydraulics import read_rating_pairs
 
@@ -190,7 +192,8 @@ def rating_table(cfg, discharge: float, folder, *, derive=None
             return [(float(a), float(b)) for a, b in zip(q, h)]
     out = Path(folder) / "rating-curve-openfoam.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
-    (derive or _derive_rating)(cfg, [discharge * f for f in RATING_SHARES], out=out)
+    (derive or _derive_rating)(cfg, list(discharges or (discharge * f for f in RATING_SHARES)),
+                               out=out)
     q, h = read_rating_pairs(out)
     return [(float(a), float(b)) for a, b in zip(q, h)]
 
@@ -199,7 +202,9 @@ def build_case(cfg: Config, *, state: State2D | None = None,
                hotstart: str | Path | None = None,
                case_dir: str | Path | None = None,
                discharge: float | None = None,
-               uniform_bed_ks: bool = False) -> OpenFoamArtifacts:
+               uniform_bed_ks: bool = False,
+               highest: State2D | None = None, window=None,
+               notes: "list[str] | None" = None) -> OpenFoamArtifacts:
     """Build the OpenFOAM case for *cfg*.
 
     *state* short-circuits reading the 2D result (used by tests); *hotstart* points
@@ -207,9 +212,17 @@ def build_case(cfg: Config, *, state: State2D | None = None,
     ``boundaries.prescribed_flowrate``. *uniform_bed_ks* writes one global bed
     roughness rather than the per-face list, which is what a calibration template
     needs (see :func:`axqua.solvers.openfoam.fields._wall_entries`).
+
+    *window* (:class:`axqua.solvers.openfoam.unsteady.Window`) makes the inflow follow
+    a hydrograph; *highest* is then the highest water of the window, for which the mesh
+    is built, while the run starts from *state*. *notes* are put before those of the
+    build.
     """
     of = cfg.openfoam
     of.validate()
+    # a case drawn in a CAD program or in Blender: the terrain, the outline, the boundary
+    # lines and the structures come from its parts
+    surface_stage.ensure(cfg)
     case_dir = Path(case_dir) if case_dir else cfg.openfoam_case_dir
     case_dir.mkdir(parents=True, exist_ok=True)
 
@@ -222,7 +235,9 @@ def build_case(cfg: Config, *, state: State2D | None = None,
     # does, so each scenario derives its own from that scenario's geometry.
     from axqua.workflow import prepare_steady_inputs
 
-    q = float(prepare_steady_inputs(cfg, discharge))
+    # a hydrograph brings its discharges with it, and the steady inputs of the case, which
+    # this would write anew for another discharge, stay as they are
+    q = float(discharge if window is not None else prepare_steady_inputs(cfg, discharge))
     if q <= 0:
         raise ValueError(
             "no steady discharge for the OpenFOAM build: set "
@@ -235,14 +250,30 @@ def build_case(cfg: Config, *, state: State2D | None = None,
     if dicts.uses_rating_outlet(cfg):
         # the outlet follows a stage-discharge relation; the run starts from its level
         # at the discharge of the case, and the mesher walls the outlet above that
-        rating = rating_table(cfg, q, case_dir)
+        rating = rating_table(cfg, q, case_dir,
+                              discharges=window.rating_discharges() if window else None)
         tailwater = float(np.interp(q, [r[0] for r in rating], [r[1] for r in rating]))
+        if window is not None and window.highest > rating[-1][0]:
+            raise errors.ConfigError(
+                f"the stage-discharge relation ends at {rating[-1][0]:.3g} m3/s and the "
+                f"hydrograph reaches {window.highest:.3g} m3/s", subject="boundaries.stage_discharge",
+                remedy="Extend the table beyond the highest discharge, or leave the entry empty "
+                       "to have the relation computed from the terrain.")
     elif of.outlet_stage is None and outlet_level(cfg.outflow_condition) is not None:
         from axqua.hydraulics import resolve_outflow_wse
 
         tailwater = float(resolve_outflow_wse(cfg, q))
-    of_mesh = ofmesh.build_mesh(cfg, state=state, tailwater=tailwater)
-    notes = list(of_mesh.notes)
+    if window is None:
+        of_mesh = ofmesh.build_mesh(cfg, state=state, tailwater=tailwater)
+    else:
+        # the outflow is open up to the level of the highest discharge, with room for the
+        # outflow to exceed it for a while
+        crest = (float(np.interp(1.1 * window.highest, [r[0] for r in rating],
+                                 [r[1] for r in rating])) if rating else tailwater)
+        of_mesh = ofmesh.build_mesh(cfg, state=highest, tailwater=crest)
+        of_mesh.column_wse, of_mesh.column_depth, of_mesh.column_uv = \
+            state.sample_columns(of_mesh.grid.cell_xy)
+    notes = list(notes or []) + list(of_mesh.notes)
     if state is not None:
         warning = state.resolution_check(ofmesh.plan_spacing(cfg))
         if warning:
@@ -290,7 +321,7 @@ def build_case(cfg: Config, *, state: State2D | None = None,
 
     cap = of.air_velocity_cap
     if cap is None:
-        reference = state.velocity_scale() if state is not None \
+        reference = (highest or state).velocity_scale() if state is not None \
             else cfg.hydrodynamics.initial_velocity_guess
         cap = DEFAULT_VELOCITY_CAP_FACTOR * reference
         notes.append(f"limitVelocity cap {cap:.2f} m/s "
@@ -313,7 +344,9 @@ def build_case(cfg: Config, *, state: State2D | None = None,
         fields.write_reference_level(case_dir, None)    # left by a two-phase build
     else:
         field_files = fields.write_fields(of_mesh, cfg, case_dir, state=state,
-                                          outflow_stage=stage, discharges=inlets,
+                                          outflow_stage=stage,
+                                          discharges=(window.inlet_tables(inlets) if window
+                                                      else inlets),
                                           uniform_bed_ks=uniform_bed_ks, rating=rating)
     dict_files = dicts.write_dicts(of_mesh, cfg, case_dir, velocity_cap=cap)
     (case_dir / "case.foam").write_text("")     # so ParaView can open the folder

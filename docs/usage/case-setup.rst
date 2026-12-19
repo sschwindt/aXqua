@@ -124,6 +124,7 @@ A case folder has two parts with different roles. The folder ``user-sources/`` c
        preprocessing/             clipped terrain models, compiled measurements
        simulation/                the TELEMAC model and its results
        openfoam/                  the OpenFOAM model and its results
+       openfoam-unsteady/         the OpenFOAM model of a hydrograph and its results
        openfoam-sediment/         the fine sediment simulation and its results
        postprocessing/            mesh convergence studies, figures
        calibration-validation/    input and output of the calibration
@@ -245,7 +246,52 @@ For a morphodynamic simulation, aXqua can compute the elevation change between t
        - {file: user-sources/cad/inlet.stl,  role: inflow}
        - {file: user-sources/cad/outlet.stl, role: outflow}
 
-The roles are ``bed`` (terrain, at least one file), ``wall`` (structures that are never overtopped), ``inflow`` and ``outflow`` (open boundaries), ``roi`` (outline of the model) and ``ignore``. A ``bed`` file with a ``zone_id`` and a ``ks`` value also defines a roughness zone. The command ``axqua surface <case-file>`` performs the conversion alone, so that the result can be inspected in QGIS before the model is built. Because a DEM stores one elevation per location, overhanging parts of a drawing cannot be represented. aXqua reports their share. Select the ``resolution`` fine enough for the thinnest wall of the structure.
+The roles are ``bed`` (terrain, at least one file), ``wall`` (structures that are never overtopped), ``pier``, ``abutment`` and ``deck`` (the parts of a bridge, see :ref:`bridges and culverts <case-bridges>`), ``inflow`` and ``outflow`` (open boundaries), ``roi`` (outline of the model) and ``ignore``. A ``bed`` file with a ``zone_id`` and a ``ks`` value also defines a roughness zone. The command ``axqua surface <case-file>`` performs the conversion alone, so that the result can be inspected in QGIS before the model is built. Because a DEM stores one elevation per location, overhanging parts of a drawing cannot be represented. aXqua reports their share. Select the ``resolution`` fine enough for the thinnest wall of the structure.
+
+.. _case-blender:
+
+**A Blender model.** Planned structures are often drawn in `Blender <https://www.blender.org>`_. aXqua reads the file with Blender itself, writes every object as an STL file into ``user-sources/cad/<name of the model>/`` and enters the files as ``surfaces.parts``. Use the button *Blender* beside the setting *Parts* (case settings, page *OpenFOAM*, frame *Geometry from CAD or Blender*), or the terminal:
+
+.. code-block:: text
+
+   axqua blender <case-file> <model.blend>            # show the role of each object
+   axqua blender <case-file> <model.blend> --apply    # enter the parts in the case file
+
+Blender is needed only on the computer where the model is read, not where the case is computed. aXqua finds an installed Blender itself; the environment variable ``AXQUA_BLENDER`` names the program otherwise. Python code inside a Blender file is not executed.
+
+Prepare the model as follows:
+
+#. **Name the objects after what they are.** The last word that aXqua knows decides, so an ``inlet wall`` is a wall and ``bridge pier 2`` is a pier. Where the name of an object says nothing, the name of its collection counts, and the custom property ``axqua`` with a role as its value outranks both. Objects without a known word and hidden objects are left out, and aXqua lists them.
+
+   .. list-table::
+      :header-rows: 1
+      :widths: 20 80
+
+      * - Role
+        - Words in the name
+      * - ``bed``
+        - bed, riverbed, terrain, ground, channel, floor, ramp, weir, dam, sill, embankment, levee, boulder, rock, stone
+      * - ``wall``
+        - wall, sidewall, floodwall, baffle, building, house
+      * - ``pier``, ``abutment``
+        - pier, pillar, column, pile; abutment
+      * - ``deck``
+        - deck, slab, soffit, ceiling, roof, girder
+      * - ``inflow``, ``outflow``
+        - inflow, inlet; outflow, outlet
+      * - ``roi``
+        - roi, outline, domain
+      * - ``ignore``
+        - ignore, air, sky, reference
+
+#. **Draw the inflow and the outflow** as vertical planes across the channel, and the bed as a surface seen from above. Weirs, ramps and boulders that water flows over belong to the bed.
+#. **Use true elevations.** The height of the model is the height above sea level; otherwise, enter the difference as ``surfaces.dz``. aXqua reads the unit scale of the scene and writes meters.
+#. **Draw near the origin** and not in map coordinates: Blender stores coordinates with seven digits, so at a northing of 5,340,000 m it rounds them to half a meter. Enter the position of the origin on the map as ``surfaces.dx`` and ``surfaces.dy``. aXqua takes it from the scene if the model was set up with the add-on BlenderGIS.
+#. **Give the bed its roughness** (optional) with the custom property ``ks`` (equivalent sand roughness in meters) of the object or of its material. Every value becomes a roughness zone.
+
+After a change of the model, read it again. aXqua warns during the build if the Blender file is newer than the parts.
+
+Both solvers can compute such a case. For OpenFOAM, keep the TELEMAC warm-up enabled (:ref:`warm-up-concept`). Without TELEMAC on the computer, disable it: the run then starts with still water at the level of the outflow, which takes longer to become steady.
 
 .. _case-boundaries:
 

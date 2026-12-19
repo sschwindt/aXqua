@@ -64,7 +64,7 @@ SECTIONS: tuple[Section, ...] = (
                     ("telemac", "unsteady2d"), ("telemac", "unsteady3d"),
                     ("telemac", "gain_lose"))),
                 SubSection("openfoam", "OpenFOAM", "help-hydraulics-openfoam", (
-                    ("openfoam", "free_surface_3d"),)),
+                    ("openfoam", "free_surface_3d"), ("openfoam", "unsteady3d"))),
                 SubSection("mesh", "Mesh convergence", "help-mesh-convergence", (
                     ("telemac", "mesh_convergence"), ("telemac", "vertical_convergence"),
                     ("openfoam", "mesh_convergence")),

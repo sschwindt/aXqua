@@ -9,6 +9,8 @@ distinction between *not applicable* and *not implemented* holds real informatio
 * ``steady2d`` / ``unsteady2d`` are **not applicable**. ``interFoam`` is a two-phase
   VOF solver; there is no depth-averaged mode to run, and reporting "not implemented"
   would suggest axqua is merely missing a feature that could be added.
+* ``unsteady3d`` is a **hydrograph** through the free-surface model
+  (:mod:`axqua.solvers.openfoam.unsteady`, ``openfoam.hydrograph``).
 * ``morphodynamics`` is supported as **fine sediment over a bed that stays in
   place** (:mod:`axqua.solvers.openfoam.sediment`, the block ``fine_sediment`` of
   the case). A bed that moves is the coupled TELEMAC and GAIA simulation.
@@ -118,6 +120,22 @@ def _sediment_run(cfg) -> bool:
     return (_sediment_case(cfg) / "fine-sediment-bed.gpkg").is_file()
 
 
+def _unsteady_case(cfg) -> Path:
+    return Path(cfg.openfoam_unsteady_case_dir)
+
+
+def _unsteady_built(cfg) -> bool:
+    """The mesh and the window it was built for, which the build writes last."""
+    case = _unsteady_case(cfg)
+    return ((case / "constant" / "polyMesh" / "faces").is_file()
+            and (case / "axqua-unsteady.json").is_file())
+
+
+def _unsteady_run(cfg) -> bool:
+    """The discharges over the hydrograph, which are written after a run that ended well."""
+    return (_unsteady_case(cfg) / "unsteady-discharge.csv").is_file()
+
+
 def _has_run(cfg) -> bool:
     """Any written time directory beyond ``0`` - in the case root after a serial run
     or a reconstruct, or inside ``processor0`` while a parallel run is still
@@ -145,7 +163,14 @@ SPEC = BackendSpec(
         # The VOF run is 3D and transient by nature; it is reported under
         # free_surface_3d rather than pretending to be a "steady 3D" case.
         Capability.STEADY3D: CapabilitySpec(support=Support.NOT_APPLICABLE),
-        Capability.UNSTEADY3D: CapabilitySpec(support=Support.NOT_APPLICABLE),
+        # The same model with an inflow that follows a hydrograph.
+        Capability.UNSTEADY3D: CapabilitySpec(
+            support=Support.SUPPORTED,
+            configured=lambda cfg: ("openfoam" in cfg.declared_blocks
+                                    and bool(cfg.openfoam.hydrograph)),
+            built=_unsteady_built,
+            run=_unsteady_run,
+        ),
         Capability.FREE_SURFACE_3D: CapabilitySpec(
             support=Support.SUPPORTED,
             configured=lambda cfg: "openfoam" in cfg.declared_blocks,

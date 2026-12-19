@@ -82,6 +82,12 @@ class OpenFoamBackend(BaseBackend):
             cfg.openfoam.n_layers = layers
         if capability is Capability.MORPHODYNAMICS:
             return self._build_sediment(cfg, ctx, hotstart or seed)
+        if capability is Capability.UNSTEADY3D:
+            from axqua.solvers.openfoam import unsteady
+
+            if ctx is not None:
+                ctx.check_cancelled()
+            return self._built(unsteady.build_case(cfg), ctx)
 
         source = hotstart or seed
         state = None
@@ -96,7 +102,11 @@ class OpenFoamBackend(BaseBackend):
 
         if ctx is not None:
             ctx.check_cancelled()
-        artifacts = of_case.build_case(cfg, state=state, hotstart=hotstart)
+        return self._built(of_case.build_case(cfg, state=state, hotstart=hotstart), ctx)
+
+    @staticmethod
+    def _built(artifacts, ctx: Any):
+        """Record a built free-surface case with its job."""
         if ctx is not None:
             cells = getattr(getattr(artifacts, "mesh", None), "n_cells", None)
             usable = getattr(getattr(artifacts, "report", None), "usable", None)
@@ -155,6 +165,11 @@ class OpenFoamBackend(BaseBackend):
         if capability is Capability.MORPHODYNAMICS:
             return self._run_sediment(cfg, ctx, iterations=iterations,
                                       check_mesh=check_mesh, device=device)
+        if capability is Capability.UNSTEADY3D:
+            # the same two stages, on the case and with the durations of the hydrograph
+            from axqua.solvers.openfoam import unsteady
+
+            cfg, _ = unsteady.run_config(cfg)
 
         case_dir = Path(cfg.openfoam_case_dir)
         if not (case_dir / "constant" / "polyMesh" / "faces").exists():
@@ -234,6 +249,8 @@ class OpenFoamBackend(BaseBackend):
 
         if _is_sediment(ctx):
             return self._book_sediment(cfg, ctx)
+        if _is_unsteady(ctx):
+            return self._evaluate_unsteady(cfg, ctx)
         if _is_mesh_study(ctx) or _is_calibration(ctx):
             return {}                    # the study wrote its own report
         case_dir = Path(cfg.openfoam_case_dir)
@@ -285,6 +302,24 @@ class OpenFoamBackend(BaseBackend):
             except Exception as exc:  # noqa: BLE001
                 log.warning("foamToVTK failed: %s: %s", type(exc).__name__, exc)
         return out
+
+    def _evaluate_unsteady(self, cfg, ctx: Any):
+        """The result over the hydrograph. Like that of the fine sediment it is what the job was started for, so a run without it fails."""
+        from axqua.solvers.openfoam import unsteady
+
+        if ctx.spec.meta.verb != "run":
+            return {}
+        result = unsteady.evaluate(cfg)
+        for path in result.files:
+            ctx.record(path.name, path, kind={".png": "figure", ".csv": "table"}.get(path.suffix, "file"))
+        if ctx.manifest is not None:
+            ctx.manifest.summary["hydrograph"] = result.summary
+        if _wants_vtk(ctx, cfg):
+            try:
+                _runtime(cfg.openfoam, "cpu").to_vtk(cfg.openfoam_unsteady_case_dir, latest=False)
+            except Exception as exc:  # noqa: BLE001 - an extra, not the result
+                log.warning("foamToVTK failed: %s: %s", type(exc).__name__, exc)
+        return {"hydrograph": result.summary}
 
     def _book_sediment(self, cfg, ctx: Any):
         """The bed and the budget of a finished fine sediment run.
@@ -501,22 +536,27 @@ class OpenFoamBackend(BaseBackend):
             workbook = Path(cfg.postprocessing_dir) / FOLDER / f"{STEM}.xlsx"
             ctx.record("Mesh-convergence report", workbook, kind="table")
             return [workbook] if workbook.exists() else []
-        case_dir = Path(cfg.openfoam_case_dir)
+        wave = _is_unsteady(ctx)
+        case_dir = Path(cfg.openfoam_unsteady_case_dir if wave else cfg.openfoam_case_dir)
         written: list[Path] = []
 
         # First what QGIS draws without a conversion: depth and velocity of each
         # column of the lattice, written after the run (planview).
         from axqua.jobs.results import STYLE_DEPTH, STYLE_VELOCITY
+        from axqua.solvers.openfoam import unsteady
         from axqua.solvers.openfoam.planview import RESULT_NAME
 
-        plan = case_dir / RESULT_NAME
-        if plan.exists():
-            label = "OpenFOAM result (depth-averaged)"
-            ctx.record(label, plan, kind="mesh", style=STYLE_DEPTH,
-                       variable="WATER DEPTH")
-            ctx.record(f"{label} - velocity", plan, kind="mesh", style=STYLE_VELOCITY,
-                       variable="SCALAR VELOCITY")
-            written.append(plan)
+        plans = (((unsteady.RESULT_NAME, "OpenFOAM hydrograph (depth-averaged)"),
+                  (unsteady.MAXIMUM_NAME, "OpenFOAM hydrograph, highest values"))
+                 if wave else ((RESULT_NAME, "OpenFOAM result (depth-averaged)"),))
+        for name, label in plans:
+            plan = case_dir / name
+            if plan.exists():
+                ctx.record(label, plan, kind="mesh", style=STYLE_DEPTH,
+                           variable="WATER DEPTH")
+                ctx.record(f"{label} - velocity", plan, kind="mesh", style=STYLE_VELOCITY,
+                           variable="SCALAR VELOCITY")
+                written.append(plan)
 
         # what the case asks to offer for ParaView and VisIt (postproc.openfoam_outputs)
         # (an empty list is a choice: nothing for either program)
@@ -542,7 +582,8 @@ class OpenFoamBackend(BaseBackend):
                 for vtk in sorted(vtk_root.rglob("*.vtu"))[:20]:
                     ctx.record(vtk.stem, vtk, kind="mesh")
 
-        for name in ("discharge-convergence.csv", "discharge-convergence.png"):
+        for name in ((unsteady.DISCHARGE_NAME, unsteady.FIGURE_NAME) if wave else
+                     ("discharge-convergence.csv", "discharge-convergence.png")):
             ctx.record(name, case_dir / name,
                        kind="figure" if name.endswith(".png") else "table")
         return written
@@ -572,6 +613,11 @@ BACKEND = OpenFoamBackend()
 def _is_sediment(ctx: Any) -> bool:
     """Whether the job at hand is one of the fine sediment simulation."""
     return getattr(ctx, "capability", None) is Capability.MORPHODYNAMICS
+
+
+def _is_unsteady(ctx: Any) -> bool:
+    """Whether the job at hand is one of a hydrograph."""
+    return getattr(ctx, "capability", None) is Capability.UNSTEADY3D
 
 
 def _is_mesh_study(ctx: Any) -> bool:

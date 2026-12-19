@@ -249,6 +249,18 @@ def _as_float(name: str) -> float:
 def analyse(cfg, case_dir: str | Path | None = None, *,
             target: float | None = None) -> DischargeHistory:
     """Build the discharge history and decide whether the run has settled."""
+    history = read_history(cfg, case_dir, target=target)
+    if history.inflow is not None and history.outflow is not None:
+        _find_steady(history)
+    if history.time.size:
+        for line in history.lines():
+            log.info("%s", line)
+    return history
+
+
+def read_history(cfg, case_dir: str | Path | None = None, *,
+                 target: float | None = None) -> DischargeHistory:
+    """The discharges through every patch over time, without a judgment: in a run of a hydrograph, inflow and outflow differ for as long as the reach stores water."""
     case_dir = Path(case_dir) if case_dir else cfg.openfoam_case_dir
     monitors = read_monitors(case_dir)
     tolerance = float(cfg.hydrodynamics.flux_tolerance)
@@ -278,10 +290,6 @@ def analyse(cfg, case_dir: str | Path | None = None, *,
         outflow=np.sum(outlets, axis=0) if outlets else None,
         rigid_lid=rigid_lid, top=top,
     )
-    if history.inflow is not None and history.outflow is not None:
-        _find_steady(history)
-    for line in history.lines():
-        log.info("%s", line)
     return history
 
 

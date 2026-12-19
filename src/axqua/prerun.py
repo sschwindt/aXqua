@@ -157,6 +157,10 @@ def ensure_seed(cfg, *, enabled: bool | None = None,
     validate_env : bool
         Passed to :func:`axqua.pipeline.run` for the pre-run.
     """
+    from axqua import surface_stage
+
+    # the warm-up reads the geodata of the case itself, also those derived from CAD parts
+    surface_stage.ensure(cfg)
     pre = cfg.openfoam.pre_run
     on = pre.enabled if enabled is None else bool(enabled)
     existing = cfg.model_path(cfg.results_slf)

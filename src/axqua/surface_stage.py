@@ -18,9 +18,16 @@ from pathlib import Path
 
 import numpy as np
 
+from axqua.config import SURFACE_ROLES
 from axqua.core import surfaces as surf
+from axqua.core.errors import GeodataError
 
 log = logging.getLogger("axqua")
+
+#: the type text of a deck in the layer of the structures
+DECK_TYPE = "bridge deck"
+#: variation of the underside of a deck that is worth a warning [m]
+DECK_TOLERANCE = 0.10
 
 
 @dataclass
@@ -48,7 +55,7 @@ def is_stale(cfg) -> bool:
                cfg.preprocessing_path(cfg.surfaces.roi_name)]
     if cfg.surfaces.by_role("inflow") or cfg.surfaces.by_role("outflow"):
         outputs.append(cfg.preprocessing_path(cfg.surfaces.boundaries_name))
-    if cfg.surfaces.by_role("wall"):
+    if cfg.surfaces.has_structures:
         outputs.append(cfg.preprocessing_path(cfg.surfaces.structures_name))
     if any(not p.exists() for p in outputs):
         return True
@@ -56,11 +63,28 @@ def is_stale(cfg) -> bool:
     return newest_input > min(p.stat().st_mtime for p in outputs)
 
 
+def ensure(cfg) -> None:
+    """Derive the geodata of a case with CAD parts where they are missing or outdated; nothing for any other case.
+
+    The build of the TELEMAC model does it as its first stage. An OpenFOAM model can be
+    built without one, and then needs the same files.
+    """
+    surfaces = getattr(cfg, "surfaces", None)
+    if surfaces is not None and surfaces.active:
+        run(cfg)
+
+
 def run(cfg, *, force: bool = False) -> SurfaceArtifacts:
     """Build the DEM, ROI, boundary lines, structures and roughness zones from CAD."""
     if not cfg.surfaces.active:
         return SurfaceArtifacts(skipped=True)
     cfg.surfaces.validate()
+    from axqua.blender import changed_since
+
+    for model in changed_since(part.file for part in cfg.surfaces.parts):
+        log.warning("surfaces: %s was saved again after its parts were read; read the Blender "
+                    "model again (axqua blender, or the button Blender in the case settings), "
+                    "or the case is built with the earlier geometry", model)
     if not force and not is_stale(cfg):
         log.info("surfaces: artifacts are newer than the CAD parts, skipping "
                  "(use --force to rebuild)")
@@ -74,8 +98,7 @@ def run(cfg, *, force: bool = False) -> SurfaceArtifacts:
     out_dir.mkdir(parents=True, exist_ok=True)
     artifacts = SurfaceArtifacts()
 
-    loaded: dict[str, list[tuple]] = {role: [] for role in ("bed", "wall", "inflow",
-                                                            "outflow", "roi")}
+    loaded: dict[str, list[tuple]] = {role: [] for role in SURFACE_ROLES}
     for part in block.parts:
         if part.role == "ignore":
             log.info("surfaces: ignoring %s", part.label())
@@ -86,15 +109,15 @@ def run(cfg, *, force: bool = False) -> SurfaceArtifacts:
             surface = surface.transformed(transform)
         artifacts.reports.append(surf.log_report(
             surf.report(surface, bed_max_slope_deg=block.bed_max_slope_deg,
-                        min_slope_deg=block.wall_min_slope_deg)))
+                        min_slope_deg=block.wall_min_slope_deg), terrain=part.role == "bed"))
         loaded[part.role].append((part, surface))
 
     bounds = _common_bounds([s for parts in loaded.values() for _, s in parts])
     artifacts.dem = _write_dem(cfg, loaded["bed"], bounds, out_dir)
     artifacts.roi = _write_roi(cfg, loaded, bounds, out_dir)
     # walls first: where they are decides where a boundary line may be placed
-    if loaded["wall"]:
-        artifacts.structures = _write_structures(cfg, loaded["wall"], out_dir)
+    if block.has_structures:
+        artifacts.structures = _write_structures(cfg, loaded, out_dir)
     if loaded["inflow"] or loaded["outflow"]:
         artifacts.liquid_boundaries = _write_liquid_boundaries(
             cfg, loaded, out_dir, roi=_read_polygon(artifacts.roi),
@@ -247,6 +270,7 @@ def _wall_union(path):
     from shapely.ops import unary_union
 
     frame = gpd.read_file(path)
+    frame = frame[frame["Type"] != DECK_TYPE]       # water flows under a deck
     return unary_union(frame.geometry.values) if len(frame) else None
 
 
@@ -374,11 +398,43 @@ def _substring(line, start: float, end: float):
         [line.interpolate(start), line.interpolate(min(end + 1e-3, line.length))])
 
 
-def _write_structures(cfg, wall_parts, out_dir: Path) -> Path:
+def _deck(cfg, part, surface) -> tuple:
+    """The plan extent of a bridge deck with the elevations of its underside and its top.
+
+    A deck has one of each in a case (:mod:`axqua.core.structures`), so an inclined or
+    arched one gets the mean over its extent, and the report says how much it varies.
+    """
+    low, transform = surf.rasterize(surface, cfg.surfaces.resolution, mode="min")
+    high, _ = surf.rasterize(surface, cfg.surfaces.resolution, mode="max")
+    covered = low != -9999.0
+    if not covered.any():
+        raise GeodataError(
+            f"the bridge deck {part.label()} has no extent in plan", subject="surfaces.parts",
+            remedy="Give the deck a horizontal face, or change the role of the part.")
+    under, top = low[covered], high[covered]
+    if np.ptp(under) > DECK_TOLERANCE:
+        log.warning("surfaces: the underside of %s lies between %.2f and %.2f m a.s.l.; the "
+                    "case has one elevation per deck and takes the mean, %.2f m. Divide the "
+                    "deck into several objects where the difference matters.",
+                    part.label(), under.min(), under.max(), under.mean())
+    polygon = surf.coverage_polygon(low, transform, simplify=cfg.surfaces.simplify)
+    thick = float(top.mean() - under.mean()) > 1e-3
+    return polygon, float(under.mean()), float(top.mean()) if thick else None
+
+
+def _write_structures(cfg, loaded, out_dir: Path) -> Path:
     import geopandas as gpd
 
+    names = cfg.structures
     rows, geoms = [], []
-    for part, surface in wall_parts:
+    for part, surface in loaded["deck"]:
+        polygon, low, high = _deck(cfg, part, surface)
+        log.info("surfaces: %s is a deck with its underside at %.2f m a.s.l.%s", part.label(),
+                 low, "" if high is None else f" and its top at {high:.2f} m")
+        geoms.append(polygon)
+        rows.append({"Name": part.label(), "Type": DECK_TYPE, names.z_low_field: round(low, 4),
+                     names.z_high_field: None if high is None else round(high, 4)})
+    for part, surface in (item for role in ("wall", "pier", "abutment") for item in loaded[role]):
         footprints = surf.wall_footprints(
             surface, min_slope_deg=cfg.surfaces.wall_min_slope_deg,
             resolution=cfg.surfaces.resolution, simplify=cfg.surfaces.simplify,
@@ -387,8 +443,10 @@ def _write_structures(cfg, wall_parts, out_dir: Path) -> Path:
                  len(footprints))
         for index, (polygon, crest) in enumerate(footprints, start=1):
             geoms.append(polygon)
-            rows.append({"Name": f"{part.label()}-{index}", "Type": "wall",
-                         "Mode": "solid", "Crest (m)": round(crest, 4)})
+            # the parts of a bridge have no mode: the solver decides how they act
+            rows.append({"Name": f"{part.label()}-{index}", "Type": part.role,
+                         "Mode": "solid" if part.role == "wall" else None,
+                         "Crest (m)": round(crest, 4)})
     path = out_dir / cfg.surfaces.structures_name
     gpd.GeoDataFrame(rows, geometry=geoms, crs=_crs(cfg)).to_file(path, driver="GPKG")
     return path

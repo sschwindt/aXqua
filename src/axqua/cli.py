@@ -698,6 +698,12 @@ def _run_structures(argv: list[str]) -> int:
     return structurescli.run_structures(argv)
 
 
+def _run_blender(argv: list[str]) -> int:
+    """``axqua blender`` - a Blender model as the geometry of a case (:mod:`axqua.blendercli`)."""
+    from axqua import blendercli
+    return blendercli.run_blender(argv)
+
+
 def _run_profile(argv: list[str]) -> int:
     """``axqua profile`` - late-bound like the job verbs, and for the same reason."""
     from axqua import profilecli
@@ -817,6 +823,7 @@ _DISPATCH = {
     "docs": lambda argv: _run_docs(argv),
     "cleanup": lambda argv: _run_cleanup(argv),
     "structures": lambda argv: _run_structures(argv),
+    "blender": lambda argv: _run_blender(argv),
 }
 
 

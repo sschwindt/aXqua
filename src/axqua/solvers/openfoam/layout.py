@@ -17,7 +17,8 @@ log = logging.getLogger("axqua")
 PREVIOUS_RUN = "previous-run"
 #: What a run and its reports write into the case besides its time and processor folders (``planview.RESULT_NAME``, the files of ``report.write_report``, the VTK conversion).
 RUN_PRODUCTS = ("postProcessing", "VTK", "depth-averaged.slf", "discharge-convergence.csv",
-                "discharge-convergence.png", "run-verdict.txt")
+                "discharge-convergence.png", "run-verdict.txt", "depth-averaged-unsteady.slf",
+                "maximum.slf", "unsteady-discharge.csv", "unsteady-discharge.png")
 
 _PROCESSOR = re.compile(r"processor(\d+)")
 #: The single folder of a collated decomposition (``processors4``, or ``processors4_0-3`` per host).

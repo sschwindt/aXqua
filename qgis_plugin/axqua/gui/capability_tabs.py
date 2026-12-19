@@ -79,6 +79,17 @@ BY_SOLVER = {
         "kind": "openfoam-sediment",
         "build": "openfoam-sediment-build",
     },
+    # the free-surface model with an inflow that follows the hydrograph of the case
+    ("openfoam", "unsteady3d"): {
+        "title": "Unsteady (hydrograph)",
+        "kind": "openfoam-unsteady",
+        "build": "openfoam-unsteady-build",
+        "options": {},
+        "configure": ("This case does not ask for a hydrograph in OpenFOAM yet. Switch on "
+                      "Simulate a hydrograph with OpenFOAM in the case settings, on the "
+                      "page OpenFOAM, choose the part of the hydrograph, and run the "
+                      "unsteady 2D simulation of TELEMAC first."),
+    },
     # the study of the OpenFOAM model is a kind of its own (it builds every level)
     ("openfoam", "mesh_convergence"): {
         "title": "Mesh convergence of the OpenFOAM model",
@@ -249,7 +260,8 @@ class CapabilityView:
                     and self.name in NOT_IN_HYDROLOGY_MODE):
                 return NOT_IN_HYDROLOGY_MODE[self.name]
             # these texts describe TELEMAC too: its mode and its roughness zones
-            own = HOW_TO_CONFIGURE.get(self.name) if self.solver == "telemac" else None
+            own = (HOW_TO_CONFIGURE.get(self.name) if self.solver == "telemac"
+                   else self.own.get("configure"))
             return own or NOT_CONFIGURED_REASON.format(title=self.title)
         return ""
 
@@ -275,7 +287,7 @@ class CapabilityView:
     @property
     def fixed_options(self) -> dict:
         """What this tab adds to every run it submits (see :data:`FIXED_OPTIONS`)."""
-        return dict(FIXED_OPTIONS.get(self.name, {}))
+        return dict(self.own.get("options", FIXED_OPTIONS.get(self.name, {})))
 
 
 @dataclass

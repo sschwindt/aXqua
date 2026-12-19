@@ -78,9 +78,11 @@ class FolderLock(JobLock):
 
 
 #: Job kinds of another solver that wait in the queue of the case all the same: the
-#: builds read the 2D result, and the fine sediment run follows its build.
+#: builds read the 2D result, and the runs of the fine sediment and of a hydrograph follow
+#: their builds.
 QUEUED_WITH_THE_CASE = frozenset({"openfoam-build", "openfoam-sediment-build",
-                                  "openfoam-sediment", "openfoam-mesh-convergence"})
+                                  "openfoam-sediment", "openfoam-mesh-convergence",
+                                  "openfoam-unsteady-build", "openfoam-unsteady"})
 
 
 def applies(spec: Any) -> bool:
@@ -112,7 +114,7 @@ def holder_of(folder: str | os.PathLike) -> str:
 
 #: Job kinds that compute on the GPU where ``openfoam.device`` (or their option) says so.
 OPENFOAM_GPU_JOB_KINDS = frozenset({"openfoam-run", "openfoam-sediment",
-                                    "openfoam-mesh-convergence"})
+                                    "openfoam-mesh-convergence", "openfoam-unsteady"})
 
 #: Job kinds whose TELEMAC-2D runs in finite volumes compute on the GPU where
 #: ``telemac.device`` says so. The calibration and the validation are among them:

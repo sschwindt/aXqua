@@ -342,6 +342,7 @@ def output_folders(cfg) -> list[Path]:
     """The folders a case writes into, the outermost of nested ones only."""
     candidates = [cfg.preprocessing_dir, cfg.model_dir, cfg.postprocessing_dir, cfg.calibration_dir,
                   cfg.openfoam_case_dir, cfg.fine_sediment_case_dir,
+                  cfg.openfoam_unsteady_case_dir,
                   # the per-case script of the mesh study keeps it beside the phase folders
                   Path(cfg.postprocessing_dir).parent / "mesh-convergence"]
     folders: list[Path] = []
@@ -366,6 +367,10 @@ def _item(base: Path, category: str, action: str, path: Path, size: int, saves: 
                 saves=saves, detail=detail, **extra)
 
 
+#: What the build of a hydrograph writes into its case (``solvers/openfoam/unsteady.RECORD``).
+HYDROGRAPH_RECORD = "axqua-unsteady.json"
+
+
 def _openfoam_items(base: Path, case: Path, survey: InUse) -> list[Item]:
     from axqua.solvers.openfoam.layout import PREVIOUS_RUN, Layout, time_folders
 
@@ -377,7 +382,8 @@ def _openfoam_items(base: Path, case: Path, survey: InUse) -> list[Item]:
                            f"{len(layout.folders)} folders in {case.name}",
                            paths=[str(f) for f in layout.folders]))
     times = [path for value, path in time_folders(case) if value > 0]
-    if len(times) > 1:
+    # the times of a hydrograph are its result, not steps on the way to one
+    if len(times) > 1 and not (case / HYDROGRAPH_RECORD).is_file():
         earlier = times[:-1]
         size = sum(survey.size(p) for p in earlier)
         items.append(_item(base, "openfoam-times", "delete", case / "<times>", size, size,

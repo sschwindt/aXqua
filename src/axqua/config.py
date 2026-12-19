@@ -541,15 +541,18 @@ class Structures:
 
 
 #: what a CAD part is, and therefore what it becomes downstream
-SURFACE_ROLES = ("bed", "wall", "inflow", "outflow", "roi", "ignore")
+SURFACE_ROLES = ("bed", "wall", "pier", "abutment", "deck", "inflow", "outflow", "roi", "ignore")
+#: the roles that become features of ``geodata.structures``
+STRUCTURE_ROLES = ("wall", "pier", "abutment", "deck")
 
 
 @dataclass
 class SurfacePart:
     """One STL part of a CAD assembly, and the role it plays in the model.
 
-    ``bed`` parts are rasterised into the DEM; ``wall`` parts become
-    :class:`Structures` footprints with a crest; ``inflow`` / ``outflow`` parts become
+    ``bed`` parts are rasterised into the DEM; ``wall``, ``pier`` and ``abutment``
+    parts become :class:`Structures` footprints with a crest, and a ``deck`` one with the
+    elevations of its underside and its top; ``inflow`` / ``outflow`` parts become
     the lines of the liquid-boundary layer; ``roi`` overrides the domain outline that
     is otherwise the bed's own coverage; ``ignore`` is for the parts of a CFD export
     that are not geometry at all - the air-phase bounding patches of a VOF
@@ -622,6 +625,10 @@ class Surfaces:
 
     def by_role(self, role: str) -> list[SurfacePart]:
         return [p for p in self.parts if p.role == role]
+
+    @property
+    def has_structures(self) -> bool:
+        return any(p.role in STRUCTURE_ROLES for p in self.parts)
 
     @property
     def has_roughness_zones(self) -> bool:
@@ -2562,6 +2569,34 @@ class OpenFoam:
     # collapsing the time step. None -> 5x the expected water velocity.
     air_velocity_cap: float | None = None
 
+    # ---- hydrograph ---------------------------------------------------------
+    # Compute a part of the hydrograph of boundaries.inflow with OpenFOAM, in a model
+    # of its own beside the steady one (folder openfoam-unsteady). The unsteady 2D
+    # simulation of TELEMAC comes first: its result gives the state the run starts
+    # from and the highest water surface, for which the mesh is built.
+    hydrograph: bool = False
+    # Beginning of the part that is computed [s], counted from the first row of the
+    # hydrograph. A free-surface model is expensive per second of flow, so the part
+    # around the peak is usually enough. Empty: from the beginning.
+    hydrograph_start: float | None = None
+    # End of the part that is computed [s], counted from the first row of the
+    # hydrograph. Empty: to its end.
+    hydrograph_end: float | None = None
+    # Time between two saved results [s]. Empty: a fiftieth of the part computed.
+    hydrograph_write_interval: float | None = None
+
+    def _validate_hydrograph(self) -> None:
+        start, end, interval = (self.hydrograph_start, self.hydrograph_end,
+                                self.hydrograph_write_interval)
+        if start is not None and start < 0:
+            raise ValueError("openfoam.hydrograph_start counts from the first row of the "
+                             f"hydrograph and cannot be negative, got {start:g}")
+        if end is not None and end <= (start or 0.0):
+            raise ValueError(f"openfoam.hydrograph_end ({end:g} s) has to be later than the "
+                             f"beginning of the part that is computed ({start or 0.0:g} s)")
+        if interval is not None and interval <= 0:
+            raise ValueError("openfoam.hydrograph_write_interval must be > 0")
+
     def validate_choice(self, *, free_surface: bool = True) -> None:
         """The device the case chooses, without the installation, which the check of a
         job's environment asks about. The rule on the solver holds for the free-surface
@@ -2579,6 +2614,7 @@ class OpenFoam:
     def validate(self) -> None:
         self.pre_run.validate()
         self.validate_choice()
+        self._validate_hydrograph()
         if self.mode not in ("vof", "rigid-lid"):
             raise ValueError(
                 f"openfoam.mode must be 'vof' or 'rigid-lid', got {self.mode!r}")
@@ -2935,6 +2971,11 @@ class Config:
         other patch names and another vertical spacing than the free-surface case.
         """
         return self.openfoam_case_dir.with_name(self.openfoam_case_dir.name + "-sediment")
+
+    @property
+    def openfoam_unsteady_case_dir(self) -> Path:
+        """The OpenFOAM case of the hydrograph, beside the one of the steady run, whose result it must not replace."""
+        return self.openfoam_case_dir.with_name(self.openfoam_case_dir.name + "-unsteady")
 
     @property
     def ground_truth_path(self) -> Path:
@@ -3321,7 +3362,7 @@ def load_config(path: str | os.PathLike) -> Config:
             "dem_initial": preprocessing_dir / surfaces.dem_name,
             "boundary": preprocessing_dir / surfaces.roi_name,
         }
-        if surfaces.by_role("wall"):
+        if surfaces.has_structures:
             produced["structures"] = preprocessing_dir / surfaces.structures_name
         if surfaces.has_roughness_zones:
             produced["roughness_zones"] = (preprocessing_dir

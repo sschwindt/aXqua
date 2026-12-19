@@ -711,10 +711,16 @@ def report(surface: Surface, *, bed_max_slope_deg: float = BED_MAX_SLOPE_DEG,
     return result
 
 
-def log_report(result: dict, logger_obj=None) -> dict:
-    """Log a :func:`report` at the right level; returns it so it can be chained."""
+def log_report(result: dict, logger_obj=None, *, terrain: bool = True) -> dict:
+    """Log a :func:`report` at the right level; returns it so it can be chained.
+
+    The warnings are about a height field, so they are for the parts that are *terrain*:
+    a wall, a pier or a deck is a closed body, and its underside is meant to be there.
+    """
     logger = logger_obj or log
     logger.info(result["message"])
+    if not terrain:
+        return result
     if result["overhang_fraction"] > 0.05:
         logger.warning(
             "%s: %.0f%% of the facets face downwards and cannot be represented by a "

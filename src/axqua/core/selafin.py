@@ -127,8 +127,9 @@ def _write_selafin(
     title: str,
     date: Sequence[int],
     double_precision: bool,
+    time: float = 0.0,
 ) -> Path:
-    """Write a single-frame (t=0) 2D triangular-mesh SELAFIN.
+    """Write a 2D triangular-mesh SELAFIN with one frame, at *time* [s]. :func:`append_frame` adds later ones.
 
     *variables* is an ordered list of ``(name, unit, values)`` written as the
     file's node variables; their ``values`` must each be length NPOIN.
@@ -179,10 +180,26 @@ def _write_selafin(
         # 9) X, 10) Y
         f.write(_record(x.astype(fdtype).tobytes()))
         f.write(_record(y.astype(fdtype).tobytes()))
-        # 11) one time frame: t=0 then each variable's NPOIN values
-        f.write(_record(np.array([0.0], dtype=fdtype).tobytes()))
+        # 11) one time frame: its time, then each variable's NPOIN values
+        f.write(_record(np.array([time], dtype=fdtype).tobytes()))
         for _, _, values in variables:
             f.write(_record(np.asarray(values, dtype=float).astype(fdtype).tobytes()))
+    return path
+
+
+def append_frame(path: str | Path, time: float,
+                 variables: Sequence[tuple[str, str, np.ndarray]]) -> Path:
+    """Add a frame at *time* [s] to a file of :func:`_write_selafin`, with the same variables in the same order."""
+    path = Path(path)
+    head = SelafinFile(path)
+    names = [name[:16].strip() for name, _, _ in variables]
+    if names != head.var_names or any(np.asarray(v).size != head.npoin for _, _, v in variables):
+        raise ValueError(f"{path.name} has {head.npoin} nodes with {head.var_names}; the frame "
+                         f"to add has {names}")
+    with open(path, "ab") as f:
+        f.write(_record(np.array([time], dtype=head.dtype).tobytes()))
+        for _, _, values in variables:
+            f.write(_record(np.asarray(values, dtype=float).astype(head.dtype).tobytes()))
     return path
 
 

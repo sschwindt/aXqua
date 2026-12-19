@@ -130,7 +130,8 @@ def _case(tmp_path: Path):
     (foam / "previous-run" / "5" / "U").write_text("u" * 10)
     cfg = SimpleNamespace(preprocessing_dir=out / "preprocessing", model_dir=sim,
                           postprocessing_dir=post, calibration_dir=out / "calibration-validation",
-                          openfoam_case_dir=foam, fine_sediment_case_dir=out / "openfoam-sediment")
+                          openfoam_case_dir=foam, fine_sediment_case_dir=out / "openfoam-sediment",
+                          openfoam_unsteady_case_dir=out / "openfoam-unsteady")
     _age(tmp_path)
     return cfg, case_file
 
@@ -442,3 +443,18 @@ def test_the_size_a_thinned_result_keeps(tmp_path):
     item = {"frames": 10, "header_bytes": 100, "frame_bytes": 50}
     assert cleanup.thinned_size(item, "last") == 150
     assert cleanup.thinned_size(item, "every:5") == 100 + 3 * 50      # 0, 5 and 9
+
+
+def test_the_times_of_a_hydrograph_are_its_result_and_not_offered(tmp_path):
+    from axqua.solvers.openfoam import unsteady
+
+    assert cleanup.HYDROGRAPH_RECORD == unsteady.RECORD
+    for value in ("0", "30", "60", "90"):
+        (tmp_path / value).mkdir()
+        (tmp_path / value / "U").write_text("u" * 100)
+    (tmp_path / "previous-run" / "60").mkdir(parents=True)
+    _age(tmp_path)
+    keys = lambda: {item.category for item in cleanup._openfoam_items(tmp_path, tmp_path, cleanup.InUse())}  # noqa: E731
+    assert keys() == {"openfoam-times", "openfoam-previous"}
+    (tmp_path / unsteady.RECORD).write_text("{}")
+    assert keys() == {"openfoam-previous"}

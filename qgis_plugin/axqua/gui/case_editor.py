@@ -224,6 +224,15 @@ class Row:
                 "of the types. The file is created if it does not exist.")
             self.new_button.clicked.connect(lambda: editor.draw_structures(self))
             line.addWidget(self.new_button)
+        if self.key == "surfaces.parts":
+            self.blender_button = QToolButton()
+            self.blender_button.setText("Blender")
+            self.blender_button.setToolTip(
+                "Read the parts from a Blender model. The name of each object or of its "
+                "collection says what it is: bed, wall, pier, abutment, deck, inflow, outflow, "
+                "roi or ignore.")
+            self.blender_button.clicked.connect(lambda: editor.read_blender(self))
+            line.addWidget(self.blender_button)
         self.triangle = fnd.TriangleButton()
         line.addWidget(self.triangle)
 
@@ -1122,6 +1131,37 @@ class CaseEditor(EditorDialog):
     def _structures_failed(self, row: Row, exc: Exception) -> None:
         row.new_button.setEnabled(True)
         self.status.setText("The layers were not opened: " + user_text(exc))
+
+    def read_blender(self, row: Row) -> None:
+        """Let aXqua read a Blender model and enter its objects as the parts of the case."""
+        model, _ = QFileDialog.getOpenFileName(row.widget, "Blender model", str(self.folder),
+                                               "Blender models (*.blend)")
+        if not model:
+            return
+        client, path = self.client, self.path
+        row.blender_button.setEnabled(False)
+        self.status.setText(f"Reading {os.path.basename(model)} with Blender...")
+        run_async("aXqua: parts of the Blender model", lambda: client.blender_parts(path, model),
+                  on_success=lambda answer: self._blender_read(row, answer),
+                  on_error=lambda exc: self._blender_failed(row, exc), owner=self)
+
+    def _blender_read(self, row: Row, answer: dict) -> None:
+        row.blender_button.setEnabled(True)
+        row.widget.setPlainText(dump_text(answer["parts"]))
+        for key in ("dx", "dy"):
+            shift = self.ensure_row(f"surfaces.{key}") or self.rows.get(f"surfaces.{key}")
+            if shift is not None and answer.get(key):
+                shift.widget.setText(str(answer[key]))
+        roles: dict[str, list[str]] = {}
+        for item in answer["objects"]:
+            roles.setdefault(item["role"] or "left out", []).append(item["name"])
+        lines = [f"{role}: {', '.join(names)}" for role, names in roles.items()]
+        self.status.setText("The parts are entered. Check the role of each object, then save the "
+                            "case.\n" + "\n".join(lines + list(answer.get("notes") or [])))
+
+    def _blender_failed(self, row: Row, exc: Exception) -> None:
+        row.blender_button.setEnabled(True)
+        self.status.setText("The Blender model was not read: " + user_text(exc))
 
     def _save_failed(self, exc: Exception) -> None:
         self.save_button.setEnabled(True)

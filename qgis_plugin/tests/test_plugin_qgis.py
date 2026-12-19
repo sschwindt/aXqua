@@ -4419,3 +4419,34 @@ def test_the_button_draw_opens_the_layers_of_the_structures(qgis_app, tmp_path, 
         for layer in QgsProject.instance().mapLayers().values():
             layer.rollBack()
         QgsProject.instance().removeAllMapLayers()
+
+
+def test_the_button_blender_enters_the_parts_of_a_model(qgis_app, tmp_path, monkeypatch):
+    from axqua_plugin.gui import case_editor
+
+    monkeypatch.setattr(case_editor, "run_async",
+                        lambda title, call, on_success=None, on_error=None, owner=None: on_success(call()))
+    chosen = [str(tmp_path / "bridge.blend")]
+    monkeypatch.setattr(case_editor.QFileDialog, "getOpenFileName", lambda *a, **k: (chosen[0], ""))
+    parts = [{"file": "user-sources/cad/bridge/001-bed.stl", "role": "bed", "name": "bed"}]
+    asked = []
+
+    class Client(_CaseClient):
+        def blender_parts(self, case, model):
+            asked.append(model)
+            return {"parts": parts, "dx": 690000.0, "dy": 0.0, "notes": ["left out, because they are hidden in Blender: lamp"],
+                    "objects": [{"name": "bed", "role": "bed"}, {"name": "Railing", "role": ""}]}
+
+    schema = {"sections": [{"block": "surfaces", "title": "Surfaces", "fields": [
+        {"key": "surfaces.parts", "label": "Parts", "kind": "yaml", "essential": True},
+        {"key": "surfaces.dx", "label": "Shift to the east", "kind": "number", "essential": True},
+        {"key": "surfaces.dy", "label": "Shift to the north", "kind": "number", "essential": True}]}]}
+    editor = case_editor.CaseEditor(Client(), tmp_path / "reach.axq-case", {}, schema)
+    row = editor.ensure_row("surfaces.parts") or editor.rows["surfaces.parts"]
+    row.blender_button.click()
+    assert case_editor.load_text(row.text()) == parts and asked == chosen
+    assert editor.rows["surfaces.dx"].text() == "690000.0" and editor.rows["surfaces.dy"].text() == ""
+    assert "left out: Railing" in editor.status.text() and "hidden in Blender: lamp" in editor.status.text()
+    chosen[0] = ""
+    row.blender_button.click()                                       # the dialog was closed
+    assert len(asked) == 1 and row.blender_button.isEnabled()

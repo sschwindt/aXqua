@@ -39,7 +39,7 @@ The TELEMAC run that precedes an OpenFOAM simulation is called the **warm-up**. 
    `Open the tutorial on YouTube <https://youtu.be/2qWOA7l5xeg>`_.
 
 
-The warm-up is active by default and should not be disabled. Without it, OpenFOAM starts with a flat lid high above the terrain, the mesh contains many times more air cells, and the filling of the reach has to be computed by the most expensive model. In the plugin, the warm-up is the check box *Use TELEMAC warm-up* on the sub-tab *OpenFOAM* of the tab *Simulations* (:ref:`help-hydraulics-openfoam`). In the case file, it is the setting ``openfoam.pre_run.enabled``, which is enabled by default.
+The warm-up is active by default and should not be disabled. Without it, OpenFOAM starts with a flat lid high above the terrain and with still water at the level of the outflow. The mesh then contains many times more air cells, and the filling of the rest of the reach has to be computed by the most expensive model. In the plugin, the warm-up is the check box *Use TELEMAC warm-up* on the sub-tab *OpenFOAM* of the tab *Simulations* (:ref:`help-hydraulics-openfoam`). In the case file, it is the setting ``openfoam.pre_run.enabled``, which is enabled by default.
 
 .. _hydraulics-dry-runs:
 .. _help-hydraulics-telemac:
@@ -249,4 +249,27 @@ Before the first ``vof`` run of a new case, run the model once in the mode ``rig
 The coarse and the fine model need different folders. The entry ``project.openfoam_dir`` in the case file of the coarse model gives it its own folder, while both case files share the TELEMAC model.
 
 On the Isar example, the model with 2 m cells and 8 layers (56,000 cells) computed 3000 s of simulated time in 2.3 hours on 8 processor cores. The model with 1 m cells and 14 layers (290,000 cells) started from its result computed 1500 s in 9.1 hours on 16 cores; its outflow stayed within 1 % of the inflow after 500 s. Both ran while another simulation used the other half of the computer.
+
+.. _hydraulics-openfoam-unsteady:
+
+**A flood wave in OpenFOAM.** The box *Unsteady (hydrograph)* on the same sub-tab computes a part of the discharge time series of the case (``boundaries.inflow``, :ref:`case-boundaries`). It is for questions that a sequence of steady discharges does not answer, such as how fast the water rises at a structure. The unsteady 2D simulation of TELEMAC comes first, because OpenFOAM takes three things from its result: the state from which the run starts, the area that gets wet, and the highest water level at each place. The mesh is built for this level, since its top does not move.
+
+#. Run the unsteady simulation in TELEMAC (:ref:`hydraulics-hotstarts`).
+#. Open the case settings, page *OpenFOAM*, frame *Unsteady simulation (hydrograph)*. Tick *Simulate a hydrograph with OpenFOAM* (``openfoam.hydrograph``) and enter the beginning and the end of the part to be computed (``hydrograph_start`` and ``hydrograph_end``, in seconds from the first row of the time series). Empty entries select the whole series.
+#. Click *Build* in the box *Unsteady (hydrograph)*. The build states the number of time steps. OpenFOAM computes every second of the flood wave with time steps of a few hundredths of a second, so a whole flood of several hours is usually out of reach, while the minutes around the peak are not.
+#. Click *Submit*. The first stage of the run (``spinup_time``) holds the inflow at the first discharge, so that the vertical structure of the flow develops before the discharge changes.
+
+.. code-block:: text
+
+   axqua submit <case-file> --kind unsteady
+   axqua submit <case-file> --kind openfoam-unsteady-build
+   axqua submit <case-file> --kind openfoam-unsteady
+
+Each inflow line follows its own column of the table (``Q <name of the line>``) where the table has such columns. One column for the whole reach is divided among the lines in the proportions of their own discharges. With the outflow condition ``stage_discharge``, the water level at the outflow follows the discharge that leaves the model (:ref:`engines-openfoam-baw`), so the flood wave can pass the outflow later and lower than it entered. With a fixed water level (``elevation``), the level stays constant, which is right only where a weir, a lake or the sea holds it.
+
+The model and its results are in the folder ``axqua-case/openfoam-unsteady/``, so the steady OpenFOAM result stays as it is:
+
+* ``depth-averaged-unsteady.slf`` contains the water depth, the water level and the depth-averaged velocity at every saved time, in seconds of the time series. QGIS shows it like an unsteady TELEMAC result.
+* ``maximum.slf`` contains the highest water level and the highest velocity at each place, at whatever time they occurred.
+* ``unsteady-discharge.csv`` and ``unsteady-discharge.png`` show the prescribed inflow, the inflow and the outflow of the model. The log of the job states both peaks with their times and a water balance: the water that entered, the water that left and the change of the water stored in the reach.
 

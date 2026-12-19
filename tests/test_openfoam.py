@@ -926,7 +926,8 @@ def test_what_an_openfoam_case_offers_paraview_and_visit_is_set_by_the_case(tmp_
     assert _wants_vtk(job, vtk) and not _wants_vtk(job, SimpleNamespace())
     assert not _wants_vtk(SimpleNamespace(options=SimpleNamespace(to_vtk=False)), vtk)
     cases = openfoam_cases(SimpleNamespace(openfoam_case_dir=case_dir,
-                                           fine_sediment_case_dir=tmp_path / "none"))
+                                           fine_sediment_case_dir=tmp_path / "none",
+                                           openfoam_unsteady_case_dir=tmp_path / "none"))
     assert cases == [{"label": "OpenFOAM free surface", "folder": str(case_dir),
                       "paraview": str(case_dir / "case.foam"),
                       "visit": str(case_dir / "system" / "controlDict"), "run": True}]

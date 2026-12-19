@@ -110,6 +110,19 @@ WEATHER_INFO = (
     "FAO-56 reference evapotranspiration times the factor of open water; the soil gives "
     "no water back in this model. Both matter little during a storm and more in the "
     "hours after it.")
+SURFACES_INFO = (
+    "For a structure that was designed and not surveyed. The parts replace the entries of "
+    "the page Geodata: aXqua derives the terrain, the outline, the inflow and outflow lines, "
+    "the structures and the roughness zones from them. The button Blender reads the parts "
+    "from a Blender model, whose objects are named after what they are. The shift moves the "
+    "model to its place on the map.")
+HYDROGRAPH_INFO = (
+    "The inflow follows the discharge table of the page Liquid boundaries. Run the "
+    "unsteady 2D simulation with TELEMAC first. OpenFOAM starts from its result and "
+    "needs far more computing time per second of flow, so choose the part of the flood "
+    "wave that matters, such as the minutes around the peak. The build states the "
+    "number of time steps. With the outflow condition stage_discharge, the level at the "
+    "outflow follows the discharge that leaves the model.")
 OUTLET_INFO = (
     "The outline is the drainage divide and so a wall; water leaves through the outflow "
     "lines of the page Liquid boundaries. normal_depth holds the level at each outflow "
@@ -182,8 +195,10 @@ PAGES: tuple[tuple[str, str, str, tuple[tuple[str, str, str], ...]], ...] = (
         ("dem_of_difference", "DEM of difference", ""))),
     ("telemac", "TELEMAC", "case-hydraulics", (("telemac", "", ""),)),
     ("openfoam", "OpenFOAM", "case-hydraulics", (
-        ("openfoam", "", ""), ("structures", "Structures", ""),
-        ("surfaces", "Surfaces from CAD", ""))),
+        ("openfoam", "", ""),
+        ("openfoam/hydrograph", "Unsteady simulation (hydrograph)", HYDROGRAPH_INFO),
+        ("structures", "Structures", ""),
+        ("surfaces", "Geometry from CAD or Blender", SURFACES_INFO))),
     ("calibration", "Calibration and validation", "help-calibration", (
         ("ground_truth", "Measurements", ""),
         ("calibration", "Calibration and validation", ""))),
@@ -275,6 +290,8 @@ DISABLED_WHEN: dict[str, list[dict[str, Any]]] = {
         "geodata.channel_centerline", "mesh.channel_anisotropy",
         "initialization.prewet_depth")},
     "calibration.hotstart_duration": [{"key": "calibration.hotstart", "in": [False]}],
+    **{f"openfoam.hydrograph_{name}": [{"key": "openfoam.hydrograph", "in": [False]}]
+       for name in ("start", "end", "write_interval")},
     # the water temperature: nothing of it acts while it is off, the layer of the bed
     # only with its exchange, and the returning water has a constant temperature or
     # the river's (the hours of whose mean then count)
@@ -634,6 +651,21 @@ CURATED: dict[str, dict[str, Any]] = {
     "openfoam.end_time": _c("Simulated time", "number", "s",
                             help="End of the OpenFOAM run, counted from its start."),
     "openfoam.n_processors": _c("Processor cores", "int"),
+    "surfaces.parts": _c(
+        "Parts", "yaml",
+        help="One entry per part with its file (STL) and its role: bed, wall, pier, abutment, "
+        "deck, inflow, outflow, roi or ignore. A part of the bed can have a roughness (zone_id "
+        "and ks)."),
+    "surfaces.resolution": _c("Cell size of the terrain model", "number", "m"),
+    "surfaces.scale": _c("Meters per unit of the drawing", "number", "m"),
+    "surfaces.rotation_deg": _c("Rotation onto the map", "number", "degrees"),
+    "surfaces.dx": _c("Shift to the east", "number", "m"),
+    "surfaces.dy": _c("Shift to the north", "number", "m"),
+    "surfaces.dz": _c("Shift in height", "number", "m"),
+    "openfoam.hydrograph": _c("Simulate a hydrograph with OpenFOAM", "bool"),
+    "openfoam.hydrograph_start": _c("Beginning of the computed part", "number", "s"),
+    "openfoam.hydrograph_end": _c("End of the computed part", "number", "s"),
+    "openfoam.hydrograph_write_interval": _c("Time between two saved results", "number", "s"),
     "telemac.device": _c(
         "Compute on", "choice", choices=("cpu", "gpu"),
         help="cpu: on the processor cores of the job. gpu: the finite volumes of TELEMAC-2D "

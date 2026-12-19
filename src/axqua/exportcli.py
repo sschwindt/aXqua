@@ -89,6 +89,7 @@ def openfoam_cases(cfg) -> list[dict]:
     """
     out = []
     for label, folder in (("OpenFOAM free surface", cfg.openfoam_case_dir),
+                          ("OpenFOAM hydrograph", cfg.openfoam_unsteady_case_dir),
                           ("OpenFOAM fine sediment", cfg.fine_sediment_case_dir)):
         folder = Path(folder)
         control = folder / "system" / "controlDict"

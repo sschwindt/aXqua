@@ -672,6 +672,29 @@ def test_the_unsteady_3d_tab_is_the_unsteady_job_with_the_3d_switch_set():
     assert plain.submit_kind == "unsteady" and plain.fixed_options == {}
 
 
+def test_the_hydrograph_of_openfoam_has_a_build_and_a_run_of_its_own():
+    """The capability has the name of TELEMAC's 3D run, which is the job unsteady with a
+    switch; that switch means nothing to OpenFOAM."""
+    from axqua_plugin.core import batch
+    from axqua_plugin.gui.capability_tabs import CapabilityView
+    from axqua_plugin.gui.sections import SECTIONS
+
+    view = CapabilityView(name="unsteady3d", solver="openfoam", implemented="yes",
+                          configured=True, built=False)
+    assert view.title == "Unsteady (hydrograph)"
+    assert (view.build_kind, view.submit_kind) == ("openfoam-unsteady-build", "openfoam-unsteady")
+    assert view.fixed_options == {} and view.needs_build
+    asked_for_nothing = CapabilityView(name="unsteady3d", solver="openfoam",
+                                       implemented="yes", configured=False)
+    assert "Simulate a hydrograph with OpenFOAM" in asked_for_nothing.reason
+
+    kinds = [step.kind for step in batch.STEPS]
+    assert (kinds.index("steady-3d") < kinds.index("unsteady")
+            < kinds.index("openfoam-unsteady-build") < kinds.index("openfoam-unsteady"))
+    simulations = next(section for section in SECTIONS if section.key == "hydraulics")
+    assert ("openfoam", "unsteady3d") in simulations.subsection("openfoam").capabilities
+
+
 def test_a_capability_that_is_part_of_another_run_says_so():
     """The gain-lose reach is a block of the case file. With it, the exchange is built
     and simulated with the steady model, so "run it from a Python driver" was wrong and

@@ -373,6 +373,13 @@ def rating_entry(table) -> str:
     return "table (" + " ".join(f"({q:.6g} {h:.6f})" for q, h in table) + ")"
 
 
+def _flow(q, factor: float = 1.0, digits: str = "g") -> str:
+    """A discharge times *factor* as the entry of a Function1: one number, or the pairs ``(time, discharge)`` of a hydrograph."""
+    if np.isscalar(q):
+        return f"constant {q * factor:{digits}}"
+    return "table (" + " ".join(f"({t:.10g} {v * factor:{digits}})" for t, v in q) + ")"
+
+
 def write_fields(of_mesh, cfg, case_dir: str | Path, *, state=None,
                  outflow_stage: "float | Mapping[str, float] | None" = None,
                  discharges: dict[str, float] | None = None,
@@ -382,7 +389,8 @@ def write_fields(of_mesh, cfg, case_dir: str | Path, *, state=None,
 
     *outflow_stage* is the water level [m a.s.l.] the outlet patches hold; ``None``
     selects the free-outfall boundary instead (``outflow_condition: free``).
-    *discharges* maps each inlet patch to its own Q [m3/s].
+    *discharges* maps each inlet patch to its own Q [m3/s], a number or a hydrograph
+    ``[(time, Q), ...]`` in seconds of the run.
     *uniform_bed_ks* writes one global bed roughness instead of the per-face list
     (see :func:`_wall_entries`); set it for a calibration template.
     *rating* is a stage-discharge relation ``[(Q, h), ...]``: with it, every outlet of
@@ -472,13 +480,13 @@ def write_fields(of_mesh, cfg, case_dir: str | Path, *, state=None,
                 "'Target flow' value in boundaries.liquid_boundaries, or set "
                 "boundaries.prescribed_flowrate for a single inflow.")
         bc[patch] = ({"type": "flowRateInletVelocity",
-                      "volumetricFlowRate": f"constant {q:g}",
+                      "volumetricFlowRate": _flow(q),
                       "value": "uniform (0 0 0)"} if rigid else
                      # the mass of the water, over the mass that stands on the
                      # patch: see the module text. rhoInlet serves the one
                      # evaluation before the solver has made its density field.
                      {"type": "flowRateInletVelocity",
-                      "massFlowRate": f"constant {q * of.water_density:.8g}",
+                      "massFlowRate": _flow(q, of.water_density, ".8g"),
                       "rho": "rho", "rhoInlet": f"{of.water_density:g}",
                       "value": "uniform (0 0 0)"})
     for patch in of_mesh.outlet_patches:

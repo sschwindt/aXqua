@@ -153,6 +153,8 @@ Disk space and documentation:
      - Remove the listed items with these identifiers. ``--category <key>`` removes all items of a category, ``--keep every:10`` keeps every tenth time step of a result instead of the last one only.
    * - ``axqua structures <case-file>``
      - Create the GeoPackage for structures, bridges and culverts with its two empty layers (:ref:`how to draw them <case-bridges>`). An existing file keeps what was drawn.
+   * - ``axqua blender <case-file> <model.blend>``
+     - Read a Blender model and write its objects as the geometry of the case. ``--apply`` enters them in the case file (:ref:`how to prepare the model <case-blender>`).
    * - ``axqua docs``
      - Name the copy of this documentation built on this computer, which *Help* in the plugin opens, and the published address.
 

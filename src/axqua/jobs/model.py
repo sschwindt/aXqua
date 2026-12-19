@@ -148,6 +148,8 @@ class JobKind(str, Enum):
     HYDROLOGY_RUN = "hydrology"
     OPENFOAM_BUILD = "openfoam-build"
     OPENFOAM_RUN = "openfoam-run"
+    OPENFOAM_UNSTEADY_BUILD = "openfoam-unsteady-build"
+    OPENFOAM_UNSTEADY_RUN = "openfoam-unsteady"
     OPENFOAM_SEDIMENT_BUILD = "openfoam-sediment-build"
     OPENFOAM_SEDIMENT_RUN = "openfoam-sediment"
     OPENFOAM_MESH_CONVERGENCE = "openfoam-mesh-convergence"
@@ -356,6 +358,23 @@ class OpenFoamRunOptions(Options):
 
     n_processors: int | None = None
     reconstruct: bool = True
+    to_vtk: bool | None = None
+    check_mesh: bool = True
+    #: ``cpu`` | ``gpu``: replaces ``openfoam.device`` of the case for this job.
+    device: str | None = None
+
+
+@dataclass
+class OpenFoamUnsteadyBuildOptions(Options):
+    """The OpenFOAM model of a hydrograph. Its part is set in ``openfoam.hydrograph_start`` and ``_end``, and
+    it starts from the unsteady 2D result."""
+
+
+@dataclass
+class OpenFoamUnsteadyRunOptions(Options):
+    """The run of a hydrograph through the OpenFOAM model."""
+
+    n_processors: int | None = None
     to_vtk: bool | None = None
     check_mesh: bool = True
     #: ``cpu`` | ``gpu``: replaces ``openfoam.device`` of the case for this job.
@@ -674,6 +693,14 @@ KIND_META: dict[JobKind, KindMeta] = {
         JobKind.OPENFOAM_RUN, "ofrun", "openfoam", "OpenFOAM interFoam run",
         Capability.FREE_SURFACE_3D, "run", OpenFoamRunOptions, SolverRunProgress,
         "case", True),
+    JobKind.OPENFOAM_UNSTEADY_BUILD: KindMeta(
+        JobKind.OPENFOAM_UNSTEADY_BUILD, "ofunstbuild", "openfoam",
+        "Build the OpenFOAM model of a hydrograph", Capability.UNSTEADY3D, "build",
+        OpenFoamUnsteadyBuildOptions, OpenFoamBuildProgress, "case", False),
+    JobKind.OPENFOAM_UNSTEADY_RUN: KindMeta(
+        JobKind.OPENFOAM_UNSTEADY_RUN, "ofunst", "openfoam",
+        "Unsteady (hydrograph) OpenFOAM run", Capability.UNSTEADY3D, "run",
+        OpenFoamUnsteadyRunOptions, SolverRunProgress, "case", True),
     JobKind.OPENFOAM_SEDIMENT_BUILD: KindMeta(
         JobKind.OPENFOAM_SEDIMENT_BUILD, "ofsedbuild", "openfoam",
         "Build the fine sediment case", Capability.MORPHODYNAMICS, "build",
