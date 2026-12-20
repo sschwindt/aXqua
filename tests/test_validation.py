@@ -269,7 +269,7 @@ def test_the_validation_run_starts_where_the_calibration_runs_started(built, mon
     seen = {}
     monkeypatch.setattr(bayescal, "_steady_result", lambda cfg: None)
 
-    def duration(cfg):
+    def duration(cfg, steady_discharge=None):
         seen["q"] = cfg.boundaries.prescribed_flowrate
         return 3400.0
 

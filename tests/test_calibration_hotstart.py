@@ -90,6 +90,35 @@ def test_a_run_lasts_the_residence_time_of_the_reach(cfg):
     assert bayescal.calibration_hotstart_duration(cfg) == pytest.approx(expected + 600.0)
 
 
+def test_a_run_at_a_higher_discharge_has_the_time_to_fill_the_reach(cfg, monkeypatch):
+    """The run of a situation had the water of the steady result over the discharge of
+    the situation, and ended while the reach was still filling (2026-12-20)."""
+    from axqua.config import ValidationSituation
+    from axqua.solvers.telemac import steering
+
+    asked = []
+    monkeypatch.setattr(steering, "write_hotstart_cas", lambda cfg, duration, **k: (
+        asked.append(duration), cfg.model_path("steady2d.cas"))[1])
+    steady = np.ceil(bayescal.HOTSTART_RESIDENCE_TIMES * 10000.0 / 100) * 100
+    for discharge, expected in ((0.02, steady), (0.005, 2 * steady)):
+        bayescal.situation_start(cfg, ValidationSituation(name="other", prescribed_flowrate=discharge),
+                                 "other.cas", "r2d-other.slf")
+        assert asked.pop() == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("discharge, expected", [
+    (2.0, 600.0),                 # 50 s of residence: the 500 s it is judged over, and 60 s
+    (0.1, 1700.0),                # 1,000 s: 1,200 s to settle and 500 s to be judged over
+    (0.075, 2000.0),              # 1,333 s: between the two rules
+    (0.05, 2400.0),               # 2,000 s: the last third is longer than 500 s
+])
+def test_a_short_run_is_judged_after_it_has_settled(cfg, discharge, expected):
+    """The last 500 s of a run on a short reach still covered its filling: 11 of 12
+    calibration runs counted as not settled although their result was final (2026-12-20)."""
+    cfg.boundaries.prescribed_flowrate = discharge
+    assert bayescal.calibration_hotstart_duration(cfg) == pytest.approx(expected)
+
+
 def test_a_given_duration_wins(cfg):
     cfg.calibration.hotstart_duration = 1234.0
     assert bayescal.calibration_hotstart_duration(cfg) == 1234.0

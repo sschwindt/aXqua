@@ -440,7 +440,7 @@ def outflow_top_level(cfg: Config, discharge: float) -> float | None:
     return float(section.stage(discharge)) + float(high)
 
 
-def calibration_hotstart_duration(cfg: Config) -> float:
+def calibration_hotstart_duration(cfg: Config, steady_discharge: float | None = None) -> float:
     """Simulated time [s] of a calibration run that starts from the steady result.
 
     ``calibration.hotstart_duration`` when given. Otherwise the run lasts
@@ -455,6 +455,22 @@ def calibration_hotstart_duration(cfg: Config) -> float:
     twice the water then (Inn KB15 at the smallest energy slope, 2026-11-22), and the
     run settles only once that volume has been exchanged. Before, the volume of the
     steady result alone left 49 of the 150 runs of the KB15 trial unsettled.
+
+    *steady_discharge* is the discharge of the steady result where the run has another
+    one. A run at a higher discharge first has to fill the reach: on the Isar trial
+    case it held 4,220 m3 at 5.3 m3/s against 2,230 m3 in the steady result at
+    2.4 m3/s, and 600 s (the old volume over the new discharge) ended while half of the
+    inflow was still being stored (2026-12-20). The velocity grows with the discharge,
+    so the residence time at the steady discharge is an upper bound of the one at the
+    higher discharge, and it is the one that counts.
+
+    A run is judged over its last third, and over no less than 500 s
+    (:func:`axqua.solvers.telemac.flux_convergence.net_window`). On a short reach those
+    500 s would still cover the filling, so they are added: the twelve calibration runs
+    of the same case ended after 1,200 s with inflow and outflow within 0.5 %, and 11 of
+    them counted as not settled; by the rate at which each of them approached its final
+    volume, all pass after 1,200 to 1,700 s. A reach with 1.2 residence times of 2,000 s
+    or more keeps them as the duration.
     """
     import numpy as np
 
@@ -498,10 +514,13 @@ def calibration_hotstart_duration(cfg: Config) -> float:
     area = 0.5 * np.abs((x[ikle[:, 1]] - x[ikle[:, 0]]) * (y[ikle[:, 2]] - y[ikle[:, 0]])
                         - (x[ikle[:, 2]] - x[ikle[:, 0]]) * (y[ikle[:, 1]] - y[ikle[:, 0]]))
     volume = float((area * h[ikle].mean(axis=1)).sum())
-    residence = volume / discharge
-    settle = float(max(HOTSTART_MIN_DURATION,
-                       np.ceil(HOTSTART_RESIDENCE_TIMES * residence / 100.0) * 100.0))
+    residence = volume / min(discharge, steady_discharge or discharge)
     from axqua.solvers.telemac import outflow_offset
+    from axqua.solvers.telemac.flux_convergence import NET_SHARE, NET_WINDOW
+
+    settle = HOTSTART_RESIDENCE_TIMES * residence
+    settle = max(settle, min(settle, NET_WINDOW / NET_SHARE) + NET_WINDOW)
+    settle = float(max(HOTSTART_MIN_DURATION, np.ceil(settle / 100.0) * 100.0))
 
     if outflow_offset.configured(cfg):
         # the outflow level rises over its ramp first, and the reach settles after it
@@ -1517,7 +1536,7 @@ def situation_start(cfg: Config, situation, name: str, results: str) -> str:
         at_q.boundaries.prescribed_flowrate = (situation.total_flowrate
                                                or cfg.boundaries.prescribed_flowrate)
         duration = (float(situation.duration) if situation.duration
-                    else calibration_hotstart_duration(at_q))
+                    else calibration_hotstart_duration(at_q, case_discharge(cfg)))
         return write_hotstart_cas(cfg, duration, out_name=name,
                                   results_name=results).read_text()
     text = cfg.model_path(cfg.cas_file).read_text()

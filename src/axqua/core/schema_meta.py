@@ -616,7 +616,9 @@ CURATED: dict[str, dict[str, Any]] = {
     "calibration.hotstart_duration": _c(
         "Simulated time of each simulation", "number", "s",
         help="Leave empty to use 1.2 times the residence time of the reach: the "
-             "volume of water in the steady result divided by the discharge. When the "
+             "volume of water in the steady result divided by the discharge. On a "
+             "short reach, 500 s are added, over which aXqua judges whether the run "
+             "has settled. When the "
              "calibration varies the outflow level, the volume of the reach filled to "
              "the highest outflow level of the range, plus the 600 s over which the "
              "level rises."),

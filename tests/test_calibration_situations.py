@@ -77,7 +77,7 @@ def test_a_hotstarted_situation_continues_from_the_steady_result(built, monkeypa
     seen = {}
     monkeypatch.setattr(bayescal, "_steady_result", lambda cfg: None)
 
-    def duration(cfg):
+    def duration(cfg, steady_discharge=None):
         seen["q"] = cfg.boundaries.prescribed_flowrate
         return 3500.0
 
