@@ -109,6 +109,11 @@ def _hydrology(cfg) -> bool:
     return getattr(cfg, "hydrology_mode", False)
 
 
+def _layers(cfg) -> bool:
+    """The unsteady 3D run simulates layers of different temperature (``stratification.enabled``)."""
+    return bool(cfg.stratification.enabled)
+
+
 def _table_calibrates_a_zone(path) -> bool:
     """Whether a roughness table declares a zone the calibration varies.
 
@@ -223,12 +228,14 @@ SPEC = BackendSpec(
             built=lambda cfg: _exists(cfg, cfg.gaia_cas),
             run=lambda cfg: _exists(cfg, cfg.results_slf),
         ),
-        # a tracer of the unsteady 2D run, so it is built and run with it
+        # a tracer of the unsteady run, in 2D or with layers in 3D, so it is built and run with it
         Capability.WATER_TEMPERATURE: CapabilitySpec(
             support=Support.SUPPORTED,
-            configured=lambda cfg: bool(cfg.heat.enabled),
-            built=lambda cfg: _exists(cfg, cfg.unsteady_cas_file),
-            run=lambda cfg: _exists(cfg, cfg.results_unsteady_slf),
+            configured=lambda cfg: bool(cfg.heat.enabled) or _layers(cfg),
+            built=lambda cfg: ((cfg.heat.enabled and _exists(cfg, cfg.unsteady_cas_file))
+                               or (_layers(cfg) and _exists(cfg, UNSTEADY3D_CAS))),
+            run=lambda cfg: ((cfg.heat.enabled and _exists(cfg, cfg.results_unsteady_slf))
+                             or (_layers(cfg) and _exists(cfg, cfg.results3d_unsteady_slf))),
         ),
         Capability.GAIN_LOSE: CapabilitySpec(
             support=Support.SUPPORTED,

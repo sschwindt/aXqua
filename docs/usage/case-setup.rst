@@ -334,7 +334,9 @@ At the liquid boundaries of the model, the user states where water enters and le
    outflow                 bottom outlet   5             discharge
    outflow                 spillway
 
-The turbine and the bottom outlet take 17 m³/s, and the remaining 3 m³/s leave over the spillway. The entry in ``Target flow`` alone does not change an outflow line, because many layers have the discharge of the reach there as a note. Draw each line across the deep water in front of the structure, and leave at least two cells between neighboring lines. A 2D model takes the discharge out over the entire depth; at which height an intake draws the water requires a 3D model.
+The turbine and the bottom outlet take 17 m³/s, and the remaining 3 m³/s leave over the spillway. The entry in ``Target flow`` alone does not change an outflow line, because many layers have the discharge of the reach there as a note. Draw each line across the deep water in front of the structure, and leave at least two cells between neighboring lines. A 2D model takes the discharge out over the entire depth.
+
+The height of an intake matters where the water is layered: a turbine intake near the surface releases warm water, and a bottom outlet cold water. Two more columns of the layer give the height of the opening, ``Intake bottom`` and ``Intake top``, both in m above sea level. An empty cell means down to the bed or up to the surface. Only the simulation of layers of different temperature reads them (:ref:`layers in a lake <hydraulics-layers>`). The opening has to lie above the bed of the model at the line, which the preprocessing checks.
 
 A model in which every line takes a discharge needs ``initialization.water_level`` (:ref:`case-initialization`), because no line holds the level. A line without an entry in ``Target flow`` then takes what the other lines leave of the inflow. For a steady simulation, the outflow lines have to take as much as the inflow lines bring. Otherwise the level rises or falls during the run, and the preprocessing reports how fast.
 

@@ -468,11 +468,23 @@ def build_unsteady_3d_case(cfg: Config, *,
     GAIA when enabled. The 3D horizontal mesh should already be validated (2D
     mesh-convergence) before running this. *out_name* overrides the steering filename
     (default ``<case-name>3d-unsteady.cas``); *data* is an optional pre-read 2D
-    result so several 3D variants share one read of a large results file.
+    result so several 3D variants share one read of a large results file. With
+    ``stratification.enabled`` it is a run with layers of different temperature
+    (:mod:`axqua.solvers.telemac.layers`).
     """
-    from axqua.solvers.telemac import threed
+    from axqua.solvers.telemac import bridges, layers, threed
 
+    layered = bool(cfg.stratification.enabled)
+    if layered:
+        cfg = layers.with_temperature(cfg)
     liquids, inflow, liq, duration, _ = _prepare_forcing(cfg)
+    if layered and data is None:
+        from axqua.core import selafin
+
+        data = selafin.read_slf(cfg.model_path(cfg.results_slf))
+    run = (layers.prepare(cfg, liquids, inflow, duration, data,
+                          other_fortran=bridges.three_d_folder(cfg, cfg.model_dir))
+           if layered else None)
     gaia = steering.write_gaia_cas(cfg, initial_concentration=_first_concentration(inflow))
     setup = threed.build_3d_cas(
         cfg, unsteady=True, liquid_boundaries_file=liq.name, duration=duration,
@@ -480,7 +492,7 @@ def build_unsteady_3d_case(cfg: Config, *,
         out_name=out_name or threed.cas3d_name(cfg, "-unsteady"),
         results3d_name=cfg.results3d_unsteady_slf,
         results2d_name=cfg.results2d_from_3d_unsteady_slf,
-        data=data,
+        data=data, layers=run,
     )
     log.info("unsteady 3D case -> %s (hydrograph %s over %.0f s, %d sigma levels)",
              setup.cas.name, liq.name, duration, setup.n_levels)

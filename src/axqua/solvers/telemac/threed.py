@@ -288,6 +288,15 @@ def _force_levels(vd: VerticalDiscretization, n_levels: int) -> VerticalDiscreti
         f"forced to {n} sigma levels (dz~{dz:.2f} m, dx/dz~{vd.dx / dz:.1f})")
 
 
+#: Horizontal and vertical turbulence model of a run with layers of different temperature, and why.
+LAYER_TURBULENCE = (1, 2, "constant horizontal viscosity; mixing length over the depth, damped "
+                          "where the water is layered")
+#: The keywords that go with it: layered water mixes less (Munk and Anderson 1948), and the horizontal mixing of the tracer is small, because along sloping planes it mixes water of different layers. Checked in a closed reservoir at rest (8 m deep, 10 under 20 deg C, 17 planes, 6 h): with the sigma planes and this model the boundary between the layers spreads with 7.6e-6 m2/s in the last hours, against a viscosity of 7.3e-6 m2/s of the model itself. Fixed horizontal planes spread it three times as fast, and neither the filter for the hydrostatic inconsistency nor more corrections of the advection scheme helped.
+LAYER_MIXING = ["COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES : 0.01",
+                "COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACERS : 1.E-4",
+                "DAMPING FUNCTION : 3"]
+
+
 def build_3d_cas(cfg: Config, results_2d: str | Path | None = None,
                  cas_2d: str | Path | None = None,
                  total_time_factor: float = 4.0,
@@ -306,7 +315,8 @@ def build_3d_cas(cfg: Config, results_2d: str | Path | None = None,
                  graphic_period: int | None = None,
                  graphic_frames: int | None = None,
                  min_depth: float | None = None,
-                 data: dict | None = None) -> ThreeDSetup:
+                 data: dict | None = None,
+                 layers=None) -> ThreeDSetup:
     """Write ``<case-name>3d.cas`` next to the 2D case and return the setup summary.
 
     *results_2d* defaults to ``<model_dir>/<results_slf>`` (the ``initial_run``
@@ -333,7 +343,9 @@ def build_3d_cas(cfg: Config, results_2d: str | Path | None = None,
     many result frames over the run instead of the default 5 (the vertical convergence
     study averages over the second half of each run). *data* is an optional
     pre-read 2D result (``selafin.read_slf``) so several variants can be built from
-    one read of a large results file.
+    one read of a large results file. *layers* (:class:`axqua.solvers.telemac.layers.LayerRun`)
+    makes it a run with layers of different temperature: its planes, its time step and its
+    keywords, hydrostatic and fully implicit.
 
     *hotstart* selects how the 3D run is initialized from the 2D result:
 
@@ -358,6 +370,8 @@ def build_3d_cas(cfg: Config, results_2d: str | Path | None = None,
     if data is None:
         data = selafin.read_slf(results_2d)
     vd = infer_vertical_layers(cfg, data)
+    if layers is not None:
+        n_levels, non_hydrostatic = layers.levels, False
     if n_levels is not None:
         vd = _force_levels(vd, n_levels)
     from types import SimpleNamespace
@@ -367,6 +381,11 @@ def build_3d_cas(cfg: Config, results_2d: str | Path | None = None,
         cfg, model, h_turb, v_turb, turb_reason)
     u_char = characteristic_velocity(cfg, data)
     dt = courant_time_step(vd.dx, vd.dz, u_char)
+    dt_reason = (f"dt = {TARGET_COURANT:g} * min(dx={vd.dx:.2f}, dz={vd.dz:.2f}) / "
+                 f"u~{u_char:.2f} m/s")
+    if layers is not None:
+        h_turb, v_turb, turb_reason = LAYER_TURBULENCE
+        dt, dt_reason = layers.time_step, layers.reason
 
     # duration: for an unsteady run, span the supplied hydrograph *duration* (3D has
     # no DURATION keyword, so convert to a step count at the fixed dt); otherwise a
@@ -380,6 +399,9 @@ def build_3d_cas(cfg: Config, results_2d: str | Path | None = None,
         else:
             total_time = total_time_factor * reach_len / max(u_char, 1e-6)
         n_steps = int(np.clip(round(total_time / dt), 200, 200_000))
+    if layers is not None:
+        graphic_period = max(1, round(layers.write_interval / dt))
+        listing_period = listing_period or graphic_period
     # 3D result writing is expensive; keep only a handful of frames over the spin-up
     graphic = graphic_period or max(1, n_steps // (graphic_frames or 5))
     listing = listing_period or max(1, n_steps // 10)
@@ -426,7 +448,9 @@ def build_3d_cas(cfg: Config, results_2d: str | Path | None = None,
             f"/ INITIAL DEPTH : {vd.depth:.3f}",
         ]
 
-    fortran_folder = bridges.three_d_folder(cfg, model)
+    fortran_folder = layers.fortran if layers is not None else bridges.three_d_folder(cfg, model)
+    # 0.55 damps little. With layers, the small currents that the slope of the planes causes at the shoreline then grow to 1 m/s within two hours in water at rest; with 1 they stay at a few mm/s (made-up reservoir, 2026-12-20)
+    implicit = "0.55" if layers is None else "1.0"
     if cfg.geodata.structures is not None and (model / cfg.geometry_slf).exists():
         culverts.write_file(cfg, bridges.mesh_of(model / cfg.geometry_slf), model)
     pressure = "non-hydrostatic" if non_hydrostatic else "hydrostatic"
@@ -461,18 +485,19 @@ def build_3d_cas(cfg: Config, results_2d: str | Path | None = None,
         "/",
         *hotstart_lines,
         "VARIABLES FOR 2D GRAPHIC PRINTOUTS : 'U,V,H,S,B,F'",
-        "VARIABLES FOR 3D GRAPHIC PRINTOUTS : 'Z,U,V,W,NUX,NUZ'",
+        "VARIABLES FOR 3D GRAPHIC PRINTOUTS : 'Z,U,V,W,NUX,NUZ"
+        + (",TA1'" if layers is not None else "'"),
         "/",
-        "/ VERTICAL MESH (sigma planes: equal slices of the local depth; the",
-        f"/ level count targets dz ~ dx/{TARGET_ASPECT:g} with dx/dz <= {MAX_ASPECT:g})",
+        *(["/ VERTICAL MESH (sigma planes: equal slices of the local depth; the",
+           f"/ level count targets dz ~ dx/{TARGET_ASPECT:g} with dx/dz <= {MAX_ASPECT:g})"]
+          if layers is None else ["/ VERTICAL MESH (sigma planes: equal slices of the local depth)"]),
         f"/ {vd.reason}",
         f"NUMBER OF HORIZONTAL LEVELS : {vd.n_levels}",
         "MESH TRANSFORMATION : 1",
         "/",
         "/ TIME (3D has no DESIRED COURANT NUMBER; the fixed step targets Courant "
-        f"{TARGET_COURANT:g})",
-        f"/ dt = {TARGET_COURANT:g} * min(dx={vd.dx:.2f}, dz={vd.dz:.2f}) / "
-        f"u~{u_char:.2f} m/s",
+        f"{layers.courant if layers is not None else TARGET_COURANT:g})",
+        f"/ {dt_reason}",
         f"TIME STEP : {dt}",
         f"NUMBER OF TIME STEPS : {n_steps}",
         f"GRAPHIC PRINTOUT PERIOD : {graphic}",
@@ -507,8 +532,8 @@ def build_3d_cas(cfg: Config, results_2d: str | Path | None = None,
         "ACCURACY FOR PROPAGATION : 1.E-6",
         "MAXIMUM NUMBER OF ITERATIONS FOR PROPAGATION : 200",
         f"FREE SURFACE GRADIENT COMPATIBILITY : {cfg.hydrodynamics.free_surface_gradient_compat}",
-        "IMPLICITATION FOR DEPTH : 0.55",
-        "IMPLICITATION FOR VELOCITIES : 0.55",
+        f"IMPLICITATION FOR DEPTH : {implicit}",
+        f"IMPLICITATION FOR VELOCITIES : {implicit}",
         "TIDAL FLATS : YES",
         # mass-lumping + flux-controlled negative depths is the robust wetting/drying
         # combination (treatment 2 requires mass-lumping on depth).
@@ -524,6 +549,7 @@ def build_3d_cas(cfg: Config, results_2d: str | Path | None = None,
         f"HORIZONTAL TURBULENCE MODEL : {h_turb}",
         f"VERTICAL TURBULENCE MODEL : {v_turb}",
         *(["MIXING LENGTH MODEL : 3"] if v_turb == 2 else []),
+        *(LAYER_MIXING if layers is not None else []),
         "/",
         "/ FRICTION (the per-node BOTTOM FRICTION of the geometry file holds the ks of",
         "/ each roughness zone and takes precedence; this coefficient is the fallback)",
@@ -543,8 +569,13 @@ def build_3d_cas(cfg: Config, results_2d: str | Path | None = None,
         if hotstart == "continuation" and prof:
             lines.append(f"VELOCITY PROFILES : {prof}")
         if n_liquid:
-            # logarithmic vertical velocity profile on every liquid boundary
-            lines.append("VELOCITY VERTICAL PROFILES : " + ";".join(["2"] * n_liquid))
+            # logarithmic vertical velocity profile on every liquid boundary, except at an outlet with an intake, whose profile is in the generated routine (0)
+            intakes = layers.intakes if layers is not None else ()
+            lines.append("VELOCITY VERTICAL PROFILES : "
+                         + ";".join("0" if k + 1 in intakes else "2" for k in range(n_liquid)))
+
+    if layers is not None:
+        lines += layers.lines
 
     if cfg.morphodynamics.enabled and gaia_cas:
         # GAIA couples to telemac3d the same way as 2D (bedload / suspended load);
@@ -563,7 +594,7 @@ def build_3d_cas(cfg: Config, results_2d: str | Path | None = None,
     return ThreeDSetup(
         cas=path, n_levels=vd.n_levels, dz=vd.dz, dx=vd.dx, depth=vd.depth,
         time_step=dt, n_time_steps=n_steps, h_turbulence=h_turb,
-        v_turbulence=v_turb, courant=TARGET_COURANT,
+        v_turbulence=v_turb, courant=layers.courant if layers is not None else TARGET_COURANT,
         turbulence_reason=turb_reason, layers_reason=vd.reason,
         non_hydrostatic=non_hydrostatic,
     )

@@ -52,6 +52,9 @@ log = logging.getLogger("axqua")
 #: Names of the column that gives an outflow line its own condition (case ignored).
 OUTLET_COLUMNS = ("outlet", "outlet condition", "outlet_condition")
 
+#: Names of the two columns with the lowest and the highest point of an intake [m a.s.l.] (case ignored).
+INTAKE_COLUMNS = ("intake bottom", "intake top")
+
 
 def normalise_condition(value) -> str | None:
     """An outlet condition as written in a layer (``Normal depth``, ``normal_depth``) in the spelling of the case file, or None for an empty cell."""
@@ -277,6 +280,24 @@ def outlet_lines(cfg) -> list[dict]:
         out.append({"condition": condition, "own": given is not None, "name": names[k] if names else None, "geom": geom,
                     "outlet": (condition, k if takes_discharge(condition) else None)})
     return out
+
+
+def intakes(cfg) -> list[dict]:
+    """Per outflow line of the layer: ``{bottom, top, geom}``, the heights [m a.s.l.] between which a turbine, a bottom outlet or a pumping station takes its water (the columns ``Intake bottom`` and ``Intake top``), each None where the cell is empty. An empty list where the layer has neither column. Only a simulation with layers of different temperature reads them: in two dimensions, an outlet takes water from the whole depth."""
+    from axqua.core.geodata import dataset
+
+    if cfg.boundaries.liquid_boundaries is None:
+        return []
+    gdf = dataset(cfg).liquid_boundaries()
+    type_col = _type_column(gdf)
+    columns = [next((c for c in gdf.columns if " ".join(str(c).replace("_", " ").lower().split()) == name), None)
+               for name in INTAKE_COLUMNS]
+    if type_col is None or not any(columns):
+        return []
+    return [{"bottom": None if columns[0] is None else parse_discharge(row[columns[0]]),
+             "top": None if columns[1] is None else parse_discharge(row[columns[1]]), "geom": row.geometry}
+            for _, row in gdf.iterrows()
+            if not _is_internal(row[type_col]) and _normalise_kind(row[type_col]) == "outflow"]
 
 
 def discharge_outlets(cfg) -> list[str]:

@@ -82,6 +82,17 @@ A TELEMAC-3D run of aXqua always starts from the steady TELEMAC-2D result of the
 
 TELEMAC-3D of v9.1 computes only with finite elements, and aXqua writes finite elements for every TELEMAC-3D run. The multilayer finite volumes of the branch of aXqua are described in :ref:`engines-telemac-fv-3d`.
 
+.. _engines-telemac-layers:
+
+**Layers of different temperature.** In a lake or a reservoir, TELEMAC-3D can compute the temperature together with the flow (:ref:`how to use it <hydraulics-layers>`). The temperature is then a tracer that acts on the flow through the density of the water: water is heaviest at 4 °C, and the pressure at a depth follows from the weight of the water above it. aXqua writes these settings for such a run:
+
+* **Fully implicit time steps** (``IMPLICITATION FOR DEPTH`` and ``IMPLICITATION FOR VELOCITIES`` of 1). In a reservoir at rest, a water body with cold water below warm water has to stay at rest. With the value 0.6, false currents of more than 1 m/s developed from the shoreline in a test. With the value 1, the currents stayed below 0.03 m/s everywhere and at 0.0015 m/s on average.
+* **Mixing length with damping** over the depth (``VERTICAL TURBULENCE MODEL : 2``, ``DAMPING FUNCTION : 3``). Turbulence has to lift the heavy water to mix it with the light water. The damping function of Munk and Anderson reduces the mixing accordingly.
+* **Hydrostatic pressure** and 17 planes over the depth (``stratification.levels``).
+* **Time step** from the fastest signal that the mesh has to follow: the flow, the currents of the wind, and the internal waves at the boundary between the warm and the cold water.
+
+Two routines that aXqua generates add the heat that enters at the surface and the light that warms the water below it, with the same equations as the 2D simulation, and the height from which an outlet takes its water. TELEMAC compiles them at the start of the run.
+
 .. _engines-telemac-fv-extensions:
 
 Finite volumes (FV) extensions

@@ -252,17 +252,33 @@ class TelemacBackend(BaseBackend):
                       run: bool = True, calibrated_heat: bool = False, **_ignored):
         """The hydrograph run. In 2D the case is written first, from the case file as it is now, so the run continues from the steady result and a changed hydrograph needs no new mesh; the 3D case is the one of the build-3d job. With *run* false the 2D case is written and not started."""
         if mode_3d:
-            if cfg.heat.enabled:
-                raise errors.ConfigError(
-                    "the water temperature is simulated with TELEMAC-2D only",
-                    subject="heat.enabled", remedy="Run the unsteady case in 2D.")
-            if not run:
-                return None
             from axqua.solvers.telemac.threed import UNSTEADY3D_CAS, three_d_case
 
-            return self._launch(three_d_case(cfg, prepare=False), ctx=ctx,
-                                cas_file=UNSTEADY3D_CAS, ncsize=ncsize,
-                                solver="telemac3d", name="telemac-unsteady")
+            if cfg.stratification.enabled:
+                # written here as in 2D, so that a changed weather or inflow table needs no other job
+                from axqua.solvers.telemac.unsteady import build_unsteady_3d_case
+
+                try:
+                    build_unsteady_3d_case(three_d_case(cfg), out_name=UNSTEADY3D_CAS)
+                except ValueError as exc:                # no hydrograph
+                    raise errors.ConfigError(
+                        str(exc), subject="boundaries.inflow",
+                        remedy="Check the table named in boundaries.inflow.") from exc
+            elif cfg.heat.enabled:
+                raise errors.ConfigError(
+                    "the water temperature needs the layers of the 3D simulation",
+                    subject="stratification.enabled",
+                    remedy="Switch stratification.enabled on, or run the unsteady case in 2D.")
+            if not run:
+                return None
+
+            c3 = three_d_case(cfg, prepare=False)
+            proc = self._launch(c3, ctx=ctx, cas_file=UNSTEADY3D_CAS, ncsize=ncsize,
+                                solver="telemac3d", name="telemac-unsteady",
+                                duration=self._three_d_duration(c3, UNSTEADY3D_CAS))
+            if cfg.stratification.enabled:
+                self._evaluate_layers(c3, UNSTEADY3D_CAS, ctx)
+            return proc
         from axqua import bayescal
         from axqua.solvers.telemac.unsteady import build_unsteady_case
 
@@ -308,6 +324,21 @@ class TelemacBackend(BaseBackend):
             if found["figure"] is not None:
                 ctx.record("Water temperature - comparison with the loggers", found["figure"],
                            kind="file")
+
+    @staticmethod
+    def _evaluate_layers(cfg, cas_name: str, ctx: Any) -> None:
+        """Write the temperatures over the depth and at the outlets; a failure is a warning, never a failed run."""
+        from axqua.solvers.telemac import layers_results
+
+        try:
+            found = layers_results.evaluate(cfg, cas_name)
+        except Exception as exc:  # noqa: BLE001 - the simulation itself is fine
+            log.warning("the layers of different temperature were not evaluated: %s", exc)
+            return
+        if ctx is not None:
+            for path in sorted(found["folder"].iterdir()):
+                ctx.record(f"Temperature layers - {path.name}", path,
+                           kind="table" if path.suffix == ".csv" else "file")
 
     def _launch(self, cfg, *, ctx: Any, cas_file: str, ncsize: int | None,
                 solver: str | None, name: str, duration: float | None = None):

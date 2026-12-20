@@ -36,11 +36,11 @@ from axqua.config import Config, outlet_level
 # The liquid-boundary readers are shared with the OpenFOAM backend, so they
 # live in the core; re-exported here because this module published them.
 from axqua.core.boundaries import (  # noqa: F401
-    HYDROLOGY_OUTLETS, _flow_column, _is_internal, _normalise_kind, _type_column,
+    HYDROLOGY_OUTLETS, _flow_column, _is_internal, _normalise_kind, _type_column, intakes,
     line_condition, line_conditions, line_names, liquid_line_details, liquid_lines,
     outlet_lines, parse_discharge, takes_discharge,
 )
-from axqua.core.errors import ConfigError
+from axqua.core.errors import ConfigError, GeodataError
 from axqua.solvers.telemac.mesh import Mesh, _anisotropic_enabled
 
 log = logging.getLogger("axqua")
@@ -65,6 +65,8 @@ MIN_BOUNDARY_NODES = 4
 # region reader checks each node against the vertex list (INPOLY), and the .cas
 # must carry MAXIMUM NUMBER OF POINTS FOR SOURCES REGIONS >= this
 MAX_REGION_VERTICES = 16
+# an intake without a lowest or a highest point reaches that far [m a.s.l.]
+OPEN_HEIGHT = 1.0e5
 
 
 @dataclass
@@ -78,6 +80,8 @@ class LiquidBoundary:
     condition: str | None = None
     # the name of the line (column Name of the layer), which ties it to its columns in the hydrograph table
     name: str | None = None
+    # lowest and highest point of the intake [m a.s.l.] of an outflow line that takes a discharge (core.boundaries.intakes); None -> the whole depth
+    intake: tuple[float, float] | None = None
     # the contour nodes of the boundary (0-based), known right after a build; not serialized (a hydrology outlet reads its own section through them)
     nodes: tuple = field(default=(), compare=False, repr=False)
 
@@ -123,7 +127,8 @@ def dump_liquid_boundaries(liquids: list["LiquidBoundary"], path: str | Path) ->
     path.write_text(json.dumps(
         [{"index": lb.index, "kind": lb.kind, "n_nodes": lb.n_nodes,
           "discharge": lb.discharge, "condition": lb.condition,
-          **({"name": lb.name} if lb.name else {})} for lb in liquids],
+          **({"name": lb.name} if lb.name else {}),
+          **({"intake": list(lb.intake)} if lb.intake else {})} for lb in liquids],
         indent=2) + "\n")
     return path
 
@@ -138,7 +143,9 @@ def load_liquid_boundaries(path: str | Path) -> list["LiquidBoundary"]:
                            discharge=(None if d.get("discharge") is None
                                       else float(d["discharge"])),
                            condition=d.get("condition") or None,
-                           name=d.get("name") or None) for d in data]
+                           name=d.get("name") or None,
+                           intake=tuple(map(float, d["intake"])) if d.get("intake") else None)
+            for d in data]
 
 
 def discharge_takers(cfg: Config, liquids: list["LiquidBoundary"]) -> tuple[int, ...]:
@@ -795,6 +802,38 @@ def _assign_line_names(cfg: Config, mesh: Mesh, liquids: list[LiquidBoundary],
         lb.name = min(same, key=lambda d: d["geom"].distance(centroid))["name"]
 
 
+def _assign_intakes(cfg: Config, mesh: Mesh, liquids: list[LiquidBoundary],
+                    node_map: dict[int, list[int]]) -> None:
+    """Give each outflow boundary that takes a discharge the height of the intake of its line, matched like its discharge. One empty cell of the two leaves that side open."""
+    import numpy as np
+    from shapely.geometry import Point
+
+    lines = intakes(cfg)
+    if not any(d["bottom"] is not None or d["top"] is not None for d in lines):
+        return
+    for lb in liquids:
+        nds = node_map.get(lb.index)
+        if lb.kind != "outflow" or not nds:
+            continue
+        centroid = Point(float(np.mean([mesh.x[i] for i in nds])), float(np.mean([mesh.y[i] for i in nds])))
+        own = min(lines, key=lambda d: d["geom"].distance(centroid))
+        if own["bottom"] is None and own["top"] is None:
+            continue
+        name = lb.name or f"outflow line {lb.index}"
+        if not takes_discharge(line_condition(cfg, lb)):
+            log.warning("  %s has the height of an intake, which is read only for an outflow line that takes a discharge (the word discharge in the column Outlet)", name)
+            continue
+        low = -OPEN_HEIGHT if own["bottom"] is None else own["bottom"]
+        high = OPEN_HEIGHT if own["top"] is None else own["top"]
+        bed = float(min(mesh.bottom[i] for i in nds)) if getattr(mesh, "bottom", None) is not None else -OPEN_HEIGHT
+        if high <= low or high <= bed:
+            raise GeodataError(
+                f"the intake of {name} reaches from {low:g} to {high:g} m" + (f", and the bed there lies at {bed:.2f} m" if high > low else ""),
+                subject="boundaries.liquid_boundaries",
+                remedy="Enter the lowest and the highest point of the opening in m above sea level in the columns Intake bottom and Intake top. The opening has to lie above the bed of the model.")
+        lb.intake = (low, high)
+
+
 def classify_nodes(cfg: Config, mesh: Mesh) -> tuple[list[str], list[LiquidBoundary]]:
     """Classify contour nodes; return per-node kind list and liquid boundaries.
 
@@ -855,6 +894,7 @@ def classify_nodes(cfg: Config, mesh: Mesh) -> tuple[list[str], list[LiquidBound
     _assign_line_conditions(cfg, mesh, liquids, node_map)
     _assign_outlet_discharges(cfg, mesh, liquids, node_map)
     _assign_line_names(cfg, mesh, liquids, node_map)
+    _assign_intakes(cfg, mesh, liquids, node_map)
     _warn_node_balance(liquids, mesh, node_map, hydrology=hydrology)
     return kinds, liquids
 
@@ -868,7 +908,8 @@ def write_cli(cfg: Config, mesh: Mesh) -> tuple[Path, list[LiquidBoundary]]:
 
     # The tracer code (LITBOR, GAIA's LICBOR) matters only where TELEMAC carries tracers, which here are GAIA's suspended classes and the water temperature: a prescribed value at an inflow (5), a free one at an outflow (4). With a wall (2) there, suspended sediment could not leave the model. Without tracers the column stays 2, as every case had it.
     tracer = ({"wall": 2, "inflow": 5, "outflow": 4}
-              if cfg.morphodynamics.suspended_classes or cfg.heat.enabled else {})
+              if (cfg.morphodynamics.suspended_classes or cfg.heat.enabled
+                  or cfg.stratification.enabled) else {})
     rows = []
     for rank, (node, kind) in enumerate(zip(mesh.boundary_nodes, kinds), start=1):
         c = own_code.get(int(node), code[kind]) if kind == "outflow" else code[kind]
@@ -884,10 +925,24 @@ def write_cli(cfg: Config, mesh: Mesh) -> tuple[Path, list[LiquidBoundary]]:
     return path, liquids
 
 
+def row_kind(line: str) -> str:
+    """``"wall"``, ``"inflow"`` or ``"outflow"`` for a row of a ``.cli``.
+
+    The remark that :func:`write_cli` ends a row with says it. The codes alone do not: an outlet that takes a given discharge (the turbine of a dam) has the code of an inflow, 4 5 5, because TELEMAC prescribes a discharge on both. A file without remarks is read by its codes, as it was before such outlets existed.
+    """
+    codes, _, remark = line.partition("#")
+    tokens = codes.split()
+    if len(tokens) < 2 or tokens[0] == "2":
+        return "wall"
+    if remark.split()[:1] in (["inflow"], ["outflow"]):
+        return remark.split()[0]
+    return "inflow" if tokens[1] in ("5", "6") else "outflow"
+
+
 def mend_tracer_codes(path: str | Path) -> int:
     """Give the liquid rows of a ``.cli`` the tracer codes that transported tracers need; returns how many rows changed.
 
-    :func:`write_cli` writes them only where the case had tracers when it was built, and the hydrograph run reuses the file of the build: a case built without GAIA's suspended classes or the water temperature, and switched to one afterwards, kept the code of a wall (2) at its inflow, so TELEMAC let no sediment in and none out, without a message. An inflow row (prescribed velocity or discharge, LIUBOR 5 or 6) gets 5, every other liquid row 4; walls (2 2 2) keep theirs.
+    :func:`write_cli` writes them only where the case had tracers when it was built, and the hydrograph run reuses the file of the build: a case built without GAIA's suspended classes or the water temperature, and switched to one afterwards, kept the code of a wall (2) at its inflow, so TELEMAC let no sediment in and none out, without a message. An inflow row gets 5 and an outflow row 4 (:func:`row_kind`); walls (2 2 2) keep theirs.
     """
     path = Path(path)
     rows, changed = [], 0
@@ -895,7 +950,7 @@ def mend_tracer_codes(path: str | Path) -> int:
         parts = line.split("#", 1)
         tokens = parts[0].split()
         if len(tokens) >= 13 and tokens[:3] != ["2", "2", "2"]:
-            want = "5" if tokens[1] in ("5", "6") else "4"
+            want = "5" if row_kind(line) == "inflow" else "4"
             if tokens[7] != want:
                 # the 8th column is LITBOR; rewrite it in place and keep the rest of the row
                 fields = parts[0].split(" ")
@@ -927,8 +982,8 @@ def liquid_boundary_hops(geometry: str | Path, cli: str | Path):
     precision), the number of mesh edges on the shortest path from the node to a node
     of an inflow or outflow line of *cli* (0 on the line, -1 where no liquid boundary
     is reachable), and ``"inflow"`` or ``"outflow"`` for the boundary that is nearest.
-    A node of the ``.cli`` is liquid when its depth code is not a wall (2); it is an
-    inflow when it prescribes the velocity or the discharge (code 5 or 6).
+    A node of the ``.cli`` is liquid when its depth code is not a wall (2);
+    :func:`row_kind` tells an inflow from an outflow.
     """
     from collections import deque
 
@@ -946,11 +1001,11 @@ def liquid_boundary_hops(geometry: str | Path, cli: str | Path):
         cols = line.split("#")[0].split()
         if len(cols) < 12:
             continue
-        lih, liu, node = int(cols[0]), int(cols[1]), int(cols[11]) - 1
+        lih, node = int(cols[0]), int(cols[11]) - 1
         if lih == 2 or not 0 <= node < n or hops[node] == 0:
             continue
         hops[node] = 0
-        kind[node] = "inflow" if liu in (5, 6) else "outflow"
+        kind[node] = row_kind(line)
         queue.append(node)
     ikle = np.asarray(geo["ikle"], dtype=int)
     neighbors: list[set] = [set() for _ in range(n)]

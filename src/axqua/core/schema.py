@@ -73,6 +73,7 @@ BLOCK_LAYER: dict[str, Layer] = {
     # asked for it as a mode of TELEMAC only
     "hydrology": Layer.TELEMAC,
     "heat": Layer.TELEMAC,         # a tracer with WAQTEL's thermal process
+    "stratification": Layer.TELEMAC,  # the unsteady TELEMAC-3D run of a lake or a reservoir
     "initialization": Layer.TELEMAC,
     "telemac": Layer.TELEMAC,
     "openfoam": Layer.OPENFOAM,

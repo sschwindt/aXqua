@@ -61,6 +61,7 @@ BLOCKS: tuple[tuple[str, str, str], ...] = (
     ("fine_sediment", "Fine sediment over a fixed bed", "case-morphodynamics"),
     ("dem_of_difference", "DEM of difference", "case-morphodynamics"),
     ("heat", "Water temperature", "case-hydraulics"),
+    ("stratification", "Layers of different temperature", "case-hydraulics"),
     ("telemac", "TELEMAC", "case-hydraulics"),
     ("openfoam", "OpenFOAM", "case-hydraulics"),
     ("structures", "Structures", "case-geodata"),
@@ -148,6 +149,13 @@ HEAT_INFO = (
     "hydrograph of the page Liquid boundaries then needs dates and a temperature column "
     "for every inflow line. The weather table needs the air temperature, the humidity "
     "and the global radiation of a station near the reach.")
+LAYERS_INFO = (
+    "In summer, the warm water of a lake or a reservoir stays above the cold water, because it "
+    "is lighter. An inflow of cold water then sinks below the surface, and an outlet takes water "
+    "from its own height. The unsteady TELEMAC-3D simulation computes these layers. It uses "
+    "the weather and the light of the page Water temperature, also when the 2D simulation of "
+    "the temperature is off, and the discharge and the temperature of the inflow from the page "
+    "Liquid boundaries. Run the steady 2D simulation first.")
 SHADE_INFO = (
     "Trees, valley sides and buildings keep the direct sun from the water, and part of "
     "the sky as well. On the Sarine, the shade reduced the error of a thermal model by "
@@ -190,7 +198,8 @@ PAGES: tuple[tuple[str, str, str, tuple[tuple[str, str, str], ...]], ...] = (
         ("heat/bed and groundwater", "Water temperature: bed and groundwater",
          BED_HEAT_INFO),
         ("heat/measurements and calibration",
-         "Water temperature: measurements and calibration", HEAT_CALIBRATION_INFO))),
+         "Water temperature: measurements and calibration", HEAT_CALIBRATION_INFO),
+        ("stratification", "Layers of different temperature (TELEMAC-3D)", LAYERS_INFO))),
     ("hydrology", "Hydrology", "case-hydrology", (
         ("hydrology/rain", "Rain", RAIN_INFO),
         ("hydrology/infiltration", "Infiltration (Green-Ampt)", INFILTRATION_INFO),
@@ -281,17 +290,23 @@ REQUIRED_UNLESS: dict[str, list[dict[str, Any]]] = {
 
 #: The water temperature is switched off.
 _HEAT_OFF = {"key": "heat.enabled", "in": [False]}
-#: Neither the 2D simulation nor OpenFOAM computes the water temperature.
-_NO_TEMPERATURE = {"all": [_HEAT_OFF, {"key": "openfoam.temperature", "in": [False]}]}
+#: No simulation computes the water temperature: not in 2D, not with OpenFOAM, not with TELEMAC-3D.
+_NO_TEMPERATURE = {"all": [_HEAT_OFF, {"key": "openfoam.temperature", "in": [False]},
+                           {"key": "stratification.enabled", "in": [False]}]}
+#: Neither of the two simulations in three dimensions computes it.
+_NO_3D_TEMPERATURE = {"all": [{"key": "openfoam.temperature", "in": [False]},
+                              {"key": "stratification.enabled", "in": [False]}]}
+#: The layers of different temperature are switched off.
+_LAYERS_OFF = {"key": "stratification.enabled", "in": [False]}
 #: The settings of the water temperature that the simulation in three dimensions uses as well.
 _HEAT_SHARED = (
     "weather", "weather_utc_offset", "inflow_utc_offset", "wind_height", "albedo",
     "emissivity", "wind_factor", "surface_model", "shade_distance", "shade_resolution",
     "shade_sectors", "initial_temperature", "forcing_step", "observations",
-    "observation_points", "observations_utc_offset")
+    "observation_points", "observations_utc_offset", "min_depth")
 #: The settings of the water temperature that only the switch of the 2D simulation governs.
 _HEAT_SETTINGS = (
-    "min_depth", "bed_exchange", "groundwater_from_river", "statistics_from",
+    "bed_exchange", "groundwater_from_river", "statistics_from",
     "observation_error", "model_error", "prior_samples", "calibrate", "sets_per_run")
 
 #: Entries that have no effect while a condition holds, which a form grays out:
@@ -311,8 +326,11 @@ DISABLED_WHEN: dict[str, list[dict[str, Any]]] = {
     # the river's (the hours of whose mean then count)
     **{f"heat.{name}": [_HEAT_OFF] for name in _HEAT_SETTINGS},
     **{f"heat.{name}": [_NO_TEMPERATURE] for name in _HEAT_SHARED},
-    **{f"heat.{name}": [{"key": "openfoam.temperature", "in": [False]}]
+    **{f"heat.{name}": [_NO_3D_TEMPERATURE]
        for name in ("surface_light_share", "light_extinction")},
+    **{f"stratification.{name}": [_LAYERS_OFF]
+       for name in ("start_profile", "levels", "wind", "time_step", "write_interval")},
+    "stratification.wind_min_depth": [_LAYERS_OFF, {"key": "stratification.wind", "in": [False]}],
     **{f"heat.{name}": [_HEAT_OFF, {"key": "heat.bed_exchange", "in": [False]}]
        for name in ("bed_thickness", "bed_density", "bed_heat_capacity", "bed_diffusivity",
                     "bed_deep_temperature", "bed_initial_temperature")},
@@ -337,7 +355,8 @@ REQUIRED_WHEN: dict[str, list[dict[str, Any]]] = {
          "in": [c for c in RIVER_OUTLETS if outlet_level(c) == "fixed"]},
         _HYDROLOGY_LEVEL],
     "initialization.water_level": [{"key": "boundaries.outflow_condition", "in": [c for c in RIVER_OUTLETS if takes_discharge(c)]}],
-    "boundaries.inflow": [{"key": "hydrodynamics.regime", "in": ["unsteady"]}],
+    "boundaries.inflow": [{"key": "hydrodynamics.regime", "in": ["unsteady"]},
+                          {"key": "stratification.enabled", "in": [True]}],
     "gain_lose.zone": [{"key": "gain_lose.enabled", "in": [True]}],
     "geodata.dem_target": [{"key": "dem_of_difference.enabled", "in": [True]}],
     "morphodynamics.sediment_classes": [{"key": "morphodynamics.enabled", "in": [True]}],
@@ -514,6 +533,25 @@ CURATED: dict[str, dict[str, Any]] = {
     "fine_sediment.layer_thickness": _c("Thickness of the bed layer", "number", "m"),
     "fine_sediment.porosity": _c("Pore share of the bed layer", "number", "-"),
     "fine_sediment.initial_fraction": _c("Share of fines at the start", "number", "-"),
+    "stratification.enabled": _c("Simulate layers of different temperature in 3D", "bool"),
+    "stratification.start_profile": _c(
+        "Water temperature over the depth at the start", "table",
+        help="A table with the columns elevation (m above sea level) and temperature (deg C), as "
+             "a chain of loggers or a probe measures them at the deepest place. Leave empty for "
+             "the same temperature everywhere."),
+    "stratification.levels": _c(
+        "Number of planes over the depth", "int",
+        help="More planes resolve the step between the warm and the cold water better and take "
+             "longer to compute."),
+    "stratification.wind": _c(
+        "Let the wind drive the water", "bool",
+        help="Uses the wind speed and the wind direction of the weather table."),
+    "stratification.wind_min_depth": _c("Water depth from which the wind acts", "number", "m",
+                                        advanced=True),
+    "stratification.time_step": _c(
+        "Time step", "number", "s", advanced=True,
+        help="Leave empty to let aXqua choose it from the mesh, the flow, the wind and the layers."),
+    "stratification.write_interval": _c("Time between two results", "number", "s"),
     "heat.enabled": _c("Simulate the water temperature in the unsteady run", "bool"),
     "heat.weather": _c(
         "Weather series", "table",

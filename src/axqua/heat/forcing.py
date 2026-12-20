@@ -32,6 +32,7 @@ NAMES: dict[str, tuple[str, ...]] = {
     "e_hpa": ("vaporpressure", "vapourpressure", "ea", "pva200s0", "pva200h0"),
     "radiation": ("globalradiation", "shortwaveradiation", "solarradiation", "radiation", "gre000z0", "gre000h0", "gs10"),
     "wind": ("windspeed", "windspeed10m", "wind", "fkl010z0", "fkl010h0", "ff10", "ff"),
+    "wind_from": ("winddirection", "winddirection10m", "winddir", "dkl010z0", "dkl010h0", "dd10", "dd"),
     "pressure": ("pressure", "surfacepressure", "airpressure", "prestas0", "prestah0", "pp10"),
     "cloud": ("cloudcover", "cloudiness", "nebulosity", "vn", "nto000d0"),
 }
@@ -285,6 +286,26 @@ def river_mean(seconds, temperature, grid, window: float) -> np.ndarray:
     low = np.where(early, s[0], t - window)
     high = np.where(early, min(s[0] + window, s[-1]), t)
     return (integral(high) - integral(low)) / (high - low)
+
+
+def wind_components(weather: Weather, *, start: float, duration: float, height: float = 10.0,
+                    step: float = 600.0) -> pd.DataFrame | None:
+    """The wind 10 m above the ground as what drives a current: ``time_s`` from the start of the run and the speeds ``wind_x`` (to the east) and ``wind_y`` (to the north) [m/s].
+
+    The table gives the direction the wind blows *from*, in degrees clockwise from north, as weather services do. The components are interpolated and not the direction, which jumps at north. None for a table without the speed or the direction.
+    """
+    if not (weather.has("wind") and weather.has("wind_from")):
+        return None
+    speed = np.maximum(weather.values["wind"], 0.0) / fluxes.wind_at_2m(1.0, 10.0)
+    speed = fluxes.wind_at_2m(speed, height)
+    direction = np.radians(weather.values["wind_from"])
+    # a calm has no direction (weather services leave it empty or write 0)
+    direction = np.where(speed < 0.05, 0.0, direction)
+    grid = np.linspace(0.0, duration, max(int(np.ceil(duration / step)), 1) + 1)
+    return pd.DataFrame({
+        "time_s": grid,
+        "wind_x": fill(weather.seconds, -speed * np.sin(direction), start + grid),
+        "wind_y": fill(weather.seconds, -speed * np.cos(direction), start + grid)})
 
 
 def write(frame: pd.DataFrame, path: str | Path) -> Path:

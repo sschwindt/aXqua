@@ -127,7 +127,7 @@ A **hotstart** is a simulation that continues from the final state of a previous
 
 **Steady hotstart.** When the dry run has reached a steady state, aXqua writes the steering file ``hotstart2d.cas`` next to the model. It continues from the result of the dry run with unchanged boundary conditions. The calibration uses this file: each of its many runs changes a parameter slightly and starts from the steady state (:doc:`calibration-validation`).
 
-**Unsteady hotstart (varying discharge).** To simulate a flood wave, enter a discharge time series under ``boundaries.inflow`` (:ref:`case-boundaries`) and repeat the preprocessing. aXqua then additionally writes the steering file ``unsteady2d.cas``. The unsteady run starts from the steady result, so that the reach is filled when the flood wave arrives, and writes its own result ``r2d-unsteady.slf``. Submitting the run writes ``unsteady2d.cas`` again from the case file: a time series that was changed later needs no new mesh, and changes made in the steering file by hand are replaced. Run the steady simulation first; aXqua refuses a steady result that is missing, belongs to an earlier mesh or was overwritten by an unsteady run. The steady discharge of the case (``boundaries.prescribed_flowrate``) should therefore equal the first value of the time series. Start the run with *Submit* on the *Unsteady 2D* tab, where the option *Run in 3D* selects the 3D model, or in a terminal:
+**Unsteady hotstart (varying discharge).** To simulate a flood wave, enter a discharge time series under ``boundaries.inflow`` (:ref:`case-boundaries`) and repeat the preprocessing. aXqua then additionally writes the steering file ``unsteady2d.cas``. The unsteady run starts from the steady result, so that the reach is filled when the flood wave arrives, and writes its own result ``r2d-unsteady.slf``. Submitting the run writes ``unsteady2d.cas`` again from the case file: a time series that was changed later needs no new mesh, and changes made in the steering file by hand are replaced. Run the steady simulation first; aXqua refuses a steady result that is missing, belongs to an earlier mesh or was overwritten by an unsteady run. The steady discharge of the case (``boundaries.prescribed_flowrate``) should therefore equal the first value of the time series. Start the run with *Submit* in the box *Unsteady 2D* or, for the 3D model, in the box *Unsteady 3D*, or in a terminal:
 
 .. code-block:: text
 
@@ -205,6 +205,46 @@ The temperature does not act on the flow in this model. One run can therefore co
 .. note::
 
    The validation of a calibrated temperature in a second period is not yet available in the plugin.
+
+.. _hydraulics-layers:
+
+**Layers of different temperature in a lake or a reservoir.** In summer, the sun heats the upper meters of a lake. Warm water is lighter than cold water and stays above it, and the wind mixes it only down to a certain depth. This layering decides where an inflow goes and what an outlet releases: cold river water sinks below the warm water and flows along the bed, the intake of a turbine releases warm or cold water depending on its height, and the water at the bed stays without contact to the air for weeks. A 2D model has one temperature over the depth and cannot show any of it. The unsteady TELEMAC-3D simulation can, when ``stratification.enabled`` is switched on. The temperature then acts on the flow through the density of the water.
+
+The steps are:
+
+#. Set up the lake with a level water surface at the start (:ref:`case-initialization`) and run the steady 2D simulation.
+#. Give the inflow table (``boundaries.inflow``) dates, the discharge and the temperature of every inflow line. A constant discharge is sufficient.
+#. Open the case settings, page *Hydraulic simulation*, frame *Layers of different temperature (TELEMAC-3D)*, and tick *Simulate layers of different temperature in 3D*.
+#. Select the weather series in the frame *Water temperature: weather*. It is the same table as for a river (air temperature, humidity and global radiation) and needs the wind speed and the wind direction as well, because the wind drives the currents of a lake. The direction is the one the wind comes from, in degrees clockwise from north, as weather services give it. The switch of the 2D simulation of the temperature (``heat.enabled``) can stay off.
+#. Enter how fast the light fades in the water (``heat.light_extinction``): approximately 0.2 per meter in a clear lake, and 3 and more in turbid water. If you have measured the Secchi depth, divide 1.7 by it.
+#. Enter the temperatures at the start (``stratification.start_profile``): a table with the columns ``elevation`` (m above sea level) and ``temperature`` (°C), one row per reading. A chain of loggers or a probe that is let down from a boat at the deepest place measures them. Without this table, the water starts with one temperature, and the layers of a season do not form within a run of a few days.
+#. Where an outlet draws its water from a certain height, enter the height of its opening in the layer of the liquid boundaries (:ref:`outlets of a dam <case-discharge-outlets>`).
+#. Click *Submit* in the box *Unsteady 3D*, or run in a terminal:
+
+.. code-block:: text
+
+   axqua submit <case-file> --kind unsteady --option mode_3d=true
+
+The job writes the steering file ``unsteady3d.cas`` from the case settings and runs it. The 3D result ``r3d-unsteady.slf`` contains the temperature and the velocity on every plane at every saved time (``stratification.write_interval``). The folder ``axqua-case/postprocessing/temperature-layers/`` contains the evaluation:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - File
+     - Content
+   * - ``layers.png``
+     - The temperature over height and time at the deepest place, and the temperatures of the surface, of the bed and of the water at every outlet over time.
+   * - ``layers.csv``, ``profiles.csv``
+     - The same numbers as tables, with the height of the boundary between the warm and the cold water and the mean temperature of the whole lake.
+   * - ``outlets.csv``
+     - Discharge and temperature of the water at every inflow and outflow line.
+   * - ``heat-budget.csv``
+     - The energy that came through the water surface since the start, from the sun, the longwave radiation, the evaporation and the air.
+
+.. note::
+
+   Sediment, the exchange with a porous body and the exchange of heat with the bed are not yet available together with the layers.
 
 .. _help-hydraulics-openfoam:
 

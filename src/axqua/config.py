@@ -2017,6 +2017,49 @@ class Heat:
             raise ValueError("heat.shade_sectors must be at least 8")
 
 
+
+@dataclass
+class Stratification:
+    """Layers of different temperature in a lake or a reservoir: the unsteady TELEMAC-3D run with the temperature as a property that acts on the flow.
+
+    Warm water is lighter than cold water and stays above it. The run (:mod:`axqua.solvers.telemac.layers`) takes the discharge and the temperature of the inflow lines from ``boundaries.inflow`` and the weather, the light in the water and the shade from the block ``heat``, whether or not ``heat.enabled`` simulates the temperature in two dimensions as well. Without ``heat.weather`` the water exchanges no heat with the air.
+    """
+
+    # Simulate the layers in the unsteady TELEMAC-3D run.
+    enabled: bool = False
+    # Water temperature over the depth at the start: a table of elevation [m a.s.l.] and
+    # temperature [deg C]. Leave empty for the same temperature everywhere
+    # (heat.initial_temperature).
+    start_profile: Path | None = None
+    # Number of planes of the mesh between the bed and the water surface.
+    levels: int = 17
+    # Let the wind of the weather table drive the water (it needs its direction).
+    wind: bool = True
+    # The wind acts on water deeper than this [m].
+    wind_min_depth: float = 1.0
+    # Time step [s]. Leave empty to let aXqua choose it from the mesh and the layers.
+    time_step: float | None = None
+    # Time between two results [s].
+    write_interval: float = 3600.0
+
+    def validate(self) -> None:
+        if not self.enabled:
+            return
+        if self.start_profile is not None and not Path(self.start_profile).exists():
+            raise FileNotFoundError("stratification.start_profile set but not found: "
+                                    f"{self.start_profile}")
+        if not 5 <= int(self.levels) <= 60:
+            raise ValueError("stratification.levels is a number of planes from 5 to 60, got "
+                             f"{self.levels!r}")
+        for name in ("wind_min_depth", "write_interval"):
+            if not float(getattr(self, name)) > 0.0:
+                raise ValueError(f"stratification.{name} must be larger than 0, got "
+                                 f"{getattr(self, name)!r}")
+        if self.time_step is not None and not float(self.time_step) > 0.0:
+            raise ValueError("stratification.time_step must be larger than 0, got "
+                             f"{self.time_step!r}")
+
+
 @dataclass
 class DemOfDifference:
     """DEM-of-Difference (DoD) computation with a minimum level of detection (LoD).
@@ -2879,6 +2922,8 @@ class Config:
     # fine sediment over a bed that stays in place (optional; off by default)
     fine_sediment: FineSediment = field(default_factory=FineSediment)
     heat: Heat = field(default_factory=Heat)
+    # layers of different temperature in a lake or a reservoir, in three dimensions (optional; off by default)
+    stratification: Stratification = field(default_factory=Stratification)
     # rainfall-runoff over a catchment, the hydrology mode (optional; off by default)
     hydrology: Hydrology = field(default_factory=Hydrology)
     postproc: PostProcessing = field(default_factory=PostProcessing)
@@ -3089,6 +3134,8 @@ class Config:
             ("hydrology", self._check_hydrology),
             ("heat", self.heat.validate),
             ("heat", self._check_heat),
+            ("stratification", self.stratification.validate),
+            ("stratification", self._check_stratification),
             ("machine", self.postproc.environment.validate),
             ("postproc", self.postproc.validate),
             ("initialization", self.initialization.validate),
@@ -3213,6 +3260,24 @@ class Config:
             raise ValueError("heat.groundwater_temperature is required by the exchange with "
                              "a porous body (gain_lose): the temperature of the water that "
                              "returns to the surface, or set heat.groundwater_from_river")
+
+    def _check_stratification(self) -> None:
+        """What a run with layers of different temperature cannot be combined with, and what it needs besides its own block."""
+        if not self.stratification.enabled:
+            return
+        if self.hydrology_mode:
+            raise ValueError("stratification is simulated in the unsteady 3D run of a lake or a "
+                             "reservoir, which the hydrology mode does not have. Switch one of "
+                             "them off.")
+        if self.morphodynamics.enabled:
+            raise ValueError("stratification and morphodynamics cannot be combined yet. Switch "
+                             "one of them off.")
+        if self.gain_lose.active:
+            raise ValueError("stratification and the exchange with a porous body (gain_lose) "
+                             "cannot be combined: TELEMAC-3D does not compute the exchange")
+        if self.boundaries.inflow is None:
+            raise ValueError("boundaries.inflow is required by stratification: the table with "
+                             "the discharge and the temperature of every inflow line")
 
     def _check_prewet(self) -> None:
         if self.initialization.prewet_depth is not None and self.geodata.mesh_zones is None:
@@ -3491,6 +3556,9 @@ def load_config(path: str | os.PathLike) -> Config:
     fine_sediment = _load_fine_sediment(raw.get("fine_sediment"))
     hydrology = _load_hydrology(raw.get("hydrology"), cfg_dir)
     heat = _load_heat(raw.get("heat"), cfg_dir)
+    strat = _only_known(Stratification, dict(raw.get("stratification") or {}))
+    if strat.get("start_profile") is not None:
+        strat["start_profile"] = _resolve(cfg_dir, strat["start_profile"])
     calib = Calibration.from_dict(raw.get("calibration", {}) or {}, cfg_dir)
 
     # OpenFOAM extension: absent block -> defaults, and nothing consults them
@@ -3569,6 +3637,7 @@ def load_config(path: str | os.PathLike) -> Config:
         fine_sediment=fine_sediment,
         hydrology=hydrology,
         heat=heat,
+        stratification=Stratification(**strat),
         postproc=postproc,
         openfoam_dir=openfoam_dir,
         imported_from=imported_from,
