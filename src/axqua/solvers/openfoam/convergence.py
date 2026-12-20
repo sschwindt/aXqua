@@ -31,9 +31,11 @@ import time
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from axqua.convergence import (DEFAULT_TOLERANCE, LevelResult, _cfl_dt, _geom_stats,
                                _slug, _write_level_json, extract_at_points,
-                               run_mesh_convergence)
+                               run_mesh_convergence, storing_share)
 from axqua.core import selafin
 
 log = logging.getLogger("axqua.solvers.openfoam.convergence")
@@ -65,6 +67,19 @@ def openfoam_levels(cfg, ratio: float = 1.3, n_coarser: int = 1,
                  else f"finer x{1.0 / f:.2f}")
         levels.append((label, base * f, base * f))
     return levels
+
+
+def _balance(cfg, folder: Path) -> tuple[float | None, float | None]:
+    """Share of the inflow that the reach still stored or gave off at the end of the run in *folder* (:func:`axqua.convergence.storing_share`), and the time at which it ended. No share below a fixed lid, where inflow and outflow agree by construction."""
+    from axqua.solvers.openfoam.report import read_history, read_monitors
+
+    if getattr(cfg, "rigid_lid", False) or not read_monitors(folder):
+        return None, None
+    history = read_history(cfg, folder)
+    if history.inflow is None or history.outflow is None:
+        return None, None
+    lost = history.top if history.top is not None else 0.0
+    return storing_share(history.time, history.inflow, np.abs(history.outflow) + lost), float(history.time[-1])
 
 
 def make_openfoam_simulator(cfg, discharge: float | None, *, base_dir: Path,
@@ -111,7 +126,9 @@ def make_openfoam_simulator(cfg, discharge: float | None, *, base_dir: Path,
             n_nodes=int(data["x"].size), min_edge=min_edge,
             dt=_cfl_dt(min_edge, mean_depth, mean_velocity), runtime_s=runtime,
             qoi=extract_at_points(result, quantities, probes), scale=float(dx) / base,
-            mean_depth=mean_depth, mean_velocity=mean_velocity)
+            mean_depth=mean_depth, mean_velocity=mean_velocity,
+            storing=_balance(level, folder)[0],
+            duration=float(getattr(level.openfoam, "end_time", 0.0) or 0.0) or None)
         _write_level_json(folder, out, float(dx), float(dx))
         return out
 
@@ -156,7 +173,9 @@ def run_openfoam_mesh_convergence(cfg, *, seed: Any = None,
         levels=levels, tolerance=tolerance, simulate=simulate, base_dir=base_dir,
         extend_ratio=refinement_ratio, max_extra_levels=max_extra_levels,
         auto_extend=auto_extend, ask=ask, on_level=on_level, probes=probes,
-        result_name=planview.RESULT_NAME, check_validity=False)
+        result_name=planview.RESULT_NAME, check_validity=False,
+        run_length=("openfoam.end_time", getattr(cfg.openfoam, "end_time", None)),
+        balance=lambda folder: _balance(cfg, folder))
     # A level taken over from an earlier study carries the scale its level.json stored, which before 2026-10-17 was relative to the first level simulated; the file is corrected too, so that the next resume reads the right one.
     for level in report.levels:
         scale = level.cell_size / spacing

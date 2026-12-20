@@ -50,6 +50,10 @@ log = logging.getLogger("axqua")
 DEFAULT_QUANTITIES = ("WATER DEPTH", "SCALAR VELOCITY")
 GCI_SAFETY = 1.25        # Roache factor of safety for >=3 grids
 DEFAULT_TOLERANCE = 0.05  # GCI / relative-change goal (Celik et al. 2008: 5-10%)
+#: A run counts as steady when the reach stores less than this share of the tolerance, 1 %
+#: of the inflow for a tolerance of 5 %. In uniform flow, 1 % more discharge is 0.6 % more
+#: depth and 0.4 % more velocity, well below what the meshes are compared for.
+SETTLED_SHARE = 0.2
 THEORETICAL_ORDER = 2.0  # TELEMAC's FE scheme is formally <= 2nd order; the
 #                          observed p is clamped to this for the GCI so a
 #                          noise-driven p (e.g. 7) cannot fake a tiny GCI
@@ -275,6 +279,10 @@ class LevelResult:
     #: {quantity: spread over time / mean} at the points, over the averaged frames
     fluctuation: dict = field(default_factory=dict)
     n_frames: int = 1                      # frames the values are averaged over
+    #: Share of the inflow that filled (or left) the reach at the end of the run
+    #: (:func:`storing_share`); None where the run does not say
+    storing: float | None = None
+    duration: float | None = None          # simulated time of the run [s]
 
     def repr_value(self, qty: str) -> float:
         """Representative scalar: mean magnitude over the probes."""
@@ -296,6 +304,20 @@ class ConvergenceReport:
     gci_med: dict[str, float | None] = field(default_factory=dict)     # medium-grid GCI
     asymptotic_ratio: dict[str, float | None] = field(default_factory=dict)
     verdict_basis: str = "rel_change"       # "gci" | "rel_change"
+    #: the setting that makes the runs longer, for the advice on runs that ended early
+    length_setting: str = "hydrodynamics.duration"
+
+    @property
+    def unsettled(self) -> list[LevelResult]:
+        """The meshes whose run ended while the reach still filled or drained: what separates them from the others is also the time, so a finer mesh settles nothing."""
+        return [x for x in self.levels if _is_unsettled(x.storing, self.tolerance)]
+
+    def unsettled_text(self) -> str:
+        worst = max(self.unsettled, key=lambda x: x.storing)
+        return (f"the runs were too short: at the end of '{worst.label}', the reach still "
+                f"stored or gave off {worst.storing:.1%} of the inflow (at most "
+                f"{SETTLED_SHARE * self.tolerance:.1%} is accepted). Set a longer "
+                f"{self.length_setting} and run the study again before judging the mesh")
 
     def format(self) -> str:
         lv = self.levels
@@ -314,6 +336,10 @@ class ConvergenceReport:
             f"  {'runtime [s]':<22}"
             + "".join((f"{x.runtime_s:>{w}.1f}" if x.runtime_s else f"{'-':>{w}}")
                       for x in lv),
+            *([f"  {'still filling [%]':<22}"
+               + "".join((f"{100 * x.storing:>{w}.2f}" if x.storing is not None
+                          else f"{'-':>{w}}") for x in lv)]
+              if any(x.storing is not None for x in lv) else []),
             "  " + "-" * (22 + w * len(lv)),
         ]
         lines.append(f"  {'quantity phi':<22}" + cols)
@@ -352,7 +378,9 @@ class ConvergenceReport:
                       f"range check outside {ASYMPTOTIC_BAND[0]}..{ASYMPTOTIC_BAND[1]} "
                       "or order not computable")
         lines.append(f"  => {verdict} at {self.tolerance * 100:.1f}% ({basis})")
-        if not self.converged:
+        if self.unsettled:
+            lines.append(f"     {self.unsettled_text()}.")
+        elif not self.converged:
             lines.append("     refine further (the finest mesh still changes the QoI "
                          "by more than the tolerance).")
         for q in self.unsteady_quantities():
@@ -396,6 +424,9 @@ class ConvergenceReport:
         a one-line reason, and the runtime speed-up versus the finest mesh.
         """
         lv = self.levels
+        if self.unsettled:
+            return {"level": lv[-1], "cell_size": lv[-1].cell_size, "converged": False,
+                    "reason": self.unsettled_text(), "speedup_vs_finest": None}
         chosen = None
         for i in range(len(lv) - 1):                       # coarse -> fine
             if all(self.rel_change[q][i] < self.tolerance for q in self.quantities):
@@ -493,6 +524,13 @@ class ConvergenceReport:
             font=label_font, fmt="0.0000", align=center)
         row(["runtime [s]", *[(x.runtime_s or float('nan')) for x in lv]],
             font=label_font, fmt="0.0", align=center)
+        if any(x.storing is not None for x in lv):
+            r = row(["still filling [% of the inflow]",
+                     *[(100 * x.storing if x.storing is not None else "-") for x in lv]],
+                    font=label_font, fmt="0.00", align=center)
+            for c, x in enumerate(lv, start=2):
+                if x in self.unsettled:
+                    ws.cell(row=r, column=c).fill = warn_fill
         ws.append([])
 
         # physical validity of the resolution (see axqua.mesh_validity)
@@ -567,7 +605,8 @@ class ConvergenceReport:
         rec = self.recommendation()
         sp = rec["speedup_vs_finest"]
         sp_txt = f" (~{sp:.1f}x faster than the finest)" if sp and sp > 1 else ""
-        r = row([f"RECOMMENDATION: cell size = {rec['cell_size']:.3f} m"
+        r = row(["NO RECOMMENDATION: the runs had not settled" if self.unsettled else
+                 f"RECOMMENDATION: cell size = {rec['cell_size']:.3f} m"
                  + (f", runtime ~{rec['level'].runtime_s:.0f} s{sp_txt}"
                     if rec['level'].runtime_s else "")],
                 fill=rec_fill if rec["converged"] else warn_fill, font=label_font)
@@ -997,7 +1036,41 @@ def build_report(levels: list[LevelResult], quantities, tolerance: float,
         rep.verdict_basis = "rel_change"
         rep.converged = all(rep.rel_change[q] and rep.rel_change[q][-1] < tolerance
                             for q in quantities)
+    if rep.unsettled:                      # meshes that agree on the way to the steady state say nothing about it
+        rep.converged = False
     return rep
+
+
+def _is_unsettled(storing: float | None, tolerance: float) -> bool:
+    return storing is not None and storing > SETTLED_SHARE * tolerance
+
+
+def storing_share(time, inflow, outflow) -> float | None:
+    """Share of the inflow that went into (or came out of) the storage of the reach over the last third of a run, or None where the record is too short.
+
+    Zero in a steady state. It is the trend of the stored volume (:func:`axqua.flux_convergence.net_imbalance`), so an eddy that makes the outflow swing does not count.
+    """
+    from axqua.flux_convergence import net_imbalance
+
+    time = np.asarray(time, float)
+    if time.size < 3:
+        return None
+    found = net_imbalance(time, inflow, outflow, window=(time[-1] - time[0]) / 3.0)
+    return None if found is None else found[0]
+
+
+def _telemac_balance(level_dir: Path, cas_file: str = "steady2d.cas") -> tuple[float | None, float | None]:
+    """:func:`storing_share` of a TELEMAC run and the time at which it ended, from its listing."""
+    from axqua.sortie import latest_sortie, read_sortie
+
+    try:
+        listing = latest_sortie(level_dir, cas_file)
+        if listing is not None:
+            history = read_sortie(listing)
+            return storing_share(history.time, history.gross_in, history.gross_out), float(history.time[-1])
+    except (OSError, ValueError, IndexError) as exc:
+        log.debug("no discharge balance of %s: %s", level_dir, exc)
+    return None, None
 
 
 @dataclass
@@ -1359,7 +1432,9 @@ def make_telemac_simulator(cfg: Config, discharge: float, *, base_dir: Path,
                              runtime_s=runtime_s, qoi=qoi, scale=lc.mesh.size_scale,
                              mean_depth=mean_depth, mean_velocity=mean_vel,
                              validity=validity, fluctuation=avg.fluctuation,
-                             n_frames=avg.n_frames)
+                             n_frames=avg.n_frames,
+                             storing=_telemac_balance(d, lc.cas_file)[0],
+                             duration=_run_length(lc))
         _write_level_json(d, result, ch, fp)
         return result
 
@@ -1428,6 +1503,7 @@ def _write_level_json(level_dir: Path, level: LevelResult, ch: float,
             "n_elem": level.n_elem, "n_nodes": level.n_nodes,
             "min_edge": level.min_edge, "dt": level.dt,
             "runtime_s": level.runtime_s,
+            "storing": level.storing, "duration": level.duration,
             "created": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     try:
         (Path(level_dir) / "level.json").write_text(json.dumps(meta, indent=2) + "\n")
@@ -1435,16 +1511,30 @@ def _write_level_json(level_dir: Path, level: LevelResult, ch: float,
         log.warning("could not write %s/level.json: %s", level_dir, exc)
 
 
+def _run_length(cfg) -> float | None:
+    """The simulated time of a TELEMAC run of the case [s], None for a stand-in without it."""
+    from axqua.workflow import expected_duration
+
+    try:
+        return expected_duration(cfg)
+    except AttributeError:
+        return None
+
+
 def _scan_completed(cfg: Config, base_dir: Path, levels, *,
                     result_name: str | None = None,
-                    turbulence_model: int | None = None) -> dict[str, Path]:
+                    turbulence_model: int | None = None,
+                    duration: float | None = None,
+                    tolerance: float = DEFAULT_TOLERANCE, balance=None) -> dict[str, Path]:
     """Map ``{label: level_dir}`` of planned levels with a reusable result.
 
     A level is reusable when its folder holds both the result SELAFIN and a
     ``level.json`` whose channel/floodplain sizes match the planned tuple (so a
     changed ladder never silently reuses a mesh built at different sizes), and,
     with *turbulence_model*, when its steering file ran that TELEMAC model (a level
-    of an older study with another closure is run again).
+    of an older study with another closure is run again). A level whose run ended while
+    the reach still filled is run again once the case asks for a longer *duration*; a level of a study before 2026-12-20 gets that
+    record now, from *balance(folder) -> (share, end time)*.
     *result_name* is the result file of a level (TELEMAC's ``r2d.slf`` by default)."""
     results_slf = result_name or getattr(cfg, "results_slf", "r2d.slf")
     done: dict[str, Path] = {}
@@ -1455,10 +1545,17 @@ def _scan_completed(cfg: Config, base_dir: Path, levels, *,
             continue
         try:
             meta = json.loads(jf.read_text())
+            if balance is not None and "storing" not in meta:
+                meta["storing"], meta["duration"] = balance(d)
+                jf.write_text(json.dumps(meta, indent=2) + "\n")
             ran = _level_turbulence(cfg, d) if turbulence_model is not None else None
             if ran is not None and ran != turbulence_model:
                 log.info("existing level '%s' ran turbulence model %d, the study "
                          "uses %d; it will be re-run", label, ran, turbulence_model)
+            elif (_is_unsettled(meta.get("storing"), tolerance) and duration
+                    and duration > 1.001 * float(meta.get("duration") or math.inf)):
+                log.info("existing level '%s' ended after %g s, before the flow was "
+                         "steady; it will be re-run over %g s", label, meta["duration"], duration)
             elif (math.isclose(float(meta["channel_size"]), ch, rel_tol=1e-6)
                     and math.isclose(float(meta["floodplain_size"]), fp, rel_tol=1e-6)):
                 done[label] = d
@@ -1526,7 +1623,8 @@ def _load_completed_level(cfg: Config, level_dir: Path, label: str, probes,
                            runtime_s=meta.get("runtime_s"), qoi=qoi,
                            scale=float(meta.get("scale") or 1.0),
                            mean_depth=mean_depth, mean_velocity=mean_vel,
-                           validity=validity, fluctuation=fluct, n_frames=n_frames)
+                           validity=validity, fluctuation=fluct, n_frames=n_frames,
+                           storing=meta.get("storing"), duration=meta.get("duration"))
     except Exception as exc:
         log.warning("could not reuse completed level '%s' (%s); re-running it",
                     label, exc)
@@ -1631,7 +1729,9 @@ def run_mesh_convergence(cfg: Config, *, discharge: float, levels=None,
                          max_extra_levels: int = 3,
                          auto_extend: bool = False,
                          ask=None, on_level=None, result_name: str | None = None,
-                         check_validity: bool = True) -> ConvergenceReport:
+                         check_validity: bool = True,
+                         run_length: tuple[str, float | None] | None = None,
+                         balance=None) -> ConvergenceReport:
     """Run the convergence study and return the :class:`ConvergenceReport`.
 
     *on_level(done, total, label)* is called before the first mesh and after every
@@ -1670,10 +1770,17 @@ def run_mesh_convergence(cfg: Config, *, discharge: float, levels=None,
     *result_name* and *check_validity* serve a study of another code (the OpenFOAM
     free-surface model, :mod:`axqua.solvers.openfoam.convergence`): the result file
     of a level, and whether the checks of the TELEMAC turbulence and roughness
-    closure (:mod:`axqua.mesh_validity`) apply to its levels at all.
+    closure (:mod:`axqua.mesh_validity`) apply to its levels at all. *run_length* names
+    the setting with the simulated time of its runs, and that time; *balance(folder)*
+    reads the share of :func:`storing_share` and the end time from a finished run.
+
+    **Runs that ended early**: where the reach still filled or drained at the end of a
+    run (:data:`SETTLED_SHARE`), the study is not converged, no finer mesh is started,
+    and the report asks for longer runs.
     """
     levels = list(levels or default_levels(cfg))
     quantities = list(quantities)
+    length_setting, length = run_length or ("hydrodynamics.duration", _run_length(cfg))
     probes = np.asarray(probes if probes is not None else default_probes(cfg), float)
     if base_dir is None:
         base_dir = cfg.postprocessing_path("mesh-convergence")
@@ -1711,7 +1818,8 @@ def run_mesh_convergence(cfg: Config, *, discharge: float, levels=None,
     reuse: dict[str, Path] = {}
     if base_dir.exists():
         done = _scan_completed(cfg, base_dir, levels, result_name=result_name,
-                               turbulence_model=pinned)
+                               turbulence_model=pinned, duration=length, tolerance=tolerance,
+                               balance=balance or (_telemac_balance if result_name is None else None))
         if done:
             summary = ", ".join(f"'{lbl}'" for lbl in done)
             if ask(f"mesh convergence: found {len(done)} completed level(s) in "
@@ -1754,7 +1862,7 @@ def run_mesh_convergence(cfg: Config, *, discharge: float, levels=None,
 
     # extension: offer one finer mesh at a time while not converged
     extras = 0
-    while extend_ratio and not report.converged and extras < max_extra_levels:
+    while extend_ratio and not report.converged and not report.unsettled and extras < max_extra_levels:
         label, ch, fp = _next_finer(levels, extend_ratio)
         finest = results[-1]
         cand_dx = (finest.cell_size / extend_ratio if finest.cell_size > 0 else ch)
@@ -1834,6 +1942,10 @@ def run_mesh_convergence(cfg: Config, *, discharge: float, levels=None,
         report = build_report(results, quantities, tolerance, probes)
 
     report.case = getattr(cfg, "name", "")
+    report.length_setting = length_setting
+    if report.unsettled:
+        log.warning("mesh convergence: %s.", report.unsettled_text())
+        return report
     rec = report.recommendation()
     log.info("mesh convergence: %s at %.1f%% tolerance (%s basis); recommended "
              "cell size %.3f m",

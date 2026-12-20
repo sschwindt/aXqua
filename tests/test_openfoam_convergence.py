@@ -14,6 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
+import pytest
 
 from axqua.core import selafin
 from axqua.core.capabilities import Capability
@@ -376,3 +377,16 @@ def test_a_case_keeps_its_own_decomposition_file(tmp_path):
     assert dicts.write_decomposition(tmp_path, 4) is False
     assert dicts.write_decomposition(tmp_path, 2) is True
     assert dicts.decomposition_of(tmp_path) == 2
+
+
+def test_a_level_says_how_much_water_the_reach_still_stored(tmp_path):
+    """From the monitors of its run; below a fixed lid, inflow and outflow agree by construction and say nothing."""
+    cfg = SimpleNamespace(hydrodynamics=SimpleNamespace(flux_tolerance=1e-3), boundaries=SimpleNamespace(prescribed_flowrate=2.0), rigid_lid=False)
+    assert ofc._balance(cfg, tmp_path) == (None, None)
+    for name, value in (("Q_inlet_1", -2.0), ("Q_outlet_1", 1.7), ("lidLeak", 0.1)):
+        folder = tmp_path / "postProcessing" / name / "0"
+        folder.mkdir(parents=True)
+        (folder / "surfaceFieldValue.dat").write_text("# Time value\n" + "".join(f"{t} {value}\n" for t in range(1, 31)))
+    assert ofc._balance(cfg, tmp_path) == (pytest.approx(0.1), 30.0)         # 2.0 enter, 1.7 leave, 0.1 through the top
+    cfg.rigid_lid = True
+    assert ofc._balance(cfg, tmp_path) == (None, None)

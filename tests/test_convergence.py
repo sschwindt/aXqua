@@ -14,12 +14,13 @@ Pure-python (numpy/scipy). Run via:
 from __future__ import annotations
 
 import json
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
 from axqua import convergence, percent_levels, ratio_levels, selafin
-from axqua.convergence import LevelResult, build_report, estimate_next_runtime
+from axqua.convergence import LevelResult, build_report, estimate_next_runtime, run_mesh_convergence
 
 
 def _rt_level(label, cell, depth, vel, rt):
@@ -746,3 +747,79 @@ def test_measurement_points_near_a_liquid_boundary_are_left_out(tmp_path):
         {"x": [3.0, 20.0, 38.0], "y": 1.0, "z": 0.0, "u": 1.0})}, table)
     probes = default_probes(cfg, n=4, boundary_distance=0.0)
     assert len(probes) == 4 and probes[:, 1].tolist() == [0.0] * 4
+
+
+# -- runs that ended before the flow was steady (2026-12-20) ---------------------------
+
+
+def _filling(label, ch, storing, tmp=None, duration=100.0):
+    from axqua.convergence import _write_level_json
+
+    level = LevelResult(label, ch, int(2000 / ch), int(1200 / ch), ch * 0.7, ch * 0.1, 50.0,
+                        {"WATER DEPTH": np.array([1.0, 2.0]), "SCALAR VELOCITY": np.array([0.5, 0.8])},
+                        storing=storing, duration=duration)
+    if tmp is not None:
+        tmp.mkdir(parents=True, exist_ok=True)
+        (tmp / "r2d.slf").write_text("result")
+        _write_level_json(tmp, level, ch, ch)
+    return level
+
+
+def test_the_storage_of_a_reach_is_a_trend_and_not_a_swing():
+    from axqua.convergence import storing_share
+
+    t = np.linspace(0, 300, 301)
+    assert storing_share(t, np.full(301, 2.0), np.full(301, -1.8)) == pytest.approx(0.1)
+    assert storing_share(t, np.full(301, 2.0), 2.0 + 0.2 * np.sin(2 * np.pi * t / 20)) < 0.01
+    assert storing_share(t, np.full(301, 2.0), np.where(t < 150, 1.0, 2.0)) == pytest.approx(0.0, abs=1e-9)
+    assert storing_share(t[:2], [2, 2], [2, 2]) is None
+
+
+def test_meshes_that_agree_while_the_reach_fills_are_not_converged(tmp_path):
+    """The first study of an OpenFOAM part ran 10 s per mesh, its reach gave off 9 to 15 % of the inflow at the end, and the report asked for finer meshes."""
+    settled = [_filling("a", 2.0, 0.004), _filling("b", 1.5, 0.002), _filling("c", 1.0, None)]
+    assert build_report(settled, convergence.DEFAULT_QUANTITIES, 0.05, np.zeros((2, 2))).converged
+    levels = [_filling("a", 2.0, 0.004), _filling("b", 1.5, 0.12), _filling("c", 1.0, 0.03)]
+    report = build_report(levels, convergence.DEFAULT_QUANTITIES, 0.05, np.zeros((2, 2)))
+    assert not report.converged and [x.label for x in report.unsettled] == ["b", "c"]
+    report.length_setting = "openfoam.end_time"
+    text = report.format()
+    assert "still filling" in text and "refine further" not in text
+    assert "'b', the reach still stored or gave off 12.0% of the inflow" in text and "longer openfoam.end_time" in text
+    assert report.recommendation()["converged"] is False
+    import openpyxl
+
+    cells = [c for row in openpyxl.load_workbook(report.to_xlsx(tmp_path / "r.xlsx")).active.iter_rows(values_only=True) for c in row]
+    assert "NO RECOMMENDATION: the runs had not settled" in cells and not any("RECOMMENDATION: cell size" in str(c) for c in cells)
+
+
+def test_no_finer_mesh_is_computed_for_runs_that_were_too_short(tmp_path, caplog):
+    ran = []
+
+    def simulate(label, ch, fp, probes, quantities):
+        ran.append(label)
+        return LevelResult(label, ch, 10, 10, ch, ch, 1.0, {q: np.array([1.0 + ch]) for q in quantities}, storing=0.1, duration=10.0)
+
+    levels = [("a", 2.0, 2.0), ("b", 1.0, 1.0)]
+    with caplog.at_level("WARNING"):
+        report = run_mesh_convergence(SimpleNamespace(name="x"), discharge=1.0, levels=levels, simulate=simulate, probes=np.zeros((1, 2)),
+                                      base_dir=tmp_path / "study", extend_ratio=1.3, auto_extend=True, check_validity=False, run_length=("openfoam.end_time", 10.0))
+    assert ran == ["a", "b"] and not report.converged and "Set a longer openfoam.end_time" in caplog.text
+
+
+def test_a_level_that_ended_early_is_run_again_over_a_longer_time(tmp_path):
+    from axqua.convergence import _scan_completed
+
+    cfg = SimpleNamespace(results_slf="r2d.slf")
+    levels = [("settled", 2.0, 2.0), ("filling", 1.0, 1.0)]
+    _filling("settled", 2.0, 0.001, tmp_path / "settled")
+    _filling("filling", 1.0, 0.2, tmp_path / "filling")
+    assert set(_scan_completed(cfg, tmp_path, levels, duration=100.0)) == {"settled", "filling"}       # nothing would change
+    assert set(_scan_completed(cfg, tmp_path, levels, duration=400.0)) == {"settled"}
+    assert set(_scan_completed(cfg, tmp_path, levels)) == {"settled", "filling"}
+
+    # a level of an earlier study has no such record and gets it from its run
+    path = tmp_path / "filling" / "level.json"
+    path.write_text(json.dumps({k: v for k, v in json.loads(path.read_text()).items() if k not in ("storing", "duration")}))
+    assert set(_scan_completed(cfg, tmp_path, levels, duration=400.0, balance=lambda folder: (0.2, 99.0))) == {"settled"}
+    assert json.loads(path.read_text())["storing"] == 0.2
