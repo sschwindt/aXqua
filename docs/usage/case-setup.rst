@@ -306,7 +306,7 @@ At the liquid boundaries of the model, the user states where water enters and le
    boundaries:
      liquid_boundaries: user-sources/geodata/liquid-boundaries.gpkg
      prescribed_flowrate: 47.2       # [m3/s]
-     outflow_condition: elevation    # elevation | stage_discharge | free
+     outflow_condition: elevation    # elevation | stage_discharge | free | discharge
      prescribed_elevation: 379.5     # [m]
 
 ``liquid_boundaries`` is a line layer with one line per inflow and per outflow cross section. An attribute field named ``Type (inflow/outflow)`` contains the word ``inflow`` or ``outflow`` for each line. All parts of the model outline that are not covered by such a line are closed walls.
@@ -319,6 +319,26 @@ At the liquid boundaries of the model, the user states where water enters and le
     The water surface elevation is read from a rating curve for the simulated discharge. The curve is a table with the columns ``Q`` and ``WSE``, named by ``stage_discharge``. If no measured curve is available, aXqua estimates one from the channel width, the bed slope and the roughness at the outflow line.
 ``free``
     No water level is prescribed. This choice is suited for an outflow over a drop or a weir.
+``discharge``
+    Every outflow line takes a given discharge out of the model, and the water level follows from the balance of inflow and outflow. This choice is meant for lakes and reservoirs, where turbines, gates and pumps determine how much water leaves.
+
+.. _case-discharge-outlets:
+
+**Outlets of a dam.** The outflow line of a turbine, a bottom outlet or a pumping station has two entries in the layer: the word ``discharge`` in the column ``Outlet``, and its discharge in m³/s in the column ``Target flow``. The other outflow lines keep ``outflow_condition``. A typical dam has turbines that take a given discharge and a spillway that holds the water level:
+
+.. code-block:: text
+
+   Type (inflow/outflow)   Name            Target flow   Outlet
+   inflow                  tributary       20
+   outflow                 turbine         12            discharge
+   outflow                 bottom outlet   5             discharge
+   outflow                 spillway
+
+The turbine and the bottom outlet take 17 m³/s, and the remaining 3 m³/s leave over the spillway. The entry in ``Target flow`` alone does not change an outflow line, because many layers have the discharge of the reach there as a note. Draw each line across the deep water in front of the structure, and leave at least two cells between neighboring lines. A 2D model takes the discharge out over the entire depth; at which height an intake draws the water requires a 3D model.
+
+A model in which every line takes a discharge needs ``initialization.water_level`` (:ref:`case-initialization`), because no line holds the level. A line without an entry in ``Target flow`` then takes what the other lines leave of the inflow. For a steady simulation, the outflow lines have to take as much as the inflow lines bring. Otherwise the level rises or falls during the run, and the preprocessing reports how fast.
+
+In an unsteady simulation, the operation of an outlet comes from the same table as the hydrograph: a column ``Q <name of the line>``, such as ``Q turbine``, gives its discharge over time. An outlet without such a column keeps its constant discharge. OpenFOAM cannot take a given discharge out of its free-surface model yet; it can compute the surroundings of the dam as a part of the model (:ref:`a part of the reach <preprocessing-openfoam-part>`).
 
 For a simulation with a discharge that varies in time, ``inflow`` names a table with a time column and a discharge column, and ``hydrodynamics.regime`` is set to ``unsteady``; the case settings then mark the hydrograph as required. The exchange with a porous body, in which water leaves the surface through a gravel bar and returns further downstream (:ref:`preprocessing-telemac-choices`), is a frame of the page *Liquid boundaries* in the case settings.
 

@@ -34,7 +34,7 @@ import typing
 from pathlib import Path
 from typing import Any
 
-from axqua.core.boundaries import HYDROLOGY_OUTLETS, RIVER_OUTLETS, outlet_level
+from axqua.core.boundaries import HYDROLOGY_OUTLETS, RIVER_OUTLETS, outlet_level, takes_discharge
 
 __all__ = ["BLOCKS", "CURATED", "KINDS", "PAGES", "REQUIRED", "REQUIRED_WHEN", "SWITCHES",
            "block_classes", "build", "field_kinds", "pages"]
@@ -336,6 +336,7 @@ REQUIRED_WHEN: dict[str, list[dict[str, Any]]] = {
         {"key": "boundaries.outflow_condition",
          "in": [c for c in RIVER_OUTLETS if outlet_level(c) == "fixed"]},
         _HYDROLOGY_LEVEL],
+    "initialization.water_level": [{"key": "boundaries.outflow_condition", "in": [c for c in RIVER_OUTLETS if takes_discharge(c)]}],
     "boundaries.inflow": [{"key": "hydrodynamics.regime", "in": ["unsteady"]}],
     "gain_lose.zone": [{"key": "gain_lose.enabled", "in": [True]}],
     "geodata.dem_target": [{"key": "dem_of_difference.enabled", "in": [True]}],
@@ -418,7 +419,9 @@ CURATED: dict[str, dict[str, Any]] = {
         "Water level at the outflow", "choice",
         choices=RIVER_OUTLETS,
         help="elevation: the fixed level entered below. stage_discharge: from a rating "
-             "curve at the simulated discharge. free: nothing is prescribed."),
+             "curve at the simulated discharge. free: nothing is prescribed. discharge: every "
+             "outflow line takes the discharge in its column Target flow out of a lake or a "
+             "reservoir, and the water level follows from the balance."),
     "boundaries.prescribed_elevation": _c("Outflow water level", "number", "m a.s.l."),
     "boundaries.stage_discharge": _c("Rating curve", "table",
                                      help="Table of discharge and water level at the "

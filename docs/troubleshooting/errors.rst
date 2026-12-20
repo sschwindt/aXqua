@@ -330,6 +330,21 @@ Case file
 ``outflow_condition: elevation requires boundaries.prescribed_elevation``
     The outflow boundary is set to a constant water surface elevation, but no elevation is given. Enter ``boundaries.prescribed_elevation``, or select another outflow condition (:ref:`case-boundaries`).
 
+``initialization.water_level is required by boundaries.outflow_condition: discharge``
+    Every outflow line takes a given discharge, so that no line holds the water level. The simulation then requires the level at its start. Enter it under ``initialization.water_level`` (:ref:`case-initialization`).
+
+``... takes a discharge, and its lowest point ... lies above the water level at the start``
+    The outflow line of a turbine, a gate or a pump lies on ground that is dry at the start of the simulation. Draw the line across the deep water in front of the structure, or correct ``initialization.water_level`` (:ref:`outlets of a dam <case-discharge-outlets>`).
+
+``no discharge for ...`` (an outflow line with the outlet ``discharge``)
+    The line is marked as an outlet with a given discharge, but the column ``Target flow`` is empty there, while another line holds the water level. Enter the discharge of the outlet (:ref:`outlets of a dam <case-discharge-outlets>`).
+
+``no boundary node is left for ..., which takes a discharge out of the model``
+    Two outlets lie so close to each other that the mesh cannot tell them apart. Each line requires at least two nodes of the outline, and two more separate it from the next one. Make the mesh finer at the dam, lengthen the line, or draw the two outlets as one line with their total discharge.
+
+``the free-surface model of OpenFOAM cannot take a given discharge out of the model yet``
+    Outflow lines that take a given discharge (:ref:`outlets of a dam <case-discharge-outlets>`) work in TELEMAC only. Compute a part of the model with OpenFOAM, whose boundaries come from the TELEMAC result (:ref:`a part of the reach <preprocessing-openfoam-part>`), or prescribe the water level at the outflow.
+
 ``initialization.prewet_depth needs geodata.mesh_zones``
     The pre-wetted start fills the channel zones with water and therefore requires a mesh zone layer with a zone whose name contains ``channel`` (:ref:`case-initialization`).
 

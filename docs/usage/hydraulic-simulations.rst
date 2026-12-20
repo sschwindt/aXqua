@@ -134,7 +134,7 @@ A **hotstart** is a simulation that continues from the final state of a previous
    axqua submit <case-file> --kind unsteady
    axqua submit <case-file> --kind unsteady --option mode_3d=true
 
-The duration of the unsteady run follows from the time series. With the outflow condition ``stage_discharge``, the downstream water level follows the rating curve during the flood wave. Without a rating curve of its own, the case gets one that covers the discharges of the time series (``rating-curve-unsteady.csv``).
+The duration of the unsteady run follows from the time series. With the outflow condition ``stage_discharge``, the downstream water level follows the rating curve during the flood wave. Without a rating curve of its own, the case gets one that covers the discharges of the time series (``rating-curve-unsteady.csv``). The operation of turbines and gates at a dam comes from columns of the same table (:ref:`outlets of a dam <case-discharge-outlets>`).
 
 .. _hydraulics-temperature:
 

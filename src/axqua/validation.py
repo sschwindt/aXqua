@@ -483,6 +483,15 @@ def with_boundaries_of(cfg, situation, text: str, folder: Path,
     liquids, total = _liquids_for(cfg, situation, role)
     there = copy.deepcopy(cfg)
     there.boundaries.prescribed_flowrate = total
+    taken = steering.outlet_shares(there, liquids, total)
+    if taken and all(lb.index in taken for lb in liquids if lb.kind == "outflow"):
+        # nothing holds the level, so the outlets have to release what flows in
+        for lb in liquids:
+            if lb.discharge is not None and lb.index in taken:
+                lb.discharge *= total / sum(taken.values())
+        notes.append(f"The outlets release the inflow of the {role} situation, in the proportions of the case.")
+    elif taken:
+        notes.append(f"The outlets with a given discharge keep that of the case in the {role} situation ({', '.join(f'{q:g} m3/s' for q in taken.values())}).")
     condition = cfg.outflow_condition
     level = outlet_level(condition)
     if situation.prescribed_elevation is not None:

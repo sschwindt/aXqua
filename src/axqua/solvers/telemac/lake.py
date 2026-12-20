@@ -8,6 +8,7 @@ The discharge balance, by which a river run is judged, closes in such a run with
 from __future__ import annotations
 
 import logging
+import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -26,10 +27,10 @@ def _gradients(x, y, triangles) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return gx, gy, 0.5 * np.abs(twice)
 
 
-def through_flow(mesh, depth, inflows, outflow_nodes) -> tuple[np.ndarray, np.ndarray]:
-    """Velocity components [m/s] at the nodes that take the discharge of the *inflows* to the *outflow_nodes* through water of the given *depth* without changing its volume anywhere.
+def through_flow(mesh, depth, flows, level_nodes) -> tuple[np.ndarray, np.ndarray]:
+    """Velocity components [m/s] at the nodes that take the discharges of the *flows* through water of the given *depth* without changing its volume anywhere.
 
-    *inflows* is a list of ``(nodes, discharge)``, one per inflow line. The field solves ``div(h u) = 0`` with ``u = h^(2/3) grad(phi)``: under one slope of the water surface the velocity grows with the depth to the power of 2/3 (Manning), so the flow keeps to the deep water. There are no eddies in it; those develop during the run. Water without a connection to both an inflow and an outflow stays at rest.
+    *flows* is a list of ``(nodes, discharge)``, positive for an inflow line and negative for an outflow line that takes a discharge. *level_nodes* are the nodes of the outflow lines that hold a water level; they take the rest. Where there are none, the outlets share what flows in, in proportion to their discharges. The field solves ``div(h u) = 0`` with ``u = h^(2/3) grad(phi)``: under one slope of the water surface the velocity grows with the depth to the power of 2/3 (Manning), so the flow keeps to the deep water. There are no eddies in it; those develop during the run. Water without a connection to both an inflow and an outflow stays at rest.
     """
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
@@ -40,8 +41,7 @@ def through_flow(mesh, depth, inflows, outflow_nodes) -> tuple[np.ndarray, np.nd
     n = depth.size
     u, v = np.zeros(n), np.zeros(n)
     wet = np.asarray(mesh.triangles)[(depth[mesh.triangles] > 0.0).all(axis=1)]
-    outflow = np.asarray(outflow_nodes, dtype=int)
-    if wet.size == 0 or outflow.size == 0:
+    if wet.size == 0:
         return u, v
     gx, gy, area = _gradients(x, y, wet)
     good = area > 1e-9
@@ -55,21 +55,32 @@ def through_flow(mesh, depth, inflows, outflow_nodes) -> tuple[np.ndarray, np.nd
     _, body = connected_components(matrix, directed=False)
     used = np.zeros(n, dtype=bool)
     used[wet] = True
-    outflow = outflow[used[outflow]]
+    level = np.zeros(n, dtype=bool)
+    level[np.asarray(level_nodes, dtype=int)] = True
+    level &= used
     source = np.zeros(n)
-    for nodes, discharge in inflows:
+    for nodes, discharge in flows:
         nodes = np.asarray(nodes, dtype=int)
         nodes = nodes[used[nodes]]
-        nodes = nodes[np.isin(body[nodes], body[outflow])]
         if nodes.size and discharge:
             share = depth[nodes] ** (5.0 / 3.0)
             source[nodes] += float(discharge) * share / share.sum()
-    if not source.any():
+    free = np.zeros(n, dtype=bool)
+    for k in np.unique(body[source != 0.0]):                   # the bodies of water are independent of each other
+        here = body == k
+        if not (level & here).any():
+            enters, leaves = source[here & (source > 0.0)].sum(), -source[here & (source < 0.0)].sum()
+            if not (enters > 0.0 and leaves > 0.0):
+                continue
+            outlets = here & (source < 0.0)
+            source[outlets] *= enters / leaves
+            level[np.flatnonzero(outlets)[0]] = True            # one node fixes the potential, and the balance leaves nothing over for it
+        free |= here
+    free &= ~level
+    if not free.any():
         return u, v
-    free = used & np.isin(body, body[source != 0.0])
-    free[outflow] = False
     index = np.flatnonzero(free)
-    # the potential falls from the outflow lines, where it is zero, towards the inflow lines
+    # the potential is zero at the lines that hold the level and lower where water enters
     phi = np.zeros(n)
     phi[index] = -spsolve(matrix[index][:, index].tocsc(), source[index])
     speed = mean ** (2.0 / 3.0) * area
@@ -84,7 +95,7 @@ def through_flow(mesh, depth, inflows, outflow_nodes) -> tuple[np.ndarray, np.nd
 FLOW_TOLERANCE = 0.05
 
 #: From the change between the last two quarters of a run to the change that a run of twice the length would bring. The eddies of a lake approach their final state about with the logarithm of time, and from the middle of the third quarter to that of the fourth the time grows by the factor 7/5, in a run of twice the length by the factor 2. Checked on a made-up reservoir (84,000 m2, 3.2 m deep on average, 20 m3/s) that ran for 8 hours. After 0.5, 2 and 4 hours the estimate was 2.2, 3.2 and 4.2 %, and the run then changed by 2.3, 3.9 and 4.6 %. The waves of a run that began at rest are overestimated by a factor of 2, which is on the safe side.
-DOUBLING = float(np.log(2.0) / np.log(7.0 / 5.0))
+DOUBLING = math.log(2.0) / math.log(7.0 / 5.0)
 
 
 @dataclass(frozen=True)
@@ -151,9 +162,37 @@ def judge(result, geometry) -> FlowChange | None:
     return None if mesh is None else flow_change(result, mesh)
 
 
+def imbalance(cfg, liquids, inflow_q) -> tuple[float, float] | None:
+    """``(entering, leaving)`` [m3/s] where every outflow line takes a given discharge and the sum differs from the inflow: the water level then changes during the whole run. None where a line holds the level or both agree."""
+    from axqua.solvers.telemac import steering
+
+    taken = steering.outlet_shares(cfg, liquids, inflow_q)
+    if not taken or any(lb.kind == "outflow" and lb.index not in taken for lb in liquids):
+        return None
+    entering, leaving = sum(steering.inflow_shares(liquids, inflow_q).values()), sum(taken.values())
+    return (entering, leaving) if abs(entering - leaving) > 1e-3 * max(entering, leaving) else None
+
+
+def changing_level(cfg) -> str | None:
+    """Why the steady run of a built case cannot become steady, from its prescribed discharges (:func:`imbalance`); None where it can."""
+    from axqua.solvers.telemac.boundary import load_liquid_boundaries
+
+    try:
+        found = imbalance(cfg, load_liquid_boundaries(cfg.model_path(cfg.liquid_boundaries_json)), cfg.boundaries.prescribed_flowrate or 0.0)
+    except (AttributeError, OSError, ValueError, KeyError) as exc:
+        log.debug("balance of the liquid boundaries not read: %s: %s", type(exc).__name__, exc)
+        return None
+    if found is None:
+        return None
+    return f"the inflow lines bring {found[0]:.3f} m3/s and the outflow lines take {found[1]:.3f} m3/s, so that the water level {'rises' if found[0] > found[1] else 'falls'} during the whole run"
+
+
 def report(cfg) -> FlowChange | None:
     """Say how much the flow of a lake still changes at the end of its steady run. Only for a case that starts from a level water surface (``initialization.water_level``); the warning reaches the result page of the job."""
     if cfg.initialization.water_level is None:
+        return None
+    if (reason := changing_level(cfg)) is not None:
+        log.warning("The lake does not reach a steady state: %s. For a steady flow, let the outflow lines take what the inflow lines bring (column Target flow), or let one line hold the water level.", reason)
         return None
     found = judge(cfg.model_path(cfg.results_slf), cfg.model_path(cfg.geometry_slf))
     if found is None:

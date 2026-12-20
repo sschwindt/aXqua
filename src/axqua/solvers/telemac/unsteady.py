@@ -105,7 +105,8 @@ def load_hydrograph(cfg: Config, liquids: list | None = None) -> hydraulics.Infl
         # the clock of the table is a setting of the heat, which no other run reads
         inflow = hydraulics.read_line_series(
             Path(src), liquids, temperatures=heat, concentrations=suspended > 0,
-            utc_offset=float(cfg.heat.inflow_utc_offset) if heat else 0.0)
+            utc_offset=float(cfg.heat.inflow_utc_offset) if heat else 0.0,
+            takers=boundary.discharge_takers(cfg, liquids))
     if inflow is None:
         inflow = hydraulics.read_inflow(Path(src), steady=False)
     if inflow.concentrations and suspended > 1:

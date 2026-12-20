@@ -8,6 +8,8 @@ lines and writes the TELEMAC boundary-conditions file. Codes:
 * outflow, prescribed elevation    -> ``5 4 4``  (``outflow_condition: stage_discharge``
                                                   [default] or ``elevation``)
 * outflow, free / Neumann          -> ``4 4 4``  (``outflow_condition: free``)
+* outflow, prescribed discharge    -> ``4 5 5``  (``outflow_condition: discharge``, or the
+                                                  entry ``discharge`` in the column ``Outlet``)
 
 The liquid-boundary lines come from ``boundaries.liquid_boundaries`` (a line layer
 whose ``Type (inflow/outflow)`` field tags each line ``inflow`` or ``outflow``;
@@ -36,8 +38,9 @@ from axqua.config import Config, outlet_level
 from axqua.core.boundaries import (  # noqa: F401
     HYDROLOGY_OUTLETS, _flow_column, _is_internal, _normalise_kind, _type_column,
     line_condition, line_conditions, line_names, liquid_line_details, liquid_lines,
-    parse_discharge,
+    outlet_lines, parse_discharge, takes_discharge,
 )
+from axqua.core.errors import ConfigError
 from axqua.solvers.telemac.mesh import Mesh, _anisotropic_enabled
 
 log = logging.getLogger("axqua")
@@ -69,9 +72,9 @@ class LiquidBoundary:
     index: int        # 1-based, in contour-appearance order
     kind: str         # "inflow" | "outflow"
     n_nodes: int
-    # per-line prescribed Q [m3/s]; None -> split the total reach discharge across inflows by node share
+    # per-line prescribed Q [m3/s], positive also for an outflow line that takes a discharge; None -> split the total reach discharge by node share
     discharge: float | None = None
-    # the outflow condition of this line (the Outlet column of a hydrology case); None -> the case's condition (core.boundaries.line_condition)
+    # the outflow condition of this line (the Outlet column; in a river case only its entry discharge); None -> the case's condition (core.boundaries.line_condition)
     condition: str | None = None
     # the name of the line (column Name of the layer), which ties it to its columns in the hydrograph table
     name: str | None = None
@@ -138,9 +141,16 @@ def load_liquid_boundaries(path: str | Path) -> list["LiquidBoundary"]:
                            name=d.get("name") or None) for d in data]
 
 
+def discharge_takers(cfg: Config, liquids: list["LiquidBoundary"]) -> tuple[int, ...]:
+    """The numbers of the outflow lines that take a given discharge out of the model."""
+    return tuple(lb.index for lb in liquids if lb.kind == "outflow" and takes_discharge(line_condition(cfg, lb)))
+
+
 def _outflow_code(cfg: Config, line=None) -> tuple[int, int, int]:
-    """An outflow without a level (free, Neumann) -> 4 4 4; every outflow with one -> 5 4 4. *line* is the liquid boundary, whose own condition holds where it has one."""
+    """An outflow that takes a discharge -> 4 5 5, as an inflow (the discharge is negative); one without a level (free, Neumann) -> 4 4 4; every other with one -> 5 4 4. *line* is the liquid boundary, whose own condition holds where it has one."""
     condition = line_condition(cfg, line) if line is not None else cfg.outflow_condition
+    if takes_discharge(condition):
+        return INFLOW
     return OUTFLOW_FREE if outlet_level(condition) is None else OUTFLOW_ELEV
 
 
@@ -639,21 +649,20 @@ def _assign_line_discharges(cfg: Config, mesh: Mesh, liquids: list[LiquidBoundar
 def _split_outlets(cfg: Config, mesh: Mesh, kinds: list[str]) -> int:
     """Separate adjacent outflow lines whose outlets differ by one wall node.
 
-    TELEMAC starts a new liquid boundary only where the codes of two neighboring nodes differ (``front2.f``), so an ``overfall`` line that touches a ``normal_depth`` line (both ``5 4 4``) would be one boundary with one level. A segment with a wall node is a wall for TELEMAC ("solid over liquid"), so wall nodes between them make two boundaries, in TELEMAC and in :func:`_front2_runs` alike. They are two: ``front2.f`` stops at a single solid node between two liquid ones ("SOLID POINT BETWEEN TWO LIQUID POINTS", found on the first real run), and at a single liquid node between two solid ones, so a line left with one node becomes wall too. Returns the number of nodes set to wall.
+    TELEMAC starts a new liquid boundary only where the codes of two neighboring nodes differ (``front2.f``), so an ``overfall`` line that touches a ``normal_depth`` line (both ``5 4 4``) would be one boundary with one level. A segment with a wall node is a wall for TELEMAC ("solid over liquid"), so wall nodes between them make two boundaries, in TELEMAC and in :func:`_front2_runs` alike. They are two: ``front2.f`` stops at a single solid node between two liquid ones ("SOLID POINT BETWEEN TWO LIQUID POINTS", found on the first real run), and at a single liquid node between two solid ones, so a line left with one node becomes wall too. Two lines that each take a discharge (a turbine beside a bottom outlet) are always two boundaries, or one of them would take the discharge of the other. Returns the number of nodes set to wall.
     """
     import numpy as np
     from shapely.geometry import Point
 
-    lines = line_conditions(cfg) if cfg.boundaries.liquid_boundaries is not None else None
-    if not lines or not any(d["condition"] for d in lines):
+    lines = outlet_lines(cfg) if cfg.boundaries.liquid_boundaries is not None else []
+    if len(lines) < 2 or not any(d["condition"] != cfg.outflow_condition or takes_discharge(d["condition"]) for d in lines):
         return 0
     bn = np.asarray(mesh.boundary_nodes)
     condition = {}
     for rank, node in enumerate(bn):
         if kinds[rank] == "outflow":
             p = Point(float(mesh.x[node]), float(mesh.y[node]))
-            nearest = min(lines, key=lambda d: d["geom"].distance(p))
-            condition[rank] = nearest["condition"] or cfg.outflow_condition
+            condition[rank] = min(lines, key=lambda d: d["geom"].distance(p))["outlet"]
     loops = getattr(mesh, "boundary_loops", None)
     lengths = [int(bn.size)] if loops is None or len(loops) == 0 else [int(n) for n in loops]
     walled = 0
@@ -694,10 +703,14 @@ def _split_outlets(cfg: Config, mesh: Mesh, kinds: list[str]) -> int:
                 walled += 1
     kept = {condition[r] for r in condition if kinds[r] == "outflow"}
     for line in lines:
-        if line["condition"] and line["condition"] not in kept:
-            log.warning("  the outflow line with the outlet %s has no node left between "
+        if line["own"] and not takes_discharge(line["condition"]) and line["outlet"] not in kept:
+            log.warning("  the outflow line %swith the outlet %s has no node left between "
                         "its neighbors; refine the mesh there or lengthen the line",
-                        line["condition"])
+                        f"{line['name']} " if line["name"] else "", line["condition"])
+    lost = [line["name"] or f"outflow line {k}" for k, line in enumerate(lines, 1) if takes_discharge(line["condition"]) and line["outlet"] not in kept]
+    if lost:
+        raise ConfigError(f"no boundary node is left for {', '.join(lost)}, which takes a discharge out of the model", subject="boundaries.liquid_boundaries",
+                          remedy="Each such line needs at least two nodes of the model outline for itself, and two more between it and the next line. Make the mesh finer there, lengthen the line, or draw two outlets that lie side by side as one line with their total discharge.")
     if walled:
         log.info("  %d contour node(s) set to wall between outflow lines with different "
                  "outlets, so that TELEMAC numbers them as boundaries of their own", walled)
@@ -706,7 +719,7 @@ def _split_outlets(cfg: Config, mesh: Mesh, kinds: list[str]) -> int:
 
 def _assign_line_conditions(cfg: Config, mesh: Mesh, liquids: list[LiquidBoundary],
                             node_map: dict[int, list[int]]) -> None:
-    """Give each outflow boundary of a hydrology case the condition of its line (the ``Outlet`` column), matched like the discharges: the nearest outflow line to the centroid of its nodes. No-op without the column; a river case ignores it."""
+    """Give each outflow boundary the condition of its line (the ``Outlet`` column), matched like the discharges: the nearest outflow line to the centroid of its nodes. No-op without the column; a river case reads its entry ``discharge`` alone."""
     import numpy as np
     from shapely.geometry import Point
 
@@ -715,11 +728,11 @@ def _assign_line_conditions(cfg: Config, mesh: Mesh, liquids: list[LiquidBoundar
     lines = line_conditions(cfg)
     if not lines or not any(d["condition"] for d in lines):
         return
-    if not getattr(cfg, "hydrology_mode", False):
-        log.warning("  the column Outlet of the liquid boundaries is read in the hydrology "
-                    "mode only; this river case uses boundaries.outflow_condition for "
-                    "every outflow line")
-        return
+    river = not getattr(cfg, "hydrology_mode", False)
+    others = sorted({str(d["value"]) for d in lines if d["condition"] and not takes_discharge(d["condition"]) and d["condition"] != cfg.outflow_condition})
+    if river and others:
+        log.warning("  in a river case, the column Outlet of the liquid boundaries takes the entry discharge only; "
+                    "the lines with %s use boundaries.outflow_condition (%s)", ", ".join(others), cfg.outflow_condition)
     for lb in liquids:
         if lb.kind != "outflow":
             continue
@@ -730,9 +743,9 @@ def _assign_line_conditions(cfg: Config, mesh: Mesh, liquids: list[LiquidBoundar
                          float(np.mean([mesh.y[i] for i in nds])))
         nearest = min(lines, key=lambda d: d["geom"].distance(centroid))
         condition = nearest["condition"]
-        if condition is None:
+        if condition is None or (river and not takes_discharge(condition)):
             continue
-        if condition not in HYDROLOGY_OUTLETS:
+        if not river and condition not in HYDROLOGY_OUTLETS:
             raise ValueError(
                 f"the outflow line {lb.index} of {Path(cfg.boundaries.liquid_boundaries).name} "
                 f"has the outlet {nearest['value']!r}; the column Outlet takes "
@@ -743,6 +756,21 @@ def _assign_line_conditions(cfg: Config, mesh: Mesh, liquids: list[LiquidBoundar
     if own:
         log.info("  outflow lines with an outlet of their own: %s (the others: %s)",
                  ", ".join(own), cfg.outflow_condition)
+
+
+def _assign_outlet_discharges(cfg: Config, mesh: Mesh, liquids: list[LiquidBoundary],
+                              node_map: dict[int, list[int]]) -> None:
+    """Give each outflow boundary that takes a discharge the one of its line (``Target flow``), matched like the inflows. A line without one keeps None: where no line holds the level, it takes its share of what flows in (:func:`axqua.solvers.telemac.steering.outlet_shares`). A negative entry is read as its amount."""
+    import numpy as np
+    from shapely.geometry import Point
+
+    takers = [lb for lb in liquids if lb.kind == "outflow" and node_map.get(lb.index) and takes_discharge(line_condition(cfg, lb))]
+    details = [d for d in liquid_line_details(cfg) or [] if d["kind"] == "outflow"] if takers else []
+    for lb in takers if details else ():
+        nds = node_map[lb.index]
+        centroid = Point(float(np.mean([mesh.x[i] for i in nds])), float(np.mean([mesh.y[i] for i in nds])))
+        own = min(details, key=lambda d: d["geom"].distance(centroid))["discharge"]
+        lb.discharge = None if own is None else abs(float(own))
 
 
 def _assign_line_names(cfg: Config, mesh: Mesh, liquids: list[LiquidBoundary],
@@ -811,8 +839,7 @@ def classify_nodes(cfg: Config, mesh: Mesh) -> tuple[list[str], list[LiquidBound
         log.info("  %d contour node(s) excluded from the liquid boundaries: they stand "
                  "on a solid structure", on_solid)
 
-    if hydrology:
-        _split_outlets(cfg, mesh, kinds)
+    _split_outlets(cfg, mesh, kinds)
     liquids, node_map = _number_liquid_boundaries(mesh, kinds)
     if not liquids and hydrology:
         log.warning("  no contour node lies on a liquid-boundary line: the catchment "
@@ -826,6 +853,7 @@ def classify_nodes(cfg: Config, mesh: Mesh) -> tuple[list[str], list[LiquidBound
         )
     _assign_line_discharges(cfg, mesh, liquids, node_map)
     _assign_line_conditions(cfg, mesh, liquids, node_map)
+    _assign_outlet_discharges(cfg, mesh, liquids, node_map)
     _assign_line_names(cfg, mesh, liquids, node_map)
     _warn_node_balance(liquids, mesh, node_map, hydrology=hydrology)
     return kinds, liquids

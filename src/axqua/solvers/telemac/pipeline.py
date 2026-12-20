@@ -8,9 +8,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from axqua import calibration, dem, hydraulics
-from axqua.solvers.telemac import boundary, bridges, culverts, fortran, mesh, steering
+from axqua.solvers.telemac import boundary, bridges, culverts, fortran, lake, mesh, steering
 from axqua.config import Config
-from axqua.core.boundaries import OUTLET_LEVELS, outlet_level
+from axqua.core.boundaries import OUTLET_LEVELS, outlet_level, takes_discharge
 from axqua.core.capabilities import refresh_markers
 from axqua.env import TelemacRuntime
 from axqua.logsetup import log_step, setup_logging
@@ -133,6 +133,7 @@ def run(cfg: Config, *, validate_env: bool = True, dry_run: bool = False,
             inflow = hydraulics.read_line_series(
                 Path(cfg.boundaries.inflow), liquids, temperatures=cfg.heat.enabled,
                 utc_offset=float(cfg.heat.inflow_utc_offset) if cfg.heat.enabled else 0.0,
+                takers=boundary.discharge_takers(cfg, liquids),
             ) or inflow
         if cfg.hydrology_mode:
             # a catchment is driven by its rain; the outlet takes what arrives, and
@@ -142,6 +143,7 @@ def run(cfg: Config, *, validate_env: bool = True, dry_run: bool = False,
                      cfg.outflow_condition, sum(lb.kind == "inflow" for lb in liquids))
         else:
             inflow_q, outflow_wse = _river_boundary_values(cfg, inflow)
+            _check_discharge_outlets(cfg, the_mesh, liquids, inflow_q)
 
     # 4) steering files
     with log_step("stage 4/5: write friction table and steering (.cas)"):
@@ -241,12 +243,54 @@ def _river_boundary_values(cfg: Config, inflow) -> tuple[float, float | None]:
         )
     if outlet_level(cfg.outflow_condition) is None:
         outflow_wse = None
-        log.info("  prescribed inflow Q=%.3f m3/s, free (Neumann) outflow", inflow_q)
+        log.info("  prescribed inflow Q=%.3f m3/s, %s", inflow_q,
+                 "outflow lines that take a discharge" if takes_discharge(cfg.outflow_condition) else "free (Neumann) outflow")
     else:
         outflow_wse = resolve_outflow_wse(cfg, inflow_q)
         log.info("  prescribed inflow Q=%.3f m3/s, outflow WSE=%.3f m (%s)",
                  inflow_q, outflow_wse, cfg.boundaries.outflow_condition)
     return inflow_q, outflow_wse
+
+
+def _check_discharge_outlets(cfg: Config, the_mesh, liquids, inflow_q) -> None:
+    """Whether the outflow lines that take a discharge can do so: water at the line from the start, a discharge to take, and, where no other line holds the water level, as much outflow as inflow."""
+    import numpy as np
+
+    from axqua.core import errors
+
+    taken = steering.outlet_shares(cfg, liquids, inflow_q)
+    if not taken:
+        return
+    lines = {lb.index: lb for lb in liquids}
+
+    def name(index) -> str:
+        return lines[index].name or f"outflow line {index}"
+
+    start = cfg.initialization
+    if start.water_level is None and start.prewet_depth is None:
+        raise errors.ConfigError(f"initialization.water_level is empty, and {name(min(taken))} takes a discharge out of a model that starts dry", subject="initialization.water_level",
+                                 remedy="Enter the water level of the lake or the reservoir at the start of the run.")
+    if start.water_level is not None:
+        for index in taken:
+            lowest = float(np.min(np.asarray(the_mesh.bottom)[list(lines[index].nodes)])) if lines[index].nodes else -np.inf
+            if lowest >= start.water_level:
+                raise errors.ConfigError(f"{name(index)} takes a discharge, and its lowest point ({lowest:.2f} m a.s.l.) lies above the water level at the start ({start.water_level:g} m a.s.l.)",
+                                         subject="boundaries.liquid_boundaries", remedy="Draw the line across the deep water at the dam, or correct initialization.water_level.")
+    holding = [lb for lb in liquids if lb.kind == "outflow" and lb.index not in taken]
+    if holding:
+        missing = [name(i) for i in taken if lines[i].discharge is None]
+        if missing:
+            raise errors.ConfigError(f"no discharge for {', '.join(missing)}", subject="boundaries.liquid_boundaries",
+                                     remedy="Enter the discharge of the line in the column Target flow of the layer. Only where no outflow line holds the water level, aXqua takes the discharge of the inflow.")
+        log.info("  %s; the level is held by %s", ", ".join(f"{name(i)} takes {q:.3f} m3/s" for i, q in taken.items()), ", ".join(name(lb.index) for lb in holding))
+        return
+    log.info("  %s; no line holds the water level, which follows from the balance", ", ".join(f"{name(i)} takes {q:.3f} m3/s" for i, q in taken.items()))
+    if (found := lake.imbalance(cfg, liquids, inflow_q)) is not None:
+        entering, leaving = found
+        area = float(steering._nodal_areas(the_mesh)[steering.level_depth(cfg, the_mesh) > 0.0].sum()) if start.water_level is not None else 0.0
+        rate = f" by {3600.0 * abs(entering - leaving) / area:.3g} m per hour at first" if area else ""
+        log.warning("  the inflow lines bring %.3f m3/s and the outflow lines take %.3f m3/s: the water level %s%s, and the flow does not become steady",
+                    entering, leaving, "rises" if entering > leaving else "falls", rate)
 
 
 def _write_river_steering(cfg: Config, the_mesh, liquids, inflow, inflow_q,

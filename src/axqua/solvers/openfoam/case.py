@@ -30,7 +30,7 @@ import numpy as np
 from axqua import surface_stage
 from axqua.config import RIVER_WET_DEPTH, Config
 from axqua.core import errors
-from axqua.core.boundaries import outlet_level
+from axqua.core.boundaries import discharge_outlets, outlet_level
 from axqua.core.capabilities import refresh_markers
 from axqua.solvers.openfoam import (dicts, fields, mesh as ofmesh, part,
                                     planview, potential, quality)
@@ -232,6 +232,10 @@ def build_case(cfg: Config, *, state: State2D | None = None,
     if window is None:
         cfg = part.with_own_boundaries(cfg, state, case_dir, notes)
         of = cfg.openfoam
+
+    if (names := discharge_outlets(cfg)) and of.outlet_stage is None:
+        raise errors.ConfigError(f"the free-surface model of OpenFOAM cannot take a given discharge out of the model yet ({', '.join(names)})", subject="boundaries.outflow_condition",
+                                 remedy="Compute a part of the reach with OpenFOAM (openfoam.roi), whose boundaries come from the TELEMAC result, or prescribe the water level at the outflow.")
 
     # The same shared helper the TELEMAC scripts use, so the 3D case takes its
     # discharge and its outflow rating from one source of truth. It also synthesizes

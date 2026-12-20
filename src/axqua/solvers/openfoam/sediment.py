@@ -68,6 +68,7 @@ from typing import Any
 import numpy as np
 
 from axqua.core import errors
+from axqua.core.boundaries import discharge_outlets
 from axqua.core.installation import FINE_SEDIMENT_SOLVER
 from axqua.solvers.openfoam import part
 from axqua.solvers.openfoam.layout import time_folders
@@ -919,6 +920,9 @@ def build_case(cfg, *, state=None, hotstart: str | Path | None = None,
             "reaches the edge of the wetted area",
             subject="boundaries.liquid_boundaries",
             remedy="Check that the outflow line lies where the 2D result has water.")
+    if len(of_mesh.outlet_patches) > 1 and (names := discharge_outlets(cfg)):
+        raise errors.ConfigError(f"the fine sediment model cannot divide its outflow among outlets with a given discharge yet ({', '.join(names)})", subject="boundaries.outflow_condition",
+                                 remedy="Compute a part of the reach with one outflow (openfoam.roi).")
     concentrations = inflow_concentrations(cfg, list(inlets),
                                            of_mesh.lines_without_patch)
     velocity = settling_velocity(cfg)

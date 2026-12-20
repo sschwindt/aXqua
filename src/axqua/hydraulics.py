@@ -67,6 +67,8 @@ class Inflow:
     origin: "pd.Timestamp | None" = None  # the first time stamp, in the clock of the table
     # suspended sediment of each inflow line, in GAIA's unit kg/m3 (= g/l): the column SSC
     concentrations: "dict[int, np.ndarray] | None" = None
+    # discharge of the outflow lines that take one (core.boundaries.takes_discharge), by their number, m3/s and positive
+    outlets: "dict[int, np.ndarray] | None" = None
 
     @property
     def varies(self) -> bool:
@@ -74,7 +76,7 @@ class Inflow:
         if self.times_s is None:
             return False
         return any(np.asarray(q, dtype=float).size > 1 and float(np.ptp(q)) > 1e-6
-                   for q in [self.discharge, *(self.lines or {}).values()])
+                   for q in [self.discharge, *(self.lines or {}).values(), *(self.outlets or {}).values()])
 
 
 def read_inflow(path: Path, steady: bool = True) -> Inflow:
@@ -162,12 +164,14 @@ def concentration_factor(column) -> float | None:
 
 def read_line_series(path: Path, liquids, *, temperatures: bool = False,
                      concentrations: bool = False,
-                     utc_offset: float = 0.0) -> Inflow | None:
+                     utc_offset: float = 0.0, takers=()) -> Inflow | None:
     """The hydrograph table with columns per inflow line, or None where it has none.
 
     A line is named by the column ``Name`` of the liquid-boundary layer or by its number in TELEMAC (``liquid-boundaries.json``). Either every inflow line has a discharge column or the table holds the discharge of the reach; with *temperatures*, every inflow line needs a temperature, its own or one for all lines. The one column of a kind that names no inflow line (``Q_Oberaudorf``) is of the reach where there is one inflow line or the lines have no names; elsewhere it may be a misspelled name and is an error. Missing values are interpolated in time.
 
     With *concentrations* (GAIA has a suspended class), a column ``SSC`` with its unit (``SSC [g/m3]``, ``SSC <name of the line> [mg/l]``) gives the suspended sediment of the inflow, converted to kg/m3; every inflow line needs one, its own or one for all, where the table has any. A table without one leaves the inflow concentration to GAIA's keywords.
+
+    *takers* are the numbers of the outflow lines that take a discharge (:func:`axqua.solvers.telemac.boundary.discharge_takers`): a column ``Q <name>`` or ``Q <number>`` gives one of them its discharge over time, such as the operation of a turbine or a gate.
 
     *utc_offset* is the offset of the table's clock from UTC in hours (``heat.inflow_utc_offset``), the clock of ``origin``; it moves stamps with a zone of their own into that clock (:func:`axqua.heat.forcing.parse_times`).
 
@@ -203,14 +207,16 @@ def read_line_series(path: Path, liquids, *, temperatures: bool = False,
                 return column
         return None
 
+    released = {lb.index: column for lb in liquids if lb.index in set(takers) and (column := series("q", lb)) is not None}
+
     def unmatched(kind: str) -> list[str]:
-        """The columns of a kind that name a line, and no inflow line."""
-        own = {series(kind, lb) for lb in inflows}
+        """The columns of a kind that name a line, and no inflow line and no outlet with a discharge."""
+        own = {series(kind, lb) for lb in inflows} | (set(released.values()) if kind == "q" else set())
         return [column for key, column in columns.items()
                 if key[0] == kind and key[1] and column not in own]
 
     sediment = concentrations and any(key[0] == "c" for key in columns)
-    if (not temperatures and not sediment and not any(series("q", lb) for lb in inflows)
+    if (not temperatures and not sediment and not released and not any(series("q", lb) for lb in inflows)
             and len(unmatched("q")) < 2):
         # a plain hydrograph (Q, or one column such as Q_Oberaudorf): read_inflow's table;
         # two or more columns of lines that match none are an error below, not a sum
@@ -259,7 +265,7 @@ def read_line_series(path: Path, liquids, *, temperatures: bool = False,
     if len(inflows) == 1 or not any(lb.name for lb in inflows):
         kinds = ["q"] + (["t"] if temperatures else []) + (["c"] if sediment else [])
         for kind in kinds:
-            named = [key for key in columns if key[0] == kind and key[1]]
+            named = [key for key in columns if key[0] == kind and key[1] and columns[key] not in released.values()]
             if ((kind, "") not in columns and len(named) == 1
                     and not any(series(kind, lb) for lb in inflows)):
                 log.info("%s: the column %r names no inflow line and is taken for the reach",
@@ -320,7 +326,8 @@ def read_line_series(path: Path, liquids, *, temperatures: bool = False,
             conc[lb.index] = data
     return Inflow(times_s=seconds - seconds[0], discharge=total,
                   steady_value=float(np.mean(total)), lines=lines, temperatures=temps,
-                  origin=origin, concentrations=conc)
+                  origin=origin, concentrations=conc,
+                  outlets={index: np.abs(values(column, f"the discharge of the outflow line {index}")) for index, column in released.items()} or None)
 
 
 def read_rating_pairs(path: Path):

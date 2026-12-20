@@ -24,7 +24,7 @@ import yaml
 
 from axqua.core import schema
 from axqua.core.boundaries import (  # noqa: F401  (part of this module's surface)
-    HYDROLOGY_OUTLETS, OUTLET_LEVELS, RIVER_OUTLETS, outlet_level)
+    HYDROLOGY_OUTLETS, OUTLET_LEVELS, RIVER_OUTLETS, outlet_level, takes_discharge)
 from axqua.core.capabilities import (  # noqa: F401  (part of this module's surface)
     HYDROLOGY_WET_DEPTH, RIVER_WET_DEPTH, default_wet_depth)
 
@@ -3151,6 +3151,9 @@ class Config:
                    else "boundaries.outflow_condition")
             # the setting to fill in comes first: the case check takes the first key of a message for its subject
             raise ValueError(f"boundaries.prescribed_elevation is required by {key}: {cond}")
+        if takes_discharge(cond) and self.initialization.water_level is None:
+            # no line holds the level: it is the one of the start plus what the balance changes
+            raise ValueError(f"initialization.water_level is required by boundaries.outflow_condition: {cond}")
 
     def _closed_catchment(self) -> frozenset[str]:
         """A hydrology case may have no liquid boundary at all: a closed depression whose rain stays in it. Its missing lines are then not an error."""

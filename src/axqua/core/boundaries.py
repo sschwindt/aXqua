@@ -12,7 +12,7 @@ nobody.
 
 What each outflow condition prescribes at the outflow lines (:data:`OUTLET_LEVELS`) is here as well, for the same reason: the case settings, the TELEMAC build and the hydrology build each ask it, and a list of condition names in each of them missed the ``overfall`` outlet twice when it was added.
 
-**An outflow line may have its own condition** in a hydrology case, in a column ``Outlet`` of the layer (:func:`line_conditions`). The case's ``hydrology.outlet_condition`` holds for every line that leaves it empty. This is how a river flows through a catchment: its inflow line sets the discharge it brings (``Target flow``), its outflow line takes ``normal_depth`` (or ``elevation``), and the edges of a field over which the runoff leaves keep ``overfall``. Every code that writes an outlet asks :func:`line_condition`, never the case's condition alone. A river case has one outflow condition and ignores the column.
+**An outflow line may have its own condition** in a hydrology case, in a column ``Outlet`` of the layer (:func:`line_conditions`). The case's ``hydrology.outlet_condition`` holds for every line that leaves it empty. This is how a river flows through a catchment: its inflow line sets the discharge it brings (``Target flow``), its outflow line takes ``normal_depth`` (or ``elevation``), and the edges of a field over which the runoff leaves keep ``overfall``. Every code that writes an outlet asks :func:`line_condition`, never the case's condition alone. A river case has one outflow condition, beside which the column can set single lines to ``discharge``: at a dam, the turbines and the bottom outlet take a given discharge (``Target flow``), and the spillway holds the water level. Every other entry of the column is ignored there. The column ``Target flow`` alone never sets an outflow: layers have the discharge of the reach in it as a note.
 """
 
 from __future__ import annotations
@@ -20,12 +20,14 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-#: What each outflow condition prescribes at the outflow lines, so that the code that writes or reads an outlet asks this one table instead of listing condition names: ``None`` no level (``free``, zero gradient of depth and velocity), ``"curve"`` a level TELEMAC takes from its own Z(Q) curve as the discharge changes (``normal_depth``), ``"fixed"`` the level ``boundaries.prescribed_elevation`` (``elevation``), ``"rating"`` the level of the rating curve ``boundaries.stage_discharge`` at the discharge of the case (``stage_discharge``), ``"mesh"`` a level below the lowest node, so that the lines hold no water (``overfall``).
+#: What each outflow condition prescribes at the outflow lines, so that the code that writes or reads an outlet asks this one table instead of listing condition names: ``None`` no level (``free``, zero gradient of depth and velocity), ``"curve"`` a level TELEMAC takes from its own Z(Q) curve as the discharge changes (``normal_depth``), ``"fixed"`` the level ``boundaries.prescribed_elevation`` (``elevation``), ``"rating"`` the level of the rating curve ``boundaries.stage_discharge`` at the discharge of the case (``stage_discharge``), ``"mesh"`` a level below the lowest node, so that the lines hold no water (``overfall``). ``discharge`` prescribes no level either, but the discharge that leaves (:func:`takes_discharge`).
 OUTLET_LEVELS: dict[str, str | None] = {
     "free": None, "normal_depth": "curve", "elevation": "fixed",
-    "stage_discharge": "rating", "overfall": "mesh"}
+    "stage_discharge": "rating", "overfall": "mesh", "discharge": None}
+#: The outlet that takes a given discharge out of the model: a turbine, a gate, a spillway or a pumping station at a lake or a reservoir.
+DISCHARGE_OUTLET = "discharge"
 #: The outflow conditions of a river case (``boundaries.outflow_condition``), the default first.
-RIVER_OUTLETS = ("elevation", "stage_discharge", "free")
+RIVER_OUTLETS = ("elevation", "stage_discharge", "free", DISCHARGE_OUTLET)
 #: The outflow conditions of a hydrology case (``hydrology.outlet_condition``), the default first.
 HYDROLOGY_OUTLETS = ("normal_depth", "free", "elevation", "overfall")
 
@@ -38,6 +40,11 @@ def outlet_level(condition: str) -> str | None:
         raise ValueError(f"{condition!r} is no outflow condition: a river case takes "
                          f"{', '.join(RIVER_OUTLETS)}, a hydrology case "
                          f"{', '.join(HYDROLOGY_OUTLETS)}") from None
+
+
+def takes_discharge(condition: str | None) -> bool:
+    """Whether an outflow line under *condition* takes a given discharge out of the model instead of holding a water level."""
+    return condition == DISCHARGE_OUTLET
 
 
 log = logging.getLogger("axqua")
@@ -57,7 +64,7 @@ def normalise_condition(value) -> str | None:
 
 
 def line_condition(cfg, line) -> str:
-    """The outflow condition of one liquid boundary: its own (the ``Outlet`` column of a hydrology case), else the case's (:attr:`Config.outflow_condition`)."""
+    """The outflow condition of one liquid boundary: its own (the ``Outlet`` column), else the case's (:attr:`Config.outflow_condition`)."""
     own = getattr(line, "condition", None)
     return own if own else cfg.outflow_condition
 
@@ -247,3 +254,33 @@ def line_conditions(cfg) -> list[dict] | None:
         out.append({"condition": normalise_condition(row[outlet_col]),
                     "value": row[outlet_col], "geom": row.geometry})
     return out
+
+
+def outlet_lines(cfg) -> list[dict]:
+    """Per outflow line of the layer: ``{condition, own, outlet, name, geom}``. ``condition`` is the one that holds there: that of the line where the case reads it (:func:`line_conditions`; in a river case ``discharge`` alone), otherwise that of the case; ``own`` says which. ``outlet`` is the same for lines that may form one boundary: their condition, and for a line that takes a discharge its number as well."""
+    from axqua.core.geodata import dataset
+
+    gdf = dataset(cfg).liquid_boundaries()
+    type_col = _type_column(gdf)
+    if type_col is None:
+        return []
+    own = line_conditions(cfg)
+    names = [d["name"] for d in line_names(cfg) if d["kind"] == "outflow"]
+    river = not getattr(cfg, "hydrology_mode", False)
+    geoms = [row.geometry for _, row in gdf.iterrows() if not _is_internal(row[type_col]) and _normalise_kind(row[type_col]) == "outflow"]
+    out = []
+    for k, geom in enumerate(geoms):
+        given = own[k]["condition"] if own else None
+        if river and not takes_discharge(given):
+            given = None
+        condition = given or cfg.outflow_condition
+        out.append({"condition": condition, "own": given is not None, "name": names[k] if names else None, "geom": geom,
+                    "outlet": (condition, k if takes_discharge(condition) else None)})
+    return out
+
+
+def discharge_outlets(cfg) -> list[str]:
+    """The outflow lines that take a given discharge (:func:`takes_discharge`), by their names or numbers in the layer. For the solvers that cannot compute such an outlet and have to say so."""
+    if cfg.boundaries.liquid_boundaries is None:
+        return []
+    return [line["name"] or f"outflow line {k}" for k, line in enumerate(outlet_lines(cfg), 1) if takes_discharge(line["condition"])]

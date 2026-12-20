@@ -55,6 +55,7 @@ from pathlib import Path
 import numpy as np
 
 from axqua.config import Config
+from axqua.solvers.telemac.lake import changing_level
 from axqua.solvers.telemac.sortie import Sortie, latest_sortie, processor_sorties, read_sortie
 
 log = logging.getLogger("axqua")
@@ -105,6 +106,7 @@ class FluxConvergence:
     steady_window: int = STEADY_WINDOW
     steady_strict: bool = True             # False: window-mean fallback, not per-printout
     hotstart_cas: Path | None = None       # generated hotstart steering file
+    changing_level: str | None = None      # why the run of a lake cannot become steady (lake.changing_level)
 
 
 # --------------------------------------------------------------------------- #
@@ -479,6 +481,7 @@ def analyze_flux_convergence(
 
     idx = convergence_index(imbalance, tolerance)
     converged = idx is not None
+    changing = None if converged else changing_level(cfg)
     if converged:
         # the converged time and iteration count are read straight off the listing at
         # that printout - not estimated from a nominal spacing, which a CFL-adaptive
@@ -492,9 +495,12 @@ def analyze_flux_convergence(
                  "for a fixed-step run).", conv_secs, conv_steps)
     else:
         conv_steps = conv_secs = None
-        log.warning("  fluxes did NOT reach the %.0e imbalance tolerance within the "
-                    "run (final imbalance %.2e). Increase DURATION or relax the "
-                    "tolerance.", tolerance, final_imbalance)
+        if changing is None:
+            log.warning("  fluxes did NOT reach the %.0e imbalance tolerance within the "
+                        "run (final imbalance %.2e). Increase DURATION or relax the "
+                        "tolerance.", tolerance, final_imbalance)
+        else:
+            log.warning("  inflow and outflow do not agree (final imbalance %.2e), and a longer run does not change this: %s", final_imbalance, changing)
 
     # absolute steady window -> hotstart end time + generated hotstart2d.cas
     steady_secs = find_steady_window(times, gross_in, gross_out,
@@ -511,7 +517,9 @@ def analyze_flux_convergence(
                         "balance, first sustained at %.1f s.",
                         abs_tolerance, steady_window, steady_window, steady_secs)
     hotstart_cas = None
-    if steady_secs is None:
+    if steady_secs is None and changing is not None:
+        log.info("  no hotstart file: the water level changes during the whole run")
+    elif steady_secs is None:
         log.warning("  the absolute flux imbalance never stayed below %.0e m3/s for "
                     "%d consecutive printouts - no hotstart end time; extend the run "
                     "or relax abs_tolerance.", abs_tolerance, steady_window)
@@ -533,6 +541,7 @@ def analyze_flux_convergence(
         final_imbalance=final_imbalance,
         converged_time_steps=conv_steps,
         converged_seconds=conv_secs,
+        changing_level=changing,
         listing_printout_period=period,
         time_step=dt,
         fluxes_csv=fluxes_csv if fluxes_csv.exists() else None,

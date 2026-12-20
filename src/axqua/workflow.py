@@ -17,7 +17,7 @@ import logging
 from pathlib import Path
 
 from axqua.config import Config
-from axqua.core.boundaries import OUTLET_LEVELS
+from axqua.core.boundaries import OUTLET_LEVELS, takes_discharge
 from axqua.env import TelemacRuntime
 from axqua.progress import SolverProgress
 from axqua.rating import synthesize_outflow_rating
@@ -148,7 +148,8 @@ def format_flux_convergence(fc) -> list[str]:
     else:
         lines.append(
             f"fluxes did NOT reach {fc.tolerance:.0e} (final imbalance "
-            f"{fc.final_imbalance:.2e}); extend the run (DURATION / NUMBER OF TIME STEPS)."
+            f"{fc.final_imbalance:.2e}); "
+            + (fc.changing_level or "extend the run (DURATION / NUMBER OF TIME STEPS).")
         )
     if fc.steady_seconds is not None:
         basis = ("per-printout" if fc.steady_strict
@@ -347,20 +348,27 @@ DRY_INFLOW_REMEDY = (
     "verify that the roughness is high enough for a bed of this slope, move the inflow line to a reach with a gentler slope, or compute with the finite volumes (hydrodynamics.finite_volumes).")
 
 
+#: The same for an outflow line that takes a discharge.
+DRY_OUTLET_REMEDY = (
+    "The outflow line takes a discharge, and no water was left there to take it from. Verify that it lies in the deep water, that the outflow lines do not take more than the inflow lines bring, "
+    "and that the water level at the start (initialization.water_level) is right.")
+
+
 def _explain_dry_inflow(proc, cfg: Config, number: int, time: float | None) -> None:
-    """Say which inflow line ran dry, where TELEMAC only names the number of a liquid boundary and the exit code."""
+    """Say which line with a discharge ran dry, where TELEMAC only names the number of a liquid boundary and the exit code."""
     from axqua.solvers.telemac.boundary import load_liquid_boundaries
 
-    name = None
+    found = None
     try:
-        name = next((lb.name for lb in load_liquid_boundaries(cfg.model_path(cfg.liquid_boundaries_json)) if lb.index == number), None)
+        found = next((lb for lb in load_liquid_boundaries(cfg.model_path(cfg.liquid_boundaries_json)) if lb.index == number), None)
     except (AttributeError, OSError, ValueError, KeyError) as exc:
         log.debug("liquid boundary %d has no name: %s: %s", number, type(exc).__name__, exc)
-    line = f"the inflow line {name} (liquid boundary {number})" if name else f"the inflow line (liquid boundary {number})"
+    kind = found.kind if found is not None else "inflow"
+    line = f"the {kind} line {found.name} (liquid boundary {number})" if found is not None and found.name else f"the {kind} line (liquid boundary {number})"
     when = f" after t = {time:g} s" if time else " at its start"
-    proc.stop_reason = f"TELEMAC stopped the run{when} because {line} had run dry, so that its discharge could not enter"
-    proc.stop_remedy = DRY_INFLOW_REMEDY
-    log.error("%s. %s", proc.stop_reason, DRY_INFLOW_REMEDY)
+    proc.stop_reason = f"TELEMAC stopped the run{when} because {line} had run dry, so that its discharge could not {'enter' if kind == 'inflow' else 'leave'}"
+    proc.stop_remedy = DRY_INFLOW_REMEDY if kind == "inflow" else DRY_OUTLET_REMEDY
+    log.error("%s. %s", proc.stop_reason, proc.stop_remedy)
 
 
 # --------------------------------------------------------------------------- #
@@ -518,8 +526,8 @@ def report_backwater(cfg: Config, points=None, out: Path | None = None) -> list[
     from axqua.solvers.telemac import backwater
 
     results = cfg.model_path(cfg.results_slf)
-    if not Path(results).exists():
-        return []
+    if not Path(results).exists() or takes_discharge(cfg.outflow_condition):
+        return []                                   # an outlet that takes a discharge holds no level that could reach upstream
     out = Path(out) if out is not None else Path(cfg.model_dir)
     try:
         if points is None:

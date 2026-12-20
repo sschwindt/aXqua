@@ -97,6 +97,11 @@ boundaries:
   #                      stage_discharge rating curve at the simulated Q. One Q-h
   #                      pair at the steady discharge suffices.
   #   free            -> Neumann / free outflow (cli 4 4 4); nothing prescribed.
+  #   discharge       -> lakes and reservoirs: every outflow line takes the discharge
+  #                      in its column Target flow (cli 4 5 5), and the water level
+  #                      follows from the balance; needs initialization.water_level.
+  #                      A single line (turbine, bottom outlet) takes one with the
+  #                      word discharge in its column Outlet.
   outflow_condition: elevation
   prescribed_elevation: 0.0    # downstream water level [m a.s.l.] (outflow_condition: elevation)
   # Internal exchange lines (Type 'int-outflow-lose' / 'int-inflow-gain' in the

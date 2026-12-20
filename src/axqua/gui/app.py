@@ -31,7 +31,7 @@ TURB_LABELS = {
     "auto": "auto (from mesh resolution + U guess)", 1: "1 - constant viscosity",
     3: "3 - k-epsilon", 4: "4 - Smagorinski (LES)", 6: "6 - Spalart-Allmaras",
 }
-OUTFLOW_CONDITIONS = ["elevation", "stage_discharge", "free"]
+OUTFLOW_CONDITIONS = ["elevation", "stage_discharge", "free", "discharge"]
 QUANTITIES = [
     "WATER DEPTH", "SCALAR VELOCITY", "VELOCITY U", "VELOCITY V",
     "TURBULENT ENERG", "CUMUL BED EVOL",
@@ -412,7 +412,8 @@ with tabs[3]:
         "Outflow condition", OUTFLOW_CONDITIONS,
         index=OUTFLOW_CONDITIONS.index(oc) if oc in OUTFLOW_CONDITIONS else 0,
         help="elevation: fixed WSE from prescribed_elevation (default); "
-             "stage_discharge: WSE from the rating curve; free: Neumann outflow.")
+             "stage_discharge: WSE from the rating curve; free: Neumann outflow; "
+             "discharge: the lines take a given discharge out of a lake.")
     if b["outflow_condition"] == "elevation":
         b["prescribed_elevation"] = st.number_input(
             "Downstream prescribed elevation (m a.s.l.)",

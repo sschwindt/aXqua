@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from axqua.config import Config, class_fractions, outlet_level
-from axqua.core.boundaries import line_condition
+from axqua.core.boundaries import line_condition, takes_discharge
 from axqua.core.geodata import dataset
 from axqua.solvers.telemac.boundary import LiquidBoundary
 
@@ -1112,9 +1112,9 @@ def write_level_start(cfg: Config, mesh, outflow_level: float | None = None, liq
         if near.any() and depth[near].max() < seed:
             log.info("  an inflow line lies above this level: filled %d node(s) within %.1f m of it to a depth of %.2f m, so that the discharge can enter", int(near.sum()), extent, seed)
             depth = np.where(near, seed, depth)
-    outflow = [node for lb in liquids if lb.kind == "outflow" for node in lb.nodes]
-    shares = inflow_shares(liquids, inflow_q)
-    u, v = through_flow(mesh, np.where(filled, depth, 0.0), [(lb.nodes, shares[lb.index]) for lb in liquids if lb.index in shares], outflow)
+    flows = inflow_shares(liquids, inflow_q) | {index: -q for index, q in outlet_shares(cfg, liquids, inflow_q).items()}
+    holding = [node for lb in liquids if lb.index not in flows for node in lb.nodes]
+    u, v = through_flow(mesh, np.where(filled, depth, 0.0), [(lb.nodes, flows[lb.index]) for lb in liquids if lb.index in flows], holding)
     speed = np.hypot(u, v)
     if speed.any():
         log.info("  the run starts with the flow from the inflow to the outflow in this water: median %.3f m/s, at most %.2f m/s", float(np.median(speed[filled])), float(speed.max()))
@@ -1177,6 +1177,14 @@ def inflow_shares(liquids: list[LiquidBoundary], inflow_q: float) -> dict[int, f
     return {b.index: inflow_q * b.n_nodes / nodes for b in inflows}
 
 
+def outlet_shares(cfg: Config, liquids: list[LiquidBoundary], inflow_q: float) -> dict[int, float]:
+    """Discharge [m3/s, positive] of every outflow line that takes a discharge (:func:`axqua.core.boundaries.takes_discharge`), by its number: its own (``Target flow``), otherwise, by the number of its nodes, a share of what the inflow lines bring in and the other outlets leave. The shares are those of a lake whose outlets release what flows in."""
+    takers = [b for b in liquids if b.kind == "outflow" and takes_discharge(line_condition(cfg, b))]
+    rest = sum(inflow_shares(liquids, inflow_q).values()) - sum(b.discharge for b in takers if b.discharge is not None)
+    nodes = sum(b.n_nodes for b in takers if b.discharge is None) or 1
+    return {b.index: float(b.discharge) if b.discharge is not None else max(rest, 0.0) * b.n_nodes / nodes for b in takers}
+
+
 def _prescribed_arrays(cfg: Config, liquids: list[LiquidBoundary],
                        inflow_q: float, outflow_wse: float | dict | None
                        ) -> tuple[str, str, str]:
@@ -1184,7 +1192,8 @@ def _prescribed_arrays(cfg: Config, liquids: list[LiquidBoundary],
     liquid-boundary index. Unused slots get a harmless placeholder.
 
     A free (Neumann) outflow prescribes nothing, so its elevation slot is a
-    placeholder; ``stage_discharge`` / ``elevation`` instead prescribe *outflow_wse*.
+    placeholder; ``stage_discharge`` / ``elevation`` instead prescribe *outflow_wse*. An
+    outflow line that takes a discharge has it as a negative flowrate (:func:`outlet_shares`).
 
     *inflow_q* is the **total** reach discharge. When each inflow boundary has
     its **own** ``LiquidBoundary.discharge`` (per-line values from the layer's flow
@@ -1198,13 +1207,17 @@ def _prescribed_arrays(cfg: Config, liquids: list[LiquidBoundary],
     outflow lines of a hydrology case have conditions of their own; each line is free
     or not by its own condition (:func:`axqua.core.boundaries.line_condition`).
     """
-    shares = inflow_shares(liquids, inflow_q)
+    shares, taken = inflow_shares(liquids, inflow_q), outlet_shares(cfg, liquids, inflow_q)
     flow, elev, prof = [], [], []
     for lb in sorted(liquids, key=lambda b: b.index):
         if lb.kind == "inflow":
             flow.append(f"{shares[lb.index]:.4f}")
             elev.append("0.")                   # ignored for an inflow boundary
             prof.append("4")                    # ~ proportional to sqrt(depth)
+        elif lb.index in taken:
+            flow.append(f"{0.0 - taken[lb.index]:.4f}")
+            elev.append("0.")
+            prof.append("4")
         else:
             flow.append("0.")                   # ignored for an outflow boundary
             wse = (outflow_wse.get(lb.index) if isinstance(outflow_wse, dict)
@@ -1224,7 +1237,7 @@ def write_liquid_boundaries(cfg: Config, liquids: list[LiquidBoundary],
     node share, exactly as the steady prescribed flowrates, or the hydrograph of each
     line where the table has one, ``inflow.lines``) and ``SL(i)`` for
     prescribed-elevation outflows (``outflow_wse_fn(Q)`` - the rating-curve stage at
-    that discharge). A free (Neumann) outflow prescribes nothing and gets no column.
+    that discharge). A free (Neumann) outflow prescribes nothing and gets no column. An outflow line that takes a discharge gets a column ``Q(i)`` with negative values where its discharge changes: from its own column in the table (``inflow.outlets``), or as its share of the inflow where it has no discharge of its own. Otherwise TELEMAC keeps the constant value of the steering file.
     Where the series has water temperatures (``inflow.temperatures``), one column
     ``TR(i,1)`` per inflow line follows (``TR(i,m)`` for each of *n_tracers* temperatures, which all enter alike). Where it has suspended sediment (``inflow.concentrations``, kg/m3), the column of GAIA's suspended class follows, the tracer after those of the steering file. The first column is the time ``T`` in seconds. *outflow_wse_fn* may be ``{index:
     callable}`` where the outflow lines of a hydrology case have conditions of their own.
@@ -1244,6 +1257,12 @@ def write_liquid_boundaries(cfg: Config, liquids: list[LiquidBoundary],
 
     ordered = sorted(liquids, key=lambda b: b.index)
     inflows = [b for b in ordered if b.kind == "inflow"]
+    # the outlets that take a discharge: from the table, constant (no column), or sharing what the others leave of the inflow
+    released = getattr(inflow, "outlets", None) or {}
+    takers = [b for b in ordered if b.kind == "outflow" and takes_discharge(line_condition(cfg, b))]
+    sharing = [b for b in takers if b.index not in released and b.discharge is None]
+    constant = sum(b.discharge for b in takers if b.index not in released and b.discharge is not None)
+    varying = {*released, *(b.index for b in sharing)}
     per_line = bool(inflows) and all(b.discharge is not None for b in inflows)
     disch_total = sum(b.discharge for b in inflows) if per_line else 0.0
     inflow_nodes = sum(b.n_nodes for b in inflows) or 1
@@ -1256,8 +1275,8 @@ def write_liquid_boundaries(cfg: Config, liquids: list[LiquidBoundary],
     own = getattr(inflow, "lines", None)
     temps = getattr(inflow, "temperatures", None)
     conc = getattr(inflow, "concentrations", None)
-    header = ["T"] + [f"Q({lb.index})" if lb.kind == "inflow" else f"SL({lb.index})"
-                      for lb in ordered if lb.kind == "inflow" or has_level(lb)]
+    header = ["T"] + [f"Q({lb.index})" if lb.kind == "inflow" or lb.index in varying else f"SL({lb.index})"
+                      for lb in ordered if lb.kind == "inflow" or lb.index in varying or has_level(lb)]
     units = ["s"] + ["m3/s" if c.startswith("Q") else "m" for c in header[1:]]
     if temps:
         # the water temperature is TELEMAC's tracer 1 (WAQTEL's thermal process)
@@ -1282,6 +1301,11 @@ def write_liquid_boundaries(cfg: Config, liquids: list[LiquidBoundary],
                     row.append(f"{qt * lb.discharge / disch_total:.4f}")
                 else:
                     row.append(f"{qt * lb.n_nodes / inflow_nodes:.4f}")
+            elif lb.index in released:
+                row.append(f"{0.0 - released[lb.index][k]:.4f}")             # 0.0 - 0.0 is written without a sign
+            elif lb.index in varying:
+                rest = qt - constant - sum(values[k] for values in released.values())
+                row.append(f"{0.0 - max(rest, 0.0) * lb.n_nodes / sum(b.n_nodes for b in sharing):.4f}")
             elif has_level(lb):
                 row.append(f"{level_of(lb, qt):.4f}")
         if temps:

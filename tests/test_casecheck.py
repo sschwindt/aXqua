@@ -149,7 +149,7 @@ def test_every_curated_setting_exists_and_is_essential():
     assert by_key["geodata.roughness_table"]["kind"] == "table"
     assert by_key["project.sim_dir"]["kind"] == "folder"
     assert by_key["boundaries.outflow_condition"]["choices"] == [
-        "elevation", "stage_discharge", "free"]
+        "elevation", "stage_discharge", "free", "discharge"]
     # "auto" or a number: kept as it is typed
     assert by_key["hydrodynamics.turbulence_model"]["kind"] == "text"
 
