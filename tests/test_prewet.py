@@ -827,6 +827,22 @@ def test_the_water_stands_level_above_the_dam_and_not_below_it(tmp_path, monkeyp
     assert "the outflow line prescribes 101.50 m" in caplog.text
 
 
+def test_the_lake_starts_with_the_flow_from_its_inflow_to_its_outflow(tmp_path, monkeypatch):
+    """A discharge that sets in on water at rest sends a wave through the lake that takes hours to die away."""
+    from axqua.solvers.telemac import steering
+    from axqua.solvers.telemac.boundary import LiquidBoundary
+
+    cfg, mesh = _valley_with_a_dam(tmp_path)
+    mesh.bottom = np.full(mesh.x.size, 99.0)                         # 3 m of water over a flat bed, 40 m wide
+    _lines(monkeypatch, inflow=0.0, outflow=300.0)
+    ends = [tuple(np.flatnonzero(mesh.x == x)) for x in (0.0, 300.0)]
+    liquids = [LiquidBoundary(1, "inflow", len(ends[0]), nodes=ends[0]), LiquidBoundary(2, "outflow", len(ends[1]), nodes=ends[1])]
+    values = selafin.read_slf(steering.write_level_start(cfg, mesh, 102.0, liquids, 12.0))["values"]
+    middle = (mesh.x > 50.0) & (mesh.x < 250.0)
+    assert np.allclose(values["VELOCITY U"][middle], 12.0 / (3.0 * 40.0), rtol=0.03) and np.allclose(values["WATER DEPTH"], 3.0)
+    assert not selafin.read_slf(steering.write_level_start(cfg, mesh, 102.0))["values"]["VELOCITY U"].any()
+
+
 def test_a_tributary_above_the_lake_enters_through_water(tmp_path, monkeypatch):
     """TELEMAC stops where a discharge has to enter through a dry section."""
     from axqua.solvers.telemac import steering

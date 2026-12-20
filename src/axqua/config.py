@@ -753,8 +753,8 @@ class Initialization:
     dry_start_depth: float = 0.5          # inflow-plug seed depth [m]
     dry_start_extent: float | None = None  # plug buffer around the inflow line [m]; default ~5 cells
     # LEVEL WATER SURFACE: when set, instead of the dry start above, the run starts with
-    # water at rest up to this level (m a.s.l.), as in a reservoir, a lake or an
-    # impounded reach. Only ground the water can reach from the liquid boundaries at this
+    # a level water surface at this height (m a.s.l.), as in a reservoir, a lake or an
+    # impounded reach, and with the flow from the inflow to the outflow in it. Only ground the water can reach from the liquid boundaries at this
     # level is filled; hollows behind a ridge or below a dam stay dry.
     water_level: float | None = None
     # pre-wetting (hotstart): when set, instead of the dry start above, seed this

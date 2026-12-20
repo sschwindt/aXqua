@@ -284,6 +284,8 @@ class LevelResult:
     #: Share of the inflow that filled (or left) the reach at the end of the run
     #: (:func:`storing_share`); None where the run does not say
     storing: float | None = None
+    #: Share by which the flow would change in a run of twice the length (:func:`axqua.solvers.telemac.lake.flow_change`). Only for a lake that starts from a level water surface, whose discharge balance is closed long before its eddies have developed
+    developing: float | None = None
     duration: float | None = None          # simulated time of the run [s]
 
     def repr_value(self, qty: str) -> float:
@@ -312,13 +314,19 @@ class ConvergenceReport:
     @property
     def unsettled(self) -> list[LevelResult]:
         """The meshes whose run ended while the reach still filled or drained: what separates them from the others is also the time, so a finer mesh settles nothing."""
-        return [x for x in self.levels if _is_unsettled(x.storing, self.tolerance)]
+        return [x for x in self.levels if _is_unsettled(x.storing, self.tolerance, x.developing)]
 
     def unsettled_text(self) -> str:
-        worst = max(self.unsettled, key=lambda x: x.storing)
-        return (f"{TOO_SHORT}: at the end of '{worst.label}', the reach still "
-                f"stored or gave off {worst.storing:.1%} of the inflow (at most "
-                f"{SETTLED_SHARE * self.tolerance:.1%} is accepted). Set a longer "
+        filling = [x for x in self.unsettled if _is_unsettled(x.storing, self.tolerance)]
+        if filling:
+            worst = max(filling, key=lambda x: x.storing)
+            why = (f"the reach still stored or gave off {worst.storing:.1%} of the inflow (at most "
+                   f"{SETTLED_SHARE * self.tolerance:.1%} is accepted)")
+        else:
+            worst = max(self.unsettled, key=lambda x: x.developing)
+            why = (f"the eddies of the lake still developed: a run of twice the length would change the flow by "
+                   f"{worst.developing:.1%} (at most {self.tolerance:.1%} is accepted)")
+        return (f"{TOO_SHORT}: at the end of '{worst.label}', {why}. Set a longer "
                 f"{self.length_setting} and run the study again before judging the mesh")
 
     def format(self) -> str:
@@ -342,6 +350,10 @@ class ConvergenceReport:
                + "".join((f"{100 * x.storing:>{w}.2f}" if x.storing is not None
                           else f"{'-':>{w}}") for x in lv)]
               if any(x.storing is not None for x in lv) else []),
+            *([f"  {'still changing [%]':<22}"
+               + "".join((f"{100 * x.developing:>{w}.2f}" if x.developing is not None
+                          else f"{'-':>{w}}") for x in lv)]
+              if any(x.developing is not None for x in lv) else []),
             "  " + "-" * (22 + w * len(lv)),
         ]
         lines.append(f"  {'quantity phi':<22}" + cols)
@@ -526,9 +538,12 @@ class ConvergenceReport:
             font=label_font, fmt="0.0000", align=center)
         row(["runtime [s]", *[(x.runtime_s or float('nan')) for x in lv]],
             font=label_font, fmt="0.0", align=center)
-        if any(x.storing is not None for x in lv):
-            r = row(["still filling [% of the inflow]",
-                     *[(100 * x.storing if x.storing is not None else "-") for x in lv]],
+        for title, name in (("still filling [% of the inflow]", "storing"),
+                            ("flow change in a run of twice the length [%]", "developing")):
+            shares = [getattr(x, name) for x in lv]
+            if all(s is None for s in shares):
+                continue
+            r = row([title, *[(100 * s if s is not None else "-") for s in shares]],
                     font=label_font, fmt="0.00", align=center)
             for c, x in enumerate(lv, start=2):
                 if x in self.unsettled:
@@ -1043,8 +1058,22 @@ def build_report(levels: list[LevelResult], quantities, tolerance: float,
     return rep
 
 
-def _is_unsettled(storing: float | None, tolerance: float) -> bool:
-    return storing is not None and storing > SETTLED_SHARE * tolerance
+def _is_unsettled(storing: float | None, tolerance: float, developing: float | None = None) -> bool:
+    return (storing is not None and storing > SETTLED_SHARE * tolerance) or (developing is not None and developing > tolerance)
+
+
+def _developing(cfg: Config, level_dir: Path) -> float | None:
+    """Share by which the flow of a lake would change in a run of twice the length; None for a case that does not start from a level water surface."""
+    if getattr(getattr(cfg, "initialization", None), "water_level", None) is None:
+        return None
+    from axqua.solvers.telemac import lake
+
+    try:
+        found = lake.judge(Path(level_dir) / cfg.results_slf, Path(level_dir) / cfg.geometry_slf)
+    except (OSError, ValueError, IndexError, KeyError) as exc:
+        log.debug("no development of the flow in %s: %s", level_dir, exc)
+        return None
+    return None if found is None else found.doubled
 
 
 def storing_share(time, inflow, outflow) -> float | None:
@@ -1436,7 +1465,7 @@ def make_telemac_simulator(cfg: Config, discharge: float, *, base_dir: Path,
                              validity=validity, fluctuation=avg.fluctuation,
                              n_frames=avg.n_frames,
                              storing=_telemac_balance(d, lc.cas_file)[0],
-                             duration=_run_length(lc))
+                             developing=_developing(lc, d), duration=_run_length(lc))
         _write_level_json(d, result, ch, fp)
         return result
 
@@ -1506,6 +1535,7 @@ def _write_level_json(level_dir: Path, level: LevelResult, ch: float,
             "min_edge": level.min_edge, "dt": level.dt,
             "runtime_s": level.runtime_s,
             "storing": level.storing, "duration": level.duration,
+            **({"developing": level.developing} if level.developing is not None else {}),
             "created": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     try:
         (Path(level_dir) / "level.json").write_text(json.dumps(meta, indent=2) + "\n")
@@ -1554,7 +1584,7 @@ def _scan_completed(cfg: Config, base_dir: Path, levels, *,
             if ran is not None and ran != turbulence_model:
                 log.info("existing level '%s' ran turbulence model %d, the study "
                          "uses %d; it will be re-run", label, ran, turbulence_model)
-            elif (_is_unsettled(meta.get("storing"), tolerance) and duration
+            elif (_is_unsettled(meta.get("storing"), tolerance, meta.get("developing")) and duration
                     and duration > 1.001 * float(meta.get("duration") or math.inf)):
                 log.info("existing level '%s' ended after %g s, before the flow was "
                          "steady; it will be re-run over %g s", label, meta["duration"], duration)
@@ -1626,7 +1656,8 @@ def _load_completed_level(cfg: Config, level_dir: Path, label: str, probes,
                            scale=float(meta.get("scale") or 1.0),
                            mean_depth=mean_depth, mean_velocity=mean_vel,
                            validity=validity, fluctuation=fluct, n_frames=n_frames,
-                           storing=meta.get("storing"), duration=meta.get("duration"))
+                           storing=meta.get("storing"), duration=meta.get("duration"),
+                           developing=meta.get("developing"))
     except Exception as exc:
         log.warning("could not reuse completed level '%s' (%s); re-running it",
                     label, exc)

@@ -448,7 +448,7 @@ CURATED: dict[str, dict[str, Any]] = {
     "initialization.water_level": _c(
         "Water level at the start", "number", "m a.s.l.",
         help="For a reservoir, a lake or an impounded reach: the simulation starts with "
-             "water at rest up to this level. Hollows that the water cannot reach from the "
+             "a level water surface at this height. Hollows that the water cannot reach from the "
              "inflow and outflow lines stay dry. Choose the level of the outflow line "
              "where one is prescribed, otherwise the run starts with a wave. Leave empty "
              "for a river."),

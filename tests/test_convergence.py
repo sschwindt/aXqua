@@ -823,3 +823,17 @@ def test_a_level_that_ended_early_is_run_again_over_a_longer_time(tmp_path):
     path.write_text(json.dumps({k: v for k, v in json.loads(path.read_text()).items() if k not in ("storing", "duration")}))
     assert set(_scan_completed(cfg, tmp_path, levels, duration=400.0, balance=lambda folder: (0.2, 99.0))) == {"settled"}
     assert json.loads(path.read_text())["storing"] == 0.2
+
+
+def test_a_lake_whose_eddies_still_develop_is_no_mesh_result(tmp_path):
+    """The level at the outflow of a lake closes its discharge balance long before its flow has developed."""
+    levels = [_filling("a", 2.0, 0.0), _filling("b", 1.5, 0.0), _filling("c", 1.0, 0.0)]
+    for level, share in zip(levels, (0.02, 0.09, 0.03)):
+        level.developing = share
+    report = build_report(levels, convergence.DEFAULT_QUANTITIES, 0.05, np.zeros((2, 2)))
+    assert not report.converged and [x.label for x in report.unsettled] == ["b"]
+    text = report.format()
+    assert "still changing" in text and "a run of twice the length would change the flow by 9.0%" in text
+    report.to_xlsx(tmp_path / "r.xlsx")
+    levels[1].developing = 0.03
+    assert build_report(levels, convergence.DEFAULT_QUANTITIES, 0.05, np.zeros((2, 2))).converged

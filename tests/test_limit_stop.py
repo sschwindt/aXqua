@@ -17,6 +17,7 @@ from types import SimpleNamespace
 import pytest
 
 from axqua.core import errors
+from axqua.jobs import events
 from axqua.solvers.telemac.sortie import (LIMIT_STOP, find_limit_stops,
                                            read_limit_stops)
 from axqua.workflow import LIMIT_STOP_CODE, LIMIT_STOP_REMEDY, run_solver_streaming
@@ -152,3 +153,41 @@ def test_the_job_fails_with_the_position_and_what_to_do(tmp_path, monkeypatch):
                                  solver=None, name="telemac", duration=3000.0)
     assert "x = 677083.9, y = 5267939.0" in str(raised.value)
     assert raised.value.remedy == LIMIT_STOP_REMEDY
+
+
+#: What an aborted run prints, copied from a made-up reservoir with a steep tributary.
+DRY = """\
+ ITERATION     1000    TIME:  4 MN  10.0000 S   (      250.0000 S)
+ DEBIMP: PROBLEM ON BOUNDARY NUMBER      2
+         GIVE A VELOCITY PROFILE
+         IN THE BOUNDARY CONDITIONS FILE
+         OR CHECK THE WATER DEPTHS.
+
+ PLANTE: PROGRAM STOPPED AFTER AN ERROR
+ RETURNING EXIT CODE:            2
+"""
+
+
+class _Aborted(_Runtime):
+    def run_solver(self, *args, **kwargs):
+        proc = super().run_solver(*args, **kwargs)
+        proc.returncode = 2
+        return proc
+
+
+def test_an_inflow_line_that_ran_dry_is_named(tmp_path):
+    """TELEMAC names the number of a liquid boundary, and the job used to say "exited with code 1"."""
+    from axqua.solvers.telemac.boundary import LiquidBoundary, dump_liquid_boundaries
+    from axqua.workflow import DRY_INFLOW_REMEDY
+
+    dump_liquid_boundaries([LiquidBoundary(1, "outflow", 5, name="intake"), LiquidBoundary(2, "inflow", 5, name="tributary")], tmp_path / "liquid.json")
+    cfg = SimpleNamespace(model_dir=tmp_path, liquid_boundaries_json="liquid.json", model_path=lambda name: tmp_path / name)
+    proc = run_solver_streaming(_Aborted(DRY), cfg, cas_file="steady2d.cas", ncsize=2, duration=7200.0, show_progress=False, sink=events.NullSink())
+    assert proc.returncode == 2 and proc.stop_remedy == DRY_INFLOW_REMEDY
+    assert proc.stop_reason == ("TELEMAC stopped the run after t = 250 s because the inflow line tributary (liquid boundary 2) had run dry, "
+                                "so that its discharge could not enter")
+
+
+def test_an_inflow_that_is_dry_from_the_start_needs_no_list_of_boundaries(tmp_path):
+    proc = _run(tmp_path, _Aborted(" DEBIMP_3D: PROBLEM ON BOUNDARY NUMBER      1\n"))
+    assert proc.stop_reason.startswith("TELEMAC stopped the run at its start because the inflow line (liquid boundary 1) had run dry")

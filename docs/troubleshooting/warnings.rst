@@ -49,6 +49,9 @@ Simulations
 ``fluxes did NOT reach the ... imbalance tolerance within the run``
     Inflow and outflow still differed at the end of the run, so that the flow is not steady. Increase ``hydrodynamics.duration`` and repeat the run. If the difference no longer decreases, verify the downstream water level and the wetting report (:ref:`hydraulics-dry-runs`).
 
+``The flow of the lake has not settled, although inflow and outflow agree``
+    In a lake or a reservoir, the water level at the outflow line holds the volume, so that inflow and outflow agree soon after the start. The large horizontal eddies need hours to develop, until the friction at the bed balances what the inflow drives. The message states by how much a run of twice the length would change the flow, as a share of its speed. Increase ``hydrodynamics.duration`` until this share is below 5 %.
+
 ``no hotstart end time; extend the run or relax abs_tolerance``
     The difference between inflow and outflow did not remain small for long enough. The hotstart file, which the calibration requires, was therefore not written. Increase ``hydrodynamics.duration``.
 

@@ -257,7 +257,7 @@ def run_solver_streaming(runtime: TelemacRuntime, cfg: Config, *,
     (its ``returncode`` reports success/failure; a non-zero exit does not raise). A run
     that TELEMAC-2D ended itself because a value left its limits comes back as a
     failure too, although TELEMAC reports it as a correct end: see
-    :func:`_fail_on_limit_stop`.
+    :func:`_fail_on_limit_stop`. Where aXqua knows why TELEMAC ended the run, the reason and what to do about it are attached as ``stop_reason`` and ``stop_remedy``.
 
     *sink* is an event sink (:mod:`axqua.jobs.events`): the same parsed iteration
     and simulated time that drive the terminal bar are also emitted as structured
@@ -274,14 +274,17 @@ def run_solver_streaming(runtime: TelemacRuntime, cfg: Config, *,
     # structured progress even though it has no terminal to draw a bar on.
     progress = (SolverProgress(duration, sink=sink, echo=show_progress)
                 if (show_progress or sink is not None) else None)
-    from axqua.solvers.telemac.sortie import LIMIT_STOP
+    from axqua.solvers.telemac.sortie import DRY_INFLOW, LIMIT_STOP
 
     feed = progress.feed if progress else print
     stopped_on_limits: list[str] = []
+    dry_inflows: list[int] = []
 
     def on_line(line: str) -> None:
         if LIMIT_STOP in line:
             stopped_on_limits.append(line)
+        elif "DEBIMP" in line and (found := DRY_INFLOW.search(line)):
+            dry_inflows.append(int(found.group(1)))
         feed(line)
 
     run_dir = Path(cwd or cfg.model_dir)
@@ -295,6 +298,8 @@ def run_solver_streaming(runtime: TelemacRuntime, cfg: Config, *,
     if stopped_on_limits:
         _fail_on_limit_stop(proc, run_dir, Path(cas_file).name,
                             progress.time if progress is not None else None)
+    elif dry_inflows and proc.returncode != 0:
+        _explain_dry_inflow(proc, cfg, dry_inflows[0], progress.time if progress is not None else None)
     return proc
 
 
@@ -329,9 +334,33 @@ def _fail_on_limit_stop(proc, run_dir: Path, cas_name: str,
     when = f" at t = {time:g} s" if time is not None else ""
     proc.stop_reason = ("TELEMAC-2D stopped the run" + when
                         + f" because a value left its limits: {where}{more}")
+    proc.stop_remedy = LIMIT_STOP_REMEDY
     if proc.returncode == 0:
         proc.returncode = LIMIT_STOP_CODE
     log.error("%s. %s", proc.stop_reason, LIMIT_STOP_REMEDY)
+
+
+#: What to do when an inflow line runs dry. Each of the remedies brought a made-up reservoir to the end of its run, whose tributary (1 % slope, 20 m3/s over a bed 30 m wide, Manning 0.03, Froude number 0.9) had stopped it on a mesh of 10 m. The cells were 5 m, the Manning coefficient 0.045, or the scheme that of the finite volumes. A longer filled stretch stopped the run even earlier.
+DRY_INFLOW_REMEDY = (
+    "If the run stopped at its start, verify that the inflow line lies in the channel and that initialization.dry_start_depth covers the bed along it. "
+    "If it stopped later, the water ran off faster than the level at the line could follow, which happens on a steep reach: use smaller cells at the inflow, "
+    "verify that the roughness is high enough for a bed of this slope, move the inflow line to a reach with a gentler slope, or compute with the finite volumes (hydrodynamics.finite_volumes).")
+
+
+def _explain_dry_inflow(proc, cfg: Config, number: int, time: float | None) -> None:
+    """Say which inflow line ran dry, where TELEMAC only names the number of a liquid boundary and the exit code."""
+    from axqua.solvers.telemac.boundary import load_liquid_boundaries
+
+    name = None
+    try:
+        name = next((lb.name for lb in load_liquid_boundaries(cfg.model_path(cfg.liquid_boundaries_json)) if lb.index == number), None)
+    except (AttributeError, OSError, ValueError, KeyError) as exc:
+        log.debug("liquid boundary %d has no name: %s: %s", number, type(exc).__name__, exc)
+    line = f"the inflow line {name} (liquid boundary {number})" if name else f"the inflow line (liquid boundary {number})"
+    when = f" after t = {time:g} s" if time else " at its start"
+    proc.stop_reason = f"TELEMAC stopped the run{when} because {line} had run dry, so that its discharge could not enter"
+    proc.stop_remedy = DRY_INFLOW_REMEDY
+    log.error("%s. %s", proc.stop_reason, DRY_INFLOW_REMEDY)
 
 
 # --------------------------------------------------------------------------- #

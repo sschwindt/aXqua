@@ -85,7 +85,7 @@ def flow_scale(cfg: Config, mesh=None) -> FlowScale:
     1. ``hydrodynamics.turbulence_length_scale``, when the case sets it;
     2. 0.1 m for the overland flow of a hydrology case;
     3. the steady result of the case (``r2d.slf`` in the model folder): the median depth of the wetted nodes, and their median velocity;
-    4. the water at rest up to ``initialization.water_level`` (needs *mesh*): the median depth of the nodes it fills;
+    4. the water below ``initialization.water_level`` (needs *mesh*): the median depth of the nodes it fills;
     5. normal flow at the case discharge through the channel cross-sections (:func:`_normal_flow_sections`, needs *mesh*, a centerline and a discharge): the median hydraulic depth A/B, velocity Q/A and wetted width B. Normal flow ignores the backwater of the outflow level, so it can be off by a factor of 1.5 (Inn KB15: 0.57 m against 0.89 m of the steady result); it serves the first build, before any result exists;
     6. ``initialization.prewet_depth``;
     7. 1 m, with a warning.
@@ -1079,8 +1079,10 @@ def level_depth(cfg: Config, mesh):
     return np.where(below & (spill_elevations(mesh, seeds) < level), level - bottom, 0.0)
 
 
-def write_level_start(cfg: Config, mesh, outflow_level: float | None = None) -> Path:
-    """Write the initial state of a lake, a reservoir or an impounded reach: water at rest up to ``initialization.water_level`` (:func:`level_depth`).
+def write_level_start(cfg: Config, mesh, outflow_level: float | None = None, liquids=(), inflow_q: float = 0.0) -> Path:
+    """Write the initial state of a lake, a reservoir or an impounded reach: a level water surface at ``initialization.water_level`` (:func:`level_depth`).
+
+    The water already takes the discharge *inflow_q* [m3/s] of the *liquids* (the liquid boundaries of the build) from the inflow lines that it reaches to the outflow lines (:func:`axqua.solvers.telemac.lake.through_flow`), because an inflow into water at rest would send a wave through the lake that takes hours to die away. Without them it is at rest.
 
     A tributary that enters above this level keeps the filled stretch at its inflow line, as in the dry start, because TELEMAC cannot let a discharge in through a dry section. An inflow line that the water reaches needs none: it would only lift the nodes at the banks above the level.
     """
@@ -1089,12 +1091,13 @@ def write_level_start(cfg: Config, mesh, outflow_level: float | None = None) -> 
 
     from axqua.core import selafin
     from axqua.solvers.telemac import boundary
+    from axqua.solvers.telemac.lake import through_flow
 
     level = float(cfg.initialization.water_level)
     depth = level_depth(cfg, mesh)
     area = _nodal_areas(mesh)
     filled = depth > 0.0
-    log.info("  water at rest up to %.2f m a.s.l.: %.0f m2, %.0f m3, mean depth %.2f m, at most %.2f m", level,
+    log.info("  water up to %.2f m a.s.l.: %.0f m2, %.0f m3, mean depth %.2f m, at most %.2f m", level,
              float(area[filled].sum()), float((depth * area).sum()), float((depth * area).sum() / area[filled].sum()), float(depth.max()))
     hollow = (np.asarray(mesh.bottom, float) < level) & ~filled
     if hollow.any():
@@ -1109,9 +1112,15 @@ def write_level_start(cfg: Config, mesh, outflow_level: float | None = None) -> 
         if near.any() and depth[near].max() < seed:
             log.info("  an inflow line lies above this level: filled %d node(s) within %.1f m of it to a depth of %.2f m, so that the discharge can enter", int(near.sum()), extent, seed)
             depth = np.where(near, seed, depth)
+    outflow = [node for lb in liquids if lb.kind == "outflow" for node in lb.nodes]
+    shares = inflow_shares(liquids, inflow_q)
+    u, v = through_flow(mesh, np.where(filled, depth, 0.0), [(lb.nodes, shares[lb.index]) for lb in liquids if lb.index in shares], outflow)
+    speed = np.hypot(u, v)
+    if speed.any():
+        log.info("  the run starts with the flow from the inflow to the outflow in this water: median %.3f m/s, at most %.2f m/s", float(np.median(speed[filled])), float(speed.max()))
     path = cfg.model_path(cfg.ic_slf)
-    selafin.write_initial_state(path, x=mesh.x, y=mesh.y, ikle=mesh.triangles + 1, ipobo=mesh.ipobo, depth=depth,
-                                title=f"{cfg.name} water at rest", bottom=_bed_for_gaia(cfg, mesh))
+    selafin.write_initial_state(path, x=mesh.x, y=mesh.y, ikle=mesh.triangles + 1, ipobo=mesh.ipobo, depth=depth, velocity_u=u, velocity_v=v,
+                                title=f"{cfg.name} level water surface", bottom=_bed_for_gaia(cfg, mesh))
     return path
 
 
@@ -1159,6 +1168,15 @@ def _bed_for_gaia(cfg: Config, mesh):
     return getattr(mesh, "bottom", None)
 
 
+def inflow_shares(liquids: list[LiquidBoundary], inflow_q: float) -> dict[int, float]:
+    """Discharge [m3/s] of every inflow line by its number: its own where every inflow line has one, otherwise a share of the total *inflow_q* by the number of its nodes."""
+    inflows = [b for b in liquids if b.kind == "inflow"]
+    if inflows and all(b.discharge is not None for b in inflows):
+        return {b.index: float(b.discharge) for b in inflows}
+    nodes = sum(b.n_nodes for b in inflows) or 1
+    return {b.index: inflow_q * b.n_nodes / nodes for b in inflows}
+
+
 def _prescribed_arrays(cfg: Config, liquids: list[LiquidBoundary],
                        inflow_q: float, outflow_wse: float | dict | None
                        ) -> tuple[str, str, str]:
@@ -1180,14 +1198,11 @@ def _prescribed_arrays(cfg: Config, liquids: list[LiquidBoundary],
     outflow lines of a hydrology case have conditions of their own; each line is free
     or not by its own condition (:func:`axqua.core.boundaries.line_condition`).
     """
-    inflows = [b for b in liquids if b.kind == "inflow"]
-    per_line = bool(inflows) and all(b.discharge is not None for b in inflows)
-    inflow_nodes = sum(b.n_nodes for b in inflows) or 1
+    shares = inflow_shares(liquids, inflow_q)
     flow, elev, prof = [], [], []
     for lb in sorted(liquids, key=lambda b: b.index):
         if lb.kind == "inflow":
-            share = lb.discharge if per_line else inflow_q * lb.n_nodes / inflow_nodes
-            flow.append(f"{share:.4f}")
+            flow.append(f"{shares[lb.index]:.4f}")
             elev.append("0.")                   # ignored for an inflow boundary
             prof.append("4")                    # ~ proportional to sqrt(depth)
         else:

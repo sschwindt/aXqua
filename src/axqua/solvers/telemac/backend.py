@@ -343,20 +343,21 @@ class TelemacBackend(BaseBackend):
         if ctx is not None:
             ctx.check_cancelled()
         if proc.returncode != 0:
-            from axqua.workflow import LIMIT_STOP_REMEDY
-
-            # set when TELEMAC-2D stopped itself on its limits, which it reports as a
-            # correct end with exit code 0 (workflow._fail_on_limit_stop)
+            # The reason, where aXqua knows it: a value that left its limits, which TELEMAC-2D
+            # reports as a correct end with exit code 0, or an inflow line that ran dry.
             stopped = getattr(proc, "stop_reason", "")
+            # TELEMAC copies its listing beside the steering file only at the end of a run
+            # that finished, so the one to read is that of the job.
+            listing = ctx.job_dir.solver_logs / f"{name}.log" if ctx is not None else cas.parent
             raise errors.SolverError(
                 stopped
                 or f"{solver or cfg.telemac.solver} exited with code {proc.returncode}",
                 subject=str(cas),
-                remedy=(LIMIT_STOP_REMEDY if stopped else
-                        f"Read the listing next to {cas.parent} for the first error."),
+                remedy=(getattr(proc, "stop_remedy", "") if stopped else
+                        f"Read the first error in the listing of the solver ({listing})."),
                 component=solver or cfg.telemac.solver,
                 return_code=proc.returncode,
-                listing=str(cas.with_suffix(".sortie")),
+                listing=str(listing),
             )
         return proc
 
@@ -614,6 +615,10 @@ class TelemacBackend(BaseBackend):
                          "convergence-rate.csv", "convergence-rate.png"):
                 ctx.record(name, cfg.model_path(name), kind="figure"
                            if name.endswith(".png") else "table")
+        if kind is JobKind.STEADY_RUN:
+            from axqua.solvers.telemac import lake
+
+            lake.report(cfg)
         self._wetting_reports(cfg, ctx)
         return fc
 

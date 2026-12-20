@@ -264,7 +264,7 @@ def _write_river_steering(cfg: Config, the_mesh, liquids, inflow, inflow_q,
     # mesh-convergence study). Both continue from the written SELAFIN.
     prev_comp = None
     if cfg.initialization.water_level is not None:
-        art.initial_conditions = steering.write_level_start(cfg, the_mesh, outflow_wse)
+        art.initial_conditions = steering.write_level_start(cfg, the_mesh, outflow_wse, liquids, inflow_q)
         prev_comp = art.initial_conditions.name
     elif cfg.initialization.prewet_depth is not None:
         art.initial_conditions = steering.write_initial_conditions(cfg, the_mesh)

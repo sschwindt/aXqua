@@ -402,6 +402,9 @@ def processor_sorties(model_dir: str | Path, cas_name: str) -> list[Path]:
 #: and a job that trusted it reported the first as completed.
 LIMIT_STOP = "LIMIT VALUES TRESPASSED"
 
+#: What ``debimp.f`` and ``debimp_3d.f`` print before they end the run, because an inflow line has a discharge and no water to bring it in with. The number is that of the liquid boundary.
+DRY_INFLOW = re.compile(r"DEBIMP(?:_3D)?\s*:\s*PROBLEM ON BOUNDARY NUMBER\s+(\d+)")
+
 #: The three lines ``isitok.f`` writes per offending node (its FORMAT 101).
 _LIMIT_REPORT = re.compile(
     r"(LOWER|UPPER) LIMIT ON (\w) REACHED AT POINT\s+(\S+)\s+"
