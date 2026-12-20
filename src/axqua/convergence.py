@@ -1183,6 +1183,31 @@ def boundary_clearance(cfg: Config) -> tuple[float, str]:
                   f"{depth:.2f} m and ks {ks:.3f} m")
 
 
+def measured_positions(cfg: Config) -> np.ndarray:
+    """The positions of the measurements of the case that lie inside the model, as an array of ``(x, y)``; empty where the case names no ground truth or has not compiled it."""
+    nothing = np.empty((0, 2))
+    named = getattr(cfg, "ground_truth", None)
+    configured = (named is None or getattr(named, "measurements", None) is not None
+                  or bool(getattr(named, "sources", None)))
+    gt = cfg.ground_truth_path if configured else None
+    if gt is None or not Path(gt).exists():
+        return nothing
+    try:
+        from axqua import ground_truth
+        from axqua.bayescal import _inside_the_model
+
+        # Points outside the model (a campaign's gauging sections upstream of
+        # it) are left out, as the calibration leaves them out: sampled at the
+        # nearest node they compare a wall with mid-channel. On the Isar example
+        # they were 23 of 56 probes and decided the verdict.
+        return np.vstack([nothing, *(_inside_the_model(cfg, t[["x", "y"]]).to_numpy(dtype=float)
+                                     for t in ground_truth.read_tidy(gt).values()
+                                     if {"x", "y"} <= set(t.columns))])
+    except Exception as exc:  # pragma: no cover - fallback only
+        log.debug("probe points from ground truth unavailable: %s", exc)
+        return nothing
+
+
 def default_probes(cfg: Config, n: int = 40, *,
                    boundary_distance: float | None = None) -> np.ndarray:
     """Probe points for the QoI: the ground-truth points if available, else samples
@@ -1205,39 +1230,20 @@ def default_probes(cfg: Config, n: int = 40, *,
     else:
         why = "given"
     keep = max(float(boundary_distance), 0.0)
-    named = getattr(cfg, "ground_truth", None)
-    configured = (named is None or getattr(named, "measurements", None) is not None
-                  or bool(getattr(named, "sources", None)))
-    gt = cfg.ground_truth_path if configured else None
-    if gt is not None and Path(gt).exists():
-        try:
-            from axqua import ground_truth
+    pts = measured_positions(cfg)
+    if len(pts):
+        from axqua.bayescal import MIN_BOUNDARY_NODES, away_from_liquid_boundaries
 
-            from axqua.bayescal import _inside_the_model
-
-            tables = ground_truth.read_tidy(gt)
-            # Points outside the model (a campaign's gauging sections upstream of
-            # it) are left out, as the calibration leaves them out: sampled at the
-            # nearest node they compare a wall with mid-channel. On the Isar example
-            # they were 23 of 56 probes and decided the verdict.
-            pts = np.vstack([_inside_the_model(cfg, t[["x", "y"]])
-                             .to_numpy(dtype=float)
-                             for t in tables.values() if {"x", "y"} <= set(t.columns)])
-            if len(pts):
-                from axqua.bayescal import MIN_BOUNDARY_NODES, away_from_liquid_boundaries
-
-                far = away_from_liquid_boundaries(cfg, pts[:, 0], pts[:, 1])
-                pts = pts[far]
-                if not far.all() and len(pts) < 3:
-                    log.warning("mesh convergence: fewer than three measurement points "
-                                "lie %d nodes or more from the inflow and outflow; the "
-                                "study uses points along the centerline",
-                                MIN_BOUNDARY_NODES)
-                    pts = pts[:0]
-            if len(pts):
-                return pts
-        except Exception as exc:  # pragma: no cover - fallback only
-            log.debug("probe points from ground truth unavailable: %s", exc)
+        far = away_from_liquid_boundaries(cfg, pts[:, 0], pts[:, 1])
+        pts = pts[far]
+        if not far.all() and len(pts) < 3:
+            log.warning("mesh convergence: fewer than three measurement points "
+                        "lie %d nodes or more from the inflow and outflow; the "
+                        "study uses points along the centerline",
+                        MIN_BOUNDARY_NODES)
+            pts = pts[:0]
+    if len(pts):
+        return pts
     if cfg.geodata.channel_centerline is not None:
         import geopandas as gpd
         from shapely.ops import linemerge, unary_union

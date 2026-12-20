@@ -144,7 +144,7 @@ def _check_balance(cfg, setup, name: str) -> None:
 def point_filter(cfg, points) -> np.ndarray:
     """Which measurement points the OpenFOAM model is compared at.
 
-    Those inside the 2D model and at least :data:`axqua.bayescal.MIN_BOUNDARY_NODES` mesh nodes from every inflow and outflow line (the user's rule of 2026-11-04), as for the TELEMAC calibration. *points* needs columns ``x`` and ``y``.
+    Those inside the 2D model and at least :data:`axqua.bayescal.MIN_BOUNDARY_NODES` mesh nodes from every inflow and outflow line (the user's rule of 2026-11-04), as for the TELEMAC calibration. Where the OpenFOAM model is a part of the reach, they lie in this part, as far from its own inflow and outflow. *points* needs columns ``x`` and ``y``.
     """
     from axqua import bayescal
 
@@ -158,6 +158,16 @@ def point_filter(cfg, points) -> np.ndarray:
     keep = np.zeros(len(points), dtype=bool)
     keep[kept] = True
     keep &= bayescal.away_from_liquid_boundaries(cfg, x, y)
+    if cfg.openfoam.roi:
+        from axqua.solvers.openfoam import hotstart, part
+
+        usable = part.usable_points(cfg, hotstart.load_hotstart(cfg), np.column_stack([x, y]))
+        if (keep & ~usable).any():
+            log.warning("%d of %d measurement points are not used: they lie outside the part of the "
+                        "reach that OpenFOAM computes, or less than %d node distances of the 2D mesh "
+                        "from its inflow and outflow", int((keep & ~usable).sum()), int(keep.sum()),
+                        part.MIN_NODES)
+        keep &= usable
     return keep
 
 

@@ -133,6 +133,15 @@ def run_openfoam_mesh_convergence(cfg, *, seed: Any = None,
 
     base_dir = Path(cfg.postprocessing_dir) / FOLDER
     spacing = float(plan_spacing(cfg))
+    if probes is None and cfg.openfoam.roi:
+        # the points of the case belong to the whole reach, and most of them lie
+        # outside the mesh of a part
+        from axqua.solvers.openfoam.hotstart import load_hotstart
+        from axqua.solvers.openfoam.part import study_points
+
+        state = load_hotstart(cfg, seed)
+        if state is not None:
+            probes = study_points(cfg, state)
     levels = openfoam_levels(cfg, ratio=refinement_ratio, n_coarser=n_coarser,
                              n_finer=n_finer)
     simulate = make_openfoam_simulator(cfg, discharge, base_dir=base_dir, seed=seed,

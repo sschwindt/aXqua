@@ -2690,8 +2690,9 @@ class OpenFoam:
             # stop the build in the first second, not after the pre-run has spent an
             # hour producing a seed for a domain that cannot be cut.
             raise ValueError(
-                f"openfoam.roi {self.roi} does not exist. Write it first (see the "
-                "case's ROI helper), or remove the key to mesh the whole reach.")
+                f"openfoam.roi {self.roi} does not exist. Draw the outline first (the "
+                "button Around structures of the plugin, or 'axqua part <case>'), or "
+                "remove the key to compute the whole reach.")
         if self.headroom_mode not in ("auto", "fixed"):
             raise ValueError("openfoam.headroom_mode must be 'auto' or 'fixed', "
                              f"got {self.headroom_mode!r}")

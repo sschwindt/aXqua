@@ -301,6 +301,19 @@ def test_a_step_is_running_while_its_job_runs_and_the_next_one_is_queued(panel):
     assert window._items["build"].text(1) == "next"
 
 
+def test_a_job_that_was_submitted_early_is_shown_at_its_step(panel):
+    """No button is locked, so a mesh study can be submitted before the run it belongs behind; its step read "waiting" while it ran (trial of 2026-12-20)."""
+    window = prepared(panel)
+    study = panel.ctx.client.step("mesh-convergence")
+    assert study["state"] == "waiting" and study["waits_for"]
+    panel.jobs_tab._rows_arrived([job(panel, "mesh-convergence", "RUNNING")])
+    assert window._items["mesh-convergence"].text(1) == "running" and window._items["build"].text(1) == "next"
+    panel.jobs_tab._rows_arrived([job(panel, "mesh-convergence", "FAILED")])
+    assert window._items["mesh-convergence"].text(1) == "waiting"      # what comes first may be the reason
+    panel.jobs_tab._rows_arrived([job(panel, "steady", "RUNNING")])
+    assert window._items["basic-run"].text(1) == "waiting"             # two steps have this kind of job, and it is not known which one runs
+
+
 def test_a_job_that_outlived_qgis_is_shown_without_a_click(panel, monkeypatch):
     """After a restart of QGIS the job list was empty until Refresh was clicked, and the step of a running study read "next" (trial of 2026-12-19)."""
     from axqua_plugin.gui.capability_tabs import CaseView

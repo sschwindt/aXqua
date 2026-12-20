@@ -26,6 +26,8 @@ MIN_SHARE = 0.01
 BALANCE_TOLERANCE = 0.05
 #: The discharge through a line is the mean over this many node distances of the 2D result on both sides of it. On the Isar reach, the discharge through single lines across the channel scattered by 2 % (5 % at most) from place to place, and the mean over this band by 1 %.
 _SMOOTH = 3.0
+#: A point closer to the inflow or the outflow of the part than this many node distances of the 2D result says what the boundary prescribes.
+MIN_NODES = 15
 #: Points of the 2D result within this many meters and node distances of the outline are used.
 _BAND = 6.0
 
@@ -160,13 +162,18 @@ def _lines_at_the_edge(cfg, outline, tolerance: float) -> bool:
     return bool(lines) and all(line.interpolate(0.5, normalized=True).distance(outline.exterior) <= tolerance for line in lines)
 
 
-def inside(cfg, state, outline) -> Part:
-    """The :class:`Part` inside the polygon *outline*. The OpenFOAM model is one connected mesh, so only the water with the largest flow belongs to it where dry ground divides the outline."""
+def water_inside(cfg, state, outline):
+    """The area inside *outline* that the OpenFOAM model covers: one connected piece, the water with the largest flow."""
     from axqua.solvers.openfoam import mesh as ofmesh
 
+    return ofmesh._domain_polygon(cfg, state, domain=cfg.openfoam.domain, wet_margin=ofmesh.resolve_margin(cfg, state),
+                                  wet_depth=cfg.wet_depth, roi=outline)[0]
+
+
+def inside(cfg, state, outline) -> Part:
+    """The :class:`Part` inside the polygon *outline*. The OpenFOAM model is one connected mesh, so only the water with the largest flow belongs to it where dry ground divides the outline."""
     found = crossings(state, outline, wet_depth=cfg.wet_depth)
-    footprint, _ = ofmesh._domain_polygon(cfg, state, domain=cfg.openfoam.domain, wet_margin=ofmesh.resolve_margin(cfg, state),
-                                          wet_depth=cfg.wet_depth, roi=outline)
+    footprint = water_inside(cfg, state, outline)
     own = [c.line.interpolate(0.5, normalized=True).distance(footprint) < 1.0 for c in found]
     return Part(outline, [c for c, keep in zip(found, own) if keep], [c for c, keep in zip(found, own) if not keep])
 
@@ -205,6 +212,76 @@ def _numbered(found: list[Crossing]):
     for crossing in found:
         count[crossing.kind] += 1
         yield count[crossing.kind], crossing
+
+
+def usable_points(cfg, state, xy, *, distance: float | None = None) -> np.ndarray:
+    """Which of the points *xy* a model of a part of the reach can be judged at, as a boolean array.
+
+    They lie in the area the model covers (the water of the part and the margin beside it) and at least *distance* meters from where the water enters and leaves, by default 15 node distances of the 2D result (the user's rule of 2026-11-04 for the TELEMAC model, :data:`axqua.bayescal.MIN_BOUNDARY_NODES`). Every point is usable where the model is the whole reach.
+    """
+    import shapely
+
+    from axqua.solvers.openfoam import mesh as ofmesh
+
+    xy = np.asarray(xy, float).reshape(-1, 2)
+    if not cfg.openfoam.roi or not len(xy):
+        return np.ones(len(xy), dtype=bool)
+    outline, _ = ofmesh._openfoam_roi(cfg)
+    if state is None:
+        return shapely.contains_xy(outline, *xy.T)
+    keep = shapely.contains_xy(water_inside(cfg, state, outline), *xy.T)
+    if distance is None:
+        distance = MIN_NODES * state.node_spacing
+    for piece in getattr(outline, "geoms", [outline]):
+        for end in crossings(state, piece, wet_depth=cfg.wet_depth):
+            keep &= shapely.distance(end.line, shapely.points(xy)) >= distance
+    return keep
+
+
+def study_points(cfg, state, n: int = 40) -> np.ndarray:
+    """Where the mesh study compares the levels of a model of a part of the reach.
+
+    The measurement points inside the part, and points along the channel where fewer than three of them are usable (:func:`usable_points`). No point stands in a pier or another solid structure. The distance from the inflow and the outflow is cut to a quarter of the part.
+    """
+    import shapely
+
+    from axqua.convergence import measured_positions
+    from axqua.core.geodata import dataset
+    from axqua.core.structures import SOLID, load_structures
+
+    solids = shapely.union_all([s.polygon for s in load_structures(cfg) if s.mode == SOLID])
+
+    def free(xy):
+        return xy[~shapely.dwithin(shapely.points(xy), solids, 1e-6) & (state.depth[state.tree.query(xy)[1]] > cfg.wet_depth)] if len(xy) else xy
+
+    measured = measured_positions(cfg)
+    usable = free(measured[usable_points(cfg, state, measured)])
+    if len(usable) >= 3:
+        log.info("mesh convergence: %d of %d measurement points lie in the part of the reach that OpenFOAM computes", len(usable), len(measured))
+        return usable
+    from axqua.solvers.openfoam import mesh as ofmesh
+
+    outline, _ = ofmesh._openfoam_roi(cfg)
+    if cfg.geodata.channel_centerline is not None:
+        water = water_inside(cfg, state, outline)             # not the outline: its longest branch may be a side channel the model leaves out
+        axis = max((line.intersection(water) for line in dataset(cfg)._centerlines()), key=lambda line: line.length)
+        axis = max(getattr(axis, "geoms", [axis]), key=lambda line: line.length)
+        if axis.length > 0:
+            end = min(MIN_NODES * state.node_spacing, 0.25 * axis.length)
+            along = shapely.get_coordinates(shapely.line_interpolate_point(axis, end + (np.arange(n) + 0.5) / n * (axis.length - 2.0 * end)))
+            points = free(along[usable_points(cfg, state, along, distance=0.0)])
+            if len(points) >= 3:
+                log.info("mesh convergence: %d points along the centerline of the part, %.0f m from its ends", len(points), end)
+                return points
+    nodes = np.column_stack([state.x, state.y])
+    inside_it = nodes[shapely.contains_xy(outline, *nodes.T)]
+    size = np.sqrt(outline.area)
+    for distance in (MIN_NODES * state.node_spacing, 0.1 * size, 0.0):
+        points = free(inside_it[usable_points(cfg, state, inside_it, distance=distance)])
+        if len(points) >= 3:
+            return points[np.unique(np.linspace(0, len(points) - 1, n).astype(int))]
+    raise errors.GeodataError("no water of the 2D result lies in the outline of the OpenFOAM model", subject="openfoam.roi",
+                              remedy="Draw the outline so that it crosses the channel above and below the structure.")
 
 
 def find(cfg, state) -> Part | None:

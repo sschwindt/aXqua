@@ -1732,14 +1732,17 @@ def test_without_the_override_the_case_boundary_is_used(monkeypatch):
 def test_a_missing_sub_model_roi_says_so_rather_than_meshing_the_whole_reach(tmp_path):
     """Silently falling back would mesh the full reach - millions of cells and days of
     interFoam - for a typo in a path."""
+    from axqua.core import errors
+
     class _OF:
         roi = tmp_path / "not-written-yet.gpkg"
 
     class _Cfg:
         openfoam = _OF()
 
-    with pytest.raises(FileNotFoundError, match="does not exist"):
+    with pytest.raises(errors.GeodataError, match="does not exist") as caught:
         ofmesh._openfoam_roi(_Cfg())
+    assert "Around structures" in caught.value.remedy
 
 
 # --------------------------------------------------------------------------- #

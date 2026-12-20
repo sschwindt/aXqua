@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import json
 import os
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -218,15 +219,18 @@ class Job:
 def step_jobs(phases: list[dict], jobs, case: str | Path) -> dict[str, Job]:
     """``step key -> job`` for the steps of a workflow whose job of *case* is running, waiting or failed.
 
-    Several steps can be done by one kind of job: the model is built before the survey and again for the surveyed flow. A job belongs to the first step that is neither done nor waiting for a step that nothing works on. *jobs* are in the order of the job list, the newest first.
+    Several steps can be done by one kind of job: the model is built before the survey and again for the surveyed flow. A job belongs to the first step that is neither done nor waiting for a step that nothing works on. Where only one step has a kind of job, a running job belongs to it also before the earlier steps are done, because no button is locked. *jobs* are in the order of the job list, the newest first.
     """
     own = [job for job in jobs if job.belongs_to(case)]
     found: dict[str, Job] = {}
     at_work, taken = set(), set()
-    for step in (step for phase in phases if phase.get("active") for step in phase["steps"]):
-        if step["state"] not in ("open", "waiting") or not set(step.get("waits_for") or ()) <= at_work:
+    steps = [step for phase in phases if phase.get("active") for step in phase["steps"]]
+    shared = Counter(kind for step in steps for kind in set(step.get("jobs") or ()))
+    for step in steps:
+        if step["state"] not in ("open", "waiting"):
             continue
-        mine = [job for job in own if job.kind in (step.get("jobs") or ())]
+        early = not set(step.get("waits_for") or ()) <= at_work
+        mine = [job for job in own if job.kind in (step.get("jobs") or ()) and not (early and (shared[job.kind] > 1 or not job.is_active))]
         job = next((job for job in mine if job.is_active and job.job_id not in taken), None)
         if job is not None:
             at_work.add(step["title"])

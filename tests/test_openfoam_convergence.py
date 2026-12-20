@@ -23,7 +23,7 @@ from axqua.solvers.openfoam import convergence as ofc
 def _cfg(tmp_path: Path, cell_size: float = 1.0):
     return SimpleNamespace(
         name="lattice", postprocessing_dir=tmp_path / "post", openfoam_dir=None,
-        openfoam=SimpleNamespace(cell_size=cell_size, cell_size_factor=None),
+        openfoam=SimpleNamespace(cell_size=cell_size, cell_size_factor=None, roi=None),
         boundaries=SimpleNamespace(prescribed_flowrate=2.4))
 
 

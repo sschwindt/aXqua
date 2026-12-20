@@ -248,6 +248,59 @@ def test_the_outline_around_the_structures(tmp_path):
         part.around_structures(cfg, state)
 
 
+# -- the points at which a part is judged ---------------------------------------------
+
+
+def test_the_mesh_study_of_a_part_compares_points_in_the_part(tmp_path, monkeypatch):
+    """The points of the case belong to the whole reach: on the Isar trial case, none of the 40 lay in the part, and the study would have compared values at the edge of its mesh (2026-12-20)."""
+    from axqua import convergence
+
+    cfg, state = with_pier(tmp_path)
+    cfg.openfoam.roi = tmp_path / "outline.gpkg"                  # x = 10 to 30 m
+    monkeypatch.setattr(convergence, "measured_positions", lambda cfg: np.empty((0, 2)))
+    points = part.study_points(cfg, state)                        # along the channel, not along the longer side branch
+    assert len(points) >= 30 and np.allclose(points[:, 1], 0.0)
+    assert points[:, 0].min() >= 15.0 and points[:, 0].max() <= 25.0      # a quarter of the part from its ends
+    assert np.abs(points[:, 0] - 20.0).min() > 0.5                # none in the pier
+    cfg.geodata.channel_centerline = None
+    points = part.study_points(cfg, state)
+    assert len(points) >= 3 and np.abs(points[:, 1]).max() < 5.0 and points[:, 0].min() > 10 and points[:, 0].max() < 30
+
+    asked = []
+    monkeypatch.setattr("axqua.solvers.openfoam.hotstart.load_hotstart", lambda cfg, path=None: asked.append(path) or state)
+    from axqua.solvers.openfoam import convergence as study
+
+    monkeypatch.setattr(study, "run_mesh_convergence", lambda cfg, **given: SimpleNamespace(levels=[], probes=given["probes"]))
+    assert len(study.run_openfoam_mesh_convergence(cfg, seed="seed.slf").probes) >= 3 and asked == ["seed.slf"]
+    cfg.openfoam.roi = None
+    assert study.run_openfoam_mesh_convergence(cfg, seed="seed.slf").probes is None       # the whole reach has those of the case
+
+
+def test_measurements_count_where_they_lie_in_the_part(tmp_path, monkeypatch, caplog):
+    import pandas as pd
+
+    from axqua import bayescal, convergence, openfoam_situations
+
+    cfg, state = with_pier(tmp_path)
+    cfg.openfoam.roi = tmp_path / "outline.gpkg"
+    state._spacing = 0.2                                          # 15 node distances are 3 m
+    xy = np.array([[5.0, 0.0], [12.0, 0.0], [14.0, 1.0], [18.0, -2.0], [26.0, 0.0], [29.0, 0.0], [20.0, 12.0]])          # the last one beyond the bank
+    inside = [False, False, True, True, True, False, False]
+    assert part.usable_points(cfg, state, xy).tolist() == inside
+    assert part.usable_points(cfg, state, xy, distance=0.0).tolist() == [False, True, True, True, True, True, False]
+    monkeypatch.setattr(convergence, "measured_positions", lambda cfg: xy)
+    assert part.study_points(cfg, state).tolist() == xy[inside].tolist()
+
+    monkeypatch.setattr(bayescal, "away_from_liquid_boundaries", lambda cfg, x, y: np.ones(len(x), bool))
+    monkeypatch.setattr("axqua.solvers.openfoam.hotstart.load_hotstart", lambda cfg, path=None: state)
+    table = pd.DataFrame(xy, columns=["x", "y"])
+    with caplog.at_level("WARNING"):
+        assert openfoam_situations.point_filter(cfg, table).tolist() == inside
+    assert "3 of 6 measurement points are not used" in caplog.text     # the last one lies outside the whole reach
+    cfg.openfoam.roi = None
+    assert openfoam_situations.point_filter(cfg, table).tolist() == [True] * 6 + [False]
+
+
 def test_the_command_writes_the_outline_and_shows_where_the_water_crosses_it(tmp_path, capsys):
     import json
 

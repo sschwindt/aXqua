@@ -34,7 +34,7 @@ from pathlib import Path
 import numpy as np
 
 from axqua.config import Config
-from axqua.core import geodata
+from axqua.core import errors, geodata
 from axqua.core.geodata import dataset
 from axqua.core.raster import sample_raster_at
 from axqua.core.structures import PIPE, SOLID, apply_to_bed, load_structures
@@ -1070,11 +1070,16 @@ def _with_submodel_boundaries(cfg: Config) -> Config:
     return local
 
 
+#: What to do about an outline that cannot be used.
+_OUTLINE_REMEDY = ("Click 'Around structures' beside the setting 'Outline of the OpenFOAM model' (or run 'axqua part'), select a layer "
+                   "with one polygon, or leave the setting empty to compute the whole reach.")
+
+
 def _openfoam_roi(cfg: Config):
     """(polygon, label) for the ROI the OpenFOAM domain is cut from.
 
-    ``openfoam.roi`` overrides the case boundary so a sub-model - a structure, a fish
-    pass - can be meshed in 3D without the uniform channel above and below it, while
+    ``openfoam.roi`` overrides the case boundary so a sub-model - a structure, a
+    fishway - can be meshed in 3D without the uniform channel above and below it, while
     the 2D case keeps the full reach it was built and converged on.
     """
     override = getattr(cfg.openfoam, "roi", None)
@@ -1086,18 +1091,19 @@ def _openfoam_roi(cfg: Config):
 
     path = Path(override)
     if not path.exists():
-        raise FileNotFoundError(
-            f"openfoam.roi points at {path}, which does not exist. It is written by "
-            "the case's own ROI helper; run that first, or unset openfoam.roi to mesh "
-            "the whole reach.")
+        raise errors.GeodataError(
+            f"the file with the outline of the OpenFOAM model does not exist: {path}", subject="openfoam.roi",
+            remedy=_OUTLINE_REMEDY)
     gdf = gpd.read_file(path)
     geoms = [g for g in gdf.geometry.values if g is not None and not g.is_empty]
     if not geoms:
-        raise ValueError(f"openfoam.roi {path.name} holds no geometry")
+        raise errors.GeodataError(f"the outline of the OpenFOAM model has no geometry: {path.name}", subject="openfoam.roi",
+                                  remedy=_OUTLINE_REMEDY)
     if set(gdf.geom_type) & {"LineString", "MultiLineString"}:
         polys = list(polygonize(unary_union(geoms)))
         if not polys:
-            raise ValueError(f"{path.name}: boundary lines do not close into a polygon")
+            raise errors.GeodataError(f"the lines in {path.name} do not close into a polygon", subject="openfoam.roi",
+                                      remedy=_OUTLINE_REMEDY)
         return max(polys, key=lambda p: p.area), f"the OpenFOAM ROI {path.name}"
     return unary_union(geoms), f"the OpenFOAM ROI {path.name}"
 
