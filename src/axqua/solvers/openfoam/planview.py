@@ -229,8 +229,8 @@ def _boundary_numbers(triangles: np.ndarray, n_nodes: int) -> np.ndarray:
     return numbers
 
 
-def node_variables(view: PlanView) -> tuple[np.ndarray, np.ndarray, list[tuple[str, str, np.ndarray]]]:
-    """``(coordinates, triangles, variables)`` of *view* on the nodes of its SELAFIN, with the variables of a TELEMAC result."""
+def node_variables(view: PlanView, extra=()) -> tuple[np.ndarray, np.ndarray, list[tuple[str, str, np.ndarray]]]:
+    """``(coordinates, triangles, variables)`` of *view* on the nodes of its SELAFIN, with the variables of a TELEMAC result. *extra* are more variables with a value per column, as ``(name, unit, values)``."""
     columns = view.columns
     triangles = lattice_triangles(columns.col_id, columns.xy)
     if triangles.size == 0:
@@ -252,14 +252,15 @@ def node_variables(view: PlanView) -> tuple[np.ndarray, np.ndarray, list[tuple[s
         ("FREE SURFACE", "M", bed + depth),
         ("BOTTOM", "M", bed),
         ("SCALAR VELOCITY", "M/S", np.hypot(velocity[:, 0], velocity[:, 1])),
+        *((name, unit, np.asarray(values)[used]) for name, unit, values in extra),
     ]
 
 
-def write_slf(view: PlanView, path: str | Path, *, time: float = 0.0) -> Path:
+def write_slf(view: PlanView, path: str | Path, *, time: float = 0.0, extra=()) -> Path:
     """Write *view* as a 2D SELAFIN whose one frame is at *time* [s]."""
     from axqua.core.selafin import _write_selafin
 
-    xy, triangles, variables = node_variables(view)
+    xy, triangles, variables = node_variables(view, extra)
     return _write_selafin(
         Path(path), xy[:, 0], xy[:, 1], triangles + 1,
         _boundary_numbers(triangles, xy.shape[0]), variables,

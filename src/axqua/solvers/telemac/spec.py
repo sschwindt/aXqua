@@ -223,6 +223,13 @@ SPEC = BackendSpec(
             built=lambda cfg: _exists(cfg, cfg.gaia_cas),
             run=lambda cfg: _exists(cfg, cfg.results_slf),
         ),
+        # a tracer of the unsteady 2D run, so it is built and run with it
+        Capability.WATER_TEMPERATURE: CapabilitySpec(
+            support=Support.SUPPORTED,
+            configured=lambda cfg: bool(cfg.heat.enabled),
+            built=lambda cfg: _exists(cfg, cfg.unsteady_cas_file),
+            run=lambda cfg: _exists(cfg, cfg.results_unsteady_slf),
+        ),
         Capability.GAIN_LOSE: CapabilitySpec(
             support=Support.SUPPORTED,
             configured=lambda cfg: bool(cfg.gain_lose.enabled),

@@ -62,6 +62,8 @@ OPTION_FIELDS = {
     "openfoam-build": [("pre_run", "Use TELEMAC warm-up", "bool", True)],
     "openfoam-unsteady": [("n_processors", "MPI ranks", "int", 0),
                           ("to_vtk", "Convert to VTK for QGIS", "bool", False)],
+    "openfoam-temperature": [("n_processors", "MPI ranks", "int", 0),
+                             ("reconstruct", "Reconstruct afterwards", "bool", True)],
     "openfoam-sediment-build": [("pre_run", "Use TELEMAC warm-up", "bool", True)],
     # "count" is a whole number without the limit of the processor cores
     "openfoam-sediment": [("iterations", "Iterations at most", "count", 0)],

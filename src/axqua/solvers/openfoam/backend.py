@@ -88,6 +88,12 @@ class OpenFoamBackend(BaseBackend):
             if ctx is not None:
                 ctx.check_cancelled()
             return self._built(unsteady.build_case(cfg), ctx)
+        if capability is Capability.WATER_TEMPERATURE:
+            from axqua.solvers.openfoam import temperature
+
+            if ctx is not None:
+                ctx.check_cancelled()
+            return self._built(temperature.build_case(cfg, hotstart=hotstart or seed), ctx)
 
         source = hotstart or seed
         state = None
@@ -146,6 +152,18 @@ class OpenFoamBackend(BaseBackend):
             ctx.check_cancelled()
         return Path(cfg.fine_sediment_case_dir)
 
+    def _run_temperature(self, cfg, ctx: Any, *, n_processors=None, reconstruct=True,
+                         check_mesh=True):
+        from axqua.solvers.openfoam import temperature
+
+        temperature.run_case(
+            cfg, n_processors=n_processors, check_mesh=check_mesh, reconstruct=reconstruct,
+            sink=_sink_for(ctx, temperature.SOLVER), show_progress=ctx is None,
+            should_stop=ctx.should_stop if ctx is not None else None)
+        if ctx is not None:
+            ctx.check_cancelled()
+        return Path(cfg.openfoam_temperature_case_dir)
+
     # -- run ----------------------------------------------------------------------
     def run(self, cfg, capability: Capability | None = None, *, ctx: Any = None,
             n_processors: int | None = None, reconstruct: bool = True,
@@ -165,6 +183,9 @@ class OpenFoamBackend(BaseBackend):
         if capability is Capability.MORPHODYNAMICS:
             return self._run_sediment(cfg, ctx, iterations=iterations,
                                       check_mesh=check_mesh, device=device)
+        if capability is Capability.WATER_TEMPERATURE:
+            return self._run_temperature(cfg, ctx, n_processors=n_processors,
+                                         check_mesh=check_mesh, reconstruct=reconstruct)
         if capability is Capability.UNSTEADY3D:
             # the same two stages, on the case and with the durations of the hydrograph
             from axqua.solvers.openfoam import unsteady
@@ -251,6 +272,8 @@ class OpenFoamBackend(BaseBackend):
             return self._book_sediment(cfg, ctx)
         if _is_unsteady(ctx):
             return self._evaluate_unsteady(cfg, ctx)
+        if _is_temperature(ctx):
+            return self._evaluate_temperature(cfg, ctx)
         if _is_mesh_study(ctx) or _is_calibration(ctx):
             return {}                    # the study wrote its own report
         case_dir = Path(cfg.openfoam_case_dir)
@@ -320,6 +343,19 @@ class OpenFoamBackend(BaseBackend):
             except Exception as exc:  # noqa: BLE001 - an extra, not the result
                 log.warning("foamToVTK failed: %s: %s", type(exc).__name__, exc)
         return {"hydrograph": result.summary}
+
+    def _evaluate_temperature(self, cfg, ctx: Any):
+        """The water temperature over the period, which is the result of the job: a run without it fails."""
+        from axqua.solvers.openfoam import temperature
+
+        if ctx.spec.meta.verb != "run":
+            return {}
+        result = temperature.evaluate(cfg)
+        for path in result.files:
+            ctx.record(path.name, path, kind={".png": "figure", ".csv": "table"}.get(path.suffix, "file"))
+        if ctx.manifest is not None:
+            ctx.manifest.summary["water_temperature"] = result.summary
+        return {"water_temperature": result.summary}
 
     def _book_sediment(self, cfg, ctx: Any):
         """The bed and the budget of a finished fine sediment run.
@@ -448,6 +484,11 @@ class OpenFoamBackend(BaseBackend):
             summary = getattr(getattr(ctx, "manifest", None), "summary", {}) or {}
             closure = (summary.get("fine_sediment") or {}).get("closure")
             return float(closure) if closure is not None else None
+        if _is_temperature(ctx):
+            # the heat that the balance of the model does not account for [K]
+            summary = getattr(getattr(ctx, "manifest", None), "summary", {}) or {}
+            error = (summary.get("water_temperature") or {}).get("balance_error")
+            return abs(float(error)) if error is not None else None
         try:
             history = report.analyse(cfg, Path(cfg.openfoam_case_dir))
         except Exception as exc:  # noqa: BLE001
@@ -528,6 +569,8 @@ class OpenFoamBackend(BaseBackend):
             return []
         if _is_sediment(ctx):
             return self._export_sediment(cfg, ctx)
+        if _is_temperature(ctx):
+            return self._export_temperature(cfg, ctx)
         if _is_calibration(ctx):
             return []                    # recorded by the calibration and validation
         if _is_mesh_study(ctx):
@@ -588,6 +631,20 @@ class OpenFoamBackend(BaseBackend):
                        kind="figure" if name.endswith(".png") else "table")
         return written
 
+    def _export_temperature(self, cfg, ctx: Any):
+        """The temperature of the columns over time: depth mean, at the surface, at the bed and the difference of the two."""
+        from axqua.solvers.openfoam import temperature
+
+        case_dir = Path(cfg.openfoam_temperature_case_dir)
+        result = case_dir / temperature.RESULT_NAME
+        if result.exists():
+            for label, variable in (("water temperature, depth mean [deg C]", "TEMPERATURE"),
+                                    ("water temperature at the surface [deg C]", "TEMP SURFACE"),
+                                    ("water temperature at the bed [deg C]", "TEMP BED"),
+                                    ("surface minus bed temperature [K]", "TEMP LAYERING")):
+                ctx.record(f"OpenFOAM result - {label}", result, kind="mesh", variable=variable)
+        ctx.record("Water temperature case (ParaView)", case_dir / "case.foam", kind="file")
+        return [result] if result.exists() else []
 
     def _export_sediment(self, cfg, ctx: Any):
         """The bed as a polygon layer, colored by what the bed takes up."""
@@ -618,6 +675,11 @@ def _is_sediment(ctx: Any) -> bool:
 def _is_unsteady(ctx: Any) -> bool:
     """Whether the job at hand is one of a hydrograph."""
     return getattr(ctx, "capability", None) is Capability.UNSTEADY3D
+
+
+def _is_temperature(ctx: Any) -> bool:
+    """Whether the job at hand is one of the water temperature."""
+    return getattr(ctx, "capability", None) is Capability.WATER_TEMPERATURE
 
 
 def _is_mesh_study(ctx: Any) -> bool:

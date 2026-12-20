@@ -78,11 +78,12 @@ class FolderLock(JobLock):
 
 
 #: Job kinds of another solver that wait in the queue of the case all the same: the
-#: builds read the 2D result, and the runs of the fine sediment and of a hydrograph follow
-#: their builds.
+#: builds read the 2D result, and the runs of the fine sediment, of a hydrograph and of the
+#: water temperature follow their builds.
 QUEUED_WITH_THE_CASE = frozenset({"openfoam-build", "openfoam-sediment-build",
                                   "openfoam-sediment", "openfoam-mesh-convergence",
-                                  "openfoam-unsteady-build", "openfoam-unsteady"})
+                                  "openfoam-unsteady-build", "openfoam-unsteady",
+                                  "openfoam-temperature-build", "openfoam-temperature"})
 
 
 def applies(spec: Any) -> bool:

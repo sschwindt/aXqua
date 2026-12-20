@@ -54,6 +54,12 @@ Single-phase free surface
 .. automodule:: axqua.solvers.openfoam.potential
    :members:
 
+Water temperature
+-----------------
+
+.. automodule:: axqua.solvers.openfoam.temperature
+   :members:
+
 Fine sediment over a fixed bed
 ------------------------------
 

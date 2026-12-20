@@ -123,6 +123,13 @@ HYDROGRAPH_INFO = (
     "wave that matters, such as the minutes around the peak. The build states the "
     "number of time steps. With the outflow condition stage_discharge, the level at the "
     "outflow follows the discharge that leaves the model.")
+TEMPERATURE_INFO = (
+    "A 2D simulation has one temperature over the depth. In a pool, behind a weir or where "
+    "cold water enters, warm water flows above cold water, which needs three dimensions. "
+    "The flow is the steady one of the case, below the water surface of the 2D result, so "
+    "run the steady 2D simulation first. The temperature of the inflow is in the discharge "
+    "table of the page Liquid boundaries (column T, with dates), and the weather and the "
+    "shade are the settings under Water temperature on the page Hydraulic simulation.")
 OUTLET_INFO = (
     "The outline is the drainage divide and so a wall; water leaves through the outflow "
     "lines of the page Liquid boundaries. normal_depth holds the level at each outflow "
@@ -136,8 +143,8 @@ OUTLET_INFO = (
 
 #: What the frames of the Water temperature page explain.
 HEAT_INFO = (
-    "The unsteady simulation carries the water temperature from the inflow lines "
-    "through the reach and exchanges heat with the sun, the sky and the air. The "
+    "The flow of the unsteady simulation transports the water temperature from the inflow "
+    "lines through the reach, and the water exchanges heat with the sun, the sky and the air. The "
     "hydrograph of the page Liquid boundaries then needs dates and a temperature column "
     "for every inflow line. The weather table needs the air temperature, the humidity "
     "and the global radiation of a station near the reach.")
@@ -197,6 +204,7 @@ PAGES: tuple[tuple[str, str, str, tuple[tuple[str, str, str], ...]], ...] = (
     ("openfoam", "OpenFOAM", "case-hydraulics", (
         ("openfoam", "", ""),
         ("openfoam/hydrograph", "Unsteady simulation (hydrograph)", HYDROGRAPH_INFO),
+        ("openfoam/temperature", "Water temperature in three dimensions", TEMPERATURE_INFO),
         ("structures", "Structures", ""),
         ("surfaces", "Geometry from CAD or Blender", SURFACES_INFO))),
     ("calibration", "Calibration and validation", "help-calibration", (
@@ -273,14 +281,18 @@ REQUIRED_UNLESS: dict[str, list[dict[str, Any]]] = {
 
 #: The water temperature is switched off.
 _HEAT_OFF = {"key": "heat.enabled", "in": [False]}
-#: The settings of the water temperature that only its switch governs.
-_HEAT_SETTINGS = (
+#: Neither the 2D simulation nor OpenFOAM computes the water temperature.
+_NO_TEMPERATURE = {"all": [_HEAT_OFF, {"key": "openfoam.temperature", "in": [False]}]}
+#: The settings of the water temperature that the simulation in three dimensions uses as well.
+_HEAT_SHARED = (
     "weather", "weather_utc_offset", "inflow_utc_offset", "wind_height", "albedo",
-    "emissivity", "wind_factor", "min_depth", "surface_model", "shade_distance",
-    "shade_resolution", "shade_sectors", "bed_exchange", "groundwater_from_river",
-    "initial_temperature", "forcing_step", "statistics_from", "observations",
-    "observation_points", "observations_utc_offset", "observation_error", "model_error",
-    "prior_samples", "calibrate", "sets_per_run")
+    "emissivity", "wind_factor", "surface_model", "shade_distance", "shade_resolution",
+    "shade_sectors", "initial_temperature", "forcing_step", "observations",
+    "observation_points", "observations_utc_offset")
+#: The settings of the water temperature that only the switch of the 2D simulation governs.
+_HEAT_SETTINGS = (
+    "min_depth", "bed_exchange", "groundwater_from_river", "statistics_from",
+    "observation_error", "model_error", "prior_samples", "calibrate", "sets_per_run")
 
 #: Entries that have no effect while a condition holds, which a form grays out:
 #: ``key -> conditions`` as in :data:`REQUIRED_WHEN`. A catchment mesh has no channel,
@@ -292,10 +304,15 @@ DISABLED_WHEN: dict[str, list[dict[str, Any]]] = {
     "calibration.hotstart_duration": [{"key": "calibration.hotstart", "in": [False]}],
     **{f"openfoam.hydrograph_{name}": [{"key": "openfoam.hydrograph", "in": [False]}]
        for name in ("start", "end", "write_interval")},
+    **{f"openfoam.temperature_{name}": [{"key": "openfoam.temperature", "in": [False]}]
+       for name in ("start", "end", "write_interval", "spinup")},
     # the water temperature: nothing of it acts while it is off, the layer of the bed
     # only with its exchange, and the returning water has a constant temperature or
     # the river's (the hours of whose mean then count)
     **{f"heat.{name}": [_HEAT_OFF] for name in _HEAT_SETTINGS},
+    **{f"heat.{name}": [_NO_TEMPERATURE] for name in _HEAT_SHARED},
+    **{f"heat.{name}": [{"key": "openfoam.temperature", "in": [False]}]
+       for name in ("surface_light_share", "light_extinction")},
     **{f"heat.{name}": [_HEAT_OFF, {"key": "heat.bed_exchange", "in": [False]}]
        for name in ("bed_thickness", "bed_density", "bed_heat_capacity", "bed_diffusivity",
                     "bed_deep_temperature", "bed_initial_temperature")},
@@ -329,7 +346,8 @@ REQUIRED_WHEN: dict[str, list[dict[str, Any]]] = {
     "openfoam.mode": [{"block": "openfoam"}],
     "openfoam.end_time": [{"block": "openfoam"}],
     "hydrology.rainfall": [{"block": "hydrology"}],
-    "heat.weather": [{"key": "heat.enabled", "in": [True]}],
+    "heat.weather": [{"key": "heat.enabled", "in": [True]},
+                     {"key": "openfoam.temperature", "in": [True]}],
     "hydrology.weather": [{"key": "hydrology.wind", "in": [True]},
                           {"key": "hydrology.evaporation",
                            "in": ["et0", "penman", "series"]}],
@@ -505,6 +523,14 @@ CURATED: dict[str, dict[str, Any]] = {
     "heat.emissivity": _c("Emissivity of the water surface", "number", "-", advanced=True),
     "heat.min_depth": _c("Depth below which water exchanges heat as if this deep",
                          "number", "m", advanced=True),
+    "heat.surface_light_share": _c(
+        "Share of the sunlight absorbed at the water surface", "number", "-", advanced=True,
+        help="Used by the simulation in three dimensions."),
+    "heat.light_extinction": _c(
+        "Light extinction in the water", "number", "1/m",
+        help="How fast the light fades with the depth: 0.2 in a clear lake, about 1 in a "
+             "river, 3 and more in turbid water, or 1.7 divided by the Secchi depth. Used by "
+             "the simulation in three dimensions."),
     "heat.forcing_step": _c("Time step of the forcing", "number", "s", advanced=True),
     "heat.surface_model": _c(
         "Surface model", "raster",
@@ -666,6 +692,11 @@ CURATED: dict[str, dict[str, Any]] = {
     "openfoam.hydrograph_start": _c("Beginning of the computed part", "number", "s"),
     "openfoam.hydrograph_end": _c("End of the computed part", "number", "s"),
     "openfoam.hydrograph_write_interval": _c("Time between two saved results", "number", "s"),
+    "openfoam.temperature": _c("Simulate the water temperature with OpenFOAM", "bool"),
+    "openfoam.temperature_start": _c("Beginning of the period", "number", "s"),
+    "openfoam.temperature_end": _c("End of the period", "number", "s"),
+    "openfoam.temperature_write_interval": _c("Time between two saved results", "number", "s"),
+    "openfoam.temperature_spinup": _c("Time for the flow to develop before", "number", "s"),
     "telemac.device": _c(
         "Compute on", "choice", choices=("cpu", "gpu"),
         help="cpu: on the processor cores of the job. gpu: the finite volumes of TELEMAC-2D "

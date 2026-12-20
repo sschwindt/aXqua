@@ -57,7 +57,6 @@ their sum over the bed.
 
 from __future__ import annotations
 
-import copy
 import json
 import logging
 import math
@@ -71,6 +70,7 @@ import numpy as np
 from axqua.core import errors
 from axqua.core.installation import FINE_SEDIMENT_SOLVER
 from axqua.solvers.openfoam.layout import time_folders
+from axqua.solvers.openfoam.rigidlid import lid_config, lid_mesh
 
 log = logging.getLogger("axqua")
 
@@ -179,21 +179,8 @@ def inflow_concentrations(cfg, inlets: list[str],
 # --------------------------------------------------------------------------- #
 
 
-def sediment_config(cfg):
-    """A copy of *cfg* whose OpenFOAM mesh is the one this solver needs.
-
-    Water only under a lid on the surface of the 2D result, whatever the free-surface
-    case of the reach is set to, and judged by the rules of the rigid lid.
-    """
-    out = copy.deepcopy(cfg)
-    out.openfoam.mode = "rigid-lid"
-    out.openfoam.solver = "interFoam"      # not the free-surface solver that is exempt
-                                           # from the lid test
-    # the outlet of the BAW sets a free surface, which a lid on the 2D surface does not
-    # have: the rigid lid refuses it, and the fine sediment run writes outlets of its own
-    # (found 2026-12-14: a case with the rating outflow failed to build as axqua.unexpected)
-    out.openfoam.outflow_boundary = "level"
-    return out
+#: The fine sediment is computed below a lid on the water surface of the 2D result.
+sediment_config = lid_config
 
 
 def pin_bottom_layer(of_mesh, thickness: float) -> float:
@@ -834,7 +821,6 @@ def build_case(cfg, *, state=None, hotstart: str | Path | None = None,
     lid on and the build says so.
     """
     from axqua.core.capabilities import refresh_markers
-    from axqua.solvers.openfoam import mesh as ofmesh
     from axqua.solvers.openfoam.case import _inlet_discharges
     from axqua.solvers.openfoam.hotstart import load_hotstart
     from axqua.solvers.openfoam.polymesh import validate, write_polymesh
@@ -871,22 +857,7 @@ def build_case(cfg, *, state=None, hotstart: str | Path | None = None,
             subject="boundaries.prescribed_flowrate",
             remedy="Set boundaries.prescribed_flowrate in the case file.")
 
-    try:
-        of_mesh = ofmesh.build_mesh(work, state=state)
-    except ValueError as exc:
-        if "RIGID LID DOES NOT APPLY" not in str(exc):
-            raise
-        # The refusal of the mesher, with what it means for this simulation: the
-        # solver has no other upper boundary than a lid.
-        raise errors.MeshError(
-            str(exc).split("\n")[0],
-            subject="openfoam.allow_stepped_lid",
-            remedy="sediDriftFoam2 computes one phase under a fixed water surface, so "
-                   "there is no other mode to change to. Where the water surface of "
-                   "the 2D result steps that much, the velocities under the lid are "
-                   "too high at the steps. Set openfoam.allow_stepped_lid to build "
-                   "the case all the same; the result then says how far the lid was "
-                   "from applying.") from exc
+    of_mesh = lid_mesh(work, state, solver=SOLVER)
     if of_mesh.removed is not None:
         raise errors.MeshError(
             "a bridge deck or the roof of a culvert reaches into the water",

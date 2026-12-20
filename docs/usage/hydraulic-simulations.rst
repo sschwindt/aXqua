@@ -273,3 +273,31 @@ The model and its results are in the folder ``axqua-case/openfoam-unsteady/``, s
 * ``maximum.slf`` contains the highest water level and the highest velocity at each place, at whatever time they occurred.
 * ``unsteady-discharge.csv`` and ``unsteady-discharge.png`` show the prescribed inflow, the inflow and the outflow of the model. The log of the job states both peaks with their times and a water balance: the water that entered, the water that left and the change of the water stored in the reach.
 
+.. _hydraulics-openfoam-temperature:
+
+**The water temperature in three dimensions.** The 2D simulation (:ref:`hydraulics-temperature`) has one temperature over the depth. That is right for a river whose turbulence mixes the water from the bed to the surface. In a deep pool, above a weir, or where a cold tributary or groundwater enters slowly flowing water, warm water can lie above cold water, and fish find cold water at the bed that a 2D model does not show. The box *Water temperature in three dimensions* on the same sub-tab computes these layers with OpenFOAM (:ref:`engines-openfoam-temperature`).
+
+The flow is the steady one of the case, below the water surface of the steady 2D result. The temperatures of the inflow and the weather change over time. The model therefore suits hours to a few days in which the discharge hardly changes. The steps are:
+
+#. Run the steady 2D simulation at the discharge of the period.
+#. Give the inflow table (``boundaries.inflow``) dates and a temperature column, and enter the weather table and, where trees or buildings matter, the surface model, as for the 2D simulation. The switch of the 2D simulation itself (``heat.enabled``) can stay off.
+#. Enter how fast the light fades in the water (``heat.light_extinction``, frame *Water temperature*): approximately 0.2 per meter in a clear lake, 1 in a river, and 3 and more in turbid water. If you have measured the Secchi depth, which is the depth at which a white disk disappears from sight, divide 1.7 by it. This value decides how deep the sun heats the water.
+#. Open the page *OpenFOAM*, frame *Water temperature in three dimensions*, and tick *Simulate the water temperature with OpenFOAM* (``openfoam.temperature``). Enter the beginning and the end of the period (``temperature_start`` and ``temperature_end``, in seconds from the first row of the table). Empty entries select the whole table.
+#. Click *Build* and then *Submit*. The run starts with the weather and the temperatures of the beginning and lets the flow develop for the time the water needs to pass through the model, or for ``temperature_spinup``.
+
+.. code-block:: text
+
+   axqua submit <case-file> --kind steady
+   axqua submit <case-file> --kind openfoam-temperature-build
+   axqua submit <case-file> --kind openfoam-temperature
+
+The result is in the folder ``axqua-case/openfoam-temperature/``:
+
+* ``water-temperature.slf`` contains, at every saved time, the temperature averaged over the depth, at the surface and at the bed, and the difference between surface and bed, together with the water depth and the velocity. *Load results* adds them to the map.
+* ``water-temperature.csv`` and ``water-temperature.png`` show the temperature of the inflow, the outflow and the water surface over time, and the heat that the water takes up through its surface. The log of the job states the heat balance: what came from the sun and the air, what the flow brought, and what is stored in the water.
+* Where the case names loggers (``heat.observations`` and ``heat.observation_points``), the log states how far the temperatures at the bed are from theirs, and the folder ``axqua-case/postprocessing/water-temperature-openfoam/`` contains the table and the figure.
+
+.. note::
+
+   The heat exchange with the sediment (``heat.bed_exchange``) and the calibration of the temperature are not yet available for this simulation.
+

@@ -342,7 +342,7 @@ def output_folders(cfg) -> list[Path]:
     """The folders a case writes into, the outermost of nested ones only."""
     candidates = [cfg.preprocessing_dir, cfg.model_dir, cfg.postprocessing_dir, cfg.calibration_dir,
                   cfg.openfoam_case_dir, cfg.fine_sediment_case_dir,
-                  cfg.openfoam_unsteady_case_dir,
+                  cfg.openfoam_unsteady_case_dir, cfg.openfoam_temperature_case_dir,
                   # the per-case script of the mesh study keeps it beside the phase folders
                   Path(cfg.postprocessing_dir).parent / "mesh-convergence"]
     folders: list[Path] = []
@@ -369,6 +369,8 @@ def _item(base: Path, category: str, action: str, path: Path, size: int, saves: 
 
 #: What the build of a hydrograph writes into its case (``solvers/openfoam/unsteady.RECORD``).
 HYDROGRAPH_RECORD = "axqua-unsteady.json"
+#: The same for the water temperature (``solvers/openfoam/temperature.RECORD``).
+TEMPERATURE_RECORD = "axqua-temperature.json"
 
 
 def _openfoam_items(base: Path, case: Path, survey: InUse) -> list[Item]:
@@ -382,8 +384,10 @@ def _openfoam_items(base: Path, case: Path, survey: InUse) -> list[Item]:
                            f"{len(layout.folders)} folders in {case.name}",
                            paths=[str(f) for f in layout.folders]))
     times = [path for value, path in time_folders(case) if value > 0]
-    # the times of a hydrograph are its result, not steps on the way to one
-    if len(times) > 1 and not (case / HYDROGRAPH_RECORD).is_file():
+    # the times of a hydrograph and of a water temperature are the result, not steps on the
+    # way to one
+    if len(times) > 1 and not any((case / name).is_file() for name in
+                                  (HYDROGRAPH_RECORD, TEMPERATURE_RECORD)):
         earlier = times[:-1]
         size = sum(survey.size(p) for p in earlier)
         items.append(_item(base, "openfoam-times", "delete", case / "<times>", size, size,

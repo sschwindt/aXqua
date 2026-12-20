@@ -150,6 +150,8 @@ class JobKind(str, Enum):
     OPENFOAM_RUN = "openfoam-run"
     OPENFOAM_UNSTEADY_BUILD = "openfoam-unsteady-build"
     OPENFOAM_UNSTEADY_RUN = "openfoam-unsteady"
+    OPENFOAM_TEMPERATURE_BUILD = "openfoam-temperature-build"
+    OPENFOAM_TEMPERATURE_RUN = "openfoam-temperature"
     OPENFOAM_SEDIMENT_BUILD = "openfoam-sediment-build"
     OPENFOAM_SEDIMENT_RUN = "openfoam-sediment"
     OPENFOAM_MESH_CONVERGENCE = "openfoam-mesh-convergence"
@@ -379,6 +381,23 @@ class OpenFoamUnsteadyRunOptions(Options):
     check_mesh: bool = True
     #: ``cpu`` | ``gpu``: replaces ``openfoam.device`` of the case for this job.
     device: str | None = None
+
+
+@dataclass
+class OpenFoamTemperatureBuildOptions(Options):
+    """The OpenFOAM model of the water temperature. Its period is set in ``openfoam.temperature_start`` and
+    ``_end``. *hotstart* is the 2D result its flow comes from, by default the steady one of the case."""
+
+    hotstart: str | None = None
+
+
+@dataclass
+class OpenFoamTemperatureRunOptions(Options):
+    """The run of the water temperature in three dimensions."""
+
+    n_processors: int | None = None
+    reconstruct: bool = True
+    check_mesh: bool = True
 
 
 @dataclass
@@ -701,6 +720,14 @@ KIND_META: dict[JobKind, KindMeta] = {
         JobKind.OPENFOAM_UNSTEADY_RUN, "ofunst", "openfoam",
         "Unsteady (hydrograph) OpenFOAM run", Capability.UNSTEADY3D, "run",
         OpenFoamUnsteadyRunOptions, SolverRunProgress, "case", True),
+    JobKind.OPENFOAM_TEMPERATURE_BUILD: KindMeta(
+        JobKind.OPENFOAM_TEMPERATURE_BUILD, "oftempbuild", "openfoam",
+        "Build the OpenFOAM model of the water temperature", Capability.WATER_TEMPERATURE,
+        "build", OpenFoamTemperatureBuildOptions, OpenFoamBuildProgress, "case", False),
+    JobKind.OPENFOAM_TEMPERATURE_RUN: KindMeta(
+        JobKind.OPENFOAM_TEMPERATURE_RUN, "oftemp", "openfoam",
+        "Water temperature in three dimensions (OpenFOAM)", Capability.WATER_TEMPERATURE,
+        "run", OpenFoamTemperatureRunOptions, SolverRunProgress, "case", True),
     JobKind.OPENFOAM_SEDIMENT_BUILD: KindMeta(
         JobKind.OPENFOAM_SEDIMENT_BUILD, "ofsedbuild", "openfoam",
         "Build the fine sediment case", Capability.MORPHODYNAMICS, "build",

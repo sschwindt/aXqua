@@ -92,6 +92,16 @@ def horizons(x, y, z, surface, x0: float, y0: float, cell, *, distance: float = 
     return out
 
 
+def lit(horizon, azimuth: float, elevation: float) -> np.ndarray:
+    """Which nodes the direct sun reaches at one position of the sun [deg], with the horizon interpolated between its sectors as in the generated routine of TELEMAC."""
+    horizon = np.asarray(horizon, dtype=float)
+    sectors = horizon.shape[1]
+    s = (float(azimuth) % 360.0) / 360.0 * sectors
+    j = int(s)
+    s -= j
+    return elevation > (1.0 - s) * horizon[:, j % sectors] + s * horizon[:, (j + 1) % sectors]
+
+
 def sky_view(horizon) -> np.ndarray:
     """Sky view factor of a horizontal surface under a uniform sky: the mean of cos2 of the horizon."""
     return np.mean(np.cos(np.radians(np.asarray(horizon, dtype=float))) ** 2, axis=1)

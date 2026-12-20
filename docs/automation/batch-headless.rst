@@ -34,6 +34,8 @@ The command creates a job, starts it in the background, prints the job ID and re
      - Build and run the OpenFOAM model.
    * - ``openfoam-unsteady-build``, ``openfoam-unsteady``
      - Build and run the OpenFOAM model of a hydrograph (:ref:`a flood wave in OpenFOAM <hydraulics-openfoam-unsteady>`).
+   * - ``openfoam-temperature-build``, ``openfoam-temperature``
+     - Build and run the OpenFOAM model of the water temperature (:ref:`its use <hydraulics-openfoam-temperature>`).
    * - ``openfoam-sediment-build``, ``openfoam-sediment``
      - Build and run the simulation of fine sediment over a fixed bed (:ref:`help-morphodynamics-openfoam`).
    * - ``calibration``, ``calibration-multiflow``

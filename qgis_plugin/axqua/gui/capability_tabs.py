@@ -40,6 +40,7 @@ TITLES = {
     "calibration": "Calibration (BAL)",
     "gain_lose": "Gain-lose reach",
     "hydrology": "Hydrology (rainfall-runoff)",
+    "water_temperature": "Water temperature",
 }
 
 ORDER = list(TITLES)
@@ -89,6 +90,17 @@ BY_SOLVER = {
                       "Simulate a hydrograph with OpenFOAM in the case settings, on the "
                       "page OpenFOAM, choose the part of the hydrograph, and run the "
                       "unsteady 2D simulation of TELEMAC first."),
+    },
+    # the layers of warm and cold water, below the water surface of the 2D result
+    ("openfoam", "water_temperature"): {
+        "title": "Water temperature in three dimensions",
+        "kind": "openfoam-temperature",
+        "build": "openfoam-temperature-build",
+        "configure": ("This case does not ask for the water temperature in OpenFOAM yet. "
+                      "Switch on Simulate the water temperature with OpenFOAM in the case "
+                      "settings, on the page OpenFOAM, and give the weather under Water "
+                      "temperature on the page Hydraulic simulation. Run the steady 2D "
+                      "simulation first."),
     },
     # the study of the OpenFOAM model is a kind of its own (it builds every level)
     ("openfoam", "mesh_convergence"): {
@@ -164,6 +176,11 @@ PART_OF = {
         "simulation of its own. With the block gain_lose in the case file, it is built "
         "and run together with the Steady 2D simulation. There is nothing to submit on "
         "this tab."),
+    "water_temperature": (
+        "The flow of the unsteady simulation transports the water temperature, which is not "
+        "a simulation of its own. With the water temperature switched on in the case "
+        "settings, it is built and run with the Unsteady 2D simulation. There is nothing to "
+        "submit on this tab."),
     "morphodynamics": (
         "Sediment transport and bed change are computed together with the flow and "
         "not in a simulation of their own. With the block morphodynamics in the case "

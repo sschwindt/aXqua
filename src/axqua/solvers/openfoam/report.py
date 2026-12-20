@@ -183,7 +183,7 @@ def _read_monitor(path: Path) -> tuple[np.ndarray, np.ndarray]:
 
 
 def _monitor_files(start: Path) -> list[Path]:
-    """Every ``surfaceFieldValue*.dat`` in one start-time folder, in write order.
+    """Every ``surfaceFieldValue*.dat`` or ``volFieldValue*.dat`` in one start-time folder, in write order.
 
     A restart into a folder that already holds a file does NOT append to it:
     OpenFOAM opens ``surfaceFieldValue_0.dat`` beside it, then ``_1`` and so on.
@@ -193,7 +193,7 @@ def _monitor_files(start: Path) -> list[Path]:
     samples (t = 1.00 .. 8.00 s)" on a run that was at t = 23.8, so the verdict
     was being formed entirely from the spin-up.
     """
-    files = sorted(start.glob("surfaceFieldValue*.dat"),
+    files = sorted(start.glob("*FieldValue*.dat"),       # surfaceFieldValue, volFieldValue
                    key=lambda f: (len(f.stem), f.stem))
     return [f for f in files if f.is_file()]
 
@@ -216,8 +216,8 @@ def _concat_monitor(start_dirs) -> tuple[np.ndarray, np.ndarray]:
     return time[keep], value[keep]
 
 
-def read_monitors(case_dir: str | Path) -> dict[str, tuple[np.ndarray, np.ndarray]]:
-    """Every ``Q_*`` monitor in the case, concatenated across restart directories.
+def read_monitors(case_dir: str | Path, *, prefix: str = "Q_") -> dict[str, tuple[np.ndarray, np.ndarray]]:
+    """Every monitor in the case whose name starts with *prefix* (``Q_``: the discharges), concatenated across restart directories.
 
     A two-stage run writes ``postProcessing/Q_inlet_1/0/`` for the spin-up and
     ``.../30/`` for the production stage; both are read and joined in time order so
@@ -228,13 +228,13 @@ def read_monitors(case_dir: str | Path) -> dict[str, tuple[np.ndarray, np.ndarra
     if not root.is_dir():
         return out
     for monitor in sorted(root.iterdir()):
-        if not monitor.is_dir() or not monitor.name.startswith("Q_"):
+        if not monitor.is_dir() or not monitor.name.startswith(prefix):
             continue
         time, value = _concat_monitor(
             sorted(monitor.iterdir(), key=lambda p: _as_float(p.name)))
         if time.size == 0:
             continue
-        name = monitor.name[2:].replace("_", "-")
+        name = monitor.name[len(prefix):].replace("_", "-")
         out[name] = (time, value)
     return out
 

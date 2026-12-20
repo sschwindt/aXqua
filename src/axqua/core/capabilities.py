@@ -76,6 +76,7 @@ class Capability(str, Enum):
     VERTICAL_CONVERGENCE = "vertical_convergence"
     GAIN_LOSE = "gain_lose"                  # losing/gaining reach exchange
     HYDROLOGY = "hydrology"                  # rainfall-runoff over a catchment
+    WATER_TEMPERATURE = "water_temperature"  # heat exchange with the sun and the air
 
     def __str__(self) -> str:                # so f-strings render the value
         return self.value
@@ -100,6 +101,7 @@ CAPABILITY_ORDER: tuple[Capability, ...] = (
     Capability.UNSTEADY3D,
     Capability.FREE_SURFACE_3D,
     Capability.MORPHODYNAMICS,
+    Capability.WATER_TEMPERATURE,
     Capability.GAIN_LOSE,
     Capability.HYDROLOGY,
     Capability.MESH_CONVERGENCE,

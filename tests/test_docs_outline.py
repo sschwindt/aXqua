@@ -89,7 +89,8 @@ OUTLINE: list[tuple[str, str, list[tuple[str, str, list[str] | None]]]] = [
         ("OpenFOAM", "openfoam",
          ["A mesh that follows the riverbed", "Inflow and outflow boundaries",
           "BAW stage-discharge outflow", "The rigid lid",
-          "Olsen's sediment solvers", "OpenFOAM releases", "interFoam on GPUs"]),
+          "Olsen's sediment solvers", "Water temperature in three dimensions",
+          "OpenFOAM releases", "interFoam on GPUs"]),
     ]),
     ("Automation & Terminal Usage", "automation/index", [
         ("Terminal syntax", "terminal-syntax", None),

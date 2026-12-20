@@ -136,6 +136,22 @@ def _unsteady_run(cfg) -> bool:
     return (_unsteady_case(cfg) / "unsteady-discharge.csv").is_file()
 
 
+def _temperature_case(cfg) -> Path:
+    return Path(cfg.openfoam_temperature_case_dir)
+
+
+def _temperature_built(cfg) -> bool:
+    """The mesh and the period it was built for, which the build writes last."""
+    case = _temperature_case(cfg)
+    return ((case / "constant" / "polyMesh" / "faces").is_file()
+            and (case / "axqua-temperature.json").is_file())
+
+
+def _temperature_run(cfg) -> bool:
+    """The temperatures over the period, which are written after a run that ended well."""
+    return (_temperature_case(cfg) / "water-temperature.slf").is_file()
+
+
 def _has_run(cfg) -> bool:
     """Any written time directory beyond ``0`` - in the case root after a serial run
     or a reconstruct, or inside ``processor0`` while a parallel run is still
@@ -183,6 +199,14 @@ SPEC = BackendSpec(
             configured=lambda cfg: bool(cfg.fine_sediment.enabled),
             built=_sediment_built,
             run=_sediment_run,
+        ),
+        # The layers of warm and cold water below the surface of the 2D result.
+        Capability.WATER_TEMPERATURE: CapabilitySpec(
+            support=Support.SUPPORTED,
+            configured=lambda cfg: ("openfoam" in cfg.declared_blocks
+                                    and bool(cfg.openfoam.temperature)),
+            built=_temperature_built,
+            run=_temperature_run,
         ),
         # Possible, not yet built.
         Capability.GAIN_LOSE: CapabilitySpec(support=Support.NOT_IMPLEMENTED),

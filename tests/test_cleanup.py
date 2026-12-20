@@ -131,7 +131,8 @@ def _case(tmp_path: Path):
     cfg = SimpleNamespace(preprocessing_dir=out / "preprocessing", model_dir=sim,
                           postprocessing_dir=post, calibration_dir=out / "calibration-validation",
                           openfoam_case_dir=foam, fine_sediment_case_dir=out / "openfoam-sediment",
-                          openfoam_unsteady_case_dir=out / "openfoam-unsteady")
+                          openfoam_unsteady_case_dir=out / "openfoam-unsteady",
+                          openfoam_temperature_case_dir=out / "openfoam-temperature")
     _age(tmp_path)
     return cfg, case_file
 
@@ -446,9 +447,10 @@ def test_the_size_a_thinned_result_keeps(tmp_path):
 
 
 def test_the_times_of_a_hydrograph_are_its_result_and_not_offered(tmp_path):
-    from axqua.solvers.openfoam import unsteady
+    from axqua.solvers.openfoam import temperature, unsteady
 
     assert cleanup.HYDROGRAPH_RECORD == unsteady.RECORD
+    assert cleanup.TEMPERATURE_RECORD == temperature.RECORD
     for value in ("0", "30", "60", "90"):
         (tmp_path / value).mkdir()
         (tmp_path / value / "U").write_text("u" * 100)
@@ -456,5 +458,7 @@ def test_the_times_of_a_hydrograph_are_its_result_and_not_offered(tmp_path):
     _age(tmp_path)
     keys = lambda: {item.category for item in cleanup._openfoam_items(tmp_path, tmp_path, cleanup.InUse())}  # noqa: E731
     assert keys() == {"openfoam-times", "openfoam-previous"}
-    (tmp_path / unsteady.RECORD).write_text("{}")
-    assert keys() == {"openfoam-previous"}
+    for record in (unsteady.RECORD, temperature.RECORD):
+        (tmp_path / record).write_text("{}")
+        assert keys() == {"openfoam-previous"}
+        (tmp_path / record).unlink()

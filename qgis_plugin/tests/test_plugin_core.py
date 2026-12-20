@@ -1335,3 +1335,28 @@ def test_the_client_asks_for_an_example_with_its_name_and_folder(monkeypatch):
     client.example_list()
     assert sent == [["example", "get", "example-isar", "--folder", "/work"],
                     ["example", "list"]]
+
+
+def test_the_water_temperature_is_a_simulation_of_openfoam_and_a_part_of_telemacs():
+    from axqua_plugin.core import batch
+    from axqua_plugin.gui.capability_tabs import CapabilityView
+    from axqua_plugin.gui.sections import SECTIONS
+
+    layers = CapabilityView(name="water_temperature", solver="openfoam", implemented="yes",
+                            configured=True, built=False)
+    assert layers.title == "Water temperature in three dimensions" and layers.needs_build
+    assert (layers.build_kind, layers.submit_kind) == ("openfoam-temperature-build",
+                                                       "openfoam-temperature")
+    off = CapabilityView(name="water_temperature", solver="openfoam", implemented="yes",
+                         configured=False)
+    assert "Simulate the water temperature with OpenFOAM" in off.reason
+    tracer = CapabilityView(name="water_temperature", solver="telemac", implemented="yes",
+                            configured=True)
+    assert tracer.submit_kind is None and "Unsteady 2D simulation" in tracer.reason
+
+    kinds = [step.kind for step in batch.STEPS]
+    assert (kinds.index("steady") < kinds.index("openfoam-temperature-build")
+            < kinds.index("openfoam-temperature"))
+    simulations = next(section for section in SECTIONS if section.key == "hydraulics")
+    for solver in ("telemac", "openfoam"):
+        assert (solver, "water_temperature") in simulations.subsection(solver).capabilities

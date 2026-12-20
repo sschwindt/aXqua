@@ -1872,6 +1872,14 @@ class Heat:
     shade_resolution: float = 1.0
     # Number of directions of the horizon around a node.
     shade_sectors: int = 36
+    # ---- light in the water (three-dimensional simulations) ----
+    # Share of the sunlight that the water absorbs at its surface; the rest reaches
+    # deeper water. A 2D simulation heats the whole depth evenly and does not use it.
+    surface_light_share: float = 0.4
+    # How fast the light fades with the depth [1/m]: 0.2 in clear lakes, approximately 1
+    # in rivers and 3 and more in turbid water. 1.7 divided by the Secchi depth is a
+    # good estimate.
+    light_extinction: float = 1.0
     # ---- bed and groundwater ----
     # Exchange heat with a layer of sediment (Zhang and Johnson 2016).
     bed_exchange: bool = False
@@ -1984,13 +1992,13 @@ class Heat:
             if path is not None and not Path(path).exists():
                 raise FileNotFoundError(f"heat.{name} set but not found: {path}")
         self._validate_calibration()
-        for name in ("albedo", "emissivity"):
+        for name in ("albedo", "emissivity", "surface_light_share"):
             if not 0.0 <= float(getattr(self, name)) <= 1.0:
                 raise ValueError(f"heat.{name} is a share from 0 to 1, got "
                                  f"{getattr(self, name)!r}")
         for name in ("wind_height", "min_depth", "shade_distance", "shade_resolution",
                      "bed_thickness", "bed_density", "bed_heat_capacity", "bed_diffusivity",
-                     "forcing_step", "groundwater_window"):
+                     "forcing_step", "groundwater_window", "light_extinction"):
             if not float(getattr(self, name)) > 0.0:
                 raise ValueError(f"heat.{name} must be larger than 0, got "
                                  f"{getattr(self, name)!r}")
@@ -2585,6 +2593,27 @@ class OpenFoam:
     # Time between two saved results [s]. Empty: a fiftieth of the part computed.
     hydrograph_write_interval: float | None = None
 
+    # ---- water temperature --------------------------------------------------
+    # Compute the water temperature in three dimensions with OpenFOAM, in a model of
+    # its own (folder openfoam-temperature): the steady flow of the case below a fixed
+    # water surface, into which warm and cold water enter, and which exchanges heat
+    # with the sun and the air. Warm water is lighter, so it can flow above cold water.
+    # The weather and the shade are those of the block heat, the temperature of the
+    # inflow is in the table boundaries.inflow.
+    temperature: bool = False
+    # Beginning of the part that is computed [s], counted from the first row of the
+    # table boundaries.inflow. Empty: from the beginning.
+    temperature_start: float | None = None
+    # End of the part that is computed [s], counted from the first row of the table.
+    # Empty: to its end.
+    temperature_end: float | None = None
+    # Time between two saved results [s]. Empty: a fiftieth of the part computed.
+    temperature_write_interval: float | None = None
+    # Time before the beginning during which the flow develops, with the weather and
+    # the inflow temperature of the beginning [s]. Empty: the time the water needs to
+    # flow through the model.
+    temperature_spinup: float | None = None
+
     def _validate_hydrograph(self) -> None:
         start, end, interval = (self.hydrograph_start, self.hydrograph_end,
                                 self.hydrograph_write_interval)
@@ -2596,6 +2625,19 @@ class OpenFoam:
                              f"beginning of the part that is computed ({start or 0.0:g} s)")
         if interval is not None and interval <= 0:
             raise ValueError("openfoam.hydrograph_write_interval must be > 0")
+
+    def _validate_temperature(self) -> None:
+        start, end = self.temperature_start, self.temperature_end
+        if start is not None and start < 0:
+            raise ValueError("openfoam.temperature_start counts from the first row of the "
+                             f"inflow table and cannot be negative, got {start:g}")
+        if end is not None and end <= (start or 0.0):
+            raise ValueError(f"openfoam.temperature_end ({end:g} s) has to be later than the "
+                             f"beginning of the part that is computed ({start or 0.0:g} s)")
+        if self.temperature_write_interval is not None and self.temperature_write_interval <= 0:
+            raise ValueError("openfoam.temperature_write_interval must be > 0")
+        if self.temperature_spinup is not None and self.temperature_spinup < 0:
+            raise ValueError("openfoam.temperature_spinup cannot be negative")
 
     def validate_choice(self, *, free_surface: bool = True) -> None:
         """The device the case chooses, without the installation, which the check of a
@@ -2615,6 +2657,7 @@ class OpenFoam:
         self.pre_run.validate()
         self.validate_choice()
         self._validate_hydrograph()
+        self._validate_temperature()
         if self.mode not in ("vof", "rigid-lid"):
             raise ValueError(
                 f"openfoam.mode must be 'vof' or 'rigid-lid', got {self.mode!r}")
@@ -2976,6 +3019,11 @@ class Config:
     def openfoam_unsteady_case_dir(self) -> Path:
         """The OpenFOAM case of the hydrograph, beside the one of the steady run, whose result it must not replace."""
         return self.openfoam_case_dir.with_name(self.openfoam_case_dir.name + "-unsteady")
+
+    @property
+    def openfoam_temperature_case_dir(self) -> Path:
+        """The OpenFOAM case of the water temperature, beside the one of the free-surface run."""
+        return self.openfoam_case_dir.with_name(self.openfoam_case_dir.name + "-temperature")
 
     @property
     def ground_truth_path(self) -> Path:

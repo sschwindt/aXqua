@@ -23,8 +23,8 @@ LEVELS = {0.0: 101.0, 600.0: 101.2, 1200.0: 102.0, 1800.0: 101.4}      # of the 
 HYDROGRAPH = "time,Q\n0,4\n600,8\n1200,20\n1800,10\n"
 
 
-def _result(path, levels=LEVELS):
-    """An unsteady 2D result with a level water surface at each time."""
+def _result(path, levels=LEVELS, origin=(0.0, 0.0)):
+    """An unsteady 2D result with a level water surface at each time, with its lower left corner at *origin*."""
     x, y = (a.ravel() for a in np.meshgrid(np.arange(0, 40.1, 1.0), np.arange(0, 10.1, 1.0)))
     nx, ny = 41, 11
     corner = (np.arange(ny - 1)[:, None] * nx + np.arange(nx - 1)).ravel()
@@ -41,7 +41,7 @@ def _result(path, levels=LEVELS):
     path.parent.mkdir(parents=True, exist_ok=True)
     for number, (time, level) in enumerate(levels.items()):
         if number == 0:
-            selafin._write_selafin(path, x, y, ikle, np.zeros(x.size, int), variables(level), title="unsteady", date=(2026, 1, 1, 0, 0, 0), double_precision=True, time=time)
+            selafin._write_selafin(path, x + origin[0], y + origin[1], ikle, np.zeros(x.size, int), variables(level), title="unsteady", date=(2026, 1, 1, 0, 0, 0), double_precision=True, time=time)
         else:
             selafin.append_frame(path, time, variables(level))
     return path

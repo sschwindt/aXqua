@@ -84,6 +84,22 @@ What aXqua writes and checks for the solver:
 
 **Why not sediDriftFoam2Rating.** This variant moves the water surface at the outflow toward the level of a stage-discharge table while the bed may move as well. It is a research extension: it runs on one process, needs Olsen's mesh topology (vertical columns, the outflow sharing the downstream edge of the surface), and has not been validated. The installer documents the checks that should come first (``docs/RATING_CURVE.md`` of the installer). Because aXqua keeps the bed and the surface of a sediment simulation in place, it does not set up this solver. For an outflow that follows a stage-discharge curve in the free-surface model, aXqua uses the boundary condition of the BAW (:ref:`engines-openfoam-baw`).
 
+.. _engines-openfoam-temperature:
+
+Water temperature in three dimensions
+-------------------------------------
+
+The model of the water temperature (:ref:`its use <hydraulics-openfoam-temperature>`) runs ``buoyantBoussinesqPimpleFoam``, which is part of every OpenFOAM installation. The solver computes the flow and the temperature together. Warm water is lighter than cold water, and the difference drives a flow of its own: the solver takes it into account in the weight of the water and treats the water as incompressible otherwise (the Boussinesq approximation). The mesh is that of the rigid lid (:ref:`engines-openfoam-rigid-lid`), so the water surface does not move.
+
+* **Density.** The solver knows a density that falls evenly with the temperature. aXqua chooses the line that meets the density of fresh water (McCutcheon et al. 1993) at the lowest and the highest temperature of the inflow. Water is heaviest at 4 °C, which no straight line shows, so the build warns when the inflow is colder than 6 °C.
+* **Water surface.** The sun, the radiation of the sky, the evaporation and the contact with the air heat or cool the uppermost cells, with the formulas of the 2D simulation (:ref:`hydraulics-temperature`). ``heat.surface_light_share`` of the sunlight (0.4) is absorbed at the surface. The rest fades with the depth :math:`d` as :math:`e^{-k d}`, where :math:`k` is ``heat.light_extinction``, and what reaches the bed heats the lowest cell.
+* **Shade.** The sky view and the hours of sun of every column come from the same surface model as in the 2D simulation.
+* **Inflow and outflow.** Both have a given discharge. At an outflow with one pressure over its whole height, the heavier cold water would leave first.
+* **Turbulence.** Layers of warm above cold water damp the turbulence between them, which keeps them apart. OpenFOAM has a term for this (``buoyancyTurbSource``), but in release v2406 its sign is reversed for incompressible flow, so that stable layers create turbulence. aXqua writes the term itself.
+* **Time step.** The Courant number is at most 2. With 0.9, the fronts of the test below moved 6 % faster and the run took twice as long.
+
+**Verified** with OpenFOAM v2406 (2026-12-19) in two tests. In a pool of 40 m by 4 m by 1 m in the sun, the heat of the surface, of the flow and in the water balance within 0.6 %. In a basin of the same length and depth whose left half was filled with water of 22 °C and whose right half with 10 °C, the warm water moved over the cold water with 0.055 m/s; theory without friction gives 0.069 m/s (Benjamin 1968). With the reversed term of OpenFOAM, the water stopped after 6 m. These are checks of the model and not a validation on a river.
+
 .. _engines-openfoam-releases:
 
 OpenFOAM releases

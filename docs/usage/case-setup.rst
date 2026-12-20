@@ -125,6 +125,7 @@ A case folder has two parts with different roles. The folder ``user-sources/`` c
        simulation/                the TELEMAC model and its results
        openfoam/                  the OpenFOAM model and its results
        openfoam-unsteady/         the OpenFOAM model of a hydrograph and its results
+       openfoam-temperature/      the OpenFOAM model of the water temperature and its results
        openfoam-sediment/         the fine sediment simulation and its results
        postprocessing/            mesh convergence studies, figures
        calibration-validation/    input and output of the calibration
