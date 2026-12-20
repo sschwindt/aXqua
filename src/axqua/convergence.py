@@ -1858,7 +1858,7 @@ def run_mesh_convergence(cfg: Config, *, discharge: float, levels=None,
             log.info("  '%s': %d elements, shortest edge %.4f m, dt~%.4f s",
                      label, res.n_elem, res.min_edge, res.dt if res.dt else float("nan"))
         results.append(res)
-        _report_level(label)
+        _report_level(levels[len(results)][0] if len(results) < len(levels) else label)
 
     report = build_report(results, quantities, tolerance, probes)
 

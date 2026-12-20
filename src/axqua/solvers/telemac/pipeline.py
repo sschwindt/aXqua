@@ -263,7 +263,10 @@ def _write_river_steering(cfg: Config, the_mesh, liquids, inflow, inflow_q,
     # the channel-wide hotstart is used only when prewet_depth is set (e.g. the
     # mesh-convergence study). Both continue from the written SELAFIN.
     prev_comp = None
-    if cfg.initialization.prewet_depth is not None:
+    if cfg.initialization.water_level is not None:
+        art.initial_conditions = steering.write_level_start(cfg, the_mesh, outflow_wse)
+        prev_comp = art.initial_conditions.name
+    elif cfg.initialization.prewet_depth is not None:
         art.initial_conditions = steering.write_initial_conditions(cfg, the_mesh)
         prev_comp = art.initial_conditions.name
     else:

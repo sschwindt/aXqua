@@ -85,9 +85,10 @@ def flow_scale(cfg: Config, mesh=None) -> FlowScale:
     1. ``hydrodynamics.turbulence_length_scale``, when the case sets it;
     2. 0.1 m for the overland flow of a hydrology case;
     3. the steady result of the case (``r2d.slf`` in the model folder): the median depth of the wetted nodes, and their median velocity;
-    4. normal flow at the case discharge through the channel cross-sections (:func:`_normal_flow_sections`, needs *mesh*, a centerline and a discharge): the median hydraulic depth A/B, velocity Q/A and wetted width B. Normal flow ignores the backwater of the outflow level, so it can be off by a factor of 1.5 (Inn KB15: 0.57 m against 0.89 m of the steady result); it serves the first build, before any result exists;
-    5. ``initialization.prewet_depth``;
-    6. 1 m, with a warning.
+    4. the water at rest up to ``initialization.water_level`` (needs *mesh*): the median depth of the nodes it fills;
+    5. normal flow at the case discharge through the channel cross-sections (:func:`_normal_flow_sections`, needs *mesh*, a centerline and a discharge): the median hydraulic depth A/B, velocity Q/A and wetted width B. Normal flow ignores the backwater of the outflow level, so it can be off by a factor of 1.5 (Inn KB15: 0.57 m against 0.89 m of the steady result); it serves the first build, before any result exists;
+    6. ``initialization.prewet_depth``;
+    7. 1 m, with a warning.
     """
     h = cfg.hydrodynamics
     if h.turbulence_length_scale is not None:
@@ -98,6 +99,11 @@ def flow_scale(cfg: Config, mesh=None) -> FlowScale:
     found = _scale_from_result(cfg)
     if found is not None:
         return found
+    if mesh is not None and cfg.initialization.water_level is not None:
+        import numpy as np
+
+        depth = level_depth(cfg, mesh)
+        return FlowScale(float(np.median(depth[depth > 0.0])), "depth below initialization.water_level")
     if mesh is not None:
         try:
             found = _scale_from_normal_flow(cfg, mesh)
@@ -1033,6 +1039,80 @@ def _drop_plug_on_structures(cfg: Config, mesh, plug):
         log.info("  inflow plug: %d node(s) dropped, they stand on a structure and "
                  "would have the seed depth on top of its crest", dropped)
     return plug & ~covered
+
+
+def _nodes_at_liquid_lines(cfg: Config, mesh):
+    """Nodes of the outer boundary at an inflow or outflow line. Unlike :func:`_liquid_node_mask`, a missing line is not replaced by the whole boundary, which would let water in below a dam."""
+    import numpy as np
+    from shapely import distance, points
+
+    from axqua.solvers.telemac import boundary
+
+    found = np.zeros(mesh.x.size, dtype=bool)
+    edge = np.flatnonzero(np.asarray(mesh.ipobo) > 0)
+    tolerance = 2.0 * float(cfg.mesh.floodplain_size or 1.0) * float(cfg.mesh.size_scale)
+    for kind, line in boundary.liquid_lines(cfg).items():
+        if kind in ("inflow", "outflow") and line is not None and edge.size:
+            found[edge] |= distance(points(mesh.x[edge], mesh.y[edge]), line) <= tolerance
+    return found
+
+
+def level_depth(cfg: Config, mesh):
+    """Water depth of every node [m] below a level surface at ``initialization.water_level``.
+
+    Only ground that the water reaches from the inflow and outflow lines at this level is filled (:func:`spill_elevations`): the terrain below a dam and a hollow behind a ridge often lie lower than the water level and still stay dry. Where no line touches the water, it is filled from the deepest node.
+    """
+    import numpy as np
+
+    level = float(cfg.initialization.water_level)
+    bottom = np.asarray(mesh.bottom, dtype=float)
+    below = bottom < level
+    if not below.any():
+        from axqua.core.errors import ConfigError
+
+        raise ConfigError(f"the water level at the start ({level:g} m a.s.l.) is below the whole bed, whose lowest point is at {bottom.min():.2f} m a.s.l.", subject="initialization.water_level",
+                          remedy="Enter the level in the height system of the terrain model.")
+    seeds = below & _nodes_at_liquid_lines(cfg, mesh)
+    if not seeds.any():
+        seeds = np.zeros(bottom.size, dtype=bool)
+        seeds[int(np.argmin(bottom))] = True
+    return np.where(below & (spill_elevations(mesh, seeds) < level), level - bottom, 0.0)
+
+
+def write_level_start(cfg: Config, mesh, outflow_level: float | None = None) -> Path:
+    """Write the initial state of a lake, a reservoir or an impounded reach: water at rest up to ``initialization.water_level`` (:func:`level_depth`).
+
+    A tributary that enters above this level keeps the filled stretch at its inflow line, as in the dry start, because TELEMAC cannot let a discharge in through a dry section. An inflow line that the water reaches needs none: it would only lift the nodes at the banks above the level.
+    """
+    import numpy as np
+    from shapely import contains_xy
+
+    from axqua.core import selafin
+    from axqua.solvers.telemac import boundary
+
+    level = float(cfg.initialization.water_level)
+    depth = level_depth(cfg, mesh)
+    area = _nodal_areas(mesh)
+    filled = depth > 0.0
+    log.info("  water at rest up to %.2f m a.s.l.: %.0f m2, %.0f m3, mean depth %.2f m, at most %.2f m", level,
+             float(area[filled].sum()), float((depth * area).sum()), float((depth * area).sum() / area[filled].sum()), float(depth.max()))
+    hollow = (np.asarray(mesh.bottom, float) < level) & ~filled
+    if hollow.any():
+        log.info("  %.0f m2 of ground below this level stay dry, because the water cannot reach them from the inflow and outflow lines", float(area[hollow].sum()))
+    if outflow_level is not None and abs(outflow_level - level) > 0.01:
+        log.warning("  the run starts with a water level of %.2f m a.s.l., but the outflow line prescribes %.2f m a.s.l.: the difference runs through the model as a wave and has to die away first",
+                    level, outflow_level)
+    seed, extent = float(cfg.initialization.dry_start_depth), _inflow_plug_extent(cfg)
+    inflow = boundary.liquid_lines(cfg).get("inflow")
+    for line in getattr(inflow, "geoms", [inflow] if inflow is not None else []):
+        near = _drop_plug_on_structures(cfg, mesh, np.asarray(contains_xy(line.buffer(extent), mesh.x, mesh.y), dtype=bool))
+        if near.any() and depth[near].max() < seed:
+            log.info("  an inflow line lies above this level: filled %d node(s) within %.1f m of it to a depth of %.2f m, so that the discharge can enter", int(near.sum()), extent, seed)
+            depth = np.where(near, seed, depth)
+    path = cfg.model_path(cfg.ic_slf)
+    selafin.write_initial_state(path, x=mesh.x, y=mesh.y, ikle=mesh.triangles + 1, ipobo=mesh.ipobo, depth=depth,
+                                title=f"{cfg.name} water at rest", bottom=_bed_for_gaia(cfg, mesh))
+    return path
 
 
 def write_dry_start_conditions(cfg: Config, mesh) -> Path | None:

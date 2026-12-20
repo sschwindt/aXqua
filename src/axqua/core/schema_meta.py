@@ -300,7 +300,7 @@ _HEAT_SETTINGS = (
 DISABLED_WHEN: dict[str, list[dict[str, Any]]] = {
     **{key: [{"block": "hydrology"}] for key in (
         "geodata.channel_centerline", "mesh.channel_anisotropy",
-        "initialization.prewet_depth")},
+        "initialization.prewet_depth", "initialization.water_level")},
     "calibration.hotstart_duration": [{"key": "calibration.hotstart", "in": [False]}],
     **{f"openfoam.hydrograph_{name}": [{"key": "openfoam.hydrograph", "in": [False]}]
        for name in ("start", "end", "write_interval")},
@@ -445,6 +445,13 @@ CURATED: dict[str, dict[str, Any]] = {
              "wetting/drying artifact in a nearly dry cell, and one such node sets "
              "the scale and flattens the whole map. A chute or a fishway runs "
              "faster and wants a higher value."),
+    "initialization.water_level": _c(
+        "Water level at the start", "number", "m a.s.l.",
+        help="For a reservoir, a lake or an impounded reach: the simulation starts with "
+             "water at rest up to this level. Hollows that the water cannot reach from the "
+             "inflow and outflow lines stay dry. Choose the level of the outflow line "
+             "where one is prescribed, otherwise the run starts with a wave. Leave empty "
+             "for a river."),
     "initialization.prewet_depth": _c(
         "Water depth at the start", "number", "m",
         help="Starts the simulation with water in the channel, which saves the time "

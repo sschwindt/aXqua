@@ -335,17 +335,20 @@ The exported discharge series is the ``inflow`` table, and the exported rating c
 Initial conditions
 ------------------
 
-A simulation requires a state from which it starts. The ``initialization`` block offers two choices.
+A simulation requires a state from which it starts. The ``initialization`` block offers three choices.
 
 **Dry start (default).** The riverbed is dry, except for a short stretch at the inflow that is filled with water to the depth ``dry_start_depth`` (default 0.5 m). The inflowing discharge then fills the reach from upstream. This start requires no assumption about the water level, but the model has to simulate the filling of the reach.
 
 **Pre-wetted channel.** When ``prewet_depth`` is set, the channel zones start with water. aXqua estimates the water level at cross sections along the centerline for the discharge of the case and fills the channel to 70 % of this level (``prewet_fill``). The lower filling is intended: a channel with too little water fills within seconds, whereas surplus water on flat ground may remain as a thin film until the end of the simulation, because a 2D model has neither infiltration nor evaporation. The mesh convergence study uses the pre-wetted start to save computing time.
+
+**Level water surface.** When ``water_level`` is set, the simulation starts with water at rest up to this level. This is the start for a reservoir, a lake or an impounded reach, where filling a dry bed would take days of simulated time. Water is placed only on ground that it can reach from the inflow and outflow lines at this level. The terrain below a dam, or a hollow behind a ridge, stays dry although it lies lower. Where the outflow line prescribes a water level, enter the same level here: a difference runs through the model as a wave and has to die away first.
 
 .. code-block:: yaml
 
    initialization:
      dry_start_depth: 0.5     # [m] water depth of the filled stretch at the inflow
      # prewet_depth: 0.5      # [m] activates the pre-wetted start
+     # water_level: 175.0     # [m a.s.l.] starts with water at rest up to this level
 
 **Drying of thin films.** On a coarse bed, water that is thinner than the grain roughness does not flow over the bed: it stands within the grains and, in nature, drains into the ground. A 2D model has no ground below the bed, so such a film remains where it is and makes the wetted area appear much larger than it is. On the Isar case, water shallower than 1 cm covered 13 % of the wetted area and held 0.16 % of the water. With ``drying.film_infiltration: true``, aXqua removes water that is both shallower than ``film_depth`` (default 0.01 m) and slower than ``film_velocity`` (default 0.005 m/s), and returns it where the porous body gives water back, so that no water is lost. The option therefore requires the exchange with a porous body (``gain_lose``). In the case settings, it is the frame *Drying of thin films* of the page *Initial conditions*, whose information button explains it.
 

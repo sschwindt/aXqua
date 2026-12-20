@@ -752,6 +752,11 @@ class Initialization:
     # establish - and leave the rest of the domain DRY. The flow then wets the reach.
     dry_start_depth: float = 0.5          # inflow-plug seed depth [m]
     dry_start_extent: float | None = None  # plug buffer around the inflow line [m]; default ~5 cells
+    # LEVEL WATER SURFACE: when set, instead of the dry start above, the run starts with
+    # water at rest up to this level (m a.s.l.), as in a reservoir, a lake or an
+    # impounded reach. Only ground the water can reach from the liquid boundaries at this
+    # level is filled; hollows behind a ridge or below a dam stay dry.
+    water_level: float | None = None
     # pre-wetting (hotstart): when set, instead of the dry start above, seed this
     # water depth (m) on the *channel mesh-zone* nodes (dry elsewhere) and continue
     # from it - wets the whole low-flow channel up front (the mesh-convergence study
@@ -798,6 +803,10 @@ class Initialization:
     drainable_tolerance: float = 0.02
 
     def validate(self) -> None:
+        if self.water_level is not None and self.prewet_depth is not None:
+            raise ValueError("initialization.water_level fills a lake or a reservoir to a "
+                             "level, initialization.prewet_depth the channel of a river to "
+                             "a depth: set only one of them")
         if self.prewet_mode not in ("normal-depth", "constant"):
             raise ValueError("initialization.prewet_mode must be 'normal-depth' or "
                              f"'constant', got {self.prewet_mode!r}")
@@ -3170,6 +3179,10 @@ class Config:
             raise ValueError(
                 "initialization.prewet_depth seeds the channel of a river reach; a "
                 "hydrology case starts dry and is wetted by the rain. Leave it empty.")
+        if self.initialization.water_level is not None:
+            raise ValueError(
+                "initialization.water_level fills a lake or a reservoir; a hydrology case "
+                "starts dry and is wetted by the rain. Leave it empty.")
 
     def _check_heat(self) -> None:
         """What the water temperature cannot be combined with, and what it needs besides its own block."""

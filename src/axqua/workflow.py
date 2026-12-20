@@ -121,7 +121,7 @@ def prepare_steady_inputs(cfg: Config, discharge: float | None = None, *,
         return float(q) if q is not None else 0.0
     q = resolve_discharge(cfg, discharge)
     cfg.boundaries.prescribed_flowrate = q
-    if prewet_depth is not _UNSET:
+    if prewet_depth is not _UNSET and cfg.initialization.water_level is None:   # a lake is full already
         cfg.initialization.prewet_depth = prewet_depth
     synthesize_constant_inflow(cfg, q)
     synthesize_rating_if_missing(cfg, q, side_slope)

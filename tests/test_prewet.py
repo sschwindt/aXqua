@@ -10,6 +10,7 @@ is not involved.
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 from axqua import selafin
 
@@ -782,3 +783,83 @@ def test_finite_volumes_keep_the_turbulence_model_of_a_telemac_that_runs_it(tmp_
     cfg.telemac.gpu_pysource = stock
     assert "TURBULENCE MODEL : 1" in write_cas(cfg, liquids, inflow_q=47.0, outflow_wse=373.8,
                                                turbulence_model=3).read_text()
+
+
+# -- a level water surface: reservoirs, lakes, impounded reaches (2026-12-20) ------------
+
+
+def _valley_with_a_dam(tmp_path, level=102.0):
+    """The straight reach with a dam across it at x = 200 m: its crest is at 104 m, the bed on both sides below 100 m."""
+    cfg, mesh, cross = _straight_reach(tmp_path)
+    mesh.bottom = np.where(np.abs(mesh.x - 200.0) < 8.0, 104.0, mesh.bottom)
+    edge = (mesh.x == 0.0) | (mesh.x == 300.0) | (np.abs(mesh.y) == 20.0)
+    mesh.ipobo = np.where(edge, np.cumsum(edge), 0)
+    cfg.initialization.prewet_depth = None
+    cfg.initialization.water_level = level
+    return cfg, mesh
+
+
+def _lines(monkeypatch, **xs):
+    """Liquid lines across the valley at the given x."""
+    from shapely.geometry import LineString
+
+    from axqua.solvers.telemac import boundary
+
+    lines = {kind: LineString([(x, -20.0), (x, 20.0)]) for kind, x in xs.items()}
+    monkeypatch.setattr(boundary, "liquid_lines", lambda cfg: lines)
+
+
+def test_the_water_stands_level_above_the_dam_and_not_below_it(tmp_path, monkeypatch, caplog):
+    from axqua.solvers.telemac import steering
+
+    cfg, mesh = _valley_with_a_dam(tmp_path)
+    _lines(monkeypatch, inflow=0.0)
+    with caplog.at_level("INFO", logger="axqua"):
+        path = steering.write_level_start(cfg, mesh, 102.0)
+    depth = selafin.read_slf(path)["values"]["WATER DEPTH"]
+    above, below = mesh.x < 190.0, mesh.x > 210.0
+    wet = above & (mesh.bottom < 102.0)
+    assert np.allclose(depth[wet] + mesh.bottom[wet], 102.0)          # a level surface
+    assert (mesh.bottom[below] < 102.0).any() and not depth[below].any()
+    assert "stay dry" in caplog.text and "wave" not in caplog.text
+    with caplog.at_level("WARNING", logger="axqua"):
+        steering.write_level_start(cfg, mesh, 101.5)
+    assert "the outflow line prescribes 101.50 m" in caplog.text
+
+
+def test_a_tributary_above_the_lake_enters_through_water(tmp_path, monkeypatch):
+    """TELEMAC stops where a discharge has to enter through a dry section."""
+    from axqua.solvers.telemac import steering
+
+    cfg, mesh = _valley_with_a_dam(tmp_path, level=99.2)
+    mesh.bottom = 100.0 - 0.005 * mesh.x + 0.005 * mesh.y ** 2       # no dam: the lake stands at the lower end, and the inflow lies 0.8 m above it
+    _lines(monkeypatch, inflow=0.0, outflow=300.0)
+    cfg.initialization.dry_start_extent = 6.0
+    depth = selafin.read_slf(steering.write_level_start(cfg, mesh))["values"]["WATER DEPTH"]
+    assert np.allclose(depth[mesh.x <= 5.0], cfg.initialization.dry_start_depth)
+    between, lake = (mesh.x > 10.0) & (mesh.x < 155.0), (mesh.x > 165.0) & (mesh.bottom < 99.2)
+    assert not depth[between].any() and np.allclose(depth[lake] + mesh.bottom[lake], 99.2)
+
+
+def test_the_depth_of_the_lake_decides_the_turbulence_model(tmp_path, monkeypatch):
+    from axqua.solvers.telemac import steering
+
+    cfg, mesh = _valley_with_a_dam(tmp_path)
+    _lines(monkeypatch, inflow=0.0)
+    cfg.hydrodynamics.turbulence_length_scale = None
+    depth = steering.level_depth(cfg, mesh)
+    scale = steering.flow_scale(cfg, mesh)
+    assert scale.depth == pytest.approx(np.median(depth[depth > 0])) and "water_level" in scale.source
+
+
+def test_a_level_below_the_bed_or_beside_a_depth_is_refused(tmp_path, monkeypatch):
+    from axqua.core import errors
+    from axqua.solvers.telemac import steering
+
+    cfg, mesh = _valley_with_a_dam(tmp_path, level=12.0)
+    _lines(monkeypatch, inflow=0.0)
+    with pytest.raises(errors.ConfigError, match="below the whole bed"):
+        steering.write_level_start(cfg, mesh)
+    cfg.initialization.prewet_depth = 0.5
+    with pytest.raises(ValueError, match="set only one of them"):
+        cfg.initialization.validate()

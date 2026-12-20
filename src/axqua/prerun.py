@@ -220,7 +220,8 @@ def _coarse_pre_run(cfg, *, validate_env: bool) -> SeedResult:
     lc.mesh.size_scale = cfg.mesh.size_scale * float(pre.size_scale)
     # Pre-wet the channel: this run exists to find a surface, not to reproduce the
     # production run's dry-start wetting front, and seeding it saves most of the cost.
-    lc.initialization.prewet_depth = float(pre.prewet_depth)
+    if lc.initialization.water_level is None:             # a lake is full already
+        lc.initialization.prewet_depth = float(pre.prewet_depth)
     lc.hydrodynamics.variable_timestep = True
     lc.hydrodynamics.desired_courant = float(pre.courant)
     if pre.duration is not None:

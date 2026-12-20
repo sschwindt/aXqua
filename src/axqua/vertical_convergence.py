@@ -501,7 +501,7 @@ def run_vertical_convergence(cfg: Config, *, results_2d: str | Path | None = Non
     for n in counts:
         log.info("vertical convergence: running %d sigma levels", n)
         results.append(simulate(n, probes, quantities))
-        _report_level(f"{n} levels")
+        _report_level(f"{counts[len(results)] if len(results) < len(counts) else n} levels")
         r = results[-1]
         log.info("  %d levels: dz~%.3f m, %d 3D nodes, dt~%s s, runtime %s",
                  n, r.dz, r.n_nodes3d, r.time_step,
