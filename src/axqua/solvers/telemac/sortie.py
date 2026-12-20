@@ -355,7 +355,7 @@ def read_sortie(path: str | Path) -> Sortie:
     complete = (~np.isnan(fluxes).any(axis=1) if n_bnd
                 else np.full(len(flux_rows), liquid == 0))
     if not complete.any():
-        raise ValueError(f"{path.name}: balance blocks carry no boundary fluxes; "
+        raise ValueError(f"{path.name}: balance blocks have no boundary fluxes; "
                          "set 'PRINTING CUMULATED FLOWRATES : YES'.")
     keep = np.flatnonzero(complete)
     return Sortie(

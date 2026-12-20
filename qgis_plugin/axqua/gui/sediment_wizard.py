@@ -29,7 +29,7 @@ TABS = ("Soil layer", "Grain sizes", "Recommendation", "Save")
 
 INTRO = (
     "<b>Sediment transport is strongly recommended in the hydrology mode.</b> The "
-    "runoff of a catchment carries soil, and how much of it reaches the outlet, or a "
+    "runoff of a catchment transports soil, and how much of it reaches the outlet, or a "
     "river that flows through the catchment, is often the question of the study. "
     "GAIA computes it together with the runoff, in the same hydrology run.")
 

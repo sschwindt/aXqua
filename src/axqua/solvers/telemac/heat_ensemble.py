@@ -74,7 +74,7 @@ def check(cfg: Config, sets: list[dict[str, float]]) -> None:
     from axqua.core.errors import ConfigError
 
     if not 1 <= len(sets) <= MOST_SETS:
-        raise ConfigError(f"an ensemble run carries 1 to {MOST_SETS} parameter sets, not {len(sets)}",
+        raise ConfigError(f"an ensemble run computes 1 to {MOST_SETS} parameter sets, not {len(sets)}",
                           subject="heat.sets_per_run", remedy="Split them over several runs.")
     unknown = sorted({name for s in sets for name in s} - set(HEAT_PARAMETERS))
     if unknown:

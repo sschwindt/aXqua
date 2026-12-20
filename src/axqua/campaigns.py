@@ -213,7 +213,7 @@ def compile_inline(values_xlsx: Path, sheet: str = "KB15",
         raise ValueError(f"no measurement verticals in {Path(values_xlsx).name} [{sheet}]")
     bad = [k for k, g in groups.items() if np.isnan(g["x"])]
     if bad:
-        raise ValueError(f"{Path(values_xlsx).name}: verticals {bad} carry no inline coordinates")
+        raise ValueError(f"{Path(values_xlsx).name}: verticals {bad} have no inline coordinates")
 
     rows = _at_profile_height({k: g["profile"] for k, g in groups.items()})
     return assemble_velocity_csv(

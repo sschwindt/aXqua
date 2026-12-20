@@ -107,7 +107,7 @@ class SeedResult:
                        + (f" (relative imbalance {self.imbalance:.2e})"
                           if self.imbalance is not None else "")
                        + ". The seed is still far better than a cold start, but the "
-                       "surface it carries is a transient one.")
+                       "surface in it is a transient one.")
         out += [f"  {note}" for note in self.notes]
         return out
 
@@ -451,7 +451,7 @@ def _extend_to_3d(cfg, seed: SeedResult) -> SeedResult:
             # that did not happen.
             seed.source = PRE_RUN_3D
             seed.notes.append(
-                f"3D pre-run: {vertical.n_levels} sigma planes, so the seed carries a "
+                f"3D pre-run: {vertical.n_levels} sigma planes, so the seed has a "
                 "vertical velocity profile rather than one depth-averaged value")
             return seed
         why = ("diverged (its result is not finite)" if produced.exists()

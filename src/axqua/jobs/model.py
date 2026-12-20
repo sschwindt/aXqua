@@ -882,7 +882,7 @@ class JobSpec:
         unknown = sorted(set(data) - known)
         if unknown:
             raise ConfigError(
-                "job.json carries unknown field" + ("s" if len(unknown) > 1 else "")
+                "job.json has unknown field" + ("s" if len(unknown) > 1 else "")
                 + ": " + ", ".join(unknown),
                 subject=unknown[0],
                 remedy="This job may have been written by a newer axqua. "

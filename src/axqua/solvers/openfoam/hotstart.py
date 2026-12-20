@@ -107,7 +107,7 @@ class State2D:
             surface = bottom + depth
         if depth is None or surface is None:
             raise ValueError(
-                f"{path.name} carries neither WATER DEPTH nor FREE SURFACE+BOTTOM "
+                f"{path.name} contains neither WATER DEPTH nor FREE SURFACE+BOTTOM "
                 f"(has {data['var_names']}); it cannot seed an OpenFOAM case."
             )
         if bottom is None:
@@ -144,7 +144,7 @@ class State2D:
         z = _pick(values, _Z)
         if z is None:
             raise ValueError(
-                f"{path.name} is a 3D result but carries no ELEVATION Z; it cannot "
+                f"{path.name} is a 3D result but has no ELEVATION Z; it cannot "
                 "be used as a seed.")
         u = _pick(values, _U)
         v = _pick(values, _V)

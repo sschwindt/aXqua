@@ -166,7 +166,7 @@ def _assert_template(case_dir: Path, cfg: Config, parameters: Sequence[Any],
     text = nut.read_text()
     if "nonuniform" in text and re.search(r"^\s*Ks\s+nonuniform", text, re.M):
         raise SystemExit(
-            f"calibration template carries a per-face bed Ks ({nut}).\n"
+            f"calibration template has a per-face bed Ks ({nut}).\n"
             "HydroBayesCal rewrites the single line matching '^\\s*Ks\\s+' with "
             "'Ks uniform <v>;' and cannot skip a multi-line list, so the list body "
             "would survive as orphaned tokens and 0/nut would stop parsing.\n"
@@ -182,7 +182,7 @@ def _assert_template(case_dir: Path, cfg: Config, parameters: Sequence[Any],
         body = mt.read_text()
         if "kEpsilonCoeffs" not in body:
             raise SystemExit(
-                f"{mt} carries no kEpsilonCoeffs subdictionary, so HydroBayesCal "
+                f"{mt} has no kEpsilonCoeffs subdictionary, so HydroBayesCal "
                 f"cannot perturb {', '.join(p.name for p in coeffs)} "
                 "(update_dictionary_entry raises \"Key not found\"). Set "
                 "openfoam.turbulence: kEpsilon and rebuild the template.")
@@ -202,7 +202,7 @@ def _assert_template(case_dir: Path, cfg: Config, parameters: Sequence[Any],
         raise SystemExit(
             f"{control} does not start from startTime. Each calibration run is a "
             "fresh copy of the template and must start from its own 0/, not from a "
-            "latestTime that the copy does not carry.")
+            "latestTime that the copy does not contain.")
     # Read endTime and writeInterval from the ACTIVATED controlDict, never from
     # the config. HydroBayesCal copies this directory and makes ONE solver call,
     # so whatever system/controlDict says is what every run actually does. A
@@ -457,7 +457,7 @@ def check_turbulence(cfg: Config, parameters: Sequence[Any]) -> None:
             f"openfoam.turbulence is {cfg.openfoam.turbulence!r}. Set\n"
             "    openfoam:\n      turbulence: kEpsilon\n"
             "in case-config.yml and rebuild the calibration template. (Without it "
-            "constant/turbulenceProperties carries no kEpsilonCoeffs subdictionary, so "
+            "constant/turbulenceProperties has no kEpsilonCoeffs subdictionary, so "
             "every run would fail once the design had already been sampled.)")
 
 
@@ -1183,7 +1183,7 @@ def read_posterior(campaign_dir: Path, *, statistic: str = "map") -> dict[str, f
     posteriors = [p for p in bal["posterior"] if p is not None and len(p)]
     if not posteriors:
         raise SystemExit(
-            f"{path} carries no posterior sample yet - the campaign has not reached "
+            f"{path} contains no posterior sample yet - the campaign has not reached "
             "its first BAL iteration.")
     sample = np.atleast_2d(posteriors[-1])
 

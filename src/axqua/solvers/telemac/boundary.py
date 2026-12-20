@@ -489,7 +489,7 @@ def _warn_node_balance(liquids: list[LiquidBoundary], mesh: Mesh,
         log.warning(
             "STABILITY RISK: inflow and outflow are resolved at different node "
             "spacings (inflow ~%.2f m over %d nodes, outflow ~%.2f m over %d nodes; "
-            "%.0f%% apart, > %.0f%%). Refine the coarser side so both carry a "
+            "%.0f%% apart, > %.0f%%). Refine the coarser side so both have a "
             "comparable node density.",
             si, ni, so, no, spread * 100, SPACING_BALANCE_TOL * 100,
         )

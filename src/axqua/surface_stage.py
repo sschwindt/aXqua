@@ -169,7 +169,7 @@ def _write_dem(cfg, bed_parts, bounds, out_dir: Path) -> Path:
              grid.shape[1], grid.shape[0], cfg.surfaces.resolution, covered * 100.0)
     if covered < 0.5:
         log.warning(
-            "surfaces: only %.0f%% of the DEM's bounding box carries bed elevations. "
+            "surfaces: only %.0f%% of the DEM's bounding box has bed elevations. "
             "The gaps become nodata and the mesher will interpolate across them - "
             "check that every bed part is declared and that the parts overlap in plan.",
             covered * 100.0)

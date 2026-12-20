@@ -289,7 +289,7 @@ def _check_sediment(cfg, found: list[Finding]) -> None:
     if "morphodynamics" not in (cfg.declared_blocks or ()) and not m.enabled:
         found.append(_finding(
             "axqua.hydrology.sediment_undecided",
-            "The case does not transport sediment. The runoff of a catchment carries "
+            "The case does not transport sediment. The runoff of a catchment transports "
             "soil, and how much of it reaches the outlet is often the question of the "
             "study.",
             "morphodynamics.enabled",

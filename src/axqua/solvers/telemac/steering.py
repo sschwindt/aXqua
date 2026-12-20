@@ -1031,7 +1031,7 @@ def _drop_plug_on_structures(cfg: Config, mesh, plug):
     dropped = int((plug & covered).sum())
     if dropped:
         log.info("  inflow plug: %d node(s) dropped, they stand on a structure and "
-                 "would carry the seed depth on top of its crest", dropped)
+                 "would have the seed depth on top of its crest", dropped)
     return plug & ~covered
 
 

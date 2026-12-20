@@ -438,7 +438,7 @@ class SurfaceFreedom:
                     f"LEFT through the lid, {self.peak_leak_fraction:.0%} of the "
                     f"{self.discharge:g} m3/s this case prescribes. Whatever leaves "
                     "that way is replaced through the pressure outlet, so the domain "
-                    "carries a spurious circulation of that size while the discharge "
+                    "has a spurious circulation of that size while the discharge "
                     "balance still closes. Read no velocity or level off this run.")
         elif self.leaking:
             out.append(

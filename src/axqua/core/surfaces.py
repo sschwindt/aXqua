@@ -612,7 +612,7 @@ def wall_footprints(surface: Surface, *, min_slope_deg: float = WALL_MIN_SLOPE_D
             # raster polygon means it was simplified away. Say so: this used to drop
             # the footprint silently, and a part reaching the GPKG with 0 m2 and no
             # log line is how a wall goes missing without anyone noticing.
-            log.warning("%s: a %.3g m2 footprint carries no elevation and is dropped; "
+            log.warning("%s: a %.3g m2 footprint has no elevation and is dropped; "
                         "lower surfaces.simplify (%s) or raise surfaces.resolution",
                         surface.name, polygon.area, simplify)
             continue

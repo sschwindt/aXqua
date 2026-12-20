@@ -736,7 +736,7 @@ def _telemac_gpu_modules(variables: dict[str, str], *, checked: bool) -> list[Mo
         # None (no library found) is not held against it: the kernels decide
         Module("offload", "the build for the GPU", offload, required=offload is False,
                needed_for=what,
-               detail={True: "libtelemac2d carries OpenMP offload kernels",
+               detail={True: "libtelemac2d contains OpenMP offload kernels",
                        False: "libtelemac2d has no OpenMP offload kernels: a build for "
                               "the processor",
                        None: "the library libtelemac2d of the build was not found"}[offload]),

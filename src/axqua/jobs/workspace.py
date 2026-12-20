@@ -445,7 +445,7 @@ def held_for(folder: str | os.PathLike, spec: Any, *, cancel: Any = None,
                     # copied from a computer where a job was running waits forever
                     # (2026-12-10): say where the lock comes from and what frees it.
                     log.warning("waiting for %s, which holds %s on the computer %s. A "
-                                "case folder copied from there carries its lock: if %s "
+                                "case folder copied from there contains its lock: if %s "
                                 "no longer runs there, delete %s", who, folder,
                                 elsewhere, who, lock.path)
                 else:

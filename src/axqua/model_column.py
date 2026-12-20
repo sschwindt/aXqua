@@ -167,7 +167,7 @@ def telemac_column(x, y, *, geometry: Path, fields: Path | None = None,
                 f"{Path(geometry).name} has {len(gx)}; they are not the same mesh.")
         if depth_var not in res["values"]:
             raise ValueError(
-                f"{Path(fields).name} carries {sorted(res['values'])} but not "
+                f"{Path(fields).name} contains {sorted(res['values'])} but not "
                 f"{depth_var!r}.")
         depth = np.asarray(res["values"][depth_var], dtype=float)
         source = f"{Path(geometry).name} bed + {Path(fields).name} {depth_var}"
@@ -247,7 +247,7 @@ def columns_from_openfoam_mesh(mesh) -> tuple[np.ndarray, np.ndarray, np.ndarray
         top = bed + np.asarray(mesh.column_depth, dtype=float)
     else:
         raise ValueError(
-            "the OpenFOAM mesh carries no hotstart column depth, so there is no "
+            "the OpenFOAM mesh has no hotstart column depth, so there is no "
             "modeled water column to place a target in. Build the case with a 2D "
             "seed (openfoam.pre_run / a converged r2d.slf).")
     return (np.asarray(mesh.grid.cell_xy, dtype=float), bed, top, float(mesh.grid.dx))

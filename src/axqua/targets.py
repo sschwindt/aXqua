@@ -135,7 +135,7 @@ PARAMETER_CATALOG: tuple[ParameterSpec, ...] = (
         "MINIMUM VALUE OF DEPTH", "telemac2d", "MINIMUM VALUE OF DEPTH", "",
         1e-3, 5e-2,
         "wetting/drying depth floor [m] (used with H CLIPPING); mesh-size "
-        "dependent; too high dries shallow margins that carry ground truth"),
+        "dependent; too high dries shallow margins with ground truth"),
     ParameterSpec(
         "MINIMAL VALUE FOR DEPTH", "telemac3d", "MINIMAL VALUE FOR DEPTH", "",
         1e-3, 5e-2,
@@ -256,7 +256,7 @@ PARAMETER_CATALOG: tuple[ParameterSpec, ...] = (
     ParameterSpec(
         "OPENFOAM k-epsilon Cmu", "openfoam", "Cmu", "", 0.06, 0.12,
         "eddy-viscosity constant [-] of the k-epsilon closure; standard 0.09. "
-        "Needs openfoam.turbulence: kEpsilon - with kOmegaSST the case carries no "
+        "Needs openfoam.turbulence: kEpsilon - with kOmegaSST the case has no "
         "kEpsilonCoeffs subdictionary and every run would fail"),
     ParameterSpec(
         "OPENFOAM k-epsilon C1", "openfoam", "C1", "", 1.30, 1.60,
@@ -382,7 +382,7 @@ def write_target_template(cfg: Config, path: Path | None = None,
         "(explicit x/y win over the position layer).",
         "",
         "hydraulics tab: velocity components u_x/u_y/u_z and their RMS fluctuations",
-        "u_x'/u_y'/u_z' per vertical. U_h, U_h' and TKE carry live formulas",
+        "u_x'/u_y'/u_z' per vertical. U_h, U_h' and TKE have live formulas",
         "(U_h = sqrt(u_x^2+u_y^2); TKE proxy = 0.5*(u_x'^2+u_y'^2+u_z'^2));",
         "overwrite TKE with a measured value if you have one. axqua recomputes",
         "blank derived cells on ingest, so the formulas are a convenience only.",

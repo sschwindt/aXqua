@@ -1584,7 +1584,7 @@ def _plan_telemac(out: Plan, checkout: Path, add) -> None:
             # a word (code review of 2026-12-12)
             add(ERROR, "axqua.install.no_gpu",
                 "TELEMAC as released has no kernels for the GPU" if out.options.stock
-                else f"aXqua's changes, which carry the kernels for the GPU, are made for "
+                else f"aXqua's changes, which contain the kernels for the GPU, are made for "
                      f"TELEMAC {TELEMAC_TAG}, not {tag}",
                 "Leave out --stock (Install as released), or --gpu." if out.options.stock
                 else f"Install TELEMAC {TELEMAC_TAG}, or leave out --gpu.",

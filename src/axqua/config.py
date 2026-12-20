@@ -1683,7 +1683,7 @@ class FineSediment:
                 # and the usual slip is a value in mg/l
                 raise ValueError(
                     f"fine_sediment.inflow_concentration is {value:g} kg/m3, which is "
-                    "more than a river carries. The unit is kg/m3: 20 mg/l are 0.02")
+                    "more than a river transports. The unit is kg/m3: 20 mg/l are 0.02")
 
 
 

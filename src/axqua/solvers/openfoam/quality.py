@@ -367,7 +367,7 @@ def assess(of_mesh, *, state=None, roughness_constant: float = 0.5) -> MeshRepor
     elif report.max_non_ortho >= WARN_NON_ORTHO:
         report.warnings.append(
             f"max non-orthogonality {report.max_non_ortho:.1f} deg is high (steep bed); "
-            "the emitted fvSolution already carries nNonOrthogonalCorrectors 2.")
+            "the emitted fvSolution already sets nNonOrthogonalCorrectors 2.")
     if report.n_skew:
         share = report.n_skew / max(report.n_faces, 1)
         report.warnings.append(
@@ -436,7 +436,7 @@ def _assess_wall_function(of_mesh, report: MeshReport, *, state,
             f"{100 * share:.0f}% of WETTED bed faces have the first cell center inside "
             f"the roughness (y1 < ks, ks up to {report.ks_max:.3f} m). "
             "nutkRoughWallFunction will NOT fail there - it clamps y+ to e/E and "
-            "carries on - so the run completes and the near-bed velocity is simply "
+            "continues - so the run completes and the near-bed velocity is simply "
             "not physical. Either raise openfoam.bed_layer_height towards 2*ks (fewer, "
             "thicker near-bed layers) or accept that this reach's roughness is "
             "macro-scale and read the result as bulk flow, not as a bed boundary "

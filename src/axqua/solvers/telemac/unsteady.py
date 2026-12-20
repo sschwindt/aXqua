@@ -112,7 +112,7 @@ def load_hydrograph(cfg: Config, liquids: list | None = None) -> hydraulics.Infl
         from axqua.core import errors
 
         raise errors.ConfigError(
-            f"{Path(src).name} gives one suspended sediment concentration, and GAIA carries "
+            f"{Path(src).name} gives one suspended sediment concentration, and GAIA computes "
             f"{suspended} classes in suspension ({', '.join(cfg.morphodynamics.tracer_names)}); "
             "a concentration per class is not yet available",
             subject="boundaries.inflow",
@@ -409,7 +409,7 @@ def build_unsteady_case(cfg: Config, *, control_sections: bool = True,
             regions = boundary.exchange_regions(cfg)
         except Exception as exc:  # noqa: BLE001 - degrade, but say so
             log.warning("could not re-read %s for internal source regions (%s); the "
-                        "unsteady case will carry NO internal losing/gaining exchange",
+                        "unsteady case will have NO internal losing/gaining exchange",
                         cfg.boundaries.liquid_boundaries, exc)
         if regions and not (cfg.gain_lose.active
                             and cfg.gain_lose.implementation == "fortran"):

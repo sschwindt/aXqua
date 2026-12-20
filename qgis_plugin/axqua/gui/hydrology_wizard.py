@@ -31,7 +31,7 @@ from .case_editor import stored_path
 TABS = ("Rain", "Soil", "Initial moisture", "Wind and sun", "Outlet", "River", "Save")
 
 RIVER_INTRO = (
-    "<b>Optional.</b> A catchment often drains into a river that already carries "
+    "<b>Optional.</b> A catchment often drains into a river that already has "
     "water when it enters the model, and that is what makes the runoff and the "
     "sediment of the slopes interesting: how much of both reaches the river. Draw the "
     "river as two lines in the layer of the liquid boundaries, where it crosses the "

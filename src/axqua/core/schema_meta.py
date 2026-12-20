@@ -86,7 +86,7 @@ DRYING_INFO = (
 OPENFOAM_MESH_INFO = (
     "The OpenFOAM model is built on a lattice of columns. With a factor, its cell size "
     "follows the edge length in the channel above: 3 makes the lattice three times "
-    "coarser than the TELEMAC mesh, so a change of the TELEMAC mesh carries over. "
+    "coarser than the TELEMAC mesh, so a change of the TELEMAC mesh changes this lattice as well. "
     "Without a factor, the cell size is used as it is.")
 
 #: What the frames of the Hydrology page explain.
@@ -164,7 +164,7 @@ BED_HEAT_INFO = (
 HEAT_CALIBRATION_INFO = (
     "The temperature is calibrated after the flow, with the mean, the highest and the "
     "lowest temperature of every logger over a window of the unsteady simulation. One "
-    "run carries many parameter sets, because the temperature does not act on the flow. "
+    "run computes many parameter sets, because the temperature does not act on the flow. "
     "Run the sensitivity first: a parameter whose whole range moves the temperatures by "
     "less than the error of the loggers cannot be calibrated with them.")
 

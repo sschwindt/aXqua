@@ -154,7 +154,7 @@ def check_ground_truth_elevations(cfg, *, tables=None) -> list[ElevationFinding]
     # remains ... an un-subtracted instrument height" for every reach that is not at
     # sea level - an error message about a measurement nobody made.
     if not np.any(np.nan_to_num(df["z"].to_numpy(float)) != 0.0):
-        log.debug("the ground truth carries no elevations; nothing to check")
+        log.debug("the ground truth has no elevations; nothing to check")
         return []
 
     bed, source = reference_bed(cfg, df["x"].to_numpy(float), df["y"].to_numpy(float))

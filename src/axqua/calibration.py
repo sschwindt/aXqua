@@ -218,7 +218,7 @@ def _positional_errors(cfg, df, quantities) -> dict:
     if not (geometry.is_file() and results.is_file()):
         log.warning(
             "%s, but there is no converged 2D result to measure it against yet "
-            "(%s). The calibration CSV carries measurement error only; rebuild it "
+            "(%s). The calibration CSV has the measurement error only; rebuild it "
             "after the steady run to include the positional term.",
             pe.describe(sigma, quality), results.name)
         return {}
