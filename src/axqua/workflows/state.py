@@ -78,6 +78,17 @@ def _any(folder, pattern: str) -> bool:
     return any(Path(folder).glob(pattern))
 
 
+#: What the report of a mesh study says when its runs ended before the flow was steady (:data:`axqua.convergence.TOO_SHORT`, a copy because this module does without numpy).
+TOO_SHORT = "the runs were too short"
+
+
+def _study(cfg, name: str) -> bool:
+    """A finished mesh study that says something about the mesh. Where its runs were too short, it has to be repeated."""
+    folder = Path(cfg.postprocessing_dir) / name
+    summary = folder / f"{name}.txt"
+    return _any(folder, f"{name}.*") and not (_is_file(summary) and TOO_SHORT in summary.read_text(encoding="utf-8", errors="replace"))
+
+
 #: Test name (``Step.done``) -> whether the files of the case show the finished step.
 TESTS: dict[str, Callable] = {
     "geodata": _geodata,
@@ -90,7 +101,7 @@ TESTS: dict[str, Callable] = {
     "built-after-data": lambda cfg: _after_data(cfg, cfg.cas_file),
     "steady-after-data": lambda cfg: _after_data(cfg, cfg.results_slf),
     "steady-3d": lambda cfg: _is_file(_result(cfg, cfg.results3d_slf)) or _is_file(_result(cfg, "r3d-hydrostatic.slf")),
-    "mesh-study": lambda cfg: _any(Path(cfg.postprocessing_dir) / "mesh-convergence", "mesh-convergence.*"),
+    "mesh-study": lambda cfg: _study(cfg, "mesh-convergence"),
     "calibration": lambda cfg: _any(cfg.calibration_dir, "auto-saved-results*/restart_data") or _any(cfg.calibration_dir, "multiflow/**/restart_data"),
     "validation": lambda cfg: _any(Path(cfg.calibration_dir) / "validation", "validation-*.json"),
     "hydrograph": lambda cfg: _is_file(cfg.boundaries.inflow),
@@ -105,7 +116,7 @@ TESTS: dict[str, Callable] = {
     "structures": lambda cfg: _is_file(cfg.geodata.structures) or bool(cfg.surfaces.parts),
     "openfoam-settings": lambda cfg: "openfoam" in cfg.declared_blocks,
     "openfoam-run": lambda cfg: _is_file(Path(cfg.openfoam_case_dir) / "depth-averaged.slf"),
-    "openfoam-mesh-study": lambda cfg: _any(Path(cfg.postprocessing_dir) / "openfoam-mesh-convergence", "openfoam-mesh-convergence.*"),
+    "openfoam-mesh-study": lambda cfg: _study(cfg, "openfoam-mesh-convergence"),
     "openfoam-calibration": lambda cfg: _any(Path(cfg.calibration_dir) / "openfoam", "**/restart_data"),
     "openfoam-validation": lambda cfg: _any(Path(cfg.calibration_dir) / "openfoam" / "validation", "validation-*.json"),
     "openfoam-hydrograph": lambda cfg: cfg.openfoam.hydrograph and _is_file(Path(cfg.openfoam_unsteady_case_dir) / "unsteady-discharge.csv"),

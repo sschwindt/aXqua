@@ -167,7 +167,7 @@ This step is optional. A depth-averaged model describes most river reaches well,
 Study the mesh convergence
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The study repeats the steady simulation on four meshes and reports how much the results depend on the edge length (:doc:`../usage/mesh-convergence`). It comes before the calibration for a reason: a coarse mesh has a numerical resistance of its own, which the calibration would compensate with a smaller roughness. If the study recommends another mesh, enter its edge lengths, build the model again and repeat the steady simulation.
+The study repeats the steady simulation on four meshes and reports how much the results depend on the edge length (:doc:`../usage/mesh-convergence`). It comes before the calibration for a reason: a coarse mesh has a numerical resistance of its own, which the calibration would compensate with a smaller roughness. If the report says that the runs were too short, the step stays open: set a longer ``hydrodynamics.duration`` and submit the study again. If the study recommends another mesh, enter its edge lengths, build the model again and repeat the steady simulation.
 
 .. _workflow-river-calibration:
 

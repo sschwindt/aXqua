@@ -14,6 +14,11 @@ This workflow leads to a three-dimensional model of the flow at a hydraulic stru
 
 **What each program contributes.**
 
+.. figure:: ../img/structure-flow.png
+   :alt: Velocity around a bridge pier, computed with TELEMAC-2D and with OpenFOAM
+
+   The same made-up bridge pier (1 m in diameter) in a shallow river at 2.4 m³/s. TELEMAC-2D replaces the pier by a resistance, so the flow loses energy there but has no wake. OpenFOAM resolves the pier: the water is fastest beside it, and a slow wake extends for more than 5 m behind it. Steps in the colors are the cells of the mesh (0.5 m in plan).
+
 .. list-table::
    :header-rows: 1
    :widths: 26 37 37
@@ -176,7 +181,7 @@ Click *Build* and then *Submit* in the box *Free surface (VOF)* (:ref:`help-hydr
 Study the mesh convergence
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Select *OpenFOAM* on the sub-tab *Mesh convergence* (:ref:`mesh-study-run`). The study varies the cell size in plan and keeps the number of layers, so repeat the run with more layers as well if the flow below a deck matters. The finest mesh dominates the computing time. A study of the TELEMAC mesh is not needed in this workflow, because the OpenFOAM run only starts from its result.
+Select *OpenFOAM* on the sub-tab *Mesh convergence* (:ref:`mesh-study-run`). The study varies the cell size in plan and keeps the number of layers, so repeat the run with more layers as well if the flow below a deck matters. The finest mesh dominates the computing time. If the report says that the runs were too short, the step stays open: set a longer ``openfoam.end_time`` and submit the study again. A study of the TELEMAC mesh is not needed in this workflow, because the OpenFOAM run only starts from its result.
 
 .. _workflow-structures-openfoam-calibration:
 

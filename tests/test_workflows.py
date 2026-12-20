@@ -138,6 +138,24 @@ def test_the_rough_run_before_the_survey_is_not_the_run_of_the_surveyed_flow(cas
     assert found["survey-discharge"] == found["model"] == found["steady"] == "done"
 
 
+@pytest.mark.parametrize(("test", "name"), [("mesh-study", "mesh-convergence"), ("openfoam-mesh-study", "openfoam-mesh-convergence")])
+def test_a_mesh_study_with_too_short_runs_has_to_be_repeated(tmp_path, test, name):
+    """Its report exists, but says nothing about the mesh, so the step stays open (2026-12-20)."""
+    from types import SimpleNamespace
+
+    from axqua import convergence
+
+    assert state.TOO_SHORT == convergence.TOO_SHORT
+    cfg, folder = SimpleNamespace(postprocessing_dir=tmp_path), tmp_path / name
+    assert not state.TESTS[test](cfg)
+    folder.mkdir()
+    (folder / f"{name}.xlsx").write_bytes(b"")
+    (folder / f"{name}.txt").write_text(f"Verdict: NOT converged\n     {convergence.TOO_SHORT}: at the end of 'baseline', ...", encoding="utf-8")
+    assert not state.TESTS[test](cfg)
+    (folder / f"{name}.txt").write_text("Verdict: converged", encoding="utf-8")
+    assert state.TESTS[test](cfg)
+
+
 def test_an_unreadable_case_entry_counts_as_not_done():
     assert state.finished(object(), get("river").step("geodata")) is False
 

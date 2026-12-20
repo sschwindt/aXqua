@@ -54,6 +54,8 @@ DEFAULT_TOLERANCE = 0.05  # GCI / relative-change goal (Celik et al. 2008: 5-10%
 #: of the inflow for a tolerance of 5 %. In uniform flow, 1 % more discharge is 0.6 % more
 #: depth and 0.4 % more velocity, well below what the meshes are compared for.
 SETTLED_SHARE = 0.2
+#: How the report begins to say so; the window *Workflow* recognizes such a study by it
+TOO_SHORT = "the runs were too short"
 THEORETICAL_ORDER = 2.0  # TELEMAC's FE scheme is formally <= 2nd order; the
 #                          observed p is clamped to this for the GCI so a
 #                          noise-driven p (e.g. 7) cannot fake a tiny GCI
@@ -314,7 +316,7 @@ class ConvergenceReport:
 
     def unsettled_text(self) -> str:
         worst = max(self.unsettled, key=lambda x: x.storing)
-        return (f"the runs were too short: at the end of '{worst.label}', the reach still "
+        return (f"{TOO_SHORT}: at the end of '{worst.label}', the reach still "
                 f"stored or gave off {worst.storing:.1%} of the inflow (at most "
                 f"{SETTLED_SHARE * self.tolerance:.1%} is accepted). Set a longer "
                 f"{self.length_setting} and run the study again before judging the mesh")
