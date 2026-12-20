@@ -692,6 +692,12 @@ def _run_cleanup(argv: list[str]) -> int:
     return cleanupcli.run_cleanup(argv)
 
 
+def _run_part(argv: list[str]) -> int:
+    """``axqua part`` - an OpenFOAM model of a part of the reach (:mod:`axqua.partcli`)."""
+    from axqua import partcli
+    return partcli.run_part(argv)
+
+
 def _run_structures(argv: list[str]) -> int:
     """``axqua structures`` - the layer of the structures, ready to draw in (:mod:`axqua.structurescli`)."""
     from axqua import structurescli
@@ -823,6 +829,7 @@ _DISPATCH = {
     "docs": lambda argv: _run_docs(argv),
     "cleanup": lambda argv: _run_cleanup(argv),
     "structures": lambda argv: _run_structures(argv),
+    "part": lambda argv: _run_part(argv),
     "blender": lambda argv: _run_blender(argv),
 }
 

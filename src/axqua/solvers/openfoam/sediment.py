@@ -69,6 +69,7 @@ import numpy as np
 
 from axqua.core import errors
 from axqua.core.installation import FINE_SEDIMENT_SOLVER
+from axqua.solvers.openfoam import part
 from axqua.solvers.openfoam.layout import time_folders
 from axqua.solvers.openfoam.rigidlid import lid_config, lid_mesh
 
@@ -857,6 +858,8 @@ def build_case(cfg, *, state=None, hotstart: str | Path | None = None,
             subject="boundaries.prescribed_flowrate",
             remedy="Set boundaries.prescribed_flowrate in the case file.")
 
+    notes: list[str] = []          # what a reader of the RESULT has to know
+    work = part.with_own_boundaries(work, state, case_dir, notes)
     of_mesh = lid_mesh(work, state, solver=SOLVER)
     if of_mesh.removed is not None:
         raise errors.MeshError(
@@ -865,7 +868,6 @@ def build_case(cfg, *, state=None, hotstart: str | Path | None = None,
             remedy="sediDriftFoam2 needs water columns from the bed to the water surface, so "
                    "flow under pressure below a deck is not yet available for fine sediment. "
                    "Choose a discharge at which the water stays below the deck.")
-    notes: list[str] = []          # what a reader of the RESULT has to know
     floor = float(work.openfoam.min_water_depth)
     largest = 0.5 * float((of_mesh.z[:, -1] - of_mesh.z[:, 0]).min())
     even = floor / of_mesh.n_layers           # the layers of the shallowest column

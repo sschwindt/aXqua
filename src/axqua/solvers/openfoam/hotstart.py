@@ -359,7 +359,7 @@ class State2D:
 
     # ------------------------------------------------------------- footprint
     def wet_footprint(self, *, wet_depth: float = 0.01, buffer: float = 5.0,
-                      resolution: float | None = None):
+                      resolution: float | None = None, largest: bool = True):
         """Plan polygon of the wetted area, dilated by *buffer* meters.
 
         Built by rasterising the wet nodes and polygonising the mask rather than by
@@ -368,7 +368,8 @@ class State2D:
         accurate to a cell. Small holes are closed first, so an isolated dry node
         mid-channel does not punch a hole through the 3D domain.
 
-        Returns the largest resulting polygon, or ``None`` when nothing is wet.
+        Returns the largest resulting polygon (all of them with ``largest=False``), or
+        ``None`` when nothing is wet.
         """
         import rasterio.features
         import rasterio.transform
@@ -404,7 +405,7 @@ class State2D:
         if not polys:
             return None
         merged = unary_union(polys)
-        if merged.geom_type == "MultiPolygon":
+        if merged.geom_type == "MultiPolygon" and largest:
             merged = max(merged.geoms, key=lambda g: g.area)
         log.info("2D wetted footprint: %.0f m2 (H > %g m, buffered %g m)",
                  merged.area, wet_depth, buffer)
@@ -465,4 +466,12 @@ def load_hotstart(cfg, path: str | Path | None = None) -> State2D | None:
                     "a cold start. Run initial_run.py first for a hotstart.",
                     candidate)
         return None
-    return State2D.from_slf(candidate)
+    return _exact_coordinates(State2D.from_slf(candidate), candidate.parent / cfg.geometry_slf)
+
+
+def _exact_coordinates(state: State2D, geometry: Path) -> State2D:
+    """*state* on the double-precision coordinates of the geometry file beside its result, where that is of the same mesh: those of the result are rounded to 0.5 m at a UTM northing (:func:`axqua.convergence.mesh_coordinates`)."""
+    from axqua.convergence import mesh_coordinates
+
+    state.x, state.y, _ = mesh_coordinates({"x": state.x, "y": state.y, "ikle": state.triangles}, geometry)
+    return state

@@ -44,7 +44,7 @@ The plugin lives in ``qgis_plugin/axqua/`` and is compatible with QGIS 3.44 and 
    * - ``gui/cleanup_dialog.py``
      - The window of *Clean Up*, around ``axqua cleanup``: what a case can do without, ticked by category, and its removal.
    * - ``gui/structure_layers.py``
-     - The button *Draw* of the setting *Structures*, around ``axqua structures``: opens the layers in the map with a list of the types. The button *Blender* of the setting *Parts* is in ``gui/case_editor.py``, around ``axqua blender``.
+     - The button *Draw* of the setting *Structures*, around ``axqua structures``: opens the layers in the map with a list of the types. The button *Blender* of the setting *Parts* and the button *Around structures* of the setting *Outline of the OpenFOAM model* are in ``gui/case_editor.py``, around ``axqua blender`` and ``axqua part``.
    * - ``gui/`` (other files)
      - The job table, the log viewer, the settings dialog, the print layout and the movie export.
    * - ``processing/``

@@ -238,18 +238,24 @@ class Dataset:
         return self._derived["channel_union"]
 
     # ------------------------------------------------------------ centerline
+    def _centerlines(self):
+        """The disjoint lines of the centerline layer, each merged."""
+        from shapely.ops import linemerge, unary_union
+
+        gdf = self.layer("centerline", self.cfg.geodata.channel_centerline)
+        merged = unary_union(gdf.geometry.values)
+        line = linemerge(merged) if merged.geom_type == "MultiLineString" else merged
+        return list(getattr(line, "geoms", [line]))
+
     def centerline(self):
         """The channel centerline as a single merged LineString (longest part)."""
         if "centerline" not in self._derived:
-            from shapely.ops import linemerge, unary_union
-
-            gdf = self.layer("centerline", self.cfg.geodata.channel_centerline)
-            merged = unary_union(gdf.geometry.values)
-            line = linemerge(merged) if merged.geom_type == "MultiLineString" else merged
-            if line.geom_type == "MultiLineString":   # disjoint parts: take the longest
-                line = max(line.geoms, key=lambda g: g.length)
-            self._derived["centerline"] = line
+            self._derived["centerline"] = max(self._centerlines(), key=lambda g: g.length)
         return self._derived["centerline"]
+
+    def centerline_at(self, place):
+        """The centerline of the branch at the geometry *place*, where the layer has several."""
+        return min(self._centerlines(), key=lambda g: g.distance(place))
 
     def centerline_tangents(self, spacing: float):
         """Sample the centerline -> ``(points, unit tangents, KD-tree)``.

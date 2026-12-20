@@ -59,6 +59,7 @@ def synthesize_constant_inflow(cfg: Config, discharge: float) -> Path:
     if inflow is not None and Path(inflow).exists():
         return Path(inflow)
     path = cfg.preprocessing_path("inflow-constant.csv")
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         f"datetime,Q\n2020-11-01 00:00,{discharge}\n2020-11-01 01:00,{discharge}\n"
     )

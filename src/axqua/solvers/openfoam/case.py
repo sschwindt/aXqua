@@ -32,7 +32,7 @@ from axqua.config import RIVER_WET_DEPTH, Config
 from axqua.core import errors
 from axqua.core.boundaries import outlet_level
 from axqua.core.capabilities import refresh_markers
-from axqua.solvers.openfoam import (dicts, fields, mesh as ofmesh,
+from axqua.solvers.openfoam import (dicts, fields, mesh as ofmesh, part,
                                     planview, potential, quality)
 from axqua.solvers.openfoam.hotstart import State2D, load_hotstart
 from axqua.solvers.openfoam.layout import PREVIOUS_RUN, set_aside_runs
@@ -228,6 +228,10 @@ def build_case(cfg: Config, *, state: State2D | None = None,
 
     if state is None:
         state = load_hotstart(cfg, hotstart)
+    notes = list(notes or [])
+    if window is None:
+        cfg = part.with_own_boundaries(cfg, state, case_dir, notes)
+        of = cfg.openfoam
 
     # The same shared helper the TELEMAC scripts use, so the 3D case takes its
     # discharge and its outflow rating from one source of truth. It also synthesizes
@@ -273,7 +277,7 @@ def build_case(cfg: Config, *, state: State2D | None = None,
         of_mesh = ofmesh.build_mesh(cfg, state=highest, tailwater=crest)
         of_mesh.column_wse, of_mesh.column_depth, of_mesh.column_uv = \
             state.sample_columns(of_mesh.grid.cell_xy)
-    notes = list(notes or []) + list(of_mesh.notes)
+    notes += list(of_mesh.notes)
     if state is not None:
         warning = state.resolution_check(ofmesh.plan_spacing(cfg))
         if warning:

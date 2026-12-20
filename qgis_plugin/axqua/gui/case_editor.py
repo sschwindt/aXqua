@@ -224,6 +224,14 @@ class Row:
                 "of the types. The file is created if it does not exist.")
             self.new_button.clicked.connect(lambda: editor.draw_structures(self))
             line.addWidget(self.new_button)
+        if self.key == "openfoam.roi":
+            self.part_button = QToolButton()
+            self.part_button.setText("Around structures")
+            self.part_button.setToolTip(
+                "Draw the outline around the structures of the case. Its length follows from the "
+                "water depth and the width of the channel in the steady 2D result.")
+            self.part_button.clicked.connect(lambda: editor.cut_part(self))
+            line.addWidget(self.part_button)
         if self.key == "surfaces.parts":
             self.blender_button = QToolButton()
             self.blender_button.setText("Blender")
@@ -1131,6 +1139,30 @@ class CaseEditor(EditorDialog):
     def _structures_failed(self, row: Row, exc: Exception) -> None:
         row.new_button.setEnabled(True)
         self.status.setText("The layers were not opened: " + user_text(exc))
+
+    def cut_part(self, row: Row) -> None:
+        """Let aXqua draw the outline of the OpenFOAM model around the structures."""
+        client, path = self.client, self.path
+        row.part_button.setEnabled(False)
+        self.status.setText("Drawing the outline around the structures...")
+        run_async("aXqua: outline of the OpenFOAM model", lambda: client.openfoam_part(path),
+                  on_success=lambda answer: self._part_cut(row, answer),
+                  on_error=lambda exc: self._part_failed(row, exc), owner=self)
+
+    def _part_cut(self, row: Row, answer: dict) -> None:
+        row.part_button.setEnabled(True)
+        row.widget.setText(stored_path(answer["path"], self.folder))
+        lines = [f"The outline ends {answer['upstream']:g} m above and {answer['downstream']:g} m below the "
+                 f"structures, which gives about {answer['cells']:,} cells. In the steady 2D result:"]
+        lines += [f"{c['kind']} of {c['discharge']:.3g} m3/s, {c['width']:.1f} m wide, water level {c['level']:.2f} m"
+                  for c in answer["crossings"]]
+        if answer.get("eddy"):
+            lines.append("Water enters and leaves side by side: change the outline in QGIS so that it does not cut through an eddy.")
+        self.status.setText("\n".join(lines))
+
+    def _part_failed(self, row: Row, exc: Exception) -> None:
+        row.part_button.setEnabled(True)
+        self.status.setText("The outline was not drawn: " + user_text(exc))
 
     def read_blender(self, row: Row) -> None:
         """Let aXqua read a Blender model and enter its objects as the parts of the case."""

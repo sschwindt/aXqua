@@ -1014,15 +1014,33 @@ def resolve_layers(cfg: Config, bed_ks: np.ndarray | None,
     return n_layers
 
 
+def _most_water(pieces, state):
+    """The one of the polygons *pieces* through which most water flows: the integral of depth times speed over its area. The lattice is one connected block, and the largest area can be that of a wide and shallow side channel."""
+    import shapely
+
+    def flow(piece) -> float:
+        x0, y0, x1, y1 = piece.bounds
+        step = max(x1 - x0, y1 - y0) / 100.0
+        x, y = (a.ravel() for a in np.meshgrid(np.arange(x0 + step / 2, x1, step), np.arange(y0 + step / 2, y1, step)))
+        inside = shapely.contains_xy(piece, x, y)
+        if not inside.any():
+            return 0.0
+        _, depth, velocity = state.sample_columns(np.column_stack([x, y])[inside])
+        return float((np.maximum(depth, 0.0) * np.hypot(*velocity.T)).sum()) * step ** 2
+
+    flows = [flow(piece) for piece in pieces]
+    return pieces[int(np.argmax(flows))] if max(flows) > 0.0 else max(pieces, key=lambda g: g.area)
+
+
 def _domain_polygon(cfg: Config, state, *, domain: str, wet_margin: float,
-                    wet_depth: float):
+                    wet_depth: float, roi=None):
     """The plan footprint the lattice covers: the ROI, or the wetted corridor."""
     from shapely.ops import unary_union
 
-    roi, roi_label = _openfoam_roi(cfg)
+    roi, roi_label = _openfoam_roi(cfg) if roi is None else (roi, "the outline")
     if domain == "roi" or state is None:
         return roi, roi_label
-    wet = state.wet_footprint(wet_depth=wet_depth, buffer=wet_margin)
+    wet = state.wet_footprint(wet_depth=wet_depth, buffer=wet_margin, largest=False)
     if wet is None or wet.is_empty:
         log.warning("no wetted footprint in the 2D result; meshing the full ROI")
         return roi, "the full ROI boundary (no wetted footprint found)"
@@ -1030,7 +1048,7 @@ def _domain_polygon(cfg: Config, state, *, domain: str, wet_margin: float,
     if clipped.is_empty:
         return roi, "the full ROI boundary (wetted footprint missed the ROI)"
     if clipped.geom_type == "MultiPolygon":
-        clipped = max(clipped.geoms, key=lambda g: g.area)
+        clipped = _most_water(sorted(clipped.geoms, key=lambda g: -g.area)[:50], state)
     return clipped, (f"the 2D wetted extent (H > {wet_depth:g} m) buffered by "
                      f"{wet_margin:g} m, clipped to {roi_label}")
 

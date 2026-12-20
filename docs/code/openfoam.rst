@@ -21,6 +21,9 @@ Initial state from a TELEMAC result
 .. automodule:: axqua.solvers.openfoam.hotstart
    :members:
 
+.. automodule:: axqua.solvers.openfoam.part
+   :members:
+
 .. automodule:: axqua.solvers.openfoam.fields
    :members:
 

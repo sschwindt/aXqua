@@ -25,6 +25,7 @@ import numpy as np
 
 from axqua.core import errors
 from axqua.core.boundaries import outlet_level
+from axqua.solvers.openfoam import part
 from axqua.solvers.openfoam.hotstart import State2D
 
 log = logging.getLogger("axqua")
@@ -324,6 +325,11 @@ def build_case(cfg, *, states: tuple[State2D, State2D] | None = None):
         notes.append(f"the run starts from the 2D state at {window.frame_time:g} s, the printout "
                      f"nearest to the beginning of the window at {window.start:g} s")
     own = unsteady_config(cfg, window, notes)
+    if part.find(own, highest) is not None:
+        raise errors.ConfigError(
+            "a hydrograph in a part of the reach is not yet available", subject="openfoam.roi",
+            remedy="Remove the outline of the OpenFOAM model, so that it computes the whole reach, "
+                   "or compute the part at the peak discharge as a steady run.")
     for name in PRODUCTS:
         (own.openfoam_case_dir / name).unlink(missing_ok=True)
     art = of_case.build_case(own, state=start, discharge=window.first, highest=highest,

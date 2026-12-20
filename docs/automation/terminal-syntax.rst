@@ -153,6 +153,8 @@ Disk space and documentation:
      - Remove the listed items with these identifiers. ``--category <key>`` removes all items of a category, ``--keep every:10`` keeps every tenth time step of a result instead of the last one only.
    * - ``axqua structures <case-file>``
      - Create the GeoPackage for structures, bridges and culverts with its two empty layers (:ref:`how to draw them <case-bridges>`). An existing file keeps what was drawn.
+   * - ``axqua part <case-file>``
+     - Draw an outline around the structures for an OpenFOAM model of :ref:`a part of the reach <preprocessing-openfoam-part>`, and list where the water of the steady 2D result crosses it. ``--upstream`` and ``--downstream`` set the distances in meters, and ``--show`` evaluates the outline that the case names already.
    * - ``axqua blender <case-file> <model.blend>``
      - Read a Blender model and write its objects as the geometry of the case. ``--apply`` enters them in the case file (:ref:`how to prepare the model <case-blender>`).
    * - ``axqua docs``

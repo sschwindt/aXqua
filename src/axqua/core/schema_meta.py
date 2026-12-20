@@ -677,18 +677,19 @@ CURATED: dict[str, dict[str, Any]] = {
         "Outline of the OpenFOAM model", "vector",
         help="A polygon around the part of the reach that OpenFOAM computes, for example "
              "a structure with some channel above and below it. Empty: the whole reach. "
-             "TELEMAC computes the whole reach in either case."),
+             "TELEMAC computes the whole reach in either case, and its result gives the "
+             "part its inflows, outflows and water levels."),
     "openfoam.liquid_boundaries": _c(
         "Inflow and outflow lines of the OpenFOAM model", "vector",
-        help="Needed with an outline of its own that leaves out the lines of the case. "
-             "Draw one line at each end of the outline, with the same columns as the "
-             "lines of the case."),
+        help="Only with an outline of its own. Empty: aXqua finds them where the water of "
+             "the 2D result crosses the outline, with their discharges. Otherwise one line "
+             "at each place, with the same columns as the lines of the case."),
     "openfoam.outlet_stage": _c(
         "Water level at the outflow of the OpenFOAM model", "yaml", "m",
-        help="Needed with an outflow line of its own: the water level in m above sea "
-             "level that TELEMAC computed at that line. With several outflow lines, one "
-             "level for each, for example {outlet-1: 412.3, outlet-2: 411.9}. Empty: the "
-             "level that the case prescribes."),
+        help="In m above sea level; with several outflows one level for each, for example "
+             "{outlet-1: 412.3, outlet-2: 411.9}. Empty: the level that the case prescribes, "
+             "and with an outline of its own the level of the 2D result where the water "
+             "leaves it."),
     "openfoam.n_layers": _c("Layers in the vertical", "int"),
     "openfoam.end_time": _c("Simulated time", "number", "s",
                             help="End of the OpenFOAM run, counted from its start."),

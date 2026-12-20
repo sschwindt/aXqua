@@ -172,7 +172,7 @@ STRUCTURE_FLOW = Phase(
     "OpenFOAM resolves the structure in three dimensions: water under pressure below a deck, a jet below a weir, the pools of a fishway.",
     (Step("openfoam-settings", "Choose the OpenFOAM model",
           "Open the page *OpenFOAM*. Select *vof* as *Free surface* where the shape of the water surface is a result, and *rigid-lid* for quick first runs without a step in the water surface. Select a cell size that divides every opening into at least eight cells (page *Mesh configuration*, frame *OpenFOAM lattice*). "
-          "A long reach does not have to be computed as a whole: *Outline of the OpenFOAM model* limits it to the surroundings of the structure. Such a model needs its own inflow and outflow lines and the water level that TELEMAC computed at the outflow.",
+          "A long reach does not have to be computed as a whole: *Outline of the OpenFOAM model* limits it to the surroundings of the structure, and the button *Around structures* draws this outline. The model then gets its discharge and its water level from the TELEMAC result where the water crosses the outline.",
           Action("settings", "openfoam", "Open the OpenFOAM settings"), done="openfoam-settings"),
      Step("openfoam-run", "Build and run the OpenFOAM model",
           "Click *Build* in the box *Free surface (VOF)*. The build takes the water surface of the TELEMAC result, writes the mesh and states the number of time steps. Then click *Submit*. The run is long enough when inflow and outflow agree and the water levels near the structure no longer change.",

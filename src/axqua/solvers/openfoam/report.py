@@ -26,6 +26,8 @@ from pathlib import Path
 
 import numpy as np
 
+from axqua.solvers.openfoam import part
+
 log = logging.getLogger("axqua")
 
 STEADY_WINDOW = 10          # consecutive samples that must hold the tolerance
@@ -258,6 +260,14 @@ def analyse(cfg, case_dir: str | Path | None = None, *,
     return history
 
 
+def discharge_of(cfg, case_dir: str | Path) -> float:
+    """The discharge [m3/s] that enters the model in *case_dir*: the share of a part of the reach, else that of the case."""
+    own = part.inflow_of(case_dir)
+    if own is not None:
+        return own
+    return float(getattr(getattr(cfg, "boundaries", None), "prescribed_flowrate", 0.0) or 0.0)
+
+
 def read_history(cfg, case_dir: str | Path | None = None, *,
                  target: float | None = None) -> DischargeHistory:
     """The discharges through every patch over time, without a judgment: in a run of a hydrograph, inflow and outflow differ for as long as the reach stores water."""
@@ -265,7 +275,7 @@ def read_history(cfg, case_dir: str | Path | None = None, *,
     monitors = read_monitors(case_dir)
     tolerance = float(cfg.hydrodynamics.flux_tolerance)
     if target is None:
-        target = float(cfg.boundaries.prescribed_flowrate or 0.0)
+        target = discharge_of(cfg, case_dir)
     rigid_lid = getattr(cfg, "rigid_lid", False)
     if not monitors:
         return DischargeHistory(time=np.zeros(0), target=target, tolerance=tolerance,
@@ -491,8 +501,7 @@ def surface_freedom(cfg, case_dir: str | Path | None = None) -> SurfaceFreedom:
         lid_leak_mean=float(leaked[leaked.size // 2:].mean()) if leaked.size else 0.0,
         # Defensively: this is a diagnostic, and a verdict that raises because a
         # config is missing a field is worse than one that cannot scale the leak.
-        discharge=float(getattr(getattr(cfg, "boundaries", None),
-                                "prescribed_flowrate", 0.0) or 0.0),
+        discharge=discharge_of(cfg, case_dir),
         lid_total=lid[1], wall_total=wall[1], measured=True)
 
 

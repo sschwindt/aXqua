@@ -832,6 +832,11 @@ class RunnerClient:
         return self._newer_call(["structures", str(case)] + (["--out", out] if out else []), 120,
                                 "The button Draw of the setting Structures", WORKFLOW_SINCE)
 
+    def openfoam_part(self, case: str | os.PathLike, out: str = "") -> dict:
+        """``{path, area, upstream, downstream, cells, crossings, eddy}``: an outline around the structures for the OpenFOAM model, written as a GeoPackage, and where the water of the 2D result crosses it. The case file is not changed."""
+        return self._newer_call(["part", str(case)] + (["--out", out] if out else []), 300,
+                                "The button Around structures", WORKFLOW_SINCE)
+
     def blender_parts(self, case: str | os.PathLike, model: str) -> dict:
         """``{parts, dx, dy, objects, notes}``: the objects of a Blender model as entries of ``surfaces.parts``, written as STL files beside the case. The case file is not changed."""
         return self._newer_call(["blender", str(case), str(model)], 1800,

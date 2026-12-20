@@ -22,6 +22,7 @@ import numpy as np
 
 from axqua.core import errors
 from axqua.heat import fluxes, forcing, shading
+from axqua.solvers.openfoam import part
 from axqua.solvers.openfoam.fields import GRAVITY
 from axqua.solvers.openfoam.layout import time_folders
 from axqua.solvers.openfoam.rigidlid import lid_config, lid_mesh
@@ -849,6 +850,10 @@ def build_case(cfg, *, state=None, hotstart: str | Path | None = None) -> Temper
                                  subject="boundaries.prescribed_flowrate",
                                  remedy="Set boundaries.prescribed_flowrate in the case file.")
 
+    part_notes: list[str] = []
+    case_dir.mkdir(parents=True, exist_ok=True)
+    own = part.with_own_boundaries(work, state, case_dir, part_notes)
+    cut_out, work = own is not work, own
     of_mesh = lid_mesh(work, state, solver=SOLVER)
     of_mesh.polymesh.patch(of_mesh.top_patch).type = "patch"    # water, not a wall: no distance to it
     problems = validate(of_mesh.polymesh)
@@ -860,6 +865,8 @@ def build_case(cfg, *, state=None, hotstart: str | Path | None = None) -> Temper
     if not of_mesh.outlet_patches:
         raise _no_liquid_patch(of_mesh, "outflow")
     period.discharge = sum(period.inflows.values())
+    if cut_out:
+        period.temperatures = _temperatures_of_the_part(period)
     missing = [name for name in period.inflows if name not in period.temperatures]
     if missing:
         raise errors.ConfigError(f"the inflow table has no water temperature for {', '.join(missing)}",
@@ -887,7 +894,8 @@ def build_case(cfg, *, state=None, hotstart: str | Path | None = None) -> Temper
     period.reference, period.expansion = expansion(min(lowest, initial), max(highest, initial))
     period.loggers, notes = locate_loggers(cfg, of_mesh, surface)
     period.notes += notes
-    _notes(cfg, period, table_discharge, lowest, highest)
+    _notes(cfg, period, table_discharge, lowest, highest, q if cut_out else period.discharge)
+    period.notes += part_notes
     period.notes += [str(n) for n in of_mesh.notes]
 
     if case_dir.exists():
@@ -911,13 +919,25 @@ def build_case(cfg, *, state=None, hotstart: str | Path | None = None) -> Temper
     return art
 
 
-def _notes(cfg, period: Period, table_discharge, lowest: float, highest: float) -> None:
+def _temperatures_of_the_part(period: Period) -> dict[str, list[float]]:
+    """The temperature of the water that enters a part of the reach: that of the inflow lines of the case, where all have the same."""
+    series = list(period.temperatures.values())
+    if any(not np.allclose(other, series[0], atol=0.05) for other in series[1:]):
+        raise errors.ConfigError(
+            "the inflow lines of the case have different water temperatures, and how they mix on the way to this part of the reach is not yet available",
+            subject="openfoam.roi",
+            remedy="Remove the outline of the OpenFOAM model so that it computes the whole reach, or give all inflow lines one temperature.")
+    period.notes.append("the water enters this part of the reach with the temperature of the inflow table: what the sun and the air change on the way to it is left out")
+    return {name: list(series[0]) for name in period.inflows}
+
+
+def _notes(cfg, period: Period, table_discharge, lowest: float, highest: float, discharge: float) -> None:
     """What somebody who reads the result has to know about the assumptions."""
     low, high = float(np.min(table_discharge)), float(np.max(table_discharge))
-    off = max(abs(low - period.discharge), abs(high - period.discharge)) / period.discharge
+    off = max(abs(low - discharge), abs(high - discharge)) / discharge
     if off > DISCHARGE_TOLERANCE:
         period.notes.append(
-            f"the flow is steady at {period.discharge:.3g} m3/s, the discharge of the case, while "
+            f"the flow is steady at {discharge:.3g} m3/s, the discharge of the case, while "
             f"the inflow table has {low:.3g} to {high:.3g} m3/s in this period")
     if lowest < 6.0:
         period.notes.append(

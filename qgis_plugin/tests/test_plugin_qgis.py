@@ -4421,6 +4421,31 @@ def test_the_button_draw_opens_the_layers_of_the_structures(qgis_app, tmp_path, 
         QgsProject.instance().removeAllMapLayers()
 
 
+def test_the_button_around_structures_enters_the_outline(qgis_app, tmp_path, monkeypatch):
+    from axqua_plugin.gui import case_editor
+
+    monkeypatch.setattr(case_editor, "run_async",
+                        lambda title, call, on_success=None, on_error=None, owner=None: on_success(call()) if answers[0] else on_error(RuntimeError("the case has no structure to draw an outline around")))
+    answers = [{"path": str(tmp_path / "user-sources" / "geodata" / "openfoam-outline.gpkg"), "area": 900.0, "upstream": 20.0, "downstream": 25.0, "cells": 80458, "eddy": True,
+                "crossings": [{"kind": "inflow", "discharge": 2.349, "level": 816.711, "depth": 0.26, "width": 12.0}, {"kind": "outflow", "discharge": 2.363, "level": 816.553, "depth": 0.22, "width": 12.0}]}]
+
+    class Client(_CaseClient):
+        def openfoam_part(self, case, out=""):
+            return answers[0]
+
+    schema = {"sections": [{"block": "openfoam", "title": "OpenFOAM", "fields": [
+        {"key": "openfoam.roi", "label": "Outline of the OpenFOAM model", "kind": "vector", "essential": True}]}]}
+    editor = case_editor.CaseEditor(Client(), tmp_path / "reach.axq-case", {}, schema)
+    row = editor.ensure_row("openfoam.roi") or editor.rows["openfoam.roi"]
+    row.part_button.click()
+    assert row.text() == "user-sources/geodata/openfoam-outline.gpkg" and row.part_button.isEnabled()
+    text = editor.status.text()
+    assert "20 m above and 25 m below" in text and "80,458 cells" in text and "outflow of 2.36 m3/s, 12.0 m wide, water level 816.55 m" in text and "eddy" in text
+    answers[0] = None
+    row.part_button.click()
+    assert "not drawn" in editor.status.text() and row.part_button.isEnabled()
+
+
 def test_the_button_blender_enters_the_parts_of_a_model(qgis_app, tmp_path, monkeypatch):
     from axqua_plugin.gui import case_editor
 
