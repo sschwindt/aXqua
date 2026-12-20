@@ -79,7 +79,9 @@ def test_telemac_inside_wsl_runs_with_the_distributions_python_and_linux_paths(m
     runtime.run_solver(r"C:\Users\stud\case\steady2d.cas", cwd=r"C:\Users\stud\case")
     payload = seen["args"][-1]
     assert seen["args"][:4] == ["wsl.exe", "-d", "Ubuntu", "--exec"] or seen["args"][1:4] == ["-d", "Ubuntu", "--exec"]
-    assert "cd /mnt/c/Users/stud/case && python3 " in payload
+    assert "cd /mnt/c/Users/stud/case && " in payload
+    # the setting of the cores (environment.free_cores) may stand before the distribution's Python
+    assert ' python3 "$(command -v telemac2d.py)" ' in payload.split("/mnt/c/Users/stud/case && ", 1)[1]
     assert "'/mnt/c/Users/stud/case/steady2d.cas'" in payload or "/mnt/c/Users/stud/case/steady2d.cas" in payload
     assert "python.exe" not in payload
 

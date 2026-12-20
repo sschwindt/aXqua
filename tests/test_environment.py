@@ -117,6 +117,28 @@ def test_mpi_launcher_defaults_per_platform():
     assert default_mpi_launcher(EnvironmentKind.WSL) == "mpirun"
 
 
+def test_a_run_with_two_processes_is_not_tied_to_the_first_cores():
+    """Open MPI ties one or two processes to the first cores, and so every such run to the same ones: six runs at once had a third of a core each (2026-12-20)."""
+    import subprocess
+
+    from axqua.core.environment import free_cores
+
+    command = SolverEnvironment(kind="posix").mpi_command("solver", 2)
+    assert command.endswith("mpirun -np 2 solver")
+    assert free_cores(1) and free_cores(None) == free_cores(1) and command.startswith(free_cores(2))
+    assert free_cores(3) == "" and free_cores(16) == ""
+    assert SolverEnvironment(kind="windows").mpi_command("solver", 2) == "mpiexec -np 2 solver"
+
+    def policy(**exported):
+        show = 'sh -c \'echo "$OMPI_MCA_hwloc_base_binding_policy"\''
+        return subprocess.run(["bash", "-c", free_cores(1) + show], env={"PATH": "/usr/bin:/bin", **exported},
+                              capture_output=True, text=True, check=True).stdout.strip()
+
+    assert policy() == "none"
+    # what the user exports stays
+    assert policy(OMPI_MCA_hwloc_base_binding_policy="core") == "core"
+
+
 def test_mpi_command_prefixes_only_when_parallel():
     env = SolverEnvironment(kind="posix")
     assert env.mpi_command("interFoam -parallel", 16) == "mpirun -np 16 interFoam -parallel"

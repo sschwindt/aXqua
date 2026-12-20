@@ -117,6 +117,17 @@ def default_kind() -> EnvironmentKind:
     return EnvironmentKind.WINDOWS if os.name == "nt" else EnvironmentKind.POSIX
 
 
+#: Open MPI ties the processes of a run with one or two processes to the first cores of the computer, and every such run to the same ones: two simulations started one after the other share these cores while the others stay idle (six runs at once had a third of a core each, 2026-12-20). The names of the setting up to Open MPI 4 and from Open MPI 5 on; other MPI libraries ignore them.
+_BINDING_VARIABLES = ("OMPI_MCA_hwloc_base_binding_policy", "PRTE_MCA_hwloc_default_binding_policy")
+
+
+def free_cores(processes: int | None) -> str:
+    """What stands before the command of a bash shell that starts a run with one or two *processes*, so that the system chooses its cores. Empty for larger runs, whose placement by Open MPI (per processor socket) is of use, and a setting the user exports stays."""
+    if processes and int(processes) > 2:
+        return ""
+    return "".join(f'{name}="${{{name}:-none}}" ' for name in _BINDING_VARIABLES)
+
+
 def default_mpi_launcher(kind: EnvironmentKind) -> str:
     """``mpiexec`` on native Windows (MS-MPI), ``mpirun`` elsewhere."""
     return "mpiexec" if kind is EnvironmentKind.WINDOWS else "mpirun"
@@ -304,7 +315,8 @@ class SolverEnvironment:
         """
         if not processes or processes <= 1:
             return command
-        return f"{self.mpi_launcher} -np {int(processes)} {command}"
+        before = free_cores(processes) if self.kind is not EnvironmentKind.WINDOWS else ""
+        return f"{before}{self.mpi_launcher} -np {int(processes)} {command}"
 
     # --------------------------------------------------------------- capturing
     def capture(self, *, timeout: float = 120.0,

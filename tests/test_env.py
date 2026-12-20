@@ -73,7 +73,9 @@ def test_no_conda_environment_is_hard_coded(tmp_path, monkeypatch):
     for wrapper in ("mamba run", "conda run", "conda activate", "source activate"):
         assert wrapper not in cmd
     # the only interpreter named is the running one - no environment is named
-    assert cmd.split()[0] == sys.executable
+    # (the settings that leave the choice of the cores to the system stand before it)
+    words = [word for word in cmd.split() if not word.startswith(("OMPI_MCA_", "PRTE_MCA_"))]
+    assert words[0] == sys.executable
 
 
 def test_solver_python_can_be_overridden(tmp_path, monkeypatch):

@@ -29,6 +29,7 @@ from typing import Callable
 from axqua.config import TelemacEnv
 from axqua.core.environment import (
     EnvironmentKind, SolverEnvironment, output_encoding, process_args,
+    free_cores,
 )
 
 log = logging.getLogger("axqua")
@@ -433,7 +434,8 @@ class TelemacRuntime(ShellRuntime):
                 return subprocess.CompletedProcess(launcher, 1, stdout=message, stderr="")
             cmd = cmd_line([python, script, cas]) + f"{parallel}{sortie_flags}"
         else:
-            cmd = (f'{shlex.quote(python)} "$(command -v {launcher}.py)" '
+            # TELEMAC starts MPI also for one process
+            cmd = (f'{free_cores(ncsize)}{shlex.quote(python)} "$(command -v {launcher}.py)" '
                    f"{shlex.quote(cas)}{parallel}{sortie_flags}")
         raise_stack_limit()
         return self.run(cmd, cwd=cwd, check=check, on_line=on_line,
