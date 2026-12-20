@@ -47,6 +47,10 @@ OUTLINE: list[tuple[str, str, list[tuple[str, str, list[str] | None]]]] = [
         ("I. River simulations", "river",
          ["From the map to the survey", "Steady hydraulics", "Unsteady hydraulics and floods",
           "Water temperature", "Sediment transport and morphodynamics"]),
+        ("II. River simulations with hydraulic structures", "structures",
+         ["From the map to the survey", "The flow of the reach with TELEMAC",
+          "The flow at the structure with OpenFOAM", "Unsteady hydraulics and floods",
+          "Water temperature", "Fine sediment"]),
     ]),
     ("Usage", "usage/index", [
         # the names of the pages of the case settings (the user's corrections of
@@ -116,7 +120,7 @@ HELP_LABELS = [
     "help-postprocessing-visit", "help-batch", "help-hydrology",
     "help-hydrology-wizard",
     "help-sediment-wizard",
-    "help-workflows", "help-workflow-river",
+    "help-workflows", "help-workflow-river", "help-workflow-structures",
     "help-survey-planner",        # the survey planner, the user's order of 2026-11-14
 ]
 

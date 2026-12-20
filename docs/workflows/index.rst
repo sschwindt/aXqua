@@ -18,8 +18,8 @@ Choose the workflow that fits the water body:
      - :doc:`river`
      - River reaches without considerable concrete structures and without pressurized flow.
    * - II
-     - River simulations with hydraulic structures
-     - Rivers and channels with prominent concrete structures or pressurized flow. Not yet available.
+     - :doc:`structures`
+     - Rivers and channels with prominent concrete structures or pressurized flow, where the flow at the structure is the question.
    * - III
      - Reservoir and lake simulations
      - Reservoirs, lakes and estuaries. Not yet available.
@@ -58,11 +58,11 @@ Choose the workflow that fits the water body:
    * - failed
      - The last job of the step failed. Select it in the job list and click *View logs* for the reason.
    * - not needed
-     - The step prepares a survey, and measurements are available already.
+     - The step prepares a survey, and measurements are available already. Or the step needs measurements, and nothing can be measured.
    * - skipped
      - You decided that the case does not need the step.
 
-Two choices at the top of the window adapt the workflow to the project. *Measurements are available already* removes the steps that prepare a survey. The check boxes under *Goals* add what is to be simulated beyond steady hydraulics. The workflow only guides: no tab or button of aXqua is locked because a step is open. The choices are stored next to the results of the case, in ``axqua-case/workflow-<case>.json``.
+The choices at the top of the window adapt the workflow to the project. *Measurements are available already* removes the steps that prepare a survey. *Nothing can be measured* is offered by workflow II, for a structure that is only planned, and removes the survey, the calibration and the validation. The check boxes under *Goals* add what is to be simulated beyond steady hydraulics. The workflow only guides: no tab or button of aXqua is locked because a step is open. The choices are stored next to the results of the case, in ``axqua-case/workflow-<case>.json``.
 
 **In a terminal.** The same workflows are available without QGIS:
 
@@ -73,9 +73,10 @@ Two choices at the top of the window adapt the workflow to the project. *Measure
    axqua workflow status <case-file>
    axqua workflow set <case-file> --data-at-hand yes --skip survey-plan
 
-``status`` lists the steps with their states and the name of each step in brackets. ``set`` changes the choices: ``--goals``, ``--data-at-hand``, ``--done`` and ``--undone`` for the steps that leave no file behind, and ``--skip`` and ``--unskip``.
+``status`` lists the steps with their states and the name of each step in brackets. ``set`` changes the choices: ``--goals``, ``--data-at-hand``, ``--no-data``, ``--done`` and ``--undone`` for the steps that leave no file behind, and ``--skip`` and ``--unskip``.
 
 .. toctree::
    :maxdepth: 2
 
    river
+   structures

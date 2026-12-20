@@ -805,11 +805,13 @@ class RunnerClient:
         """Choose the workflow *key* for a case; a case that follows it already keeps its choices."""
         return self._workflow_call(["workflow", "start", str(case), "--workflow", key])
 
-    def workflow_set(self, case: str | os.PathLike, *, data_at_hand: bool | None = None, goals=None, done=(), undone=(), skip=(), unskip=()) -> dict:
+    def workflow_set(self, case: str | os.PathLike, *, data_at_hand: bool | None = None, no_data: bool | None = None, goals=None, done=(), undone=(), skip=(), unskip=()) -> dict:
         """Change the choices of a case. ``goals`` are all goals, not the added ones."""
         args = ["workflow", "set", str(case)]
         if data_at_hand is not None:
             args += ["--data-at-hand", "yes" if data_at_hand else "no"]
+        if no_data is not None:
+            args += ["--no-data", "yes" if no_data else "no"]
         if goals is not None:
             args += ["--goals", ",".join(goals)]
         for flag, keys in (("--done", done), ("--undone", undone), ("--skip", skip), ("--unskip", unskip)):

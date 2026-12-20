@@ -27,8 +27,10 @@ def test_the_client_names_the_version_it_needs_and_sends_the_choices():
     client.call = lambda args, **kwargs: sent.append(args) or type("Answer", (), {"data": {"ok": 1}})()
     client.workflow_start("/c/a.axq-case", "river")
     client.workflow_set("/c/a.axq-case", data_at_hand=False, goals=[], done=["survey"])
+    client.workflow_set("/c/a.axq-case", no_data=True)
     assert sent == [["workflow", "start", "/c/a.axq-case", "--workflow", "river"],
-                    ["workflow", "set", "/c/a.axq-case", "--data-at-hand", "no", "--goals", "", "--done", "survey"]]
+                    ["workflow", "set", "/c/a.axq-case", "--data-at-hand", "no", "--goals", "", "--done", "survey"],
+                    ["workflow", "set", "/c/a.axq-case", "--no-data", "yes"]]
 
     def refuses(args, **kwargs):
         raise runner_client.RunnerError("unrecognized arguments", subject="arguments")
@@ -179,6 +181,22 @@ def test_the_choices_are_sent_to_axqua(panel):
     assert window.done_button.isHidden()                          # recognized by its files
     window.toggle_skip()
     assert asked[-1] == ("set", {"skip": ["build"]})
+
+
+def test_nothing_to_measure_is_offered_where_a_structure_may_only_be_planned(panel):
+    window = panel.open_workflow("river")
+    assert window.no_data.isHidden() and window.advice.isHidden()
+    client = panel.ctx.client
+    client.answer["workflow"]["plannable"] = True
+    client.answer["advice"] = "The model area is about 12 km long. See step *Choose the OpenFOAM model*."
+    panel.close_workflow()
+    window = panel.open_workflow("river")
+    assert not window.no_data.isHidden() and "<b>Choose the OpenFOAM model</b>" in window.advice.text()
+    window.no_data.setChecked(True)
+    assert client.asked[-1] == ("set", {"no_data": True})
+    del client.answer["advice"]                                   # later answers have none: the note stays
+    window.refresh()
+    assert not window.advice.isHidden()
 
 
 def test_a_finished_step_moves_the_window_to_the_next_one(panel):

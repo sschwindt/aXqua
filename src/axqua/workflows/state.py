@@ -15,7 +15,7 @@ from typing import Callable
 from axqua.workflows import catalog
 from axqua.workflows.model import Step, Workflow, WorkflowError
 
-#: The states of a step. ``waiting``: a step it builds on is open. ``unneeded``: it prepares a survey, and measurements are at hand.
+#: The states of a step. ``waiting``: a step it builds on is open. ``unneeded``: it prepares a survey and measurements are at hand, or it needs measurements and nothing can be measured.
 STATES = ("done", "open", "waiting", "skipped", "unneeded")
 
 
@@ -101,15 +101,32 @@ TESTS: dict[str, Callable] = {
     "temperature-calibration": lambda cfg: _any(Path(cfg.calibration_dir) / "heat", "**/restart_data"),
     "sediment-data": lambda cfg: bool(cfg.morphodynamics.enabled),
     "sediment-run": _sediment_run,
+    # the OpenFOAM model: the rules of solvers/openfoam/spec.py
+    "structures": lambda cfg: _is_file(cfg.geodata.structures) or bool(cfg.surfaces.parts),
+    "openfoam-settings": lambda cfg: "openfoam" in cfg.declared_blocks,
+    "openfoam-run": lambda cfg: _is_file(Path(cfg.openfoam_case_dir) / "depth-averaged.slf"),
+    "openfoam-mesh-study": lambda cfg: _any(Path(cfg.postprocessing_dir) / "openfoam-mesh-convergence", "openfoam-mesh-convergence.*"),
+    "openfoam-calibration": lambda cfg: _any(Path(cfg.calibration_dir) / "openfoam", "**/restart_data"),
+    "openfoam-validation": lambda cfg: _any(Path(cfg.calibration_dir) / "openfoam" / "validation", "validation-*.json"),
+    "openfoam-hydrograph": lambda cfg: cfg.openfoam.hydrograph and _is_file(Path(cfg.openfoam_unsteady_case_dir) / "unsteady-discharge.csv"),
+    "openfoam-temperature-data": lambda cfg: cfg.openfoam.temperature and _is_file(cfg.heat.weather),
+    "openfoam-temperature": lambda cfg: cfg.openfoam.temperature and _is_file(Path(cfg.openfoam_temperature_case_dir) / "water-temperature.slf"),
+    "fine-sediment-data": lambda cfg: bool(cfg.fine_sediment.enabled),
+    "fine-sediment-run": lambda cfg: cfg.fine_sediment.enabled and _is_file(Path(cfg.fine_sediment_case_dir) / "fine-sediment-bed.gpkg"),
 }
 
 
-def finished(cfg, step: Step) -> bool:
+#: Where nothing can be measured, there is no rough model that prepares a survey, so the files of the model count whatever their age.
+WITHOUT_DATA = {"built-after-data": "built", "steady-after-data": "steady"}
+
+
+def finished(cfg, step: Step, *, no_data: bool = False) -> bool:
     """Whether the files of the case show that *step* is done."""
     if not step.done:
         return False
+    name = WITHOUT_DATA.get(step.done, step.done) if no_data else step.done
     try:
-        return bool(TESTS[step.done](cfg))
+        return bool(TESTS[name](cfg))
     except (OSError, AttributeError, TypeError, ValueError):
         return False
 
@@ -125,6 +142,7 @@ class Choices:
 
     workflow: str = ""
     data_at_hand: bool = False
+    no_data: bool = False
     goals: list[str] = field(default_factory=list)
     confirmed: list[str] = field(default_factory=list)
     skipped: list[str] = field(default_factory=list)
@@ -135,10 +153,10 @@ class Choices:
             value = data.get(key)
             return [str(word) for word in value] if isinstance(value, list) else []
 
-        return cls(str(data.get("workflow") or ""), data.get("data_at_hand") is True, words("goals"), words("confirmed"), words("skipped"))
+        return cls(str(data.get("workflow") or ""), data.get("data_at_hand") is True, data.get("no_data") is True, words("goals"), words("confirmed"), words("skipped"))
 
     def as_dict(self) -> dict:
-        return {"workflow": self.workflow, "data_at_hand": self.data_at_hand, "goals": self.goals, "confirmed": self.confirmed, "skipped": self.skipped}
+        return {"workflow": self.workflow, "data_at_hand": self.data_at_hand, "no_data": self.no_data, "goals": self.goals, "confirmed": self.confirmed, "skipped": self.skipped}
 
 
 def choices_path(cfg, case: str | Path) -> Path:
@@ -164,21 +182,29 @@ def write_choices(cfg, case: str | Path, choices: Choices) -> Path:
     return path
 
 
-def change(choices: Choices, *, workflow: str | None = None, data_at_hand: bool | None = None, goals: list[str] | None = None,
+def change(choices: Choices, *, workflow: str | None = None, data_at_hand: bool | None = None, no_data: bool | None = None, goals: list[str] | None = None,
            done=(), undone=(), skip=(), unskip=()) -> Choices:
-    """*choices* with the named changes. Another workflow starts with its own steps, so what was confirmed or skipped in the one before is dropped."""
+    """*choices* with the named changes. Another workflow starts with its own steps, so what was confirmed or skipped in the one before is dropped. Measurements at hand and nothing to measure exclude each other: the choice made last counts."""
     new = Choices.from_dict(choices.as_dict())
     if workflow is not None:
         chosen = catalog.get(workflow)
         if not chosen.available:
             raise WorkflowError(f"the workflow {chosen.title!r} is not yet available", subject="workflow")
         if chosen.key != new.workflow:
-            new = Choices(workflow=chosen.key, data_at_hand=new.data_at_hand)
+            new = Choices(workflow=chosen.key, data_at_hand=new.data_at_hand, no_data=new.no_data and chosen.plannable)
     if not new.workflow:
         raise WorkflowError("no workflow is chosen for this case", subject="workflow", remedy="Choose one first: " + ", ".join(w.key for w in catalog.WORKFLOWS if w.available))
     current = catalog.get(new.workflow)
+    if data_at_hand and no_data:
+        raise WorkflowError("a case cannot have measurements at hand and nothing to measure at the same time", subject="no_data")
+    if no_data and not current.plannable:
+        raise WorkflowError(f"the workflow {current.title!r} ends with a calibration, so it needs measurements", subject="no_data")
     if data_at_hand is not None:
         new.data_at_hand = bool(data_at_hand)
+        new.no_data = new.no_data and not data_at_hand
+    if no_data is not None:
+        new.no_data = bool(no_data)
+        new.data_at_hand = new.data_at_hand and not no_data
     if goals is not None:
         known = [phase.key for phase in current.goals]
         unknown = [goal for goal in goals if goal not in known]
@@ -200,13 +226,19 @@ def change(choices: Choices, *, workflow: str | None = None, data_at_hand: bool 
 # --------------------------------------------------------------------------- #
 
 
+def nothing_to_measure(cfg, choices: Choices) -> bool:
+    """Whether the case does without measurements. A case that names measurement files has some, whatever was ticked before."""
+    return choices.no_data and not _names_measurements(cfg)
+
+
 def evaluate(cfg, choices: Choices) -> dict[str, str]:
     """``step key -> state`` for every step of the chosen workflow.
 
-    A step without a test counts as done, besides by the word of the user, when a step that builds on it is done: whoever has simulated the surveyed flow has set its discharge. A case that names measurement files has measurements at hand, whether the user ticked it or not; where one of the files is missing, the next step is to enter it and not to plan a survey.
+    A step without a test counts as done, besides by the word of the user, when a step that builds on it is done: whoever has simulated the surveyed flow has set its discharge. A case that names measurement files has measurements at hand, whether the user ticked it or not; where one of the files is missing, the next step is to enter it and not to plan a survey. Where nothing can be measured, the survey, the calibration and the validation are not needed.
     """
     workflow = catalog.get(choices.workflow)
-    done = {step.key for step in workflow.steps if step.key in choices.confirmed or finished(cfg, step)}
+    no_data = nothing_to_measure(cfg, choices)
+    done = {step.key for step in workflow.steps if step.key in choices.confirmed or finished(cfg, step, no_data=no_data)}
     done |= {step.key for step in workflow.steps if not step.done and any(step.key in later.needs and later.key in done for later in workflow.steps)}
     data_at_hand = choices.data_at_hand or _names_measurements(cfg)
     states: dict[str, str] = {}
@@ -215,7 +247,7 @@ def evaluate(cfg, choices: Choices) -> dict[str, str]:
             states[step.key] = "done"
         elif step.key in choices.skipped:
             states[step.key] = "skipped"
-        elif data_at_hand and step.before_data:
+        elif (data_at_hand and step.before_data) or (no_data and step.needs_data):
             states[step.key] = "unneeded"
         else:
             states[step.key] = "waiting" if any(states.get(key) in ("open", "waiting") for key in step.needs) else "open"
@@ -243,4 +275,4 @@ def status(cfg, case: str | Path, choices: Choices | None = None) -> dict:
             rows.append({"key": step.key, "title": step.title, "text": step.text, "state": state, "optional": step.optional, "confirmable": not step.done, "action": step.action.as_dict(), "jobs": list(step.jobs),
                          "waits_for": [workflow.step(key).title for key in step.needs if states.get(key) in ("open", "waiting")] if state == "waiting" else [], "label": workflow.label(step)})
         phases.append({"key": phase.key, "title": phase.title, "text": phase.text, "goal": phase.goal, "active": active, "steps": rows})
-    return {"workflow": workflow.as_dict(), "choices": choices.as_dict(), "phases": phases, "next": following, "done": count, "total": total}
+    return {"workflow": workflow.as_dict(), "choices": choices.as_dict() | {"no_data": nothing_to_measure(cfg, choices)}, "phases": phases, "next": following, "done": count, "total": total}

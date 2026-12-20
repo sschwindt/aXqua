@@ -5,6 +5,8 @@ The page of a workflow in the documentation has one section per phase and one su
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from axqua.workflows.model import Action, Phase, Step, Workflow, WorkflowError
 
 GEODATA = Step(
@@ -140,11 +142,94 @@ RIVER = Workflow(
     fits="For river reaches without considerable concrete structures and without pressurized flow. A small weir or a bridge is no obstacle, as long as the project asks for the water levels and velocities of the reach and not for the flow at the structure itself.",
     phases=(PREPARE, STEADY_FLOW, UNSTEADY, TEMPERATURE, MORPHODYNAMICS))
 
+# -- II. River simulations with hydraulic structures ------------------------------------
+# The same steps up to the survey, which only prepare it and are pointless where nothing can be measured yet. The roughness estimate is not one of them: without measurements, it is the roughness of the model.
+
+STRUCTURE_PREPARE = Phase(
+    "prepare", "From the map to the survey",
+    "A first, rough model of the reach with TELEMAC shows where to measure. Skip to the measurements if you have them already.",
+    (replace(GEODATA, text="The terrain model (GeoTIFF), the outline of the model area, and the lines where water enters and leaves describe the reach for TELEMAC and for OpenFOAM. Draw the layers in QGIS, and select them in the case settings on the pages *Geodata* and *Liquid boundaries*. "
+             "A channel or a structure that was drawn in Blender needs no layers: read the model with the button *Blender* on the page *OpenFOAM*, frame *Geometry from CAD or Blender*."),
+     Step("structures", "Draw the structures",
+          "Draw dams, weirs, walls, piers, abutments and bridge decks with their elevations: the button *Draw* beside the setting *Structures* on the page *Geodata* prepares the layer. TELEMAC and OpenFOAM read the same layer. The structures of a Blender model are part of it, so they do not have to be drawn.",
+          Action("settings", "geodata", "Open the geodata"), done="structures"),
+     replace(ROUGHNESS, text="Enter a representative grain size of the bed in millimeters. The window *Bed roughness* computes a roughness from it and enters the same value for all roughness zones. The calibration adjusts it later. Where nothing can be measured, the estimate remains the roughness of the model, so simulate its lowest and highest plausible value as well."),
+     *(replace(step, needs_data=True) for step in (BASEFLOW, BUILD, BASIC_RUN, SURVEY_PLAN, SURVEY, MEASUREMENTS))))
+
+REACH_FLOW = Phase(
+    "reach-flow", "The flow of the reach with TELEMAC",
+    "TELEMAC computes the water surface and the flow of the whole reach, from which the OpenFOAM model starts.",
+    (replace(SURVEY_DISCHARGE, title="Set the discharge to simulate",
+             text="Enter the discharge of the survey day and the water level at the outflow line that belongs to it. For a structure that is only planned, enter the design discharge. Where several discharges matter, begin with the highest one: the OpenFOAM mesh reaches as high as the water surface of TELEMAC. Mark this step as done when both values are right."),
+     replace(MODEL, title="Build the TELEMAC model",
+             text="Build the model, again if it prepared a survey, so that its input files have the discharge to simulate. Read the checkup table, and give every opening between piers and walls at least five cells across the flow."),
+     replace(STEADY, title="Simulate the reach",
+             text="Run the box *Steady 2D* until inflow and outflow agree. The OpenFOAM model takes its mesh height, its first water surface and its first velocities from this result. Look at the report on the bridges in the log: it says whether the water reaches a deck."),
+     replace(STEADY_3D, text="TELEMAC-3D is worth its computing time where the approach flow changes over the depth, for example in a bend above the structure. At the structure itself, OpenFOAM resolves the flow over the depth anyway.")))
+
+STRUCTURE_FLOW = Phase(
+    "structure-flow", "The flow at the structure with OpenFOAM",
+    "OpenFOAM resolves the structure in three dimensions: water under pressure below a deck, a jet below a weir, the pools of a fishway.",
+    (Step("openfoam-settings", "Choose the OpenFOAM model",
+          "Open the page *OpenFOAM*. Select *vof* as *Free surface* where the shape of the water surface is a result, and *rigid-lid* for quick first runs without a step in the water surface. Select a cell size that divides every opening into at least eight cells (page *Mesh configuration*, frame *OpenFOAM lattice*). "
+          "A long reach does not have to be computed as a whole: *Outline of the OpenFOAM model* limits it to the surroundings of the structure. Such a model needs its own inflow and outflow lines and the water level that TELEMAC computed at the outflow.",
+          Action("settings", "openfoam", "Open the OpenFOAM settings"), done="openfoam-settings"),
+     Step("openfoam-run", "Build and run the OpenFOAM model",
+          "Click *Build* in the box *Free surface (VOF)*. The build takes the water surface of the TELEMAC result, writes the mesh and states the number of time steps. Then click *Submit*. The run is long enough when inflow and outflow agree and the water levels near the structure no longer change.",
+          Action("tab", "hydraulics-openfoam", "Go to OpenFOAM"), done="openfoam-run", jobs=("openfoam-build", "openfoam-run"), needs=("steady", "openfoam-settings")),
+     Step("openfoam-mesh", "Study the mesh convergence",
+          "Select *OpenFOAM* on the sub-tab *Mesh convergence*. The study repeats the run with coarser and finer cells and reports how much the result depends on them. The mesh of TELEMAC needs no study of its own here, because its result is only the start of the OpenFOAM run.",
+          Action("tab", "hydraulics-mesh", "Go to the mesh study"), done="openfoam-mesh-study", jobs=("openfoam-mesh-convergence",), needs=("openfoam-run",)),
+     Step("openfoam-calibration", "Calibrate the model",
+          "Submit the box *Calibration of the OpenFOAM model (BAL)*. It adjusts the bed roughness to the measured velocities. Each of its many runs uses a coarse mesh below a fixed water surface, which TELEMAC computes first.",
+          Action("tab", "calibration", "Go to the calibration"), done="openfoam-calibration", jobs=("openfoam-calibration",), needs=("measurements", "openfoam-mesh"), needs_data=True),
+     Step("openfoam-validation", "Validate the model",
+          "Compare the calibrated model with measurements from another flow situation. Without a second survey, the model is calibrated but not validated: say so when you report its results.",
+          Action("tab", "calibration", "Go to the validation"), done="openfoam-validation", jobs=("openfoam-validation",), needs=("openfoam-calibration",), needs_data=True)))
+
+STRUCTURE_UNSTEADY = Phase(
+    "unsteady", "Unsteady hydraulics and floods",
+    "A flood wave at the structure: TELEMAC computes the whole flood, and OpenFOAM the part of it that matters.",
+    (UNSTEADY.steps[0],
+     replace(UNSTEADY.steps[1], title="Run the flood with TELEMAC",
+             text="Submit the box *Unsteady 2D*. OpenFOAM takes three things from its result: the state from which its run starts, the area that gets wet, and the highest water level at each place."),
+     Step("openfoam-hydrograph", "Run the flood with OpenFOAM",
+          "Tick *Simulate a hydrograph with OpenFOAM* on the page *OpenFOAM* and choose the part around the peak: OpenFOAM computes every second with many time steps, so minutes are affordable and hours usually are not. Then click *Build* and *Submit* in the box *Unsteady (hydrograph)*.",
+          Action("tab", "hydraulics-openfoam", "Go to OpenFOAM"), done="openfoam-hydrograph", jobs=("openfoam-unsteady-build", "openfoam-unsteady"), needs=("unsteady-run", "openfoam-run"))),
+    goal=True)
+
+STRUCTURE_TEMPERATURE = Phase(
+    "temperature", "Water temperature",
+    "Layers of warm and cold water, for example in the pool above a weir. They need the weather and the temperature of the inflow over time.",
+    (Step("temperature-data", "Enter weather and temperatures",
+          "Select the weather series on the page *Hydraulic simulation*, frame *Water temperature*, and enter how fast the light fades in the water. The table of the inflow needs dates and a temperature column for every inflow line. Then tick *Simulate the water temperature with OpenFOAM* on the page *OpenFOAM*.",
+          Action("settings", "heat", "Open the water temperature"), done="openfoam-temperature-data"),
+     Step("openfoam-temperature", "Run the temperature simulation",
+          "Click *Build* and *Submit* in the box *Water temperature in three dimensions*. It computes the layers below the water surface of the steady 2D result, so the discharge should hardly change during the period.",
+          Action("tab", "hydraulics-openfoam", "Go to OpenFOAM"), done="openfoam-temperature", jobs=("openfoam-temperature-build", "openfoam-temperature"), needs=("steady", "temperature-data"))),
+    goal=True)
+
+STRUCTURE_SEDIMENT = Phase(
+    "morphodynamics", "Fine sediment",
+    "Where fine sediment settles at the structure, with the solver of Nils Reidar Olsen. The bed elevation does not change in this simulation.",
+    (Step("sediment-data", "Enter the fine sediment",
+          "Tick *Simulate the fine sediment* on the page *Morphodynamic simulation*, and enter the grain size and the concentration at the inflow. If the question is how the gravel bed itself erodes or rises, use the morphodynamics of TELEMAC in workflow I.",
+          Action("settings", "fine_sediment", "Open the fine sediment"), done="fine-sediment-data"),
+     Step("sediment-run", "Run with fine sediment",
+          "Select *OpenFOAM* on the sub-tab *Morphodynamics*, then click *Build* and *Submit* in the box *Fine sediment over a fixed bed*. The result shows how much sediment each part of the bed takes up.",
+          Action("tab", "hydraulics-morphodynamics", "Go to the morphodynamics"), done="fine-sediment-run", jobs=("openfoam-sediment-build", "openfoam-sediment"), needs=("steady", "sediment-data"))),
+    goal=True)
+
+STRUCTURES = Workflow(
+    "structures", "II", "River simulations with hydraulic structures",
+    "Rivers and channels with prominent concrete structures or pressurized flow, from TELEMAC to OpenFOAM.",
+    fits="For weirs, fishways, culverts and bridges whose own flow is the question of the project, with pressurized flow or with strong flow over the depth. TELEMAC computes the reach, and OpenFOAM the structure. If only the water levels and velocities of the reach matter, the bridges, culverts and weirs of workflow I are sufficient and much faster.",
+    phases=(STRUCTURE_PREPARE, REACH_FLOW, STRUCTURE_FLOW, STRUCTURE_UNSTEADY, STRUCTURE_TEMPERATURE, STRUCTURE_SEDIMENT), plannable=True)
+
 #: The workflows in the order of the menu. One without phases is announced only.
 WORKFLOWS: tuple[Workflow, ...] = (
     RIVER,
-    Workflow("structures", "II", "River simulations with hydraulic structures",
-             "Rivers and channels with prominent concrete structures or pressurized flow, from TELEMAC to OpenFOAM."),
+    STRUCTURES,
     Workflow("reservoir", "III", "Reservoir and lake simulations",
              "Reservoirs, lakes and estuaries."),
     Workflow("catchment", "IV", "Agro-hydrologic and catchment simulations",

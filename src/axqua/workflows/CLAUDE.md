@@ -4,6 +4,7 @@ Five workflows by the user's design of 2026-12-11 (I rivers, II rivers with hydr
 
 - `model.py`: `Workflow` > `Phase` > `Step` > `Action`, frozen. A phase that is a `goal` counts only where the user chose it. `Step.needs` names earlier steps only (pinned). A `before_data` step prepares a survey. `Step.jobs` are the kinds of jobs that do the step (pinned: every step with the action `tab` has them), for the state *running* in the plugin.
 - `catalog.py`: the definition, data only. The texts are for the plugin: button and tab names between single asterisks, no reST.
+- `advice.py`: `advise(cfg, key)`, the user's rule for a reach with structures: workflow I where the stretch is longer than 10 km or more than ten times as long as wide. Length and width follow from area and perimeter of the model outline (`length_and_width`, a ribbon of the same two numbers), so a winding reach counts along its course. Computed only by `axqua workflow start` (the geodata libraries take 0.8 s to load); the window keeps the note until the workflow is opened again.
 - `state.py`: `TESTS` (`name -> predicate on the config`) recognizes finished steps by the files of the case; `evaluate` puts them together with the `Choices` of the user, which are the only thing stored (`<sim_dir>/workflow-<case file>.json`).
 
 Rules that were found on real cases (KB15, example-isar, isar-heat):
@@ -12,6 +13,8 @@ Rules that were found on real cases (KB15, example-isar, isar-heat):
 - A step without a test is done when the user says so, **or when a step that needs it is done**: whoever has simulated the surveyed flow has set its discharge.
 - A case that names measurement files has measurements at hand, also where one of the files is missing; the next step is then to enter it, not to plan a survey.
 - Only a step without a test can be marked as done; one with a test can be skipped.
+- **Nothing can be measured** (`Workflow.plannable`, `Choices.no_data`, `Step.needs_data`): a structure that is only planned. The survey, the calibration and the validation are then not needed, and "after the survey" loses its meaning (`state.WITHOUT_DATA`). The roughness estimate stays, because it is then the roughness of the model. A case that names measurement files refuses the choice with that reason; in a stored choice the files win.
+- Cell size and layers of the OpenFOAM model are on the page *Mesh configuration*, everything else of it on the page *OpenFOAM*: the step texts say so.
 
 The package imports nothing heavy (pinned), because the plugin asks for the state often. A new workflow needs: its entry in `catalog.py`, its tests in `TESTS`, `docs/workflows/<key>.rst` with one heading and label per step, its line in `gui/sections.WINDOWS` and `MENU_ENTRIES`, `OUTLINE` and `HELP_LABELS` in `tests/test_docs_outline.py`, and a new copy for the plugin tests (`AXQUA_UPDATE_COPIES=1`).
 

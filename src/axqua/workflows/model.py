@@ -31,7 +31,7 @@ class Action:
 class Step:
     """One step of a workflow.
 
-    ``text`` is what the plugin shows, with the names of buttons and tabs between single asterisks. ``done`` names the test of :data:`axqua.workflows.state.TESTS` that recognizes the finished step in the files of the case; a step without one is finished when the user says so. ``jobs`` are the kinds of jobs that do the step, so the plugin can show that it is running. ``needs`` are the steps it builds on. A step with ``before_data`` prepares a survey, so it is not needed where measurements are at hand.
+    ``text`` is what the plugin shows, with the names of buttons and tabs between single asterisks. ``done`` names the test of :data:`axqua.workflows.state.TESTS` that recognizes the finished step in the files of the case; a step without one is finished when the user says so. ``jobs`` are the kinds of jobs that do the step, so the plugin can show that it is running. ``needs`` are the steps it builds on. A step with ``before_data`` prepares a survey, so it is not needed where measurements are at hand. A step with ``needs_data`` is pointless where nothing can be measured, because the structure is only planned.
     """
 
     key: str
@@ -41,6 +41,7 @@ class Step:
     done: str = ""
     needs: tuple[str, ...] = ()
     before_data: bool = False
+    needs_data: bool = False
     optional: bool = False
     jobs: tuple[str, ...] = ()
 
@@ -67,6 +68,8 @@ class Workflow:
     #: When to choose this workflow, and which one to choose otherwise.
     fits: str = ""
     phases: tuple[Phase, ...] = ()
+    #: Whether the water body may only be planned, so that nothing can be measured in it.
+    plannable: bool = False
 
     @property
     def available(self) -> bool:
@@ -97,6 +100,6 @@ class Workflow:
         return f"workflow-{self.key}-{step.key}" if step is not None else f"help-workflow-{self.key}"
 
     def as_dict(self) -> dict:
-        return {"key": self.key, "numeral": self.numeral, "title": self.title, "summary": self.summary, "fits": self.fits, "available": self.available, "page": self.page,
+        return {"key": self.key, "numeral": self.numeral, "title": self.title, "summary": self.summary, "fits": self.fits, "available": self.available, "page": self.page, "plannable": self.plannable,
                 "label": self.label() if self.available else "help-workflows",
                 "goals": [{"key": phase.key, "title": phase.title, "text": phase.text} for phase in self.goals]}

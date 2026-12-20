@@ -27,7 +27,7 @@ from .style import AXQUA_PURPLE, FOUND_GREEN
 #: The entries of the menu *Workflows*: ``(key, entry, available)``. The menu exists before axqua has answered anything, so the list is kept here; ``test_plugin_workflows.py`` compares it with the library.
 MENU_ENTRIES = (
     ("river", "I. River simulations", True),
-    ("structures", "II. River simulations with hydraulic structures", False),
+    ("structures", "II. River simulations with hydraulic structures", True),
     ("reservoir", "III. Reservoir and lake simulations", False),
     ("catchment", "IV. Agro-hydrologic and catchment simulations", False),
     ("ecohydraulics", "V. Ecohydraulics", False),
@@ -66,12 +66,20 @@ class WorkflowWindow(QDialog):
         self.title.setStyleSheet("font-size: 14pt; font-weight: bold;")
         layout.addWidget(self.title)
         self.fits = self._wrapped(layout)
+        self.advice = self._wrapped(layout)
+        self.advice.setStyleSheet(f"color: {AXQUA_PURPLE};")
+        self.advice.hide()
 
         self.choices = QHBoxLayout()
         self.at_hand = QCheckBox("Measurements are available already")
         self.at_hand.setToolTip("Removes the steps that prepare a survey")
         self.at_hand.toggled.connect(lambda on: self._change(data_at_hand=on))
         self.choices.addWidget(self.at_hand)
+        self.no_data = QCheckBox("Nothing can be measured")
+        self.no_data.setToolTip("The structure is only planned: removes the survey, the calibration and the validation")
+        self.no_data.toggled.connect(lambda on: self._change(no_data=on))
+        self.no_data.hide()
+        self.choices.addWidget(self.no_data)
         self.goals_label = QLabel("Goals:")
         self.choices.addSpacing(16)
         self.choices.addWidget(self.goals_label)
@@ -187,6 +195,10 @@ class WorkflowWindow(QDialog):
         self.data = data
         self.title.setText(f"{workflow['numeral']}. {workflow['title']}")
         self.fits.setText(to_html(workflow.get("fits") or ""))
+        if "advice" in data:                       # only the answer to opening the workflow has one
+            self.advice.setText(to_html(data["advice"]))
+            self.advice.setVisible(bool(data["advice"]))
+        self.no_data.setVisible(bool(workflow.get("plannable")))
         self._fill_choices()
         self.progress.setMaximum(max(int(data.get("total") or 0), 1))
         self.progress.setValue(int(data.get("done") or 0))
@@ -201,6 +213,7 @@ class WorkflowWindow(QDialog):
         choices = self.data.get("choices") or {}
         self._filling = True
         self.at_hand.setChecked(bool(choices.get("data_at_hand")))
+        self.no_data.setChecked(bool(choices.get("no_data")))
         for phase in self.data.get("phases") or []:
             if not phase["goal"]:
                 continue
@@ -301,7 +314,7 @@ class WorkflowWindow(QDialog):
         self.help_button.setVisible(step is not None)
 
     def _enable(self, on: bool) -> None:
-        for widget in (self.at_hand, *self.goal_boxes.values(), self.done_button, self.skip_button):
+        for widget in (self.at_hand, self.no_data, *self.goal_boxes.values(), self.done_button, self.skip_button):
             widget.setEnabled(on)
 
     # -- the buttons of a step --------------------------------------------------------

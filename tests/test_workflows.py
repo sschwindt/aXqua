@@ -149,6 +149,103 @@ def test_a_goal_counts_only_when_it_is_chosen(case):
     assert flood["total"] == base["total"] + 2             # the 3D flood is optional
 
 
+# -- a structure that is only planned ---------------------------------------------------
+
+
+def structure_states(case, **changes) -> dict[str, str]:
+    return state.evaluate(load_config(case), state.change(state.Choices(), workflow="structures", **changes))
+
+
+def test_without_anything_to_measure_the_survey_and_the_calibration_are_not_needed(case):
+    """The estimated roughness stays a step: without measurements it is the roughness of the model."""
+    found = structure_states(case, no_data=True)
+    assert [key for key, value in found.items() if value == "unneeded"] == ["baseflow", "build", "basic-run", "survey-plan", "survey", "measurements", "openfoam-calibration", "openfoam-validation"]
+    assert found["roughness"] == "open" and found["survey-discharge"] == "open"
+    found = structure_states(case, data_at_hand=True)
+    assert found["roughness"] == found["survey-plan"] == "unneeded" and found["measurements"] == "open" and found["openfoam-calibration"] == "waiting"
+
+
+def test_the_model_of_a_planned_structure_needs_no_measurement_files(case):
+    """"After the survey" has no meaning there: the built model and its result count as they are."""
+    model = case.parent / "axqua-case/simulation"
+    for name in ("geometry.slf", "steady2d.cas", "r2d.slf"):
+        touch(model / name)
+    assert structure_states(case)["steady"] != "done"
+    assert structure_states(case, no_data=True)["steady"] == "done"
+    touch(case.parent / "axqua-case/openfoam/depth-averaged.slf")
+    assert structure_states(case, no_data=True)["openfoam-run"] == "done"
+
+
+def test_measurements_and_nothing_to_measure_exclude_each_other(case):
+    planned = state.change(state.Choices(), workflow="structures", no_data=True)
+    assert state.change(planned, data_at_hand=True).no_data is False
+    assert state.change(state.change(planned, data_at_hand=True), no_data=True).data_at_hand is False
+    with pytest.raises(WorkflowError, match="at the same time"):
+        state.change(planned, no_data=True, data_at_hand=True)
+    with pytest.raises(WorkflowError, match="needs measurements"):
+        state.change(state.Choices(), workflow="river", no_data=True)
+    assert state.change(planned, workflow="river").no_data is False
+    data = yaml_of(case)                                    # a case that names measurement files has some
+    data["ground_truth"] = {"sources": [{"category": "hydraulics", "values": "points.xlsx", "positions": "points.gpkg"}]}
+    write(case, data)
+    answer = state.status(load_config(case), case, planned)
+    assert answer["choices"]["no_data"] is False
+    assert next(s for p in answer["phases"] for s in p["steps"] if s["key"] == "measurements")["state"] == "open"
+
+
+def test_the_command_says_why_a_case_with_measurements_is_not_a_planned_one(case, capsys):
+    """The box in the window went back without a word (trial of 2026-12-20)."""
+    from axqua.cli import main
+
+    assert main(["workflow", "start", str(case), "--workflow", "structures"]) == 0
+    data = yaml_of(case)
+    data["ground_truth"] = {"sources": [{"category": "hydraulics", "values": "points.xlsx", "positions": "points.gpkg"}]}
+    write(case, data)
+    capsys.readouterr()
+    assert main(["workflow", "set", str(case), "--no-data", "yes", "--json"]) != 0
+    assert "name measurement files" in capsys.readouterr().out
+    assert state.read_choices(load_config(case), case).no_data is False
+
+
+# -- advice from the size of the model -------------------------------------------------
+
+
+def test_length_and_width_follow_from_the_outline():
+    from axqua.workflows.advice import length_and_width
+
+    assert length_and_width(80.0 * 10.0, 180.0) == pytest.approx((80.0, 10.0))
+    assert length_and_width(100.0, 35.4) == (10.0, 10.0)        # rounder than any ribbon
+
+
+def test_a_long_reach_is_pointed_to_telemac_and_a_short_one_with_a_structure_to_openfoam(case, capsys):
+    gpd = pytest.importorskip("geopandas")
+    from shapely.geometry import LineString, box
+
+    from axqua.cli import main
+
+    def outline(shape):
+        gpd.GeoDataFrame(geometry=[shape], crs="EPSG:25832").to_file(case.parent / "outline.gpkg")
+
+    def advice(key):
+        assert main(["workflow", "start", str(case), "--workflow", key, "--json"]) == 0
+        return json.loads(capsys.readouterr().out)["data"]["advice"]
+
+    data = yaml_of(case)
+    data["geodata"] = {"boundary": "outline.gpkg"}
+    write(case, data)
+    assert advice("structures") == ""                           # no outline yet
+    winding = LineString([(690000 + 100 * i, 5340000 + (60 if i % 2 else 0)) for i in range(12)]).buffer(15, cap_style="flat")
+    outline(winding)
+    assert "workflow I is usually the better choice" in advice("structures") and "1.3 km long" in advice("structures")
+    outline(box(690000, 5340000, 690300, 5340060))              # five times as long as wide
+    assert advice("structures") == "" and advice("river") == ""
+    data["geodata"]["structures"] = "structure.gpkg"
+    write(case, data)
+    outline_file = case.parent / "structure.gpkg"
+    outline_file.write_bytes((case.parent / "outline.gpkg").read_bytes())
+    assert "workflow II" in advice("river")
+
+
 # -- the choices --------------------------------------------------------------------
 
 
@@ -194,6 +291,8 @@ def test_the_command_starts_a_workflow_and_names_the_next_step(case, capsys):
     assert main(["workflow", "set", str(case), "--skip", "geodata", "--data-at-hand", "yes"]) == 0
     out = capsys.readouterr().out
     assert "[-] Draw the geodata layers [geodata] (skipped)" in out and "[measurements] <- next" in out
+    assert main(["workflow", "start", str(case), "--workflow", "II", "--no-data", "yes"]) == 0
+    assert "not needed, nothing can be measured" in capsys.readouterr().out
     assert main(["workflow", "list"]) == 0
     assert "not yet available" in capsys.readouterr().out
     assert main(["workflow", "status", "--json"]) != 0

@@ -113,6 +113,7 @@ WINDOWS: dict[str, tuple[str, str]] = {
     "roughness-estimate": ("usage/case-setup", "help-roughness-estimate"),
     "workflows": ("workflows/index", "help-workflows"),
     "workflow-river": ("workflows/river", "help-workflow-river"),
+    "workflow-structures": ("workflows/structures", "help-workflow-structures"),
 }
 
 #: Where a capability nobody has placed is shown: with the simulations of its solver.
