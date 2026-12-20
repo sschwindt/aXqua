@@ -497,6 +497,38 @@ def test_validation_is_a_job_of_the_calibration_capability():
         ValidationOptions.from_dict({"split": 0.3})
 
 
+def test_a_run_that_had_not_settled_says_so_in_the_record_the_plugin_reads(built, monkeypatch):
+    """The note was added to the report after the record had been written, so the plugin
+    showed the deviation of an unsettled run as a result (Isar trial, 2026-12-20)."""
+    from types import SimpleNamespace
+
+    from axqua.solvers.telemac import sortie
+    from axqua.solvers.telemac.backend import TelemacBackend
+
+    _calibrated(built)
+    built.calibration.validation = [ValidationSituation(name="Sep", prescribed_flowrate=5.3,
+                                                        prescribed_elevation=100.2)]
+    monkeypatch.setattr(validation, "measurements", lambda cfg, situation: (None, None))
+    monkeypatch.setattr(validation, "compare", lambda *a, **k: validation.ValidationReport(
+        name="Sep", table=pd.DataFrame({"id": [1]}), summary={}))
+    monkeypatch.setattr(TelemacBackend, "_launch", lambda self, cfg, **k: None)
+    monkeypatch.setattr(sortie, "latest_sortie", lambda folder, cas: Path("listing"))
+    time = np.arange(0.0, 601.0, 50.0)
+
+    def note_of(outflow):
+        monkeypatch.setattr(sortie, "read_sortie", lambda path: SimpleNamespace(
+            time=time, gross_in=np.full(time.size, 5.3), gross_out=np.full(time.size, outflow)))
+        report = TelemacBackend()._validation(built)
+        record = Path(built.calibration_dir) / validation.FOLDER / "validation-sep.json"
+        written = json.loads(record.read_text(encoding="utf-8"))
+        assert written["notes"] == report.notes
+        return " ".join(written["notes"])
+
+    assert "had not reached a steady state" in note_of(2.65)
+    assert "50.00 % of the inflow" in note_of(2.65)
+    assert "steady state" not in note_of(5.3)
+
+
 # ------------------------------------------------- measurement points and the model
 
 

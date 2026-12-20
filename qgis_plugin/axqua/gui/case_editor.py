@@ -880,8 +880,8 @@ class CaseEditor(EditorDialog):
         return row
 
     def show_block(self, block: str) -> None:
-        """Bring the page with the settings of *block* to the front."""
-        for index, page in enumerate(self.pages):
+        """Bring the page of *block* to the front, or else the first page with settings of it."""
+        for index, page in sorted(enumerate(self.pages), key=lambda item: item[1]["key"] != block):
             for frame in page["frames"]:
                 if any(key.split(".", 1)[0] == block for key in frame["keys"]):
                     self.section_list.setCurrentRow(index)
@@ -1156,6 +1156,9 @@ class CaseEditor(EditorDialog):
                  f"structures, which gives about {answer['cells']:,} cells. In the steady 2D result:"]
         lines += [f"{c['kind']} of {c['discharge']:.3g} m3/s, {c['width']:.1f} m wide, water level {c['level']:.2f} m"
                   for c in answer["crossings"]]
+        outside = [f"{c['discharge']:.2g} m3/s" for c in answer.get("left_out") or []]
+        if outside:
+            lines.append(f"Not in the model, because dry ground separates it from the main flow: water with {', '.join(outside)}.")
         if answer.get("eddy"):
             lines.append("Water enters and leaves side by side: change the outline in QGIS so that it does not cut through an eddy.")
         self.status.setText("\n".join(lines))

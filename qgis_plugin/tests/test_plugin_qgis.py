@@ -1713,6 +1713,17 @@ def _paged(tmp_path, monkeypatch, case=None):
     return editor, client
 
 
+def test_a_step_of_a_workflow_opens_the_page_of_its_block(qgis_app, tmp_path, monkeypatch):
+    """The page *Mesh configuration* also has a setting of OpenFOAM and comes first, so
+    the step *Choose the settings* opened it instead of the page with the switch."""
+    editor, _client = _paged(tmp_path, monkeypatch)
+    for block, title in (("openfoam", "OpenFOAM"), ("boundaries", "Liquid boundaries"),
+                         ("drying", "Initial conditions")):
+        editor.show_block(block)
+        assert editor.section_list.currentItem().text() == title
+    editor.deleteLater()
+
+
 def test_the_water_temperature_is_on_the_page_of_the_hydraulic_simulation(
         qgis_app, tmp_path, monkeypatch):
     """The user's order of 2026-12-04: the temperature option well available in the plugin.
@@ -4427,7 +4438,8 @@ def test_the_button_around_structures_enters_the_outline(qgis_app, tmp_path, mon
     monkeypatch.setattr(case_editor, "run_async",
                         lambda title, call, on_success=None, on_error=None, owner=None: on_success(call()) if answers[0] else on_error(RuntimeError("the case has no structure to draw an outline around")))
     answers = [{"path": str(tmp_path / "user-sources" / "geodata" / "openfoam-outline.gpkg"), "area": 900.0, "upstream": 20.0, "downstream": 25.0, "cells": 80458, "eddy": True,
-                "crossings": [{"kind": "inflow", "discharge": 2.349, "level": 816.711, "depth": 0.26, "width": 12.0}, {"kind": "outflow", "discharge": 2.363, "level": 816.553, "depth": 0.22, "width": 12.0}]}]
+                "crossings": [{"kind": "inflow", "discharge": 2.349, "level": 816.711, "depth": 0.26, "width": 12.0}, {"kind": "outflow", "discharge": 2.363, "level": 816.553, "depth": 0.22, "width": 12.0}],
+                "left_out": [{"kind": "outflow", "discharge": 0.0797, "level": 816.35, "depth": 0.16, "width": 4.5}]}]
 
     class Client(_CaseClient):
         def openfoam_part(self, case, out=""):
@@ -4441,6 +4453,7 @@ def test_the_button_around_structures_enters_the_outline(qgis_app, tmp_path, mon
     assert row.text() == "user-sources/geodata/openfoam-outline.gpkg" and row.part_button.isEnabled()
     text = editor.status.text()
     assert "20 m above and 25 m below" in text and "80,458 cells" in text and "outflow of 2.36 m3/s, 12.0 m wide, water level 816.55 m" in text and "eddy" in text
+    assert "Not in the model" in text and "water with 0.08 m3/s" in text
     answers[0] = None
     row.part_button.click()
     assert "not drawn" in editor.status.text() and row.part_button.isEnabled()

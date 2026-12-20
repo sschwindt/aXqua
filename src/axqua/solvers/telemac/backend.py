@@ -538,10 +538,10 @@ class TelemacBackend(BaseBackend):
 
         chosen = validation.situation_named(cfg, situation or None)
         setup = None
-        balance = None
+        unsettled: tuple[str, ...] = ()
         if not compare_only:
             calibrated = validation.calibrated_parameters(cfg)
-            log.info("validation %s with the %s of %s", chosen.name,
+            log.info("validation %s, calibrated values: %s of %s", chosen.name,
                      calibrated.estimate, calibrated.source.parent.parent.parent.name)
             setup = validation.build(cfg, chosen, calibrated.as_dict())
             self._launch(cfg, ctx=ctx, cas_file=setup.cas.name, ncsize=ncsize,
@@ -564,13 +564,13 @@ class TelemacBackend(BaseBackend):
                         f"of {100 * balance:.3f} % of the inflow, and inflow and outflow "
                         f"differed by {100 * swing:.2f} % from one printout to the next "
                         "(unsteady flow).")
-        report = validation.evaluate(cfg, chosen, setup)
-        if balance is not None and balance > float(cfg.hydrodynamics.flux_tolerance):
-            report.notes.append(
-                "The validation run had not reached a steady state: over its last "
-                f"{window:.0f} s, the volume in the reach still changed at a rate of "
-                f"{100 * balance:.2f} % of the inflow. Increase the duration of the "
-                "validation situation.")
+                    if balance > float(cfg.hydrodynamics.flux_tolerance):
+                        unsettled = (
+                            "The validation run had not reached a steady state: over its "
+                            f"last {window:.0f} s, the volume in the reach still changed "
+                            f"at a rate of {100 * balance:.2f} % of the inflow. Increase "
+                            "the duration of the validation situation.",)
+        report = validation.evaluate(cfg, chosen, setup, notes=unsettled)
         if ctx is not None:
             folder = Path(cfg.calibration_dir) / validation.FOLDER
             tag = validation.slug(chosen.name)

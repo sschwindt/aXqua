@@ -48,7 +48,7 @@ def telemac_values(cfg) -> dict[str, float]:
                     "model follows come from the built case, with its roughness and its "
                     "outflow condition")
         return {}
-    log.info("water surfaces of the OpenFOAM model from TELEMAC with the %s of %s: %s",
+    log.info("water surfaces of the OpenFOAM model from TELEMAC, calibrated values: %s of %s: %s",
              found.estimate, _campaign(found.source),
              ", ".join(f"{k} = {v:.4g}" for k, v in found.as_dict().items()))
     return found.as_dict()
@@ -266,7 +266,7 @@ def openfoam_values(cfg) -> dict[str, float]:
 
     root = Path(cfg.calibration_dir) / CAMPAIGN_SUBDIR
     found = validation.calibrated_parameters(cfg, roots=(root / MULTIFLOW_SUBDIR, root))
-    log.info("OpenFOAM validation with the %s of %s: %s", found.estimate,
+    log.info("OpenFOAM validation, calibrated values: %s of %s: %s", found.estimate,
              _campaign(found.source),
              ", ".join(f"{k} = {v:.4g}" for k, v in found.as_dict().items()))
     return found.as_dict()

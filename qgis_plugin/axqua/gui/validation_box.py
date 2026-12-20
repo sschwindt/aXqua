@@ -121,6 +121,7 @@ class ValidationBox(QGroupBox):
         layout.addWidget(intro)
 
         self.form = QFormLayout()
+        self.form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)       # a file name needs more room than a narrow panel leaves beside its label
         self.name = QLineEdit("validation")
         self.form.addRow("Name of the situation", self.name)
         self.model = QComboBox()
@@ -140,6 +141,7 @@ class ValidationBox(QGroupBox):
         self.layer = QLineEdit()
         self.layer.setPlaceholderText("point layer with the measured velocities and "
                                       "depths")
+        self.layer.setMinimumWidth(220)
         row = QHBoxLayout()
         row.setContentsMargins(0, 0, 0, 0)
         row.addWidget(self.layer, 1)

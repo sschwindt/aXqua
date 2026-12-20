@@ -800,10 +800,13 @@ def compare(points, geometry: str | Path, result: str | Path, *, name: str = "va
                             n_outside=outside, time=float(values.times[-1]), notes=notes)
 
 
-def evaluate(cfg, situation, setup: ValidationSetup | None = None) -> ValidationReport:
+def evaluate(cfg, situation, setup: ValidationSetup | None = None, *,
+             notes: tuple[str, ...] = ()) -> ValidationReport:
     """Compare the validation result of *situation* with its measurements and write
     the report: a table per point, a summary, and a figure of model against
-    measurement. Everything goes into ``calibration-validation/validation/``."""
+    measurement. Everything goes into ``calibration-validation/validation/``. *notes*
+    say what the run itself has to be read with, such as a run that had not settled;
+    they are written with the numbers, because the plugin shows what the file says."""
     tag = slug(situation.name)
     result = setup.results if setup is not None else \
         Path(cfg.model_dir) / f"{Path(cfg.results_slf).stem}-validation-{tag}.slf"
@@ -815,6 +818,7 @@ def evaluate(cfg, situation, setup: ValidationSetup | None = None) -> Validation
     report = compare(points, cfg.model_path(cfg.geometry_slf), result,
                      name=situation.name, measurement_error=HBC_MEASUREMENT_SHARE,
                      wet_depth=float(cfg.wet_depth))
+    report.notes.extend(notes)
     folder = Path(cfg.calibration_dir) / FOLDER
     folder.mkdir(parents=True, exist_ok=True)
     report.table.to_csv(folder / f"validation-{tag}.csv", index=False)

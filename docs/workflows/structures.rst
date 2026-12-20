@@ -158,7 +158,7 @@ The flow at the structure with OpenFOAM
 Choose the OpenFOAM model
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Three choices in the case settings decide what the model can show and how long it computes (:ref:`preprocessing-openfoam-choices`):
+Tick *Simulate with OpenFOAM* at the top of the page *OpenFOAM* of the case settings; its settings are locked until then. Three choices decide what the model can show and how long it computes (:ref:`preprocessing-openfoam-choices`):
 
 * **The water surface** (page *OpenFOAM*). With *vof*, the water surface is a result. This is the choice for weirs, for water over a deck, and for every structure at which the water level drops. With *rigid-lid*, the water surface is that of TELEMAC and cannot move. Such a run takes minutes and is suited for testing the mesh and the boundaries.
 * **The cell size** (page *Mesh configuration*, frame *OpenFOAM lattice*). Divide every opening into at least eight cells across the flow and over its height (:ref:`bridges in OpenFOAM <preprocessing-openfoam-bridges>`). Half the cell size means approximately eight to sixteen times the computing time: four times the cells in plan, more layers, and a shorter time step.
