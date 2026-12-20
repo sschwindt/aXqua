@@ -695,7 +695,10 @@ def test_the_inlet_prescribes_the_mass_of_the_water(tmp_path):
     assert "variableHeightFlowRateInletVelocity" not in u
     # the level on the patch still floats
     a = (tmp_path / "0" / "alpha.water").read_text()
-    assert "variableHeightFlowRate" in a[a.index("inlet-1"):a.index("outlet-1")]
+    inlet = a[a.index("inlet-1"):a.index("outlet-1")]
+    assert "variableHeightFlowRate" in inlet
+    # with 0 and 1 a streak of air below the surface is let in again for the whole run
+    assert "lowerBound      0.1;" in inlet and "upperBound      0.9;" in inlet
 
 
 def test_a_free_outfall_still_gets_a_level_inside_the_reach(tmp_path):

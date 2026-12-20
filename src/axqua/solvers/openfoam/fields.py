@@ -24,6 +24,16 @@ high as the water behind it. The inlet stage is an outcome, not an input - which
 what you want, because forcing both Q and the depth at an inlet over-determines it
 and shows up as a standing wave a few cells downstream.
 
+**Nearly full is full there, and nearly empty is empty** (:data:`INLET_BOUNDS`). The
+condition copies the water fraction of the cell behind each face. With the bounds 0
+and 1 of the tutorials, a streak of air below the surface is let in again with the
+fraction it has, for the whole run, and nothing removes it. In a flume 3.8 m deep the
+streaks at the inflow (fractions of 0.92 to 0.97) stayed for 200 s, then grew, the
+water there became a mixture over ten cells, and the level at the inflow fell by
+0.27 m. Above the upper bound the condition lets in pure water and below the lower
+one pure air: continued from the same state with 0.9 and 0.1, the streaks were gone
+after 10 s and the level stayed (2026-12-20).
+
 **The inlet prescribes the mass that enters, not the volume.** One velocity for the
 whole patch, the mass flow of the water divided by the mass per length that stands on
 the patch (``flowRateInletVelocity`` with ``massFlowRate`` and the density field).
@@ -85,6 +95,8 @@ GRAVITY = 9.81
 C_MU = 0.09
 TURBULENT_INTENSITY = 0.1     # 10%: open-channel flow over a rough bed
 MIXING_LENGTH_FACTOR = 0.07   # L = 0.07 * depth, the standard hydraulic-diameter rule
+#: Water fraction below which pure air and above which pure water enters at an inlet.
+INLET_BOUNDS = (0.1, 0.9)
 
 
 # --------------------------------------------------------------------------- #
@@ -436,8 +448,9 @@ def write_fields(of_mesh, cfg, case_dir: str | Path, *, state=None,
     for patch in of_mesh.inlet_patches:
         # let the inlet stage settle itself; prescribing Q *and* a depth
         # over-determines the boundary
-        bc[patch] = {"type": "variableHeightFlowRate", "lowerBound": "0",
-                     "upperBound": "1", "value": "uniform 0"}
+        bc[patch] = {"type": "variableHeightFlowRate",
+                     "lowerBound": f"{INLET_BOUNDS[0]:g}",
+                     "upperBound": f"{INLET_BOUNDS[1]:g}", "value": "uniform 0"}
     for patch in of_mesh.outlet_patches:
         # Under a rigid lid the outlet is fully wet to the lid, so there is no water
         # level to find on the patch and the face-by-face profile is not computed -
