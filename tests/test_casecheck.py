@@ -186,9 +186,16 @@ def test_the_editor_pages_are_the_ones_the_user_named(tmp_path):
                       "TELEMAC", "OpenFOAM", "Calibration and validation",
                       "Post-processing"]
     frames = {page["key"]: [frame["title"] for frame in page["frames"]] for page in pages}
-    # structures and the surfaces from CAD are frames of the OpenFOAM page, the
-    # measurements of the page of calibration and validation
-    assert frames["openfoam"] == ["", "Structures", "Surfaces from CAD"]
+    # the simulations beside the steady one, the structures and the geometry from CAD or
+    # Blender are frames of the OpenFOAM page, the measurements of the page of
+    # calibration and validation
+    assert frames["openfoam"] == ["", "Unsteady simulation (hydrograph)",
+                                  "Water temperature in three dimensions", "Structures",
+                                  "Geometry from CAD or Blender"]
+    # a frame whose heading in the source of the settings has another name stays empty,
+    # and its settings end up in the frame without a title (found 2026-12-20)
+    assert frames == {key: [title for _, title, _ in named]
+                      for key, _, _, named in schema_meta.PAGES}
     assert frames["calibration"] == ["Measurements", "Calibration and validation"]
     # the lattice of the OpenFOAM model is set with the mesh
     assert frames["mesh"] == ["TELEMAC mesh", "OpenFOAM lattice"]
@@ -198,7 +205,8 @@ def test_the_editor_pages_are_the_ones_the_user_named(tmp_path):
     openfoam_keys = pages[titles.index("OpenFOAM")]["frames"][0]["keys"]
     assert "openfoam.cell_size" not in openfoam_keys and "openfoam.mode" in openfoam_keys
     # the outlets stand under the mesh heading of the dataclass and are boundaries
-    assert {"openfoam.outflow_boundary", "openfoam.outlet_stage"} <= set(openfoam_keys)
+    assert {"openfoam.outflow_boundary", "openfoam.outlet_stage", "openfoam.roi",
+            "openfoam.liquid_boundaries"} <= set(openfoam_keys)
     assert "openfoam.outflow_boundary" not in mesh_keys
     drying = pages[titles.index("Initial conditions")]["frames"][1]
     assert drying["title"] == "Drying of thin films" and "grain" in drying["info"]

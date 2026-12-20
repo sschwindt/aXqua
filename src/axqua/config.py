@@ -2387,6 +2387,8 @@ class OpenFoam:
     cell_size_factor: float | None = None
     n_layers: int = 14              # sigma layers per column
     domain: str = "wetted"          # wetted | roi
+
+    # ---- part of the reach and outlets --------------------------------------
     # An ROI for the OpenFOAM domain alone, overriding geodata.boundary. The point is
     # a **sub-model**: the 2D run covers the whole reach cheaply, while most reaches
     # have only a short stretch worth solving in 3D - a structure, a confluence, a
@@ -2400,8 +2402,6 @@ class OpenFoam:
     # prescribed Q and stage, read from the parent result at those stations rather
     # than guessed. See cases/munich-vsf/make_openfoam_roi.py.
     roi: Path | None = None
-
-    # ---- outlets ------------------------------------------------------------
     # The tailwater for that sub-model [m a.s.l.]. A crop moves the outflow to a new
     # station, where the reach does not carry the stage the case prescribes at its own
     # far end - so prescribing the case value there would impose a level the parent
@@ -2593,7 +2593,7 @@ class OpenFoam:
     # Time between two saved results [s]. Empty: a fiftieth of the part computed.
     hydrograph_write_interval: float | None = None
 
-    # ---- water temperature --------------------------------------------------
+    # ---- temperature --------------------------------------------------------
     # Compute the water temperature in three dimensions with OpenFOAM, in a model of
     # its own (folder openfoam-temperature): the steady flow of the case below a fixed
     # water surface, into which warm and cold water enter, and which exchanges heat
