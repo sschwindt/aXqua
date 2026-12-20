@@ -128,6 +128,26 @@ def test_progress_is_throttled_but_a_phase_change_is_not(job, status, monkeypatc
     assert len(writes) == 3
 
 
+def test_a_report_held_back_is_written_with_the_next_line_of_the_solver(job, status, monkeypatch):
+    """A mesh study reports before its first mesh and then not for hours; the report came right after the first write and never reached the file (2026-12-20)."""
+    import axqua.jobs.store as store
+
+    writes, clock = [], [100.0]
+    monkeypatch.setattr(store, "write_status", lambda *a, **k: writes.append(a))
+    monkeypatch.setattr(events.time, "monotonic", lambda: clock[0])
+    sink = events.StatusFileSink(job, status, min_interval=2.0)
+    sink.state_changed()
+    sink.progress(simulated_time=1.0)
+    sink.line("too soon")
+    assert len(writes) == 1
+    clock[0] += 3.0
+    sink.line("a line of the solver")
+    assert len(writes) == 2
+    clock[0] += 3.0
+    sink.line("nothing new to write")
+    assert len(writes) == 2
+
+
 def test_the_first_write_is_never_throttled_even_on_a_freshly_booted_machine(
         job, status, monkeypatch):
     """The regression CI found and a developer machine cannot.

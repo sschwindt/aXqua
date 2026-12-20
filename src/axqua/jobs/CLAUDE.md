@@ -138,7 +138,9 @@ already parses TELEMAC's `ITERATION ... TIME:` header and `OpenFoamProgress` alr
 interFoam's Courant/`deltaT`/`Time =`, both hard-won against real output - so both gained a
 `sink=` parameter and emit the *same* parse as structured progress. `StatusFileSink` is
 throttled to >=2 s (a listing at a few headers a second would otherwise cause several
-fsync'd rewrites a second on scratch) but never throttles a state or step change. The
+fsync'd rewrites a second on scratch) but never throttles a state or step change; a report
+held back is written with the next line of the solver (`line`, 2026-12-20: a mesh study showed
+neither its first mesh nor how many there are, for as long as that mesh computed). The
 terminal write in `executor._finish` deliberately bypasses the sink: the sink considers
 itself clean because those fields are assigned directly, so a failed job kept its real error
 in `runner.log` while `status.json` still said RUNNING and the reaper later relabeled it

@@ -151,6 +151,17 @@ class StatusFileSink(NullSink):
         self._dirty = False
 
     # -- events -------------------------------------------------------------------
+    def line(self, text: str) -> None:
+        """Write a progress report that came too soon after another write.
+
+        A study reports before its first mesh and then nothing until that mesh is
+        finished, hours later. The report fell into the pause after the job's first
+        write and stayed in memory, so the dashboard showed neither the mesh nor how
+        many there are. The solver prints all the time, so its next line takes it along.
+        """
+        if self._dirty:
+            self._touch(force=False)
+
     def progress(self, **fields: Any) -> None:
         current = self.status.progress
         if isinstance(current, Progress):
