@@ -364,8 +364,8 @@ def _extend_to_3d(cfg, seed: SeedResult) -> SeedResult:
     still cheap enough to do better. The 3D case is itself hotstarted from the 2D
     result, which is why this can only run after the step above.
 
-    **It is not always possible, and the check happens before the solver.** TELEMAC-3D
-    has only sigma planes, and axqua sizes their count from the depth against the
+    **It is not always possible, and the check happens before the solver.** aXqua
+    gives TELEMAC-3D sigma planes and sizes their count from the depth against the
     horizontal cell size, refusing cells more than four times taller than wide. On a
     shallow reach meshed fine in plan there is no room for an interior level at all -
     isar-2025 is 0.26 m deep with 0.62 m cells and gets exactly 2 planes, i.e. one

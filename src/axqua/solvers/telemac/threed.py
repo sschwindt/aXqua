@@ -13,9 +13,11 @@ output ``r2d.slf``) into a ``<case-name>3d.cas`` for ``telemac3d.py``:
   study uses, which over-wets the inflow so the prescribed-Q boundary stays subcritical.
   ``INITIAL GUESS FOR DEPTH`` reuses the previous depth and a ``MINIMAL VALUE FOR
   DEPTH`` floor guards the sigma transform against dry (zero-depth) columns.
-* **Vertical discretization** - TELEMAC has **no Delft3D-style constant-dz Z-layer**
-  option; the vertical mesh is **sigma planes** (``NUMBER OF HORIZONTAL LEVELS`` +
-  ``MESH TRANSFORMATION : 1``), so each water column is split into equal sigma
+* **Vertical discretization** - aXqua writes **sigma planes** (``NUMBER OF HORIZONTAL LEVELS`` +
+  ``MESH TRANSFORMATION : 1``). TELEMAC-3D also has zstar planes (2) and horizontal
+  planes at fixed elevations (3, pushed aside where they would cross the bed or the
+  surface); those are for layered water in lakes and are not used here. With sigma
+  planes, each water column is split into equal
   slices and the physical ``dz`` is proportional to the local depth. We therefore
   *infer the level count* from the 2D results so a representative ``dz`` lands near
   the horizontal cell size: ``dz ~ dx/2`` (:data:`TARGET_ASPECT`) while never
@@ -461,7 +463,7 @@ def build_3d_cas(cfg: Config, results_2d: str | Path | None = None,
         "VARIABLES FOR 2D GRAPHIC PRINTOUTS : 'U,V,H,S,B,F'",
         "VARIABLES FOR 3D GRAPHIC PRINTOUTS : 'Z,U,V,W,NUX,NUZ'",
         "/",
-        "/ VERTICAL MESH (sigma planes - TELEMAC has no constant-dz z-layers; the",
+        "/ VERTICAL MESH (sigma planes: equal slices of the local depth; the",
         f"/ level count targets dz ~ dx/{TARGET_ASPECT:g} with dx/dz <= {MAX_ASPECT:g})",
         f"/ {vd.reason}",
         f"NUMBER OF HORIZONTAL LEVELS : {vd.n_levels}",
