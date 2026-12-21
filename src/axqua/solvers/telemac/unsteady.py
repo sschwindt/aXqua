@@ -485,7 +485,8 @@ def build_unsteady_3d_case(cfg: Config, *,
     run = (layers.prepare(cfg, liquids, inflow, duration, data,
                           other_fortran=bridges.three_d_folder(cfg, cfg.model_dir))
            if layered else None)
-    gaia = steering.write_gaia_cas(cfg, initial_concentration=_first_concentration(inflow))
+    # the water of a lake starts clear: the turbid inflow is what the run is for
+    gaia = steering.write_gaia_cas(cfg, initial_concentration=0.0 if layered else _first_concentration(inflow))
     setup = threed.build_3d_cas(
         cfg, unsteady=True, liquid_boundaries_file=liq.name, duration=duration,
         total_time_factor=total_time_factor, gaia_cas=gaia.name if gaia else None,

@@ -1521,6 +1521,11 @@ class Morphodynamics:
     * ``mud_erosion_shear`` / ``partheniades`` / ``mud_concentration`` -> ``LAYERS CRITICAL EROSION SHEAR STRESS OF THE MUD`` [N/m2], ``LAYERS PARTHENIADES CONSTANT`` [kg/m2/s] and ``LAYERS MUD CONCENTRATION`` [g/l], the erosion of a cohesive soil after Partheniades.
     * ``equilibrium_inflow`` -> ``EQUILIBRIUM INFLOW CONCENTRATION``: the water of an inflow line brings the suspended sediment it can transport.
     * ``soil``: what the wizard was given, to start from when it is opened again.
+
+    Fine sediment in a lake or a reservoir (a turbidity current, the unsteady TELEMAC-3D run with ``stratification``) is a cohesive class whose own keys may give
+
+    * ``settling_velocity`` -> ``CLASSES SETTLING VELOCITIES`` [m/s], of the flocs where they settle faster than single grains; else GAIA computes it from the diameter (Stokes below 0.1 mm).
+    * ``deposition_shear`` -> ``CLASSES CRITICAL SHEAR STRESS FOR MUD DEPOSITION`` [N/m2], the bed shear stress below which the mud settles; else GAIA's 1000, so that it settles everywhere.
     """
 
     enabled: bool = False
@@ -1579,6 +1584,10 @@ class Morphodynamics:
                 where = ("sediment_classes: the type of a class" if self.sediment_classes
                          else "sediment_type")
                 raise ValueError(f"morphodynamics.{where} is CO or NCO, got {kind!r}")
+            for key in ("settling_velocity", "deposition_shear"):
+                if c.get(key) is not None and not float(c[key]) > 0:
+                    raise ValueError(f"morphodynamics.sediment_classes: {key} of a class must be "
+                                     f"larger than 0, got {c[key]!r}")
         self.fractions()
 
     @property
@@ -3272,9 +3281,6 @@ class Config:
             raise ValueError("stratification is simulated in the unsteady 3D run of a lake or a "
                              "reservoir, which the hydrology mode does not have. Switch one of "
                              "them off.")
-        if self.morphodynamics.enabled:
-            raise ValueError("stratification and morphodynamics cannot be combined yet. Switch "
-                             "one of them off.")
         if self.gain_lose.active:
             raise ValueError("stratification and the exchange with a porous body (gain_lose) "
                              "cannot be combined: TELEMAC-3D does not compute the exchange")

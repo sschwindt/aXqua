@@ -62,6 +62,8 @@ class LayerRun:
     lines: list[str] = field(default_factory=list)
     #: The numbers of the liquid boundaries with an intake: their velocities over the depth are in the generated routine.
     intakes: tuple[int, ...] = ()
+    #: Whether the inflow brings fine sediment, which flows along the bed as turbid water (:data:`axqua.solvers.telemac.threed.TURBID_TURBULENCE`).
+    turbid: bool = False
 
 
 class _Fortran:
@@ -303,12 +305,18 @@ def start_profile(cfg, inflow) -> profile.Profile:
     return start
 
 
-def internal_wave_speed(temperatures, depth: float) -> float:
-    """The largest speed [m/s] that a wave between layers can have in water of this *depth* whose temperatures lie between the smallest and the largest of the *temperatures*: ``sqrt(g drho/rho h/4)``, that of two layers of the same thickness. Every other layering is slower."""
+def sediment_excess(concentration: float, grain_density: float, water: float = 999.972) -> float:
+    """How much heavier turbid water is than clear water, relative to the clear water [-], with *concentration* [kg/m3] of grains of *grain_density* [kg/m3]: ``C (1/rho - 1/rho_s)``, the term TELEMAC-3D adds to the density (``drsurr.f``)."""
+    return max(float(concentration), 0.0) * (1.0 / water - 1.0 / float(grain_density))
+
+
+def internal_wave_speed(temperatures, depth: float, *, sediment: float = 0.0) -> float:
+    """The largest speed [m/s] that a wave between layers, or the front of turbid water along the bed, can have in water of this *depth* whose temperatures lie between the smallest and the largest of the *temperatures*: ``sqrt(g drho/rho h/4)``, that of two layers of the same thickness, which is also the front of a lock exchange (Benjamin 1968). Every other layering is slower. *sediment* is :func:`sediment_excess` of the most turbid water, which may be the coldest as well."""
     low, high = float(np.min(temperatures)), float(np.max(temperatures))
     # the densest water is at 4 deg C, which may lie between the two
     densities = profile.density([low, high, min(max(4.0, low), high)])
-    return math.sqrt(9.81 * float(np.ptp(densities)) / 999.972 * max(depth, 0.0) / 4.0)
+    span = float(np.ptp(densities)) / 999.972 + max(float(sediment), 0.0)
+    return math.sqrt(9.81 * span * max(depth, 0.0) / 4.0)
 
 
 def time_step(cell: float, speed: float) -> float:
@@ -431,17 +439,30 @@ def prepare(cfg, liquids, inflow, duration: float, data: dict, *, other_fortran:
         raise errors.ConfigError("the steady 2D result has no water", subject="stratification.enabled",
                                  remedy="Run the steady 2D simulation first.")
     through = float(np.percentile(np.hypot(u, v)[wet], 99))
-    waves = internal_wave_speed(temperatures, float(depth.max()))
+    turbid = _turbid_excess(cfg, inflow)
+    waves = internal_wave_speed(temperatures, float(depth.max()), sediment=turbid)
     cell, speed = _small_cell(data, wet), through + drift + waves
     if s.time_step is not None:
         step, why = float(s.time_step), "stratification.time_step"
     else:
         step = time_step(cell, speed)
         why = (f"{COURANT:g} of a cell of {cell:.1f} m at {through:.2f} m/s (flow) + {drift:.2f} (wind) "
-               f"+ {waves:.2f} (waves between the layers)")
+               f"+ {waves:.2f} ({'turbid water and ' if turbid else ''}waves between the layers)")
     return LayerRun(levels=int(s.levels), time_step=step, write_interval=float(s.write_interval),
                     fortran=write_routines(cfg, texts, other_fortran), reason=why,
-                    courant=round(step * speed / cell, 2), lines=lines, intakes=tuple(openings))
+                    courant=round(step * speed / cell, 2), lines=lines, intakes=tuple(openings),
+                    turbid=turbid > 0.0)
+
+
+def _turbid_excess(cfg, inflow) -> float:
+    """:func:`sediment_excess` of the most turbid water that enters, 0 without suspended sediment in the inflow table."""
+    series = getattr(inflow, "concentrations", None)
+    if not series or not cfg.morphodynamics.suspended_classes:
+        return 0.0
+    m = cfg.morphodynamics
+    density = min(float(c.get("density", 2650)) for c in m.classes
+                  if m.class_type(c) == "CO" or m.suspended_load)
+    return sediment_excess(max(float(np.max(np.asarray(c, dtype=float))) for c in series.values()), density)
 
 
 def _small_cell(data: dict, wet) -> float:

@@ -1,4 +1,4 @@
-"""What a TELEMAC-3D run with layers of different temperature found: the temperatures over the depth at the deepest place, the temperature of the water at the outlets, and the heat through the surface."""
+"""What a TELEMAC-3D run with layers of different temperature found: the temperatures over the depth at the deepest place, the temperature of the water at the outlets, and the heat through the surface. Where the inflow brings fine sediment (GAIA), also where the turbid water runs, what leaves through the outlets and what settles in the lake."""
 
 from __future__ import annotations
 
@@ -20,11 +20,26 @@ FOLDER = "temperature-layers"
 #: The water is called layered where the surface is warmer or colder than the bed by this much [K].
 LAYERED = 1.0
 
+#: Water counts as turbid where it holds this share of the highest concentration of the inflow.
+TURBID = 0.5
+
+#: Turbid water at the bed has plunged below clearer water where it fills less than this share of the depth.
+PLUNGED = 0.8
+
+#: The folder of the tables and the figure of the turbid water below ``postprocessing``.
+TURBID_FOLDER = "turbid-water"
+
 #: The terms of the heat budget, in the order of the listing.
 BUDGET_TERMS = ("solar", "longwave", "latent", "sensible")
 
 _ITERATION = re.compile(r"ITERATION\s+\d+\s+TIME.*\(\s*([-+0-9.Ee]+)\s*S\s*\)")
 _FLUX = re.compile(r"\s*FLUX BOUNDARY\s+(\d+)\s*:\s*([-+0-9.EeDd]+)")
+#: A number of the listing; Fortran leaves out the E of an exponent of three digits (``-0.2085324-208``).
+_EXPONENT = re.compile(r"(?<=\d)([-+]\d{3})$")
+_TRACER = re.compile(r"BOUNDARY FLUXES FOR TRACER\s+(\d+)")
+_BED_MASS = re.compile(r"^\s*TOTAL MASS\s*=\s*([-+0-9.EeDd]+)\s*\(\s*KG")
+_BED_START = re.compile(r"^\s*TOTAL MASS OF CLASS\s+(\d+)\s*=\s*([-+0-9.EeDd]+)")
+_CLASS = re.compile(r"SEDIMENT CLASS NUMBER\s*=\s*(\d+)")
 
 
 def read_budget(listing: str | Path) -> pd.DataFrame:
@@ -37,24 +52,67 @@ def read_budget(listing: str | Path) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["time_s", *BUDGET_TERMS])
 
 
-def boundary_temperatures(listing: str | Path) -> pd.DataFrame:
-    """The discharge [m3/s, positive into the model] and the temperature [deg C] of the water at every liquid boundary: ``time_s``, ``boundary``, ``discharge``, ``temperature``. The temperature is the flux of heat over the flux of water, so it is that of the water that really passes, from whatever depth."""
-    rows, water, tracer, time = [], {}, None, None
+def _number(text: str) -> float:
+    """A number as the listing prints it."""
+    return float(_EXPONENT.sub(r"E\1", text.strip().upper().replace("D", "E")))
+
+
+def _boundary_fluxes(listing: str | Path, tracer: int) -> list[tuple[int | float, ...]]:
+    """``(time, boundary, discharge, flux of the tracer)`` at every liquid boundary with a flow, from the balances of the listing; the tracers are numbered as TELEMAC numbers them."""
+    rows, water, reading, time = [], {}, None, None
     with open(listing, encoding="utf-8", errors="replace") as fh:
         for line in fh:
             if found := _ITERATION.search(line):
-                time, water, tracer = float(found.group(1)), {}, None
+                time, water, reading = float(found.group(1)), {}, None
             elif "BOUNDARY FLUXES FOR WATER" in line:
-                tracer = False
-            elif "BOUNDARY FLUXES FOR TRACER" in line:
-                tracer = True
-            elif tracer is not None and time is not None and (found := _FLUX.match(line)):
-                number, flux = int(found.group(1)), float(found.group(2).upper().replace("D", "E"))
-                if not tracer:
+                reading = "water"
+            elif found := _TRACER.search(line):
+                reading = "tracer" if int(found.group(1)) == tracer else None
+            elif reading is not None and time is not None and (found := _FLUX.match(line)):
+                number, flux = int(found.group(1)), _number(found.group(2))
+                if reading == "water":
                     water[number] = flux
                 elif abs(water.get(number, 0.0)) > 1e-6:
-                    rows.append((time, number, water[number], flux / water[number]))
+                    rows.append((time, number, water[number], flux))
+            elif line.strip() and not line.startswith(" ") and not _FLUX.match(line):
+                reading = None if reading == "tracer" else reading
+    return rows
+
+
+def boundary_temperatures(listing: str | Path) -> pd.DataFrame:
+    """The discharge [m3/s, positive into the model] and the temperature [deg C] of the water at every liquid boundary: ``time_s``, ``boundary``, ``discharge``, ``temperature``. The temperature is the flux of heat over the flux of water, so it is that of the water that really passes, from whatever depth. It is TELEMAC's tracer 1; GAIA's suspended sediment follows it."""
+    rows = [(t, b, q, flux / q) for t, b, q, flux in _boundary_fluxes(listing, 1)]
     return pd.DataFrame(rows, columns=["time_s", "boundary", "discharge", "temperature"])
+
+
+def boundary_sediment(listing: str | Path, *, tracer: int) -> pd.DataFrame:
+    """The suspended sediment that passes every liquid boundary: ``time_s``, ``boundary``, ``discharge`` [m3/s, positive into the model], ``concentration`` [kg/m3] (the flux of sediment over that of water, so that of the water that really passes) and ``sediment`` [kg/s, positive into the model]. *tracer* is the number TELEMAC gives the class, after the temperature."""
+    rows = [(t, b, q, flux / q, flux) for t, b, q, flux in _boundary_fluxes(listing, tracer)]
+    return pd.DataFrame(rows, columns=["time_s", "boundary", "discharge", "concentration", "sediment"])
+
+
+def read_bed_mass(listing: str | Path) -> pd.DataFrame:
+    """The mass of GAIA's classes in the bed [kg], summed over the classes, at the start (GAIA's initial mass, time 0) and after every balance of the listing: ``time_s``, ``in_bed``. A class is counted once per time, also where the final balance repeats it."""
+    rows, time, masses, number = [], None, {}, None
+    with open(listing, encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            if found := _BED_START.match(line):         # printed once, at time 0
+                masses[int(found.group(1))] = _number(found.group(2))
+            elif found := _ITERATION.search(line):
+                new = float(found.group(1))
+                if new != time:
+                    if masses:                      # before the first iteration: GAIA's initial mass
+                        rows.append((0.0 if time is None else time, sum(masses.values())))
+                    masses = {}
+                time = new
+            elif found := _CLASS.search(line):
+                number = int(found.group(1))
+            elif (found := _BED_MASS.match(line)) and time is not None:
+                masses[number] = _number(found.group(1))
+    if masses:
+        rows.append((time, sum(masses.values())))
+    table = pd.DataFrame(rows, columns=["time_s", "in_bed"])
+    return table.drop_duplicates("time_s", keep="last").reset_index(drop=True)
 
 
 def _node_areas(x, y, triangles) -> np.ndarray:
@@ -94,6 +152,130 @@ def over_depth(cfg) -> tuple[pd.DataFrame, pd.DataFrame, tuple[float, float]]:
     return pd.DataFrame(rows), pd.concat(profiles, ignore_index=True), (float(x[place]), float(y[place]))
 
 
+def turbid_water(cfg, highest: float) -> pd.DataFrame:
+    """Per result of the run: ``suspended`` [kg], the sediment in the water; ``bed_area`` [m2], where the water at the bed is turbid (:data:`TURBID` of the *highest* concentration of the inflow [kg/m3]); ``underflow_area`` [m2], where that turbid water runs below clearer water (it fills less than :data:`PLUNGED` of the depth); and ``plunge_depth`` [m], the shallowest water in which it does so, the depth at which the inflow dives below the water of the lake."""
+    result = selafin.SelafinFile(cfg.model_path(cfg.results3d_unsteady_slf))
+    plan = selafin.read_slf(cfg.model_path(cfg.geometry_slf))
+    x, y = np.asarray(plan["x"], float), np.asarray(plan["y"], float)
+    areas = _node_areas(x, y, np.asarray(plan["ikle"]))
+    level = next(n for n in result.var_names if n.startswith("ELEVATION Z"))
+    sediment = [n for n in result.var_names if "SEDIMENT" in n.upper()]
+    columns = np.arange(x.size)
+    rows = []
+    for k, time in enumerate(result.times):
+        values = result.frame(k, [level, *sediment])
+        z = np.asarray(values[level], float).reshape(result.nplan, -1)
+        c = sum(np.asarray(values[n], float).reshape(result.nplan, -1) for n in sediment)
+        depth = z[-1] - z[0]
+        mass = float((np.diff(z, axis=0) * 0.5 * (c[1:] + c[:-1]) * areas).sum())
+        turbid = (c[0] >= TURBID * highest) & (depth > 0.1)
+        # the top of the turbid water: the first plane above the bed whose concentration is less than half of that at the bed
+        clearer = c < 0.5 * c[0]
+        top = np.where(clearer.any(axis=0), clearer.argmax(axis=0), result.nplan - 1)
+        share = (z[top, columns] - z[0]) / np.maximum(depth, 1e-6)
+        plunged = turbid & (share < PLUNGED)
+        rows.append({"time_s": float(time), "suspended": mass, "bed_area": float(areas[turbid].sum()),
+                     "underflow_area": float(areas[plunged].sum()),
+                     "plunge_depth": float(depth[plunged].min()) if plunged.any() else np.nan})
+    return pd.DataFrame(rows)
+
+
+def _sediment(cfg, listing: Path, names: dict) -> dict | None:
+    """The turbid water of the run: the tables of :data:`TURBID_FOLDER`, its figure and a sentence, None where the run had no suspended sediment."""
+    m = cfg.morphodynamics
+    if not (m.enabled and m.suspended_classes) or listing is None:
+        return None
+    # GAIA's classes are TELEMAC's tracers after the temperature; with several, their sum
+    fluxes = [boundary_sediment(listing, tracer=2 + k) for k in range(m.suspended_classes)]
+    outlets = fluxes[0].copy()
+    for other in fluxes[1:]:
+        outlets["sediment"] += other["sediment"].to_numpy()
+        outlets["concentration"] += other["concentration"].to_numpy()
+    if outlets.empty:
+        return None
+    outlets["boundary"] = outlets["boundary"].map(lambda k: names.get(k, str(k)))
+    entering = outlets[outlets["discharge"] > 0.0]
+    highest = float(entering["concentration"].max()) if not entering.empty else 0.0
+    if highest <= 0.0:
+        return None
+    folder = Path(cfg.postprocessing_dir) / TURBID_FOLDER
+    folder.mkdir(parents=True, exist_ok=True)
+    outlets.to_csv(folder / "outlets.csv", index=False, float_format="%.6g")
+    water = turbid_water(cfg, highest)
+    bed = read_bed_mass(listing)
+    if not bed.empty:
+        water = pd.merge_asof(water.sort_values("time_s"), bed.sort_values("time_s"), on="time_s",
+                              direction="nearest")
+    water.to_csv(folder / "turbid-water.csv", index=False, float_format="%.6g")
+    passed = _passed(outlets, float(water["time_s"].iloc[-1]))
+    entered = sum(v for v in passed.values() if v > 0.0)
+    left = {name: -v for name, v in passed.items() if v < 0.0}
+    settled = float(water["in_bed"].iloc[-1] - water["in_bed"].iloc[0]) if "in_bed" in water else np.nan
+    stored = float(water["suspended"].iloc[-1] - water["suspended"].iloc[0])
+    figure = plot_turbid(folder / "turbid-water.png", outlets, water)
+    summary = (f"turbid water: {entered / 1000.0:.1f} t of sediment entered, "
+               + ", ".join(f"{v / 1000.0:.1f} t left through {k}" for k, v in left.items())
+               + (f", {settled / 1000.0:.1f} t settled in the lake ({100.0 * settled / entered:.0f} %)"
+                  if entered > 0.0 and np.isfinite(settled) else "")
+               + f", {water['suspended'].iloc[-1] / 1000.0:.1f} t still in the water at the end")
+    if entered > 0.0 and np.isfinite(settled):
+        gap = entered - sum(left.values()) - settled - stored
+        summary += f" (the balance closes within {100.0 * abs(gap) / entered:.1f} %)"
+    arrivals = []
+    for name, part in outlets[outlets["discharge"] < 0.0].groupby("boundary", sort=False):
+        reached = part[part["concentration"] >= 0.1 * highest]
+        if not reached.empty:
+            arrivals.append(f"{name} after {reached['time_s'].iloc[0] / 60.0:.0f} min")
+    if arrivals:
+        summary += "; it reached " + ", ".join(arrivals)
+    deepest = water["plunge_depth"].dropna()
+    if not deepest.empty:
+        summary += f"; it dove below the water of the lake where {deepest.iloc[-1]:.2f} m deep"
+    return {"folder": folder, "table": water, "outlets": outlets, "figure": figure, "summary": summary}
+
+
+def _passed(outlets: pd.DataFrame, end: float) -> dict[str, float]:
+    """The sediment [kg] that passed every line from the start to *end*, positive into the model. The listing has the fluxes only at its printouts; before the first one each line keeps its first flux."""
+    integrate = getattr(np, "trapezoid", None) or np.trapz      # numpy 1 has only the old name
+    passed = {}
+    for name, part in outlets.groupby("boundary", sort=False):
+        part = part[part["time_s"] <= end + 1e-6]
+        if part.empty:
+            continue
+        times = np.concatenate([[0.0], part["time_s"].to_numpy()])
+        fluxes = np.concatenate([[part["sediment"].iloc[0]], part["sediment"].to_numpy()])
+        passed[name] = float(integrate(fluxes, times))
+    return passed
+
+
+def plot_turbid(path: str | Path, outlets: pd.DataFrame, water: pd.DataFrame) -> Path:
+    """The concentration of the water at every liquid boundary over time, and below it the sediment in the water and in the bed of the lake."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig, (top, below) = plt.subplots(2, 1, figsize=(7.2, 5.6), sharex=True, layout="constrained")
+    for k, (name, part) in enumerate(outlets.groupby("boundary", sort=False)):
+        kind = "entering at" if (part["discharge"] > 0.0).all() else "at"
+        top.plot(part["time_s"] / 3600.0, part["concentration"], color="0.25", lw=1.6,
+                 ls=("-", "--", ":", "-.")[k % 4], label=f"water {kind} {name}")
+    top.set_ylabel("suspended sediment [kg/m³]")
+    top.legend(frameon=False, fontsize=8)
+    hours = water["time_s"] / 3600.0
+    below.plot(hours, water["suspended"] / 1000.0, color="#1f5f8b", lw=2.0, label="in the water")
+    if "in_bed" in water:
+        below.plot(hours, water["in_bed"] / 1000.0, color="#a1234f", lw=2.0, label="in the bed")
+    below.set_xlabel("hours after the start")
+    below.set_ylabel("sediment [t]")
+    below.legend(frameon=False, fontsize=8)
+    for ax in (top, below):
+        ax.spines[["top", "right"]].set_visible(False)
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    return Path(path)
+
+
 def evaluate(cfg, cas_name: str) -> dict:
     """Write ``layers.csv``, ``profiles.csv``, ``outlets.csv``, ``heat-budget.csv`` and ``layers.png`` of the run of *cas_name* to ``postprocessing/temperature-layers/``."""
     from axqua.solvers.telemac import unsteady
@@ -105,9 +287,9 @@ def evaluate(cfg, cas_name: str) -> dict:
     profiles.to_csv(folder / "profiles.csv", index=False, float_format="%.4f")
     outlets = pd.DataFrame(columns=["time_s", "boundary", "discharge", "temperature"])
     listing = sortie.latest_sortie(cfg.model_dir, cas_name)
+    names = {b.index: b.name or f"{b.kind} {b.index}" for b in unsteady._load_liquids(cfg)}
     if listing is not None:
         outlets = boundary_temperatures(listing)
-        names = {b.index: b.name or f"{b.kind} {b.index}" for b in unsteady._load_liquids(cfg)}
         outlets["boundary"] = outlets["boundary"].map(lambda k: names.get(k, str(k)))
         outlets.to_csv(folder / "outlets.csv", index=False, float_format="%.4f")
         budget = read_budget(listing)
@@ -120,7 +302,12 @@ def evaluate(cfg, cas_name: str) -> dict:
     if np.isfinite(last["boundary_elevation"]):
         summary += f", boundary between the layers at {last['boundary_elevation']:.1f} m"
     log.info("%s -> %s", summary, folder)
-    return {"folder": folder, "table": table, "outlets": outlets, "figure": figure, "summary": summary}
+    found = {"folder": folder, "table": table, "outlets": outlets, "figure": figure, "summary": summary}
+    turbid = _sediment(cfg, listing, names)
+    if turbid is not None:
+        log.info("%s -> %s", turbid["summary"], turbid["folder"])
+        found["turbid"] = turbid
+    return found
 
 
 def plot(path: str | Path, table: pd.DataFrame, profiles: pd.DataFrame, outlets: pd.DataFrame) -> Path:

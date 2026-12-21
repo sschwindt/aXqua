@@ -327,7 +327,7 @@ class TelemacBackend(BaseBackend):
 
     @staticmethod
     def _evaluate_layers(cfg, cas_name: str, ctx: Any) -> None:
-        """Write the temperatures over the depth and at the outlets; a failure is a warning, never a failed run."""
+        """Write the temperatures over the depth and at the outlets, and where the inflow brings fine sediment what the turbid water did; a failure is a warning, never a failed run."""
         from axqua.solvers.telemac import layers_results
 
         try:
@@ -335,9 +335,14 @@ class TelemacBackend(BaseBackend):
         except Exception as exc:  # noqa: BLE001 - the simulation itself is fine
             log.warning("the layers of different temperature were not evaluated: %s", exc)
             return
-        if ctx is not None:
-            for path in sorted(found["folder"].iterdir()):
-                ctx.record(f"Temperature layers - {path.name}", path,
+        if ctx is None:
+            return
+        for path in sorted(found["folder"].iterdir()):
+            ctx.record(f"Temperature layers - {path.name}", path,
+                       kind="table" if path.suffix == ".csv" else "file")
+        if "turbid" in found:
+            for path in sorted(found["turbid"]["folder"].iterdir()):
+                ctx.record(f"Turbid water - {path.name}", path,
                            kind="table" if path.suffix == ".csv" else "file")
 
     def _launch(self, cfg, *, ctx: Any, cas_file: str, ncsize: int | None,

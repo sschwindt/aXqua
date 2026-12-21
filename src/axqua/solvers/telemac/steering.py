@@ -1853,6 +1853,14 @@ def write_hotstart_cas(cfg: Config, duration: float,
 _GAIA_DEFAULT_PRINTOUTS = "'U,V,S,H,B,E,TOB,M'"
 
 
+def _gaia_printouts(m) -> str:
+    """GAIA's results of a case that names none: :data:`_GAIA_DEFAULT_PRINTOUTS`, and the mass of every cohesive class in the uppermost layer of the bed [kg/m2] (``1M<n>``, the classes of mud numbered on their own), which is what a turbidity current leaves in a reservoir."""
+    muds = sum(1 for c in m.classes if m.class_type(c) == "CO")
+    if not muds:
+        return _GAIA_DEFAULT_PRINTOUTS
+    return _GAIA_DEFAULT_PRINTOUTS[:-1] + "".join(f",1M{k}" for k in range(1, muds + 1)) + "'"
+
+
 def _fractions(classes) -> list[str]:
     """CLASSES INITIAL FRACTION, one value per class, summing to 1 within GAIA's 1e-8 (``lecdon_gaia.f`` stops otherwise): normalized and rounded to 10 decimals, the largest class taking the rounded remainder, so that a class of fraction 0 stays 0. Fractions that are no composition raise (:func:`axqua.config.class_fractions`, which the case check asks too)."""
     values = class_fractions(classes)
@@ -2026,7 +2034,7 @@ def gaia_cas_lines(cfg: Config, *, start_file: str | None = None,
         f"GEOMETRY FILE : {cfg.geometry_slf}",
         f"BOUNDARY CONDITIONS FILE : {cfg.boundary_cli}",
         f"RESULTS FILE : {m.gaia_results_base}.slf",
-        f"VARIABLES FOR GRAPHIC PRINTOUTS : {m.graphic_printouts or _GAIA_DEFAULT_PRINTOUTS}",
+        f"VARIABLES FOR GRAPHIC PRINTOUTS : {m.graphic_printouts or _gaia_printouts(m)}",
         f"MASS-BALANCE : {'YES' if m.mass_balance else 'NO'}",
         f"MORPHOLOGICAL FACTOR : {m.morphological_factor:g}",
         "/",
@@ -2037,6 +2045,15 @@ def gaia_cas_lines(cfg: Config, *, start_file: str | None = None,
         *_keyword("CLASSES SHIELDS PARAMETERS", shields),
         *(_keyword("CLASSES INITIAL FRACTION", _fractions(classes))
           if m.fractions() is not None else []),
+        # a class without a value of its own: -9 has GAIA compute it from the diameter, 1000 lets mud settle everywhere
+        *(_keyword("CLASSES SETTLING VELOCITIES",
+                   [f"{float(c['settling_velocity']):g}" if c.get("settling_velocity") is not None
+                    else "-9" for c in classes])
+          if any(c.get("settling_velocity") is not None for c in classes) else []),
+        *(_keyword("CLASSES CRITICAL SHEAR STRESS FOR MUD DEPOSITION",
+                   [f"{float(c['deposition_shear']):g}" if c.get("deposition_shear") is not None
+                    else "1000" for c in classes])
+          if any(c.get("deposition_shear") is not None for c in classes) else []),
         "/",
         "/ TRANSPORT MODES",
         f"BED LOAD FOR ALL SANDS : {'YES' if m.bedload else 'NO'}",

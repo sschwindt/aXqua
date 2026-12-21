@@ -295,6 +295,16 @@ LAYER_TURBULENCE = (1, 2, "constant horizontal viscosity; mixing length over the
 LAYER_MIXING = ["COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES : 0.01",
                 "COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACERS : 1.E-4",
                 "DAMPING FUNCTION : 3"]
+#: The model of a run with layers whose inflow brings fine sediment, and why. Checked in the flume of TELEMAC's example ``turbidity-t3d`` (2 m3/s with 50 kg/m3 into a reservoir 1.5 m deep, 17 planes): with k-epsilon the inflow dives below the clear water 739 m from the inflow, 0.97 m deep, after 40 min, and the water at the surface flows back toward that place at 0.08 to 0.13 m/s, as in a reservoir; with the mixing length it dives 815 m from the inflow, 1.12 m deep, and the whole depth flows toward the dam (theory 580 to 656 m, 0.66 to 0.81 m deep; the example's own documentation 700 m). At rest, k-epsilon spreads the boundary between two layers of temperature 1.7 times as fast (1.3e-5 against 7.6e-6 m2/s), so a run without fine sediment keeps :data:`LAYER_TURBULENCE`.
+TURBID_TURBULENCE = (3, 3, "k-epsilon in both directions: turbid water that flows along the bed makes "
+                           "its own turbulence at its upper edge, which a mixing length over the "
+                           "depth does not see")
+
+
+def _layer_printouts(cfg: Config, gaia_cas: str | None) -> str:
+    """The rest of the 3D printouts of a run with layers: the temperature, GAIA's suspended classes (the tracers after it) and the density relative to the clear water."""
+    suspended = cfg.morphodynamics.suspended_classes if (cfg.morphodynamics.enabled and gaia_cas) else 0
+    return "".join(f",TA{k}" for k in range(1, 2 + suspended)) + ",RHO'"
 
 
 def build_3d_cas(cfg: Config, results_2d: str | Path | None = None,
@@ -384,7 +394,7 @@ def build_3d_cas(cfg: Config, results_2d: str | Path | None = None,
     dt_reason = (f"dt = {TARGET_COURANT:g} * min(dx={vd.dx:.2f}, dz={vd.dz:.2f}) / "
                  f"u~{u_char:.2f} m/s")
     if layers is not None:
-        h_turb, v_turb, turb_reason = LAYER_TURBULENCE
+        h_turb, v_turb, turb_reason = TURBID_TURBULENCE if layers.turbid else LAYER_TURBULENCE
         dt, dt_reason = layers.time_step, layers.reason
 
     # duration: for an unsteady run, span the supplied hydrograph *duration* (3D has
@@ -486,7 +496,7 @@ def build_3d_cas(cfg: Config, results_2d: str | Path | None = None,
         *hotstart_lines,
         "VARIABLES FOR 2D GRAPHIC PRINTOUTS : 'U,V,H,S,B,F'",
         "VARIABLES FOR 3D GRAPHIC PRINTOUTS : 'Z,U,V,W,NUX,NUZ"
-        + (",TA1'" if layers is not None else "'"),
+        + (_layer_printouts(cfg, gaia_cas) if layers is not None else "'"),
         "/",
         *(["/ VERTICAL MESH (sigma planes: equal slices of the local depth; the",
            f"/ level count targets dz ~ dx/{TARGET_ASPECT:g} with dx/dz <= {MAX_ASPECT:g})"]
@@ -549,7 +559,8 @@ def build_3d_cas(cfg: Config, results_2d: str | Path | None = None,
         f"HORIZONTAL TURBULENCE MODEL : {h_turb}",
         f"VERTICAL TURBULENCE MODEL : {v_turb}",
         *(["MIXING LENGTH MODEL : 3"] if v_turb == 2 else []),
-        *(LAYER_MIXING if layers is not None else []),
+        *([line for line in LAYER_MIXING if v_turb == 2 or not line.startswith("DAMPING")]
+          if layers is not None else []),
         "/",
         "/ FRICTION (the per-node BOTTOM FRICTION of the geometry file holds the ks of",
         "/ each roughness zone and takes precedence; this coefficient is the fallback)",

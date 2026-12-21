@@ -244,7 +244,42 @@ The job writes the steering file ``unsteady3d.cas`` from the case settings and r
 
 .. note::
 
-   Sediment, the exchange with a porous body and the exchange of heat with the bed are not yet available together with the layers.
+   The exchange with a porous body and the exchange of heat with the bed are not yet available together with the layers.
+
+.. _hydraulics-turbid-water:
+
+**Turbid water in a lake or a reservoir.** During a flood, a river brings fine sediment into a lake. Turbid water is heavier than clear water of the same temperature: 5 kg/m³ of silt make it about 3 kg/m³ heavier, as much as a difference of 20 °C in temperature. Where the lake becomes deep enough, the turbid water dives below the clear water (the plunge point) and flows along the bed toward the dam as a turbidity current. There it settles, or leaves through an outlet. The simulation of the layers computes this when the case also has sediment transport with GAIA (:ref:`help-morphodynamics-telemac`). The steps add to those above:
+
+#. On the page *Morphodynamic simulation* of the case settings, switch on sediment transport (``morphodynamics.enabled``) with one cohesive class for the fine sediment (``type: CO``). ``bedload`` and ``suspended_load`` are for sand and stay off.
+#. Give the class its settling velocity (``settling_velocity``), for example from a settling column, and the bed shear stress below which it settles (``deposition_shear``, for example 0.1 N/m²). A bed without fine sediment at the start has ``layer_thickness: 0``.
+#. Add the concentration of the inflow to the inflow table, in a column whose name holds its unit, for example ``SSC [kg/m3]`` (:ref:`help-morphodynamics-telemac`).
+
+.. code-block:: yaml
+
+   morphodynamics:
+     enabled: true
+     bedload: false
+     suspended_load: false
+     sediment_classes:
+       - {diameter: 0.00001, density: 2650, type: CO, settling_velocity: 0.0001, deposition_shear: 0.1}
+     layer_thickness: 0.0
+
+The lake starts with clear water. TELEMAC-3D computes the turbulence with the k-epsilon model in this case, and the time step accounts for the speed of the turbid water along the bed, which is larger than that of the waves between layers of different temperature. The 3D result contains the concentration (``COH SEDIMENT1``) and the density of the water relative to clear water on every plane, and the result of GAIA the mass of fine sediment on the bed per square meter (``LAY1MASS MUD1``). The folder ``axqua-case/postprocessing/turbid-water/`` contains the evaluation:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - File
+     - Content
+   * - ``turbid-water.png``
+     - The concentration of the water at every inflow and outflow line over time, and below it the sediment in the water and on the bed of the lake.
+   * - ``turbid-water.csv``
+     - For every saved time: the sediment in the water and on the bed [kg], the area where the water at the bed is turbid (at least half of the highest concentration of the inflow), the area where this turbid water flows below clearer water, and the smallest depth in which it does so, which is the depth at the plunge point.
+   * - ``outlets.csv``
+     - Discharge, concentration and sediment flux of the water at every inflow and outflow line.
+
+The log of the job states how much sediment entered the lake, how much left through each outlet, settled and stayed in the water, how well these four numbers add up, and when the turbid water reached each outlet. The choice of the turbulence model and its check are described in :ref:`the page of the engine <engines-telemac-turbid-water>`.
 
 .. _help-hydraulics-openfoam:
 
