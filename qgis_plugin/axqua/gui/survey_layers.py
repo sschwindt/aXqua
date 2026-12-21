@@ -21,7 +21,8 @@ WALKABLE_COLOR = "#7d9a55"
 TRANSECT_COLOR = "#0a6b2d"
 WATER_COLORS = {"slow, shallow": "#f6d9a3", "slow, deep": "#d99a2b", "fast, shallow": "#b4d3ee", "fast, deep": "#3f7fbf"}
 #: Marker and fill of the places of the sediment survey by what is determined there.
-SEDIMENT_MARKERS = {"grain size": ("circle", "#ffffff"), "fine sediment": ("triangle", "#c98b4b"), "elevation": ("square", "#1f1f1f")}
+SEDIMENT_MARKERS = {"grain size": ("circle", "#ffffff"), "fine sediment": ("triangle", "#c98b4b"), "elevation": ("square", "#1f1f1f"),
+                    "sediment trap": ("square", "#c98b4b"), "turbidity": ("triangle", "#8fb8de")}       # the last two in a lake
 #: The temperature points of a lake by method (`axqua/survey/lake.py`): the shape on the map and the name in the legend, as on the map of the plan.
 LAKE_MARKERS = {"chain": ("square", "thermistor chain, anchored on the bed"), "profile": ("circle", "profile from the boat, with the Secchi depth"), "logger": ("triangle", "logger in an inflow")}
 DEPTH_MARKERS = {1: ("circle", "one depth"), 2: ("triangle", "two depths"), 3: ("square", "three depths")}

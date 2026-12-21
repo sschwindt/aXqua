@@ -116,8 +116,10 @@ def plan_lake_temperature(flow: FlowField, settings: SurveySettings, access, *, 
             warnings.append(f"the boat reaches no water at least {o.min_depth:g} m deep away from the inflows and outflows: no chain is placed")
     if t.outflow_chains:
         found = _outflow_sites(flow, on_water, o.min_depth)
-        add(found, CHAIN, OUTFLOW)
         outflows = sum(s["discharge"] < 0 for s in flow.open_sections())
+        near = OUTFLOW_NODES * flow.edge_length            # a chain this close already shows what the outflow draws, as at the dam of a reservoir
+        served = [n for n in found if any(np.hypot(flow.x[n] - flow.x[c], flow.y[n] - flow.y[c]) < near for c in nodes)]
+        add([n for n in found if n not in served], CHAIN, OUTFLOW)
         if len(found) < outflows:
             warnings.append(f"{outflows - len(found)} outflow{'s' if outflows - len(found) > 1 else ''} cannot be reached by the boat in water at least {o.min_depth:g} m deep: fix its chain from the dam or the bank")
     if t.casts > 0:

@@ -15,7 +15,7 @@ from xml.sax.saxutils import escape
 
 from axqua.survey.conditions import GUST_LIMIT_DRONE
 from axqua.survey.schedule import fmt_duration
-from axqua.survey.settings import KIND_TITLES, SurveySettings
+from axqua.survey.settings import SurveySettings, plan_title
 from axqua.survey.surface import MIN_PROFILES
 
 #: The text width of the page [cm]: A4 with margins of 1.27 cm.
@@ -695,7 +695,48 @@ def _temperature(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
     ], level)
 
 
+def _lake_sediment(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
+    from axqua.survey.lake import DEEPEST
+    from axqua.survey.lakebed import IHO_ORDERS, TRAP
+
+    s, settings = plan.get("summary") or {}, context["settings"]
+    b, o = settings.sediment, settings.boat
+    rows = plan.get("points") or []
+    traps = [row for row in rows if row["what"] == TRAP]
+    where = {DEEPEST: "at the deepest point", "inflow of the model": "in front of an inflow"}
+    second, order = s.get("second_survey"), s.get("survey_order") or b.survey_order
+    a, slope = IHO_ORDERS.get(order, (0.0, 0.0))
+    _facts(sheet, [
+        ("Bed", f"{_count(s.get('grain_samples', 0), 'grab sample')} from the boat" if s.get("grain_samples") else ""),
+        ("Traps", "; ".join(f"{row['label']} {where.get(row['role'], 'in deep water')}, {_g(row['depth'], 1)} m" for row in traps)),
+        ("Turbidity", f"{_count(s.get('turbidity_points', 0), 'logger')} ({s.get('inflows', 0)} in inflows, {s.get('outflows', 0)} in outflows), {_count(s.get('water_samples', 0), 'water sample')}" if s.get("turbidity_points") else ""),
+        ("Second survey", {"points": f"{_count(s.get('elevation_points', 0), 'depth')} sounded again", "dem": "a second bathymetry", "fines": "the grab samples again at the same places", "none": "none"}.get(second, "")),
+        ("Detectable", f"changes of the bed larger than {_g(s['detectable'])} m where the lake is {_g(s.get('median_depth', 0), 1)} m deep, {_g(s.get('detectable_deepest', 0))} m at the deepest point" if s.get("detectable") else ""),
+        ("Time", _period(s)),
+        ("On the water", f"{fmt_duration(s.get('cruise_minutes', 0))} over {_g(float(s.get('cruise_length') or 0) / 1000.0)} km at {_g(o.cruise_speed)} km/h" if s.get("cruise_length") else ""),
+    ])
+    _timetable(sheet, "boat", plan, level)
+    _daylight(sheet, plan, context)
+    _network(sheet, context, "The position of every place is recorded with the GNSS receiver of the boat.")
+    sheet.heading("Assumptions")
+    sheet.para(f"The grab samples are spread over the position and the depth of the bed that the boat reaches and over the roughness zones; the first trap stands at the deepest point, the next in front of each inflow. "
+               f"A grab sample takes {_g(b.grab_minutes)} min, anchoring a trap {_g(b.trap_minutes)} min, a turbidity logger with {b.water_samples} water samples {_g(b.turbidity_minutes)} min; launching the boat takes {_g(o.launch_minutes)} min every day. "
+               f"A sounding of IHO order {order} is uncertain by up to sqrt({a:g}² + ({slope:g} d)²) m at 95 % in water d m deep (IHO S-44 Edition 6.0.0), and the difference of two by sqrt(2) times that. {_breaks(settings)}")
+    sheet.para("the concentration of fine sediment in every inflow over the whole period, from its turbidity logger and the water samples beside it (the relation holds only for that site, Rasmussen et al. 2009), and the discharge; "
+               "the grain sizes of the suspended sediment (from the water samples) and of the bed (from the grab samples), and the dry density of the deposit, from a sample of known volume; the trapped mass, the area of the trap opening and the days in the water; a second period for the validation.", "The model also needs:")
+    _warnings(sheet, plan, level)
+    _hints(sheet, [
+        "Lower the grab slowly over the last meters, so that its pressure wave does not blow away the soft top of the bed; note the color, smell and layers before bagging the sample.",
+        "Anchor each trap on the bed with a buoy under water and mark it with a surface buoy; its opening stays above the bed so that mud stirred up from the bed does not fill it (Bloesch and Burns 1980 on shape and placement). Note the day it was set and the day it is emptied.",
+        "Take the water samples beside each turbidity logger at low and at high discharge, and sample the outflow as well: what leaves the lake shows how much of the inflowing sediment it keeps.",
+        ("Check the echo sounder every day against a known depth, and note the water level at the outflow: the bed elevation is the water level minus the depth. Use the same sound velocity, draft and reference in both surveys." if second in ("points", "dem") else ""),
+        "Wear life jackets, check the forecast for wind and thunderstorms, and tell somebody on land the plan of the day.",
+    ], level)
+
+
 def _sediment(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
+    if (plan.get("summary") or {}).get("lake"):
+        return _lake_sediment(sheet, plan, context, level)
     s, settings = plan.get("summary") or {}, context["settings"]
     b = settings.sediment
     second, checks = s.get("second_survey"), s.get("control_points", 0)
@@ -746,7 +787,7 @@ def build(kind: str, plan: dict, context: dict, level: int = 0) -> Sheet:
     where = [context.get("case") or "", conditions.get("date") or "no survey day set"]
     if conditions.get("lat") is not None:
         where.append(f"{abs(conditions['lat']):.4f}° {'N' if conditions['lat'] >= 0 else 'S'}, {abs(conditions['lon']):.4f}° {'E' if conditions['lon'] >= 0 else 'W'}")
-    sheet.title(f"Survey plan: {KIND_TITLES[kind]}", ", ".join(w for w in where if w))
+    sheet.title(f"Survey plan: {plan_title(kind, plan)}", ", ".join(w for w in where if w))
     _WRITERS[kind](sheet, plan, context, level)
     _foot(sheet, kind, context, level)
     return sheet
@@ -760,7 +801,7 @@ def write_factsheet(path: Path, kind: str, plan: dict, context: dict) -> dict:
         sheet = build(kind, plan, context, level)
         if sheet.units <= PAGE_UNITS:
             break
-    sheet.save(path, f"Survey plan: {KIND_TITLES[kind]}")
+    sheet.save(path, f"Survey plan: {plan_title(kind, plan)}")
     return {"path": str(path), "level": level, "units": round(sheet.units, 1), "fits": sheet.units <= PAGE_LINES}
 
 

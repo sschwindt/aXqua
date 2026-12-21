@@ -1270,3 +1270,84 @@ def test_an_inflow_too_shallow_for_the_boat_is_reached_by_wading():
     logger = next(row for row in plan["points"] if row["method"] == LOGGER)
     assert logger["reach"] == "wading, or from the bank" and logger["start"] == "" and logger["order"] == 0
     assert any("too shallow for the boat" in text for text in plan["warnings"])
+
+
+# --------------------------------------------------------------------------- #
+# the sediment of a lake
+# --------------------------------------------------------------------------- #
+
+
+def test_two_soundings_show_a_change_only_beyond_their_uncertainty_after_iho_s44():
+    from axqua.survey.lakebed import detectable_change, tvu
+
+    assert float(tvu("special", 0.0)) == pytest.approx(0.25) and float(tvu("1a", 0.0)) == pytest.approx(0.5)
+    assert float(tvu("special", 10.0)) == pytest.approx(np.hypot(0.25, 0.075))                  # sqrt(a^2 + (b d)^2), Table 1 of Edition 6.0.0
+    assert float(tvu("2", 20.0)) == pytest.approx(np.hypot(1.0, 0.46))
+    assert float(detectable_change("special", 5.0)) == pytest.approx(np.sqrt(2.0) * np.hypot(0.25, 0.0375))
+    assert float(detectable_change("exclusive", 5.0)) < float(detectable_change("special", 5.0)) < float(detectable_change("1a", 5.0)) < float(detectable_change("2", 5.0))
+
+
+def test_a_lake_gets_grab_samples_traps_and_the_turbidity_of_its_inflow_and_outflow():
+    from axqua.survey.factsheet import timetable_rows
+    from axqua.survey.lakebed import TRAP, TURBIDITY, plan_lake_sediment
+    from axqua.survey.sediment import ELEVATION, GRAINS
+
+    flow = survey_case.lake_flow()
+    s = SurveySettings.from_dict({"kinds": ["sediment"], "sediment": {"samples": 8, "traps": 3, "elevation_points": 6}, "time": {"start": "08:00"}})
+    plan = plan_lake_sediment(flow, s, survey_case.SLIPWAY)
+    rows = plan["points"]
+    traps = [row for row in rows if row["what"] == TRAP]
+    assert len(traps) == 3 and traps[0]["label"].startswith("S")
+    deepest = next(row for row in traps if row["role"] == "deepest point")
+    assert deepest["depth"] == pytest.approx(float(flow.depth.max()), abs=0.05)
+    front = next(row for row in traps if row["role"] == INFLOW)
+    assert front["x"] < survey_case.X0 + 100.0                                                      # in front of the inflow, at x = 0
+    turbidity = {row["role"] for row in rows if row["what"] == TURBIDITY}
+    assert turbidity == {INFLOW, OUTFLOW}
+    assert sum(row["what"] == GRAINS for row in rows) == 8 and sum(row["what"] == ELEVATION for row in rows) == 6
+    assert all(row["reach"] == "boat" and row["start"] and row["current"] == "lake" for row in rows)
+    summary = plan["summary"]
+    assert summary["lake"] and summary["water_samples"] == 3 * 2 and summary["detectable"] == pytest.approx(np.sqrt(2.0) * np.hypot(0.25, 0.0075 * summary["median_depth"]), abs=2e-3)
+    assert any("show a change of the bed only from" in text for text in plan["warnings"])        # 0.1 m cannot be seen by soundings
+    assert all(leg["survey"] == "sediment" for leg in plan["route"])
+    steps = [step for _, step in timetable_rows("boat", plan, condensed=True)]
+    assert steps[1].startswith("Launch the boat and check the echo sounder") and any("traps" in step or "trap " in step for step in steps)
+
+
+def test_the_second_survey_of_a_lake_decides_what_is_sounded_again():
+    from axqua.survey.lakebed import plan_lake_sediment
+    from axqua.survey.sediment import ELEVATION
+
+    flow = survey_case.lake_flow()
+    fines = plan_lake_sediment(flow, SurveySettings.from_dict({"kinds": ["sediment"], "sediment": {"second_survey": "fines"}}), survey_case.SLIPWAY)
+    assert not any(row["what"] == ELEVATION for row in fines["points"]) and fines["summary"]["detectable"] is None
+    assert not any("show a change of the bed" in text for text in fines["warnings"])
+    none = plan_lake_sediment(flow, SurveySettings.from_dict({"kinds": ["sediment"], "sediment": {"second_survey": "none"}}), survey_case.SLIPWAY)
+    assert any("compared only with the sediment traps" in text for text in none["warnings"])
+    bad = SurveySettings.from_dict({"kinds": ["sediment"], "sediment": {"survey_order": "3"}})
+    assert any("IHO S-44" in text for text in bad.problems())
+
+
+def test_a_chain_at_the_deepest_point_in_front_of_the_dam_serves_the_outflow_too():
+    flow = survey_case.lake_flow()
+    x = flow.x - survey_case.X0
+    flow.depth = np.where((x > 470.0) & (x < 560.0) & flow.wet, flow.depth + 6.0, flow.depth)      # the deepest water lies in front of the outflow, as at a dam
+    s = SurveySettings.from_dict({"kinds": ["temperature"], "temperature": {"chains": 1, "casts": 2}, "time": {"start": "08:00"}})
+    plan = plan_lake_temperature(flow, s, survey_case.SLIPWAY)
+    chains = [row for row in plan["points"] if row["method"] == CHAIN]
+    assert [row["role"] for row in chains] == [DEEPEST] and chains[0]["x"] - survey_case.X0 > 450.0
+    assert not any("outflow" in text for text in plan["warnings"])
+
+
+def test_the_trap_in_front_of_an_inflow_goes_to_the_largest_inflow_first():
+    from axqua.survey.lakebed import _inflow_fronts
+
+    flow = survey_case.lake_flow()
+    allowed = flow.wet & (flow.depth > 0.5)
+    sections = flow.open_sections()
+    big = next(s for s in sections if s["discharge"] > 0)
+    small = {"nodes": next(s for s in sections if s["discharge"] < 0)["nodes"], "discharge": 0.1 * big["discharge"]}     # a small inflow at the eastern end
+    flow.open_sections = lambda: [small, big]                       # listed before the large one
+    fronts = _inflow_fronts(flow, allowed)
+    assert len(fronts) == 2
+    assert flow.x[fronts[0]] - survey_case.X0 < 100.0 and flow.x[fronts[1]] - survey_case.X0 > 500.0      # the large inflow at x = 0 first

@@ -12,7 +12,7 @@ import numpy as np
 
 from axqua.survey.field import FlowField, SurveyError
 from axqua.survey.sediment import CHECKED, COUNT, ELEVATION, FINES, GRAINS, PHOTO
-from axqua.survey.settings import KIND_TITLES
+from axqua.survey.settings import plan_title
 from axqua.survey.temperature import REACH
 
 GPKG_NAME = "survey-plan.gpkg"
@@ -260,6 +260,12 @@ SEDIMENT_MARKERS = {
     ELEVATION: (".", 6, INK, "Elevation (DGPS)"),
 }
 DEPTH_MARKERS = {1: ("o", "one depth"), 2: ("^", "two depths"), 3: ("s", "three depths")}
+#: The places of a survey by boat in a lake, per kind: the key of a point row and, per value, marker, size, fill and legend text.
+LAKE_MARKERS = {
+    "temperature": ("method", {"chain": ("s", 8, HALO, "Thermistor chain, anchored on the bed"), "profile": ("o", 6, HALO, "Profile from the boat, with the Secchi depth"), "logger": ("^", 8, HALO, "Logger in an inflow")}),
+    "sediment": ("what", {"sediment trap": ("s", 8, "#c98b4b", "Sediment trap, anchored on the bed"), GRAINS: ("X", 8, HALO, "Grab sample of the bed"),
+                          "turbidity": ("^", 8, "#8fb8de", "Turbidity logger and water samples"), ELEVATION: (".", 6, INK, "Depth sounded again in the second survey")}),
+}
 #: The color of a transect of the boat across an inflow or an outflow.
 TRANSECT = "#0a6b2d"
 
@@ -347,8 +353,8 @@ def draw_map(flow: FlowField, kind: str, plan: dict, path: Path, *, access: dict
             """A marker beside ``(x, y)``, so that it does not hide the point it belongs to."""
             ax.plot(x, y, marker, transform=offset_copy(ax.transData, fig=fig, x=-8, y=8, units="points"), zorder=8, **style)
 
-        def label(x, y, text, *, color=INK, dx=5, dy=5, size=7, weight="normal"):
-            ax.annotate(str(text), (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=size, color=color, fontweight=weight, path_effects=halo, zorder=9)
+        def label(x, y, text, *, color=INK, dx=5, dy=5, size=7, weight="normal", ha="left"):
+            ax.annotate(str(text), (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=size, color=color, fontweight=weight, path_effects=halo, zorder=9, ha=ha)
 
         if kind == "ground":
             surveyors = sorted({p["number"] for p in plan.get("paths", []) if p["who"] == "surveyor"}) or [1]
@@ -434,21 +440,22 @@ def draw_map(flow: FlowField, kind: str, plan: dict, path: Path, *, access: dict
             if plan.get("launch") is not None:
                 ax.plot(*plan["launch"], "D", markersize=10, markerfacecolor=HALO, markeredgecolor=INK, markeredgewidth=1.4, zorder=8)
                 label(*plan["launch"], "Access (slipway)", weight="bold", dx=7, dy=-10)
-                handles.append(Line2D([], [], marker="D", linestyle="", markerfacecolor=HALO, markeredgecolor=INK, markersize=8, label="Access point (slipway)"))
-        elif kind == "temperature" and (plan.get("summary") or {}).get("lake"):
-            from axqua.survey.lake import CHAIN, LOGGER
-
+                handles.append(Line2D([], [], marker="D", linestyle="", markerfacecolor=HALO, markeredgecolor=INK, markersize=8, label="Slipway"))
+        elif kind in LAKE_MARKERS and (plan.get("summary") or {}).get("lake"):        # a lake: everything from the boat
+            key, shapes = LAKE_MARKERS[kind]
             for leg in plan.get("route", []):
                 arrow_line(leg["coords"], WHO[5], width=1.0, style="-" if leg["kind"] == "cruise" else (0, (1, 1.5)), z=4)
-            shapes = {CHAIN: ("s", 8), LOGGER: ("^", 8)}
-            for row in plan.get("points", []):
-                marker, big = shapes.get(row["method"], ("o", 6))
-                ax.plot(row["x"], row["y"], marker, markersize=big, markerfacecolor=HALO if row["reach"] == "boat" else "#ffd23f", markeredgecolor=INK, markeredgewidth=1.4, zorder=7)
-                label(row["x"], row["y"], row["label"], weight="bold" if row["method"] == CHAIN else "normal")
-            methods = {row["method"] for row in plan.get("points", [])}
-            for method, marker, text in ((CHAIN, "s", "Thermistor chain, anchored on the bed"), ("profile", "o", "Profile from the boat, with the Secchi depth"), (LOGGER, "^", "Logger in an inflow")):
-                if method in methods:
-                    handles.append(Line2D([], [], marker=marker, linestyle="", markerfacecolor=HALO, markeredgecolor=INK, markersize=7, label=text))
+            rows = plan.get("points", [])
+            near = 0.03 * max((float(np.ptp([r["x"] for r in rows])) if rows else 0.0), (float(np.ptp([r["y"] for r in rows])) if rows else 0.0), 1.0)
+            labeled: list[tuple[float, float]] = []
+            for row in rows:
+                marker, big, fill, _text = shapes.get(row[key], ("o", 6, HALO, ""))
+                ax.plot(row["x"], row["y"], marker, markersize=big, markerfacecolor=fill if row["reach"] == "boat" else "#ffd23f", markeredgecolor=INK, markeredgewidth=1.4 if marker != "." else 0.8, zorder=7)
+                crowded = any(math.hypot(row["x"] - x, row["y"] - y) < near for x, y in labeled)    # a place beside another: its label goes below on the left
+                label(row["x"], row["y"], row["label"], weight="bold" if marker == "s" else "normal", size=6 if marker == "." else 7, dx=-5 if crowded else 5, dy=-11 if crowded else 5, ha="right" if crowded else "left")
+                labeled.append((row["x"], row["y"]))
+            present = {row[key] for row in plan.get("points", [])}
+            handles += [Line2D([], [], marker=marker, linestyle="", markerfacecolor=fill, markeredgecolor=INK, markersize=min(big, 8), label=text) for name, (marker, big, fill, text) in shapes.items() if name in present]
             if any(row["reach"] != "boat" for row in plan.get("points", [])):
                 handles.append(Line2D([], [], marker="^", linestyle="", markerfacecolor="#ffd23f", markeredgecolor=INK, markersize=7, label="... by wading or from the bank"))
             if plan.get("route"):
@@ -460,7 +467,7 @@ def draw_map(flow: FlowField, kind: str, plan: dict, path: Path, *, access: dict
             if plan.get("launch") is not None:
                 ax.plot(*plan["launch"], "D", markersize=10, markerfacecolor=HALO, markeredgecolor=INK, markeredgewidth=1.4, zorder=8)
                 label(*plan["launch"], "Access (slipway)", weight="bold", dx=7, dy=-10)
-                handles.append(Line2D([], [], marker="D", linestyle="", markerfacecolor=HALO, markeredgecolor=INK, markersize=8, label="Access point (slipway)"))
+                handles.append(Line2D([], [], marker="D", linestyle="", markerfacecolor=HALO, markeredgecolor=INK, markersize=8, label="Slipway"))
         elif kind == "temperature":
             for p in plan.get("paths", []):
                 road = p["kind"] == "road"
@@ -543,7 +550,7 @@ def draw_map(flow: FlowField, kind: str, plan: dict, path: Path, *, access: dict
         nx, ny = x1 - 0.03 * (x1 - x0), y1 - 0.11 * (y1 - y0)
         ax.annotate("N", xy=(nx, ny + 0.07 * (y1 - y0)), xytext=(nx, ny), ha="center", va="center", fontsize=9, fontweight="bold", color=INK, arrowprops={"arrowstyle": "-|>", "color": INK, "lw": 1.2}, path_effects=halo, zorder=10)
 
-        fig.text(0.45 / size[0], 1 - 0.36 / size[1], title or f"Survey plan: {KIND_TITLES.get(kind, kind)}", fontsize=13, fontweight="bold", color=INK, va="center")
+        fig.text(0.45 / size[0], 1 - 0.36 / size[1], title or f"Survey plan: {plan_title(kind, plan)}", fontsize=13, fontweight="bold", color=INK, va="center")
         if subtitle:
             fig.text(0.45 / size[0], 1 - 0.56 / size[1], subtitle, fontsize=8, color=MUTED, va="center")
         if handles:

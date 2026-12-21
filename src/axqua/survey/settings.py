@@ -20,6 +20,13 @@ KIND_TITLES = {
     "sediment": "Riverbed sediment",
 }
 
+
+def plan_title(kind: str, plan: dict | None = None) -> str:
+    """The title of the map and the factsheet of a plan of *kind*: :data:`KIND_TITLES`, except that the bed of a lake is no riverbed."""
+    if kind == "sediment" and ((plan or {}).get("summary") or {}).get("lake"):
+        return "Sediment of a lake or a reservoir"
+    return KIND_TITLES.get(kind, kind)
+
 #: Where the measurements of a calibration parameter are placed.
 RULES = {
     "zone": "inside one roughness zone, spread over its depths and velocities",
@@ -194,6 +201,13 @@ class SedimentSettings:
     dgps_accuracy: float = 0.03         # vertical, one standard deviation [m]
     dem_accuracy: float = 0.1           # vertical, one standard deviation [m]
     smallest_change: float = 0.1        # of the bed elevation that the second survey is to show [m]
+    # in a lake or a reservoir, everything from the boat (axqua/survey/lakebed.py)
+    traps: int = 3                      # sediment traps anchored on the bed, emptied on a later trip
+    trap_minutes: float = 20.0
+    grab_minutes: float = 10.0          # one grab sample of the bed, with its description
+    water_samples: int = 3              # beside every turbidity logger, to turn the turbidity into a concentration
+    turbidity_minutes: float = 30.0     # to fix a turbidity logger and take its water samples
+    survey_order: str = "special"       # IHO S-44 order of the soundings: exclusive | special | 1a | 1b | 2
 
 
 @dataclass
@@ -316,6 +330,10 @@ class SurveySettings:
         for name, text in (("dgps_accuracy", "the vertical accuracy of the DGPS"), ("dem_accuracy", "the vertical accuracy of the terrain model"), ("smallest_change", "the change of the bed elevation to detect")):
             if not getattr(b, name) > 0:
                 out.append(f"{text} must be larger than 0")
+        if b.survey_order not in ("exclusive", "special", "1a", "1b", "2"):
+            out.append("the order of the soundings is 'exclusive', 'special', '1a', '1b' or '2' (IHO S-44)")
+        if b.traps < 0 or b.water_samples < 0 or not (b.trap_minutes > 0 and b.grab_minutes > 0 and b.turbidity_minutes > 0):
+            out.append("the sediment traps and the water samples must not be negative, and a trap, a grab sample and a turbidity logger take longer than 0 min")
         for text in (self.time.date,):
             if text and _date(text) is None:
                 out.append(f"the date {text!r} is not of the form YYYY-MM-DD")
@@ -390,4 +408,4 @@ def _fill(target, data: dict):
     return target
 
 
-__all__ = ["AirborneSettings", "BoatSettings", "GroundSettings", "KINDS", "KIND_TITLES", "KayakSettings", "ParameterNeed", "RULES", "SedimentSettings", "SurveySettings", "TemperatureSettings", "TimeSettings", "clock_minutes"]
+__all__ = ["AirborneSettings", "BoatSettings", "GroundSettings", "KINDS", "KIND_TITLES", "KayakSettings", "ParameterNeed", "RULES", "SedimentSettings", "SurveySettings", "TemperatureSettings", "TimeSettings", "clock_minutes", "plan_title"]

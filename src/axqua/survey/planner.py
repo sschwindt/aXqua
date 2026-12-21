@@ -31,7 +31,7 @@ from axqua.survey.output import ACCESS_LAYER, CROSSING_LAYER, GPKG_NAME, LAYERS,
 from axqua.survey.placement import case_needs
 from axqua.survey.pxv import write_projects
 from axqua.survey.schedule import day_window, fmt_clock
-from axqua.survey.settings import KIND_TITLES, KINDS, RULES, ParameterNeed, SurveySettings
+from axqua.survey.settings import KIND_TITLES, KINDS, RULES, ParameterNeed, SurveySettings, plan_title
 from axqua.survey.surface import MIN_PROFILES
 
 log = logging.getLogger("axqua")
@@ -218,6 +218,10 @@ def _plan_kind(kind: str, cfg, flow: FlowField, settings: SurveySettings, needs,
         from axqua.survey.sediment import plan_sediment
         from axqua.survey.surface import case_ks
 
+        if still_water(cfg):
+            from axqua.survey.lakebed import plan_lake_sediment
+
+            return plan_lake_sediment(flow, settings, access["access"], sun=sun, ks=case_ks(cfg, flow))
         return plan_sediment(flow, settings, access["access"], sun=sun, walkable=walkable, ks=case_ks(cfg, flow), **_ways(access, settings))
     if still_water(cfg):
         from axqua.survey.lake import plan_lake_temperature
@@ -383,9 +387,9 @@ def make_plan(cfg, settings: SurveySettings, *, online: bool | None = None, case
                 raise SurveyError(f"the map or the factsheet of the plan could not be written: {exc}", subject=str(out_dir), remedy="Check the free space and the access rights of the folder, then plan again.") from exc
             files[kind] = {"map": str(out_dir / map_name), "map_pdf": str(out_dir / pdf_name), "factsheet": str(out_dir / sheet_name), "factsheet_level": written["level"]}
             if not written["fits"]:
-                notes.append(f"{KIND_TITLES[kind]}: the factsheet may run onto a second page; shorten the survey or plan fewer working days")
+                notes.append(f"{plan_title(kind, plans[kind])}: the factsheet may run onto a second page; shorten the survey or plan fewer working days")
             elif written["level"] > 0:
-                notes.append(f"{KIND_TITLES[kind]}: the factsheet leaves out detail to stay on one page; {PLAN_JSON} and the layers of {GPKG_NAME} hold all of it")
+                notes.append(f"{plan_title(kind, plans[kind])}: the factsheet leaves out detail to stay on one page; {PLAN_JSON} and the layers of {GPKG_NAME} hold all of it")
         locked = [target.name for kind in plans for target in (out_dir / n for n in names[kind]) if not _writable(target)]
         if locked:                                   # Windows: a factsheet that is open in a text program cannot be replaced
             raise SurveyError(f"{', '.join(locked)} of the earlier plan cannot be replaced: {'it is' if len(locked) == 1 else 'they are'} open in another program or write-protected", subject=str(out_dir), remedy="Close the factsheet and the map of the earlier plan in other programs, then plan again.")

@@ -764,3 +764,22 @@ def test_a_temperature_survey_of_still_water_anchors_chains_and_reads_profiles_f
     for text in ("Launch the boat and test the probe", "Baker et al. 1997", "de Eyto et al. 2016", "Poole and Atkins 1929", "heat.light_extinction"):
         assert text in sheet
     assert "below the surface" not in sheet
+
+
+def test_a_sediment_survey_of_still_water_is_planned_from_the_boat(case):
+    import geopandas as gpd
+
+    cfg = load(case)
+    cfg.initialization.water_level = 501.0                       # a level start: still water
+    survey_case.set_points(cfg, access=survey_case.ACCESS)
+    result = planner.make_plan(cfg, SurveySettings.from_dict({"kinds": ["sediment"], "sediment": {"samples": 4, "traps": 2, "elevation_points": 4}, "time": {"start": "08:00"}}), online=False, case_name="lake-test")
+    plan = result["plans"]["sediment"]
+    assert plan["summary"]["lake"] and plan["summary"]["traps"] == 2 and plan["summary"]["grain_samples"] == 4
+    gpkg = Path(result["folder"]) / planner.GPKG_NAME
+    points = gpd.read_file(gpkg, layer="sediment_points")
+    assert {"sediment trap", "grain size", "turbidity"} <= set(points["what"]) and set(points["current"]) == {"lake"}
+    assert "sediment" in set(gpd.read_file(gpkg, layer="boat_route")["survey"])
+    sheet = zipfile.ZipFile(result["files"]["sediment"]["factsheet"]).read("content.xml").decode()
+    for text in ("Survey plan: Sediment of a lake or a reservoir", "IHO S-44 Edition 6.0.0", "Rasmussen et al. 2009", "Bloesch and Burns 1980", "grab sample"):
+        assert text in sheet
+    assert "below the surface" not in sheet and "—" not in sheet

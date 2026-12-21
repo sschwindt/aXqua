@@ -262,7 +262,7 @@ Thermal images from a drone show the temperature of the water surface only. The 
    * - Data
      - Plan
    * - Thermistor chains
-     - A chain of loggers anchored on the bed stays in the lake for the whole period the model computes, because layers form and break up over weeks. The first chain stands at the deepest point, where the layers are thickest (`de Eyto et al. 2016 <http://eprints.dkit.ie/id/eprint/517>`_); further chains (*Thermistor chains*) stand in other deep water, and one more chain in front of every outflow, because the height from which an outflow draws its water sets the temperature it releases.
+     - A chain of loggers anchored on the bed stays in the lake for the whole period the model computes, because layers form and break up over weeks. The first chain stands at the deepest point, where the layers are thickest (`de Eyto et al. 2016 <http://eprints.dkit.ie/id/eprint/517>`_); further chains (*Thermistor chains*) stand in other deep water, and one more chain in front of every outflow, because the height from which an outflow draws its water sets the temperature it releases. Where a chain already stands within 15 mesh edges of an outflow, as at the dam of a reservoir whose deepest point lies there, that chain serves the outflow as well.
    * - Heights of the sensors
      - The heights follow the lake profile of the EPA (`Baker et al. 1997 <https://archive.epa.gov/emap/archive-emap/web/pdf/field_fo.pdf>`_): a reading at the surface, at 1.5 m and 2 m, every meter down to 15 m and every 5 m down to 50 m from the surface, and 1 m above the bed; where the water is at most 3 m deep, every 0.5 m. The form does not say how deep the surface reading is and ends at 50 m: aXqua puts the top sensor 0.5 m under the water surface, so that it stays in the water when the level drops a little, and adds a sensor every 10 m below 50 m. Both are assumptions. The plan gives them as heights above the bed at the water level of the model, and the sensors of a chain stay at those heights above the bed while the water level changes. Note the water level at the outflow over the whole period.
    * - Profiles from the boat
@@ -306,6 +306,31 @@ An elevation difference is a change of the riverbed only if it is larger than th
 
 The grain sizes are entered in the tab ``morphodynamics`` of the table of calibration targets (``axqua targets``).
 
+.. _survey-lake-sediment:
+
+**Sediment of a lake or a reservoir.** A lake or a reservoir catches the sediment of its inflows: the coarse part settles where an inflow enters, and the fine part spreads and settles on the deep bed, partly transported there by turbid water that flows along the bed (:ref:`turbid water <hydraulics-turbid-water>`). In still water, that is a case that starts from a level water surface or computes layers of different temperature, the plan takes everything from the boat (settings of the tab *Boat*) and uses the frame *In a lake or a reservoir* of the tab *Sediment*:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Data
+     - Plan
+   * - Fine sediment that enters and leaves
+     - A turbidity logger in every inflow and in front of every outflow, recording over the whole period, with water samples beside each (*Water samples beside each turbidity logger*, 3). The concentration of the samples turns the turbidity into a concentration; that relation holds only for the site and the range of conditions sampled (`Rasmussen et al. 2009 <https://pubs.usgs.gov/tm/tm3c4/>`_), so take samples at low and at high discharge. What leaves through the outflow shows how much of the inflowing sediment the lake keeps.
+   * - The bed
+     - Grab samples from the boat (*Places whose grain size is determined*), spread over the position and the depth of the bed that the boat reaches and over the roughness zones. Their grain sizes and the dry density of the deposit, from a sample of known volume, are inputs of the sediment model.
+   * - What settles
+     - Sediment traps anchored on the bed (*Sediment traps*, 3): the first at the deepest point, where fine sediment collects, the next in front of each inflow, the largest inflow first, the others spread over the deep water. They are emptied on a later trip, and the dry mass over the area of the opening and the time in the water is the deposition. `Bloesch and Burns (1980) <https://doi.org/10.1007/BF02502505>`_ reviewed the shape and placement of traps.
+   * - A second point in time
+     - *Measured again after a flood*: the same depths sounded again from the boat (``points``), a second bathymetry (``dem``), or the grab samples taken again at the same places (``fines``).
+
+A difference of two soundings counts only where it is larger than what both can produce. The standard S-44 of the International Hydrographic Organization (Edition 6.0.0, Table 1) gives the largest total vertical uncertainty of a sounding at 95 % as :math:`\sqrt{a^2 + (b\,d)^2}` at the depth :math:`d`, with :math:`a` = 0.25 m and :math:`b` = 0.0075 for the Special Order, 0.5 m and 0.013 for the Orders 1a and 1b, and 1.0 m and 0.023 for the Order 2. Two soundings of the same order show a change only where it is larger than :math:`\sqrt{2}` times that: 0.36 m in 5 m of water for the Special Order, 0.71 m for the Order 1a. A reservoir fills by such amounts in years rather than in one season, so the plan warns when *Smallest change of the bed to detect* is smaller, and the traps measure what settles in weeks. Set *Order of the soundings* to the order the survey company guarantees.
+
+.. note::
+
+   Reading the soundings, the trapped masses and the turbidity loggers into calibration targets is not yet available.
+
 **Time, weather and network coverage.** Without a start time, the timetable of a plan starts at 00:00 and states durations. With the survey day and *Look up*, the planner computes sunrise and sunset for the reach, reads the weather forecast from `Open-Meteo <https://open-meteo.com/>`_, and suggests a start time that keeps the working day within daylight and out of rain and strong wind. With a survey day and a start time, the working day ends at sunset at the latest, and a start time after sunset is refused unless *End before sunset when the day is known* is cleared. For the network coverage it names the coverage map of the national regulator and the real-time correction services of the DGPS for Germany, Switzerland, France, Austria, Italy, the Netherlands, the Czech Republic, Denmark, Sweden, Canada, China and the United States. In Switzerland it also reads the coverage model of the Federal Office of Communications at the reach, and everywhere it counts the mobile masts that OpenStreetMap shows within 5 km. Neither is a measurement of the reception on the river, so every factsheet states where its information comes from and asks the surveyors to check the coverage before the survey. The check box for the look-up can be cleared on a computer without internet access; the plan then contains sunrise and sunset only.
 
 **The plan.** *Plan the survey* writes the folder ``axqua-case/calibration-validation/survey-plan/``:
@@ -317,7 +342,7 @@ The grain sizes are entered in the tab ``morphodynamics`` of the table of calibr
    * - File
      - Content
    * - ``survey-plan.gpkg``
-     - The layers that QGIS shows: the access points, the walkable areas, the bridges (``crossings``), the verticals (``flowtracker_points``), the walk paths with their direction (``walk_paths``; a change by road has the kind ``road``), breaks, pressure adjustments and battery changes (``survey_events``), the hover positions, frames and route of the drone, the drift lines of the kayaks with the patches to avoid, the stations, transects and route of the boat (``boat_stations``, ``boat_transects``, ``boat_route``), the temperature points with the four kinds of water (in a lake the chains, profiles and loggers, whose route is in ``boat_route`` with the survey ``temperature``), and the places of the sediment survey (``sediment_points``).
+     - The layers that QGIS shows: the access points, the walkable areas, the bridges (``crossings``), the verticals (``flowtracker_points``), the walk paths with their direction (``walk_paths``; a change by road has the kind ``road``), breaks, pressure adjustments and battery changes (``survey_events``), the hover positions, frames and route of the drone, the drift lines of the kayaks with the patches to avoid, the stations, transects and route of the boat (``boat_stations``, ``boat_transects``, ``boat_route``), the temperature points with the four kinds of water (in a lake the chains, profiles and loggers, whose route is in ``boat_route`` with the survey ``temperature``), and the places of the sediment survey (``sediment_points``; in a lake the grab samples, traps, turbidity loggers and depths, whose route is in ``boat_route`` with the survey ``sediment``).
    * - ``survey-map-<kind>.pdf`` and ``.png``
      - One map per kind of survey on an A4 sheet.
    * - ``survey-factsheet-<kind>.odt``

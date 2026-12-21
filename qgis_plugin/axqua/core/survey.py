@@ -251,6 +251,15 @@ SEDIMENT = (
         Field("sediment.dem_accuracy", "Vertical accuracy of the terrain model", unit="m", low=0.001, high=5.0, tip="One standard deviation."),
         Field("sediment.smallest_change", "Smallest change of the bed to detect", unit="m", low=0.01, high=10.0, tip="The plan warns if two surveys of this accuracy cannot show it."),
     ), note="A calibration of sediment transport compares a change with a change, so something has to be measured at two points in time."),
+    Group("In a lake or a reservoir", (
+        Field("sediment.traps", "Sediment traps", kind="int", high=50, tip="The first at the deepest point, the next in front of each inflow. They are emptied on a later trip."),
+        Field("sediment.trap_minutes", "Anchoring one trap", unit="min", low=1.0, high=240.0, decimals=0, step=5.0),
+        Field("sediment.grab_minutes", "One grab sample takes", unit="min", low=1.0, high=240.0, decimals=0, step=1.0, tip="The places whose grain size is determined are grab samples from the boat."),
+        Field("sediment.water_samples", "Water samples beside each turbidity logger", kind="int", high=100, tip="They turn the turbidity into a concentration. The relation holds only for that site."),
+        Field("sediment.turbidity_minutes", "One turbidity logger with its samples", unit="min", low=1.0, high=480.0, decimals=0, step=5.0),
+        Field("sediment.survey_order", "Order of the soundings (IHO S-44)", kind="choice", choices=(("exclusive", "Exclusive Order"), ("special", "Special Order"), ("1a", "Order 1a"), ("1b", "Order 1b"), ("2", "Order 2")),
+              tip="Sets how large a change of the bed two soundings show. In a lake the elevations are depths sounded from the boat."),
+    ), note="A case that starts from a level water surface or computes layers of different temperature is a lake or a reservoir. There everything is sampled from the boat (tab Boat): grab samples, traps, and a turbidity logger in every inflow and outflow."),
 )
 
 TIME = (
@@ -496,6 +505,10 @@ def kind_line(kind: str, plan: dict) -> str:
         what = "loggers" if s.get("method") == "loggers" else "readings of a mobile probe"
         at_ends = int(s.get("boundary_points") or 0)
         return f"{s.get('points', 0)} {what}" + (f" and {at_ends} logger{'s' if at_ends > 1 else ''} at the inflows and outflows" if at_ends else "") + f", {_days(s)}, {_span(s)}"
+    if kind == "sediment" and s.get("lake"):
+        parts = [f"{s.get('grain_samples', 0)} grab samples", f"{s.get('traps', 0)} sediment traps", f"{s.get('turbidity_points', 0)} turbidity loggers with {s.get('water_samples', 0)} water samples"]
+        parts += [f"{s['elevation_points']} depths sounded again"] if s.get("elevation_points") else []
+        return ", ".join(parts) + f", {_days(s)}, {_span(s)}"
     if kind == "sediment":
         parts = [f"grain sizes at {s.get('grain_samples', 0)} places"]
         parts += [f"{s[key]} {text}" for key, text in (("fine_samples", "samples of the fine sediment"), ("elevation_points", "elevation points"), ("control_points", "check points")) if s.get(key)]
