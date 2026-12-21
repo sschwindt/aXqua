@@ -149,11 +149,16 @@ HEAT_INFO = (
     "hydrograph of the page Liquid boundaries then needs dates and a temperature column "
     "for every inflow line. The weather table needs the air temperature, the humidity "
     "and the global radiation of a station near the reach.")
+THREE_D_HEAT_INFO = (
+    "For the two simulations with layers of warm and cold water: that of TELEMAC-3D, in the "
+    "frame Layers of different temperature, and that of OpenFOAM, on the page OpenFOAM. The "
+    "light warms the water below the surface, the wind drives currents, and a measured profile "
+    "gives the layers at the start.")
 LAYERS_INFO = (
     "In summer, the warm water of a lake or a reservoir stays above the cold water, because it "
     "is lighter. An inflow of cold water then sinks below the surface, and an outlet takes water "
     "from its own height. The unsteady TELEMAC-3D simulation computes these layers. It uses "
-    "the weather and the light of the page Water temperature, also when the 2D simulation of "
+    "the settings of the frames Water temperature above, also when the 2D simulation of "
     "the temperature is off, and the discharge and the temperature of the inflow from the page "
     "Liquid boundaries. Run the steady 2D simulation first.")
 SHADE_INFO = (
@@ -195,6 +200,7 @@ PAGES: tuple[tuple[str, str, str, tuple[tuple[str, str, str], ...]], ...] = (
         ("hydrodynamics", "", ""),
         ("heat", "Water temperature", HEAT_INFO),
         ("heat/shade", "Water temperature: shade", SHADE_INFO),
+        ("heat/three dimensions", "Water temperature: in three dimensions", THREE_D_HEAT_INFO),
         ("heat/bed and groundwater", "Water temperature: bed and groundwater",
          BED_HEAT_INFO),
         ("heat/measurements and calibration",
@@ -327,10 +333,11 @@ DISABLED_WHEN: dict[str, list[dict[str, Any]]] = {
     **{f"heat.{name}": [_HEAT_OFF] for name in _HEAT_SETTINGS},
     **{f"heat.{name}": [_NO_TEMPERATURE] for name in _HEAT_SHARED},
     **{f"heat.{name}": [_NO_3D_TEMPERATURE]
-       for name in ("surface_light_share", "light_extinction")},
+       for name in ("surface_light_share", "light_extinction", "start_profile",
+                    "wind_currents")},
+    "heat.wind_min_depth": [_NO_3D_TEMPERATURE, {"key": "heat.wind_currents", "in": [False]}],
     **{f"stratification.{name}": [_LAYERS_OFF]
-       for name in ("start_profile", "levels", "wind", "time_step", "write_interval")},
-    "stratification.wind_min_depth": [_LAYERS_OFF, {"key": "stratification.wind", "in": [False]}],
+       for name in ("levels", "time_step", "write_interval")},
     **{f"heat.{name}": [_HEAT_OFF, {"key": "heat.bed_exchange", "in": [False]}]
        for name in ("bed_thickness", "bed_density", "bed_heat_capacity", "bed_diffusivity",
                     "bed_deep_temperature", "bed_initial_temperature")},
@@ -534,20 +541,10 @@ CURATED: dict[str, dict[str, Any]] = {
     "fine_sediment.porosity": _c("Pore share of the bed layer", "number", "-"),
     "fine_sediment.initial_fraction": _c("Share of fines at the start", "number", "-"),
     "stratification.enabled": _c("Simulate layers of different temperature in 3D", "bool"),
-    "stratification.start_profile": _c(
-        "Water temperature over the depth at the start", "table",
-        help="A table with the columns elevation (m above sea level) and temperature (deg C), as "
-             "a chain of loggers or a probe measures them at the deepest place. Leave empty for "
-             "the same temperature everywhere."),
     "stratification.levels": _c(
         "Number of planes over the depth", "int",
         help="More planes resolve the step between the warm and the cold water better and take "
              "longer to compute."),
-    "stratification.wind": _c(
-        "Let the wind drive the water", "bool",
-        help="Uses the wind speed and the wind direction of the weather table."),
-    "stratification.wind_min_depth": _c("Water depth from which the wind acts", "number", "m",
-                                        advanced=True),
     "stratification.time_step": _c(
         "Time step", "number", "s", advanced=True,
         help="Leave empty to let aXqua choose it from the mesh, the flow, the wind and the layers."),
@@ -572,13 +569,11 @@ CURATED: dict[str, dict[str, Any]] = {
     "heat.min_depth": _c("Depth below which water exchanges heat as if this deep",
                          "number", "m", advanced=True),
     "heat.surface_light_share": _c(
-        "Share of the sunlight absorbed at the water surface", "number", "-", advanced=True,
-        help="Used by the simulation in three dimensions."),
+        "Share of the sunlight absorbed at the water surface", "number", "-", advanced=True),
     "heat.light_extinction": _c(
         "Light extinction in the water", "number", "1/m",
         help="How fast the light fades with the depth: 0.2 in a clear lake, about 1 in a "
-             "river, 3 and more in turbid water, or 1.7 divided by the Secchi depth. Used by "
-             "the simulation in three dimensions."),
+             "river, 3 and more in turbid water, or 1.7 divided by the Secchi depth."),
     "heat.forcing_step": _c("Time step of the forcing", "number", "s", advanced=True),
     "heat.surface_model": _c(
         "Surface model", "raster",
@@ -633,6 +628,16 @@ CURATED: dict[str, dict[str, Any]] = {
     "heat.initial_temperature": _c(
         "Water temperature at the start", "number", "deg C",
         help="Empty: the mean of the inflows at the start."),
+    "heat.start_profile": _c(
+        "Water temperature over the depth at the start", "table",
+        help="A table with the columns elevation (m above sea level) and temperature (deg C), as "
+             "a chain of loggers or a probe measures them at the deepest place of a lake. Empty: "
+             "the same temperature everywhere."),
+    "heat.wind_currents": _c(
+        "Let the wind drive the water", "bool",
+        help="Uses the wind speed and the wind direction of the weather table."),
+    "heat.wind_min_depth": _c("Water depth from which the wind drives the water", "number", "m",
+                              advanced=True),
     "ground_truth.sources": _c("Measurement files", "yaml",
                                help="One entry per file: category, kind and positions."),
     "ground_truth.targets": _c("Calibration target workbook", "table"),

@@ -296,21 +296,10 @@ def with_temperature(cfg):
 
 
 def start_profile(cfg, inflow) -> profile.Profile:
-    """The temperatures at the start: ``stratification.start_profile``, otherwise one temperature over the whole depth."""
-    source = cfg.stratification.start_profile
-    if source is None:
+    """The temperatures at the start: ``heat.start_profile``, otherwise one temperature over the whole depth."""
+    start = profile.of_case(cfg)
+    if start is None:
         return profile.Profile(np.zeros(1), np.array([heat.initial_temperature(cfg, inflow)]))
-    try:
-        start = profile.read(source)
-    except ValueError as exc:
-        raise errors.ConfigError(
-            str(exc), subject="stratification.start_profile",
-            remedy="Name a table with the columns elevation (m above sea level) and temperature "
-                   "(deg C), one row per sensor or reading.") from exc
-    if start.unstable:
-        log.warning("%s: the water above %s m is denser than the water below it. It sinks as soon "
-                    "as the simulation starts", Path(source).name,
-                    ", ".join(f"{z:g}" for z in start.unstable[:5]))
     return start
 
 
@@ -368,21 +357,24 @@ def write_wind(frame, path: str | Path) -> Path:
 
 def _wind(cfg, weather, start: float, duration: float) -> tuple[list[str], float]:
     """``(steering lines, speed of the water at the surface)`` of the wind over the run."""
-    s, h = cfg.stratification, cfg.heat
-    blowing = forcing.wind_components(weather, start=start, duration=duration,
-                                      height=float(h.wind_height), step=float(h.forcing_step))
+    h = cfg.heat
+    # one row past the end: the run takes whole time steps and may end a little later than
+    # *duration*, and TELEMAC's reader of the file stops at a time after its last row
+    step = float(h.forcing_step)
+    blowing = forcing.wind_components(weather, start=start, duration=duration + step,
+                                      height=float(h.wind_height), step=step)
     if blowing is None:
         log.warning("%s has no wind speed or no wind direction: the wind does not drive the water. "
-                    "Add both columns, or switch stratification.wind off", Path(h.weather).name)
+                    "Add both columns, or switch heat.wind_currents off", Path(h.weather).name)
         return [], 0.0
     write_wind(blowing, cfg.model_path(WIND_FILE))
     strongest = float(np.hypot(blowing["wind_x"], blowing["wind_y"]).max())
-    log.info("  wind up to %.1f m/s at 10 m, on water deeper than %g m", strongest, float(s.wind_min_depth))
+    log.info("  wind up to %.1f m/s at 10 m, on water deeper than %g m", strongest, float(h.wind_min_depth))
     return ["/", "/ WIND (10 m above the ground)", "WIND : YES", "OPTION FOR WIND : 2",
             f"ASCII ATMOSPHERIC DATA FILE : {WIND_FILE}",
             # the drag coefficient grows with the wind speed (Wu)
             "COEFFICIENT OF WIND INFLUENCE FORMULA : 2",
-            f"THRESHOLD DEPTH FOR WIND : {float(s.wind_min_depth):g}"], WIND_DRIFT * strongest
+            f"THRESHOLD DEPTH FOR WIND : {float(h.wind_min_depth):g}"], WIND_DRIFT * strongest
 
 
 def prepare(cfg, liquids, inflow, duration: float, data: dict, *, other_fortran: str | None = None) -> LayerRun:
@@ -425,7 +417,7 @@ def prepare(cfg, liquids, inflow, duration: float, data: dict, *, other_fortran:
             lines.append(f"FORMATTED DATA FILE 2 : {cfg.heat_horizon_file}")
         # the water at the surface follows the air
         temperatures = np.concatenate([temperatures, np.maximum(written.frame["t_air"].to_numpy(), 0.0)])
-        if s.wind:
+        if h.wind_currents:
             wind, drift = _wind(cfg, written.weather, written.start, duration)
             lines += wind
     else:

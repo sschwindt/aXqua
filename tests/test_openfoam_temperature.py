@@ -175,6 +175,66 @@ def test_warm_water_above_cold_water_damps_the_turbulence(built):
     assert "gradT" in _text(art, "system/controlDict") and (art.case_dir / "0/gradT").is_file()
 
 
+def _numbers(art, name):
+    """The cell values of a scalar field in ``0/``."""
+    text = _text(art, name)
+    count, body = re.search(r"internalField\s+nonuniform List<scalar>\s*(\d+)\s*\(([^)]*)\)", text).groups()
+    values = np.array(body.split(), dtype=float)
+    assert values.size == int(count)
+    return values
+
+
+def test_the_wind_drives_the_uppermost_cells_of_deep_water(tmp_path):
+    cfg = _case(tmp_path, heat=", wind_min_depth: 1.5")
+    weather = pd.read_csv(tmp_path / "weather.csv")
+    weather.assign(**{"wind speed": 8.0, "wind direction": 270.0}).to_csv(tmp_path / "weather.csv", index=False)
+    art = temperature.build_case(cfg)
+    options = re.sub(r"\s+", " ", _text(art, "constant/fvOptions"))
+    x, y = (float(re.search(rf"wind{c} table \(\((\S+) (\S+)\)", options).group(2)) for c in "XY")
+    at_10_m = 8.0 / fluxes.wind_at_2m(1.0, 10.0) * fluxes.wind_at_2m(1.0, float(cfg.heat.wind_height))
+    assert x == pytest.approx(1.3 / 999.972 * (0.8 + 0.065 * at_10_m) * 1e-3 * at_10_m ** 2, rel=1e-3) and abs(y) < 1e-9
+    assert "windTop" in _text(art, "system/controlDict")
+    # the force on the surface enters every column once, and only where the water is deep enough
+    share, column = _numbers(art, "0/windTop"), art.surface.cell_column
+    z_lo, z_hi = art.mesh.cell_bounds
+    total = np.bincount(column, share * (z_hi - z_lo))
+    depth = np.bincount(column, z_hi - z_lo)
+    assert total[depth > 1.5] == pytest.approx(1.0) and not total[depth <= 1.5].any() and (depth <= 1.5).any()
+
+
+def test_without_a_wind_direction_nothing_drives_the_water(built):
+    _, art = built
+    assert "windOnTheWater" not in _text(art, "constant/fvOptions") and not (art.case_dir / "0/windTop").exists()
+    assert "no wind direction" in " ".join(art.period.notes)
+
+
+def test_the_run_starts_with_the_layers_of_the_water(tmp_path):
+    (tmp_path / "chain.csv").write_text("elevation,temperature\n100,8\n101,10\n101.2,18\n102,20\n")
+    cfg = _case(tmp_path, heat=", start_profile: chain.csv")
+    art = temperature.build_case(cfg)
+    z = 0.5 * sum(art.mesh.cell_bounds)
+    assert _numbers(art, "0/T") - 273.15 == pytest.approx(np.interp(z, [100, 101, 101.2, 102], [8, 10, 18, 20]), abs=1e-3)
+    # a spin-up would wash the layers away, so the run begins with them
+    assert art.period.spinup == 0.0
+    beta = float(re.search(r"beta\s+([\d.e-]+);", _text(art, "constant/transportProperties")).group(1))
+    assert beta == pytest.approx(temperature.expansion(8.0, 20.0)[1], rel=1e-4)
+    # layers of 8 to 20 deg C across two cells oscillate with N = sqrt(g beta dT / 2 dz); a step of 0.5 / N keeps them at rest
+    heights = np.subtract(*art.mesh.cell_bounds[::-1])
+    frequency = np.sqrt(9.81 * beta * 12.0 / (2.0 * np.quantile(heights, 0.05)))
+    longest = float(re.search(r"maxDeltaT\s+([\d.e-]+);", _text(art, "system/controlDict")).group(1))
+    assert longest == pytest.approx(0.5 / frequency, rel=1e-3) and longest < 60.0
+    assert "time step at most" in " ".join(art.period.notes)
+
+
+def test_even_one_temperature_keeps_the_step_short_enough_for_layers_that_form(built):
+    _, art = built
+    longest = float(re.search(r"maxDeltaT\s+([\d.e-]+);", _text(art, "system/controlDict")).group(1))
+    heights = np.subtract(*art.mesh.cell_bounds[::-1])
+    beta = art.period.expansion
+    span = max(max(max(v) for v in art.period.temperatures.values()) - min(min(v) for v in art.period.temperatures.values()), temperature.LEAST_SPAN)
+    assert longest <= 0.5 / np.sqrt(9.81 * beta * span / (2.0 * np.quantile(heights, 0.05))) * 1.001
+
+
 def test_a_second_build_leaves_nothing_of_an_earlier_run(built):
     cfg, art = built
     (art.case_dir / "1800").mkdir()

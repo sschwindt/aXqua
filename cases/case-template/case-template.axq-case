@@ -635,7 +635,7 @@ dem_of_difference:
 #   write_interval: 10.0
 
 # heat:                        # optional: water temperature in the unsteady TELEMAC-2D run
-#   # The temperature enters with the inflow lines, is carried through the reach, and
+#   # The temperature enters with the inflow lines, moves with the flow, and
 #   # exchanges heat with the sun, the sky, the air and the bed. boundaries.inflow then
 #   # needs dates and a temperature for every inflow line, and it may hold a hydrograph
 #   # per line, named by the column Name of the liquid-boundary layer:
@@ -648,6 +648,11 @@ dem_of_difference:
 #   weather_utc_offset: 0      # clock of the weather table minus UTC [h]
 #   inflow_utc_offset: 0       # clock of the hydrograph table minus UTC [h]
 #   # surface_model: user-sources/geodata/dsm.tif   # shade by trees and terrain
+#   # For the simulations in three dimensions (`stratification` below, openfoam.temperature):
+#   # light_extinction: 1.0    # [1/m] 0.2 in a clear lake, 3 and more in turbid water
+#   # start_profile: user-sources/heat/profile.csv   # elevation [m a.s.l.], temperature
+#   # wind_currents: true      # the wind drives the water (needs the wind direction)
+#   # wind_min_depth: 1.0      # [m] on water deeper than this
 #   # bed_exchange: true       # heat exchange with a layer of sediment
 #   # bed_thickness: 0.1       # [m]
 #   # bed_diffusivity: 5.0e-7  # [m2/s]
@@ -667,6 +672,19 @@ dem_of_difference:
 #   #   groundwater_temperature: [4.0, 12.0]
 #   # sets_per_run: 32           # parameter sets in one run of the initial design
 #   # First: --option sensitivity=true, one run that shows which of them the loggers see.
+
+# stratification:              # optional: layers of warm and cold water in a lake or a
+#   # reservoir, in the unsteady TELEMAC-3D run. Warm water is lighter than cold water and
+#   # stays above it. Uses the weather, the light and the start profile of `heat`, whose own
+#   # switch (the 2D simulation of the temperature) can stay off, and the discharge and the
+#   # temperature of every inflow line from boundaries.inflow. The columns Intake bottom and
+#   # Intake top of the liquid-boundary layer give the height from which an outlet with a
+#   # given discharge takes its water. Run the steady 2D simulation, then:
+#   #   axqua submit <case> --kind unsteady --option mode_3d=true
+#   enabled: true
+#   levels: 17                 # planes between the bed and the water surface
+#   write_interval: 3600       # [s] between two results
+#   # time_step: 5             # [s] else chosen from the mesh, the flow and the layers
 
 # fine_sediment:               # optional: fine sediment over a bed that stays in place
 #   # The transport of ONE grain size in suspension, its settling onto the bed and its

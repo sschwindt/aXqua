@@ -90,6 +90,9 @@ TELEMAC-3D of v9.1 computes only with finite elements, and aXqua writes finite e
 * **Mixing length with damping** over the depth (``VERTICAL TURBULENCE MODEL : 2``, ``DAMPING FUNCTION : 3``). Turbulence has to lift the heavy water to mix it with the light water. The damping function of Munk and Anderson reduces the mixing accordingly.
 * **Hydrostatic pressure** and 17 planes over the depth (``stratification.levels``).
 * **Time step** from the fastest signal that the mesh has to follow: the flow, the currents of the wind, and the internal waves at the boundary between the warm and the cold water.
+* **Wind** from the weather table, with the drag coefficient of Wu (1982) (``COEFFICIENT OF WIND INFLUENCE FORMULA : 2``), on water deeper than ``heat.wind_min_depth``.
+
+**Checked** with TELEMAC v9.1 (2026-12-21) in a pool of 40 m by 9 m, 2 m deep. With one temperature and a wind of 8 m/s, the water surface tilted until its slope balanced the push of the wind (factor 1.04; theory 1 to 1.5, depending on the friction at the bed). With 1 m of water of 20 °C above water of 10 °C and a wind of 6 m/s, the boundary between the layers tilted by 0.29 m in its first swing and swung back every 1080 s. Theory without friction gives 0.30 m and 920 s for a sharp boundary; the boundary of the test is 0.2 m thick, which slows the swing.
 
 Two routines that aXqua generates add the heat that enters at the surface and the light that warms the water below it, with the same equations as the 2D simulation, and the height from which an outlet takes its water. TELEMAC compiles them at the start of the run.
 

@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
 from axqua.heat.forcing import normalise, read_table
+
+log = logging.getLogger("axqua.layers")
 
 #: Column names the table is read by, written as :func:`axqua.heat.forcing.normalise` writes a header.
 ELEVATION = ("elevation", "z", "altitude", "height", "hoehe", "cote")
@@ -42,6 +45,27 @@ def _column(frame, names) -> str | None:
     for column in frame.columns:
         by_name.setdefault(normalise(str(column).lower().replace("ö", "oe")), column)
     return next((by_name[name] for name in names if name in by_name), None)
+
+
+def of_case(cfg) -> Profile | None:
+    """The temperatures over the depth at the start of a simulation in three dimensions, from ``heat.start_profile``. None where the case names no table."""
+    from axqua.core import errors
+
+    source = cfg.heat.start_profile
+    if source is None:
+        return None
+    try:
+        start = read(source)
+    except ValueError as exc:
+        raise errors.ConfigError(
+            str(exc), subject="heat.start_profile",
+            remedy="Name a table with the columns elevation (m above sea level) and temperature "
+                   "(deg C), one row per sensor or reading.") from exc
+    if start.unstable:
+        log.warning("%s: the water above %s m is denser than the water below it. It sinks as soon "
+                    "as the simulation starts", Path(source).name,
+                    ", ".join(f"{z:g}" for z in start.unstable[:5]))
+    return start
 
 
 def read(path: str | Path) -> Profile:

@@ -1881,7 +1881,7 @@ class Heat:
     shade_resolution: float = 1.0
     # Number of directions of the horizon around a node.
     shade_sectors: int = 36
-    # ---- light in the water (three-dimensional simulations) ----
+    # ---- three dimensions ----
     # Share of the sunlight that the water absorbs at its surface; the rest reaches
     # deeper water. A 2D simulation heats the whole depth evenly and does not use it.
     surface_light_share: float = 0.4
@@ -1889,6 +1889,14 @@ class Heat:
     # in rivers and 3 and more in turbid water. 1.7 divided by the Secchi depth is a
     # good estimate.
     light_extinction: float = 1.0
+    # Water temperature over the depth at the start:
+    # a table of elevation [m a.s.l.] and temperature [deg C]. Leave empty for the same
+    # temperature everywhere (initial_temperature).
+    start_profile: Path | None = None
+    # Let the wind of the weather table drive the water. The table needs the direction the wind comes from.
+    wind_currents: bool = True
+    # The wind drives water that is deeper than this [m].
+    wind_min_depth: float = 1.0
     # ---- bed and groundwater ----
     # Exchange heat with a layer of sediment (Zhang and Johnson 2016).
     bed_exchange: bool = False
@@ -1996,18 +2004,24 @@ class Heat:
         if self.weather is None:
             raise ValueError("heat.weather is needed: the weather series that drives the "
                              "heat exchange")
-        for name in ("weather", "surface_model", "observations", "observation_points"):
+        self._validate_calibration()
+        self.validate_values()
+
+    def validate_values(self) -> None:
+        """The files and the numbers, which the simulations in three dimensions use also where the 2D simulation (:attr:`enabled`) is off."""
+        for name in ("weather", "surface_model", "observations", "observation_points",
+                     "start_profile"):
             path = getattr(self, name)
             if path is not None and not Path(path).exists():
                 raise FileNotFoundError(f"heat.{name} set but not found: {path}")
-        self._validate_calibration()
         for name in ("albedo", "emissivity", "surface_light_share"):
             if not 0.0 <= float(getattr(self, name)) <= 1.0:
                 raise ValueError(f"heat.{name} is a share from 0 to 1, got "
                                  f"{getattr(self, name)!r}")
         for name in ("wind_height", "min_depth", "shade_distance", "shade_resolution",
                      "bed_thickness", "bed_density", "bed_heat_capacity", "bed_diffusivity",
-                     "forcing_step", "groundwater_window", "light_extinction"):
+                     "forcing_step", "groundwater_window", "light_extinction",
+                     "wind_min_depth"):
             if not float(getattr(self, name)) > 0.0:
                 raise ValueError(f"heat.{name} must be larger than 0, got "
                                  f"{getattr(self, name)!r}")
@@ -2027,16 +2041,8 @@ class Stratification:
 
     # Simulate the layers in the unsteady TELEMAC-3D run.
     enabled: bool = False
-    # Water temperature over the depth at the start: a table of elevation [m a.s.l.] and
-    # temperature [deg C]. Leave empty for the same temperature everywhere
-    # (heat.initial_temperature).
-    start_profile: Path | None = None
     # Number of planes of the mesh between the bed and the water surface.
     levels: int = 17
-    # Let the wind of the weather table drive the water (it needs its direction).
-    wind: bool = True
-    # The wind acts on water deeper than this [m].
-    wind_min_depth: float = 1.0
     # Time step [s]. Leave empty to let aXqua choose it from the mesh and the layers.
     time_step: float | None = None
     # Time between two results [s].
@@ -2045,16 +2051,12 @@ class Stratification:
     def validate(self) -> None:
         if not self.enabled:
             return
-        if self.start_profile is not None and not Path(self.start_profile).exists():
-            raise FileNotFoundError("stratification.start_profile set but not found: "
-                                    f"{self.start_profile}")
         if not 5 <= int(self.levels) <= 60:
             raise ValueError("stratification.levels is a number of planes from 5 to 60, got "
                              f"{self.levels!r}")
-        for name in ("wind_min_depth", "write_interval"):
-            if not float(getattr(self, name)) > 0.0:
-                raise ValueError(f"stratification.{name} must be larger than 0, got "
-                                 f"{getattr(self, name)!r}")
+        if not float(self.write_interval) > 0.0:
+            raise ValueError("stratification.write_interval must be larger than 0, got "
+                             f"{self.write_interval!r}")
         if self.time_step is not None and not float(self.time_step) > 0.0:
             raise ValueError("stratification.time_step must be larger than 0, got "
                              f"{self.time_step!r}")
@@ -3265,6 +3267,7 @@ class Config:
         """What a run with layers of different temperature cannot be combined with, and what it needs besides its own block."""
         if not self.stratification.enabled:
             return
+        self.heat.validate_values()
         if self.hydrology_mode:
             raise ValueError("stratification is simulated in the unsteady 3D run of a lake or a "
                              "reservoir, which the hydrology mode does not have. Switch one of "
@@ -3557,8 +3560,6 @@ def load_config(path: str | os.PathLike) -> Config:
     hydrology = _load_hydrology(raw.get("hydrology"), cfg_dir)
     heat = _load_heat(raw.get("heat"), cfg_dir)
     strat = _only_known(Stratification, dict(raw.get("stratification") or {}))
-    if strat.get("start_profile") is not None:
-        strat["start_profile"] = _resolve(cfg_dir, strat["start_profile"])
     calib = Calibration.from_dict(raw.get("calibration", {}) or {}, cfg_dir)
 
     # OpenFOAM extension: absent block -> defaults, and nothing consults them
@@ -3680,7 +3681,8 @@ def _load_hydrology(raw: Any, cfg_dir: Path) -> Hydrology:
 def _load_heat(raw: Any, cfg_dir: Path) -> Heat:
     """The ``heat`` block, with its data files resolved against the case."""
     data = _only_known(Heat, dict(raw or {}))
-    for key in ("weather", "surface_model", "observations", "observation_points"):
+    for key in ("weather", "surface_model", "observations", "observation_points",
+                "start_profile"):
         if data.get(key) is not None:
             data[key] = _resolve(cfg_dir, data[key])
     data["calibrate"] = {str(name): [float(v) for v in limits]

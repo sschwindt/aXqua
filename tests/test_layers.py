@@ -125,7 +125,8 @@ def _layered(tmp_path, *, wind=True, **settings):
         weather = pd.read_csv(cfg.heat.weather)
         weather.assign(dkl010z0=270.0).to_csv(cfg.heat.weather, index=False)
     (tmp_path / "chain.csv").write_text("elevation,temperature\n0,8\n1,20\n")
-    cfg.stratification = Stratification(enabled=True, start_profile=tmp_path / "chain.csv", **settings)
+    cfg.heat.start_profile = tmp_path / "chain.csv"
+    cfg.stratification = Stratification(enabled=True, **settings)
     # the 3D run takes the boundary values of the steady 2D run
     cfg.model_path(cfg.cas_file).write_text("PRESCRIBED FLOWRATES : 40.;0.\nPRESCRIBED ELEVATIONS : 0.;1.\nVELOCITY PROFILES : 4;1\n")
     return cfg
@@ -159,6 +160,9 @@ def test_a_run_with_layers_is_written(tmp_path):
     # the wind from the west drives the water to the east
     assert cas["WIND"] == "YES" and cas["ASCII ATMOSPHERIC DATA FILE"] == layers.WIND_FILE
     assert cfg.model_path(layers.WIND_FILE).read_text().splitlines()[3].split() == ["0.000", "2.0000", "0.0000"]
+    # TELEMAC stops at a time after the last row, and the run takes whole time steps
+    last = float(cfg.model_path(layers.WIND_FILE).read_text().splitlines()[-1].split()[0])
+    assert last >= int(cas["NUMBER OF TIME STEPS"]) * step + step
     assert "TR(1,1)" in cfg.model_path(cfg.liquid_boundaries_file).read_text()
     # the case itself stays a case without a 2D simulation of the temperature
     assert not cfg.heat.enabled
@@ -224,14 +228,14 @@ def test_an_inflow_without_a_temperature_is_named(tmp_path):
 def test_the_block_is_read_and_checked(tmp_path):
     case = _dam(tmp_path, [("turbine", 12.0, "discharge", 5, 45), ("spillway", None, None, 60, 95)],
                 boundaries_extra="  outflow_condition: elevation\n  prescribed_elevation: 103.0\n  inflow: user-sources/q.csv\n",
-                extra="stratification: {enabled: true, start_profile: user-sources/chain.csv, levels: 13}\n")
+                extra="heat: {start_profile: user-sources/chain.csv}\nstratification: {enabled: true, levels: 13}\n")
     (tmp_path / "user-sources" / "q.csv").write_text("t,Q,T\n0,20,12\n")
-    with pytest.raises(FileNotFoundError, match="stratification.start_profile"):
+    with pytest.raises(FileNotFoundError, match="heat.start_profile"):
         load_config(case).validate()
     (tmp_path / "user-sources" / "chain.csv").write_text("elevation,temperature\n99,8\n103,20\n")
     cfg = load_config(case)
     cfg.validate()
-    assert cfg.stratification.levels == 13 and cfg.stratification.start_profile == tmp_path / "user-sources" / "chain.csv"
+    assert cfg.stratification.levels == 13 and cfg.heat.start_profile == tmp_path / "user-sources" / "chain.csv"
     spec = SPEC.capabilities[Capability.WATER_TEMPERATURE]
     assert spec.configured(cfg) and not spec.built(cfg)
     cfg.stratification.levels = 3
@@ -363,3 +367,12 @@ def test_an_outlet_with_a_discharge_is_no_inflow(tmp_path):
     assert [r.split()[7] for r in cli.read_text().splitlines()] == ["5", "2", "4", "4"]
     # a file without remarks is read by its codes
     assert [boundary.row_kind(r.split("#")[0]) for r in rows] == ["inflow", "wall", "inflow", "outflow"]
+
+
+def test_an_inflow_table_with_one_row_says_what_is_missing(tmp_path):
+    from axqua import hydraulics
+
+    table = tmp_path / "inflow.csv"
+    table.write_text("time,Q,T\n2025-07-10 00:00,20,12\n")
+    with pytest.raises(ValueError, match="at least two"):
+        hydraulics.read_line_series(table, [LiquidBoundary(1, "inflow", 5, name="tributary")], temperatures=True)

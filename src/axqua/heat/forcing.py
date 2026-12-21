@@ -288,6 +288,10 @@ def river_mean(seconds, temperature, grid, window: float) -> np.ndarray:
     return (integral(high) - integral(low)) / (high - low)
 
 
+#: Density of the air with which the wind acts on the water [kg/m3], that of TELEMAC.
+AIR_DENSITY = 1.3
+
+
 def wind_components(weather: Weather, *, start: float, duration: float, height: float = 10.0,
                     step: float = 600.0) -> pd.DataFrame | None:
     """The wind 10 m above the ground as what drives a current: ``time_s`` from the start of the run and the speeds ``wind_x`` (to the east) and ``wind_y`` (to the north) [m/s].
@@ -306,6 +310,14 @@ def wind_components(weather: Weather, *, start: float, duration: float, height: 
         "time_s": grid,
         "wind_x": fill(weather.seconds, -speed * np.sin(direction), start + grid),
         "wind_y": fill(weather.seconds, -speed * np.cos(direction), start + grid)})
+
+
+def wind_stress(wind_x, wind_y) -> tuple[np.ndarray, np.ndarray]:
+    """The force of the wind 10 m above the ground on the water surface, per area and divided by the density of the water [m2/s2]: the drag coefficient of Wu (1982), ``(0.8 + 0.065 W) / 1000`` and at most 0.0025, with the numbers of TELEMAC-3D (``COEFFICIENT OF WIND INFLUENCE FORMULA : 2``), so that both programs are driven by the same wind."""
+    wind_x, wind_y = np.asarray(wind_x, dtype=float), np.asarray(wind_y, dtype=float)
+    speed = np.hypot(wind_x, wind_y)
+    drag = np.minimum(0.8 + 0.065 * speed, 2.5) * 1.0e-3 * AIR_DENSITY / 999.972
+    return drag * speed * wind_x, drag * speed * wind_y
 
 
 def write(frame: pd.DataFrame, path: str | Path) -> Path:

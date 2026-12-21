@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 from axqua.core import errors
-from axqua.heat import fluxes, forcing, shading
+from axqua.heat import fluxes, forcing, profile, shading
 from axqua.solvers.openfoam import part
 from axqua.solvers.openfoam.fields import GRAVITY
 from axqua.solvers.openfoam.layout import time_folders
@@ -43,6 +43,12 @@ FOLDER = "water-temperature-openfoam"
 DEFAULT_RESULTS = 50
 #: Largest Courant number. The time step of hours of river is worth more than the sharpest front, and the solver is implicit; two outer correctors keep flow and temperature together.
 MAX_COURANT = 2.0
+#: Largest time step times the buoyancy frequency of the layers. The solver takes the buoyancy of the last temperatures, so a longer step lets internal waves grow: in a closed pool at rest with a thermocline (buoyancy period 37 s) the water stayed at rest with steps of 2 s and was mixed over its whole depth within an hour when the step followed the Courant number alone (17 to 60 s).
+BUOYANCY_STEP = 0.5
+#: The surface of a lake warms by a few degrees within a day, also where the inflow and the start have one temperature.
+LEAST_SPAN = 2.0
+#: Cells left out of the thinnest when the step is chosen: they lie at the shallow margins.
+THIN_SHARE = 0.05
 #: Prandtl number of water and the turbulent one.
 PRANDTL, PRANDTL_TURBULENT = 7.0, 0.85
 #: Width of a sector of the sun's azimuth [deg] in which the shade is one field.
@@ -91,6 +97,7 @@ class Period:
     surface: float = 0.0                                     # water surface that exchanges heat [m2]
     reference: float = 0.0                                   # deg C
     expansion: float = 0.0                                   # 1/K
+    max_step: float = 60.0                                   # longest time step [s], from the layers
     loggers: list[dict] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
@@ -201,6 +208,7 @@ class Surface:
     top_share: np.ndarray          # per cell [1/m]
     light_share: np.ndarray        # per cell [1/m]
     sky: np.ndarray                # per column, sky view factor
+    wind_share: np.ndarray | None = None   # per cell [1/m], None without wind
     sun: dict[int, np.ndarray] = field(default_factory=dict)   # sector -> lit share per column
     weights: dict[int, np.ndarray] = field(default_factory=dict)   # sector -> weight over the forcing
 
@@ -324,6 +332,62 @@ def weather_of(cfg, period: Period, x: float, y: float):
                    "boundaries.inflow that is computed.") from exc
 
 
+def wind_of(cfg, period: Period):
+    """The stress of the wind on the water surface over the period (:func:`axqua.heat.forcing.wind_stress`), or None where the wind does not drive the water."""
+    h = cfg.heat
+    if not h.wind_currents:
+        return None
+    table = forcing.read_weather(h.weather, utc_offset=float(h.weather_utc_offset))
+    wind = forcing.wind_components(table, start=period.origin + period.start, duration=period.length,
+                                   height=float(h.wind_height), step=float(h.forcing_step))
+    if wind is None:
+        period.notes.append(f"{Path(h.weather).name} has no wind speed or no wind direction: the "
+                            "wind does not drive the water")
+        return None
+    x, y = forcing.wind_stress(wind["wind_x"], wind["wind_y"])
+    return wind.assign(stress_x=x, stress_y=y)
+
+
+def wind_share(of_mesh, surface: Surface, min_depth: float) -> np.ndarray:
+    """What turns a force per area of the water surface into one per volume of the uppermost cells [1/m], where the water is deeper than *min_depth*."""
+    z_lo, z_hi = of_mesh.cell_bounds
+    open_water = surface.top_cell >= 0
+    depth = np.where(open_water, z_hi[surface.top_cell] - z_lo[surface.bed_cell], 0.0)
+    return np.where(depth[surface.cell_column] > min_depth, surface.top_share, 0.0)
+
+
+def wind_source(wind, period: Period) -> str:
+    """The entry of ``constant/fvOptions`` for the wind: its force on the water surface, given to the uppermost cells. A force and no boundary condition, so that exactly this force enters, whatever the turbulence at the lid is."""
+    clock = period.spinup + wind["time_s"].to_numpy()
+    return f"""
+// The force of the wind on the water surface [m/s2]
+windOnTheWater
+{{
+    type            vectorSemiImplicitSource;
+    selectionMode   all;
+    volumeMode      specific;
+
+    sources
+    {{
+        U
+        {{
+            implicit    none;
+            explicit
+            {{
+                type        exprField;
+                functions<scalar>
+                {{
+                    windX {_table(clock, wind["stress_x"])};
+                    windY {_table(clock, wind["stress_y"])};
+                }}
+                expression  "vector(fn:windX(time())*windTop, fn:windY(time())*windTop, 0*windTop)";
+            }}
+        }}
+    }}
+}}
+"""
+
+
 def _table(times, values) -> str:
     """The values over time as an OpenFOAM table; before and after it, the solver takes its first and last value."""
     rows = " ".join(f"({t:.8g} {v:.7g})" for t, v in zip(times, values))
@@ -415,8 +479,8 @@ def outflow_shares(of_mesh, total: float) -> dict[str, float]:
 
 
 def write_fields(of_mesh, cfg, case_dir: Path, *, state, period: Period, surface: Surface,
-                 initial: float) -> list[Path]:
-    """Write ``0/``: the flow of the 2D result, the temperature of the start everywhere, and the fields of :class:`Surface`."""
+                 initial: float, layers=None) -> list[Path]:
+    """Write ``0/``: the flow of the 2D result, the temperature of the start (*initial* everywhere, or that of the :class:`~axqua.heat.profile.Profile` *layers* at the height of every cell), and the fields of :class:`Surface`."""
     from axqua.solvers.openfoam import fields as of_fields
 
     zero = Path(case_dir) / "0"
@@ -462,7 +526,9 @@ def write_fields(of_mesh, cfg, case_dir: Path, *, state, period: Period, surface
                              "value": "uniform (0 0 0)"},
                   {"type": "noSlip"}, {"type": "slip"})),
         "p_rgh": scalar("p_rgh", "[0 2 -2 0 0 0 0]", "uniform 0", flux, flux, flux, flux),
-        "T": scalar("T", "[0 0 0 1 0 0 0]", f"uniform {kelvin:.8g}",
+        "T": scalar("T", "[0 0 0 1 0 0 0]",
+                    f"uniform {kelvin:.8g}" if layers is None else of_fields.scalar_list(
+                        layers.at(0.5 * sum(of_mesh.cell_bounds)) + fluxes.KELVIN),
                     lambda p: {"type": "uniformFixedValue",
                                "uniformValue": _table(clock, [t + fluxes.KELVIN for t in
                                                               period.temperatures[p]])},
@@ -483,6 +549,10 @@ def write_fields(of_mesh, cfg, case_dir: Path, *, state, period: Period, surface
                           of_fields.scalar_list(surface.sky[surface.cell_column]),
                           gradient, gradient, gradient, gradient),
     }
+    if surface.wind_share is not None:
+        files["windTop"] = scalar("windTop", "[0 0 0 0 0 0 0]",
+                                  of_fields.scalar_list(surface.wind_share),
+                                  gradient, gradient, gradient, gradient)
     for sector, share in surface.sun.items():
         name = f"sunlit{sector}"
         files[name] = scalar(name, "[0 0 0 0 0 0 0]",
@@ -623,7 +693,8 @@ def control_dict(of_mesh, cfg, period: Period, surface: Surface) -> str:
     """``system/controlDict`` with the monitors of the temperature: at every outflow, of all the water, of its surface and at the loggers."""
     end = period.spinup + period.length
     interval = max(period.write_interval / 10.0, 1e-6)
-    names = ["heatTop", "heatLight", "skyView", *(f"sunlit{s}" for s in surface.sun)]
+    names = ["heatTop", "heatLight", "skyView", *(f"sunlit{s}" for s in surface.sun),
+             *(["windTop"] if surface.wind_share is not None else [])]
     library = 'libs            ("libfieldFunctionObjects.so");'
     monitors = [f"""    // The fields of the heat exchange that do not change in time
     heatFields
@@ -687,7 +758,7 @@ deltaT          {step:g};
 
 adjustTimeStep  yes;
 maxCo           {MAX_COURANT:g};
-maxDeltaT       {min(period.write_interval, 60.0):g};
+maxDeltaT       {min(period.write_interval, 60.0, period.max_step):.4g};
 
 writeControl    adjustable;
 writeInterval   {period.write_interval:.10g};
@@ -731,7 +802,8 @@ buoyancyTurbulence
 """
 
 
-def write_dicts(of_mesh, cfg, case_dir: Path, *, period: Period, surface: Surface, weather) -> list[Path]:
+def write_dicts(of_mesh, cfg, case_dir: Path, *, period: Period, surface: Surface, weather,
+                wind=None) -> list[Path]:
     from axqua.solvers.openfoam import dicts
 
     case_dir = Path(case_dir)
@@ -750,6 +822,8 @@ Pr              {PRANDTL:g};
 Prt             {PRANDTL_TURBULENT:g};
 """
     options = heat_source(cfg, surface, weather, period)
+    if wind is not None:
+        options += wind_source(wind, period)
     if cfg.openfoam.turbulence != "laminar" and period.expansion > 0:
         options += turbulence_source(period)
     files = {
@@ -879,19 +953,32 @@ def build_case(cfg, *, state=None, hotstart: str | Path | None = None) -> Temper
     plan = of_mesh.grid.dx ** 2
     period.volume = float(((z_hi - z_lo)).sum() * plan)
     period.surface = float((surface.top_cell >= 0).sum() * plan)
-    period.spinup = float(cfg.openfoam.temperature_spinup if cfg.openfoam.temperature_spinup is not None
-                          else math.ceil(period.volume / period.discharge))
+    layers = profile.of_case(cfg)
+    # with the measured layers of the beginning, the run starts at the beginning: the flow of a spin-up would wash them away
+    own_spinup = 0.0 if layers is not None else math.ceil(period.volume / period.discharge)
+    period.spinup = float(own_spinup if cfg.openfoam.temperature_spinup is None
+                          else cfg.openfoam.temperature_spinup)
     # the solver saves at multiples of the interval, so the first result is the beginning
     period.spinup = math.ceil(period.spinup / period.write_interval - 1e-9) * period.write_interval
     xy = np.asarray(of_mesh.grid.cell_xy, dtype=float).mean(axis=0)
     weather = weather_of(cfg, period, *xy)
     add_shade(surface, of_mesh, cfg, weather)
+    wind = wind_of(cfg, period)
+    if wind is not None:
+        surface.wind_share = wind_share(of_mesh, surface, float(cfg.heat.wind_min_depth))
 
     inflow = period.inflow_temperature()
     lowest = min(min(v) for k, v in period.temperatures.items() if k in period.inflows)
     highest = max(max(v) for k, v in period.temperatures.items() if k in period.inflows)
     initial = float(cfg.heat.initial_temperature if cfg.heat.initial_temperature is not None else inflow[0])
-    period.reference, period.expansion = expansion(min(lowest, initial), max(highest, initial))
+    at_start = [initial] if layers is None else layers.temperature
+    lowest, highest = min(lowest, float(np.min(at_start))), max(highest, float(np.max(at_start)))
+    period.reference, period.expansion = expansion(lowest, highest)
+    period.max_step, oscillation, thin = buoyancy_step(z_hi - z_lo, lowest, highest, period.expansion)
+    period.notes.append(
+        f"time step at most {period.max_step:.3g} s: water of {lowest:.1f} to {highest:.1f} deg C, "
+        f"layered within two cells of {thin:.2g} m, would oscillate up and down every "
+        f"{oscillation:.0f} s")
     period.loggers, notes = locate_loggers(cfg, of_mesh, surface)
     period.notes += notes
     _notes(cfg, period, table_discharge, lowest, highest, q if cut_out else period.discharge)
@@ -902,8 +989,9 @@ def build_case(cfg, *, state=None, hotstart: str | Path | None = None) -> Temper
         _clear_case(case_dir)
     case_dir.mkdir(parents=True, exist_ok=True)
     write_polymesh(of_mesh.polymesh, case_dir)
-    write_fields(of_mesh, work, case_dir, state=state, period=period, surface=surface, initial=initial)
-    write_dicts(of_mesh, work, case_dir, period=period, surface=surface, weather=weather)
+    write_fields(of_mesh, work, case_dir, state=state, period=period, surface=surface, initial=initial,
+                 layers=layers)
+    write_dicts(of_mesh, work, case_dir, period=period, surface=surface, weather=weather, wind=wind)
     Columns.of(of_mesh).save(case_dir)
     surface.save(case_dir)
     weather.to_csv(case_dir / "constant" / "weather.csv", index=False, float_format="%.6g")
@@ -931,6 +1019,18 @@ def _temperatures_of_the_part(period: Period) -> dict[str, list[float]]:
     return {name: list(series[0]) for name in period.inflows}
 
 
+def buoyancy_step(heights, lowest: float, highest: float, beta: float) -> tuple[float, float, float]:
+    """``(longest time step [s], period of the oscillation [s], thickness of a cell [m])`` for the sharpest layers the mesh can hold.
+
+    The run may form layers that neither the inflow nor the start has, so the step is chosen for the whole span of the temperatures (at least :data:`LEAST_SPAN`) across two of the thinnest cells (the thinnest :data:`THIN_SHARE` left out). Water that is pushed out of such layers oscillates with the buoyancy frequency ``N = sqrt(g beta dT / dz)``, and the step is :data:`BUOYANCY_STEP` / N.
+    """
+    heights = np.asarray(heights, dtype=float)
+    thin = float(np.quantile(heights[heights > 0], THIN_SHARE)) if (heights > 0).any() else 1.0
+    span = max(highest - lowest, LEAST_SPAN)
+    frequency = math.sqrt(max(GRAVITY * beta * span / (2.0 * thin), 1e-12))
+    return BUOYANCY_STEP / frequency, 2.0 * math.pi / frequency, thin
+
+
 def _notes(cfg, period: Period, table_discharge, lowest: float, highest: float, discharge: float) -> None:
     """What somebody who reads the result has to know about the assumptions."""
     low, high = float(np.min(table_discharge)), float(np.max(table_discharge))
@@ -942,7 +1042,7 @@ def _notes(cfg, period: Period, table_discharge, lowest: float, highest: float, 
     if lowest < 6.0:
         period.notes.append(
             "water is heaviest at 4 deg C, which a density that falls evenly with the "
-            f"temperature does not reproduce; the inflow is as cold as {lowest:.1f} deg C, where "
+            f"temperature does not reproduce; the water is as cold as {lowest:.1f} deg C, where "
             "differences of the density are small")
     if cfg.heat.bed_exchange:
         period.notes.append("the heat exchange with the sediment (heat.bed_exchange) is not yet "

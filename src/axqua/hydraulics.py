@@ -241,7 +241,11 @@ def read_line_series(path: Path, liquids, *, temperatures: bool = False,
         frame, stamps = frame[keep], stamps[keep]
         origin = stamps[0]
         seconds = (stamps - origin).total_seconds().to_numpy(dtype=float)
-    if seconds.size < 2 or np.any(np.diff(seconds) <= 0):
+    if seconds.size < 2:
+        raise ValueError(f"{path.name} has {seconds.size} row(s) with a time. It needs at least "
+                         "two, the beginning and the end of the simulation; a constant "
+                         "discharge has the same value in both")
+    if np.any(np.diff(seconds) <= 0):
         raise ValueError(f"{path.name}: the times do not increase")
 
     def values(column, what):
