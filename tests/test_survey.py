@@ -21,6 +21,7 @@ from axqua.survey.drone import footprint_size, plan_airborne
 from axqua.survey.field import FlowField, SurveyError
 from axqua.survey.ground import plan_ground
 from axqua.survey.kayak import fast_patches, plan_kayak
+from axqua.survey.lake import CHAIN, DEEPEST, LOGGER, PROFILE, plan_lake_temperature, profile_heights
 from axqua.survey.settings import KINDS, GroundSettings, ParameterNeed, SurveySettings, TimeSettings, clock_minutes
 from axqua.survey.temperature import CLASSES, INFLOW, OUTFLOW, REACH, _deal, class_patches, classify, expected_warming, noon_heat_flux, plan_temperature
 
@@ -1224,3 +1225,48 @@ def test_the_timetable_of_the_boat_names_its_stations_and_transects():
     measured = [step for step in steps if step.startswith("Station")]
     assert measured and all(step.endswith(", with the trips between") for step in measured if " to " in step)
     assert sum(step.count("transect Q") for step in steps) == 2
+
+
+# --------------------------------------------------------------------------- #
+# the temperature of a lake
+# --------------------------------------------------------------------------- #
+
+
+def test_the_sensors_follow_the_lake_profile_of_the_epa_as_heights_above_the_bed():
+    assert profile_heights(10.0) == [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 8.5, 9.5]      # 0.5, 1.5, 2 ... 8 m from the surface, and 1 m above the bed
+    assert profile_heights(3.0) == [1.0, 1.5, 2.0, 2.5]                                     # at most 3 m deep: every 0.5 m
+    assert profile_heights(1.2) == [0.6]
+    deep = profile_heights(62.0)
+    assert deep[:2] == [1.0, 2.0] and 12.0 in deep and 17.0 in deep and 13.0 not in deep     # every 5 m between 15 and 50 m from the surface, then 10 m
+    assert all(b - a >= 0.5 - 1e-9 for a, b in zip(deep, deep[1:]))
+
+
+def test_a_lake_gets_a_chain_at_its_deepest_point_and_in_front_of_its_outflow():
+    from axqua.survey.factsheet import timetable_rows
+
+    flow = survey_case.lake_flow()
+    s = SurveySettings.from_dict({"kinds": ["temperature"], "temperature": {"chains": 2, "casts": 6}, "time": {"start": "08:00"}})
+    plan = plan_lake_temperature(flow, s, survey_case.SLIPWAY)
+    rows = plan["points"]
+    chains = [row for row in rows if row["method"] == CHAIN]
+    deepest = next(row for row in chains if row["role"] == DEEPEST)
+    assert deepest["depth"] == pytest.approx(float(flow.depth.max()), abs=0.05) and deepest["heights"].startswith("1, 2, 3")
+    outflow = next(row for row in chains if row["role"] == OUTFLOW)
+    assert outflow["x"] > survey_case.X0 + survey_case.LAKE_WIDTH - 100.0                     # at the outflow, not at the inflow
+    assert len(chains) == 3 and sum(row["method"] == PROFILE for row in rows) == 6
+    assert [row["role"] for row in rows if row["method"] == LOGGER] == [INFLOW]
+    assert all(row["reach"] == "boat" and row["start"] for row in rows) and plan["patches"] == [] and plan["summary"]["lake"]
+    assert all(row["depth"] >= 3.0 for row in rows if row["method"] == PROFILE)               # not at the shallow edge
+    assert all(leg["survey"] == "temperature" for leg in plan["route"]) and plan["route"][-1]["kind"] == "return"
+    steps = [step for _, step in timetable_rows("boat", plan, condensed=True)]
+    assert steps[1] == "Launch the boat and test the probe" and any("chain" in step.lower() and "profile" in step.lower() for step in steps)
+    assert "below the surface" not in " ".join(row["what"] for row in plan["timeline"])
+
+
+def test_an_inflow_too_shallow_for_the_boat_is_reached_by_wading():
+    flow = survey_case.lake_flow()
+    s = SurveySettings.from_dict({"kinds": ["temperature"], "boat": {"min_depth": 4.0}, "time": {"start": "08:00"}})
+    plan = plan_lake_temperature(flow, s, survey_case.SLIPWAY)
+    logger = next(row for row in plan["points"] if row["method"] == LOGGER)
+    assert logger["reach"] == "wading, or from the bank" and logger["start"] == "" and logger["order"] == 0
+    assert any("too shallow for the boat" in text for text in plan["warnings"])

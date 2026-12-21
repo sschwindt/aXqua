@@ -222,14 +222,16 @@ def _label(kind: str, what: str) -> str:
 
 
 def _boat_steps(rows: list[dict]) -> str:
-    """Stations and transects of the boat measured in a row: ``Stations S01 to S04, transect Q1``."""
-    stations = [_label("boat", row["what"]) for row in rows if row["what"].startswith("Station")]
-    lines = [_label("boat", row["what"]) for row in rows if row["what"].startswith("Transect")]
+    """What a boat measured in a row, by the first word of each step: ``Stations S01 to S04, transect Q1`` or ``Chains C1 and C2, profiles P01 to P04``."""
+    groups: dict[str, list[str]] = {}
+    for row in rows:
+        groups.setdefault(row["what"].split()[0].lower(), []).append(_label("boat", row["what"]))
     parts = []
-    if stations:
-        parts.append(f"Station {stations[0]}" if len(stations) == 1 else f"Stations {stations[0]} to {stations[-1]}")
-    if lines:
-        parts.append(("transect " if len(lines) == 1 else "transects ") + ", ".join(lines))
+    for word, labels in groups.items():
+        if len(labels) == 1:
+            parts.append(f"{word} {labels[0]}")
+        else:
+            parts.append(f"{word}s {labels[0]} and {labels[1]}" if len(labels) == 2 else f"{word}s {labels[0]} to {labels[-1]}")
     text = ", ".join(parts)
     return text[:1].upper() + text[1:]
 
@@ -610,7 +612,53 @@ def _boat(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
     ], level)
 
 
+def _lake_temperature(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
+    from axqua.survey.lake import CHAIN, DEEPEST, LOGGER, SECCHI_FACTOR, TOP_SENSOR
+    from axqua.survey.temperature import REACH
+
+    s, settings = plan.get("summary") or {}, context["settings"]
+    t, o = settings.temperature, settings.boat
+    rows = plan.get("points") or []
+    chains = [row for row in rows if row["method"] == CHAIN]
+    deepest = next((row for row in chains if row["role"] == DEEPEST), None)
+    _facts(sheet, [
+        ("Chains", "; ".join(f"{row['label']} {'at the deepest point' if row['role'] == DEEPEST else 'in deep water' if row['role'] == REACH else 'in front of the outflow'}: {row['sensors']} sensors in {_g(row['depth'], 1)} m of water" for row in chains)),
+        ("Sensors", f"{deepest['heights']} m above the bed at {deepest['label']}" if deepest else ""),
+        ("Profiles", f"{_count(s.get('casts', 0), 'profile')} from the boat, each with the Secchi depth" if s.get("casts") else ""),
+        ("Inflows", f"{_count(s.get('boundary_points', 0), 'logger')}" + (" (one by wading or from the bank)" if any(row["method"] == LOGGER and row["reach"] != "boat" for row in rows) else "") if s.get("boundary_points") else ""),
+        ("To bring", f"{_count(s.get('loggers', 0), 'logger')} accurate to {_g(t.logger_accuracy)} °C, a probe with a cable to the bed, a Secchi disk"),
+        ("Recording", f"every {_g(t.interval_minutes)} min for {_g(t.campaign_days)} days ({s.get('readings', 0)} readings)"),
+        ("Time", _period(s)),
+        ("On the water", f"{fmt_duration(s.get('cruise_minutes', 0))} over {_g(float(s.get('cruise_length') or 0) / 1000.0)} km at {_g(o.cruise_speed)} km/h" if s.get("cruise_length") else ""),
+    ])
+    _timetable(sheet, "boat", plan, level)
+    _daylight(sheet, plan, context)
+    _network(sheet, context, "The position of every chain and profile is recorded with the GNSS receiver of the boat.")
+    sheet.heading("Assumptions")
+    sheet.para(f"The heights follow the lake profile form of the EPA (Baker et al. 1997): the surface (taken as {_g(TOP_SENSOR)} m under it), 1.5 and 2 m, every meter to 15 m and every 5 m to 50 m from the surface (every 10 m deeper, assumed), and 1 m above the bed; every 0.5 m where the water is at most 3 m deep. "
+               f"The plan gives them as heights above the bed at the water level of the model. The first chain stands at the deepest point (de Eyto et al. 2016), one in front of every outflow, because the height an outflow draws from sets the temperature it releases. "
+               f"Anchoring a chain takes {_g(t.chain_minutes)} min, a profile with the Secchi depth {_g(t.cast_minutes)} min, a logger in an inflow {_g(t.install_minutes)} min; launching the boat takes {_g(o.launch_minutes)} min every day. {_breaks(settings)}")
+    sheet.para(f"the temperature and discharge of every inflow and the water level at the outflow over the whole period; wind speed and direction {_g(_wind_height(context))} m above the water, air temperature, humidity and global radiation, at least hourly, from a station on a raft or at an open shore; "
+               f"the Secchi depth, from which how fast the light fades with the depth follows as {_g(SECCHI_FACTOR)} / Secchi depth (heat.light_extinction, Poole and Atkins 1929); a second period for the validation.", "The model also needs:")
+    _warnings(sheet, plan, level)
+    _hints(sheet, [
+        "Anchor each chain on the bed with a buoy under water, so that its sensors stay at the planned heights above the bed, and mark it with a surface buoy. Note the water level at the outflow over the whole campaign: it gives the depth of every sensor.",
+        "Read each profile slowly from 1 m above the bed up, and wait at each height until the reading is steady. Where the temperature changes by 1 °C per meter or more (the metalimnion), read every meter.",
+        "Lower the Secchi disk on the shaded side of the boat; note the depth where it disappears and where it reappears, and take their mean.",
+        "Set all loggers to the same clock and the same interval, and leave them together in a bucket of water for an hour before and after the campaign to compare them.",
+        "Layers form and break up over weeks: leave the chains in the lake for the whole period the model computes.",
+        "Wear life jackets, check the forecast for wind and thunderstorms, and tell somebody on land the plan of the day.",
+    ], level)
+
+
+def _wind_height(context: dict) -> float:
+    """The height above the water at which the case expects the wind [m]: ``heat.wind_height`` of the case, 10 m without one."""
+    return float(context.get("wind_height") or 10.0)
+
+
 def _temperature(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
+    if (plan.get("summary") or {}).get("lake"):
+        return _lake_temperature(sheet, plan, context, level)
     s, settings = plan.get("summary") or {}, context["settings"]
     t = settings.temperature
     loggers = (s.get("method") or t.method) == "loggers"

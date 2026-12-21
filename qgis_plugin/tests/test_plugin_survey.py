@@ -289,6 +289,22 @@ def test_a_single_surveyor_is_not_named_in_the_legend(project, tmp_path):
     assert sorted(category.label() for category in points.renderer().categories()) == ["vertical at one depth", "vertical at two depths"]
 
 
+def test_the_temperature_points_of_a_lake_are_drawn_by_method(project, tmp_path):
+    from qgis.core import QgsFeature, QgsVectorLayer
+
+    from axqua_plugin.gui import survey_layers
+
+    layer = QgsVectorLayer("Point?crs=EPSG:25832&field=label:string&field=method:string&field=water:string", "lake", "memory")
+    for x, (label, method) in enumerate((("C1", "chain"), ("P01", "profile"), ("L1", "logger"))):
+        feature = QgsFeature(layer.fields())
+        feature.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(X0 + 20 * x, Y0)))
+        feature.setAttributes([label, method, "lake"])
+        layer.dataProvider().addFeature(feature)
+    survey_layers.style(layer, "temperature_points")
+    shapes = {category.label(): category.symbol().symbolLayer(0).properties()["name"] for category in layer.renderer().categories()}
+    assert shapes == {"thermistor chain, anchored on the bed": "square", "profile from the boat, with the Secchi depth": "circle", "logger in an inflow": "triangle"}
+
+
 def test_zoom_shows_the_layers_of_the_plan(project, tmp_path):
     from qgis.core import QgsCoordinateReferenceSystem
     from qgis.gui import QgsMapCanvas

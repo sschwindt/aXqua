@@ -215,6 +215,13 @@ TEMPERATURE = (
         Field("temperature.slow_velocity", "Slow is slower than", unit="m/s", low=0.01, high=5.0),
         Field("temperature.shallow_depth", "Shallow is shallower than", unit="m", low=0.01, high=5.0),
     ), note="The points are shared among slow and shallow, slow and deep, fast and shallow, and fast and deep water, because these patches warm and cool differently."),
+    Group("In a lake or a reservoir", (
+        Field("temperature.chains", "Thermistor chains", kind="int", high=50, tip="The first stands at the deepest point, the others in deep water. Their sensors follow the lake profile of the EPA."),
+        Field("temperature.outflow_chains", "One more chain in front of every outflow", kind="bool", tip="The height from which an outflow draws its water sets the temperature it releases."),
+        Field("temperature.chain_minutes", "Anchoring one chain", unit="min", high=480.0, decimals=0, step=5.0),
+        Field("temperature.casts", "Profiles from the boat", kind="int", high=200, tip="Each with the Secchi depth, which sets how fast the light fades with the depth in the heat model."),
+        Field("temperature.cast_minutes", "One profile takes", unit="min", low=1.0, high=240.0, decimals=0, step=1.0),
+    ), note="A case that starts from a level water surface or computes layers of temperature is a lake or a reservoir. There the plan measures profiles from the boat (tab Boat) instead of the four kinds of water."),
 )
 
 SEDIMENT = (
@@ -481,6 +488,10 @@ def kind_line(kind: str, plan: dict) -> str:
         return (f"{s.get('stations', 0)} stations" + (f" ({profiles} for the velocity profile)" if profiles else "")
                 + (f", {lines} transect section{'s' if lines > 1 else ''} for the discharge" if lines else "")
                 + f", {float(s.get('cruise_length') or 0) / 1000:.1f} km by boat, {_days(s)}, {_span(s)}")
+    if kind == "temperature" and s.get("lake"):
+        chains, casts = int(s.get("chains") or 0), int(s.get("casts") or 0)
+        return (f"{chains} thermistor chain{'s' if chains != 1 else ''}, {casts} profile{'s' if casts != 1 else ''} from the boat with the Secchi depth"
+                + (f", {s['boundary_points']} logger{'s' if s['boundary_points'] > 1 else ''} in the inflows" if s.get("boundary_points") else "") + f", {_days(s)}, {_span(s)}")
     if kind == "temperature":
         what = "loggers" if s.get("method") == "loggers" else "readings of a mobile probe"
         at_ends = int(s.get("boundary_points") or 0)

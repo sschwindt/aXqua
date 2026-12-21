@@ -251,24 +251,56 @@ def _longest_run(ok: np.ndarray) -> tuple[int, int]:
     return best
 
 
+def launch(flow: FlowField, boat: BoatSettings, access, what: str = "a boat survey") -> tuple[BoatWater, tuple[float, float], list[str]]:
+    """The water of the boat, the access point where it is launched, and the warning when that point lies far from water deep enough. Refused without an access point or with one far from the model."""
+    if access is None:
+        raise SurveyError(f"{what} needs an access point", remedy="Set one point with the role 'access' in the layer access_points of survey-plan.gpkg: the slipway or jetty where the boat is launched.")
+    ax, ay = float(access[0]), float(access[1])
+    water = BoatWater(flow, boat)
+    wet = flow.wet
+    reach = math.hypot(float(np.ptp(flow.x[wet])), float(np.ptp(flow.y[wet])))
+    _, off = water.nearest(ax, ay)
+    if off > max(2000.0, reach):
+        raise SurveyError(f"the access point lies {off:.0f} m from water deep enough for the boat", remedy="Move the access point to a slipway or a jetty at the modeled water.")
+    warnings = []
+    if off > 10.0 * water.cell:
+        warnings.append(f"the access point lies {off:.0f} m from water at least {boat.min_depth:g} m deep: the boat is carried or pulled that far")
+    return water, (ax, ay), warnings
+
+
+def days_on_the_water(router: BoatRouter, events: list[dict], sites: list, label: dict, describe, *, survey: str, names: dict | None = None) -> tuple[list, list, list, dict]:
+    """The events of :func:`axqua.survey.ground.timetable` as the layers of a survey by boat: ``(route, breaks, timeline, event of each site)``. *describe* ``(site, event)`` names a measurement, *label* the sites, *names* the other steps (:data:`_NAMES` by default); the daily adjustment of the timetable is the launch."""
+    names = {**_NAMES, **(names or {})}
+    place = lambda site: "access" if site == 0 else label.get(site, "")  # noqa: E731
+    when, route, marks, timeline = {}, [], [], []
+    for event in sorted(events, key=lambda e: (e["day"], e["start"], e["end"])):
+        kind = event["kind"]
+        if kind == "measure":
+            when[event["site"]] = event
+            what = describe(event["site"], event)
+        elif kind == "walk":
+            for row in router.path_rows(event["from"], event["site"], event["start"], day=event["day"] + 1, order=event["order"], kind="cruise"):
+                route.append({**row, "from": place(row["from"]), "to": place(row["to"]), "survey": survey})
+            continue
+        else:
+            what = names.get(kind, kind)
+            if kind == "return":
+                for row in router.path_rows(event["from"], 0, event["start"], day=event["day"] + 1, order=event["order"], kind="return"):
+                    route.append({**row, "from": place(row["from"]), "to": "access", "survey": survey})
+            if kind in ("break", "long break"):
+                x, y = sites[event["site"]]
+                marks.append({"kind": kind, "survey": survey, "day": event["day"] + 1, "at": place(event["site"]), "start": fmt_clock(event["start"]), "end": fmt_clock(event["end"]), "minutes": round(event["end"] - event["start"], 1), "x": x, "y": y})
+        timeline.append({"day": event["day"] + 1, "start": fmt_clock(event["start"]), "end": fmt_clock(event["end"]), "what": what, "kind": {"pressure": "launch"}.get(kind, kind)})
+    return route, marks, timeline, when
+
+
 def plan_boat(flow: FlowField, settings: SurveySettings, needs, access, *, sun=None, surveyed_surface=None, still_water: bool = False) -> dict:
     """Plan the survey of the boat from the access point ``(x, y)``, where it is launched.
 
     *surveyed_surface* marks the nodes whose velocity a drone or a kayak measures at the water surface in the same plan: ``boat.profile_stations`` stations are placed in that water, because only a measured profile turns a surface velocity into one the model can be compared with. *still_water* says that the case is a lake or a reservoir.
     """
     o = settings.boat
-    if access is None:
-        raise SurveyError("a boat survey needs an access point", remedy="Set one point with the role 'access' in the layer access_points of survey-plan.gpkg: the slipway or jetty where the boat is launched.")
-    ax, ay = float(access[0]), float(access[1])
-    water = BoatWater(flow, o)
-    wet = flow.wet
-    reach = math.hypot(float(np.ptp(flow.x[wet])), float(np.ptp(flow.y[wet])))
-    _, off = water.nearest(ax, ay)
-    if off > max(2000.0, reach):
-        raise SurveyError(f"the access point lies {off:.0f} m from water deep enough for the boat", remedy="Move the access point to a slipway or a jetty at the modeled water.")
-    warnings: list[str] = []
-    if off > 10.0 * water.cell:
-        warnings.append(f"the access point lies {off:.0f} m from water at least {o.min_depth:g} m deep: the boat is carried or pulled that far")
+    water, (ax, ay), warnings = launch(flow, o, access)
     on_water = water.reachable_nodes(flow, ax, ay)
     deep_enough = max(o.min_depth, target_depth(o))
     base = placement.reachable_mask(flow, deep_enough) & on_water
@@ -315,27 +347,14 @@ def plan_boat(flow: FlowField, settings: SurveySettings, needs, access, *, sun=N
     label = {}
     for position, site in enumerate(run, start=1):
         label[site] = f"S{len([s for s in run[:position] if s <= len(nodes)]):02d}" if site <= len(nodes) else f"Q{len([s for s in run[:position] if s > len(nodes)])}"
-    place = lambda site: "access" if site == 0 else label.get(site, "")  # noqa: E731
-    when, route, marks, timeline = {}, [], [], []
-    for event in sorted(events, key=lambda e: (e["day"], e["start"], e["end"])):
-        kind = event["kind"]
-        if kind == "measure":
-            when[event["site"]] = event
-            site = event["site"]
-            what = f"Station {label[site]}: hold the place for {event['end'] - event['start']:.0f} min" if site <= len(nodes) else f"Transect {label[site]}: {sections[site - len(nodes) - 1]['transects']} transects across the {sections[site - len(nodes) - 1]['role']}"
-        elif kind == "walk":
-            for row in router.path_rows(event["from"], event["site"], event["start"], day=event["day"] + 1, order=event["order"], kind="cruise"):
-                route.append({**row, "from": place(row["from"]), "to": place(row["to"])})
-            continue
-        else:
-            what = _NAMES.get(kind, kind)
-            if kind == "return":
-                for row in router.path_rows(event["from"], 0, event["start"], day=event["day"] + 1, order=event["order"], kind="return"):
-                    route.append({**row, "from": place(row["from"]), "to": "access"})
-            if kind in ("break", "long break"):
-                x, y = sites[event["site"]]
-                marks.append({"kind": kind, "survey": "boat", "day": event["day"] + 1, "at": place(event["site"]), "start": fmt_clock(event["start"]), "end": fmt_clock(event["end"]), "minutes": round(event["end"] - event["start"], 1), "x": x, "y": y})
-        timeline.append({"day": event["day"] + 1, "start": fmt_clock(event["start"]), "end": fmt_clock(event["end"]), "what": what, "kind": {"pressure": "launch"}.get(kind, kind)})
+
+    def describe(site: int, event: dict) -> str:
+        if site <= len(nodes):
+            return f"Station {label[site]}: hold the place for {event['end'] - event['start']:.0f} min"
+        section = sections[site - len(nodes) - 1]
+        return f"Transect {label[site]}: {section['transects']} transects across the {section['role']}"
+
+    route, marks, timeline, when = days_on_the_water(router, events, sites, label, describe, survey="boat")
 
     top, bottom = unmeasured(flow.depth[nodes], o) if nodes else (np.zeros(0), np.zeros(0))
     stations = []
@@ -365,4 +384,4 @@ def plan_boat(flow: FlowField, settings: SurveySettings, needs, access, *, sun=N
     return {"stations": stations, "transects": lines, "route": route, "events": marks, "timeline": timeline, "warnings": warnings, "summary": summary, "launch": (ax, ay)}
 
 
-__all__ = ["BoatRouter", "BoatWater", "CALIBRATION", "INFLOW", "OUTFLOW", "TARGET_HEIGHT", "plan_boat", "slowest_resolved", "station_minutes", "target_depth", "transects", "unmeasured"]
+__all__ = ["BoatRouter", "BoatWater", "CALIBRATION", "INFLOW", "OUTFLOW", "TARGET_HEIGHT", "days_on_the_water", "launch", "plan_boat", "slowest_resolved", "station_minutes", "target_depth", "transects", "unmeasured"]

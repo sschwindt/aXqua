@@ -40,12 +40,12 @@ LAYERS: dict[str, tuple] = {
     "drone_route": ("LineString", [("leg", "order", _I), ("battery", "battery", _I), ("day", "day", _I), ("kind", "kind", _S), ("start_time", "start", _S), ("minutes", "minutes", _F), ("length_m", "length", _F)]),
     "kayak_tracks": ("LineString", [("float_no", "float", _I), ("round_no", "round", _I), ("kayaker", "kayaker", _I), ("day", "day", _I), ("discharge_share", "share_of_discharge", _F), ("length_m", "length", _F), ("minutes", "minutes", _F), ("drift_minutes", "drift_minutes", _F), ("start_time", "start", _S), ("end_time", "end", _S), ("positions", "fixes", _I), ("velocity_mean", "velocity_mean", _F), ("velocity_max", "velocity_max", _F), ("depth_min", "depth_min", _F), ("spacing_min_m", "spacing_min", _F), ("spacing_max_m", "spacing_max", _F), ("too_fast_m", "fast_m", _F), ("too_shallow_m", "shallow_m", _F), ("serves", "serves", _S)]),
     "kayak_avoid": ("MultiPolygon", [("area_m2", "area", _F), ("velocity_max", "velocity_max", _F)]),
-    "temperature_points": ("Point", [("label", "label", _S), ("stop", "order", _I), ("method", "method", _S), ("role", "role", _S), ("sensors", "sensors", _I), ("water", "water", _S), ("depth_m", "depth", _F), ("velocity_ms", "velocity", _F), ("reach", "reach", _S), ("day", "day", _I), ("start_time", "start", _S), ("end_time", "end", _S)]),
+    "temperature_points": ("Point", [("label", "label", _S), ("stop", "order", _I), ("method", "method", _S), ("role", "role", _S), ("sensors", "sensors", _I), ("heights", "heights", _S), ("water", "water", _S), ("depth_m", "depth", _F), ("velocity_ms", "velocity", _F), ("reach", "reach", _S), ("day", "day", _I), ("start_time", "start", _S), ("end_time", "end", _S)]),
     "sediment_points": ("Point", [("label", "label", _S), ("stop", "order", _I), ("what", "what", _S), ("method", "method", _S), ("current", "current", _S), ("depth_m", "depth", _F), ("velocity_ms", "velocity", _F), ("shear_stress_nm2", "stress", _F), ("zone", "zone", _I), ("reach", "reach", _S), ("day", "day", _I), ("start_time", "start", _S), ("end_time", "end", _S)]),
     "temperature_patches": ("MultiPolygon", [("water", "water", _S), ("area_m2", "area", _F)]),
     "boat_stations": ("Point", [("label", "label", _S), ("stop", "order", _I), ("purpose", "purpose", _S), ("depth_m", "depth", _F), ("velocity_ms", "velocity", _F), ("minutes", "minutes", _F), ("top_unseen_m", "top", _F), ("bed_unseen_m", "bottom", _F), ("target_m", "target", _F), ("serves", "serves", _S), ("day", "day", _I), ("start_time", "start", _S), ("end_time", "end", _S)]),
     "boat_transects": ("LineString", [("label", "label", _S), ("stop", "order", _I), ("role", "role", _S), ("length_m", "length", _F), ("discharge_m3s", "discharge", _F), ("velocity_ms", "velocity", _F), ("depth_max_m", "depth_max", _F), ("transects", "transects", _I), ("exposure_s", "exposure", _F), ("minutes", "minutes", _F), ("day", "day", _I), ("start_time", "start", _S), ("end_time", "end", _S)]),
-    "boat_route": ("LineString", [("leg", "order", _I), ("day", "day", _I), ("kind", "kind", _S), ("from_point", "from", _S), ("to_point", "to", _S), ("start_time", "start", _S), ("minutes", "minutes", _F), ("length_m", "length", _F)]),
+    "boat_route": ("LineString", [("survey", "survey", _S), ("leg", "order", _I), ("day", "day", _I), ("kind", "kind", _S), ("from_point", "from", _S), ("to_point", "to", _S), ("start_time", "start", _S), ("minutes", "minutes", _F), ("length_m", "length", _F)]),
 }
 
 
@@ -209,7 +209,7 @@ def write_layers(path: Path, epsg, plans: dict) -> dict[str, int]:
         "temperature_patches": (temperature.get("patches", []), multi),
         "boat_stations": (boat.get("stations", []), point),
         "boat_transects": (boat.get("transects", []), line),
-        "boat_route": (boat.get("route", []), line),
+        "boat_route": ([*boat.get("route", []), *temperature.get("route", []), *sediment.get("route", [])], line),
     }
     kinds = {_S: "str", _I: "int64", _F: "float64"}
     empty = {_S: "", _I: 0, _F: float("nan")}
@@ -307,7 +307,7 @@ def draw_map(flow: FlowField, kind: str, plan: dict, path: Path, *, access: dict
         if walkable is not None and not walkable.is_empty and kind in WALKED:
             ax.add_patch(_patch(walkable, facecolor=WALKABLE_FILL, edgecolor=WALKABLE_EDGE, linewidth=0.6, zorder=0.5))
             handles.append(Patch(facecolor=WALKABLE_FILL, edgecolor=WALKABLE_EDGE, linewidth=0.6, label="Walkable area on land"))
-        if kind == "temperature":
+        if kind == "temperature" and not (plan.get("summary") or {}).get("lake"):
             ax.tripcolor(tri, np.ones(len(flow.x)), cmap=LinearSegmentedColormap.from_list("water", ["#e9eef2", "#e9eef2"]), rasterized=True, zorder=1)
             for patch in plan.get("patches", []):
                 ax.add_patch(_patch(patch["geometry"], facecolor=WATER_CLASS[patch["water"]], edgecolor=HALO, linewidth=0.3, zorder=2))
@@ -435,6 +435,32 @@ def draw_map(flow: FlowField, kind: str, plan: dict, path: Path, *, access: dict
                 ax.plot(*plan["launch"], "D", markersize=10, markerfacecolor=HALO, markeredgecolor=INK, markeredgewidth=1.4, zorder=8)
                 label(*plan["launch"], "Access (slipway)", weight="bold", dx=7, dy=-10)
                 handles.append(Line2D([], [], marker="D", linestyle="", markerfacecolor=HALO, markeredgecolor=INK, markersize=8, label="Access point (slipway)"))
+        elif kind == "temperature" and (plan.get("summary") or {}).get("lake"):
+            from axqua.survey.lake import CHAIN, LOGGER
+
+            for leg in plan.get("route", []):
+                arrow_line(leg["coords"], WHO[5], width=1.0, style="-" if leg["kind"] == "cruise" else (0, (1, 1.5)), z=4)
+            shapes = {CHAIN: ("s", 8), LOGGER: ("^", 8)}
+            for row in plan.get("points", []):
+                marker, big = shapes.get(row["method"], ("o", 6))
+                ax.plot(row["x"], row["y"], marker, markersize=big, markerfacecolor=HALO if row["reach"] == "boat" else "#ffd23f", markeredgecolor=INK, markeredgewidth=1.4, zorder=7)
+                label(row["x"], row["y"], row["label"], weight="bold" if row["method"] == CHAIN else "normal")
+            methods = {row["method"] for row in plan.get("points", [])}
+            for method, marker, text in ((CHAIN, "s", "Thermistor chain, anchored on the bed"), ("profile", "o", "Profile from the boat, with the Secchi depth"), (LOGGER, "^", "Logger in an inflow")):
+                if method in methods:
+                    handles.append(Line2D([], [], marker=marker, linestyle="", markerfacecolor=HALO, markeredgecolor=INK, markersize=7, label=text))
+            if any(row["reach"] != "boat" for row in plan.get("points", [])):
+                handles.append(Line2D([], [], marker="^", linestyle="", markerfacecolor="#ffd23f", markeredgecolor=INK, markersize=7, label="... by wading or from the bank"))
+            if plan.get("route"):
+                handles += [Line2D([], [], color=WHO[5], linewidth=1.0, label="Route of the boat (arrows: direction)"), Line2D([], [], color=WHO[5], linewidth=1.0, linestyle=(0, (1, 1.5)), label="Back to the access point")]
+            for event in plan.get("events", []):
+                mark(event["x"], event["y"], "P", markersize=8, markerfacecolor=HALO, markeredgecolor=INK, markeredgewidth=0.8)
+            if plan.get("events"):
+                handles.append(Line2D([], [], marker="P", linestyle="", markerfacecolor=HALO, markeredgecolor=INK, markersize=8, label="Break"))
+            if plan.get("launch") is not None:
+                ax.plot(*plan["launch"], "D", markersize=10, markerfacecolor=HALO, markeredgecolor=INK, markeredgewidth=1.4, zorder=8)
+                label(*plan["launch"], "Access (slipway)", weight="bold", dx=7, dy=-10)
+                handles.append(Line2D([], [], marker="D", linestyle="", markerfacecolor=HALO, markeredgecolor=INK, markersize=8, label="Access point (slipway)"))
         elif kind == "temperature":
             for p in plan.get("paths", []):
                 road = p["kind"] == "road"
@@ -477,7 +503,7 @@ def draw_map(flow: FlowField, kind: str, plan: dict, path: Path, *, access: dict
 
         if any(p["kind"] == "road" for p in plan.get("paths", [])):
             handles.append(Line2D([], [], color=MUTED, linewidth=1.0, linestyle=ROAD, label="Change of the access point by road (not walked)"))
-        if kind in WALKED and access.get("access") is not None:
+        if kind in WALKED and access.get("access") is not None and plan.get("launch") is None:       # a survey by boat draws its slipway itself
             others = access.get("more_access") or []
             for number, place in enumerate([access["access"], *others], start=1):
                 ax.plot(*place, "D", markersize=10, markerfacecolor=HALO, markeredgecolor=INK, markeredgewidth=1.4, zorder=8)

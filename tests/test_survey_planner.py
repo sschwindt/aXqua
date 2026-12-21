@@ -743,3 +743,24 @@ def test_a_boat_with_profile_stations_measures_what_the_surface_surveys_leave_ou
     plans = {"airborne": {"warnings": []}, "boat": {"summary": {"profiles": 0}}}
     planner._needs_profiles(plans, SurveySettings.from_dict({"kinds": ["airborne", "boat"]}))
     assert "a boat with an ADCP where the water cannot be waded" in plans["airborne"]["warnings"][0]
+
+
+def test_a_temperature_survey_of_still_water_anchors_chains_and_reads_profiles_from_the_boat(case):
+    import geopandas as gpd
+
+    cfg = load(case)
+    cfg.initialization.water_level = 501.0                       # a level start: still water
+    survey_case.set_points(cfg, access=survey_case.ACCESS)
+    result = planner.make_plan(cfg, SurveySettings.from_dict({"kinds": ["temperature"], "temperature": {"chains": 1, "casts": 3}, "time": {"start": "08:00"}}), online=False, case_name="lake-test")
+    plan = result["plans"]["temperature"]
+    assert plan["summary"]["lake"] and plan["summary"]["chains"] >= 1 and plan["summary"]["casts"] == 3
+    assert any(row["method"] == "chain" and row["role"] == "deepest point" for row in plan["points"])
+    gpkg = Path(result["folder"]) / planner.GPKG_NAME
+    points = gpd.read_file(gpkg, layer="temperature_points")
+    assert set(points["method"]) >= {"chain", "profile"} and points["heights"].str.len().min() > 0
+    route = gpd.read_file(gpkg, layer="boat_route")
+    assert len(route) and set(route["survey"]) == {"temperature"}
+    sheet = zipfile.ZipFile(result["files"]["temperature"]["factsheet"]).read("content.xml").decode()
+    for text in ("Launch the boat and test the probe", "Baker et al. 1997", "de Eyto et al. 2016", "Poole and Atkins 1929", "heat.light_extinction"):
+        assert text in sheet
+    assert "below the surface" not in sheet

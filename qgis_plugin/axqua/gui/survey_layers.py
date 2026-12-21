@@ -22,6 +22,8 @@ TRANSECT_COLOR = "#0a6b2d"
 WATER_COLORS = {"slow, shallow": "#f6d9a3", "slow, deep": "#d99a2b", "fast, shallow": "#b4d3ee", "fast, deep": "#3f7fbf"}
 #: Marker and fill of the places of the sediment survey by what is determined there.
 SEDIMENT_MARKERS = {"grain size": ("circle", "#ffffff"), "fine sediment": ("triangle", "#c98b4b"), "elevation": ("square", "#1f1f1f")}
+#: The temperature points of a lake by method (`axqua/survey/lake.py`): the shape on the map and the name in the legend, as on the map of the plan.
+LAKE_MARKERS = {"chain": ("square", "thermistor chain, anchored on the bed"), "profile": ("circle", "profile from the boat, with the Secchi depth"), "logger": ("triangle", "logger in an inflow")}
 DEPTH_MARKERS = {1: ("circle", "one depth"), 2: ("triangle", "two depths"), 3: ("square", "three depths")}
 EVENT_MARKERS = {"break": ("diamond", "#6b6a66"), "pressure adjustment": ("star", DANGER), "battery change": ("cross_fill", "#5b3fc4")}
 
@@ -189,8 +191,14 @@ def style(layer, name: str) -> None:
     elif name == "kayak_avoid":
         layer.setRenderer(QgsSingleSymbolRenderer(_fill(DANGER, opacity=0.55, outline=DANGER)))
     elif name == "temperature_points":
-        categories = [(water, _marker("circle", INK, fill=WATER_COLORS.get(str(water), "#ffffff"), size=3.0, width=0.4), str(water)) for (water,) in _values(layer, "water")]
-        _categorized(layer, "water", categories)
+        methods = [method for (method,) in _values(layer, "method")]
+        if {str(method) for method in methods} & {"chain", "profile"}:           # a lake: chains, profiles from the boat, loggers in the inflows (a river has loggers too)
+            categories = [(method, _marker(LAKE_MARKERS.get(str(method), ("circle", ""))[0], INK, fill="#ffffff", size=3.4, width=0.6),
+                           LAKE_MARKERS.get(str(method), ("", str(method)))[1]) for method in methods]
+            _categorized(layer, "method", categories)
+        else:
+            categories = [(water, _marker("circle", INK, fill=WATER_COLORS.get(str(water), "#ffffff"), size=3.0, width=0.4), str(water)) for (water,) in _values(layer, "water")]
+            _categorized(layer, "water", categories)
         _label(layer, "\"label\"", size=7.0)
     elif name == "sediment_points":
         categories = []

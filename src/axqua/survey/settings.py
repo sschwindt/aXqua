@@ -163,6 +163,11 @@ class TemperatureSettings:
     logger_accuracy: float = 0.2        # of a calibrated logger [deg C]
     campaign_days: float = 7.0          # how long the loggers stay
     interval_minutes: float = 10.0      # between two readings of a logger
+    chains: int = 1                     # thermistor chains in a lake or a reservoir, the first at the deepest point
+    outflow_chains: bool = True         # one more chain in front of every outflow of a lake or a reservoir
+    casts: int = 6                      # temperature profiles from the boat in a lake or a reservoir, each with the Secchi depth
+    cast_minutes: float = 10.0          # one profile with the Secchi depth
+    chain_minutes: float = 30.0         # anchoring one chain from the boat, with a profile beside it
 
 
 @dataclass
@@ -299,6 +304,8 @@ class SurveySettings:
         for name, text in (("logger_accuracy", "the accuracy of a logger"), ("campaign_days", "the days the loggers stay in the river"), ("interval_minutes", "the interval between two readings of a logger")):
             if not getattr(self.temperature, name) > 0:
                 out.append(f"{text} must be larger than 0")
+        if self.temperature.chains < 0 or self.temperature.casts < 0 or self.temperature.chain_minutes < 0 or not self.temperature.cast_minutes > 0:
+            out.append("the chains, the profiles from the boat and the time to anchor a chain must not be negative, and a profile takes longer than 0 min")
         b = self.sediment
         if b.second_survey not in ("points", "dem", "fines", "none"):
             out.append("the second survey of the sediment is 'points', 'dem', 'fines' or 'none'")

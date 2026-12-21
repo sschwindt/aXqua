@@ -251,6 +251,31 @@ Not every reach can be used to calibrate a temperature model. On a short or deep
 
 Thermal images from a drone show the temperature of the water surface only. The sensors drift during the flight (`Dugdale et al. 2019 <https://doi.org/10.1002/hyp.13395>`_), and the images need loggers in the water to be corrected. In a side channel with 24 loggers, an error of 0.53 °C remained after such a correction (`Collas et al. 2019 <https://doi.org/10.3390/rs11202367>`_). They help to find cold or warm patches before the loggers are placed, but do not replace loggers.
 
+.. _survey-lake-temperature:
+
+**Water temperature in a lake or a reservoir.** In still water, that is a case that starts from a level water surface or computes layers of different temperature (:ref:`layers in a lake <hydraulics-layers>`), the temperature changes with the height above the bed more than from place to place, and most of the water cannot be waded. The plan then measures from the boat (settings of the tab *Boat*) instead of sorting the water into four kinds:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Data
+     - Plan
+   * - Thermistor chains
+     - A chain of loggers anchored on the bed stays in the lake for the whole period the model computes, because layers form and break up over weeks. The first chain stands at the deepest point, where the layers are thickest (`de Eyto et al. 2016 <http://eprints.dkit.ie/id/eprint/517>`_); further chains (*Thermistor chains*) stand in other deep water, and one more chain in front of every outflow, because the height from which an outflow draws its water sets the temperature it releases.
+   * - Heights of the sensors
+     - The heights follow the lake profile of the EPA (`Baker et al. 1997 <https://archive.epa.gov/emap/archive-emap/web/pdf/field_fo.pdf>`_): a reading at the surface, at 1.5 m and 2 m, every meter down to 15 m and every 5 m down to 50 m from the surface, and 1 m above the bed; where the water is at most 3 m deep, every 0.5 m. The form does not say how deep the surface reading is and ends at 50 m: aXqua puts the top sensor 0.5 m under the water surface, so that it stays in the water when the level drops a little, and adds a sensor every 10 m below 50 m. Both are assumptions. The plan gives them as heights above the bed at the water level of the model, and the sensors of a chain stay at those heights above the bed while the water level changes. Note the water level at the outflow over the whole period.
+   * - Profiles from the boat
+     - A probe lowered on a cable reads a profile at each place (*Profiles from the boat*), spread over the water at least 0.3 times as deep as the deepest point, with the Secchi depth at each. Where the temperature changes by 1 °C per meter or more (the metalimnion), read every meter.
+   * - Secchi depth
+     - The depth at which a white disk lowered into the water disappears; take the mean of the depths where it disappears and where it reappears. How fast the light fades with the depth (``heat.light_extinction``) is then about 1.7 divided by the Secchi depth (Poole and Atkins 1929).
+   * - Inflows and outflows
+     - A logger in every inflow, from the boat or, where the water is too shallow for the boat, by wading or from the bank; the temperature and the discharge of every inflow and the water level at the outflow over the whole period.
+   * - Weather
+     - Wind speed and direction at the height the case expects (``heat.wind_height``, 10 m), air temperature, humidity and global radiation, at least hourly, from a station on a raft or at an open shore. Over a lake the wind mixes the upper layer, so a station behind trees or buildings is of little use.
+
+The route of the boat joins the chains, the profiles and the loggers in the inflows that the boat reaches, from the access point and back; the map shows the chains as squares, the profiles as circles and the loggers as triangles. The settings *Anchoring one chain* (30 min) and *One profile takes* (10 min) set the time at each place.
+
 **Riverbed sediment.** A simulation of sediment transport (:ref:`help-morphodynamics`) needs the grain sizes of the whole riverbed, and a calibration of it needs a second survey after a flood, because it compares a simulated change with a measured change. The planner covers both:
 
 .. list-table::
@@ -292,7 +317,7 @@ The grain sizes are entered in the tab ``morphodynamics`` of the table of calibr
    * - File
      - Content
    * - ``survey-plan.gpkg``
-     - The layers that QGIS shows: the access points, the walkable areas, the bridges (``crossings``), the verticals (``flowtracker_points``), the walk paths with their direction (``walk_paths``; a change by road has the kind ``road``), breaks, pressure adjustments and battery changes (``survey_events``), the hover positions, frames and route of the drone, the drift lines of the kayaks with the patches to avoid, the stations, transects and route of the boat (``boat_stations``, ``boat_transects``, ``boat_route``), the temperature points with the four kinds of water, and the places of the sediment survey (``sediment_points``).
+     - The layers that QGIS shows: the access points, the walkable areas, the bridges (``crossings``), the verticals (``flowtracker_points``), the walk paths with their direction (``walk_paths``; a change by road has the kind ``road``), breaks, pressure adjustments and battery changes (``survey_events``), the hover positions, frames and route of the drone, the drift lines of the kayaks with the patches to avoid, the stations, transects and route of the boat (``boat_stations``, ``boat_transects``, ``boat_route``), the temperature points with the four kinds of water (in a lake the chains, profiles and loggers, whose route is in ``boat_route`` with the survey ``temperature``), and the places of the sediment survey (``sediment_points``).
    * - ``survey-map-<kind>.pdf`` and ``.png``
      - One map per kind of survey on an A4 sheet.
    * - ``survey-factsheet-<kind>.odt``

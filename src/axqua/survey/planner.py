@@ -219,6 +219,10 @@ def _plan_kind(kind: str, cfg, flow: FlowField, settings: SurveySettings, needs,
         from axqua.survey.surface import case_ks
 
         return plan_sediment(flow, settings, access["access"], sun=sun, walkable=walkable, ks=case_ks(cfg, flow), **_ways(access, settings))
+    if still_water(cfg):
+        from axqua.survey.lake import plan_lake_temperature
+
+        return plan_lake_temperature(flow, settings, access["access"], sun=sun)
     from axqua.survey.temperature import plan_temperature
 
     return plan_temperature(flow, settings, access["access"], sun=sun, walkable=walkable, where=where, porous=bool(cfg.gain_lose.enabled), **_ways(access, settings))
@@ -354,7 +358,7 @@ def make_plan(cfg, settings: SurveySettings, *, online: bool | None = None, case
 
     made = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     name = str(case_name or "")
-    context = {"settings": settings, "conditions": found, "case": name, "version": __version__, "made": made, "source": Path(flow.source).name, "time": flow.time, "gpkg": GPKG_NAME, "epsg": cfg.crs_epsg, "walkable": _areas(walkable)}
+    context = {"settings": settings, "conditions": found, "case": name, "version": __version__, "made": made, "source": Path(flow.source).name, "time": flow.time, "gpkg": GPKG_NAME, "epsg": cfg.crs_epsg, "walkable": _areas(walkable), "wind_height": float(cfg.heat.wind_height)}
     files: dict[str, dict] = {}
     # The maps and the factsheets are drawn into a folder of their own first, and the layers are replaced only when all of them exist:
     # a plan that fails on the way leaves the plan before it as it was, with layers, maps and factsheets that belong together.
