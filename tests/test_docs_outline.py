@@ -96,6 +96,11 @@ OUTLINE: list[tuple[str, str, list[tuple[str, str, list[str] | None]]]] = [
          ["From the map to the survey", "The flow of the reach with TELEMAC",
           "The flow at the structure with OpenFOAM", "Unsteady hydraulics and floods",
           "Water temperature", "Fine sediment"]),
+        ("III. Reservoir and lake simulations", "reservoir",
+         ["From the map to the survey", "Steady flow through the lake",
+          "Floods through the reservoir", "Layers of different temperature",
+          "Turbid inflows and fine sediment",
+          "The flow at an intake or a spillway with OpenFOAM"]),
     ]),
     ("Automation & Terminal Usage", "automation/index", [
         ("Terminal syntax", "terminal-syntax", None),
@@ -122,6 +127,7 @@ HELP_LABELS = [
     "help-hydrology-wizard",
     "help-sediment-wizard",
     "help-workflows", "help-workflow-river", "help-workflow-structures",
+    "help-workflow-reservoir",
     "help-survey-planner",        # the survey planner, the user's order of 2026-11-14
 ]
 

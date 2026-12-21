@@ -114,6 +114,7 @@ WINDOWS: dict[str, tuple[str, str]] = {
     "workflows": ("workflows/index", "help-workflows"),
     "workflow-river": ("workflows/river", "help-workflow-river"),
     "workflow-structures": ("workflows/structures", "help-workflow-structures"),
+    "workflow-reservoir": ("workflows/reservoir", "help-workflow-reservoir"),
 }
 
 #: Where a capability nobody has placed is shown: with the simulations of its solver.

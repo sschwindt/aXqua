@@ -122,6 +122,11 @@ TESTS: dict[str, Callable] = {
     "openfoam-hydrograph": lambda cfg: cfg.openfoam.hydrograph and _is_file(Path(cfg.openfoam_unsteady_case_dir) / "unsteady-discharge.csv"),
     "openfoam-temperature-data": lambda cfg: cfg.openfoam.temperature and _is_file(cfg.heat.weather),
     "openfoam-temperature": lambda cfg: cfg.openfoam.temperature and _is_file(Path(cfg.openfoam_temperature_case_dir) / "water-temperature.slf"),
+    "water-level": lambda cfg: cfg.initialization.water_level is not None,
+    "layers-data": lambda cfg: cfg.stratification.enabled and _is_file(cfg.heat.weather),
+    "layers-run": lambda cfg: cfg.stratification.enabled and _is_file(Path(cfg.postprocessing_dir) / "temperature-layers" / "layers.csv"),
+    "turbid-data": lambda cfg: any(name.startswith("COH ") for name in cfg.morphodynamics.tracer_names),
+    "turbid-run": lambda cfg: cfg.stratification.enabled and _is_file(Path(cfg.postprocessing_dir) / "turbid-water" / "turbid-water.csv"),
     "fine-sediment-data": lambda cfg: bool(cfg.fine_sediment.enabled),
     "fine-sediment-run": lambda cfg: cfg.fine_sediment.enabled and _is_file(Path(cfg.fine_sediment_case_dir) / "fine-sediment-bed.gpkg"),
 }

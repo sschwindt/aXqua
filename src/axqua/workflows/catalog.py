@@ -226,12 +226,101 @@ STRUCTURES = Workflow(
     fits="For weirs, fishways, culverts and bridges whose own flow is the question of the project, with pressurized flow or with strong flow over the depth. TELEMAC computes the reach, and OpenFOAM the structure. If only the water levels and velocities of the reach matter, the bridges, culverts and weirs of workflow I are sufficient and much faster.",
     phases=(STRUCTURE_PREPARE, REACH_FLOW, STRUCTURE_FLOW, STRUCTURE_UNSTEADY, STRUCTURE_TEMPERATURE, STRUCTURE_SEDIMENT), plannable=True)
 
+# -- III. Reservoirs and lakes -----------------------------------------------------------
+# The fact check of 2026-12-20/21 (RESEARCH.md of the workflow templates): a 2D model is enough for water levels, flood waves, the paths of the through-flow and well-mixed fine sediment; layers of different temperature, inflows that dive below the water of the lake and intakes at a height need TELEMAC-3D. OpenFOAM has computed a whole lake of 31 ha over four days (Abbasi et al. 2016), so for most lakes it computes the surroundings of an intake or a spillway, not the lake.
+
+LAKE_LEVEL = Step(
+    "water-level", "Set the level of the lake",
+    "Enter the level of the water surface as *Water level at the start* on the page *Initial conditions*. The model then starts with a level lake at this height and does not have to fill it. The operator of the dam or a gauge on the lake gives the level of the survey day. Where an outflow line holds a water level, enter the same level there.",
+    Action("settings", "initialization", "Open the initial conditions"), done="water-level")
+
+LAKE_PREPARE = Phase(
+    "prepare", "From the map to the survey",
+    "A first, rough 2D model of the lake shows where the boat has to go. Skip to the measurements if you have them already.",
+    (replace(GEODATA, text="The model needs a terrain model that includes the bed of the lake, the outline of the model area, and the lines where water enters and leaves: one across every inflow and one in front of every outlet, such as a turbine intake, a bottom outlet or a spillway. A terrain model from a flight ends at the water surface, so merge the soundings of an echo sounder into it. "
+             "Draw the layers in QGIS as GeoPackages in the reference system of the project, and select them in the case settings on the pages *Geodata* and *Liquid boundaries*. A lake needs no channel centerline; without one, the mesh has triangles of regular shape."),
+     replace(ROUGHNESS, text="Enter a representative grain size of the bed in millimeters, for example that of the fine sediment that covers the bed of most reservoirs. The window *Bed roughness* computes a roughness from it and enters the same value for all roughness zones. In deep and slow water the roughness hardly changes the flow: the heat at the surface, the temperature of the inflows and the fine sediment matter more."),
+     LAKE_LEVEL,
+     replace(BASEFLOW, title="Set the inflows and the outlets",
+             text="Enter the discharge of every inflow line. An outlet that takes a given discharge, such as a turbine or a bottom outlet, has the word discharge in the column *Outlet* of the layer of the liquid boundaries and its discharge in *Target flow*; a spillway without an entry takes what the others leave. Use the discharges expected on the day of the survey, which the operator of the dam knows. For a steady run, the outlets have to take as much as the inflows bring.",
+             needs_data=True),
+     replace(BUILD, needs=("geodata", "water-level", "baseflow"), needs_data=True,
+             text="The preprocessing checks the layers, generates the mesh and writes the input files of TELEMAC. Read the checkup table first: it names what is missing and, where every line takes a discharge, how fast the level of the lake would rise or fall."),
+     replace(BASIC_RUN, needs_data=True,
+             text="Run the box *Steady 2D*. The lake starts level and with the velocities that take the discharge through it, so the run is short. The discharge balance of a lake closes while its large eddies still develop: the log says how much a run of twice the length would still change. The result shows where the water is deep and where it flows, which is all the survey planner needs."),
+     replace(SURVEY_PLAN, needs_data=True,
+             text="The water of a lake cannot be waded. Select *Boat-based velocimetry (ADCP)* in the survey planner, and *Water temperature* and *Riverbed sediment* if the model is to simulate them: in a lake the planner then places thermistor chains, profiles from the boat, grab samples, sediment traps and turbidity loggers. A drone measures only the velocity at the water surface, which in a lake says little about the flow below it. Set the slipway as the access point. The planner writes a map and a one-page factsheet for the field."),
+     replace(SURVEY, needs_data=True,
+             text="Go out on a calm day: the wind turns the water of a lake within hours, and waves disturb the ADCP. Agree on the day with the operator of the dam, and keep away from intakes, the spillway and the bottom outlet, which draw water even when the surface looks calm. Record the position of every station, and the level of the lake and the discharges of the inflows and outlets at the time of the survey. Mark this step as done when the data are on your computer."),
+     replace(MEASUREMENTS, needs_data=True,
+             text="Select the files with the measured values and their positions in the case settings, page *Calibration and validation*, frame *Measurements*. Enter the velocity of every ADCP station at 0.6 of the depth above the bed, as a table or a point layer; reading the files of an ADCP directly is not yet available. The thermistor chains, with the height of every sensor above the bed, belong in the frame *Water temperature* of the page *Hydraulic simulation*.")))
+
+LAKE_FLOW = Phase(
+    "steady-flow", "Steady flow through the lake",
+    "The 2D model of the lake, made defensible with the measurements: water levels, the paths of the through-flow, and the time the water stays in the lake.",
+    (replace(SURVEY_DISCHARGE, title="Set the flow to simulate", needs=("measurements",),
+             text="Enter the level of the lake and the discharges of the inflows and the outlets at the time of the survey. For a reservoir that is only planned, enter its design level and discharges. The model is compared with the measurements, so it has to compute the flow in which they were taken. Mark this step as done when the values are right."),
+     MODEL,
+     replace(STEADY, title="Simulate the lake",
+             text="Run the box *Steady 2D* until inflow and outflow agree and the log no longer reports a change of the eddies. This run is the start of the mesh study, of the calibration, and of every simulation in 3D."),
+     replace(MESH_STUDY, text="The study repeats the steady simulation on a series of finer and coarser meshes and reports how much the result depends on the mesh. In a lake, velocities of a few millimeters per second change between any two runs, so judge the study by the points near the inflows and in front of the outlets, where the water flows."),
+     replace(CALIBRATION, optional=True, needs_data=True,
+             text="The Bayesian calibration adjusts the roughness to the measured velocities and water levels. In a lake it can only determine the roughness where the water flows fast enough, near the inflows and in front of the outlets; elsewhere the ADCP measures what the wind and the layers do, which a steady 2D model does not compute. Skip the step if your stations lie in slow water, and keep the estimate."),
+     replace(VALIDATION, optional=True, needs_data=True)))
+
+LAKE_FLOODS = Phase(
+    "unsteady", "Floods through the reservoir",
+    "How a flood passes the lake: the rise of the level and the discharge over the spillway. The run starts from the steady result (hotstart).",
+    (replace(UNSTEADY.steps[0],
+             text="Select a table with the time and the discharge of every inflow line as *Inflow* on the page *Liquid boundaries*. A column Q and the name of an outlet, such as Q turbine, gives the operation of that outlet over time; an outlet without one keeps its constant discharge. Then build the model again. The first discharges of the table should equal those of the steady run."),
+     replace(UNSTEADY.steps[1],
+             text="Submit the box *Unsteady 2D*. A lake stores much of a flood and releases it later, so let the run continue after the peak until the level falls again. Compare the highest level with the crest of the dam and with the level at which the operator opens the gates.")),
+    goal=True)
+
+LAKE_LAYERS = Phase(
+    "temperature", "Layers of different temperature",
+    "Warm water above cold water, which decides where an inflow goes and what an outlet releases. TELEMAC-3D computes the layers from the weather, the temperatures of the inflows and a profile at the start.",
+    (Step("layers-data", "Enter weather, inflow temperatures and the start profile",
+          "Tick *Simulate layers of different temperature in 3D* on the page *Hydraulic simulation*, frame *Layers of different temperature (TELEMAC-3D)*. Select the weather series with wind speed and direction in the frame *Water temperature*. In the frame *Water temperature: in three dimensions*, enter how fast the light fades in the water (1.7 divided by the Secchi depth) and the temperatures at the start, from a thermistor chain or a profile from the boat. "
+          "The inflow table needs dates and a temperature column for every inflow line, and an outlet that draws its water from a certain height needs the height of its opening in the layer of the liquid boundaries.",
+          Action("settings", "stratification", "Open the layers"), done="layers-data"),
+     Step("layers-run", "Run the layers in 3D",
+          "Click *Submit* in the box *Unsteady 3D*. The run starts from the steady 2D result. Its evaluation shows the temperature over the height at the deepest place and of the water at every outlet, and compares the run with the thermistor chains of the case. Repeat it with more planes: where the boundary between the layers moves by less than the distance between two planes, the planes are sufficient.",
+          Action("tab", "hydraulics-telemac", "Go to the simulations"), done="layers-run", jobs=("unsteady",), needs=("steady", "layers-data"))),
+    goal=True)
+
+LAKE_TURBID = Phase(
+    "morphodynamics", "Turbid inflows and fine sediment",
+    "A flood brings fine sediment into the lake. Where the lake becomes deep enough, the turbid water dives below the clear water and flows along the bed toward the dam. TELEMAC-3D with GAIA computes where it goes and where it settles.",
+    (Step("turbid-data", "Enter the fine sediment of the inflows",
+          "Switch on the sediment transport on the page *Morphodynamic simulation*, with one cohesive class for the fine sediment, its settling velocity and the bed shear stress below which it settles. Add the concentration of every inflow to the inflow table, in a column such as SSC [kg/m3]. The turbidity loggers, the water samples and the sediment traps of the survey provide these values. The turbid water is part of the simulation of the layers, so enter their data as well.",
+          Action("settings", "morphodynamics", "Open the morphodynamics"), done="turbid-data"),
+     Step("turbid-run", "Run the turbid inflow in 3D",
+          "Submit the box *Unsteady 3D*. The evaluation shows the concentration at every inflow and outlet, the depth at which the turbid water dives below the clear water, and how much of the sediment settles in the lake and how much leaves through each outlet. Compare the mass that settles with that of the sediment traps.",
+          Action("tab", "hydraulics-telemac", "Go to the simulations"), done="turbid-run", jobs=("unsteady",), needs=("steady", "layers-data", "turbid-data"))),
+    goal=True)
+
+LAKE_STRUCTURE = Phase(
+    "structure-flow", "The flow at an intake or a spillway with OpenFOAM",
+    "OpenFOAM resolves the surroundings of an intake, a spillway or a bottom outlet in three dimensions, as a part of the TELEMAC model. A whole lake is usually too large for it.",
+    (replace(STRUCTURE_FLOW.steps[0],
+             text="Tick *Simulate with OpenFOAM* at the top of the page *OpenFOAM*; its settings are locked until then. Draw a polygon around the structure as *Outline of the OpenFOAM model*: the model gets its inflows, its outflows and their water levels from the TELEMAC result where the water crosses the polygon. Leave at least ten water depths of the lake inside it. Select a cell size that divides every opening into at least eight cells (page *Mesh configuration*, frame *OpenFOAM lattice*)."),
+     STRUCTURE_FLOW.steps[1],
+     replace(STRUCTURE_FLOW.steps[2],
+             text="Select *OpenFOAM* on the sub-tab *Mesh convergence*. The study repeats the run with coarser and finer cells and reports how much the result depends on them.")),
+    goal=True)
+
+RESERVOIR = Workflow(
+    "reservoir", "III", "Reservoir and lake simulations",
+    "Reservoirs and lakes, surveyed from a boat: the through-flow in 2D, floods, and layers of different temperature and turbid inflows in 3D with TELEMAC; OpenFOAM at an intake or a spillway.",
+    fits="For lakes and reservoirs whose water cannot be waded and whose level is held by a dam or by the outflow of the lake. TELEMAC-2D computes water levels, floods and the paths of the through-flow, and TELEMAC-3D the layers of warm and cold water and the turbid inflows. For an estuary, the tide and the salt of the sea are not yet available.",
+    phases=(LAKE_PREPARE, LAKE_FLOW, LAKE_FLOODS, LAKE_LAYERS, LAKE_TURBID, LAKE_STRUCTURE), plannable=True)
+
 #: The workflows in the order of the menu. One without phases is announced only.
 WORKFLOWS: tuple[Workflow, ...] = (
     RIVER,
     STRUCTURES,
-    Workflow("reservoir", "III", "Reservoir and lake simulations",
-             "Reservoirs, lakes and estuaries."),
+    RESERVOIR,
     Workflow("catchment", "IV", "Agro-hydrologic and catchment simulations",
              "Rain, infiltration and runoff on fields and in catchments."),
     Workflow("ecohydraulics", "V", "Ecohydraulics",

@@ -242,9 +242,31 @@ The job writes the steering file ``unsteady3d.cas`` from the case settings and r
    * - ``heat-budget.csv``
      - The energy that came through the water surface since the start, from the sun, the longwave radiation, the evaporation and the air.
 
+**Comparison with thermistor chains.** When the case names measured temperatures (``heat.observations``) and the positions of the chains (``heat.observation_points``, the same settings as for loggers in a river), the run ends with a comparison in the same folder. Give the table of the readings a column ``height`` with the height of every sensor above the bed in meters, as the survey planner lists them (:ref:`the temperature of a lake <survey-lake-temperature>`), and one row per sensor and time. A reading without a height is compared with the mean over the depth, for example that of a logger in a river where it flows into the lake. The model is read at the node nearest to each chain and between its planes. A chain farther from the water of the model than two mesh edges is named in the log and left out, and a sensor above the water surface of the model is compared with the surface.
+
+.. code-block:: text
+
+   id,height,time,temperature
+   C1,0.5,2025-07-01 00:00,7.9
+   C1,1.0,2025-07-01 00:00,8.1
+   C1,15.0,2025-07-01 00:00,19.6
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - File
+     - Content
+   * - ``scores.csv``
+     - For every sensor: its chain, its height, the mean error (bias), the mean absolute error (MAE) and the root mean square error (RMSE) over the run, with the measured and the simulated range.
+   * - ``series.csv``
+     - The simulated temperature of every sensor at every saved time.
+   * - ``chains.png``
+     - For every chain, the temperature over the height at four times of the run: the model as lines, the measurements as points.
+
 .. note::
 
-   The exchange with a porous body and the exchange of heat with the bed are not yet available together with the layers.
+   The exchange with a porous body and the exchange of heat with the bed are not yet available together with the layers. The calibration of the layers with the thermistor chains is not yet available.
 
 .. _hydraulics-turbid-water:
 

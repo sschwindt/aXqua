@@ -17,6 +17,8 @@ log = logging.getLogger("axqua")
 
 ID_NAMES = ("id", "name", "logger", "station", "stone", "sensor", "point")
 TEMPERATURE_NAMES = ("temperature", "temp", "tempc", "t", "watertemperature", "tw")
+#: The height of a sensor above the bed [m], in a thermistor chain or a profile from a boat.
+HEIGHT_NAMES = ("height", "heightabovebed", "heightabovethebed", "abovebed", "hab")
 X_NAMES = ("x", "easting", "east")
 Y_NAMES = ("y", "northing", "north")
 
@@ -33,12 +35,8 @@ def _column(frame: pd.DataFrame, names: tuple[str, ...], what: str, path: Path) 
     raise ValueError(f"{path.name}: no column for {what} ({', '.join(names)})")
 
 
-def read_series(path: str | Path, *, utc_offset: float = 0.0) -> pd.DataFrame:
-    """The readings as a table of ``id``, ``seconds`` (UTC, since 1970) and ``temperature``, sorted.
-
-    Rows of the same logger and time (two sensors of one logger) are averaged.
-    """
-    path = Path(path)
+def _readings(path: Path, utc_offset: float) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """``(table as read, id / seconds / temperature)``, rows without a date or a temperature left out."""
     frame = read_table(path)
     tcol = time_column(frame)
     if tcol is None:
@@ -54,7 +52,32 @@ def read_series(path: str | Path, *, utc_offset: float = 0.0) -> pd.DataFrame:
     out = out.dropna()
     if out.empty:
         raise ValueError(f"{path.name}: no reading with a date and a temperature")
+    return frame, out
+
+
+def read_series(path: str | Path, *, utc_offset: float = 0.0) -> pd.DataFrame:
+    """The readings as a table of ``id``, ``seconds`` (UTC, since 1970) and ``temperature``, sorted.
+
+    Rows of the same logger and time (two sensors of one logger) are averaged.
+    """
+    _, out = _readings(Path(path), utc_offset)
     return out.groupby(["id", "seconds"], as_index=False)["temperature"].mean()
+
+
+def read_profiles(path: str | Path, *, utc_offset: float = 0.0) -> pd.DataFrame:
+    """The readings of thermistor chains and of profiles from a boat as a table of ``id``, ``height`` (m above the bed), ``seconds`` (UTC, since 1970) and ``temperature``, sorted.
+
+    The height is that of the sensor above the bed (:data:`HEIGHT_NAMES`); a table or a row without one has the height NaN, a logger in water that is mixed from the bed to the surface. Rows of the same sensor and time are averaged.
+    """
+    path = Path(path)
+    frame, out = _readings(path, utc_offset)
+    column = next((name for name in frame.columns if normalise(name) in HEIGHT_NAMES), None)
+    heights = pd.to_numeric(frame[column], errors="coerce") if column is not None else pd.Series(np.nan, index=frame.index)
+    out = out.assign(height=heights.loc[out.index].to_numpy(dtype=float))
+    if (out["height"] < 0).any():
+        raise ValueError(f"{path.name}: a height below the bed; the heights count upward from the bed")
+    grouped = out.groupby(["id", "height", "seconds"], as_index=False, dropna=False)["temperature"].mean()
+    return grouped[["id", "height", "seconds", "temperature"]].sort_values(["id", "height", "seconds"], ignore_index=True)
 
 
 def read_points(path: str | Path, crs_epsg: int | None = None) -> pd.DataFrame:

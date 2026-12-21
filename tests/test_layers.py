@@ -465,3 +465,42 @@ def test_an_inflow_table_with_one_row_says_what_is_missing(tmp_path):
     table.write_text("time,Q,T\n2025-07-10 00:00,20,12\n")
     with pytest.raises(ValueError, match="at least two"):
         hydraulics.read_line_series(table, [LiquidBoundary(1, "inflow", 5, name="tributary")], temperatures=True)
+
+
+def test_the_layers_are_compared_with_the_thermistor_chains(tmp_path, caplog):
+    cfg = _layered(tmp_path)
+    cfg.postprocessing_dir = tmp_path / "post"
+    plan = selafin.read_slf(cfg.model_path(cfg.geometry_slf))
+    depth = np.array([1.0, 2.0, 1.0, 2.5])
+    z = np.linspace(0.0, 1.0, 5)[:, None] * depth                # planes from the bed up: 0 to 2.5 m at the last node
+    layered = np.where(z > 1.2, 20.0, 8.0)
+    _result(cfg.model_path(cfg.results3d_unsteady_slf), plan, [(0.0, z, layered), (3600.0, z, layered), (7200.0, z, np.full_like(z, 14.0))], 5)
+    x, y = plan["x"][-1], plan["y"][-1]
+    pd.DataFrame({"id": ["C1", "far"], "x": [x, x + 1e5], "y": [y, y]}).to_csv(tmp_path / "chains.csv", index=False)
+    # the clock of the inflow table is UTC+2 and starts at 02:00, so the run starts at midnight UTC
+    times = ["2019-06-21 00:00", "2019-06-21 01:00", "2019-06-21 02:00"]
+    readings = [("C1", 0.5, [8.5, 8.5, 14.0]), ("C1", 2.0, [19.0, 19.0, 14.5]), ("C1", None, [14.0] * 3), ("far", 1.0, [9.0] * 3)]
+    rows = [(name, height, when, value) for name, height, values in readings for when, value in zip(times, values)]
+    pd.DataFrame(rows, columns=["logger", "height above bed [m]", "time", "temperature"]).to_csv(tmp_path / "readings.csv", index=False)
+    cfg.heat.observations, cfg.heat.observation_points = tmp_path / "readings.csv", tmp_path / "chains.csv"
+    found = layers_results.compare_chains(cfg)
+    table = found["scores"].set_index("id")
+    assert list(table.index) == ["C1 0.5 m", "C1 2 m", "C1"] and table.loc["C1 0.5 m", "height"] == 0.5
+    # model minus measured: 8, 8, 14 against 8.5, 8.5, 14 at 0.5 m; 20, 20, 14 against 19, 19, 14.5 at 2 m
+    assert table.loc["C1 0.5 m", "bias"] == pytest.approx(-1 / 3) and table.loc["C1 2 m", "bias"] == pytest.approx(0.5)
+    # without a height: the mean over the depth, 8 deg C below 1.2 m and 20 above, then mixed
+    series = pd.read_csv(found["folder"] / "series.csv")
+    mixed = series[series["id"] == "C1"]["temperature"].to_numpy()
+    assert mixed[-1] == pytest.approx(14.0) and 8.0 < mixed[0] < 20.0
+    assert any("far" in note for note in found["notes"]) and found["figure"].stat().st_size > 10_000
+    assert "3 sensors" in found["summary"]
+
+
+def test_a_height_below_the_bed_is_refused(tmp_path):
+    from axqua.heat import observations
+
+    (tmp_path / "r.csv").write_text("id,height,time,temperature\nC1,-1,2019-06-21 00:00,8\n")
+    with pytest.raises(ValueError, match="below the bed"):
+        observations.read_profiles(tmp_path / "r.csv")
+    (tmp_path / "s.csv").write_text("id,time,temperature\nL1,2019-06-21 00:00,8\nL1,2019-06-21 00:00,10\n")
+    assert observations.read_profiles(tmp_path / "s.csv")["temperature"].tolist() == [9.0]

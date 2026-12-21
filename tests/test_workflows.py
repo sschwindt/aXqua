@@ -371,3 +371,45 @@ def test_the_copy_the_plugin_tests_use_is_what_the_library_answers():
     if os.environ.get("AXQUA_UPDATE_COPIES"):
         copy.write_text(json.dumps(answer, indent=1) + "\n", encoding="utf-8")
     assert json.loads(copy.read_text(encoding="utf-8")) == answer
+
+
+def test_a_lake_is_followed_from_its_level_to_its_layers_and_its_turbid_water(case):
+    data = yaml_of(case)
+    data["initialization"] = {"water_level": 175.0}
+    data["stratification"] = {"enabled": True}
+    data["heat"] = {"weather": "weather.csv"}
+    data["morphodynamics"] = {"enabled": True, "sediment_classes": [{"diameter": 1e-5, "density": 2650, "type": "CO", "settling_velocity": 1e-4, "deposition_shear": 0.1}]}
+    write(case, data)
+    cfg = load_config(case)
+    chosen = state.change(state.Choices(), workflow="III", goals=["temperature", "morphodynamics"])
+    found = state.evaluate(cfg, chosen)
+    assert found["water-level"] == "done" and found["turbid-data"] == "done"
+    assert found["layers-data"] == "open"                                   # the weather table is named but missing
+    touch(case.parent / "weather.csv")
+    for folder, name in (("temperature-layers", "layers.csv"), ("turbid-water", "turbid-water.csv")):
+        touch(Path(cfg.postprocessing_dir) / folder / name)
+    found = state.evaluate(cfg, chosen)
+    assert [found[key] for key in ("layers-data", "layers-run", "turbid-run")] == ["done"] * 3
+    # a reservoir that is only planned: no survey, no calibration, no validation
+    planned = state.evaluate(cfg, state.change(chosen, no_data=True))
+    assert {key for key, value in planned.items() if value == "unneeded"} == {"baseflow", "build", "basic-run", "survey-plan", "survey", "measurements", "calibration", "validation"}
+
+
+def test_a_river_that_starts_level_is_pointed_to_the_lakes(case):
+    from axqua.workflows.advice import advise
+
+    data = yaml_of(case)
+    data["initialization"] = {"water_level": 175.0}
+    write(case, data)
+    assert "workflow III" in advise(load_config(case), "river")
+    assert advise(load_config(case), "reservoir") == ""                     # no outline to measure
+
+
+def test_a_large_lake_is_pointed_to_telemac_3d(case, monkeypatch):
+    from axqua.workflows import advice
+
+    monkeypatch.setattr(advice, "model_size", lambda cfg: (4000.0, 1000.0))
+    text = advice.advise(load_config(case), "reservoir")
+    assert "4.0 km2, 13 times" in text and "TELEMAC-3D" in text
+    monkeypatch.setattr(advice, "model_size", lambda cfg: (800.0, 500.0))      # 40 ha, near the lake that was computed
+    assert advice.advise(load_config(case), "reservoir") == ""

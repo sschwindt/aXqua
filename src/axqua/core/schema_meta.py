@@ -608,7 +608,9 @@ CURATED: dict[str, dict[str, Any]] = {
     "heat.observations": _c(
         "Measured water temperatures", "table",
         help="Logger, time and temperature. Several sensors of a logger at the same time "
-             "are averaged; leave out a sensor that the sun or the air reaches."),
+             "are averaged; leave out a sensor that the sun or the air reaches. For the "
+             "layers in 3D, a column height gives each sensor of a thermistor chain its "
+             "height above the bed in m."),
     "heat.observation_points": _c("Positions of the loggers", "vector"),
     "heat.observations_utc_offset": _c("Clock of the loggers: offset from UTC", "number", "h"),
     "heat.observation_error": _c("Error of a measured temperature", "number", "deg C",

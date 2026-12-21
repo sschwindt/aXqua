@@ -199,6 +199,8 @@ Many rivers cannot be crossed on foot at the discharge of the survey day. The pl
 
 **Kayak drifter velocimetry.** A kayak that is not paddled drifts at the velocity of the water surface. A DGPS rover on the kayak that logs a position every 5 s therefore records the surface velocity along the drift line: only the horizontal position and the distance between two consecutive positions matter (Barker et al. 2018). The planner needs an access point and a leave point. It traces drift lines through the flow field of the model, computes the duration of a float from the modeled velocity, and marks patches faster than 3 m/s, which are to be avoided. Two kayakers are the default for safety reasons; a single kayaker floats the reach twice. A break of 10 min is planned every 2 h, and only a DGPS that loses its connection delays a float. The method is efficient for long reaches, but it requires a pick-up at the leave point and the transport of the kayaks. Velocities measured at a few points with an ADV or an ADCP relate the surface velocity to the depth-averaged velocity and support the validation.
 
+.. _survey-boat:
+
 **Boat-based velocimetry (ADCP).** Lakes, reservoirs, estuaries and rivers too deep to wade are surveyed from a boat with an acoustic Doppler current profiler (ADCP). The planner places two kinds of measurement:
 
 .. list-table::

@@ -276,8 +276,142 @@ def plot_turbid(path: str | Path, outlets: pd.DataFrame, water: pd.DataFrame) ->
     return Path(path)
 
 
+#: A sensor is compared where the nearest node of the plan is closer than this many median edge lengths.
+NEAR_NODE = 2.0
+#: The number of times the figure of the chains shows.
+PROFILE_TIMES = 4
+
+
+def _sensor(name: str, height: float) -> str:
+    return name if not np.isfinite(height) else f"{name} {height:g} m"
+
+
+def _at_height(z: np.ndarray, t: np.ndarray, height: float) -> tuple[float, bool]:
+    """``(temperature, above the water)`` of the column *z*, *t* (planes from the bed up) at *height* above the bed; the mean over the depth where the height is NaN."""
+    if not np.isfinite(height):
+        return float((getattr(np, "trapezoid", None) or np.trapz)(t, z) / max(z[-1] - z[0], 1e-9)), False
+    target = z[0] + height
+    return float(np.interp(target, z, t)), bool(target > z[-1])
+
+
+def compare_chains(cfg, *, start: float | None = None) -> dict | None:
+    """Compare the run with the thermistor chains and profiles of the case, or None where it names none.
+
+    The readings are those of ``heat.observations``, each sensor with its height above the bed (:func:`axqua.heat.observations.read_profiles`), at the positions of ``heat.observation_points``. A sensor without a height is compared with the mean over the depth. The simulated temperature is that of the nearest node of the plan, interpolated between the planes. Written to ``postprocessing/temperature-layers/``: ``scores.csv`` (one row per sensor), ``series.csv`` and ``chains.png``. *start* is the UTC second of the start of the run, by default the first time of the inflow table.
+    """
+    from axqua.heat import comparison, observations
+    from axqua.solvers.telemac import unsteady
+
+    h = cfg.heat
+    if h.observations is None or h.observation_points is None:
+        return None
+    measured = observations.read_profiles(h.observations, utc_offset=float(h.observations_utc_offset))
+    points = observations.read_points(h.observation_points, cfg.crs_epsg)
+    if start is None:
+        seen = layers.with_temperature(cfg)                  # the clock of the table, as the run read it
+        inflow = unsteady.load_hydrograph(seen, unsteady._load_liquids(seen))
+        start = inflow.origin.timestamp() - 3600.0 * float(h.inflow_utc_offset)
+    plan = selafin.read_slf(cfg.model_path(cfg.geometry_slf))
+    x, y, ikle = np.asarray(plan["x"], float), np.asarray(plan["y"], float), np.asarray(plan["ikle"])
+    edges = np.hypot(x[ikle] - x[np.roll(ikle, 1, axis=1)], y[ikle] - y[np.roll(ikle, 1, axis=1)])
+    reach = NEAR_NODE * float(np.median(edges))
+    notes, nodes = [], {}
+    for name, px, py in points[["id", "x", "y"]].itertuples(index=False):
+        distance = np.hypot(x - px, y - py)
+        node = int(np.argmin(distance))
+        if distance[node] <= reach:
+            nodes[name] = node
+    sensors = measured[["id", "height"]].drop_duplicates()
+    known = sensors[sensors["id"].isin(list(nodes))]
+    left = sorted(set(sensors["id"]) - set(nodes))
+    if left:
+        notes.append(f"not compared, without a position in the water of the model: {', '.join(left)}")
+    if known.empty:
+        log.warning("no thermistor chain or logger of %s lies in the model: %s", Path(h.observations).name, "; ".join(notes))
+        return None
+    result = selafin.SelafinFile(cfg.model_path(cfg.results3d_unsteady_slf))
+    names = {key: next(n for n in result.var_names if n.startswith(key)) for key in ("ELEVATION Z", "TEMPERATURE")}
+    rows, above = [], set()
+    for k, time in enumerate(result.times):
+        values = result.frame(k, list(names.values()))
+        z, temperature = (np.asarray(values[names[key]], float).reshape(result.nplan, -1) for key in ("ELEVATION Z", "TEMPERATURE"))
+        for name, height in known.itertuples(index=False):
+            node = nodes[name]
+            if z[-1, node] - z[0, node] < 0.1:
+                continue                                      # a dry column
+            value, out = _at_height(z[:, node], temperature[:, node], height)
+            if out:
+                above.add(_sensor(name, height))
+            rows.append((_sensor(name, height), name, height, start + float(time), value))
+    simulated = pd.DataFrame(rows, columns=["id", "chain", "height", "seconds", "temperature"])
+    if above:
+        notes.append(f"above the water surface of the model at some time, compared at the surface: {', '.join(sorted(above))}")
+    labelled = measured.assign(chain=measured["id"], id=[_sensor(n, z) for n, z in zip(measured["id"], measured["height"])])
+    limits = (start + float(result.times[0]), start + float(result.times[-1]))
+    table = comparison.scores(simulated[["id", "seconds", "temperature"]], labelled[["id", "seconds", "temperature"]], *limits)
+    if table.empty:
+        log.warning("no reading of %s falls within the run (%s to %s UTC)", Path(h.observations).name,
+                    *(pd.Timestamp(v, unit="s").strftime("%Y-%m-%d %H:%M") for v in limits))
+        return None
+    where = simulated.drop_duplicates("id").set_index("id")
+    table.insert(1, "chain", table["id"].map(where["chain"]))
+    table.insert(2, "height", table["id"].map(where["height"]))
+    folder = Path(cfg.postprocessing_dir) / FOLDER
+    folder.mkdir(parents=True, exist_ok=True)
+    table.to_csv(folder / "scores.csv", index=False, float_format="%.3f")
+    simulated.to_csv(folder / "series.csv", index=False, float_format="%.4f")
+    figure = plot_chains(folder / "chains.png", simulated, labelled, table, *limits)
+    text = comparison.summary(table).replace("loggers", "sensors", 1)
+    for note in notes:
+        log.warning("thermistor chains: %s", note)
+    return {"scores": table, "folder": folder, "figure": figure, "summary": text, "notes": notes}
+
+
+def plot_chains(path: str | Path, simulated: pd.DataFrame, measured: pd.DataFrame, table: pd.DataFrame, start: float, end: float) -> Path:
+    """One panel per chain: the temperature over the height above the bed at up to :data:`PROFILE_TIMES` times, measured as points and simulated as lines."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import LinearSegmentedColormap
+
+    chains = list(dict.fromkeys(table["chain"]))
+    profiles = simulated[simulated["height"].notna() & simulated["chain"].isin(chains)]
+    frames = np.unique(profiles["seconds"])
+    picked = frames[np.unique(np.round(np.linspace(0, frames.size - 1, min(PROFILE_TIMES, frames.size))).astype(int))] if frames.size else frames
+    half = 0.5 * float(np.median(np.diff(frames))) if frames.size > 1 else 1800.0
+    ramp = LinearSegmentedColormap.from_list("time", ["#9ecae1", "#08306b"])
+    columns = min(3, max(1, len(chains)))
+    rows = -(-len(chains) // columns)
+    fig, axes = plt.subplots(rows, columns, figsize=(3.4 * columns, 3.6 * rows), sharex=True, squeeze=False)
+    for ax, chain in zip(axes.flat, chains):
+        for n, when in enumerate(picked):
+            color = ramp(n / max(len(picked) - 1, 1))
+            label = f"{(when - start) / 3600.0:.0f} h"
+            sim = profiles[(profiles["chain"] == chain) & (profiles["seconds"] == when)].sort_values("height")
+            ax.plot(sim["temperature"], sim["height"], color=color, lw=2, label=label)
+            obs = measured[(measured["chain"] == chain) & measured["height"].notna() & ((measured["seconds"] - when).abs() <= half)]
+            obs = obs.groupby("height", as_index=False)["temperature"].mean()
+            ax.plot(obs["temperature"], obs["height"], "o", color=color, ms=5, mec="white", mew=0.8)
+        rmse = table.loc[table["chain"] == chain, "rmse"].mean()
+        ax.set_title(f"{chain}   RMSE {rmse:.2f} K", fontsize=8)
+        ax.tick_params(labelsize=7)
+        ax.grid(alpha=0.3)
+    for ax in list(axes.flat)[len(chains):]:
+        ax.set_visible(False)
+    handles, labels = axes[0][0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=len(labels) or 1, title="time after the start of the run (lines: model, points: measured)",
+               title_fontsize=7, fontsize=7, frameon=False)
+    fig.supxlabel("water temperature [°C]", fontsize=8, y=0.13)
+    fig.supylabel("height above the bed [m]", fontsize=8)
+    fig.tight_layout(rect=(0, 0.13, 1, 1))
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    return Path(path)
+
+
 def evaluate(cfg, cas_name: str) -> dict:
-    """Write ``layers.csv``, ``profiles.csv``, ``outlets.csv``, ``heat-budget.csv`` and ``layers.png`` of the run of *cas_name* to ``postprocessing/temperature-layers/``."""
+    """Write ``layers.csv``, ``profiles.csv``, ``outlets.csv``, ``heat-budget.csv`` and ``layers.png`` of the run of *cas_name* to ``postprocessing/temperature-layers/``, and the comparison with the thermistor chains of the case (:func:`compare_chains`)."""
     from axqua.solvers.telemac import unsteady
 
     table, profiles, place = over_depth(cfg)
@@ -303,6 +437,10 @@ def evaluate(cfg, cas_name: str) -> dict:
         summary += f", boundary between the layers at {last['boundary_elevation']:.1f} m"
     log.info("%s -> %s", summary, folder)
     found = {"folder": folder, "table": table, "outlets": outlets, "figure": figure, "summary": summary}
+    chains = compare_chains(cfg)
+    if chains is not None:
+        log.info("%s -> %s", chains["summary"], chains["folder"])
+        found["chains"] = chains
     turbid = _sediment(cfg, listing, names)
     if turbid is not None:
         log.info("%s -> %s", turbid["summary"], turbid["folder"])

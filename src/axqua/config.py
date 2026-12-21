@@ -1942,7 +1942,8 @@ class Heat:
     # a calibration of the temperature needs them.
     statistics_from: float | None = None
     # Measured water temperatures: a table of id, time and temperature [deg C], several
-    # rows per time (sensors at two heights) are averaged.
+    # rows per time (sensors at two heights) are averaged. The layers in 3D compare every
+    # sensor at its height above the bed [m] where the table has a column height.
     observations: Path | None = None
     # Positions of the loggers: a point layer or a table of id, x and y.
     observation_points: Path | None = None
