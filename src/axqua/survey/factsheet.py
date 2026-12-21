@@ -214,11 +214,24 @@ def _span(row: dict, several_days: bool) -> str:
 
 
 _SHORT = {"pressure": "Pressure adjustment of the probe", "long break": "Long break"}
-_GROUPS = {"ground": ("measure", "Verticals"), "temperature": ("measure", "Points"), "sediment": ("measure", "Places"), "airborne": ("hover", "Stations")}
+_GROUPS = {"ground": ("measure", "Verticals"), "temperature": ("measure", "Points"), "sediment": ("measure", "Places"), "airborne": ("hover", "Stations"), "boat": ("measure", "Stations and transects")}
 
 
 def _label(kind: str, what: str) -> str:
-    return what.split(":")[0].split()[-1] if kind == "airborne" else what.split()[-1]
+    return what.split(":")[0].split()[-1] if kind in ("airborne", "boat") else what.split()[-1]
+
+
+def _boat_steps(rows: list[dict]) -> str:
+    """Stations and transects of the boat measured in a row: ``Stations S01 to S04, transect Q1``."""
+    stations = [_label("boat", row["what"]) for row in rows if row["what"].startswith("Station")]
+    lines = [_label("boat", row["what"]) for row in rows if row["what"].startswith("Transect")]
+    parts = []
+    if stations:
+        parts.append(f"Station {stations[0]}" if len(stations) == 1 else f"Stations {stations[0]} to {stations[-1]}")
+    if lines:
+        parts.append(("transect " if len(lines) == 1 else "transects ") + ", ".join(lines))
+    text = ", ".join(parts)
+    return text[:1].upper() + text[1:]
 
 
 def timetable_rows(kind: str, plan: dict, *, condensed: bool = False) -> list[tuple[str, str]]:
@@ -240,8 +253,9 @@ def timetable_rows(kind: str, plan: dict, *, condensed: bool = False) -> list[tu
         if len(run) == 1:
             rows.append((_span(first, several_days), who(first) + first["what"]))
         else:
-            tail = ": hover, with the flights between" if kind == "airborne" else ", with the walks between"
-            rows.append((_span({"day": first["day"], "start": first["start"], "end": last["end"]}, several_days), f"{who(first)}{plural} {_label(kind, first['what'])} to {_label(kind, last['what'])}{tail}"))
+            tail = ": hover, with the flights between" if kind == "airborne" else ", with the trips between" if kind == "boat" else ", with the walks between"
+            steps = _boat_steps(run) if kind == "boat" else f"{plural} {_label(kind, first['what'])} to {_label(kind, last['what'])}"
+            rows.append((_span({"day": first["day"], "start": first["start"], "end": last["end"]}, several_days), f"{who(first)}{steps}{tail}"))
         run.clear()
 
     for row in timeline:
@@ -270,12 +284,12 @@ def overview_rows(kind: str, plan: dict) -> list[list[str]]:
     for (surveyor, day), rows in sorted(groups.items()):
         measured = [row for row in rows if row["kind"] == merge]
         if not measured:
-            what = "; ".join(row["what"] for row in rows if row["kind"] not in ("start", "end", "break", "long break", "pressure", "return"))
+            what = "; ".join(row["what"] for row in rows if row["kind"] not in ("start", "end", "break", "long break", "pressure", "launch", "return"))
         elif len(measured) == 1:
             what = measured[0]["what"]
         else:
-            what = f"{plural} {_label(kind, measured[0]['what'])} to {_label(kind, measured[-1]['what'])}"
-        stops = [f"{'pressure' if row['kind'] == 'pressure' else 'battery' if row['kind'] == 'battery' else 'break'} {row['start']}" for row in rows if row["kind"] in ("break", "long break", "pressure", "battery")]
+            what = _boat_steps(measured) if kind == "boat" else f"{plural} {_label(kind, measured[0]['what'])} to {_label(kind, measured[-1]['what'])}"
+        stops = [f"{'pressure' if row['kind'] == 'pressure' else 'battery' if row['kind'] == 'battery' else 'launch' if row['kind'] == 'launch' else 'break'} {row['start']}" for row in rows if row["kind"] in ("break", "long break", "pressure", "battery", "launch")]
         who = " ".join(text for text in (f"S{surveyor}" if several else "", f"Day {day}" if several_days or not several else "") if text)
         out.append([who, f"{rows[0]['start']}-{rows[-1]['end']}", what, ", ".join(stops)])
     return out
@@ -563,6 +577,39 @@ def _kayak(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
     ], level)
 
 
+def _boat(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
+    from axqua.survey.boat import CALIBRATION, TURN_MINUTES
+
+    s, settings = plan.get("summary") or {}, context["settings"]
+    o = settings.boat
+    stations, lines = plan.get("stations") or [], plan.get("transects") or []
+    _facts(sheet, [
+        ("Stations", f"{_count(s.get('stations', 0), 'station')}, {_g(s.get('station_minutes', 0), 0)} min in all" + (f"; {s['profiles']} of them for the velocity profile under the filmed water" if s.get("profiles") else "")),
+        ("Serve", _served([row for row in stations if row["purpose"] == CALIBRATION])),
+        ("Transects", "; ".join(f"{row['label']} at the {row['role']}: {row['transects']} x {_g(row['length'], 0)} m, {_g(row['exposure'], 0)} s (model: {_g(row['discharge'], 3)} m3/s)" for row in lines)),
+        ("Too slow", f"{_g(100 * float(s.get('slow_share') or 0), 0)} % of the water the boat can measure is slower than {_g(s.get('slowest', 0), 3)} m/s" if s.get("slow_share") else ""),
+        ("Not measured", f"the top {_g(s.get('top', 0))} m of the water and {_g(100 * float(s.get('bottom_share') or 0), 0)} % of the depth above the bed; the velocity at 0.6 h above the bed needs water at least {_g(s.get('target_depth', 0))} m deep"),
+        ("Time", _period(s)),
+        ("On the water", f"{fmt_duration(s.get('cruise_minutes', 0))} over {_g(float(s.get('cruise_length') or 0) / 1000.0)} km at {_g(o.cruise_speed)} km/h" if s.get("cruise_length") else ""),
+    ])
+    _timetable(sheet, "boat", plan, level)
+    _daylight(sheet, plan, context)
+    _network(sheet, context, "The ADCP records the position of the boat with its GNSS receiver; where the GNSS fails, the bottom track of the ADCP takes its place.")
+    sheet.heading("Assumptions")
+    sheet.para(f"One ping of the ADCP has an error of {_g(o.ping_noise)} m/s in one cell, an assumption: take the value of your instrument for the size of its cells from its specification or planning software. At {_g(o.ping_rate)} pings per second, a station lasts until the mean has {_g(100 * o.relative_error)} % of the velocity of the model, at least {_g(o.station_minutes)} min; water that needs more than {_g(o.max_station_minutes)} min is no velocity target. "
+               f"A section is measured with at least {_count(2 * o.transect_pairs, 'transect')} in opposite directions and {_g(o.min_exposure, 0)} s in all (Mueller et al. 2013, USGS TM 3-A22), at {_g(o.transect_speed)} m/s and {_g(TURN_MINUTES)} min to turn. "
+               f"The boat goes over water at least {_g(o.min_depth)} m deep at {_g(o.cruise_speed)} km/h, and launching takes {_g(o.launch_minutes)} min every day. {_breaks(settings)}")
+    sheet.para("the water level at the outflow during the survey (a gauge or a pressure logger), the discharge of every inflow, and the wind.", "Record as well:")
+    _warnings(sheet, plan, level)
+    _hints(sheet, [
+        "Calibrate the compass of the ADCP on the water before the first transect, away from steel, and make a moving-bed test before the transects of a river that transports sediment.",
+        "Hold the place at a station for the whole time, and note its start and end. Each profile shows the velocity at 0.6 h above the bed, and whether the flow follows the logarithmic law there.",
+        "Drive the transects slowly and steadily from bank to bank. Start and end where the water is deep enough for a few profiles, and estimate the distance to the bank at both ends: the ADCP does not measure the edges.",
+        "Reading the files of an ADCP into calibration points is not yet available in aXqua: export the profiles of the stations as a table (position, depth and velocity per cell).",
+        "Wear life jackets, check the forecast for wind and thunderstorms, and tell somebody on land the plan of the day.",
+    ], level)
+
+
 def _temperature(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
     s, settings = plan.get("summary") or {}, context["settings"]
     t = settings.temperature
@@ -641,7 +688,7 @@ def _sediment(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
     ], level)
 
 
-_WRITERS = {"ground": _ground, "airborne": _airborne, "kayak": _kayak, "temperature": _temperature, "sediment": _sediment}
+_WRITERS = {"ground": _ground, "airborne": _airborne, "kayak": _kayak, "boat": _boat, "temperature": _temperature, "sediment": _sediment}
 
 
 def build(kind: str, plan: dict, context: dict, level: int = 0) -> Sheet:

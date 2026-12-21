@@ -1,10 +1,11 @@
 """The Survey planner: where field data are needed for a calibration, and how a survey collects them.
 
-A calibration can only settle a parameter where a measurement feels it: the roughness of a zone inside that zone, a turbulence parameter where the velocity changes across the flow. The planner reads the calibration parameters of the case and the result of its steady run, places the measurements where each parameter acts, and plans the survey that collects them, as one or several of four kinds:
+A calibration can only settle a parameter where a measurement feels it: the roughness of a zone inside that zone, a turbulence parameter where the velocity changes across the flow. The planner reads the calibration parameters of the case and the result of its steady run, places the measurements where each parameter acts, and plans the survey that collects them, as one or several of six kinds:
 
 * **Ground-based**: point velocities by wading with a probe (FlowTracker or similar), with the walk of every surveyor and of the DGPS surveyor;
 * **Airborne**: the video of a hovering drone, evaluated by particle tracking or particle image velocimetry (pXv);
 * **Kayak**: drifting kayaks that carry a DGPS rover (Barker et al., 2018);
+* **Boat**: a boat with an acoustic Doppler current profiler (ADCP), for water that cannot be waded: stations that measure the velocity profile, and transects for the discharge of every inflow and outflow;
 * **Water temperature**: fixed loggers or a mobile probe, in slow and shallow as well as fast and deep water.
 * **Riverbed sediment**: grain sizes of the whole riverbed, samples of the fine sediment, and elevations measured again after a flood.
 
@@ -29,9 +30,9 @@ from . import help as help_pages
 from . import survey_layers
 from .style import REQUIRED_STYLE
 
-TABS = ("Survey", "Access", "Ground-based", "Airborne", "Kayak", "Temperature", "Sediment", "Time and weather", "Plan")
+TABS = ("Survey", "Access", "Ground-based", "Airborne", "Kayak", "Boat", "Temperature", "Sediment", "Time and weather", "Plan")
 #: The tab of the settings of each kind of survey.
-KIND_TABS = {"ground": 2, "airborne": 3, "kayak": 4, "temperature": 5, "sediment": 6}
+KIND_TABS = {"ground": 2, "airborne": 3, "kayak": 4, "boat": 5, "temperature": 6, "sediment": 7}
 PLAN_TAB = len(TABS) - 1
 
 INTRO = ("A calibration can only settle a parameter where a measurement feels it. The planner places measurements where each calibration parameter of the case acts, in the water of the steady run, "
@@ -41,6 +42,7 @@ KIND_NOTES = {
     "ground": "Point velocities and depths by wading with a probe (FlowTracker or similar). A second surveyor records every position with a DGPS rover.",
     "airborne": "The video of a hovering drone, evaluated by particle tracking or particle image velocimetry (pXv). It gives the velocity at the water surface.",
     "kayak": "Kayaks that drift with the flow and carry a DGPS rover. Efficient on long reaches; it needs a pick-up at the lower end.",
+    "boat": "A boat with an ADCP, for lakes, reservoirs, estuaries and rivers too deep to wade: velocity profiles at stations, and the discharge of every inflow and outflow.",
     "temperature": "Fixed loggers or a mobile probe, in slow and shallow as well as fast and deep water.",
     "sediment": "Grain sizes of the whole riverbed, samples of the fine sediment, and elevations that show a change of the riverbed after a flood. A simulation of sediment transport needs it.",
 }
@@ -61,6 +63,8 @@ AIRBORNE_INTRO = ("The plan assumes a DJI drone that hovers over one position af
                   "The height above the water sets the frame, the ground resolution and how far a tracer moves between two frames.")
 KAYAK_INTRO = ("After Barker et al. (2018): a kayak that is not paddled floats at the velocity of the flow, so the distance between two DGPS positions divided by the time between them is the velocity at the surface. "
                "The kayaks are put in at the access point and taken out at the point with the role leave.")
+BOAT_INTRO = ("The boat holds its place at each station while the ADCP averages the velocity profile, slow water longer than fast water, and crosses every inflow and outflow in pairs of transects for the discharge. "
+              "The ADCP does not measure the top of the water and the water just above the bed, so the plan keeps the stations where the velocity at 0.6 h above the bed can be measured. The boat is launched at the access point.")
 TEMPERATURE_INTRO = "Slow, shallow water follows the air temperature and the sun; deep, fast water follows the river. The points are shared among these patches so that both are measured."
 SEDIMENT_INTRO = ("The flow sorts the sediment: stones stay where the current is strong, and fine sediment settles where it is weak. The plan places samples in all parts of the riverbed, also on dry gravel bars that are drawn as walkable areas, "
                   "and measures elevations at points that are surveyed again after a flood.")
@@ -68,7 +72,7 @@ TIME_INTRO = ("With a survey day, the plan looks up sunrise and sunset, the weat
               "Without a start, times count from 00:00.")
 ONLINE_TEXT = "Look up the weather and the network coverage on the internet (Open-Meteo, OpenStreetMap)"
 
-FORM_INTROS = {"ground": GROUND_INTRO, "airborne": AIRBORNE_INTRO, "kayak": KAYAK_INTRO, "temperature": TEMPERATURE_INTRO, "sediment": SEDIMENT_INTRO}
+FORM_INTROS = {"ground": GROUND_INTRO, "airborne": AIRBORNE_INTRO, "kayak": KAYAK_INTRO, "boat": BOAT_INTRO, "temperature": TEMPERATURE_INTRO, "sediment": SEDIMENT_INTRO}
 PARAMETER_COLUMNS = ("Use", "Calibration parameter", "Measure", "Zone", "Points", "")
 _EDITABLE = enum_value(Qt, "ItemFlag.ItemIsEditable", "ItemIsEditable")
 _CHECKABLE = enum_value(Qt, "ItemFlag.ItemIsUserCheckable", "ItemIsUserCheckable")
@@ -124,7 +128,7 @@ class SurveyWizard(QDialog):
     def _build(self) -> None:
         outer = QVBoxLayout(self)
         self.tabs = QTabWidget()
-        pages = (self._survey_page(), self._access_page(), self._form_page("ground"), self._form_page("airborne"), self._form_page("kayak"), self._form_page("temperature"), self._form_page("sediment"), self._time_page(), self._plan_page())
+        pages = (self._survey_page(), self._access_page(), self._form_page("ground"), self._form_page("airborne"), self._form_page("kayak"), self._form_page("boat"), self._form_page("temperature"), self._form_page("sediment"), self._time_page(), self._plan_page())
         for title, page in zip(TABS, pages):
             self.tabs.addTab(_scrolling(page), title)
         self.tabs.setUsesScrollButtons(False)        # the last tab is the plan; it must not hide behind an arrow

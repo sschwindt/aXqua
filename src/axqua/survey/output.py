@@ -24,7 +24,7 @@ WALKABLE_LAYER = "walkable_areas"
 CROSSING_LAYER = "crossings"
 #: The roles a point of ``access_points`` can have, with what each is for.
 ROLES = {
-    "access": "where the surveyors reach the river: the start and the end of a wading survey, the put-in of the kayaks, and the take-off point of the drone unless one is set",
+    "access": "where the surveyors reach the river: the start and the end of a wading survey, the put-in of the kayaks, the slipway of the boat, and the take-off point of the drone unless one is set",
     "leave": "where the kayaks are taken out of the river",
     "takeoff": "where the drone takes off and lands, if not at the access point",
 }
@@ -43,6 +43,9 @@ LAYERS: dict[str, tuple] = {
     "temperature_points": ("Point", [("label", "label", _S), ("stop", "order", _I), ("method", "method", _S), ("role", "role", _S), ("sensors", "sensors", _I), ("water", "water", _S), ("depth_m", "depth", _F), ("velocity_ms", "velocity", _F), ("reach", "reach", _S), ("day", "day", _I), ("start_time", "start", _S), ("end_time", "end", _S)]),
     "sediment_points": ("Point", [("label", "label", _S), ("stop", "order", _I), ("what", "what", _S), ("method", "method", _S), ("current", "current", _S), ("depth_m", "depth", _F), ("velocity_ms", "velocity", _F), ("shear_stress_nm2", "stress", _F), ("zone", "zone", _I), ("reach", "reach", _S), ("day", "day", _I), ("start_time", "start", _S), ("end_time", "end", _S)]),
     "temperature_patches": ("MultiPolygon", [("water", "water", _S), ("area_m2", "area", _F)]),
+    "boat_stations": ("Point", [("label", "label", _S), ("stop", "order", _I), ("purpose", "purpose", _S), ("depth_m", "depth", _F), ("velocity_ms", "velocity", _F), ("minutes", "minutes", _F), ("top_unseen_m", "top", _F), ("bed_unseen_m", "bottom", _F), ("target_m", "target", _F), ("serves", "serves", _S), ("day", "day", _I), ("start_time", "start", _S), ("end_time", "end", _S)]),
+    "boat_transects": ("LineString", [("label", "label", _S), ("stop", "order", _I), ("role", "role", _S), ("length_m", "length", _F), ("discharge_m3s", "discharge", _F), ("velocity_ms", "velocity", _F), ("depth_max_m", "depth_max", _F), ("transects", "transects", _I), ("exposure_s", "exposure", _F), ("minutes", "minutes", _F), ("day", "day", _I), ("start_time", "start", _S), ("end_time", "end", _S)]),
+    "boat_route": ("LineString", [("leg", "order", _I), ("day", "day", _I), ("kind", "kind", _S), ("from_point", "from", _S), ("to_point", "to", _S), ("start_time", "start", _S), ("minutes", "minutes", _F), ("length_m", "length", _F)]),
 }
 
 
@@ -186,11 +189,11 @@ def write_layers(path: Path, epsg, plans: dict) -> dict[str, int]:
     from shapely.geometry import LineString, MultiPolygon, Point, Polygon
 
     ensure_user_layers(path, epsg)
-    ground, air, kayak, temperature, sediment = (plans.get(kind) or {} for kind in ("ground", "airborne", "kayak", "temperature", "sediment"))
+    ground, air, kayak, boat, temperature, sediment = (plans.get(kind) or {} for kind in ("ground", "airborne", "kayak", "boat", "temperature", "sediment"))
     line = lambda row: LineString(row["coords"]) if len(row["coords"]) > 1 else LineString([row["coords"][0], row["coords"][0]])  # noqa: E731
     point = lambda row: Point(row["x"], row["y"])  # noqa: E731
     multi = lambda row: row["geometry"] if row["geometry"].geom_type == "MultiPolygon" else MultiPolygon([row["geometry"]])  # noqa: E731
-    events = [dict(e, survey=e.get("survey", "ground")) for plan in (ground, air, kayak, temperature, sediment) for e in plan.get("events", [])]
+    events = [dict(e, survey=e.get("survey", "ground")) for plan in (ground, air, kayak, boat, temperature, sediment) for e in plan.get("events", [])]
     walks = [dict(p, survey=kind) for kind, plan in (("ground", ground), ("temperature", temperature), ("sediment", sediment)) for p in plan.get("paths", [])]
     content = {
         "flowtracker_points": (ground.get("points", []), point),
@@ -204,6 +207,9 @@ def write_layers(path: Path, epsg, plans: dict) -> dict[str, int]:
         "temperature_points": (temperature.get("points", []), point),
         "sediment_points": (sediment.get("points", []), point),
         "temperature_patches": (temperature.get("patches", []), multi),
+        "boat_stations": (boat.get("stations", []), point),
+        "boat_transects": (boat.get("transects", []), line),
+        "boat_route": (boat.get("route", []), line),
     }
     kinds = {_S: "str", _I: "int64", _F: "float64"}
     empty = {_S: "", _I: 0, _F: float("nan")}
@@ -254,6 +260,8 @@ SEDIMENT_MARKERS = {
     ELEVATION: (".", 6, INK, "Elevation (DGPS)"),
 }
 DEPTH_MARKERS = {1: ("o", "one depth"), 2: ("^", "two depths"), 3: ("s", "three depths")}
+#: The color of a transect of the boat across an inflow or an outflow.
+TRANSECT = "#0a6b2d"
 
 
 def draw_map(flow: FlowField, kind: str, plan: dict, path: Path, *, access: dict | None = None, walkable=None, title: str = "", subtitle: str = "", epsg=None, pdf: bool = True) -> Path:
@@ -400,6 +408,33 @@ def draw_map(flow: FlowField, kind: str, plan: dict, path: Path, *, access: dict
                 if plan.get(key) is not None:
                     ax.plot(*plan[key], marker, markersize=10, markerfacecolor=HALO, markeredgecolor=INK, markeredgewidth=1.4, zorder=8)
                     label(*plan[key], text, weight="bold", dx=7, dy=-10)
+        elif kind == "boat":
+            for leg in plan.get("route", []):
+                arrow_line(leg["coords"], WHO[5], width=1.0, style="-" if leg["kind"] == "cruise" else (0, (1, 1.5)), z=4)
+            for row in plan.get("transects", []):
+                c = np.asarray(row["coords"], dtype=float)
+                ax.plot(c[:, 0], c[:, 1], color=TRANSECT, linewidth=3.0, solid_capstyle="butt", zorder=6, path_effects=[patheffects.withStroke(linewidth=4.6, foreground=HALO)])
+                label(row["x"], row["y"], row["label"], weight="bold", dx=6, dy=6)
+            for row in plan.get("stations", []):
+                profile = row["purpose"] != "calibration"
+                ax.plot(row["x"], row["y"], "s" if profile else "o", markersize=7, markerfacecolor="#ffd23f" if profile else HALO, markeredgecolor=INK, markeredgewidth=1.4, zorder=7)
+                label(row["x"], row["y"], row["label"])
+            for event in plan.get("events", []):
+                mark(event["x"], event["y"], "P", markersize=8, markerfacecolor=HALO, markeredgecolor=INK, markeredgewidth=0.8)
+            if any(row["purpose"] == "calibration" for row in plan.get("stations", [])):
+                handles.append(Line2D([], [], marker="o", linestyle="", markerfacecolor=HALO, markeredgecolor=INK, markersize=7, label="Station: the boat holds its place"))
+            if any(row["purpose"] != "calibration" for row in plan.get("stations", [])):
+                handles.append(Line2D([], [], marker="s", linestyle="", markerfacecolor="#ffd23f", markeredgecolor=INK, markersize=7, label="Station for the profile under the filmed water"))
+            if plan.get("transects"):
+                handles.append(Line2D([], [], color=TRANSECT, linewidth=3.0, label="Transect for the discharge (moving boat)"))
+            if plan.get("route"):
+                handles += [Line2D([], [], color=WHO[5], linewidth=1.0, label="Route of the boat (arrows: direction)"), Line2D([], [], color=WHO[5], linewidth=1.0, linestyle=(0, (1, 1.5)), label="Back to the access point")]
+            if plan.get("events"):
+                handles.append(Line2D([], [], marker="P", linestyle="", markerfacecolor=HALO, markeredgecolor=INK, markersize=8, label="Break"))
+            if plan.get("launch") is not None:
+                ax.plot(*plan["launch"], "D", markersize=10, markerfacecolor=HALO, markeredgecolor=INK, markeredgewidth=1.4, zorder=8)
+                label(*plan["launch"], "Access (slipway)", weight="bold", dx=7, dy=-10)
+                handles.append(Line2D([], [], marker="D", linestyle="", markerfacecolor=HALO, markeredgecolor=INK, markersize=8, label="Access point (slipway)"))
         elif kind == "temperature":
             for p in plan.get("paths", []):
                 road = p["kind"] == "road"
@@ -529,14 +564,15 @@ def _extent_points(kind: str, plan: dict, access: dict) -> tuple[np.ndarray, np.
             xs.append(float(x))
             ys.append(float(y))
 
-    for key in ("paths", "route", "tracks"):
+    for key in ("paths", "route", "tracks", "transects"):
         for row in plan.get(key, []):
             add(row["coords"])
     for key in ("points", "stations"):
         add((row["x"], row["y"]) for row in plan.get(key, []))
     for row in plan.get("stations", []):
-        add(row["polygon"])
-    for key in ("takeoff", "put_in", "take_out"):
+        if "polygon" in row:
+            add(row["polygon"])
+    for key in ("takeoff", "put_in", "take_out", "launch"):
         if plan.get(key) is not None:
             add([plan[key]])
     if kind in WALKED and access.get("access") is not None and (xs or kind == "ground"):

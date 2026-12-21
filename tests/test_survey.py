@@ -16,6 +16,7 @@ import pytest
 import survey_case
 
 from axqua.survey import conditions, placement, schedule, walk
+from axqua.survey.boat import BoatRouter, BoatWater, plan_boat, slowest_resolved, station_minutes, target_depth, unmeasured
 from axqua.survey.drone import footprint_size, plan_airborne
 from axqua.survey.field import FlowField, SurveyError
 from axqua.survey.ground import plan_ground
@@ -90,9 +91,9 @@ def test_settings_survive_json_and_ignore_what_they_do_not_know():
 
 def test_settings_say_what_is_wrong_with_them():
     assert SurveySettings().problems() == []
-    s = SurveySettings.from_dict({"kinds": ["ground", "boat"], "ground": {"surveyors": 0}, "time": {"date": "20.06.2026", "start": "25:00"}})
+    s = SurveySettings.from_dict({"kinds": ["ground", "submarine"], "ground": {"surveyors": 0}, "time": {"date": "20.06.2026", "start": "25:00"}})
     text = "; ".join(s.problems())
-    assert "unknown kind of survey: boat" in text
+    assert "unknown kind of survey: submarine" in text
     assert "at least one surveyor" in text
     assert "'20.06.2026' is not of the form YYYY-MM-DD" in text
     assert "'25:00' is not of the form HH:MM" in text
@@ -1110,4 +1111,116 @@ def test_temperature_points_without_an_access_point_have_no_walk(flow):
 
 
 def test_the_kinds_of_survey_are_those_the_user_named():
-    assert KINDS == ("ground", "airborne", "kayak", "temperature", "sediment")     # the sediment since 2026-12-19, step 5d of the river workflow
+    assert KINDS == ("ground", "airborne", "kayak", "boat", "temperature", "sediment")     # the sediment since 2026-12-19, step 5d of the river workflow; the boat since 2026-12-21, step 5 of the workflow of lakes, reservoirs and estuaries
+
+
+# --------------------------------------------------------------------------- #
+# a boat with an ADCP, on a lake
+# --------------------------------------------------------------------------- #
+
+
+def lake_needs(points: int = 6) -> list[ParameterNeed]:
+    return [ParameterNeed("zone1", rule="zone", zone=1, points=points), ParameterNeed("zone2", rule="zone", zone=2, points=points)]
+
+
+def boat_settings(**boat) -> SurveySettings:
+    return SurveySettings.from_dict({"kinds": ["boat"], "boat": boat, "time": {"start": "08:00"}})
+
+
+def test_the_adcp_does_not_see_the_top_of_the_water_and_a_share_of_the_depth_above_the_bed():
+    b = SurveySettings().boat
+    top, bottom = unmeasured([10.0], b)
+    assert top[0] == pytest.approx(0.3) and bottom[0] == pytest.approx(10.0 * (1.0 - np.cos(np.radians(20.0))))     # about 6 % with beams of 20 degrees
+    assert target_depth(b) == pytest.approx(0.75)        # 0.6 h above the bed lies 0.4 h from the surface, which must be below 0.3 m
+
+
+def test_a_station_lasts_until_the_mean_of_the_pings_reaches_its_error():
+    b = SurveySettings().boat
+    minutes = station_minutes([0.05, 1.0, 0.0], b)
+    assert minutes[0] == pytest.approx((0.1 / (0.1 * 0.05)) ** 2 / 60.0)      # 400 pings at one per second
+    assert minutes[1] == b.station_minutes and np.isinf(minutes[2])
+    assert station_minutes([slowest_resolved(b)], b)[0] == pytest.approx(b.max_station_minutes)
+    assert slowest_resolved(b) == pytest.approx(0.0289, abs=1e-4)
+
+
+def test_a_lake_gets_its_stations_where_the_water_moves_and_a_transect_at_every_end():
+    flow = survey_case.lake_flow()
+    s = boat_settings()
+    plan = plan_boat(flow, s, lake_needs(), survey_case.SLIPWAY, still_water=True)
+    stations = plan["stations"]
+    assert len(stations) == 12 and {row["purpose"] for row in stations} == {"calibration"}
+    for row in stations:
+        assert row["velocity"] >= round(slowest_resolved(s.boat), 3) and row["depth"] >= target_depth(s.boat)
+        assert row["minutes"] <= s.boat.max_station_minutes + 0.05 and row["start"]
+    assert sorted(row["role"] for row in plan["transects"]) == ["inflow", "outflow"]
+    for row in plan["transects"]:
+        assert row["transects"] % 2 == 0 and row["transects"] >= 2 and row["exposure"] >= 720
+    assert plan["timeline"][1]["kind"] == "launch" and plan["timeline"][-1]["what"].startswith("Boat out of the water")
+    assert plan["route"][0]["coords"][0] == pytest.approx(survey_case.SLIPWAY) and plan["route"][-1]["to"] == "access"
+    assert any("calm day" in text for text in plan["warnings"])
+
+
+def test_a_parameter_whose_water_is_too_slow_for_the_adcp_gets_no_station_and_is_named():
+    flow = survey_case.lake_flow(jet=False)               # the throughflow alone: millimeters per second
+    plan = plan_boat(flow, boat_settings(), lake_needs(), survey_case.SLIPWAY, still_water=True)
+    assert plan["stations"] == [] and len(plan["transects"]) == 2       # the discharge is still measured at the ends
+    for name in ("zone1", "zone2"):
+        assert any(text.startswith(f"{name}: its water is slower than") and "calibrate there with water levels" in text for text in plan["warnings"])
+    assert not any("none of its water can be reached" in text for text in plan["warnings"])
+    assert any("% of the water the boat can measure is slower than" in text and "throughflow" in text for text in plan["warnings"])
+
+
+def test_the_boat_goes_around_an_island():
+    flow = survey_case.lake_flow(island=True)
+    water = BoatWater(flow, SurveySettings().boat)
+    west, east = (survey_case.X0 + 230.0, survey_case.Y0 + 150.0), (survey_case.X0 + 370.0, survey_case.Y0 + 150.0)
+    router = BoatRouter(water, [west, east])
+    straight = 140.0 / water.speed
+    assert router.seconds[0, 1] > 1.05 * straight
+    line = np.asarray(router.line(0, 1))
+    xs = np.concatenate([np.linspace(a, b, 20) for a, b in zip(line[:-1, 0], line[1:, 0])])
+    ys = np.concatenate([np.linspace(a, b, 20) for a, b in zip(line[:-1, 1], line[1:, 1])])
+    assert np.hypot(xs - (survey_case.X0 + 300.0), ys - (survey_case.Y0 + 150.0)).min() > 25.0
+
+
+def test_a_boat_survey_needs_an_access_point_at_the_water():
+    flow = survey_case.lake_flow()
+    with pytest.raises(SurveyError, match="needs an access point"):
+        plan_boat(flow, boat_settings(), lake_needs(), None)
+    with pytest.raises(SurveyError, match="from water deep enough"):
+        plan_boat(flow, boat_settings(), lake_needs(), (survey_case.X0 + 300.0, survey_case.Y0 - 5000.0))
+
+
+def test_the_boat_measures_the_profile_under_the_water_a_drone_films():
+    flow = survey_case.lake_flow()
+    filmed = flow.wet & (flow.x < survey_case.X0 + 150.0)            # the spreading inflow
+    plan = plan_boat(flow, boat_settings(profile_stations=3), [], survey_case.SLIPWAY, surveyed_surface=filmed)
+    profiles = [row for row in plan["stations"] if row["purpose"] != "calibration"]
+    assert len(profiles) == 3 and plan["summary"]["profiles"] == 3
+    assert all(row["x"] < survey_case.X0 + 150.0 for row in profiles)
+
+
+def test_an_end_without_water_deep_enough_for_the_boat_gets_no_transect():
+    flow = survey_case.lake_flow()
+    plan = plan_boat(flow, boat_settings(min_depth=2.0), lake_needs(), survey_case.SLIPWAY)
+    assert [row["role"] for row in plan["transects"]] == ["outflow"]          # the inflow channel is 1.5 m deep
+    assert any(text.startswith("the inflow with") and "take it from a gauge" in text for text in plan["warnings"])
+
+
+def test_the_route_of_the_boat_is_straight_over_open_water():
+    flow = survey_case.lake_flow()
+    water = BoatWater(flow, SurveySettings().boat)
+    a, b = (survey_case.X0 + 200.0, survey_case.Y0 + 80.0), (survey_case.X0 + 400.0, survey_case.Y0 + 220.0)
+    assert BoatRouter(water, [a, b]).line(0, 1) == [a, b]
+    assert not water.clear((survey_case.X0 + 300.0, survey_case.Y0 - 50.0), b)          # from land
+
+
+def test_the_timetable_of_the_boat_names_its_stations_and_transects():
+    from axqua.survey.factsheet import timetable_rows
+
+    plan = plan_boat(survey_case.lake_flow(), boat_settings(), lake_needs(), survey_case.SLIPWAY)
+    steps = [step for _, step in timetable_rows("boat", plan, condensed=True)]
+    assert steps[1] == "Launch the boat, calibrate the compass and test the ADCP"
+    measured = [step for step in steps if step.startswith("Station")]
+    assert measured and all(step.endswith(", with the trips between") for step in measured if " to " in step)
+    assert sum(step.count("transect Q") for step in steps) == 2

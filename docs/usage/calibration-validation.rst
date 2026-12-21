@@ -120,7 +120,7 @@ Velocity measurements with a SonTek FlowTracker2 are transferred into the ``hydr
 
 .. _help-survey-planner:
 
-**The survey planner.** Calibration can only determine a parameter where a measurement responds to it. A roughness zone without a measurement point is therefore not calibrated (:ref:`calibration-setup`), and a turbulence parameter is constrained by measurements in shear zones, not in the uniform flow of the main channel. The survey planner answers two questions before the field work: where does the calibration need measurements, and how long does the survey take? It places the measurements in the flow field of the model, so it requires a built case and a steady simulation at the discharge that is expected on the survey day (:ref:`help-hydraulics`). Open it with *Survey planner...* on the tab *Calibration & validation*. Its window has eight tabs, which can be visited in any order:
+**The survey planner.** Calibration can only determine a parameter where a measurement responds to it. A roughness zone without a measurement point is therefore not calibrated (:ref:`calibration-setup`), and a turbulence parameter is constrained by measurements in shear zones, not in the uniform flow of the main channel. The survey planner answers two questions before the field work: where does the calibration need measurements, and how long does the survey take? It places the measurements in the flow field of the model, so it requires a built case and a steady simulation at the discharge that is expected on the survey day (:ref:`help-hydraulics`). Open it with *Survey planner...* on the tab *Calibration & validation*. Its window has ten tabs, which can be visited in any order:
 
 .. list-table::
    :header-rows: 1
@@ -131,8 +131,8 @@ Velocity measurements with a SonTek FlowTracker2 are transferred into the ``hydr
    * - *Survey*
      - The kinds of survey to plan, the calibration parameters with the rule that places their measurements, the number of measurements per parameter, and the result file to plan with (the steady run of the case unless another file is named).
    * - *Access*
-     - The points where the surveyors reach and leave the river. *Set points on the map* creates ``survey-plan.gpkg`` with the layer ``access_points``, adds the layer to the map, and starts editing it. Click on the map to set a point and select its role: ``access`` (start and end of a wading survey, put-in of the kayaks), ``leave`` (take-out of the kayaks), or ``takeoff`` (take-off point of the drone, if it is not the access point). *Save the points* ends the editing. *Draw areas on the map* and *Save the areas* do the same for the layer ``walkable_areas``, the polygons of dry ground that can be walked on, and *Draw bridges on the map* and *Save the bridges* for the layer ``crossings`` (see ground-based velocimetry below).
-   * - *Ground-based*, *Airborne*, *Kayak*, *Temperature*
+     - The points where the surveyors reach and leave the river. *Set points on the map* creates ``survey-plan.gpkg`` with the layer ``access_points``, adds the layer to the map, and starts editing it. Click on the map to set a point and select its role: ``access`` (start and end of a wading survey, put-in of the kayaks, launch of the boat), ``leave`` (take-out of the kayaks), or ``takeoff`` (take-off point of the drone, if it is not the access point). *Save the points* ends the editing. *Draw areas on the map* and *Save the areas* do the same for the layer ``walkable_areas``, the polygons of dry ground that can be walked on, and *Draw bridges on the map* and *Save the bridges* for the layer ``crossings`` (see ground-based velocimetry below).
+   * - *Ground-based*, *Airborne*, *Kayak*, *Boat*, *Temperature*, *Sediment*
      - The assumptions of each kind of survey, with the defaults described below. Every value can be changed.
    * - *Time and weather*
      - The survey day and the start of the working day (both optional), the longest working day, and the breaks. *Look up* reads sunrise, sunset, the weather forecast and what is known about the network coverage at the reach, and suggests a start time.
@@ -198,6 +198,27 @@ Many rivers cannot be crossed on foot at the discharge of the survey day. The pl
 **Airborne velocimetry.** A camera drone hovers above the river and films tracers on the water surface. Particle tracking or particle image velocimetry (PTV or PIV) with `pXv <https://pxv.readthedocs.io/>`_ turns each video into the surface velocity of the filmed area, so one hover position replaces many verticals, also where the water is too deep or too fast to wade. The planner assumes a DJI camera drone with the camera pointing straight down and plans the hover positions, the flight height above the water surface (40 m by default, 120 m at most), the heading of the frame, the duration of each video (180 s), the route, and the battery changes. The factsheet lists the coordinates of every hover position, the flight settings, the size of the frame on the water, the size of a tracer in pixels, and hints on ground control points and on the calibration panel for the lens correction. The video shows the velocity of the water surface only, so plan a ground-based survey together with the flights: it places verticals for the velocity profile in the filmed water, and :ref:`surface velocity <help-surface-velocity>` describes how both become calibration points.
 
 **Kayak drifter velocimetry.** A kayak that is not paddled drifts at the velocity of the water surface. A DGPS rover on the kayak that logs a position every 5 s therefore records the surface velocity along the drift line: only the horizontal position and the distance between two consecutive positions matter (Barker et al. 2018). The planner needs an access point and a leave point. It traces drift lines through the flow field of the model, computes the duration of a float from the modeled velocity, and marks patches faster than 3 m/s, which are to be avoided. Two kayakers are the default for safety reasons; a single kayaker floats the reach twice. A break of 10 min is planned every 2 h, and only a DGPS that loses its connection delays a float. The method is efficient for long reaches, but it requires a pick-up at the leave point and the transport of the kayaks. Velocities measured at a few points with an ADV or an ADCP relate the surface velocity to the depth-averaged velocity and support the validation.
+
+**Boat-based velocimetry (ADCP).** Lakes, reservoirs, estuaries and rivers too deep to wade are surveyed from a boat with an acoustic Doppler current profiler (ADCP). The planner places two kinds of measurement:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 80
+
+   * - Measurement
+     - What the plan assumes
+   * - Station
+     - The boat holds its place while the ADCP averages the velocity profile. Slow water needs more pings for the same relative error, so a station lasts until the mean reaches 10 % of the velocity of the model, at least 2 min. One ping has an error of 0.1 m/s in one cell, an assumption: take the value of your instrument from its specification or planning software. Water that needs more than 20 min (slower than about 0.03 m/s with these values) is no velocity target. A warning names the parameters that have no station for this reason, and they are calibrated with water levels and the discharge instead.
+   * - Transect
+     - The boat crosses every inflow and outflow in pairs of transects in opposite directions, at 0.5 m/s, until all transects of one section together last 720 s (Mueller et al. 2013). They measure the discharge that the model prescribes or computes there.
+   * - Water the ADCP does not measure
+     - The top of the water (the depth of the transducer and the blanking distance, 0.3 m together) and the water just above the bed, where the echo of the side lobes from the bed hides about 6 % of the depth for beams 20 degrees from the vertical. A station therefore measures the velocity at 0.6 h above the riverbed only where the water is at least 0.75 m deep, and the plan places stations only there.
+   * - Route
+     - Over water at least 0.5 m deep and around islands, at 8 km/h, from the access point, where the boat is launched every day (30 min with the compass calibration and a test of the ADCP), and back.
+
+If a drone or kayaks survey the water surface in the same plan, 5 stations measure the velocity profile in that water (:ref:`surface velocity <help-surface-velocity>`). Reading the files of an ADCP into calibration points is not yet available; export the profiles of the stations as a table with position, depth and velocity per cell.
+
+In a lake or a reservoir, that is a case that starts from a level water surface or computes layers of different temperature, the plan adds notes: only the margins can be waded, a kayak drifts with the wind rather than with the flow of the model, and the water surface that a drone films moves with the wind more than with the throughflow. The steady run of the model has no wind, so survey on a calm day and record the wind.
 
 **Water temperature.** The planner sorts the wetted reach into four kinds of water: slow or fast (limit 0.2 m/s) and shallow or deep (limit 0.3 m). Slow, shallow water warms up in the sun within an hour, while deep, fast water keeps the temperature of the river upstream, so every kind of water that occurs gets at least one point. The points are either fixed loggers that stay in the river or the readings of a mobile probe that is moved from point to point. The walk to the points follows the rules of the ground-based survey, including the strip along the wetted edge, the walkable areas, the bridges and further access points.
 
@@ -271,7 +292,7 @@ The grain sizes are entered in the tab ``morphodynamics`` of the table of calibr
    * - File
      - Content
    * - ``survey-plan.gpkg``
-     - The layers that QGIS shows: the access points, the walkable areas, the bridges (``crossings``), the verticals (``flowtracker_points``), the walk paths with their direction (``walk_paths``; a change by road has the kind ``road``), breaks, pressure adjustments and battery changes (``survey_events``), the hover positions, frames and route of the drone, the drift lines of the kayaks with the patches to avoid, the temperature points with the four kinds of water, and the places of the sediment survey (``sediment_points``).
+     - The layers that QGIS shows: the access points, the walkable areas, the bridges (``crossings``), the verticals (``flowtracker_points``), the walk paths with their direction (``walk_paths``; a change by road has the kind ``road``), breaks, pressure adjustments and battery changes (``survey_events``), the hover positions, frames and route of the drone, the drift lines of the kayaks with the patches to avoid, the stations, transects and route of the boat (``boat_stations``, ``boat_transects``, ``boat_route``), the temperature points with the four kinds of water, and the places of the sediment survey (``sediment_points``).
    * - ``survey-map-<kind>.pdf`` and ``.png``
      - One map per kind of survey on an A4 sheet.
    * - ``survey-factsheet-<kind>.odt``
@@ -583,6 +604,8 @@ Kass, R. E., and Raftery, A. E. (1995). "Bayes factors." *Journal of the America
 Loeppky, J. L., Sacks, J., and Welch, W. J. (2009). "Choosing the sample size of a computer experiment: A practical guide." *Technometrics*, 51(4), 366-376. `doi:10.1198/TECH.2009.08040 <https://doi.org/10.1198/TECH.2009.08040>`_
 
 Mouris, K., Acuña Espinoza, E., Schwindt, S., Mohammadi, F., Haun, S., Wieprecht, S., and Oladyshkin, S. (2023). "Stability criteria for Bayesian calibration of reservoir sedimentation models." *Modeling Earth Systems and Environment*, 9, 3643-3661. `doi:10.1007/s40808-023-01712-7 <https://doi.org/10.1007/s40808-023-01712-7>`_
+
+Mueller, D. S., Wagner, C. R., Rehmel, M. S., Oberg, K. A., and Rainville, F. (2013). *Measuring discharge with acoustic Doppler current profilers from a moving boat* (ver. 2.0). U.S. Geological Survey Techniques and Methods, book 3, chap. A22. `doi:10.3133/tm3A22 <https://doi.org/10.3133/tm3A22>`_
 
 Oladyshkin, S., Mohammadi, F., Kroeker, I., and Nowak, W. (2020). "Bayesian3 active learning for the Gaussian process emulator using information theory." *Entropy*, 22(8), 890. `doi:10.3390/e22080890 <https://doi.org/10.3390/e22080890>`_
 

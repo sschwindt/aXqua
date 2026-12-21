@@ -181,6 +181,11 @@ def test_the_plan_layers_are_replaced_and_the_access_points_kept(planned):
     assert set(samples["what"]) == {"grain size", "fine sediment", "elevation"} and {"method", "current", "shear_stress_nm2", "zone", "reach"} <= set(samples.columns)
     assert "pressure adjustment" in set(gpd.read_file(gpkg, layer="survey_events")["kind"])
     assert set(gpd.read_file(gpkg, layer="drone_footprints").geom_type) == {"Polygon"}
+    stations, lines = gpd.read_file(gpkg, layer="boat_stations"), gpd.read_file(gpkg, layer="boat_transects")
+    assert set(stations.geom_type) == {"Point"} and set(stations["purpose"]) <= {"calibration", "velocity profile"} and stations["label"].is_unique
+    assert sorted(lines["role"]) == ["inflow", "outflow"] and set(lines.geom_type) == {"LineString"} and (lines["transects"] % 2 == 0).all()
+    route = gpd.read_file(gpkg, layer="boat_route")
+    assert route.iloc[0]["from_point"] == "access" and route.iloc[-1]["kind"] == "return"
 
 
 def test_a_second_plan_replaces_the_first_and_keeps_the_points_the_user_set(case):
@@ -355,6 +360,7 @@ def test_a_plan_of_all_kinds_writes_its_folder(planned):
         assert Path(files["factsheet"]).is_file()
     assert result["plans"]["ground"]["summary"]["verticals"] > 0 and result["plans"]["airborne"]["summary"]["stations"] > 0
     assert result["plans"]["kayak"]["summary"]["floats"] == 2 and result["plans"]["temperature"]["summary"]["points"] == 8
+    assert result["plans"]["boat"]["summary"]["transects"] == 2 and result["plans"]["boat"]["summary"]["stations"] > 0
     assert result["conditions"]["weather"] is False and result["conditions"]["days"][0]["sunrise_text"]
     assert "should check the mobile coverage" in result["conditions"]["coverage"]["statement"]
     stored = json.loads((folder / planner.PLAN_JSON).read_text())
@@ -389,6 +395,9 @@ def test_a_factsheet_is_an_open_document_in_arial_10_with_narrow_margins(planned
         assert text in bed
     kayak = zipfile.ZipFile(result["files"]["kayak"]["factsheet"]).read("content.xml").decode()
     assert "Barker" in kayak and "every 5 s" in kayak
+    boat = zipfile.ZipFile(result["files"]["boat"]["factsheet"]).read("content.xml").decode()
+    for text in ("Launch the boat", "Mueller et al. 2013", "the velocity at 0.6 h above the bed needs water at least 0.75 m deep", "not yet available"):
+        assert text in boat
 
 
 @pytest.mark.skipif(shutil.which("soffice") is None or shutil.which("pdfinfo") is None, reason="needs LibreOffice and pdfinfo")
@@ -713,3 +722,24 @@ def test_axqua_survey_surface(case, tmp_path, capsys):
     assert data["lines"][0] == data["notice"] and any("measured profiles" in line for line in data["lines"])
     assert run_survey(["surface", str(case), "--json"]) != 0
     assert "no surface velocities are named" in json.dumps(answer(capsys))
+
+
+def test_a_lake_says_what_wading_kayaks_and_a_drone_cannot_do_there(case):
+    cfg = load(case)
+    river = SurveySettings.from_dict({"kinds": ["ground", "kayak", "airborne"]})
+    assert planner._of_the_water(cfg, river) == []
+    cfg.initialization.water_level = 501.0
+    assert planner.still_water(cfg)
+    notes = " ".join(planner._of_the_water(cfg, river))
+    for text in ("only its margins can be waded", "a kayak drifts with the wind", "film on a calm day"):
+        assert text in notes
+    assert planner._of_the_water(cfg, SurveySettings.from_dict({"kinds": ["ground", "boat"]})) == []
+
+
+def test_a_boat_with_profile_stations_measures_what_the_surface_surveys_leave_out(case):
+    plans = {"airborne": {"warnings": []}, "boat": {"summary": {"profiles": 5}}}
+    planner._needs_profiles(plans, SurveySettings.from_dict({"kinds": ["airborne", "boat"]}))
+    assert plans["airborne"]["warnings"] == []
+    plans = {"airborne": {"warnings": []}, "boat": {"summary": {"profiles": 0}}}
+    planner._needs_profiles(plans, SurveySettings.from_dict({"kinds": ["airborne", "boat"]}))
+    assert "a boat with an ADCP where the water cannot be waded" in plans["airborne"]["warnings"][0]

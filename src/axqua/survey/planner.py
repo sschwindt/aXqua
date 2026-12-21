@@ -46,7 +46,7 @@ _HEAVY = ("coords", "polygon", "geometry", "grid")
 #: What a plan must hold to be worth a map and a factsheet, by kind of survey.
 #: The water this far beside the drift line of a kayak counts as surveyed [m].
 BESIDE_A_KAYAK = 5.0
-_CONTENT = {"ground": "points", "airborne": "stations", "kayak": "tracks", "temperature": "points", "sediment": "points"}
+_CONTENT = {"ground": ("points",), "airborne": ("stations",), "kayak": ("tracks",), "boat": ("stations", "transects"), "temperature": ("points",), "sediment": ("points",)}
 
 
 def folder(cfg) -> Path:
@@ -210,6 +210,10 @@ def _plan_kind(kind: str, cfg, flow: FlowField, settings: SurveySettings, needs,
         from axqua.survey.kayak import plan_kayak
 
         return plan_kayak(flow, settings, needs, access["access"], access["leave"], sun=sun)
+    if kind == "boat":
+        from axqua.survey.boat import plan_boat
+
+        return plan_boat(flow, settings, needs, access["access"], sun=sun, surveyed_surface=surface, still_water=still_water(cfg))
     if kind == "sediment":
         from axqua.survey.sediment import plan_sediment
         from axqua.survey.surface import case_ks
@@ -231,14 +235,35 @@ def _surveyed_surface(flow: FlowField, plans: dict):
 
 
 def _needs_profiles(plans: dict, settings: SurveySettings) -> None:
-    """Say with every survey of the water surface what it does not measure, where no wading survey of the same plan measures it."""
+    """Say with every survey of the water surface what it does not measure, where no wading survey and no boat with an ADCP of the same plan measures it."""
     if "ground" in plans and settings.ground.profile_verticals > 0:
         return
-    text = (f"this survey measures the velocity at the water surface only, and nothing shows how the velocity changes towards the riverbed. Measure at least {MIN_PROFILES} verticals at two depths or more in the same water: "
-            "plan a ground-based survey together with this one, which then places them. Without them the surface velocities must not be used to calibrate the model")
+    if "boat" in plans and (plans["boat"].get("summary") or {}).get("profiles", 0) > 0:
+        return
+    text = (f"this survey measures the velocity at the water surface only, and nothing shows how the velocity changes toward the riverbed. Measure at least {MIN_PROFILES} verticals at two depths or more in the same water: "
+            "plan a ground-based survey together with this one, or a boat with an ADCP where the water cannot be waded, which then places them. Without them the surface velocities must not be used to calibrate the model")
     for kind in ("airborne", "kayak"):
         if kind in plans:
             plans[kind].setdefault("warnings", []).insert(0, text)
+
+
+def still_water(cfg) -> bool:
+    """Whether the case is a lake or a reservoir: it starts from a level water surface, or computes layers of different temperature."""
+    return cfg.initialization.water_level is not None or bool(cfg.stratification.enabled)
+
+
+def _of_the_water(cfg, settings: SurveySettings) -> list[str]:
+    """What the kinds of survey chosen cannot do in a lake or a reservoir."""
+    if not still_water(cfg):
+        return []
+    notes = []
+    if "ground" in settings.kinds and "boat" not in settings.kinds:
+        notes.append(f"the case is a lake or a reservoir, and only its margins can be waded: plan the survey '{KIND_TITLES['boat']}' for the rest")
+    if "kayak" in settings.kinds:
+        notes.append("in a lake or a reservoir a kayak drifts with the wind and not with the flow of the model: the drift lines say little about the calibration there")
+    if "airborne" in settings.kinds:
+        notes.append("the water surface of a lake or a reservoir moves with the wind more than with the throughflow: film on a calm day, note the wind, and measure the velocity profile from the boat with an ADCP")
+    return notes
 
 
 def _of_the_processes(cfg, settings: SurveySettings) -> list[str]:
@@ -287,6 +312,7 @@ def make_plan(cfg, settings: SurveySettings, *, online: bool | None = None, case
         notes.append("no calibration parameter is selected: the measurements are spread over the wetted model")
     notes += [f"{need.name}: {need.note}" for need in needs if need.note]
     notes += _of_the_processes(cfg, settings)
+    notes += _of_the_water(cfg, settings)
 
     out_dir = folder(cfg)
     gpkg = out_dir / GPKG_NAME
@@ -305,16 +331,16 @@ def make_plan(cfg, settings: SurveySettings, *, online: bool | None = None, case
 
     plans: dict[str, dict] = {}
     skipped: dict[str, dict] = {}
-    for kind in ("airborne", "kayak", "ground", "temperature", "sediment"):      # the wading survey knows which water the others see at its surface
+    for kind in ("airborne", "kayak", "ground", "boat", "temperature", "sediment"):      # the wading survey and the boat know which water the others see at its surface
         if kind not in settings.kinds:
             continue
         log.info("planning: %s", KIND_TITLES[kind])
         try:
-            plan = _plan_kind(kind, cfg, flow, settings, needs, access, sun, walkable["geometry"], _surveyed_surface(flow, plans) if kind == "ground" else None, found)
+            plan = _plan_kind(kind, cfg, flow, settings, needs, access, sun, walkable["geometry"], _surveyed_surface(flow, plans) if kind in ("ground", "boat") else None, found)
         except SurveyError as exc:
             skipped[kind] = {"title": KIND_TITLES[kind], "reason": exc.message, "remedy": exc.remedy or ""}
             continue
-        if not plan.get(_CONTENT[kind]):
+        if not any(plan.get(key) for key in _CONTENT[kind]):
             warnings = plan.get("warnings") or []
             skipped[kind] = {"title": KIND_TITLES[kind], "reason": "nothing could be placed" + (": " + "; ".join(warnings) if warnings else ""), "remedy": "Change the discharge of the steady run, the limits of the survey or the calibration parameters it serves."}
             continue
@@ -413,4 +439,4 @@ def make_plan(cfg, settings: SurveySettings, *, online: bool | None = None, case
     return result
 
 
-__all__ = ["FOLDER", "PLAN_JSON", "SETTINGS_JSON", "conditions", "folder", "gpkg_path", "ground_level", "info", "init", "make_plan", "plain", "saved_settings"]
+__all__ = ["FOLDER", "PLAN_JSON", "SETTINGS_JSON", "conditions", "folder", "gpkg_path", "ground_level", "info", "init", "make_plan", "plain", "saved_settings", "still_water"]

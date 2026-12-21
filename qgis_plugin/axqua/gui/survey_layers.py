@@ -17,6 +17,8 @@ INK = "#1f1f1e"
 DANGER = "#c62828"
 PURPLE = "#2e014b"
 WALKABLE_COLOR = "#7d9a55"
+#: A transect of the boat across an inflow or an outflow (the color of the map of the library).
+TRANSECT_COLOR = "#0a6b2d"
 WATER_COLORS = {"slow, shallow": "#f6d9a3", "slow, deep": "#d99a2b", "fast, shallow": "#b4d3ee", "fast, deep": "#3f7fbf"}
 #: Marker and fill of the places of the sediment survey by what is determined there.
 SEDIMENT_MARKERS = {"grain size": ("circle", "#ffffff"), "fine sediment": ("triangle", "#c98b4b"), "elevation": ("square", "#1f1f1f")}
@@ -88,6 +90,12 @@ def _arrow_line(color: str, *, width: float = 0.5, dashed: bool = False):
     heads.setSubSymbol(QgsMarkerSymbol.createSimple({"name": "filled_arrowhead", "color": color, "outline_style": "no", "size": "2.6"}))
     symbol.appendSymbolLayer(heads)
     return symbol
+
+
+def _line(color: str, *, width: float = 0.5):
+    from qgis.core import QgsLineSymbol
+
+    return QgsLineSymbol.createSimple({"color": color, "width": f"{width:g}", "capstyle": "flat"})
 
 
 def _fill(color: str, *, opacity: float = 0.5, outline: str | None = None):
@@ -167,6 +175,17 @@ def style(layer, name: str) -> None:
     elif name == "kayak_tracks":
         categories = [(_int(kayaker, 1), _arrow_line(WHO_COLORS[(_int(kayaker, 1) - 1) % len(WHO_COLORS)], width=0.7), f"drift of kayaker {_int(kayaker, 1)}") for (kayaker,) in _values(layer, "kayaker")]
         _categorized(layer, "kayaker", categories)
+    elif name == "boat_stations":
+        categories = [(purpose, _marker("square" if str(purpose) != "calibration" else "circle", INK, fill="#ffd23f" if str(purpose) != "calibration" else "#ffffff", size=3.4, width=0.6),
+                       "station" if str(purpose) == "calibration" else "station for the velocity profile") for (purpose,) in _values(layer, "purpose")]
+        _categorized(layer, "purpose", categories)
+        _label(layer, "\"label\"")
+    elif name == "boat_transects":
+        layer.setRenderer(QgsSingleSymbolRenderer(_line(TRANSECT_COLOR, width=1.2)))
+        _label(layer, "\"label\"")
+    elif name == "boat_route":
+        categories = [(kind, _arrow_line(DGPS_COLOR, width=0.4, dashed=str(kind) == "return"), "route of the boat" if str(kind) == "cruise" else "back to the access point") for (kind,) in _values(layer, "kind")]
+        _categorized(layer, "kind", categories)
     elif name == "kayak_avoid":
         layer.setRenderer(QgsSingleSymbolRenderer(_fill(DANGER, opacity=0.55, outline=DANGER)))
     elif name == "temperature_points":

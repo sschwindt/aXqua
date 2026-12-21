@@ -87,6 +87,43 @@ geodata:
     return case
 
 
+#: A lake of 600 m by 300 m on a mesh of 5 m, for the survey of a boat.
+LAKE_WIDTH, LAKE_HEIGHT, LAKE_STEP = 600.0, 300.0, 5.0
+#: The slipway of the lake, on its southern shore.
+SLIPWAY = (X0 + 300.0, Y0 - 5.0)
+
+
+def lake_flow(*, jet: bool = True, island: bool = False):
+    """A made-up lake as a :class:`axqua.survey.field.FlowField`: a bowl up to 10 m deep, an inflow channel 40 m wide and 1.5 m deep at x = 0, an outflow 50 m wide and 3 m deep at x = 600 m, and a throughflow of millimeters per second. *jet* adds the inflow that spreads into the lake (0.45 m/s at the line), *island* a dry island of 60 m in the middle. Roughness zone 1 is the western half, zone 2 the eastern half."""
+    from scipy.spatial import cKDTree
+
+    from axqua.survey.field import FlowField
+
+    xs, ys = np.arange(0.0, LAKE_WIDTH + LAKE_STEP / 2, LAKE_STEP), np.arange(0.0, LAKE_HEIGHT + LAKE_STEP / 2, LAKE_STEP)
+    gx, gy = np.meshgrid(xs, ys)
+    x, y = gx.ravel(), gy.ravel()
+    nx, ny = len(xs), len(ys)
+    triangles = []
+    for j in range(ny - 1):
+        for i in range(nx - 1):
+            a, b, c, d = j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i
+            triangles += [[a, b, c], [a, c, d]]
+    middle = LAKE_HEIGHT / 2
+    bowl = 10.0 * np.clip(1.0 - ((x - LAKE_WIDTH / 2) / (LAKE_WIDTH / 2 - 20.0)) ** 2 - ((y - middle) / (middle - 20.0)) ** 2, 0.0, None)
+    inlet = np.where((np.abs(y - middle) <= 20.0) & (x <= 120.0), 1.5, 0.0)
+    outlet = np.where((np.abs(y - middle) <= 25.0) & (x >= 500.0), 3.0, 0.0)
+    depth = np.maximum.reduce([bowl, inlet, outlet])
+    if island:
+        depth = np.where(np.hypot(x - LAKE_WIDTH / 2, y - middle) <= 30.0, 0.0, depth)
+    wet = depth > 0.05
+    u = np.where(wet, 2.5 / (LAKE_HEIGHT * np.maximum(depth, 0.5)), 0.0)                    # the throughflow: a few millimeters per second
+    if jet:
+        u = u + np.where(wet, 0.45 * np.exp(-x / 120.0) * np.exp(-((y - middle) / (20.0 + 0.4 * x)) ** 2) + 0.25 * np.exp(-(LAKE_WIDTH - x) / 50.0) * np.exp(-((y - middle) / 25.0) ** 2), 0.0)
+    liquid = ((x == 0.0) & (np.abs(y - middle) <= 20.0)) | ((x == LAKE_WIDTH) & (np.abs(y - middle) <= 25.0))
+    hops = np.rint(cKDTree(np.column_stack([x[liquid], y[liquid]])).query(np.column_stack([x, y]))[0] / LAKE_STEP).astype(int)
+    return FlowField(x=X0 + x, y=Y0 + y, triangles=np.array(triangles), depth=depth, u=u, v=np.zeros_like(u), bed=500.0 - depth, hops=hops, zone=np.where(x < LAKE_WIDTH / 2, 1, 2), source="r2d.slf")
+
+
 def set_areas(cfg, *polygons) -> Path:
     """Write polygons (lists of ``(x, y)``) into the layer ``walkable_areas`` of the case."""
     import geopandas as gpd

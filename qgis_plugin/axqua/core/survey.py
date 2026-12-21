@@ -8,12 +8,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-KINDS = ("ground", "airborne", "kayak", "temperature", "sediment")
+KINDS = ("ground", "airborne", "kayak", "boat", "temperature", "sediment")
 
 KIND_TITLES = {
     "ground": "Ground-based velocimetry (wading)",
     "airborne": "Airborne velocimetry (drone video)",
     "kayak": "Kayak drifter velocimetry",
+    "boat": "Boat-based velocimetry (ADCP)",
     "temperature": "Water temperature",
     "sediment": "Riverbed sediment",
 }
@@ -24,9 +25,12 @@ PLAN_LAYERS = (
     ("kayak_avoid", "kayak", "Kayak: water to avoid"),
     ("drone_footprints", "airborne", "Drone: filmed areas"),
     ("drone_route", "airborne", "Drone: route"),
+    ("boat_route", "boat", "Boat: route"),
     ("kayak_tracks", "kayak", "Kayak: drift lines"),
+    ("boat_transects", "boat", "Boat: transects for the discharge"),
     ("walk_paths", "", "Walk paths"),
     ("drone_positions", "airborne", "Drone: hover positions"),
+    ("boat_stations", "boat", "Boat: stations"),
     ("temperature_points", "temperature", "Temperature: points"),
     ("sediment_points", "sediment", "Sediment: samples and elevations"),
     ("survey_events", "", "Breaks and adjustments"),
@@ -165,6 +169,33 @@ KAYAK = (
     )),
 )
 
+BOAT = (
+    Group("Boat", (
+        Field("boat.min_depth", "Shallowest water for the boat", unit="m", low=0.1, high=10.0, tip="The boat with its ADCP goes no shallower."),
+        Field("boat.cruise_speed", "Speed between two places", unit="km/h", low=0.5, high=60.0, decimals=1, step=1.0),
+        Field("boat.launch_minutes", "Launching, calibrating the compass and testing the ADCP", unit="min", high=240.0, decimals=0, step=5.0, tip="Every day, at the access point."),
+    )),
+    Group("ADCP", (
+        Field("boat.draft", "Depth of the transducer in the water", unit="m", high=2.0),
+        Field("boat.blanking", "Blanking distance", unit="m", high=2.0, tip="Next to the transducer, where the ADCP measures nothing."),
+        Field("boat.beam_angle", "Angle of the beams from the vertical", unit="°", high=59.0, decimals=0, step=1.0, tip="Near the bed, the echo of the side lobes hides 1 - cos of this angle of the depth: about 6 % at 20°."),
+        Field("boat.ping_noise", "Error of one ping in one cell", unit="m/s", low=0.001, high=2.0, decimals=3, step=0.01, tip="An assumption: take the value of your instrument for the size of its cells from its specification or planning software."),
+        Field("boat.ping_rate", "Pings per second", low=0.1, high=50.0, decimals=1, step=0.5),
+    )),
+    Group("Stations", (
+        Field("boat.relative_error", "The mean reaches an error of", unit="of the velocity", low=0.01, high=1.0, step=0.01, tip="0.1 is 10 % of the velocity of the model. A station lasts until the mean of its pings is this exact."),
+        Field("boat.station_minutes", "A station takes at least", unit="min", low=0.5, high=120.0, decimals=1, step=0.5),
+        Field("boat.max_station_minutes", "Water that needs longer is no target", unit="min", low=0.5, high=240.0, decimals=0, step=5.0, tip="Slower water is calibrated with water levels and the discharge instead."),
+        Field("boat.profile_stations", "Velocity profiles in filmed water", kind="int", high=100, tip="If a drone or kayaks survey the water surface in the same plan, this many stations are placed in that water. Only they show how the velocity changes with the depth."),
+    )),
+    Group("Transects for the discharge", (
+        Field("boat.boundary_transects", "A transect at every inflow and outflow", kind="bool"),
+        Field("boat.transect_pairs", "Pairs of transects at least", kind="int", low=1, high=20, tip="A pair is two transects in opposite directions."),
+        Field("boat.min_exposure", "All transects of a section together at least", unit="s", low=0.0, high=7200.0, decimals=0, step=60.0, tip="720 s after Mueller et al. (2013), USGS TM 3-A22."),
+        Field("boat.transect_speed", "Speed of the boat on a transect", unit="m/s", low=0.05, high=5.0, step=0.05, tip="Not faster than the water."),
+    )),
+)
+
 TEMPERATURE = (
     Group("Instrument", (
         Field("temperature.method", "Method", kind="choice", choices=(("loggers", "fixed loggers that stay in the river"), ("probe", "a mobile probe carried from point to point"))),
@@ -228,7 +259,7 @@ TIME = (
     )),
 )
 
-FORMS = {"ground": GROUND, "airborne": AIRBORNE, "kayak": KAYAK, "temperature": TEMPERATURE, "sediment": SEDIMENT, "time": TIME}
+FORMS = {"ground": GROUND, "airborne": AIRBORNE, "kayak": KAYAK, "boat": BOAT, "temperature": TEMPERATURE, "sediment": SEDIMENT, "time": TIME}
 
 
 def fields(form: str | None = None) -> list[Field]:
@@ -353,7 +384,7 @@ def access_lines(access: dict, roles: dict | None = None) -> list[str]:
     if not lines:
         lines.append("No point is set yet.")
     elif not access.get("access"):
-        lines.append("A point with the role access is missing: the wading survey and the kayaks start there.")
+        lines.append("A point with the role access is missing: the wading survey, the kayaks and the boat start there.")
     lines += [str(note) for note in access.get("notes") or []]
     return lines
 
@@ -444,6 +475,12 @@ def kind_line(kind: str, plan: dict) -> str:
         kayakers = int(s.get("kayakers") or 1)
         return (f"{s.get('floats', 0)} drifts of {float(s.get('length') or 0) / 1000:.2f} km by {kayakers} kayaker{'s' if kayakers > 1 else ''}, "
                 f"about {s.get('fixes', 0)} positions, {_span(s)}")
+    if kind == "boat":
+        profiles = int(s.get("profiles") or 0)
+        lines = int(s.get("transects") or 0)
+        return (f"{s.get('stations', 0)} stations" + (f" ({profiles} for the velocity profile)" if profiles else "")
+                + (f", {lines} transect section{'s' if lines > 1 else ''} for the discharge" if lines else "")
+                + f", {float(s.get('cruise_length') or 0) / 1000:.1f} km by boat, {_days(s)}, {_span(s)}")
     if kind == "temperature":
         what = "loggers" if s.get("method") == "loggers" else "readings of a mobile probe"
         at_ends = int(s.get("boundary_points") or 0)

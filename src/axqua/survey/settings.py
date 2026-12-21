@@ -9,12 +9,13 @@ import dataclasses
 from dataclasses import dataclass, field
 
 #: The kinds of survey a plan can hold, in the order they are reported.
-KINDS = ("ground", "airborne", "kayak", "temperature", "sediment")
+KINDS = ("ground", "airborne", "kayak", "boat", "temperature", "sediment")
 
 KIND_TITLES = {
     "ground": "Ground-based velocimetry (wading)",
     "airborne": "Airborne velocimetry (drone video)",
     "kayak": "Kayak drifter velocimetry",
+    "boat": "Boat-based velocimetry (ADCP)",
     "temperature": "Water temperature",
     "sediment": "Riverbed sediment",
 }
@@ -125,6 +126,28 @@ class KayakSettings:
 
 
 @dataclass
+class BoatSettings:
+    """A boat with an acoustic Doppler current profiler (ADCP), for water that cannot be waded: lakes, reservoirs, estuaries and deep rivers."""
+
+    min_depth: float = 0.5              # the boat with its ADCP goes no shallower [m]
+    cruise_speed: float = 8.0           # between two places [km/h]
+    transect_speed: float = 0.5         # across a section while measuring [m/s]
+    draft: float = 0.1                  # of the transducer below the water surface [m]
+    blanking: float = 0.2               # below the transducer, where the ADCP measures nothing [m]
+    beam_angle: float = 20.0            # of the beams from the vertical [deg]
+    ping_noise: float = 0.1             # standard deviation of the horizontal velocity of one ping in one cell [m/s]; an assumption, from the specification of the instrument
+    ping_rate: float = 1.0              # profiles per second
+    relative_error: float = 0.1         # of the velocity of the model, which the mean of a station reaches
+    station_minutes: float = 2.0        # a station takes at least
+    max_station_minutes: float = 20.0   # slower water is no velocity target
+    boundary_transects: bool = True     # a transect across every inflow and outflow
+    transect_pairs: int = 1             # at least; a pair is two transects in opposite directions
+    min_exposure: float = 720.0         # of all transects of one section together [s]
+    launch_minutes: float = 30.0        # launching the boat, calibrating the compass and testing the ADCP, every day
+    profile_stations: int = 5           # stations in the water that a drone or a kayak surveys at the surface
+
+
+@dataclass
 class TemperatureSettings:
     """Fixed loggers or a mobile probe, by patches of slow, shallow and fast, deep water."""
 
@@ -207,6 +230,7 @@ class SurveySettings:
     ground: GroundSettings = field(default_factory=GroundSettings)
     airborne: AirborneSettings = field(default_factory=AirborneSettings)
     kayak: KayakSettings = field(default_factory=KayakSettings)
+    boat: BoatSettings = field(default_factory=BoatSettings)
     temperature: TemperatureSettings = field(default_factory=TemperatureSettings)
     sediment: SedimentSettings = field(default_factory=SedimentSettings)
     time: TimeSettings = field(default_factory=TimeSettings)
@@ -257,6 +281,17 @@ class SurveySettings:
         for name, values in (("one depth", g.heights_one), ("two depths", g.heights_two), ("three depths", g.heights_three)):
             if _numbers(values) is None:
                 out.append(f"the heights of the readings at {name} are numbers between 0 and 1")
+        o = self.boat
+        for value, text in ((o.cruise_speed, "the speed of the boat between two places"), (o.transect_speed, "the speed of the boat across a section"), (o.min_depth, "the shallowest water of the boat"), (o.ping_noise, "the error of one ping"),
+                            (o.ping_rate, "the pings per second"), (o.relative_error, "the error of the mean at a station"), (o.station_minutes, "the shortest station"), (o.max_station_minutes, "the longest station")):
+            if not value > 0:
+                out.append(f"{text} must be larger than zero")
+        if o.draft < 0 or o.blanking < 0 or o.launch_minutes < 0 or o.min_exposure < 0 or o.profile_stations < 0 or o.transect_pairs < 1:
+            out.append("the draft, the blanking distance, the time to launch the boat, the exposure and the profile stations must not be negative, and a section needs at least one pair of transects")
+        if not 0 <= o.beam_angle < 60:
+            out.append("the angle of the beams of the ADCP lies between 0 and 60 degrees")
+        if o.station_minutes > o.max_station_minutes:
+            out.append("the shortest station is longer than the longest")
         if self.kayak.kayakers < 1:
             out.append("a kayak survey needs at least one kayaker")
         if self.temperature.method not in ("loggers", "probe"):
@@ -348,4 +383,4 @@ def _fill(target, data: dict):
     return target
 
 
-__all__ = ["AirborneSettings", "GroundSettings", "KINDS", "KIND_TITLES", "KayakSettings", "ParameterNeed", "RULES", "SedimentSettings", "SurveySettings", "TemperatureSettings", "TimeSettings", "clock_minutes"]
+__all__ = ["AirborneSettings", "BoatSettings", "GroundSettings", "KINDS", "KIND_TITLES", "KayakSettings", "ParameterNeed", "RULES", "SedimentSettings", "SurveySettings", "TemperatureSettings", "TimeSettings", "clock_minutes"]

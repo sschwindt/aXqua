@@ -135,7 +135,7 @@ def plan_ground(flow: FlowField, settings: SurveySettings, needs, access, *, sun
     return {"points": rows, "paths": paths, "events": marks, "timeline": _timeline(events, label_of), "warnings": warnings, "summary": {**_summary(events, rows, paths, runs, dgps, settings, sun), "bank_strip": grid.strip_walked, "cell": grid.cell}, "grid": grid, "access": (ax, ay)}
 
 
-def timetable(router, run, service, settings: SurveySettings, sun, surveyor: int, warnings: list, *, pressure_interval_h: float = 0.0, pressure_minutes: float = 0.0) -> list[dict]:
+def timetable(router, run, service, settings: SurveySettings, sun, surveyor: int, warnings: list, *, pressure_interval_h: float = 0.0, pressure_minutes: float = 0.0, first: str = "the first vertical") -> list[dict]:
     """The day, or days, of one surveyor as events with ``start`` and ``end`` in minutes after midnight. The sites of *run* are visited in their order from site 0 (the access point) and back; *service* is the time at every site in seconds."""
     seconds = router.seconds
     events: list[dict] = []
@@ -173,7 +173,7 @@ def timetable(router, run, service, settings: SurveySettings, sun, surveyor: int
             fits = now + pause + there + adjust + work + back <= window.end + 1e-6
             if fits or not state["done"]:
                 if not fits:
-                    warnings.append(f"surveyor {surveyor}, day {day + 1}: the first vertical and the way back take longer than the working day ({fmt_duration(window.end - window.start)}); the day is planned longer than that")
+                    warnings.append(f"surveyor {surveyor}, day {day + 1}: {first} and the way back take longer than the working day ({fmt_duration(window.end - window.start)}); the day is planned longer than that")
                 break
             go_home(now, day)
             day, here = day + 1, 0

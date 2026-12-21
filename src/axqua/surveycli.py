@@ -28,7 +28,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("case", type=Path, help="the case file")
     p.add_argument("--settings", type=Path, default=None, help="a JSON file with the settings of the plan (default: those of the last plan, or the defaults)")
     p.add_argument("--result", default="", help="the result file of the steady run to plan with (default: the result of the case)")
-    p.add_argument("--kinds", default="", help="the kinds of survey, separated by commas: ground, airborne, kayak, temperature")
+    p.add_argument("--kinds", default="", help="the kinds of survey, separated by commas: ground, airborne, kayak, boat, temperature, sediment")
     p.add_argument("--date", default="", help="the survey day, YYYY-MM-DD")
     p.add_argument("--start", default="", help="the start of the working day, HH:MM")
     p.add_argument("--field", type=Path, default=None, help="surface: the surface velocities, for example the GeoPackage that pXv wrote")

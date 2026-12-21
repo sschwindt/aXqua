@@ -36,6 +36,9 @@ PLAN = {
     "drone_route": ("LineString", [("leg", int)], [([(60, 1), (50, 30), (110, 30)], (1,))]),
     "kayak_tracks": ("LineString", [("kayaker", int)], [([(60, 5), (160, 5)], (1,)), ([(60, 12), (160, 12)], (2,))]),
     "kayak_avoid": ("MultiPolygon", [("velocity_ms", float)], []),
+    "boat_stations": ("Point", [("label", str), ("purpose", str)], [((100, 25), ("S01", "calibration")), ((120, 30), ("S02", "velocity profile"))]),
+    "boat_transects": ("LineString", [("label", str)], [([(10, 0), (10, 50)], ("Q1",))]),
+    "boat_route": ("LineString", [("kind", str)], [([(60, 1), (100, 25), (120, 30)], ("cruise",)), ([(120, 30), (60, 1)], ("return",))]),
     "temperature_points": ("Point", [("label", str), ("water", str)], [((30, 8), ("T1", "slow, shallow")), ((150, 30), ("T2", "fast, deep"))]),
     "sediment_points": ("Point", [("label", str), ("what", str)], [((35, 12), ("G01", "grain size")), ((45, 6), ("F02", "fine sediment")), ((70, 20), ("Z03", "elevation"))]),
     "temperature_patches": ("MultiPolygon", [("water", str)], [([(0, 0), (200, 0), (200, 10), (0, 10), (0, 0)], ("slow, shallow",)), ([(0, 10), (200, 10), (200, 50), (0, 50), (0, 10)], ("fast, deep",))]),
@@ -186,8 +189,8 @@ def test_the_walkable_areas_are_drawn_below_the_plan_and_saved(project, tmp_path
     survey_layers.show_access(gpkg, ROLES, edit=False)
     survey_layers.show_plan(answer_of(gpkg))
     names = _tree_names(project)
-    assert names[0] == "Access points (survey plan)" and names[-1] == "Walkable areas (survey plan)" and len(names) == 12
-    assert survey_layers.remove_plan(gpkg) == 10 and _tree_names(project) == ["Access points (survey plan)", "Walkable areas (survey plan)"]
+    assert names[0] == "Access points (survey plan)" and names[-1] == "Walkable areas (survey plan)" and len(names) == 15
+    assert survey_layers.remove_plan(gpkg) == 13 and _tree_names(project) == ["Access points (survey plan)", "Walkable areas (survey plan)"]
     assert survey_layers.show_walkable(gpkg, edit=False) is layer and not layer.isEditable()
 
 
@@ -234,10 +237,10 @@ def test_the_plan_is_put_on_the_map_with_its_styles(project, tmp_path):
     survey_layers.show_access(gpkg, ROLES, edit=False)
     added = survey_layers.show_plan(answer_of(gpkg))
     by_name = {survey_layers._layer_name(layer.source()): layer for layer in added}
-    assert len(added) == 10 and "kayak_avoid" not in by_name                    # an empty layer is not put on the map
+    assert len(added) == 13 and "kayak_avoid" not in by_name                    # an empty layer is not put on the map
     # the access points on top, then the verticals; the areas at the bottom
     names = _tree_names(project)
-    assert names[:2] == ["Access points (survey plan)", "Velocity verticals"] and names[-1] == "Temperature: patches of water" and len(names) == 11
+    assert names[:2] == ["Access points (survey plan)", "Velocity verticals"] and names[-1] == "Temperature: patches of water" and len(names) == 14
 
     points = by_name["flowtracker_points"]
     renderer = points.renderer()
@@ -258,14 +261,18 @@ def test_the_plan_is_put_on_the_map_with_its_styles(project, tmp_path):
     assert sorted(category.label() for category in by_name["survey_events"].renderer().categories()) == ["break", "pressure adjustment"]
     assert sorted(category.label() for category in by_name["temperature_patches"].renderer().categories()) == ["fast, deep water", "slow, shallow water"]
     assert [category.label() for category in by_name["kayak_tracks"].renderer().categories()] == ["drift of kayaker 1", "drift of kayaker 2"]
+    assert sorted(category.label() for category in by_name["boat_stations"].renderer().categories()) == ["station", "station for the velocity profile"] and by_name["boat_stations"].labelsEnabled()
+    route = by_name["boat_route"].renderer().categories()
+    assert sorted(category.label() for category in route) == ["back to the access point", "route of the boat"]
+    assert {category.label(): category.symbol().symbolLayer(0).properties()["line_style"] for category in route} == {"route of the boat": "solid", "back to the access point": "dash"}
 
     # what the map shows: every category draws, in a color of its own
     assert len(_colors(points)) >= 3 and len(_colors(by_name["walk_paths"])) >= 4 and len(_colors(by_name["temperature_patches"])) >= 3
 
     # a second plan replaces the first on the map, and the access points stay
     again = survey_layers.show_plan(answer_of(gpkg))
-    assert len(again) == 10 and len(project.mapLayers()) == 11 and _tree_names(project)[0] == "Access points (survey plan)"
-    assert survey_layers.remove_plan(gpkg) == 10 and _tree_names(project) == ["Access points (survey plan)"]
+    assert len(again) == 13 and len(project.mapLayers()) == 14 and _tree_names(project)[0] == "Access points (survey plan)"
+    assert survey_layers.remove_plan(gpkg) == 13 and _tree_names(project) == ["Access points (survey plan)"]
 
 
 def test_a_single_surveyor_is_not_named_in_the_legend(project, tmp_path):
@@ -401,10 +408,10 @@ def test_the_window_has_its_tabs_and_reads_the_case(planner):
     from axqua_plugin.gui import survey_wizard
 
     window, client = planner()
-    assert [window.tabs.tabText(i) for i in range(window.tabs.count())] == list(survey_wizard.TABS) == ["Survey", "Access", "Ground-based", "Airborne", "Kayak", "Temperature", "Sediment", "Time and weather", "Plan"]
+    assert [window.tabs.tabText(i) for i in range(window.tabs.count())] == list(survey_wizard.TABS) == ["Survey", "Access", "Ground-based", "Airborne", "Kayak", "Boat", "Temperature", "Sediment", "Time and weather", "Plan"]
     assert client.calls == [("info", str(planner.case))] and window.windowTitle() == "Survey planner: reach.axq-case" and window.status.text() == ""
     # only the kinds that are chosen have their settings open, and Next walks over the others
-    assert [window.tabs.isTabEnabled(i) for i in range(9)] == [True, True, True, False, False, False, False, True, True]
+    assert [window.tabs.isTabEnabled(i) for i in range(10)] == [True, True, True, False, False, False, False, False, True, True]
     window.next_button.click()
     window.next_button.click()
     window.next_button.click()
@@ -584,7 +591,7 @@ def test_the_walkable_areas_are_drawn_on_the_map_and_saved(planner, project, tmp
     window.plan()
     assert not layer.isEditable() and layer.featureCount() == 2 and window.walkable_label.text().startswith("2 areas, 640 m")
     names = _tree_names(project)
-    assert names[0] == "Access points (survey plan)" and names[-1] == "Walkable areas (survey plan)" and len(names) == 12
+    assert names[0] == "Access points (survey plan)" and names[-1] == "Walkable areas (survey plan)" and len(names) == 15
 
 
 def test_a_bridge_is_drawn_on_the_map_and_saved(planner, project, tmp_path):
@@ -691,7 +698,7 @@ def test_planning_sends_the_forms_and_shows_the_plan(planner, project, tmp_path)
 
     # the plan is on the map, below the access points, which are not left in editing
     names = _tree_names(project)
-    assert names[0] == "Access points (survey plan)" and "Velocity verticals" in names and "Walk paths" in names and len(names) == 11
+    assert names[0] == "Access points (survey plan)" and "Velocity verticals" in names and "Walk paths" in names and len(names) == 14
     assert not project.mapLayersByName("Access points (survey plan)")[0].isEditable()
 
     # planning again takes the layers of the old plan off the map before the library replaces them in the file
@@ -732,7 +739,7 @@ def test_a_plan_that_fails_leaves_the_plan_before_on_the_map(planner, project, t
     client.plan_answer = answer_of(gpkg)
     window.plan()
     before = sorted(survey_layers.shown_plan(gpkg))
-    assert len(before) == 10
+    assert len(before) == 13
     client.fail["plan"] = RunnerError("The survey cannot be planned: the working day starts at 22:00, and the sun sets at 21:17.")
     window.plan()
     assert sorted(survey_layers.shown_plan(gpkg)) == before, "the layers of the plan before are back on the map"
