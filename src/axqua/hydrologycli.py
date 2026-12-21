@@ -1,6 +1,6 @@
 """``axqua hydrology``: the data of a hydrology case, and its checkup.
 
-``info``      where the catchment is, its countries and what the case has so far ``portals``   where rain, soil and weather data come from: national agencies, then global ``textures``  the Green-Ampt parameters of the USDA texture classes (Rawls et al., 1983) ``rainfall``  turn a rain record into the series the case reads ``design``    a design storm from a depth-duration table (Euler II, alternating, block) ``fetch``     download ``event`` (rain and weather), ``moisture``, ``soil`` or ``sealed`` ``check``     the hydrology checkup, the terrain analysis included ``lines``     the liquid-boundary lines (a river through the catchment); with ``--set`` a copy with their discharge and outlet changed ``sediment``  the GAIA setup for the soil and the slope of the catchment (sediment transport)
+``info``      where the catchment is, its countries and what the case has so far ``portals``   where rain, soil and weather data come from: national agencies, then global ``textures``  the Green-Ampt parameters of the USDA texture classes (Rawls et al., 1983) ``rainfall``  turn a rain record into the series the case reads ``design``    a design storm from a depth-duration table (Euler II, alternating, block) ``fetch``     download ``event`` (rain and weather), ``moisture``, ``soil``, ``sealed`` or ``landcover`` ``check``     the hydrology checkup, the terrain analysis included ``lines``     the liquid-boundary lines (a river through the catchment); with ``--set`` a copy with their discharge and outlet changed ``sediment``  the GAIA setup for the soil and the slope of the catchment (sediment transport) ``landcover`` the covers and their Manning n, the land cover table of the case (``--set`` changes it), or one cover for a whole field (``--cover``)
 
 The data wizard of the plugin is a form over these commands. Each command that writes a file answers with ``settings``: the case keys that point at it, which the wizard puts into the case file through ``axqua case write``. Files go into ``<case folder>/user-sources/hydrology`` unless ``--out`` says otherwise.
 """
@@ -14,8 +14,8 @@ from pathlib import Path
 from axqua.jobcli import _common, _setup_logging, emit, fail, parse_args
 
 ACTIONS = ("info", "portals", "textures", "rainfall", "design", "fetch", "check",
-           "lines", "sediment")
-FETCHES = ("event", "moisture", "soil", "sealed")
+           "lines", "sediment", "landcover")
+FETCHES = ("event", "moisture", "soil", "sealed", "landcover")
 
 
 def _relative(path: Path, case: Path) -> str:
@@ -46,7 +46,8 @@ def run_hydrology(argv: list[str]) -> int:
                              "user-sources/hydrology beside the case file)")
     parser.add_argument("--country", action="append", default=[],
                         help="portals: ISO code of a country (repeatable)")
-    parser.add_argument("--file", type=Path, help="rainfall, design: the input table")
+    parser.add_argument("--file", type=Path, help="rainfall, design: the input table; "
+                        "landcover: the land cover table (default: the case's)")
     parser.add_argument("--units", default="mm/h", choices=("mm/h", "mm"))
     parser.add_argument("--stamp", default="end", choices=("start", "end"))
     parser.add_argument("--start", default=None,
@@ -65,7 +66,13 @@ def run_hydrology(argv: list[str]) -> int:
                         help="design, alternating: position of the peak (0 to 1)")
     parser.add_argument("--set", dest="set_lines", default=None,
                         help="lines: the changes as JSON, a list of {row, kind, "
-                             "discharge, outlet}")
+                             "discharge, outlet}; landcover: the changes as JSON, "
+                             "{class: cover, n or {cover, n, calibration, infiltration}}")
+    parser.add_argument("--cover", default=None,
+                        help="landcover: one cover for the whole case (a field), e.g. "
+                             "cultivated; see axqua hydrology landcover for the covers")
+    parser.add_argument("--no-osm", action="store_true",
+                        help="fetch landcover: ESA WorldCover only, without OpenStreetMap")
     parser.add_argument("--soil", default="texture",
                         choices=("texture", "clay", "sand", "shares", "grain", "zones"),
                         help="sediment: how the soil is described (zones: the soil zones "
@@ -137,6 +144,8 @@ def _dispatch(args) -> tuple[dict, list[str]]:
         return _lines(args)
     if args.action == "sediment":
         return _sediment(args)
+    if args.action == "landcover":
+        return _landcover(args)
     return _check(args)
 
 
@@ -301,6 +310,15 @@ def _fetch(args) -> tuple[dict, list[str]]:
         return data, [f"soil zones -> {data['soil_zones']}: "
                       + ", ".join(f"{k} {100 * v:.0f} %"
                                   for k, v in data["textures"].items())]
+    if what == "landcover":
+        from axqua.hydrology import landcover
+
+        data = landcover.fetch_land_cover(cfg, out, osm=not args.no_osm)
+        data["settings"] = landcover.settings(data["zones"], data["table"], data["sealed"], rel)
+        if not cfg.hydrology_mode:
+            data["notes"].append(landcover.SHEET_FLOW_NOTE)
+        return data, [f"land cover -> {data['zones']}, roughness -> {data['table']}",
+                      *_cover_rows(data["rows"]), *(f"note: {n}" for n in data["notes"])]
     data = fetch.fetch_sealed(cfg, out)
     data["settings"] = {"hydrology.sealed_surfaces": rel(data["sealed_surfaces"])}
     return data, [f"sealed surfaces -> {data['sealed_surfaces']}: "
@@ -357,6 +375,52 @@ def _sediment(args) -> tuple[dict, list[str]]:
     data = found.as_dict()
     lines = [found.title, *found.reasons, *(f"note: {w}" for w in found.warnings)]
     return data, lines
+
+
+def _cover_rows(rows: list[dict]) -> list[str]:
+    return [f"{row['zone_id']:>4} {row['class']:<12} {float(row['share']) * 100:5.1f} %  "
+            f"n {float(row['roughness']):<6g} ({row['cover']})  "
+            f"infiltration {row['infiltration']}  calibration {row['calibration']}"
+            for row in rows]
+
+
+def _landcover(args) -> tuple[dict, list[str]]:
+    """The covers and their Manning n; with a case, its land cover table, changed by ``--set``; with ``--cover``, one roughness for a whole field."""
+    import json
+
+    from axqua.hydrology import landcover
+
+    covers = [{"cover": c.key, "name": c.name, "n": c.n, "source": c.source}
+              for c in landcover.COVERS.values()]
+    classes = [{"class": c.key, "zone_id": c.zone, "name": c.name, "cover": c.cover,
+                "infiltration": c.infiltration, "source": c.source}
+               for c in landcover.CLASSES.values()]
+    data: dict = {"covers": covers, "classes": classes}
+    if args.cover:
+        data["settings"] = landcover.field_settings(args.cover)
+        cover = landcover.COVERS[args.cover]
+        return data, [f"{cover.name}: Manning n {cover.n} ({cover.source}) for the whole case"]
+    lines = [f"{c['cover']:<19} n {c['n']:<6g} {c['name']} ({c['source']})" for c in covers]
+    if args.case is None:
+        return data, lines
+    # --file: a table the case does not name yet (the wizard edits it before Save)
+    table = args.file or _need_case(args).geodata.roughness_table
+    if table is None or not Path(table).is_file():
+        data["rows"] = []
+        return data, [*lines, "the case has no land cover yet: axqua hydrology fetch <case> landcover"]
+    table = Path(table)
+    if args.set_lines is not None:
+        changes = json.loads(args.set_lines)
+        if not isinstance(changes, dict):
+            raise ValueError("--set takes a JSON object, one entry per class")
+        rows = landcover.edit(table, changes)
+        # beside the table, never into hydrology.sealed_surfaces, which may be the user's own layer
+        sealed = landcover.write_sealed(table.with_name(landcover.ZONES), rows, table.with_name(landcover.SEALED))
+        data["settings"] = {"hydrology.sealed_surfaces": _relative(sealed, args.case)}
+    else:
+        rows = landcover.read_table(Path(table))
+    data["rows"] = rows
+    return data, [*lines, "", *_cover_rows(rows)]
 
 
 def _check(args) -> tuple[dict, list[str]]:

@@ -60,6 +60,23 @@ def ks_from_friction(law: int, coefficient: float) -> float | None:
     return (n / 0.0474) ** 6
 
 
+def n_from_friction(law: int, coefficient: float) -> float | None:
+    """Manning n equivalent to a TELEMAC friction law and its coefficient.
+
+    Manning (law 4) is n itself, Strickler (law 3) is 1/K, and Nikuradse (law 5) goes through the Strickler relation n = ks^(1/6) / 21.1, the inverse of :func:`ks_from_friction`. ``None`` for a law without such an equivalent.
+    """
+    law, coefficient = int(law), float(coefficient)
+    if law not in (3, 4, 5):
+        return None
+    if coefficient <= 0.0:
+        raise ValueError(f"roughness must be positive, got {coefficient} for law {law}")
+    if law == 4:
+        return coefficient
+    if law == 3:
+        return 1.0 / coefficient
+    return 0.0474 * coefficient ** (1.0 / 6.0)
+
+
 def _conveyance_q(h: float, n: float, slope: float,
                   bottom_width: float, side_slope: float) -> float:
     """Manning discharge for depth *h* in a trapezoidal section (0 if h<=0)."""
@@ -250,13 +267,13 @@ def synthesize_outflow_rating(cfg, discharge, *, side_slope: float = 0.0,
                                     bed_elevation=bed_elevation)
 
 
-def _section_conveyance(station, bed, ks, slope):
+def _section_conveyance(station, bed, ks, slope, manning=False):
     """``Q(WSE)`` of a surveyed cross-section under the fully rough log law.
 
     Returns a callable; *station*/*bed*/*ks* must already be sorted by station.
     For a trial water level the wetted area and perimeter are integrated over the
     section and the discharge follows from Keulegan, ``C = 18 log10(12 R / ks)`` and
-    ``Q = C A sqrt(R S)``.
+    ``Q = C A sqrt(R S)``. With *manning*, *ks* holds Manning's n and ``C = R^(1/6) / n``: the law of a land cover table for sheet flow, whose n of 0.06 to 0.8 has no meaningful Nikuradse equivalent (the Strickler relation gives ks of meters to kilometers).
     """
     import numpy as np
 
@@ -274,7 +291,10 @@ def _section_conveyance(station, bed, ks, slope):
             return 0.0
         radius = area / perim
         k = float(np.average(ks, weights=np.where(h > 0, 1.0, 0.0)))
-        chezy = 18.0 * math.log10(max(12.0 * radius / max(k, 1e-4), 1.5))
+        if manning:
+            chezy = radius ** (1.0 / 6.0) / max(k, 1e-4)
+        else:
+            chezy = 18.0 * math.log10(max(12.0 * radius / max(k, 1e-4), 1.5))
         return chezy * area * math.sqrt(radius * slope)
 
     return q_of
@@ -295,7 +315,7 @@ def _sorted_section(station, bed, ks, slope):
     return station[order], bed[order], ks[order]
 
 
-def stage_for_discharge(discharge, *, station, bed, ks, slope, freeboard=10.0):
+def stage_for_discharge(discharge, *, station, bed, ks, slope, freeboard=10.0, manning=False):
     """Water level [m] at which a **surveyed cross-section** conveys *discharge*.
 
     Inverts the section conveyance (:func:`_section_conveyance`) by bisection between the section thalweg and its highest point plus *freeboard*, raised by *freeboard* at a time until the section conveys the discharge. This is the normal (uniform-flow) stage of the section: the level at which the friction slope equals the bed *slope*.
@@ -303,10 +323,10 @@ def stage_for_discharge(discharge, *, station, bed, ks, slope, freeboard=10.0):
     Used both by :func:`section_rating` (one stage per requested discharge, written to
     a rating CSV) and by the pre-wet initial condition, which needs the normal stage of
     a whole sequence of cross-sections along the reach - see
-    :func:`axqua.steering._normal_depth_prewet_surface`.
+    :func:`axqua.steering._normal_depth_prewet_surface`. With *manning*, *ks* holds Manning's n (:func:`_section_conveyance`).
     """
     station, bed, ks = _sorted_section(station, bed, ks, slope)
-    q_of = _section_conveyance(station, bed, ks, slope)
+    q_of = _section_conveyance(station, bed, ks, slope, manning)
     lo, hi = float(bed.min()), float(bed.max()) + float(freeboard)
     # A small energy slope (calibration.outflow_slope) can need a level above that bracket; a fixed bracket returned its top for every smaller slope without a word (review of 2026-11-18). The routine of the outflow slope raises it the same way.
     for _ in range(100):
@@ -412,10 +432,10 @@ def outflow_lines(cfg):
     return outflow
 
 
-def line_section(cfg, line, *, n_samples: int = 300, ks_fallback: float | None = None):
+def line_section(cfg, line, *, n_samples: int = 300, ks_fallback: float | None = None, manning: bool = False):
     """The cross-section along *line*: ``(station, bed, ks, points)``.
 
-    Samples the bed straight out of ``geodata.dem_initial`` and picks up the Nikuradse ``ks`` of the roughness zone each sample falls in (``geodata.roughness_zones`` + ``roughness_table``); without roughness zones every sample gets *ks_fallback*, or the ks of the lateral ``friction.boundary_*`` roughness when that is None too. Samples the DEM has no value for are left out.
+    Samples the bed straight out of ``geodata.dem_initial`` and picks up the Nikuradse ``ks`` of the roughness zone each sample falls in (``geodata.roughness_zones`` + ``roughness_table``, whose values are in the law ``friction.roughness_law``); without roughness zones every sample gets *ks_fallback*, or the ks of the lateral ``friction.boundary_*`` roughness when that is None too. With *manning* the roughness is returned as Manning's n instead, *ks_fallback* included. Samples the DEM has no value for are left out.
     """
     import geopandas as gpd
     import numpy as np
@@ -437,7 +457,12 @@ def line_section(cfg, line, *, n_samples: int = 300, ks_fallback: float | None =
             zones = zones.to_crs(epsg=cfg.crs_epsg)
         # via the shared parser: the CSV's second column is not necessarily the
         # roughness (the bounds schema puts ks_min there)
-        lookup = read_roughness_table(cfg.geodata.roughness_table)
+        # in the law of the table: a table of Manning n read as ks gave a section of the roughness of meters
+        convert = n_from_friction if manning else ks_from_friction
+        law = int(cfg.friction.roughness_law)
+        lookup = {zone: convert(law, value) for zone, value in read_roughness_table(cfg.geodata.roughness_table).items()}
+        if any(value is None for value in lookup.values()):
+            raise ValueError(f"friction.roughness_law {law} has no {'Manning n' if manning else 'Nikuradse ks'}; use a Strickler, Manning or Nikuradse law for the roughness zones")
         zid_col = next((c for c in zones.columns if c.lower().replace(" ", "_")
                         in ("zone_id", "zoneid", "id")), None)
         if zid_col is not None:
@@ -454,13 +479,13 @@ def line_section(cfg, line, *, n_samples: int = 300, ks_fallback: float | None =
         ks = np.full(bed.shape, float(ks_fallback))
     if ks is None:
         law, coef = cfg.friction.boundary_law, cfg.friction.boundary_coefficient
-        value = ks_from_friction(law, coef)
+        value = (n_from_friction if manning else ks_from_friction)(law, coef)
         if value is None:
             raise ValueError(f"friction.boundary_law {law} has no Nikuradse ks; give "
                              "roughness zones or a Strickler/Manning/Nikuradse law")
         ks = np.full(bed.shape, value)
-        log.info("no roughness zones for the outflow section: using ks=%.3f m "
-                 "from friction.boundary_*", float(ks[0]))
+        log.info("no roughness zones for the outflow section: using %s=%.3f "
+                 "from friction.boundary_*", "n" if manning else "ks [m]", float(ks[0]))
     return station, bed, ks, pts
 
 

@@ -178,6 +178,153 @@ The pages of the case settings are those of a river case, in the same order. Wha
 
 *Wall roughness* (:ref:`case-roughness`). The roughness of the ground is the roughness of the bed. A river case describes it by the equivalent sand roughness :math:`k_s` of Nikuradse, which presumes water much deeper than the roughness elements. Sheet flow a few millimeters deep runs between clods and stalks that are higher than the water is deep, so a hydrology case usually takes a Manning or Strickler coefficient for overland flow (Engman 1986), either for the whole catchment with ``friction.default_law`` and ``friction.default_coefficient``, or per roughness zone with ``friction.roughness_law``. The example case uses a Strickler coefficient of 30 m\ :sup:`1/3`/s (Manning's :math:`n` = 0.033) on the whole field. The roughness of the closed walls plays no part in a catchment.
 
+On a field, the roughness is that of its tillage, its crop residue and its plants, which stand higher than the sheet flow is deep; the grain size of the soil, which sets the roughness of a riverbed, says little there. TR-55 tabulates Manning's :math:`n` for sheet flow about 3 cm deep (USDA SCS 1986, Table 3-1, a composite of the values compiled by Engman 1986), and aXqua offers its rows as *covers*, with open water from Chow (1959):
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 58 20
+
+   * - Cover
+     - Surface
+     - Manning's :math:`n`
+   * - ``smooth``
+     - Smooth surfaces: concrete, asphalt, gravel or bare soil
+     - 0.011
+   * - ``fallow``
+     - Fallow, no residue
+     - 0.05
+   * - ``cultivated``
+     - Cultivated soil, residue cover up to 20 %
+     - 0.06
+   * - ``cultivated-residue``
+     - Cultivated soil, residue cover above 20 %
+     - 0.17
+   * - ``short-grass``
+     - Short grass prairie
+     - 0.15
+   * - ``dense-grass``
+     - Dense grasses
+     - 0.24
+   * - ``bermudagrass``
+     - Bermudagrass
+     - 0.41
+   * - ``range``
+     - Range (natural)
+     - 0.13
+   * - ``woods-light``
+     - Woods, light underbrush
+     - 0.40
+   * - ``woods-dense``
+     - Woods, dense underbrush
+     - 0.80
+   * - ``water``
+     - Open water: a natural stream, clean and straight (Chow 1959, Table 5-6)
+     - 0.030
+
+TR-55 adds that only the cover up to a height of about 3 cm obstructs sheet flow, so a crop counts by its stalks and residue near the ground, which change over the season. One cover for a whole field is the tab *Land cover* of the data wizard, or ``axqua hydrology landcover <case> --cover cultivated`` in a terminal, which answers with ``friction.default_law: 4`` and the :math:`n` of the cover as ``default_coefficient``.
+
+.. _hydrology-land-cover:
+
+**The land cover of a catchment.** A catchment has fields, meadows, forest, villages and roads, and no single map has them all. ESA WorldCover (Zanaga et al. 2022) covers the whole earth at 10 m with eleven classes and an overall accuracy of 76.7 %, but its class *built-up* lumps roofs, roads and yards together, and a road narrower than its cells is missing. OpenStreetMap has the buildings, roads, railways and water bodies as its contributors drew them: complete in much of Europe, patchy elsewhere. aXqua therefore takes WorldCover for what grows and lays the buildings, roads, railways and water of OpenStreetMap on top. ``axqua hydrology fetch <case> landcover`` (or *Download the land cover* on the tab *Land cover* of the data wizard) writes three files into ``user-sources/hydrology``:
+
+* ``land-cover.gpkg``, one polygon per class with its number in the field ``Zone ID``, as the roughness zones of the case;
+* ``land-cover-roughness.csv``, the roughness table: per class its cover, Manning's :math:`n` in the column ``roughness``, a range for the calibration from half to twice that value (an assumption of aXqua, because TR-55 gives no range) in ``roughness_min`` and ``roughness_max``, whether water infiltrates there, and its share of the catchment;
+* ``land-cover-sealed.gpkg``, the classes where no water infiltrates, as ``hydrology.sealed_surfaces``.
+
+The answer points the case at them and sets ``friction.roughness_law: 4`` (Manning). A road of OpenStreetMap is a line, which aXqua widens by its ``width`` or else by a width per road class (25 m for a motorway, 6 m for a residential street, 3 m for a track; assumptions of aXqua); it is paved unless its ``surface`` says otherwise, and a track is unpaved unless it is of ``tracktype=grade1``. Where two classes overlap, the first of this table takes the ground:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 12 22 18 24
+
+   * - Class
+     - Zone ID
+     - Cover
+     - Infiltration
+     - Source
+   * - Water
+     - 205
+     - ``water``
+     - no
+     - OpenStreetMap
+   * - Buildings
+     - 201
+     - ``smooth``
+     - no
+     - OpenStreetMap
+   * - Paved roads
+     - 202
+     - ``smooth``
+     - no
+     - OpenStreetMap
+   * - Railways
+     - 204
+     - ``smooth``
+     - yes
+     - OpenStreetMap
+   * - Unpaved roads and tracks
+     - 203
+     - ``smooth``
+     - yes
+     - OpenStreetMap
+   * - Tree cover
+     - 10
+     - ``woods-light``
+     - yes
+     - WorldCover
+   * - Shrubland
+     - 20
+     - ``range``
+     - yes
+     - WorldCover
+   * - Grassland
+     - 30
+     - ``dense-grass``
+     - yes
+     - WorldCover
+   * - Cropland
+     - 40
+     - ``cultivated``
+     - yes
+     - WorldCover
+   * - Built-up, not in OpenStreetMap
+     - 50
+     - ``smooth``
+     - no
+     - WorldCover
+   * - Bare or sparse vegetation
+     - 60
+     - ``smooth``
+     - yes
+     - WorldCover
+   * - Snow and ice
+     - 70
+     - ``smooth``
+     - yes
+     - WorldCover
+   * - Permanent water bodies
+     - 80
+     - ``water``
+     - no
+     - WorldCover
+   * - Herbaceous wetland
+     - 90
+     - ``dense-grass``
+     - yes
+     - WorldCover
+   * - Mangroves
+     - 95
+     - ``woods-dense``
+     - yes
+     - WorldCover
+   * - Moss and lichen
+     - 100
+     - ``range``
+     - yes
+     - WorldCover
+
+Which cover a class takes is aXqua's choice, and the class of a patch is a guess of the map, so both are yours to check before a simulation: the tab *Land cover* shows the table, where each class takes another cover or a typed value and its infiltration and calibration can be switched, and ``axqua hydrology landcover <case> --set '{"cropland": "cultivated-residue", "tree-cover": 0.6}'`` does the same in a terminal. A class that covers at least 10 % of the catchment and lets water infiltrate is marked for the calibration. A building is a roof of smooth surface here, over which the water runs as over the ground beside it; to make buildings obstacles that the flow goes around, draw them as ``solid`` structures (:ref:`case-geodata`). A raised roughness for buildings is also used in practice, but aXqua sets no value for it without a source. On a field, the 10 m cells of WorldCover reach over its edges, and hedges and the forest beside it appear as tree cover inside the outline: on the example field, 6 % of the area. One cover is the better choice there. The values of the table are those of sheet flow; for the floodplain of a river under deeper water they are too rough, and the command says so in a case that is not in the hydrology mode.
+
 *Hydraulic simulation* (:ref:`case-hydraulics`). ``duration``, ``flux_tolerance`` and ``turbulence_model`` of a river case do not apply: the simulated time follows from the rain and ``hydrology.drain_time``, the run is judged by its water balance, and the kernel is set by ``hydrology.kernel``. ``hydrodynamics.wet_depth``, the shallowest water that counts as wet in the reports and on the maps, is 1 mm in the hydrology mode unless the case sets another value. The number of processor cores is set in the profile of the computer (``mpi_processes``, :ref:`solver-bindings`) or, without it, by ``telemac.n_processors``.
 
 *Hydrology* (:ref:`case-hydrology`). The block ``hydrology`` holds the rain, the soil, the weather and the outlet. The data wizard writes most of these entries (:ref:`hydrology-data-setup`):
@@ -275,6 +422,8 @@ A hydrology case needs a terrain model, the outline of the catchment, a rain ser
      - A rain record (a table of time and rain in mm/h or mm per interval); a design storm from a depth-duration table of one return period, such as KOSTRA-DWD in Germany or NOAA Atlas 14 in the United States, distributed as Euler type II (DWA-A 118), alternating block (Chow et al. 1988) or one block; or a past event downloaded from the archive of Open-Meteo (ERA5 and ERA5-Land). A reanalysis underestimates short intensities, 1-hour extremes by about 40 %.
    * - Soil
      - A soil map with a zone number per polygon and a table of the zones; one texture class for the whole catchment; or the textures of ISRIC SoilGrids (250 m). Sealed surfaces from a layer of one's own or from the class built-up of ESA WorldCover (10 m).
+   * - Land cover
+     - The roughness of the surface: one cover for a whole field, or the land cover map of a catchment from ESA WorldCover and OpenStreetMap, with a Manning's :math:`n` per class to confirm or change in a table (:ref:`land cover <hydrology-land-cover>`). The map also gives the sealed surfaces.
    * - Initial moisture
      - A value, or the soil moisture of ERA5-Land (0 to 7 cm) at the start of the event.
    * - Wind and sun
@@ -421,7 +570,7 @@ Where two outflow lines with different outlets touch, the build turns two nodes 
 
 The Green-Ampt infiltration applies to every node, also to the bed of the river. A river bed is saturated and takes up little water, so give the river channel a soil zone with :math:`K_s` = 0, or draw it as a sealed surface (``hydrology.sealed_surfaces``). On a test catchment with a river of 0.2 m³/s, the bed without such a zone took up 105 m³ of river water in 25 minutes, three times the rain on the catchment. The result reports the volume through each line in ``boundary-volumes.csv`` (:ref:`hydrology-run`): the water the catchment delivers to the river is the volume that leaves through the outflow line of the river minus the volume that enters through its inflow line.
 
-**Roughness of the outlet.** The level of ``normal_depth`` depends on the roughness of the outlet section. With Manning's equation, :math:`h \sim (n Q / (b \sqrt{S}))^{3/5}`, so that an error of 20 % in :math:`n` changes the depth at the outlet by about 12 %. The disturbance fades upstream over a length of about :math:`h/S`: 50 m for a depth of 0.5 m on a slope of 1 %, 1 km for a depth of 1 m on a slope of 0.1 %. The outlet therefore belongs a few such lengths downstream of where results are read. The roughness is that of the roughness zones at the outlet, or of ``friction.default_law`` and ``default_coefficient``. The keyword ``LAW OF FRICTION ON LATERAL BOUNDARIES`` plays no part: TELEMAC applies it to solid walls only.
+**Roughness of the outlet.** The level of ``normal_depth`` depends on the roughness of the outlet section. With Manning's equation, :math:`h \sim (n Q / (b \sqrt{S}))^{3/5}`, so that an error of 20 % in :math:`n` changes the depth at the outlet by about 12 %. The disturbance fades upstream over a length of about :math:`h/S`: 50 m for a depth of 0.5 m on a slope of 1 %, 1 km for a depth of 1 m on a slope of 0.1 %. The outlet therefore belongs a few such lengths downstream of where results are read. The roughness is that of the roughness zones at the outlet, or of ``friction.default_law`` and ``default_coefficient``. Given as Manning's :math:`n` or a Strickler coefficient, it enters the section as :math:`C = R^{1/6}/n`, which is how TELEMAC computes the friction of these laws; a Nikuradse :math:`k_s` enters through the logarithmic law of Keulegan. The keyword ``LAW OF FRICTION ON LATERAL BOUNDARIES`` plays no part: TELEMAC applies it to solid walls only.
 
 **Why not a depth from the local velocity.** A condition that sets the depth at each outlet node from the local velocity with Manning's equation prescribes a depth that goes to zero wherever the velocity is small, which drains ponded water at the start and during the recession, and it feeds the velocity back into the prescribed depth, which oscillates in subcritical flow. The Z(Q) curve of the whole section has the same physics without that feedback.
 
@@ -620,6 +769,7 @@ Mesh resolution, calibration and limits
 * Caviedes-Voullième, D., García-Navarro, P. and Murillo, J. (2012). Influence of mesh structure on 2D full shallow water equations and SCS Curve Number simulation of rainfall/runoff events. Journal of Hydrology, 448-449, 39-59.
 * Celik, I. B., Ghia, U., Roache, P. J., Freitas, C. J., Coleman, H. and Raad, P. E. (2008). Procedure for estimation and reporting of uncertainty due to discretization in CFD applications. ASME Journal of Fluids Engineering, 130(7), 078001.
 * Chen, G. and Noelle, S. (2017). A new hydrostatic reconstruction scheme based on subcell reconstructions. SIAM Journal on Numerical Analysis, 55(2), 758-784.
+* Chow, V. T. (1959). Open-Channel Hydraulics. McGraw-Hill, New York.
 * Chow, V. T., Maidment, D. R. and Mays, L. W. (1988). Applied Hydrology. McGraw-Hill, New York.
 * Chu, S. T. (1978). Infiltration during an unsteady rain. Water Resources Research, 14(3), 461-466.
 * De Vos, L. F., Broich, K., Wirthensohn, M. and Rüther, N. (2024). Revised implementation of the Green-Ampt infiltration method in TELEMAC-2D. Proceedings of the XXXth TELEMAC User Conference, Chambéry. https://hdl.handle.net/20.500.11970/114347
@@ -637,5 +787,7 @@ Mesh resolution, calibration and limits
 * Sadeghi, S. H., Loescher, H. W., Jacoby, P. W. and Sullivan, P. L. (2024). A simple, accurate, and explicit form of the Green-Ampt model to estimate infiltration, sorptivity, and hydraulic conductivity. Vadose Zone Journal, 23(4).
 * Toro, E. F., Spruce, M. and Speares, W. (1994). Restoration of the contact surface in the HLL-Riemann solver. Shock Waves, 4, 25-34. https://doi.org/10.1007/BF01414629
 * Travert, J.-P., Taccone, F. and Bacchi, V. (2022). Modelling runoff for extreme rainfall events on large catchments using TELEMAC-2D. Proceedings of the XXVIIIth TELEMAC User Conference, Paris-Saclay, 131-139.
+* USDA Soil Conservation Service (1986). Urban Hydrology for Small Watersheds. Technical Release 55, 2nd edition. Washington, D.C.
 * Van Rijn, L. C. (1984a). Sediment transport, part I: bed load transport. Journal of Hydraulic Engineering, 110(10), 1431-1456.
 * Van Rijn, L. C. (1984b). Sediment transport, part II: suspended load transport. Journal of Hydraulic Engineering, 110(11), 1613-1641.
+* Zanaga, D. et al. (2022). ESA WorldCover 10 m 2021 v200. Zenodo. https://doi.org/10.5281/zenodo.7254221

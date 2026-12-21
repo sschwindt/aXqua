@@ -188,6 +188,31 @@ def test_stage_for_discharge_is_monotonic_and_validated():
         stage_for_discharge(5.0, station=station, bed=bed, ks=0.05, slope=0.0)
 
 
+def test_a_section_with_manning_n_has_the_normal_depth_of_sheet_flow():
+    """A land cover table gives Manning's n of sheet flow (0.06 to 0.8), whose Nikuradse equivalent through the Strickler relation is meters to kilometers of ks: Keulegan's law then sat on its floor and put the outlet far too high. With ``manning`` the section takes ``C = R^(1/6) / n``, which for a wide flat section is the closed form ``h = (q n / sqrt(S))^(3/5)``."""
+    import numpy as np
+
+    from axqua.rating import ks_from_friction, n_from_friction, stage_for_discharge
+
+    station = np.linspace(0.0, 200.0, 401)
+    bed = np.full(station.shape, 100.0)
+    bed[0] = bed[-1] = 100.1                        # low walls: the section holds the water and adds little perimeter
+    n, slope, q = 0.06, 0.05, 0.5                   # a field with little residue on a 5 % slope
+    stage = stage_for_discharge(q, station=station, bed=bed, ks=n, slope=slope, manning=True)
+    closed = (q / 200.0 * n / np.sqrt(slope)) ** 0.6
+    assert abs((stage - 100.0) / closed - 1.0) < 0.02
+    # the old reading: the same n as an equivalent ks, 4 m of it in 1 cm of water
+    ks = ks_from_friction(4, n)
+    assert ks > 4.0
+    keulegan = stage_for_discharge(q, station=station, bed=bed, ks=ks, slope=slope)
+    assert keulegan - 100.0 > 1.5 * closed
+    # n and ks convert into each other through the Strickler relation
+    for law, value in ((4, 0.033), (3, 30.0), (5, 0.1)):
+        assert abs(ks_from_friction(5, ks_from_friction(law, value)) / ks_from_friction(law, value) - 1) < 1e-12
+        assert abs(n_from_friction(5, ks_from_friction(law, value)) / n_from_friction(law, value) - 1) < 1e-9
+    assert n_from_friction(2, 50.0) is None
+
+
 if __name__ == "__main__":
     import tempfile
 

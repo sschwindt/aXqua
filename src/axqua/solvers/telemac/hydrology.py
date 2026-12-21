@@ -250,24 +250,38 @@ def bed_roughness_ks(cfg: Config) -> float:
     return 0.1
 
 
+def manning_outlet(cfg: Config) -> bool:
+    """Whether the section of an outlet takes Manning's n rather than a Nikuradse ks.
+
+    It does where the bed roughness is given as Strickler or Manning coefficients: in the law of the roughness zones where the case has them (a land cover table, :mod:`axqua.hydrology.landcover`), else in ``friction.default_law``. TELEMAC computes the friction of those laws with ``C = h^(1/6) / n``, which a Nikuradse ks converted through the Strickler relation does not reproduce for the n of sheet flow.
+    """
+    zones = cfg.geodata.roughness_zones is not None and cfg.geodata.roughness_table is not None
+    law = cfg.friction.roughness_law if zones else cfg.friction.default_law
+    return int(law) in (3, 4)
+
+
 def outlet_curve(cfg: Config, line, q_max: float):
     """``(Q, Z)`` of one outflow line: measured, or from Manning's normal flow."""
     from axqua.hydraulics import read_rating_pairs
-    from axqua.rating import line_section, stage_for_discharge
+    from axqua.rating import line_section, n_from_friction, stage_for_discharge
 
     if cfg.boundaries.stage_discharge is not None:
         q, z = read_rating_pairs(cfg.boundaries.stage_discharge)
         return q, z
-    station, bed, ks, _pts = line_section(cfg, line, ks_fallback=bed_roughness_ks(cfg))
+    manning = manning_outlet(cfg)
+    fallback = (n_from_friction(cfg.friction.default_law, cfg.friction.default_coefficient)
+                if manning else None)
+    station, bed, ks, _pts = line_section(cfg, line, manning=manning,
+                                          ks_fallback=fallback or bed_roughness_ks(cfg))
     slope = outlet_slope(cfg, line)
     flows = np.concatenate([[0.0], np.geomspace(q_max / 1000.0, q_max, 30)])
     stages = np.array([stage_for_discharge(q, station=station, bed=bed, ks=ks,
-                                           slope=slope) for q in flows])
+                                           slope=slope, manning=manning) for q in flows])
     stages = np.maximum.accumulate(stages)      # a rating never falls with Q
-    log.info("  outlet curve: section %.1f m wide, bed %.3f m, ks %.3g..%.3g m, slope "
+    log.info("  outlet curve: section %.1f m wide, bed %.3f m, %s %.3g..%.3g, slope "
              "%.4g; Z(0) %.3f m, Z(%.3g m3/s) %.3f m", float(station.max()),
-             float(bed.min()), float(np.min(ks)), float(np.max(ks)), slope, stages[0],
-             q_max, stages[-1])
+             float(bed.min()), "n" if manning else "ks [m]", float(np.min(ks)),
+             float(np.max(ks)), slope, stages[0], q_max, stages[-1])
     return flows, stages
 
 

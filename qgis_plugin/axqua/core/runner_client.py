@@ -727,6 +727,19 @@ class RunnerClient:
             args += ["--set", json.dumps(changes)]
         return self.call(args, timeout=120).data or {}
 
+    def hydrology_landcover(self, case: str | os.PathLike | None = None, *,
+                            file: str | os.PathLike | None = None,
+                            changes: dict | None = None, cover: str = "") -> dict:
+        """``{covers, classes, rows}``: the covers with their Manning n and the land cover table of the case, or the table *file* the case does not name yet. With *changes* (``{class: {cover, n, infiltration, calibration}}``) the table is changed and ``settings`` points at the surfaces without infiltration; with *cover*, ``settings`` give the whole case that one roughness."""
+        args = ["hydrology", "landcover"] + ([str(case)] if case else [])
+        if file:
+            args += ["--file", str(file)]
+        if changes is not None:
+            args += ["--set", json.dumps(changes)]
+        if cover:
+            args += ["--cover", cover]
+        return self.call(args, timeout=120).data or {}
+
     def hydrology_sediment(self, case: str | os.PathLike, *, soil: str = "texture",
                            texture: str = "", shares: Sequence[float] = (),
                            d50_mm: float | None = None,
@@ -749,7 +762,7 @@ class RunnerClient:
         return self.call(args, timeout=300).data or {}
 
     def hydrology_fetch(self, case: str | os.PathLike, what: str, **options) -> dict:
-        """Download ``event``, ``moisture``, ``soil`` or ``sealed`` for the case."""
+        """Download ``event``, ``moisture``, ``soil``, ``sealed`` or ``landcover`` for the case."""
         args = ["hydrology", "fetch", str(case), what]
         for name in ("start", "end", "at"):
             if options.get(name):

@@ -3817,10 +3817,31 @@ class _HydroClient:
                 "countries": ["DE"], "files": {}, "outlet_condition": "normal_depth"}
 
     def hydrology_fetch(self, case, what, **options):
+        if what == "landcover":
+            return {"table": "/c/user-sources/hydrology/land-cover-roughness.csv",
+                    "rows": [dict(row) for row in self.cover_rows],
+                    "settings": {"geodata.roughness_table": "user-sources/hydrology/land-cover-roughness.csv",
+                                 "friction.roughness_law": 4}, "notes": []}
         return {"settings": {"hydrology.rainfall": "user-sources/hydrology/rainfall.csv",
                              "hydrology.weather": "user-sources/hydrology/weather.csv"},
                 "weather": "user-sources/hydrology/weather.csv",
                 "caution": "Reanalysis underestimates short rain intensities."}
+
+    cover_rows = ({"zone_id": "40", "class": "cropland", "share": "0.8", "cover": "cultivated",
+                   "roughness": "0.06", "infiltration": "yes", "calibration": "yes"},
+                  {"zone_id": "201", "class": "building", "share": "0.2", "cover": "smooth",
+                   "roughness": "0.011", "infiltration": "no", "calibration": "no"})
+
+    def hydrology_landcover(self, case=None, *, file=None, changes=None, cover=""):
+        self.cover_call = {"file": file, "changes": changes}
+        answer = {"covers": [{"cover": "smooth", "name": "Smooth surfaces", "n": 0.011},
+                             {"cover": "cultivated", "name": "Cultivated soil", "n": 0.06},
+                             {"cover": "fallow", "name": "Fallow", "n": 0.05}],
+                  "rows": []}
+        if changes is not None:
+            answer["rows"] = [dict(row) for row in self.cover_rows]
+            answer["settings"] = {"hydrology.sealed_surfaces": "user-sources/hydrology/land-cover-sealed.gpkg"}
+        return answer
 
     def hydrology_lines(self, case, changes=None):
         lines = [{"row": 0, "kind": "outflow", "type": "outflow", "length": 25.0,
@@ -3860,7 +3881,8 @@ def test_the_data_wizard_lists_the_agency_first_and_saves_what_was_chosen(
     ctx.client = client
     wizard = hydrology_wizard.HydrologyWizard(ctx, tmp_path / "c.axq-case")
     assert [wizard.tabs.tabText(i) for i in range(wizard.tabs.count())] == [
-        "Rain", "Soil", "Initial moisture", "Wind and sun", "Outlet", "River", "Save"]
+        "Rain", "Soil", "Land cover", "Initial moisture", "Wind and sun", "Outlet", "River",
+        "Save"]
     rain_links = next(label.text() for label, offers in wizard._portal_labels
                       if offers == "rain")
     assert rain_links.index("DWD RADOLAN") < rain_links.index("Open-Meteo")
@@ -3911,6 +3933,45 @@ def test_the_river_tab_gives_a_line_its_discharge_or_its_own_outlet(
     wizard.save()
     assert client.written[-1]["boundaries"]["liquid_boundaries"] == \
         "user-sources/hydrology/liquid-boundaries.gpkg"
+    wizard.deleteLater()
+
+
+def test_the_land_cover_tab_gives_a_field_one_cover_or_each_class_its_own(
+        qgis_app, tmp_path, monkeypatch):
+    """A field takes one cover as Manning n for the whole case; a catchment the downloaded map, whose classes take another cover or a typed value."""
+    from axqua_plugin.gui import hydrology_wizard
+
+    monkeypatch.setattr(hydrology_wizard, "run_async",
+                        lambda title, call, on_success=None, on_error=None, owner=None:
+                        on_success(call()))
+    client = _HydroClient()
+
+    class _Ctx:
+        pass
+
+    ctx = _Ctx()
+    ctx.client = client
+    wizard = hydrology_wizard.HydrologyWizard(ctx, tmp_path / "c.axq-case")
+    wizard.tabs.setCurrentIndex(hydrology_wizard.TABS.index("Land cover"))   # reads the covers
+    assert wizard.field_cover.currentData() == "cultivated"
+    wizard.field_cover.setCurrentIndex(wizard.field_cover.findData("fallow"))
+    wizard.use_field_cover()
+    assert wizard.pending["friction.default_coefficient"] == 0.05
+    assert wizard.pending["geodata.roughness_table"] is None
+    wizard.fetch_land_cover()
+    table = wizard.cover_table
+    assert table.rowCount() == 2 and wizard.pending["friction.roughness_law"] == 4
+    table.cellWidget(0, 2).setCurrentIndex(table.cellWidget(0, 2).findData("fallow"))
+    assert table.cellWidget(0, 3).value() == 0.05            # the cover brings its n
+    table.cellWidget(1, 3).setValue(0.5)                      # a typed value
+    assert table.cellWidget(1, 2).currentData() == "user"
+    table.cellWidget(1, 5).setChecked(True)
+    wizard.use_land_cover()
+    assert client.cover_call["file"] == "/c/user-sources/hydrology/land-cover-roughness.csv"
+    assert client.cover_call["changes"] == {
+        "cropland": {"n": 0.05, "infiltration": "yes", "calibration": "yes", "cover": "fallow"},
+        "building": {"n": 0.5, "infiltration": "no", "calibration": "yes"}}
+    assert wizard.pending["hydrology.sealed_surfaces"] == "user-sources/hydrology/land-cover-sealed.gpkg"
     wizard.deleteLater()
 
 

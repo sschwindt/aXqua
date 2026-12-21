@@ -428,6 +428,8 @@ def read_roughness_zones(path) -> dict[int, ZoneRoughness]:
       chosen elsewhere. A zone whose bounds are equal is a fixed roughness.
     * **legacy** - ``zone_id, ks``: one value per zone, no bounds, no flag.
 
+    The value is in the law ``friction.roughness_law``: a land cover table (:mod:`axqua.hydrology.landcover`) has Manning n in ``roughness`` and its bounds in ``roughness_min`` and ``roughness_max``.
+
     Header names are matched case-insensitively after stripping whitespace (the
     hand-edited CSVs have ``, ks_max`` with a leading space), and a headerless
     file falls back to positional columns.
@@ -441,7 +443,8 @@ def read_roughness_zones(path) -> dict[int, ZoneRoughness]:
         return next((c for c in df.columns if c in names), None)
 
     id_col = col("zone_id", "zoneid", "id") or df.columns[0]
-    min_col, max_col = col("ks_min", "ksmin"), col("ks_max", "ksmax")
+    # roughness_min/max: the bounds of a table in another law (a land cover table of Manning n)
+    min_col, max_col = col("ks_min", "ksmin", "roughness_min"), col("ks_max", "ksmax", "roughness_max")
     ks_col = col("ks", "roughness", "value")
     cal_col = col("calibration", "calibrate", "calibrated")
 

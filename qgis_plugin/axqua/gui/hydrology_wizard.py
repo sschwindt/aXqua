@@ -4,6 +4,7 @@ One window with a tab per kind of data, visited in any order, with *Back* and *N
 
 * **Rain**: import a record (gauge, radar, agency table), build a design storm from a depth-duration table (KOSTRA-DWD, NOAA Atlas 14, ...), or download a past event from Open-Meteo (ERA5), which underestimates short intensities;
 * **Soil**: one's own soil map and table, one texture class for the whole catchment, or SoilGrids textures; sealed surfaces from one's own layer or ESA WorldCover;
+* **Land cover**: the roughness of the surface, one cover for a field or the land cover map of a catchment (ESA WorldCover and OpenStreetMap) with a Manning n per class of TR-55 that the user confirms or changes (:mod:`axqua.hydrology.landcover` of the library);
 * **Initial moisture**: a number, or ERA5-Land at the start of the event;
 * **Wind and sun**: the weather series and what of it the run uses;
 * **Outlet**: the condition of the outflow lines and the numerical kernel;
@@ -28,7 +29,16 @@ from ..core.tasks import run_async
 from . import help as help_pages
 from .case_editor import stored_path
 
-TABS = ("Rain", "Soil", "Initial moisture", "Wind and sun", "Outlet", "River", "Save")
+TABS = ("Rain", "Soil", "Land cover", "Initial moisture", "Wind and sun", "Outlet", "River",
+        "Save")
+LAND_COVER_INTRO = (
+    "The roughness of the surface slows the water that runs off it. On a field it is set "
+    "by the tillage, the crop residue and the plants, not by the grains of the soil: "
+    "choose one cover for the whole field. A catchment has many covers: download its "
+    "land cover map, ESA WorldCover (10 m, everywhere) with the buildings, roads, "
+    "railways and water of OpenStreetMap on top, and check the cover and the "
+    "Manning n of each class. The n are those of TR-55 for sheet flow about 3 cm deep; "
+    "the class a patch gets is a guess of the map.")
 
 RIVER_INTRO = (
     "<b>Optional.</b> A catchment often drains into a river that already has "
@@ -130,6 +140,7 @@ class HydrologyWizard(QDialog):
         outer.addWidget(self.where)
         self.tabs = QTabWidget()
         for title, page in zip(TABS, (self._rain_page(), self._soil_page(),
+                                      self._land_cover_page(),
                                       self._moisture_page(), self._weather_page(),
                                       self._outlet_page(), self._river_page(),
                                       self._save_page())):
@@ -320,6 +331,168 @@ class HydrologyWizard(QDialog):
         layout.addWidget(sealed)
         layout.addStretch(1)
         return page
+
+    def _land_cover_page(self) -> QWidget:
+        from qgis.PyQt.QtWidgets import QHeaderView, QTableWidget
+
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.addWidget(_label(LAND_COVER_INTRO))
+        field = QGroupBox("A field: one cover")
+        form = QFormLayout(field)
+        self.field_cover = QComboBox()
+        form.addRow("Cover", self.field_cover)
+        use = QPushButton("Use this cover")
+        use.clicked.connect(self.use_field_cover)
+        form.addRow(use)
+        layout.addWidget(field)
+        catchment = QGroupBox("A catchment: the land cover map")
+        box = QVBoxLayout(catchment)
+        fetch = QPushButton("Download the land cover (ESA WorldCover and OpenStreetMap)")
+        fetch.clicked.connect(self.fetch_land_cover)
+        box.addWidget(fetch)
+        self.cover_table = QTableWidget(0, 6)
+        self.cover_table.setHorizontalHeaderLabels(
+            ["Class", "Share", "Cover", "Manning n", "Infiltration", "Calibration"])
+        self.cover_table.verticalHeader().setVisible(False)
+        self.cover_table.horizontalHeader().setSectionResizeMode(
+            _resize_mode(QHeaderView, "ResizeToContents"))
+        self.cover_table.setMinimumHeight(200)
+        box.addWidget(self.cover_table)
+        self.cover_note = _label("")
+        box.addWidget(self.cover_note)
+        apply_button = QPushButton("Use these values")
+        apply_button.clicked.connect(self.use_land_cover)
+        box.addWidget(apply_button)
+        layout.addWidget(catchment)
+        layout.addStretch(1)
+        self.covers: list[dict] = []
+        self._cover_rows: list[dict] = []
+        self._cover_table_file = ""
+        return page
+
+    def load_land_cover(self) -> None:
+        client, case = self.client, self.case
+        run_async("aXqua: reading the land cover",
+                  lambda: client.hydrology_landcover(case),
+                  on_success=self.show_land_cover,
+                  on_error=lambda exc: self.cover_note.setText(user_text(exc)),
+                  owner=self)
+
+    def show_land_cover(self, answer: dict) -> None:
+        """The covers for a field, and one row per class of the land cover table."""
+        from qgis.PyQt.QtWidgets import QTableWidgetItem
+
+        answer = answer or {}
+        if answer.get("covers"):
+            self.covers = list(answer["covers"])
+            self.field_cover.clear()
+            for cover in self.covers:
+                self.field_cover.addItem(f"{cover['name']}: n {cover['n']:g}", cover["cover"])
+            index = self.field_cover.findData("cultivated")
+            self.field_cover.setCurrentIndex(max(index, 0))
+        if answer.get("table"):
+            self._cover_table_file = str(answer["table"])
+        self._cover_rows = list(answer.get("rows") or [])
+        self.cover_table.setRowCount(len(self._cover_rows))
+        for i, row in enumerate(self._cover_rows):
+            self.cover_table.setItem(i, 0, QTableWidgetItem(f"{row['class']} ({row['zone_id']})"))
+            self.cover_table.setItem(i, 1, QTableWidgetItem(f"{100 * float(row.get('share') or 0):.1f} %"))
+            combo = QComboBox()
+            for cover in self.covers:
+                combo.addItem(cover["name"], cover["cover"])
+            combo.addItem("your value", "user")
+            combo.setCurrentIndex(max(combo.findData(row["cover"]), 0))
+            self.cover_table.setCellWidget(i, 2, combo)
+            value = QDoubleSpinBox()
+            value.setDecimals(3)
+            value.setRange(0.005, 2.0)
+            value.setSingleStep(0.01)
+            value.setValue(float(row["roughness"]))
+            self.cover_table.setCellWidget(i, 3, value)
+            for column, key in ((4, "infiltration"), (5, "calibration")):
+                check = QCheckBox()
+                check.setChecked(str(row.get(key)).lower() == "yes")
+                self.cover_table.setCellWidget(i, column, check)
+            combo.currentIndexChanged.connect(lambda _=0, r=i: self._cover_chosen(r))
+            value.valueChanged.connect(lambda _=0.0, r=i: self._n_typed(r))
+        self.cover_note.setText(
+            "Change a cover or type a value; Use these values writes them into the table "
+            "of the land cover." if self._cover_rows else
+            "The case has no land cover map yet.")
+
+    def _cover_n(self, key: str) -> float | None:
+        return next((float(c["n"]) for c in self.covers if c["cover"] == key), None)
+
+    def _cover_chosen(self, row: int) -> None:
+        n = self._cover_n(self.cover_table.cellWidget(row, 2).currentData())
+        if n is not None:
+            spin = self.cover_table.cellWidget(row, 3)
+            spin.blockSignals(True)
+            spin.setValue(n)
+            spin.blockSignals(False)
+
+    def _n_typed(self, row: int) -> None:
+        combo = self.cover_table.cellWidget(row, 2)
+        n = self._cover_n(combo.currentData())
+        if n is None or abs(n - self.cover_table.cellWidget(row, 3).value()) > 1e-9:
+            combo.blockSignals(True)
+            combo.setCurrentIndex(combo.findData("user"))
+            combo.blockSignals(False)
+
+    def land_cover_changes(self) -> dict:
+        """What the table says, for ``axqua hydrology landcover --set``."""
+        changes = {}
+        for i, row in enumerate(self._cover_rows):
+            change = {"n": self.cover_table.cellWidget(i, 3).value(),
+                      "infiltration": "yes" if self.cover_table.cellWidget(i, 4).isChecked() else "no",
+                      "calibration": "yes" if self.cover_table.cellWidget(i, 5).isChecked() else "no"}
+            cover = self.cover_table.cellWidget(i, 2).currentData()
+            if cover != "user":
+                change["cover"] = cover
+            changes[row["class"]] = change
+        return changes
+
+    def use_field_cover(self) -> None:
+        key = self.field_cover.currentData()
+        n = self._cover_n(key)
+        if n is None:
+            self.status.setText("The covers are not read yet.")
+            return
+        # zones of the case would take precedence over the one value
+        self._set({"friction.default_law": 4, "friction.default_coefficient": n,
+                   "geodata.roughness_zones": None, "geodata.roughness_table": None},
+                  f"one cover for the whole case, Manning n {n:g}")
+
+    def fetch_land_cover(self) -> None:
+        client, case = self.client, self.case
+        self.status.setText("downloading the land cover...")
+
+        def done(answer: dict) -> None:
+            self._fetched(answer, "land cover")
+            self.show_land_cover({"covers": self.covers, **(answer or {})})
+            notes = (answer or {}).get("notes") or []
+            if notes:
+                self.cover_note.setText(" ".join(notes))
+
+        run_async("aXqua: downloading the land cover",
+                  lambda: client.hydrology_fetch(case, "landcover"),
+                  on_success=done, on_error=self._failed, owner=self)
+
+    def use_land_cover(self) -> None:
+        if not self._cover_rows:
+            self.status.setText("Download the land cover first.")
+            return
+        client, case, changes = self.client, self.case, self.land_cover_changes()
+        table = self._cover_table_file or None
+
+        def done(answer: dict) -> None:
+            self._fetched(answer, "the roughness of the land cover")
+            self.show_land_cover({"covers": self.covers, "rows": (answer or {}).get("rows")})
+
+        run_async("aXqua: writing the roughness of the land cover",
+                  lambda: client.hydrology_landcover(case, file=table, changes=changes),
+                  on_success=done, on_error=self._failed, owner=self)
 
     def _moisture_page(self) -> QWidget:
         page = QWidget()
@@ -707,6 +880,8 @@ class HydrologyWizard(QDialog):
         self.next_button.setVisible(index < len(TABS) - 1)
         if TABS[index] == "River" and not self._lines:
             self.load_lines()
+        if TABS[index] == "Land cover" and not self.covers:
+            self.load_land_cover()
         if index == len(TABS) - 1:
             self._show_summary()
 
