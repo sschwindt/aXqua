@@ -119,7 +119,7 @@ Go out on a calm day: wind turns the water of a lake within hours, and waves dis
 Enter the measurements
 ~~~~~~~~~~~~~~~~~~~~~~
 
-Select the files on the page *Calibration and validation* of the case settings (:ref:`calibration-ground-truth`). Enter the velocity of every ADCP station at 0.6 of the depth above the bed, as a table or a point layer with the quantity in a column. Reading the files of an ADCP directly is not yet available. The readings of the thermistor chains belong to the page *Hydraulic simulation*, frame *Water temperature*, with the height of every sensor above the bed (:ref:`layers in a lake <hydraulics-layers>`).
+Select the files on the page *Calibration and validation* of the case settings (:ref:`calibration-ground-truth`). Enter the velocity of every ADCP station at 0.6 of the depth above the bed, as a table or a point layer with the quantity in a column. Reading the files of an ADCP directly is not yet available. The readings of the thermistor chains belong to the page *Hydraulic simulation*, frame *Water temperature*, with the height of every sensor above the bed (:ref:`layers in a lake <hydraulics-layers>`). Where the survey measured temperatures only, skip this step: the calibration and the validation of the flow then have nothing to compare with.
 
 .. _workflow-reservoir-steady-flow:
 

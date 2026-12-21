@@ -253,7 +253,7 @@ LAKE_PREPARE = Phase(
      replace(SURVEY, needs_data=True,
              text="Go out on a calm day: the wind turns the water of a lake within hours, and waves disturb the ADCP. Agree on the day with the operator of the dam, and keep away from intakes, the spillway and the bottom outlet, which draw water even when the surface looks calm. Record the position of every station, and the level of the lake and the discharges of the inflows and outlets at the time of the survey. Mark this step as done when the data are on your computer."),
      replace(MEASUREMENTS, needs_data=True,
-             text="Select the files with the measured values and their positions in the case settings, page *Calibration and validation*, frame *Measurements*. Enter the velocity of every ADCP station at 0.6 of the depth above the bed, as a table or a point layer; reading the files of an ADCP directly is not yet available. The thermistor chains, with the height of every sensor above the bed, belong in the frame *Water temperature* of the page *Hydraulic simulation*.")))
+             text="Select the files with the measured values and their positions in the case settings, page *Calibration and validation*, frame *Measurements*. Enter the velocity of every ADCP station at 0.6 of the depth above the bed, as a table or a point layer; reading the files of an ADCP directly is not yet available. The thermistor chains, with the height of every sensor above the bed, belong in the frame *Water temperature* of the page *Hydraulic simulation*; skip this step if the survey measured temperatures only.")))
 
 LAKE_FLOW = Phase(
     "steady-flow", "Steady flow through the lake",

@@ -22,7 +22,7 @@ ACTIONS = ("info", "init", "conditions", "plan", "surface")
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="axqua survey",
-        description="Plan a field survey for the calibration of a case: where to measure by wading, from a drone, from a kayak or with temperature loggers, in which order, and how long it takes. "
+        description="Plan a field survey for the calibration of a case: where to measure by wading, from a drone, a kayak or a boat, with temperature loggers or sediment samples, in which order, and how long it takes. "
                     "The plan is written to the folder survey-plan of the calibration phase.")
     p.add_argument("action", choices=ACTIONS, help="info: what a plan can rest on; init: create survey-plan.gpkg with the layers access_points, walkable_areas and crossings; conditions: daylight, weather and network coverage; plan: plan the survey; surface: turn the surface velocities of a drone or kayak survey (--field) into calibration points")
     p.add_argument("case", type=Path, help="the case file")
