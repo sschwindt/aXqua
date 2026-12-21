@@ -41,17 +41,6 @@ OUTLINE: list[tuple[str, str, list[tuple[str, str, list[str] | None]]]] = [
           "Keep jobs running after the connection is closed",
           "Install the simulation software", "Check the installation"]),
     ]),
-    # which functions to use in which order for a task, the user's order of 2026-12-17; the
-    # headings inside a page are compared with the definition in tests/test_workflows.py
-    ("Workflow Templates", "workflows/index", [
-        ("I. River simulations", "river",
-         ["From the map to the survey", "Steady hydraulics", "Unsteady hydraulics and floods",
-          "Water temperature", "Sediment transport and morphodynamics"]),
-        ("II. River simulations with hydraulic structures", "structures",
-         ["From the map to the survey", "The flow of the reach with TELEMAC",
-          "The flow at the structure with OpenFOAM", "Unsteady hydraulics and floods",
-          "Water temperature", "Fine sediment"]),
-    ]),
     ("Usage", "usage/index", [
         # the names of the pages of the case settings (the user's corrections of
         # 2026-10-16: Project settings, Liquid boundaries, Initial conditions)
@@ -95,6 +84,18 @@ OUTLINE: list[tuple[str, str, list[tuple[str, str, list[str] | None]]]] = [
           "BAW stage-discharge outflow", "The rigid lid",
           "Olsen's sediment solvers", "Water temperature in three dimensions",
           "OpenFOAM releases", "interFoam on GPUs"]),
+    ]),
+    # which functions to use in which order for a task, the user's order of 2026-12-17, below
+    # Usage and Simulation Engines (the user's order of 2026-12-21); the
+    # headings inside a page are compared with the definition in tests/test_workflows.py
+    ("Workflow Templates", "workflows/index", [
+        ("I. River simulations", "river",
+         ["From the map to the survey", "Steady hydraulics", "Unsteady hydraulics and floods",
+          "Water temperature", "Sediment transport and morphodynamics"]),
+        ("II. River simulations with hydraulic structures", "structures",
+         ["From the map to the survey", "The flow of the reach with TELEMAC",
+          "The flow at the structure with OpenFOAM", "Unsteady hydraulics and floods",
+          "Water temperature", "Fine sediment"]),
     ]),
     ("Automation & Terminal Usage", "automation/index", [
         ("Terminal syntax", "terminal-syntax", None),

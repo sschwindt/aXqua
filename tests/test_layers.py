@@ -168,6 +168,62 @@ def test_a_run_with_layers_is_written(tmp_path):
     assert not cfg.heat.enabled
 
 
+def _turbid(tmp_path, **settings):
+    cfg = _layered(tmp_path, **settings)
+    cfg.boundaries.inflow.write_text("time,Q,T,SSC [g/l]\n2019-06-21 02:00,40,12,0\n2019-06-21 03:00,40,12,50\n"
+                                     "2019-06-21 14:00,40,16,50\n")
+    m = cfg.morphodynamics
+    m.enabled, m.bedload, m.suspended_load = True, False, False
+    m.sediment_classes = [{"diameter": 2e-5, "density": 2650, "type": "CO", "settling_velocity": 1e-4,
+                           "deposition_shear": 0.1}]
+    m.layer_thickness, m.mud_erosion_shear = 0.0, 1000.0
+    return cfg
+
+
+def test_turbid_water_flows_along_the_bed_of_a_lake(tmp_path):
+    for name in ("clear", "turbid"):
+        (tmp_path / name).mkdir()
+    clear = _cas(_layered(tmp_path / "clear"))
+    cfg = _turbid(tmp_path / "turbid")
+    cfg._check_stratification()                  # layers and sediment go together
+    cas = _cas(cfg)
+    assert cas["COUPLING WITH"] == "'GAIA'" and cas["DENSITY LAW"] == "1"
+    # the sediment is TELEMAC's second tracer, after the temperature, and the result shows both and the density
+    printed = cas["VARIABLES FOR 3D GRAPHIC PRINTOUTS"].strip("'").split(",")
+    assert {"TA1", "TA2", "RHO"} <= set(printed)
+    liquid = cfg.model_path(cfg.liquid_boundaries_file).read_text().splitlines()
+    assert liquid[1].split()[-1] == "TR(1,2)" and liquid[3].split()[-1] == "0.000000"
+    gaia = dict(line.split(" : ", 1) for line in cfg.model_path(cfg.gaia_cas).read_text().splitlines()
+                if " : " in line and not line.startswith("/"))
+    # the lake starts clear: the turbid inflow is what the run is about
+    assert gaia["INITIAL SUSPENDED SEDIMENTS CONCENTRATION VALUES"] == "0"
+    assert gaia["CLASSES SETTLING VELOCITIES"] == "0.0001"
+    assert gaia["CLASSES CRITICAL SHEAR STRESS FOR MUD DEPOSITION"] == "0.1"
+    # the mass of the mud that settled, per bed area
+    assert "1M1" in gaia["VARIABLES FOR GRAPHIC PRINTOUTS"].strip("'").split(",")
+    # a turbidity current is faster than the waves between layers of 12 and 16 deg C
+    assert float(cas["TIME STEP"]) < float(clear["TIME STEP"])
+    # it makes its own turbulence at its upper edge: k-epsilon, where layers of temperature alone keep the mixing length
+    assert (cas["HORIZONTAL TURBULENCE MODEL"], cas["VERTICAL TURBULENCE MODEL"]) == ("3", "3")
+    assert "DAMPING FUNCTION" not in cas and "MIXING LENGTH MODEL" not in cas
+    assert (clear["VERTICAL TURBULENCE MODEL"], clear["DAMPING FUNCTION"]) == ("2", "3")
+
+
+def test_the_speed_of_turbid_water_counts_for_the_time_step():
+    # 50 kg/m3 of quartz: g' = g C (1/rho - 1/rho_s) = 0.305 m/s2, sqrt(g' h/4) over 8 m
+    excess = layers.sediment_excess(50.0, 2650.0)
+    assert excess == pytest.approx(0.0311, abs=2e-4)
+    assert layers.internal_wave_speed([12.0, 12.0], 8.0, sediment=excess) == pytest.approx(0.781, abs=0.003)
+    assert layers.internal_wave_speed([8.0, 20.0], 8.0, sediment=0.0) == layers.internal_wave_speed([8.0, 20.0], 8.0)
+
+
+def test_a_settling_velocity_that_cannot_be_is_named(tmp_path):
+    cfg = _turbid(tmp_path)
+    cfg.morphodynamics.sediment_classes[0]["settling_velocity"] = -1e-4
+    with pytest.raises(ValueError, match="settling_velocity"):
+        cfg.morphodynamics.validate()
+
+
 def test_the_other_3d_runs_stay_as_they_were(tmp_path):
     cfg = _heat_case(tmp_path)
     cfg.heat.enabled = False
@@ -303,6 +359,26 @@ FLUX BOUNDARY      3                          :    -0.000000
 """
 
 
+TURBID = """ITERATION        0 TIME    0 D  0 H  0 MN   0.0000 S   (          0.0000 S)
+                    GAIA INITIAL MASS OF SEDIMENTS:
+ TOTAL MASS OF CLASS  1 =    500.0000    ( KG )
+""" + LISTING + """  TRACER  2: COH SEDIMENT1   , UNIT : g/l             * M3)
+  BOUNDARY FLUXES FOR TRACER  2 IN g/l             * M3/S) ( >0 : ENTERING )
+FLUX BOUNDARY      1                          :    -40.00000
+FLUX BOUNDARY      2                          :     1000.000
+FLUX BOUNDARY      3                          :   -0.2085324-208
+                    GAIA MASS-BALANCE OF SEDIMENTS PER CLASS:
+     SEDIMENT CLASS NUMBER                     =        1
+     DEPOSITION FLUX                           =     41.47039      ( KG/S )
+     TOTAL MASS                                =     212999.7      ( KG )
+                    FINAL MASS-BALANCE OF SEDIMENTS:
+                    GAIA MASS-BALANCE OF SEDIMENTS PER CLASS:
+     SEDIMENT CLASS NUMBER                     =        1
+     INITIAL MASS                              =     500.0000      ( KG )
+     TOTAL MASS                                =     212999.7      ( KG )
+"""
+
+
 def test_the_water_at_an_outlet_has_the_temperature_of_its_flux(tmp_path):
     (tmp_path / "run.sortie").write_text(LISTING)
     found = layers_results.boundary_temperatures(tmp_path / "run.sortie")
@@ -310,6 +386,19 @@ def test_the_water_at_an_outlet_has_the_temperature_of_its_flux(tmp_path):
     assert found.to_dict("list") == {"time_s": [3600.0] * 2, "boundary": [1, 2], "discharge": [-20.0, 20.0], "temperature": [15.0, 12.0]}
     budget = layers_results.read_budget(tmp_path / "run.sortie")
     assert budget["solar"].tolist() == [1e9] and budget["sensible"].tolist() == [1e7]
+
+
+def test_the_turbid_water_at_an_outlet_is_told_from_its_temperature(tmp_path):
+    (tmp_path / "run.sortie").write_text(TURBID)
+    # the second tracer, GAIA's sediment, is not a temperature
+    found = layers_results.boundary_temperatures(tmp_path / "run.sortie")
+    assert found["temperature"].tolist() == [15.0, 12.0]
+    turbid = layers_results.boundary_sediment(tmp_path / "run.sortie", tracer=2)
+    assert turbid.to_dict("list") == {"time_s": [3600.0] * 2, "boundary": [1, 2], "discharge": [-20.0, 20.0],
+                                      "concentration": [2.0, 50.0], "sediment": [-40.0, 1000.0]}
+    in_bed = layers_results.read_bed_mass(tmp_path / "run.sortie")
+    # the mud at the start, and the final balance that names the class a second time
+    assert in_bed.to_dict("list") == {"time_s": [0.0, 3600.0], "in_bed": [500.0, 212999.7]}
 
 
 def _result(path, plan, frames, nplan: int) -> None:
