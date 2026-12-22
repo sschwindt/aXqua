@@ -17,7 +17,7 @@ from axqua.survey.temperature import REACH
 
 GPKG_NAME = "survey-plan.gpkg"
 #: The kinds of survey that walk from an access point.
-WALKED = ("ground", "temperature", "sediment")
+WALKED = ("ground", "temperature", "sediment", "soil")
 ACCESS_LAYER = "access_points"
 #: The polygons in which dry ground can be walked on; everywhere else a walk on land keeps to the bank strip along the wetted edge.
 WALKABLE_LAYER = "walkable_areas"
@@ -45,6 +45,8 @@ LAYERS: dict[str, tuple] = {
     "temperature_patches": ("MultiPolygon", [("water", "water", _S), ("area_m2", "area", _F)]),
     "boat_stations": ("Point", [("label", "label", _S), ("stop", "order", _I), ("purpose", "purpose", _S), ("depth_m", "depth", _F), ("velocity_ms", "velocity", _F), ("minutes", "minutes", _F), ("top_unseen_m", "top", _F), ("bed_unseen_m", "bottom", _F), ("target_m", "target", _F), ("serves", "serves", _S), ("day", "day", _I), ("start_time", "start", _S), ("end_time", "end", _S)]),
     "boat_transects": ("LineString", [("label", "label", _S), ("stop", "order", _I), ("role", "role", _S), ("length_m", "length", _F), ("discharge_m3s", "discharge", _F), ("velocity_ms", "velocity", _F), ("depth_max_m", "depth_max", _F), ("transects", "transects", _I), ("exposure_s", "exposure", _F), ("minutes", "minutes", _F), ("day", "day", _I), ("start_time", "start", _S), ("end_time", "end", _S)]),
+    "soil_points": ("Point", [("label", "label", _S), ("stop", "order", _I), ("what", "what", _S), ("tasks", "tasks", _S), ("part", "part", _S), ("soil_zone", "soil", _I), ("cover", "cover", _S), ("ks_mm_h", "ks", _F), ("outflow_line", "line", _I), ("outlet", "outlet", _S), ("runoff_share", "share", _F), ("elevation", "elevation", _F), ("day", "day", _I), ("start_time", "start", _S), ("end_time", "end", _S), ("moisture_day", "moisture_day", _I), ("moisture_time", "moisture_start", _S)]),
+    "soil_parts": ("MultiPolygon", [("part", "part", _S), ("soil_zone", "soil", _I), ("cover", "cover", _S), ("area_m2", "area", _F), ("share", "share", _F), ("places", "places", _I), ("cores", "cores", _I), ("tests", "tests", _I)]),
     "boat_route": ("LineString", [("survey", "survey", _S), ("leg", "order", _I), ("day", "day", _I), ("kind", "kind", _S), ("from_point", "from", _S), ("to_point", "to", _S), ("start_time", "start", _S), ("minutes", "minutes", _F), ("length_m", "length", _F)]),
 }
 
@@ -189,12 +191,12 @@ def write_layers(path: Path, epsg, plans: dict) -> dict[str, int]:
     from shapely.geometry import LineString, MultiPolygon, Point, Polygon
 
     ensure_user_layers(path, epsg)
-    ground, air, kayak, boat, temperature, sediment = (plans.get(kind) or {} for kind in ("ground", "airborne", "kayak", "boat", "temperature", "sediment"))
+    ground, air, kayak, boat, temperature, sediment, soil = (plans.get(kind) or {} for kind in ("ground", "airborne", "kayak", "boat", "temperature", "sediment", "soil"))
     line = lambda row: LineString(row["coords"]) if len(row["coords"]) > 1 else LineString([row["coords"][0], row["coords"][0]])  # noqa: E731
     point = lambda row: Point(row["x"], row["y"])  # noqa: E731
     multi = lambda row: row["geometry"] if row["geometry"].geom_type == "MultiPolygon" else MultiPolygon([row["geometry"]])  # noqa: E731
-    events = [dict(e, survey=e.get("survey", "ground")) for plan in (ground, air, kayak, boat, temperature, sediment) for e in plan.get("events", [])]
-    walks = [dict(p, survey=kind) for kind, plan in (("ground", ground), ("temperature", temperature), ("sediment", sediment)) for p in plan.get("paths", [])]
+    events = [dict(e, survey=e.get("survey", "ground")) for plan in (ground, air, kayak, boat, temperature, sediment, soil) for e in plan.get("events", [])]
+    walks = [dict(p, survey=kind) for kind, plan in (("ground", ground), ("temperature", temperature), ("sediment", sediment), ("soil", soil)) for p in plan.get("paths", [])]
     content = {
         "flowtracker_points": (ground.get("points", []), point),
         "walk_paths": (walks, line),
@@ -206,6 +208,8 @@ def write_layers(path: Path, epsg, plans: dict) -> dict[str, int]:
         "kayak_avoid": (kayak.get("avoid", []), multi),
         "temperature_points": (temperature.get("points", []), point),
         "sediment_points": (sediment.get("points", []), point),
+        "soil_points": (soil.get("points", []), point),
+        "soil_parts": (soil.get("parts", []), multi),
         "temperature_patches": (temperature.get("patches", []), multi),
         "boat_stations": (boat.get("stations", []), point),
         "boat_transects": (boat.get("transects", []), line),
@@ -268,6 +272,19 @@ LAKE_MARKERS = {
 }
 #: The color of a transect of the boat across an inflow or an outflow.
 TRANSECT = "#0a6b2d"
+#: The parts of a catchment in a soil survey, in the order of their area, and the ground that is not surveyed.
+PART_FILLS = ("#efe2bf", "#d3e6bd", "#cfdcee", "#efd2de", "#e3d9f0", "#f3d8c2")
+UNSURVEYED = "#ececea"
+#: Marker, size, fill and legend of a place of the soil survey, by what is done there (the first task that the place has).
+SOIL_MARKERS = {
+    "station": ("*", 12, "#ffd23f", "Moisture logger for the season, with a core and a test"),
+    "infiltration": ("s", 7, "#c98b4b", "Infiltration test, core and moisture"),
+    "core": ("^", 7.5, "#8fb8de", "Soil core and moisture"),
+    "moisture": ("o", 5.5, HALO, "Soil moisture (probe, top 6 cm)"),
+    "rain gauge": ("P", 9, "#5f9bcf", "Rain gauge"),
+    "runoff station": ("D", 8, "#2f6aa8", "Runoff station"),
+    "control point": ("X", 7, INK, "Control point of the terrain models"),
+}
 
 
 def draw_map(flow: FlowField, kind: str, plan: dict, path: Path, *, access: dict | None = None, walkable=None, title: str = "", subtitle: str = "", epsg=None, pdf: bool = True) -> Path:
@@ -313,7 +330,16 @@ def draw_map(flow: FlowField, kind: str, plan: dict, path: Path, *, access: dict
         if walkable is not None and not walkable.is_empty and kind in WALKED:
             ax.add_patch(_patch(walkable, facecolor=WALKABLE_FILL, edgecolor=WALKABLE_EDGE, linewidth=0.6, zorder=0.5))
             handles.append(Patch(facecolor=WALKABLE_FILL, edgecolor=WALKABLE_EDGE, linewidth=0.6, label="Walkable area on land"))
-        if kind == "temperature" and not (plan.get("summary") or {}).get("lake"):
+        if kind == "soil":
+            ax.tripcolor(Triangulation(flow.x, flow.y, flow.triangles), np.ones(len(flow.x)), cmap=LinearSegmentedColormap.from_list("ground", [UNSURVEYED, UNSURVEYED]), rasterized=True, zorder=1)
+            for k, part in enumerate(plan.get("parts", [])):
+                ax.add_patch(_patch(part["geometry"], facecolor=PART_FILLS[k % len(PART_FILLS)], edgecolor=HALO, linewidth=0.4, zorder=2))
+                handles.append(Patch(facecolor=PART_FILLS[k % len(PART_FILLS)], edgecolor=MUTED, linewidth=0.4, label=f"{part['part'][:1].upper()}{part['part'][1:]} ({part['share']:.0%})"))
+            handles.append(Patch(facecolor=UNSURVEYED, edgecolor=MUTED, linewidth=0.4, label="Not surveyed: sealed, or a small part"))
+            for patch in plan.get("runoff", []):
+                ax.add_patch(_patch(patch["geometry"], facecolor="none", edgecolor="#2f6aa8", hatch="....", linewidth=0.5, zorder=3))
+                handles.append(Patch(facecolor="none", edgecolor="#2f6aa8", hatch="....", linewidth=0.5, label=f"Runoff of the model at least {patch['depth'] * 100:g} cm deep at some time"))
+        elif kind == "temperature" and not (plan.get("summary") or {}).get("lake"):
             ax.tripcolor(tri, np.ones(len(flow.x)), cmap=LinearSegmentedColormap.from_list("water", ["#e9eef2", "#e9eef2"]), rasterized=True, zorder=1)
             for patch in plan.get("patches", []):
                 ax.add_patch(_patch(patch["geometry"], facecolor=WATER_CLASS[patch["water"]], edgecolor=HALO, linewidth=0.3, zorder=2))
@@ -507,6 +533,23 @@ def draw_map(flow: FlowField, kind: str, plan: dict, path: Path, *, access: dict
                 handles.append(Line2D([], [], marker="P", linestyle="", markerfacecolor=HALO, markeredgecolor=INK, markersize=8, label="Break"))
             if plan.get("paths"):
                 handles.append(Line2D([], [], color=INK, linewidth=1.0, label="Walk (arrows: direction)"))
+        elif kind == "soil":
+            for p in plan.get("paths", []):
+                arrow_line(p["coords"], INK, width=1.0, style="-" if p["kind"] == "walk" else (0, (1, 1.5)))
+            present = set()
+            for row in plan.get("points", []):
+                key = row["what"] if row["what"] != "place" else next((task for task in SOIL_MARKERS if task in _soil_tasks(row["tasks"])), "moisture")
+                marker, big, fill, _ = SOIL_MARKERS[key]
+                present.add(key)
+                ax.plot(row["x"], row["y"], marker, markersize=big, markerfacecolor=fill, markeredgecolor=INK, markeredgewidth=1.2, zorder=7)
+                label(row["x"], row["y"], row["label"], size=6.5)
+            handles += [Line2D([], [], marker=marker, linestyle="", markerfacecolor=fill, markeredgecolor=INK, markersize=min(big, 9), label=text) for key, (marker, big, fill, text) in SOIL_MARKERS.items() if key in present]
+            for event in plan.get("events", []):
+                mark(event["x"], event["y"], "P", markersize=8, markerfacecolor=HALO, markeredgecolor=INK, markeredgewidth=0.8)
+            if plan.get("events"):
+                handles.append(Line2D([], [], marker="P", linestyle="", markerfacecolor=HALO, markeredgecolor=INK, markersize=8, label="Break"))
+            if plan.get("paths"):
+                handles.append(Line2D([], [], color=INK, linewidth=1.0, label="Walk across the fields (arrows: direction)"))
 
         if any(p["kind"] == "road" for p in plan.get("paths", [])):
             handles.append(Line2D([], [], color=MUTED, linewidth=1.0, linestyle=ROAD, label="Change of the access point by road (not walked)"))
@@ -588,6 +631,12 @@ def _patch(geometry, **style):
     return PathPatch(MplPath(np.vstack(vertices), codes), **style)
 
 
+def _soil_tasks(text: str) -> set[str]:
+    """The tasks of a place of the soil survey from its column ``tasks`` (``moisture, core, infiltration test``)."""
+    words = {"moisture": "moisture", "core": "core", "infiltration test": "infiltration", "moisture logger": "station"}
+    return {words[part.strip()] for part in str(text).split(",") if part.strip() in words}
+
+
 def _extent_points(kind: str, plan: dict, access: dict) -> tuple[np.ndarray, np.ndarray]:
     xs: list[float] = []
     ys: list[float] = []
@@ -608,6 +657,9 @@ def _extent_points(kind: str, plan: dict, access: dict) -> tuple[np.ndarray, np.
     for key in ("takeoff", "put_in", "take_out", "launch"):
         if plan.get(key) is not None:
             add([plan[key]])
+    for part in plan.get("parts", []):                # the whole catchment, not only its places
+        x0, y0, x1, y1 = part["geometry"].bounds
+        add([(x0, y0), (x1, y1)])
     if kind in WALKED and access.get("access") is not None and (xs or kind == "ground"):
         add([access["access"], *(access.get("more_access") or [])])
     return np.asarray(xs), np.asarray(ys)

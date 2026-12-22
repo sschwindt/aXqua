@@ -215,10 +215,12 @@ class FlowField:
 
 
 def result_path(cfg, result: str = "") -> Path:
-    """The result a plan reads: *result* when given, else the steady run of the model folder."""
+    """The result a plan reads: *result* when given, else the steady run of the model folder, or the hydrology run of a case in the hydrology mode."""
     if result:
         path = Path(result).expanduser()
         return path if path.is_absolute() else Path(cfg.model_dir) / path
+    if getattr(cfg, "hydrology_mode", False):
+        return Path(cfg.model_path(cfg.results_hydrology_slf))
     return Path(cfg.model_path(cfg.results_slf))
 
 
@@ -231,7 +233,8 @@ def load_field(cfg, result: str = "") -> FlowField:
         raise SurveyError(f"the model of the case is not built yet ({geometry.name} is missing)", remedy="Build the case on the tab Preprocessing, then run the steady simulation.")
     path = result_path(cfg, result)
     if not path.is_file():
-        raise SurveyError(f"there is no simulation result to plan with ({path.name} is missing in {path.parent})", remedy="Run the steady simulation of the case at the discharge you expect on the survey day, then plan the survey.")
+        remedy = "Run the hydrology simulation of the case, then plan the survey." if getattr(cfg, "hydrology_mode", False) and not result else "Run the steady simulation of the case at the discharge you expect on the survey day, then plan the survey."
+        raise SurveyError(f"there is no simulation result to plan with ({path.name} is missing in {path.parent})", remedy=remedy)
     geo = read_slf(geometry, frame=0)
     slf = SelafinFile(path)
     if slf.nplan > 1:

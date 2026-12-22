@@ -25,6 +25,11 @@ SEDIMENT_MARKERS = {"grain size": ("circle", "#ffffff"), "fine sediment": ("tria
                     "sediment trap": ("square", "#c98b4b"), "turbidity": ("triangle", "#8fb8de")}       # the last two in a lake
 #: The temperature points of a lake by method (`axqua/survey/lake.py`): the shape on the map and the name in the legend, as on the map of the plan.
 LAKE_MARKERS = {"chain": ("square", "thermistor chain, anchored on the bed"), "profile": ("circle", "profile from the boat, with the Secchi depth"), "logger": ("triangle", "logger in an inflow")}
+#: Marker and fill of a place of the soil survey by what is done there, as on the map of the plan (`axqua/survey/output.py`, SOIL_MARKERS).
+SOIL_MARKERS = {"moisture logger": ("star", "#ffd23f"), "infiltration test": ("square", "#c98b4b"), "core": ("triangle", "#8fb8de"), "moisture": ("circle", "#ffffff"),
+                "rain gauge": ("cross_fill", "#5f9bcf"), "runoff station": ("diamond", "#2f6aa8"), "control point": ("cross2", INK)}
+#: The fills of the parts of a catchment, the largest first, as on the map of the plan.
+PART_FILLS = ("#efe2bf", "#d3e6bd", "#cfdcee", "#efd2de", "#e3d9f0", "#f3d8c2")
 DEPTH_MARKERS = {1: ("circle", "one depth"), 2: ("triangle", "two depths"), 3: ("square", "three depths")}
 EVENT_MARKERS = {"break": ("diamond", "#6b6a66"), "pressure adjustment": ("star", DANGER), "battery change": ("cross_fill", "#5b3fc4")}
 
@@ -208,10 +213,33 @@ def style(layer, name: str) -> None:
             categories.append((what, _marker(shape, INK, fill=fill, size=1.8 if str(what) == "elevation" else 3.2, width=0.4), str(what)))
         _categorized(layer, "what", categories)
         _label(layer, "\"label\"", size=7.0)
+    elif name == "soil_points":
+        categories, seen = [], set()
+        for what, tasks in _values(layer, "what", "tasks"):
+            key = soil_marker(str(what), str(tasks))
+            if key not in seen:
+                seen.add(key)
+                shape, fill = SOIL_MARKERS[key]
+                categories.append((key, _marker(shape, INK, fill=fill, size=3.6 if key == "moisture logger" else 3.0, width=0.4), key))
+        expression = ("CASE WHEN \"what\" <> 'place' THEN \"what\" WHEN \"tasks\" LIKE '%moisture logger%' THEN 'moisture logger' "
+                      "WHEN \"tasks\" LIKE '%infiltration test%' THEN 'infiltration test' WHEN \"tasks\" LIKE '%core%' THEN 'core' ELSE 'moisture' END")
+        _categorized(layer, expression, categories)
+        _label(layer, "\"label\"", size=7.0)
+    elif name == "soil_parts":
+        largest_first = sorted(_values(layer, "part", "area_m2"), key=lambda row: -float(row[1] or 0.0))
+        categories = [(part, _fill(PART_FILLS[k % len(PART_FILLS)], opacity=0.7), str(part)) for k, (part, _area) in enumerate(largest_first)]
+        _categorized(layer, "part", categories)
     elif name == "temperature_patches":
         categories = [(water, _fill(WATER_COLORS.get(str(water), "#cccccc"), opacity=0.6), f"{water} water") for (water,) in _values(layer, "water")]
         _categorized(layer, "water", categories)
     layer.triggerRepaint()
+
+
+def soil_marker(what: str, tasks: str) -> str:
+    """The key of :data:`SOIL_MARKERS` of a point of the soil survey: a station by what it is, a place by the most that is done there."""
+    if what != "place":
+        return what if what in SOIL_MARKERS else "moisture"
+    return next((key for key in ("moisture logger", "infiltration test", "core") if key in tasks), "moisture")
 
 
 # -- the access points --------------------------------------------------------------

@@ -16,7 +16,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("qgis.core", reason="PyQGIS is not importable in this interpreter")
 
-from qgis.core import QgsFeature, QgsGeometry, QgsPointXY, QgsProject  # noqa: E402
+from qgis.core import QgsExpression, QgsExpressionContext, QgsExpressionContextUtils, QgsFeature, QgsGeometry, QgsPointXY, QgsProject  # noqa: E402
 
 DEFAULTS = json.loads((Path(__file__).with_name("survey_defaults.json")).read_text(encoding="utf-8"))
 X0, Y0 = 700000.0, 5340000.0
@@ -305,6 +305,41 @@ def test_the_temperature_points_of_a_lake_are_drawn_by_method(project, tmp_path)
     assert shapes == {"thermistor chain, anchored on the bed": "square", "profile from the boat, with the Secchi depth": "circle", "logger in an inflow": "triangle"}
 
 
+def test_the_soil_plan_is_drawn_by_what_is_done_at_a_place(project, tmp_path):
+    from qgis.core import QgsFeature, QgsVectorLayer
+
+    from axqua_plugin.gui import survey_layers
+
+    layer = QgsVectorLayer("Point?crs=EPSG:25832&field=label:string&field=what:string&field=tasks:string", "soil", "memory")
+    rows = (("P01", "place", "moisture, core, infiltration test, moisture logger"), ("P02", "place", "moisture, core, infiltration test"), ("P03", "place", "moisture, core"), ("P04", "place", "moisture"),
+            ("R1", "rain gauge", "rain gauge"), ("Q1", "runoff station", "runoff station"), ("K01", "control point", "control point: set a mark"))
+    for x, values in enumerate(rows):
+        feature = QgsFeature(layer.fields())
+        feature.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(X0 + 20 * x, Y0)))
+        feature.setAttributes(list(values))
+        layer.dataProvider().addFeature(feature)
+    survey_layers.style(layer, "soil_points")
+    renderer = layer.renderer()
+    shapes = {category.label(): category.symbol().symbolLayer(0).properties()["name"] for category in renderer.categories()}
+    assert shapes == {"moisture logger": "star", "infiltration test": "square", "core": "triangle", "moisture": "circle", "rain gauge": "cross_fill", "runoff station": "diamond", "control point": "cross2"}
+    context = QgsExpressionContext(QgsExpressionContextUtils.globalProjectLayerScopes(layer))
+    expression = QgsExpression(renderer.classAttribute())
+    drawn = {}
+    for feature in layer.getFeatures():
+        context.setFeature(feature)
+        drawn[feature["label"]] = expression.evaluate(context)
+    assert drawn == {"P01": "moisture logger", "P02": "infiltration test", "P03": "core", "P04": "moisture", "R1": "rain gauge", "Q1": "runoff station", "K01": "control point"}
+    parts = QgsVectorLayer("MultiPolygon?crs=EPSG:25832&field=part:string&field=area_m2:double", "parts", "memory")
+    for k, (name, area) in enumerate((("silt loam, grassland", 100.0), ("sandy loam, cropland", 900.0))):
+        feature = QgsFeature(parts.fields())
+        feature.setGeometry(QgsGeometry.fromWkt(f"MULTIPOLYGON ((({X0 + 30 * k} {Y0}, {X0 + 30 * k + 20} {Y0}, {X0 + 30 * k + 20} {Y0 + 20}, {X0 + 30 * k} {Y0})))"))
+        feature.setAttributes([name, area])
+        parts.dataProvider().addFeature(feature)
+    survey_layers.style(parts, "soil_parts")
+    fills = {category.label(): category.symbol().color().name() for category in parts.renderer().categories()}
+    assert fills["sandy loam, cropland"] == survey_layers.PART_FILLS[0] and fills["silt loam, grassland"] == survey_layers.PART_FILLS[1]     # the largest first, as on the map of the plan
+
+
 def test_zoom_shows_the_layers_of_the_plan(project, tmp_path):
     from qgis.core import QgsCoordinateReferenceSystem
     from qgis.gui import QgsMapCanvas
@@ -424,10 +459,10 @@ def test_the_window_has_its_tabs_and_reads_the_case(planner):
     from axqua_plugin.gui import survey_wizard
 
     window, client = planner()
-    assert [window.tabs.tabText(i) for i in range(window.tabs.count())] == list(survey_wizard.TABS) == ["Survey", "Access", "Ground-based", "Airborne", "Kayak", "Boat", "Temperature", "Sediment", "Time and weather", "Plan"]
+    assert [window.tabs.tabText(i) for i in range(window.tabs.count())] == list(survey_wizard.TABS) == ["Survey", "Access", "Ground-based", "Airborne", "Kayak", "Boat", "Temperature", "Sediment", "Soil", "Time and weather", "Plan"]
     assert client.calls == [("info", str(planner.case))] and window.windowTitle() == "Survey planner: reach.axq-case" and window.status.text() == ""
     # only the kinds that are chosen have their settings open, and Next walks over the others
-    assert [window.tabs.isTabEnabled(i) for i in range(10)] == [True, True, True, False, False, False, False, False, True, True]
+    assert [window.tabs.isTabEnabled(i) for i in range(11)] == [True, True, True, False, False, False, False, False, False, True, True]
     window.next_button.click()
     window.next_button.click()
     window.next_button.click()

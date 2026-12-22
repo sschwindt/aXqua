@@ -14,10 +14,10 @@ from axqua.survey.settings import SurveySettings
 _NAMES = {"start": "Start at the access point", "break": "Break", "long break": "Long break", "end": "Back at the access point", "return": "Walk back to the access point"}
 
 
-def plan_round(grid, sites, walked, service, settings: SurveySettings, sun, warnings: list, *, survey: str, name, doing, first=()) -> dict:
+def plan_round(grid, sites, walked, service, settings: SurveySettings, sun, warnings: list, *, survey: str, name, doing, first=(), router=None) -> dict:
     """The round over *sites* (site 0 is the access point).
 
-    *walked* says for every site after the first whether it is reached on foot, *service* is the time at every site in seconds. ``name(position, site)`` gives the label of a site by its place in the round, ``doing(site)`` what is done there, and the sites of *first* come before all others. Without a *grid* (no access point) the sites keep their order and nothing is walked.
+    *walked* says for every site after the first whether it is reached on foot, *service* is the time at every site in seconds. ``name(position, site)`` gives the label of a site by its place in the round, ``doing(site)`` what is done there, and the sites of *first* come before all others. Without a *grid* (no access point) the sites keep their order and nothing is walked. A *router* that answers like :class:`axqua.survey.walk.Router` for *sites* takes the place of the walk on the grid, such as the straight lines across the fields of a catchment.
 
     Returns ``{"order", "events", "when" (site -> its event), "paths", "marks" (the breaks), "timeline"}``.
     """
@@ -25,9 +25,9 @@ def plan_round(grid, sites, walked, service, settings: SurveySettings, sun, warn
 
     order = list(range(1, len(sites)))
     out = {"order": order, "events": [], "when": {}, "paths": [], "marks": [], "timeline": []}
-    if grid is None:
+    if grid is None and router is None:
         return out
-    router = walk.Router(grid, sites)
+    router = router if router is not None else walk.Router(grid, sites)
     ok = router.reachable()
     # a point that needs a boat is not walked to: the router would lead to the nearest water that can be waded
     walkable = [i for i in order if ok[i] and walked[i - 1]]
@@ -62,7 +62,7 @@ def round_numbers(found: dict) -> dict:
     road = float(sum(e.get("by_road", 0.0) for e in events))
     return {
         "days": (max(e["day"] for e in events) + 1) if events else 0,
-        "start": fmt_clock(min(e["start"] for e in events)) if events else "", "end": fmt_clock(max(e["end"] for e in events)) if events else "",
+        "start": fmt_clock(min(e["start"] for e in events)) if events else "", "end": fmt_clock(max(events, key=lambda e: (e["day"], e["end"]))["end"]) if events else "",   # the end of the last day
         "walking_minutes": round(total(("walk", "return")) - road, 1), "road_minutes": round(road, 1), "bank_changes": sum(bool(e.get("by_road")) for e in events),
         "working_minutes": round(total(("measure",)), 1), "break_minutes": round(total(("break", "long break")), 1),
         "walk_length": round(sum(p["length"] for p in found["paths"] if p["kind"] != "road")),

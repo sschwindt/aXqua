@@ -18,7 +18,9 @@ from axqua.survey import conditions, factsheet, output, placement, planner
 from axqua.survey.field import SurveyError, load_field
 from axqua.survey.settings import KINDS, SurveySettings
 
-ALL = {"kinds": list(KINDS), "time": {"date": "2026-06-20", "start": "08:00"}}
+#: The kinds of survey of a river case: the soil survey is planned for a case in the hydrology mode (tests/test_survey_soil.py).
+RIVER = tuple(kind for kind in KINDS if kind != "soil")
+ALL = {"kinds": list(RIVER), "time": {"date": "2026-06-20", "start": "08:00"}}
 
 
 @pytest.fixture(autouse=True)
@@ -350,10 +352,10 @@ def test_init_creates_the_geopackage_and_says_so_once(case):
 
 def test_a_plan_of_all_kinds_writes_its_folder(planned):
     cfg, _, result = planned
-    assert set(result["plans"]) == set(KINDS) and result["skipped"] == {} and result["case"] == "survey-test"
+    assert set(result["plans"]) == set(RIVER) and result["skipped"] == {} and result["case"] == "survey-test"
     folder = Path(result["folder"])
     assert folder == planner.folder(cfg)
-    for kind in KINDS:
+    for kind in RIVER:
         files = result["files"][kind]
         assert Path(files["map"]).name == f"survey-map-{kind}.png" and Path(files["factsheet"]).name == f"survey-factsheet-{kind}.odt"
         assert Path(files["map"]).stat().st_size > 20_000 and Path(files["map_pdf"]).read_bytes()[:5] == b"%PDF-"
@@ -364,16 +366,16 @@ def test_a_plan_of_all_kinds_writes_its_folder(planned):
     assert result["conditions"]["weather"] is False and result["conditions"]["days"][0]["sunrise_text"]
     assert "should check the mobile coverage" in result["conditions"]["coverage"]["statement"]
     stored = json.loads((folder / planner.PLAN_JSON).read_text())
-    assert stored["made"] == result["made"] and set(stored["plans"]) == set(KINDS) and stored["settings"]["kinds"] == list(KINDS)
+    assert stored["made"] == result["made"] and set(stored["plans"]) == set(RIVER) and stored["settings"]["kinds"] == list(RIVER)
     assert "coords" not in json.dumps(stored["plans"]["ground"]["paths"])           # the geometry is in the GeoPackage
     assert planner.saved_settings(cfg).time.start == "08:00"
     last = planner.info(cfg)["last_plan"]
-    assert last["made"] == result["made"] and last["kinds"] == list(KINDS)
+    assert last["made"] == result["made"] and last["kinds"] == list(RIVER)
 
 
 def test_a_factsheet_is_an_open_document_in_arial_10_with_narrow_margins(planned):
     _, _, result = planned
-    for kind in KINDS:
+    for kind in RIVER:
         path = Path(result["files"][kind]["factsheet"])
         with zipfile.ZipFile(path) as archive:
             assert archive.namelist()[0] == "mimetype" and archive.read("mimetype") == b"application/vnd.oasis.opendocument.text"
@@ -403,11 +405,11 @@ def test_a_factsheet_is_an_open_document_in_arial_10_with_narrow_margins(planned
 @pytest.mark.skipif(shutil.which("soffice") is None or shutil.which("pdfinfo") is None, reason="needs LibreOffice and pdfinfo")
 def test_every_factsheet_is_one_page(planned, tmp_path):
     _, _, result = planned
-    sheets = [result["files"][kind]["factsheet"] for kind in KINDS]
+    sheets = [result["files"][kind]["factsheet"] for kind in RIVER]
     env = {"HOME": str(tmp_path / "home"), "PATH": "/usr/bin:/bin"}
     done = subprocess.run(["soffice", "--headless", f"-env:UserInstallation=file://{tmp_path / 'profile'}", "--convert-to", "pdf", "--outdir", str(tmp_path), *sheets], capture_output=True, text=True, timeout=300, env=env)
     assert done.returncode == 0, done.stderr
-    for kind in KINDS:
+    for kind in RIVER:
         pdf = tmp_path / f"survey-factsheet-{kind}.pdf"
         assert pdf.is_file(), done.stdout + done.stderr
         pages = next(line.split()[1] for line in subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True).stdout.splitlines() if line.startswith("Pages:"))

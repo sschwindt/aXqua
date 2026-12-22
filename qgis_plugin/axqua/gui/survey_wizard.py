@@ -1,6 +1,6 @@
 """The Survey planner: where field data are needed for a calibration, and how a survey collects them.
 
-A calibration can only settle a parameter where a measurement feels it: the roughness of a zone inside that zone, a turbulence parameter where the velocity changes across the flow. The planner reads the calibration parameters of the case and the result of its steady run, places the measurements where each parameter acts, and plans the survey that collects them, as one or several of six kinds:
+A calibration can only settle a parameter where a measurement feels it: the roughness of a zone inside that zone, a turbulence parameter where the velocity changes across the flow. The planner reads the calibration parameters of the case and the result of its steady run, places the measurements where each parameter acts, and plans the survey that collects them, as one or several of seven kinds:
 
 * **Ground-based**: point velocities by wading with a probe (FlowTracker or similar), with the walk of every surveyor and of the DGPS surveyor;
 * **Airborne**: the video of a hovering drone, evaluated by particle tracking or particle image velocimetry (pXv);
@@ -8,6 +8,7 @@ A calibration can only settle a parameter where a measurement feels it: the roug
 * **Boat**: a boat with an acoustic Doppler current profiler (ADCP), for water that cannot be waded: stations that measure the velocity profile, and transects for the discharge of every inflow and outflow;
 * **Water temperature**: fixed loggers or a mobile probe, in slow and shallow as well as fast and deep water.
 * **Riverbed sediment**: grain sizes of the whole riverbed, samples of the fine sediment, and elevations measured again after a flood.
+* **Soil, rain and runoff of a catchment**: for a case in the hydrology mode, the soil moisture, soil cores and infiltration tests that Green-Ampt needs, a rain gauge and the runoff at the outflow lines.
 
 One window with a tab per step, visited in any order, with *Back* and *Next* walking through them: Survey (kinds and parameters), Access (the points where the surveyors reach the river, set on the map, and the dry ground that can be walked on, drawn on the map), one tab of settings per kind, Time and weather, Plan. The window is not modal, because the access points are set on the map while it is open. It decides nothing: the forms are the tables of :mod:`..core.survey`, and every step is a call of ``axqua survey``. The plan is written to ``survey-plan.gpkg``, one map and one factsheet per kind in the folder ``survey-plan`` of the case.
 """
@@ -30,13 +31,13 @@ from . import help as help_pages
 from . import survey_layers
 from .style import REQUIRED_STYLE
 
-TABS = ("Survey", "Access", "Ground-based", "Airborne", "Kayak", "Boat", "Temperature", "Sediment", "Time and weather", "Plan")
+TABS = ("Survey", "Access", "Ground-based", "Airborne", "Kayak", "Boat", "Temperature", "Sediment", "Soil", "Time and weather", "Plan")
 #: The tab of the settings of each kind of survey.
-KIND_TABS = {"ground": 2, "airborne": 3, "kayak": 4, "boat": 5, "temperature": 6, "sediment": 7}
+KIND_TABS = {"ground": 2, "airborne": 3, "kayak": 4, "boat": 5, "temperature": 6, "sediment": 7, "soil": 8}
 PLAN_TAB = len(TABS) - 1
 
 INTRO = ("A calibration can only settle a parameter where a measurement feels it. The planner places measurements where each calibration parameter of the case acts, in the water of the steady run, "
-         "and plans the survey that collects them. Run the steady simulation at the discharge you expect on the survey day first.")
+         "and plans the survey that collects them. Run the steady simulation at the discharge you expect on the survey day first; a case in the hydrology mode plans on its hydrology run.")
 
 KIND_NOTES = {
     "ground": "Point velocities and depths by wading with a probe (FlowTracker or similar). A second surveyor records every position with a DGPS rover.",
@@ -45,6 +46,7 @@ KIND_NOTES = {
     "boat": "A boat with an ADCP, for lakes, reservoirs, estuaries and rivers too deep to wade: velocity profiles at stations, and the discharge of every inflow and outflow.",
     "temperature": "Fixed loggers or a mobile probe, in slow and shallow as well as fast and deep water.",
     "sediment": "Grain sizes of the whole riverbed, samples of the fine sediment, and elevations that show a change of the riverbed after a flood. A simulation of sediment transport needs it.",
+    "soil": "For a case in the hydrology mode: soil moisture, soil cores and infiltration tests in every part of the catchment, a rain gauge, and the runoff at the outflow lines.",
 }
 
 ACCESS_INTRO = ("Set the points where the surveyors reach the river in the layer <b>access_points</b> of survey-plan.gpkg. <i>Set points on the map</i> creates the layer, adds it to the map and "
@@ -68,11 +70,13 @@ BOAT_INTRO = ("The boat holds its place at each station while the ADCP averages 
 TEMPERATURE_INTRO = "Slow, shallow water follows the air temperature and the sun; deep, fast water follows the river. The points are shared among these patches so that both are measured."
 SEDIMENT_INTRO = ("The flow sorts the sediment: stones stay where the current is strong, and fine sediment settles where it is weak. The plan places samples in all parts of the riverbed, also on dry gravel bars that are drawn as walkable areas, "
                   "and measures elevations at points that are surveyed again after a flood.")
+SOIL_INTRO = ("Green-Ampt needs per soil and land cover the saturated hydraulic conductivity Ks, the porosity and the soil moisture at the start of a storm. Nobody can measure them everywhere, so the plan measures each as often as the mean of a part of the catchment needs, "
+              "from published spreads, and puts a runoff station at every outflow line that drains a large share of the runoff of the hydrology run. The walk goes straight across the fields from the access point.")
 TIME_INTRO = ("With a survey day, the plan looks up sunrise and sunset, the weather forecast and what is known about the mobile network and the DGPS correction service at the reach. "
               "Without a start, times count from 00:00.")
 ONLINE_TEXT = "Look up the weather and the network coverage on the internet (Open-Meteo, OpenStreetMap)"
 
-FORM_INTROS = {"ground": GROUND_INTRO, "airborne": AIRBORNE_INTRO, "kayak": KAYAK_INTRO, "boat": BOAT_INTRO, "temperature": TEMPERATURE_INTRO, "sediment": SEDIMENT_INTRO}
+FORM_INTROS = {"ground": GROUND_INTRO, "airborne": AIRBORNE_INTRO, "kayak": KAYAK_INTRO, "boat": BOAT_INTRO, "temperature": TEMPERATURE_INTRO, "sediment": SEDIMENT_INTRO, "soil": SOIL_INTRO}
 PARAMETER_COLUMNS = ("Use", "Calibration parameter", "Measure", "Zone", "Points", "")
 _EDITABLE = enum_value(Qt, "ItemFlag.ItemIsEditable", "ItemIsEditable")
 _CHECKABLE = enum_value(Qt, "ItemFlag.ItemIsUserCheckable", "ItemIsUserCheckable")
@@ -128,7 +132,7 @@ class SurveyWizard(QDialog):
     def _build(self) -> None:
         outer = QVBoxLayout(self)
         self.tabs = QTabWidget()
-        pages = (self._survey_page(), self._access_page(), self._form_page("ground"), self._form_page("airborne"), self._form_page("kayak"), self._form_page("boat"), self._form_page("temperature"), self._form_page("sediment"), self._time_page(), self._plan_page())
+        pages = (self._survey_page(), self._access_page(), self._form_page("ground"), self._form_page("airborne"), self._form_page("kayak"), self._form_page("boat"), self._form_page("temperature"), self._form_page("sediment"), self._form_page("soil"), self._time_page(), self._plan_page())
         for title, page in zip(TABS, pages):
             self.tabs.addTab(_scrolling(page), title)
         self.tabs.setUsesScrollButtons(False)        # the last tab is the plan; it must not hide behind an arrow

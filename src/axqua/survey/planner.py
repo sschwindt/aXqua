@@ -46,7 +46,7 @@ _HEAVY = ("coords", "polygon", "geometry", "grid")
 #: What a plan must hold to be worth a map and a factsheet, by kind of survey.
 #: The water this far beside the drift line of a kayak counts as surveyed [m].
 BESIDE_A_KAYAK = 5.0
-_CONTENT = {"ground": ("points",), "airborne": ("stations",), "kayak": ("tracks",), "boat": ("stations", "transects"), "temperature": ("points",), "sediment": ("points",)}
+_CONTENT = {"ground": ("points",), "airborne": ("stations",), "kayak": ("tracks",), "boat": ("stations", "transects"), "temperature": ("points",), "sediment": ("points",), "soil": ("points",)}
 
 
 def folder(cfg) -> Path:
@@ -214,6 +214,10 @@ def _plan_kind(kind: str, cfg, flow: FlowField, settings: SurveySettings, needs,
         from axqua.survey.boat import plan_boat
 
         return plan_boat(flow, settings, needs, access["access"], sun=sun, surveyed_surface=surface, still_water=still_water(cfg))
+    if kind == "soil":
+        from axqua.survey.soil import plan_soil
+
+        return plan_soil(cfg, flow, settings, access["access"], sun=sun)
     if kind == "sediment":
         from axqua.survey.sediment import plan_sediment
         from axqua.survey.surface import case_ks
@@ -274,6 +278,19 @@ def _of_the_water(cfg, settings: SurveySettings) -> list[str]:
     return notes
 
 
+def _of_the_catchment(cfg, settings: SurveySettings) -> list[str]:
+    """What the kinds of survey chosen mean for a case in the hydrology mode, whose result is a storm and not a steady flow."""
+    if not getattr(cfg, "hydrology_mode", False):
+        return []
+    notes = []
+    water = [KIND_TITLES[kind] for kind in settings.kinds if kind in KINDS and kind != "soil"]
+    if water:
+        notes.append(f"the case is in the hydrology mode: {', '.join(water)} {'are' if len(water) > 1 else 'is'} planned on the last printout of the hydrology run, which is no steady flow. Plan them on the steady result of a river case, or name another result")
+    if "soil" not in settings.kinds:
+        notes.append(f"the case is in the hydrology mode: plan the survey '{KIND_TITLES['soil']}', which measures what its Green-Ampt model needs and the runoff to compare it with")
+    return notes
+
+
 def _of_the_processes(cfg, settings: SurveySettings) -> list[str]:
     """What the processes the case computes need from the field and the chosen kinds of survey do not measure."""
     notes = []
@@ -319,8 +336,11 @@ def make_plan(cfg, settings: SurveySettings, *, online: bool | None = None, case
         needs = list(needs) + [ParameterNeed(name="flow field", rule="everywhere", points=max(int(settings.points_per_parameter), 1))]
         notes.append("no calibration parameter is selected: the measurements are spread over the wetted model")
     notes += [f"{need.name}: {need.note}" for need in needs if need.note]
+    if set(settings.kinds) <= {"soil"}:          # the soil survey places by the parts of the catchment, not by the calibration parameters
+        notes = []
     notes += _of_the_processes(cfg, settings)
     notes += _of_the_water(cfg, settings)
+    notes += _of_the_catchment(cfg, settings)
 
     out_dir = folder(cfg)
     gpkg = out_dir / GPKG_NAME
@@ -339,7 +359,7 @@ def make_plan(cfg, settings: SurveySettings, *, online: bool | None = None, case
 
     plans: dict[str, dict] = {}
     skipped: dict[str, dict] = {}
-    for kind in ("airborne", "kayak", "ground", "boat", "temperature", "sediment"):      # the wading survey and the boat know which water the others see at its surface
+    for kind in ("airborne", "kayak", "ground", "boat", "temperature", "sediment", "soil"):      # the wading survey and the boat know which water the others see at its surface
         if kind not in settings.kinds:
             continue
         log.info("planning: %s", KIND_TITLES[kind])

@@ -9,7 +9,7 @@ import dataclasses
 from dataclasses import dataclass, field
 
 #: The kinds of survey a plan can hold, in the order they are reported.
-KINDS = ("ground", "airborne", "kayak", "boat", "temperature", "sediment")
+KINDS = ("ground", "airborne", "kayak", "boat", "temperature", "sediment", "soil")
 
 KIND_TITLES = {
     "ground": "Ground-based velocimetry (wading)",
@@ -18,6 +18,7 @@ KIND_TITLES = {
     "boat": "Boat-based velocimetry (ADCP)",
     "temperature": "Water temperature",
     "sediment": "Riverbed sediment",
+    "soil": "Soil, rain and runoff of a catchment",
 }
 
 
@@ -211,6 +212,36 @@ class SedimentSettings:
 
 
 @dataclass
+class SoilSettings:
+    """The soil, the rain and the runoff of a catchment in the hydrology mode: what Green-Ampt needs per soil and land cover, and the runoff to compare the model with."""
+
+    moisture_accuracy: float = 0.03     # the mean soil moisture of the catchment within this, at 95 % [m3/m3]; Famiglietti et al. 2008
+    moisture_points: int = 0            # readings of the handheld probe; 0: as many as the accuracy needs
+    min_points: int = 3                 # places in every part of the catchment that is surveyed
+    moisture_minutes: float = 1.5       # one reading of the probe in the top 6 cm
+    porosity_accuracy: float = 0.05     # of the porosity of each part, at 95 % [m3/m3]; sets the number of soil cores
+    core_minutes: float = 15.0          # one soil core of 100 cm3, for bulk density, porosity, moisture and texture
+    ks_factor: float = 2.0              # the geometric mean of Ks within this factor, at 95 %; sets the number of infiltration tests
+    infiltration_method: str = "single ring (Beerkan)"   # single ring (Beerkan) | double ring | rainfall simulator
+    infiltration_minutes: float = 60.0  # one infiltration test, set-up included
+    rings: int = 3                      # tests one surveyor runs at the same time, at neighboring places; a test then keeps them infiltration_minutes / rings at its place
+    moisture_stations: int = 1          # soil moisture loggers that stay through the season
+    station_minutes: float = 60.0       # installing one of them, with sensors at two depths
+    rain_gauges: int = 1
+    gauge_minutes: float = 60.0
+    outlet_share: float = 0.2           # an outflow line that drains at least this share of the runoff gets a runoff station
+    outlet_minutes: float = 120.0       # installing a level logger at a runoff station
+    min_share: float = 0.05             # a part of the catchment smaller than this share of the area that infiltrates is not surveyed
+    max_strata: int = 4                 # at most this many parts of the catchment are surveyed, the largest first
+    edge_distance: float = 10.0         # places keep this distance from the outline, where the part allows it (headlands of a field) [m]
+    runoff_depth: float = 0.02          # the map shows where the model has at least this depth at some time [m]
+    erosion: str = "auto"               # auto | dem | none: a terrain model before and after the season; auto: dem when the case computes sediment transport
+    control_points: int = 6             # on ground that cannot move, in both terrain models
+    control_minutes: float = 5.0
+    dem_accuracy: float = 0.03          # vertical, one standard deviation, of each terrain model [m]
+
+
+@dataclass
 class TimeSettings:
     """The working day."""
 
@@ -252,6 +283,7 @@ class SurveySettings:
     boat: BoatSettings = field(default_factory=BoatSettings)
     temperature: TemperatureSettings = field(default_factory=TemperatureSettings)
     sediment: SedimentSettings = field(default_factory=SedimentSettings)
+    soil: SoilSettings = field(default_factory=SoilSettings)
     time: TimeSettings = field(default_factory=TimeSettings)
 
     def as_dict(self) -> dict:
@@ -334,6 +366,20 @@ class SurveySettings:
             out.append("the order of the soundings is 'exclusive', 'special', '1a', '1b' or '2' (IHO S-44)")
         if b.traps < 0 or b.water_samples < 0 or not (b.trap_minutes > 0 and b.grab_minutes > 0 and b.turbidity_minutes > 0):
             out.append("the sediment traps and the water samples must not be negative, and a trap, a grab sample and a turbidity logger take longer than 0 min")
+        s = self.soil
+        for name, text in (("moisture_accuracy", "the accuracy of the mean soil moisture"), ("porosity_accuracy", "the accuracy of the porosity"), ("moisture_minutes", "a reading of the soil moisture"), ("core_minutes", "a soil core"), ("infiltration_minutes", "an infiltration test"), ("dem_accuracy", "the vertical accuracy of a terrain model")):
+            if not getattr(s, name) > 0:
+                out.append(f"{text} must be larger than 0")
+        if not s.ks_factor > 1:
+            out.append("the factor within which the mean Ks is to be known must be larger than 1")
+        if s.rings < 1:
+            out.append("a surveyor runs at least one infiltration test at a time")
+        if s.moisture_points < 0 or s.min_points < 1 or s.max_strata < 1 or s.moisture_stations < 0 or s.rain_gauges < 0 or s.control_points < 0:
+            out.append("the readings, the stations, the rain gauges and the control points of the soil survey must not be negative, and it surveys at least one part of the catchment with at least one place")
+        if not (0 <= s.min_share < 1 and 0 <= s.outlet_share <= 1) or s.edge_distance < 0 or not s.runoff_depth > 0:
+            out.append("the smallest share of a part of the catchment lies between 0 and 1, the share of a runoff station between 0 and 1, the distance from the outline is not negative, and the depth of the runoff on the map is larger than 0")
+        if s.erosion not in ("auto", "dem", "none"):
+            out.append("the erosion survey is 'auto', 'dem' or 'none'")
         for text in (self.time.date,):
             if text and _date(text) is None:
                 out.append(f"the date {text!r} is not of the form YYYY-MM-DD")
@@ -408,4 +454,4 @@ def _fill(target, data: dict):
     return target
 
 
-__all__ = ["AirborneSettings", "BoatSettings", "GroundSettings", "KINDS", "KIND_TITLES", "KayakSettings", "ParameterNeed", "RULES", "SedimentSettings", "SurveySettings", "TemperatureSettings", "TimeSettings", "clock_minutes", "plan_title"]
+__all__ = ["AirborneSettings", "BoatSettings", "GroundSettings", "KINDS", "KIND_TITLES", "KayakSettings", "ParameterNeed", "RULES", "SedimentSettings", "SoilSettings", "SurveySettings", "TemperatureSettings", "TimeSettings", "clock_minutes", "plan_title"]

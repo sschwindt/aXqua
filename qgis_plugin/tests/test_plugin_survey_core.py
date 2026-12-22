@@ -20,9 +20,9 @@ def test_the_form_edits_every_setting_of_the_library_once():
     keys = [item.key for item in survey.fields()]
     assert len(keys) == len(set(keys))
     in_forms = set(keys)
-    document = {f"{block}.{name}" for block in ("ground", "airborne", "kayak", "boat", "temperature", "sediment", "time") for name in DEFAULTS[block]}
+    document = {f"{block}.{name}" for block in ("ground", "airborne", "kayak", "boat", "temperature", "sediment", "soil", "time") for name in DEFAULTS[block]}
     assert in_forms == document - {"time.date", "time.start"}                      # the day and its start are a date and a time field of the window
-    assert set(survey.FORMS) == {"ground", "airborne", "kayak", "boat", "temperature", "sediment", "time"} and tuple(DEFAULTS["kinds"]) == ("ground",)
+    assert set(survey.FORMS) == {"ground", "airborne", "kayak", "boat", "temperature", "sediment", "soil", "time"} and tuple(DEFAULTS["kinds"]) == ("ground",)
     for item in survey.fields():
         value = survey.get(DEFAULTS, item.key)
         assert item.label and item.kind in ("float", "int", "bool", "choice", "pairs", "numbers"), item.key

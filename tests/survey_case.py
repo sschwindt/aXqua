@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import json
+
 import numpy as np
 
 X0, Y0, WIDTH, HEIGHT, STEP = 700000.0, 5340000.0, 200.0, 60.0, 2.0
@@ -150,3 +152,102 @@ def set_points(cfg, **roles) -> Path:
     frame = gpd.GeoDataFrame({"role": list(roles), "name": [f"the {role}" for role in roles]}, geometry=[Point(*xy) for xy in roles.values()], crs=f"EPSG:{cfg.crs_epsg}")
     frame.to_file(path, layer=output.ACCESS_LAYER, driver="GPKG")
     return path
+
+
+#: A field of 300 m by 200 m on a mesh of 5 m that falls to the south, for the survey of the soil of a catchment.
+FIELD_WIDTH, FIELD_HEIGHT, FIELD_STEP = 300.0, 200.0, 5.0
+#: The farm yard where the survey of the field starts, beside its southwest corner.
+FARM = (X0 - 20.0, Y0 + 10.0)
+
+
+def write_catchment(folder: Path, *, volumes: bool = True, sediment: bool = False) -> Path:
+    """Write a case in the hydrology mode with its built model and a hydrology result. Returns the case file.
+
+    Two soil zones (silt loam in the west half, sandy loam in the east), a land cover table of the kind ``axqua hydrology fetch landcover`` writes (cropland, grassland in the north, a strip of trees along the west edge, a building of 20 m in the middle of the north half that is sealed), and two outflow lines on the south edge: the western half drains 80 % of the runoff through a normal-depth outlet, the eastern half 20 % over an overfall edge, with two wall nodes between them. The runoff of the result runs in a valley along x = 75 m.
+    """
+    import geopandas as gpd
+    from shapely.geometry import box
+
+    from axqua.core import selafin
+
+    folder = Path(folder)
+    geo = folder / "geo"
+    geo.mkdir(parents=True, exist_ok=True)
+    w, h = FIELD_WIDTH, FIELD_HEIGHT
+    halves = [box(X0, Y0, X0 + w / 2, Y0 + h), box(X0 + w / 2, Y0, X0 + w, Y0 + h)]
+    gpd.GeoDataFrame({"Zone ID": [1, 2]}, geometry=halves, crs="EPSG:25832").to_file(geo / "soil-zones.gpkg", driver="GPKG")
+    (geo / "soil.csv").write_text("zone_id,texture,theta_i\n1,silt loam,0.2\n2,sandy loam,0.15\n")
+    building = box(X0 + 140.0, Y0 + 160.0, X0 + 160.0, Y0 + 180.0)
+    trees = box(X0, Y0, X0 + 30.0, Y0 + h)
+    grass = box(X0 + 30.0, Y0 + 130.0, X0 + w, Y0 + h).difference(building)
+    crop = box(X0 + 30.0, Y0, X0 + w, Y0 + 130.0)
+    gpd.GeoDataFrame({"Zone ID": [40, 30, 10, 201]}, geometry=[crop, grass, trees, building], crs="EPSG:25832").to_file(geo / "land-cover.gpkg", driver="GPKG")
+    gpd.GeoDataFrame(geometry=[building], crs="EPSG:25832").to_file(geo / "land-cover-sealed.gpkg", driver="GPKG")
+    (geo / "land-cover-roughness.csv").write_text(
+        "zone_id,roughness,roughness_min,roughness_max,calibration,class,cover,infiltration,share,source\n"
+        "40,0.06,0.03,0.12,yes,cropland,cultivated,yes,0.55,ESA WorldCover\n"
+        "30,0.24,0.12,0.48,yes,grassland,dense-grass,yes,0.33,ESA WorldCover\n"
+        "10,0.4,0.2,0.8,yes,tree-cover,woods-light,yes,0.1,ESA WorldCover\n"
+        "201,0.011,0.0055,0.022,no,building,smooth,no,0.007,OpenStreetMap\n")
+    (geo / "rain.csv").write_text("time,rain\n0,30\n3600,0\n")
+    case = folder / "field.axq-case"
+    text = f"""
+project:
+  name: field
+  crs_epsg: 25832
+telemac:
+  pysource: {geo / "soil.csv"}
+geodata:
+  dem_initial: geo/dem.tif
+  boundary: geo/boundary.gpkg
+  roughness_zones: geo/land-cover.gpkg
+  roughness_table: geo/land-cover-roughness.csv
+boundaries:
+  liquid_boundaries: geo/lb.gpkg
+friction:
+  roughness_law: 4
+hydrology:
+  enabled: true
+  rainfall: geo/rain.csv
+  soil_table: geo/soil.csv
+  soil_zones: geo/soil-zones.gpkg
+  sealed_surfaces: geo/land-cover-sealed.gpkg
+"""
+    if sediment:
+        text += "morphodynamics:\n  enabled: true\n"
+    case.write_text(text)
+
+    from axqua.config import load_config
+
+    cfg = load_config(case)
+    model = Path(cfg.model_dir)
+    model.mkdir(parents=True, exist_ok=True)
+    xs, ys = np.arange(0.0, w + FIELD_STEP / 2, FIELD_STEP), np.arange(0.0, h + FIELD_STEP / 2, FIELD_STEP)
+    nx, ny = len(xs), len(ys)
+    gx, gy = np.meshgrid(xs, ys)
+    x, y = gx.ravel(), gy.ravel()
+    ikle = []
+    for j in range(ny - 1):
+        for i in range(nx - 1):
+            a, b, c, d = j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i
+            ikle += [[a + 1, b + 1, c + 1], [a + 1, c + 1, d + 1]]
+    bed = 400.0 + 0.03 * y + 0.002 * np.abs(x - 75.0)
+    zone = np.where((x >= 140) & (x <= 160) & (y >= 160) & (y <= 180), 201, np.where(x <= 30, 10, np.where(y >= 130, 30, 40)))
+    selafin.write_geometry(model / cfg.geometry_slf, X0 + x, Y0 + y, np.array(ikle), np.zeros(x.size, dtype=int), bed, friction_id=zone)
+    node = lambda i, j: j * nx + i  # noqa: E731
+    walk = [node(i, 0) for i in range(nx)] + [node(nx - 1, j) for j in range(1, ny)] + [node(i, ny - 1) for i in range(nx - 2, -1, -1)] + [node(0, j) for j in range(ny - 2, 0, -1)]
+    rows = []
+    for k, n in enumerate(walk, start=1):
+        south = n < nx
+        between = south and x[n] in (150.0, 155.0)
+        rows.append(f"5 4 4  0 0 0 0  2  0 0 0  {n + 1}  {k}  # outflow" if south and not between else f"2 2 2  0 0 0 0  2  0 0 0  {n + 1}  {k}")
+    (model / cfg.boundary_cli).write_text("\n".join(rows) + "\n")
+    west, east = sum(1 for n in range(nx) if x[n] < 150.0), sum(1 for n in range(nx) if x[n] > 155.0)
+    (model / cfg.liquid_boundaries_json).write_text(json.dumps([{"index": 1, "kind": "outflow", "n_nodes": west, "discharge": None, "condition": "normal_depth"}, {"index": 2, "kind": "outflow", "n_nodes": east, "discharge": None, "condition": "overfall"}]))
+    depth = np.where(np.abs(x - 75.0) <= 10.0, 0.05, 0.002)
+    selafin.write_initial_state(model / cfg.results_hydrology_slf, X0 + x, Y0 + y, np.array(ikle), np.zeros(x.size, dtype=int), depth, velocity_u=np.zeros(x.size), velocity_v=-0.2 * depth, bottom=bed)
+    if volumes:
+        out = Path(cfg.postprocessing_dir) / "hydrology"
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "boundary-volumes.csv").write_text("boundary,kind,outlet,volume_m3\n1,outflow,normal_depth,-80.0\n2,outflow,overfall,-20.0\n")
+    return case

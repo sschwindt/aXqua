@@ -129,10 +129,10 @@ Velocity measurements with a SonTek FlowTracker2 are transferred into the ``hydr
    * - Tab
      - Content
    * - *Survey*
-     - The kinds of survey to plan, the calibration parameters with the rule that places their measurements, the number of measurements per parameter, and the result file to plan with (the steady run of the case unless another file is named).
+     - The kinds of survey to plan, the calibration parameters with the rule that places their measurements, the number of measurements per parameter, and the result file to plan with (the steady run of the case, or the hydrology run of a case in the hydrology mode, unless another file is named).
    * - *Access*
      - The points where the surveyors reach and leave the river. *Set points on the map* creates ``survey-plan.gpkg`` with the layer ``access_points``, adds the layer to the map, and starts editing it. Click on the map to set a point and select its role: ``access`` (start and end of a wading survey, put-in of the kayaks, launch of the boat), ``leave`` (take-out of the kayaks), or ``takeoff`` (take-off point of the drone, if it is not the access point). *Save the points* ends the editing. *Draw areas on the map* and *Save the areas* do the same for the layer ``walkable_areas``, the polygons of dry ground that can be walked on, and *Draw bridges on the map* and *Save the bridges* for the layer ``crossings`` (see ground-based velocimetry below).
-   * - *Ground-based*, *Airborne*, *Kayak*, *Boat*, *Temperature*, *Sediment*
+   * - *Ground-based*, *Airborne*, *Kayak*, *Boat*, *Temperature*, *Sediment*, *Soil*
      - The assumptions of each kind of survey, with the defaults described below. Every value can be changed.
    * - *Time and weather*
      - The survey day and the start of the working day (both optional), the longest working day, and the breaks. *Look up* reads sunrise, sunset, the weather forecast and what is known about the network coverage at the reach, and suggests a start time.
@@ -333,6 +333,41 @@ A difference of two soundings counts only where it is larger than what both can 
 
    Reading the soundings, the trapped masses and the turbidity loggers into calibration targets is not yet available.
 
+.. _survey-soil:
+
+**Soil, rain and runoff of a catchment.** A case in the :ref:`hydrology mode <help-hydrology>` computes the runoff of a storm with the Green-Ampt infiltration, which needs for every soil and land cover the saturated hydraulic conductivity :math:`K_s`, the porosity, the suction at the wetting front, and the soil moisture at the start of the storm. Its result is the runoff that leaves through the outflow lines, and that runoff is what the model is compared with. Nobody can measure the soil everywhere in a catchment of several square kilometers, so this survey measures each quantity as often as the mean of a part of the catchment needs, from spreads published for real fields. The plan rests on the hydrology run of the case (``r2d-hydrology.slf``), on its soil zones and :ref:`land cover <hydrology-land-cover>`, and on the volumes through the outflow lines that the hydrology report writes into ``boundary-volumes.csv``. It is refused for a case that is not in the hydrology mode, and the water surveys of a case in the hydrology mode get a note that the last printout of a storm is no steady flow.
+
+The catchment is divided into parts, each a soil zone with one land cover. Sealed ground and land cover without infiltration (buildings, roads, water) are not surveyed, a part smaller than 5 % of the ground that infiltrates is left out, and at most 4 parts are surveyed, the largest first. The plan names every part it leaves out.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 76
+
+   * - Data
+     - Plan
+   * - Soil moisture at the start of a storm
+     - A reading of a handheld probe in the top 6 cm at every place. The number of readings that gives the mean soil moisture of the catchment within :math:`\delta` = 0.03 m³/m³ at 95 % is :math:`N = (t\,\sigma / \delta)^2`, with Student's :math:`t` for :math:`N - 1` degrees of freedom and :math:`\sigma` the standard deviation of soil moisture over an area of the size of the catchment. Famiglietti et al. (2008) measured :math:`\sigma` = 0.036 m³/m³ over 2.5 m and 0.071 m³/m³ over 50 km, which gives about 12 readings for a field of 6 ha and 15 for 64 ha (Jacobs et al. 2004 needed 3 to 32 per field of 800 m by 800 m for 0.02 m³/m³). Every part gets at least 3 places. All readings are taken first, within a few hours, because the soil dries from one hour to the next; the plan warns when they take more than 4 h. A logger near the center of the largest part records the moisture through the season and gives it at the start of every storm: a place whose moisture follows the mean of the field exists in most fields (Vachaud et al. 1985).
+   * - :math:`K_s`
+     - Infiltration tests with a single ring after the Beerkan method (Lassabatère et al. 2006), which also gives the retention curve. :math:`K_s` spreads over orders of magnitude, so the plan asks for the geometric mean of each part within a factor :math:`f` = 2 at 95 %: :math:`n = (t\,s / \ln f)^2` tests, with :math:`s = \sqrt{\ln(1 + CV^2)}` the standard deviation of :math:`\ln K_s` for the coefficient of variation of 77.3 % that Usowicz and Lipiec (2021) measured on 216 cores. That is 7 tests per part, and 4 for a factor of 3.
+   * - Porosity, texture and the moisture probe
+     - Soil cores of 100 cm³. The bulk density :math:`\rho_b` gives the porosity :math:`1 - \rho_b / \rho_s` with :math:`\rho_s` = 2.65 g/cm³, the texture gives the suction at the wetting front (:ref:`hydrology-data-setup`), and the moisture of the core, weighed before and after drying, calibrates the probe, which is read beside it. 6 cores per part give the porosity within 0.05 m³/m³ for the coefficient of variation of the bulk density of 8.9 % that the same study found.
+   * - Rain
+     - A rain gauge in the open nearest the middle of the catchment, on ground that infiltrates and is not covered by trees or buildings in the land cover. The rain of the model is uniform in space.
+   * - Runoff
+     - A runoff station at every outflow line that drains at least 20 % of the runoff of the hydrology run, at the node of the line where the run had its highest water depth. An outflow line over which the water leaves along a whole edge of a field (outlet ``overfall``) cannot be gauged as a whole; the plan says so and suggests a ditch or a gutter along a part of it. Without ``boundary-volumes.csv``, every outflow line gets a station.
+   * - Erosion
+     - Where the case computes sediment transport: two terrain models, before and after the season, with 6 control points spread over the catchment, on sealed ground where there is some and as marks set for the survey elsewhere. Two models with a vertical error of 0.03 m each show changes from :math:`1.96 \sqrt{0.03^2 + 0.03^2}` = 0.083 m, as for the riverbed above: sheet erosion of millimeters does not show, rills and gullies do.
+
+The places of a part lie at the centers of compact pieces of equal area into which the part is divided (spatial coverage sampling by k-means, Walvoort et al. 2010), at least 10 m from the outline of the model, because headlands and edges of a field are compacted. The logger takes the place nearest the center of its part. The walk goes straight across the fields from the access point at 3 km/h. All places are read for soil moisture first, then the cores and tests follow in the order of the labels, with the rain gauge, the runoff stations and the control points where they lengthen the walk least. A surveyor runs three rings at the same time, so a test of 60 min keeps them 20 min at its place. The times per reading (1.5 min), core (15 min), test (60 min), logger and rain gauge (60 min each) and runoff station (120 min) are assumptions, not values from a source. On the made-up field of the tests (6 ha, two soils, cropland and grassland), the plan has 28 places and takes one surveyor 4 working days, most of them for the 28 infiltration tests. The runoff of one storm calibrates the model; the runoff of another storm is the second dataset that validates it (:ref:`calibration-setup`).
+
+.. code-block:: text
+
+   axqua survey plan <case-file> --kinds soil --start 08:00
+
+.. note::
+
+   Reading the soil moisture, the cores, the infiltration tests and the runoff into the case and into a calibration is not yet available.
+
 **Time, weather and network coverage.** Without a start time, the timetable of a plan starts at 00:00 and states durations. With the survey day and *Look up*, the planner computes sunrise and sunset for the reach, reads the weather forecast from `Open-Meteo <https://open-meteo.com/>`_, and suggests a start time that keeps the working day within daylight and out of rain and strong wind. With a survey day and a start time, the working day ends at sunset at the latest, and a start time after sunset is refused unless *End before sunset when the day is known* is cleared. For the network coverage it names the coverage map of the national regulator and the real-time correction services of the DGPS for Germany, Switzerland, France, Austria, Italy, the Netherlands, the Czech Republic, Denmark, Sweden, Canada, China and the United States. In Switzerland it also reads the coverage model of the Federal Office of Communications at the reach, and everywhere it counts the mobile masts that OpenStreetMap shows within 5 km. Neither is a measurement of the reception on the river, so every factsheet states where its information comes from and asks the surveyors to check the coverage before the survey. The check box for the look-up can be cleared on a computer without internet access; the plan then contains sunrise and sunset only.
 
 **The plan.** *Plan the survey* writes the folder ``axqua-case/calibration-validation/survey-plan/``:
@@ -344,7 +379,7 @@ A difference of two soundings counts only where it is larger than what both can 
    * - File
      - Content
    * - ``survey-plan.gpkg``
-     - The layers that QGIS shows: the access points, the walkable areas, the bridges (``crossings``), the verticals (``flowtracker_points``), the walk paths with their direction (``walk_paths``; a change by road has the kind ``road``), breaks, pressure adjustments and battery changes (``survey_events``), the hover positions, frames and route of the drone, the drift lines of the kayaks with the patches to avoid, the stations, transects and route of the boat (``boat_stations``, ``boat_transects``, ``boat_route``), the temperature points with the four kinds of water (in a lake the chains, profiles and loggers, whose route is in ``boat_route`` with the survey ``temperature``), and the places of the sediment survey (``sediment_points``; in a lake the grab samples, traps, turbidity loggers and depths, whose route is in ``boat_route`` with the survey ``sediment``).
+     - The layers that QGIS shows: the access points, the walkable areas, the bridges (``crossings``), the verticals (``flowtracker_points``), the walk paths with their direction (``walk_paths``; a change by road has the kind ``road``), breaks, pressure adjustments and battery changes (``survey_events``), the hover positions, frames and route of the drone, the drift lines of the kayaks with the patches to avoid, the stations, transects and route of the boat (``boat_stations``, ``boat_transects``, ``boat_route``), the temperature points with the four kinds of water (in a lake the chains, profiles and loggers, whose route is in ``boat_route`` with the survey ``temperature``), the places of the sediment survey (``sediment_points``; in a lake the grab samples, traps, turbidity loggers and depths, whose route is in ``boat_route`` with the survey ``sediment``), and the places, stations and parts of a catchment (``soil_points``, ``soil_parts``; the walk is in ``walk_paths`` with the survey ``soil``).
    * - ``survey-map-<kind>.pdf`` and ``.png``
      - One map per kind of survey on an A4 sheet.
    * - ``survey-factsheet-<kind>.odt``
@@ -651,7 +686,13 @@ Barker, J. R., Pasternack, G. B., Bratovich, P. M., Massa, D. A., Wyrick, J. R.,
 
 Chu, V. H., Wu, J.-H., and Khayat, R. E. (1991). "Stability of transverse shear flows in shallow open channels." *Journal of Hydraulic Engineering*, 117(10), 1370-1388. `doi:10.1061/(ASCE)0733-9429(1991)117:10(1370) <https://doi.org/10.1061/(ASCE)0733-9429(1991)117:10(1370)>`_
 
+Famiglietti, J. S., Ryu, D., Berg, A. A., Rodell, M., and Jackson, T. J. (2008). "Field observations of soil moisture variability across scales." *Water Resources Research*, 44(1), W01423. `doi:10.1029/2006WR005804 <https://doi.org/10.1029/2006WR005804>`_
+
+Jacobs, J. M., Mohanty, B. P., Hsu, E.-C., and Miller, D. (2004). "SMEX02: Field scale variability, time stability and similarity of soil moisture." *Remote Sensing of Environment*, 92(4), 436-446. `doi:10.1016/j.rse.2004.02.017 <https://doi.org/10.1016/j.rse.2004.02.017>`_
+
 Kass, R. E., and Raftery, A. E. (1995). "Bayes factors." *Journal of the American Statistical Association*, 90(430), 773-795. `doi:10.1080/01621459.1995.10476572 <https://doi.org/10.1080/01621459.1995.10476572>`_
+
+Lassabatère, L., Angulo-Jaramillo, R., Soria Ugalde, J. M., Cuenca, R., Braud, I., and Haverkamp, R. (2006). "Beerkan estimation of soil transfer parameters through infiltration experiments: BEST." *Soil Science Society of America Journal*, 70(2), 521-532. `doi:10.2136/sssaj2005.0026 <https://doi.org/10.2136/sssaj2005.0026>`_
 
 Loeppky, J. L., Sacks, J., and Welch, W. J. (2009). "Choosing the sample size of a computer experiment: A practical guide." *Technometrics*, 51(4), 366-376. `doi:10.1198/TECH.2009.08040 <https://doi.org/10.1198/TECH.2009.08040>`_
 
@@ -664,3 +705,9 @@ Oladyshkin, S., Mohammadi, F., Kroeker, I., and Nowak, W. (2020). "Bayesian3 act
 Rasmussen, C. E., and Williams, C. K. I. (2006). *Gaussian processes for machine learning*. MIT Press.
 
 Schwindt, S., Callau Medrano, S., Mouris, K., Beckers, F., Haun, S., Nowak, W., Wieprecht, S., and Oladyshkin, S. (2023). "Bayesian calibration points to misconceptions in three-dimensional hydrodynamic reservoir modeling." *Water Resources Research*, 59(3), e2022WR033660. `doi:10.1029/2022WR033660 <https://doi.org/10.1029/2022WR033660>`_
+
+Usowicz, B., and Lipiec, J. (2021). "Spatial variability of saturated hydraulic conductivity and its links with other soil properties at the regional scale." *Scientific Reports*, 11, 8293. `doi:10.1038/s41598-021-86862-3 <https://doi.org/10.1038/s41598-021-86862-3>`_
+
+Vachaud, G., Passerat de Silans, A., Balabanis, P., and Vauclin, M. (1985). "Temporal stability of spatially measured soil water probability density function." *Soil Science Society of America Journal*, 49(4), 822-828. `doi:10.2136/sssaj1985.03615995004900040006x <https://doi.org/10.2136/sssaj1985.03615995004900040006x>`_
+
+Walvoort, D. J. J., Brus, D. J., and de Gruijter, J. J. (2010). "An R package for spatial coverage sampling and random sampling from compact geographical strata by k-means." *Computers & Geosciences*, 36(10), 1261-1267. `doi:10.1016/j.cageo.2010.04.005 <https://doi.org/10.1016/j.cageo.2010.04.005>`_

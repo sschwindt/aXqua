@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-KINDS = ("ground", "airborne", "kayak", "boat", "temperature", "sediment")
+KINDS = ("ground", "airborne", "kayak", "boat", "temperature", "sediment", "soil")
 
 KIND_TITLES = {
     "ground": "Ground-based velocimetry (wading)",
@@ -17,10 +17,12 @@ KIND_TITLES = {
     "boat": "Boat-based velocimetry (ADCP)",
     "temperature": "Water temperature",
     "sediment": "Riverbed sediment",
+    "soil": "Soil, rain and runoff of a catchment",
 }
 
 #: The layers of ``survey-plan.gpkg`` a plan fills, in the order they are drawn (the last on top), with the kind of survey each belongs to and its name in the layer tree.
 PLAN_LAYERS = (
+    ("soil_parts", "soil", "Soil: parts of the catchment"),
     ("temperature_patches", "temperature", "Temperature: patches of water"),
     ("kayak_avoid", "kayak", "Kayak: water to avoid"),
     ("drone_footprints", "airborne", "Drone: filmed areas"),
@@ -33,6 +35,7 @@ PLAN_LAYERS = (
     ("boat_stations", "boat", "Boat: stations"),
     ("temperature_points", "temperature", "Temperature: points"),
     ("sediment_points", "sediment", "Sediment: samples and elevations"),
+    ("soil_points", "soil", "Soil: places and stations"),
     ("survey_events", "", "Breaks and adjustments"),
     ("flowtracker_points", "ground", "Velocity verticals"),
 )
@@ -262,6 +265,43 @@ SEDIMENT = (
     ), note="A case that starts from a level water surface or computes layers of different temperature is a lake or a reservoir. There everything is sampled from the boat (tab Boat): grab samples, traps, and a turbidity logger in every inflow and outflow."),
 )
 
+SOIL = (
+    Group("Soil moisture", (
+        Field("soil.moisture_accuracy", "The mean soil moisture within", unit="m³/m³", low=0.005, high=0.2, decimals=3, step=0.005, tip="At 95 %. Sets the number of readings from the size of the catchment (Famiglietti et al. 2008)."),
+        Field("soil.moisture_points", "Readings of the probe", kind="int", high=2000, tip="0: as many as the accuracy needs. Every place gets one reading anyway."),
+        Field("soil.min_points", "Places in every part of the catchment, at least", kind="int", low=1, high=100),
+        Field("soil.moisture_minutes", "One reading takes", unit="min", low=0.1, high=60.0, decimals=1, step=0.5),
+        Field("soil.moisture_stations", "Moisture loggers through the season", kind="int", high=50, tip="They give the soil moisture at the start of every storm."),
+        Field("soil.station_minutes", "Installing one logger takes", unit="min", low=1.0, high=480.0, decimals=0, step=5.0),
+    ), note="All readings of one survey are taken within a few hours, because the soil dries from one hour to the next: the plan reads every place first, then does the rest of the work."),
+    Group("Soil cores and infiltration", (
+        Field("soil.porosity_accuracy", "The porosity of each part within", unit="m³/m³", low=0.005, high=0.3, decimals=3, step=0.005, tip="At 95 %. Sets the number of soil cores."),
+        Field("soil.core_minutes", "One soil core takes", unit="min", low=1.0, high=240.0, decimals=0, step=5.0),
+        Field("soil.ks_factor", "The mean Ks of each part within a factor of", low=1.1, high=10.0, decimals=1, step=0.1, tip="At 95 %. Ks spreads over orders of magnitude; a factor of 2 needs about 7 tests per part."),
+        Field("soil.infiltration_method", "Infiltration tests", kind="choice", choices=(("single ring (Beerkan)", "single ring (Beerkan)"), ("double ring", "double ring"), ("rainfall simulator", "rainfall simulator"))),
+        Field("soil.infiltration_minutes", "One test takes", unit="min", low=1.0, high=1440.0, decimals=0, step=5.0, tip="Set-up included. A clay soil takes hours."),
+        Field("soil.rings", "Tests one surveyor runs at the same time", kind="int", low=1, high=20),
+    )),
+    Group("Rain and runoff", (
+        Field("soil.rain_gauges", "Rain gauges", kind="int", high=50, tip="In the open, away from trees and buildings."),
+        Field("soil.gauge_minutes", "Installing one gauge takes", unit="min", low=1.0, high=480.0, decimals=0, step=5.0),
+        Field("soil.outlet_share", "A runoff station where a line drains at least", unit="of the runoff", high=1.0, decimals=2, step=0.05, tip="The share of the runoff of the hydrology run that leaves through the outflow line."),
+        Field("soil.outlet_minutes", "Installing one runoff station takes", unit="min", low=1.0, high=960.0, decimals=0, step=10.0),
+    ), note="The runoff of one storm calibrates the model; the runoff of another storm validates it."),
+    Group("Parts of the catchment", (
+        Field("soil.min_share", "Leave out parts smaller than", unit="of the area", high=0.5, decimals=2, step=0.01),
+        Field("soil.max_strata", "Survey at most", unit="parts", kind="int", low=1, high=20),
+        Field("soil.edge_distance", "Keep the places this far from the outline", unit="m", high=500.0, decimals=0, step=5.0, tip="Headlands and edges of a field are compacted or disturbed."),
+        Field("soil.runoff_depth", "The map shows runoff from", unit="m", low=0.001, high=1.0, decimals=3, step=0.005),
+    ), note="A part is a soil zone with one land cover. Sealed ground is not surveyed."),
+    Group("Erosion", (
+        Field("soil.erosion", "Two terrain models, before and after the season", kind="choice", choices=(("auto", "when the case computes sediment transport"), ("dem", "yes"), ("none", "no"))),
+        Field("soil.control_points", "Control points", kind="int", high=200, tip="On ground that cannot move: a paved road, the corner of a building, or a stone set for it."),
+        Field("soil.control_minutes", "One control point takes", unit="min", low=0.5, high=120.0, decimals=0, step=1.0),
+        Field("soil.dem_accuracy", "Vertical accuracy of a terrain model", unit="m", low=0.001, high=5.0, decimals=3, tip="One standard deviation."),
+    ), note="Sheet erosion of millimeters does not show between two terrain models; rills and gullies do."),
+)
+
 TIME = (
     Group("Working day", (
         Field("time.day_hours", "Longest working day", unit="h", low=0.5, high=24.0, decimals=1, step=0.5),
@@ -275,7 +315,7 @@ TIME = (
     )),
 )
 
-FORMS = {"ground": GROUND, "airborne": AIRBORNE, "kayak": KAYAK, "boat": BOAT, "temperature": TEMPERATURE, "sediment": SEDIMENT, "time": TIME}
+FORMS = {"ground": GROUND, "airborne": AIRBORNE, "kayak": KAYAK, "boat": BOAT, "temperature": TEMPERATURE, "sediment": SEDIMENT, "soil": SOIL, "time": TIME}
 
 
 def fields(form: str | None = None) -> list[Field]:
@@ -508,6 +548,10 @@ def kind_line(kind: str, plan: dict) -> str:
     if kind == "sediment" and s.get("lake"):
         parts = [f"{s.get('grain_samples', 0)} grab samples", f"{s.get('traps', 0)} sediment traps", f"{s.get('turbidity_points', 0)} turbidity loggers with {s.get('water_samples', 0)} water samples"]
         parts += [f"{s['elevation_points']} depths sounded again"] if s.get("elevation_points") else []
+        return ", ".join(parts) + f", {_days(s)}, {_span(s)}"
+    if kind == "soil":
+        parts = [f"{s.get('places', 0)} places in {len(s.get('parts') or [])} parts of the catchment", f"{s.get('moisture', 0)} moisture readings", f"{s.get('cores', 0)} soil cores", f"{s.get('tests', 0)} infiltration tests"]
+        parts += [f"{s[key]} {text}" for key, text in (("stations", "moisture loggers"), ("gauges", "rain gauges"), ("runoff_stations", "runoff stations"), ("control_points", "control points")) if s.get(key)]
         return ", ".join(parts) + f", {_days(s)}, {_span(s)}"
     if kind == "sediment":
         parts = [f"grain sizes at {s.get('grain_samples', 0)} places"]

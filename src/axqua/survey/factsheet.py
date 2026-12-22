@@ -214,11 +214,29 @@ def _span(row: dict, several_days: bool) -> str:
 
 
 _SHORT = {"pressure": "Pressure adjustment of the probe", "long break": "Long break"}
-_GROUPS = {"ground": ("measure", "Verticals"), "temperature": ("measure", "Points"), "sediment": ("measure", "Places"), "airborne": ("hover", "Stations"), "boat": ("measure", "Stations and transects")}
+_GROUPS = {"ground": ("measure", "Verticals"), "temperature": ("measure", "Points"), "sediment": ("measure", "Places"), "soil": ("measure", "Places"), "airborne": ("hover", "Stations"), "boat": ("measure", "Stations and transects")}
 
 
 def _label(kind: str, what: str) -> str:
     return what.split(":")[0].split()[-1] if kind in ("airborne", "boat") else what.split()[-1]
+
+
+#: The steps of a soil survey by the first letter of their label: singular and plural.
+_SOIL_STEPS = {"moisture": ("soil moisture at", "soil moisture at"), "P": ("core and test at", "cores and tests at"), "R": ("rain gauge", "rain gauges"), "Q": ("runoff station", "runoff stations"), "K": ("control point", "control points")}
+
+
+def _soil_steps(rows: list[dict]) -> str:
+    """What a soil survey did in a row of steps: ``Soil moisture at P01 to P28`` or ``Cores and tests at P01 to P05, runoff station Q1``."""
+    groups: dict[str, list[str]] = {}
+    for row in rows:
+        label = row["what"].split()[-1]
+        groups.setdefault("moisture" if row["what"].startswith("Soil moisture") else label[:1] if label[:1] in _SOIL_STEPS else "P", []).append(label)
+    parts = []
+    for key, labels in groups.items():
+        one, many = _SOIL_STEPS[key]
+        parts.append(f"{one} {labels[0]}" if len(labels) == 1 else f"{many} {labels[0]} and {labels[1]}" if len(labels) == 2 else f"{many} {labels[0]} to {labels[-1]}")
+    text = ", ".join(parts)
+    return text[:1].upper() + text[1:]
 
 
 def _boat_steps(rows: list[dict]) -> str:
@@ -256,7 +274,7 @@ def timetable_rows(kind: str, plan: dict, *, condensed: bool = False) -> list[tu
             rows.append((_span(first, several_days), who(first) + first["what"]))
         else:
             tail = ": hover, with the flights between" if kind == "airborne" else ", with the trips between" if kind == "boat" else ", with the walks between"
-            steps = _boat_steps(run) if kind == "boat" else f"{plural} {_label(kind, first['what'])} to {_label(kind, last['what'])}"
+            steps = _boat_steps(run) if kind == "boat" else _soil_steps(run) if kind == "soil" else f"{plural} {_label(kind, first['what'])} to {_label(kind, last['what'])}"
             rows.append((_span({"day": first["day"], "start": first["start"], "end": last["end"]}, several_days), f"{who(first)}{steps}{tail}"))
         run.clear()
 
@@ -290,7 +308,7 @@ def overview_rows(kind: str, plan: dict) -> list[list[str]]:
         elif len(measured) == 1:
             what = measured[0]["what"]
         else:
-            what = _boat_steps(measured) if kind == "boat" else f"{plural} {_label(kind, measured[0]['what'])} to {_label(kind, measured[-1]['what'])}"
+            what = _boat_steps(measured) if kind == "boat" else _soil_steps(measured) if kind == "soil" else f"{plural} {_label(kind, measured[0]['what'])} to {_label(kind, measured[-1]['what'])}"
         stops = [f"{'pressure' if row['kind'] == 'pressure' else 'battery' if row['kind'] == 'battery' else 'launch' if row['kind'] == 'launch' else 'break'} {row['start']}" for row in rows if row["kind"] in ("break", "long break", "pressure", "battery", "launch")]
         who = " ".join(text for text in (f"S{surveyor}" if several else "", f"Day {day}" if several_days or not several else "") if text)
         out.append([who, f"{rows[0]['start']}-{rows[-1]['end']}", what, ", ".join(stops)])
@@ -396,7 +414,8 @@ def _hints(sheet: Sheet, hints: list[str], level: int) -> None:
 def _foot(sheet: Sheet, kind: str, context: dict, level: int) -> None:
     sources = (context.get("conditions") or {}).get("sources") or []
     made = context.get("made") or datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-    text = f"Planned with aXqua {context.get('version', '')} on {made} on the flow field of {context.get('source', 'the model')} (printout at t = {_g(context.get('time', 0), 0)} s); the plan holds for the discharge of that run. Map: {context.get('map', f'survey-map-{kind}.pdf')}. Layers for QGIS and the field tablet: {context.get('gpkg', 'survey-plan.gpkg')}."
+    of_the_run = "the plan places the runoff stations by the volumes of that run" if kind == "soil" else "the plan holds for the discharge of that run"
+    text = f"Planned with aXqua {context.get('version', '')} on {made} on the flow field of {context.get('source', 'the model')} (printout at t = {_g(context.get('time', 0), 0)} s); {of_the_run}. Map: {context.get('map', f'survey-map-{kind}.pdf')}. Layers for QGIS and the field tablet: {context.get('gpkg', 'survey-plan.gpkg')}."
     if sources and level < LEVELS - 1:
         text += " Sources: " + "; ".join(sources) + "."
     sheet.para(text)
@@ -777,7 +796,44 @@ def _sediment(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
     ], level)
 
 
-_WRITERS = {"ground": _ground, "airborne": _airborne, "kayak": _kayak, "boat": _boat, "temperature": _temperature, "sediment": _sediment}
+def _soil(sheet: Sheet, plan: dict, context: dict, level: int) -> None:
+    s, settings = plan.get("summary") or {}, context["settings"]
+    o = settings.soil
+    parts = s.get("parts") or []
+    _facts(sheet, [
+        ("Places", f"{_count(s.get('places', 0), 'place')} in {_count(len(parts), 'part')} of the catchment"),
+        ("Soil moisture", f"{_count(s.get('moisture', 0), 'reading')} (the mean within {_g(s.get('moisture_accuracy', 0))} m³/m³ needs {s.get('moisture_needed', 0)})"),
+        ("Soil cores", f"{_count(s.get('cores', 0), 'core')} of 100 cm³"),
+        ("Infiltration", f"{_count(s.get('tests', 0), 'test')}, {s.get('infiltration_method', '')}"),
+        ("Moisture loggers", _count(s.get("stations", 0), "logger") if s.get("stations") else ""),
+        ("Rain", _count(s.get("gauges", 0), "gauge") if s.get("gauges") else ""),
+        ("Runoff", ", ".join(f"line {line['line']}" + (f" ({_g(100 * line['share'], 0)} % of the runoff)" if line.get("share") is not None else "") for line in s.get("runoff_lines") or [])),
+        ("Erosion", f"two terrain models, {_count(s.get('control_points', 0), 'control point')}; changes from {_g(s['detectable'])} m on" if s.get("detectable") else ""),
+        ("Time", _period(s)),
+        ("Walking", f"{fmt_duration(s.get('walking_minutes', 0))} over {_g(s.get('walk_length', 0) / 1000.0)} km" if s.get("walk_length") else ""),
+    ])
+    if parts:
+        sheet.heading("Parts of the catchment")
+        rows = [[p["label"][:1].upper() + p["label"][1:], f"{_g(100 * p['share'], 0)} %", f"{_g(p['ks'])} mm/h", str(p["places"]), str(p["cores"]), str(p["tests"])] for p in parts]
+        sheet.table(rows, [7.46, 1.8, 2.3, 2.3, 2.3, 2.3], header=["Soil and land cover", "Share", "Ks (table)", "Places", "Cores", "Tests"])
+    _timetable(sheet, "soil", plan, level)
+    _daylight(sheet, plan, context)
+    sheet.heading("Assumptions")
+    sheet.para(f"The mean soil moisture of a catchment of {_g(s.get('extent', 0) / 1000.0)} km across spreads by about {_g(s.get('spread', 0), 3)} m³/m³ (Famiglietti et al. 2008), so {s.get('moisture_needed', 0)} readings give its mean within {_g(o.moisture_accuracy)} m³/m³ at 95 %; every part gets at least {o.min_points}. "
+               f"{s.get('tests_per_part', 0)} tests per part give the geometric mean of Ks within a factor of {_g(o.ks_factor)} for a coefficient of variation of {_g(100 * s.get('ks_cv', 0), 0)} %, and {s.get('cores_per_part', 0)} cores the porosity within {_g(o.porosity_accuracy)} m³/m³ for one of {_g(100 * s.get('bulk_cv', 0), 1)} % in the bulk density (Usowicz and Lipiec 2021). "
+               f"A reading takes {_g(o.moisture_minutes)} min, a core {_g(o.core_minutes)} min, a test {_g(o.infiltration_minutes)} min{f' with {o.rings} rings at a time' if o.rings > 1 else ''}, a logger, a rain gauge and a runoff station {_g(o.station_minutes)}, {_g(o.gauge_minutes)} and {_g(o.outlet_minutes)} min; these times are assumptions. The walk goes straight across the fields at {_g(settings.ground.speed_land)} km/h. {_breaks(settings)}")
+    _warnings(sheet, plan, level)
+    _hints(sheet, [
+        "Calibrate the moisture probe against the gravimetric moisture of the cores of the same places.",
+        "Repeat the moisture readings on several days: the place whose readings stay closest to the mean of all is where the logger belongs (Vachaud et al. 1985).",
+        "Measure Ks in the season of the event: tillage, a crust and the growth of the crop change it within weeks. Wheel tracks and headlands are compacted; survey them as a part of their own where they are large.",
+        "Set up the rain gauge in the open, away from trees and buildings, and keep the moisture loggers and the runoff stations running until a storm has been recorded. The runoff of one storm calibrates the model; the runoff of another storm validates it.",
+        ("Use the same control points and the same reference station in both terrain models. Sheet erosion of millimeters does not show; rills and gullies do." if s.get("detectable") else ""),
+        plan.get("not_yet", ""),
+    ], level)
+
+
+_WRITERS = {"ground": _ground, "airborne": _airborne, "kayak": _kayak, "boat": _boat, "temperature": _temperature, "sediment": _sediment, "soil": _soil}
 
 
 def build(kind: str, plan: dict, context: dict, level: int = 0) -> Sheet:

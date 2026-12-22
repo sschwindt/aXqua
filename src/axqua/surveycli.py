@@ -22,13 +22,13 @@ ACTIONS = ("info", "init", "conditions", "plan", "surface")
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="axqua survey",
-        description="Plan a field survey for the calibration of a case: where to measure by wading, from a drone, a kayak or a boat, with temperature loggers or sediment samples, in which order, and how long it takes. "
+        description="Plan a field survey for the calibration of a case: where to measure by wading, from a drone, a kayak or a boat, with temperature loggers or sediment samples, or the soil, the rain and the runoff of a catchment, in which order, and how long it takes. "
                     "The plan is written to the folder survey-plan of the calibration phase.")
     p.add_argument("action", choices=ACTIONS, help="info: what a plan can rest on; init: create survey-plan.gpkg with the layers access_points, walkable_areas and crossings; conditions: daylight, weather and network coverage; plan: plan the survey; surface: turn the surface velocities of a drone or kayak survey (--field) into calibration points")
     p.add_argument("case", type=Path, help="the case file")
     p.add_argument("--settings", type=Path, default=None, help="a JSON file with the settings of the plan (default: those of the last plan, or the defaults)")
-    p.add_argument("--result", default="", help="the result file of the steady run to plan with (default: the result of the case)")
-    p.add_argument("--kinds", default="", help="the kinds of survey, separated by commas: ground, airborne, kayak, boat, temperature, sediment")
+    p.add_argument("--result", default="", help="the result file to plan with (default: the steady run of the case, or its hydrology run in the hydrology mode)")
+    p.add_argument("--kinds", default="", help="the kinds of survey, separated by commas: ground, airborne, kayak, boat, temperature, sediment, soil")
     p.add_argument("--date", default="", help="the survey day, YYYY-MM-DD")
     p.add_argument("--start", default="", help="the start of the working day, HH:MM")
     p.add_argument("--field", type=Path, default=None, help="surface: the surface velocities, for example the GeoPackage that pXv wrote")
@@ -74,7 +74,10 @@ def _plan_lines(data: dict) -> list[str]:
     for kind, files in data["files"].items():
         plan = data["plans"][kind]
         summary = plan.get("summary") or {}
-        first = {"ground": f"{summary.get('verticals', 0)} verticals", "airborne": f"{summary.get('stations', 0)} hover stations", "kayak": f"{summary.get('floats', 0)} floats", "temperature": f"{summary.get('points', 0)} points", "sediment": f"{summary.get('grain_samples', 0)} places for the grain size, {summary.get('fine_samples', 0)} samples of fine sediment, {summary.get('elevation_points', 0)} elevations"}[kind]
+        first = {"ground": f"{summary.get('verticals', 0)} verticals", "airborne": f"{summary.get('stations', 0)} hover stations", "kayak": f"{summary.get('floats', 0)} floats",
+                 "boat": f"{summary.get('stations', 0)} stations, {summary.get('transects', 0)} transect sections", "temperature": f"{summary.get('points', 0)} points",
+                 "sediment": f"{summary.get('grain_samples', 0)} places for the grain size, {summary.get('fine_samples', 0)} samples of fine sediment, {summary.get('elevation_points', 0)} elevations",
+                 "soil": f"{summary.get('places', 0)} places, {summary.get('tests', 0)} infiltration tests, {summary.get('cores', 0)} soil cores, {summary.get('runoff_stations', 0)} runoff stations"}.get(kind, "")
         lines.append(f"{KIND_TITLES[kind]}: {first}; factsheet {Path(files['factsheet']).name}, map {Path(files['map_pdf']).name}")
         lines += [f"  warning: {text}" for text in plan.get("warnings") or []]
     for entry in data["skipped"].values():
