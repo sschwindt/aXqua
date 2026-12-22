@@ -32,10 +32,10 @@ log = logging.getLogger("axqua.solvers.telemac.backend")
 #: Which ``.cas`` each 3D variant runs, and what its result is called. Kept here rather
 #: than re-derived, because ``spec.py`` already names the same three files and the two
 #: must not drift.
-#: What a case in hydrology mode does not run: a steady state, the unsteady and 3D runs that start from one, the studies that compare steady runs and the calibration that perturbs one. A file left from when the case was a river case (``steady2d.cas``, ``r2d.slf``, ``unsteady2d.cas``) would otherwise run a model that is no longer the case.
+#: What a case in hydrology mode does not run: a steady state, the unsteady and 3D runs that start from one, the vertical study that compares 3D runs and the calibration that perturbs a steady run. A file left from when the case was a river case (``steady2d.cas``, ``r2d.slf``, ``unsteady2d.cas``) would otherwise run a model that is no longer the case. The mesh study runs the hydrology run on every mesh instead (:mod:`axqua.hydrology.convergence`, since 2026-12-22).
 _NOT_IN_HYDROLOGY_MODE = frozenset({
     Capability.STEADY2D, Capability.UNSTEADY2D, Capability.UNSTEADY3D, Capability.STEADY3D,
-    Capability.MESH_CONVERGENCE, Capability.VERTICAL_CONVERGENCE, Capability.CALIBRATION})
+    Capability.VERTICAL_CONVERGENCE, Capability.CALIBRATION})
 
 
 def _refuse_in_hydrology_mode(cfg, capability) -> None:
@@ -447,6 +447,11 @@ class TelemacBackend(BaseBackend):
         from axqua.convergence import ratio_levels, run_mesh_convergence
         from axqua.workflow import prepare_steady_inputs
 
+        if getattr(cfg, "hydrology_mode", False):
+            return self._catchment_convergence(
+                cfg, ctx=ctx, refinement_ratio=refinement_ratio, tolerance=tolerance,
+                n_coarser=n_coarser, n_finer=n_finer, max_extra_levels=max_extra_levels,
+                auto_extend=auto_extend, ncsize=ncsize)
         q = prepare_steady_inputs(cfg, discharge, prewet_depth=initial_depth)
         levels = ratio_levels(cfg, ratio=refinement_ratio, n_coarser=n_coarser,
                               n_finer=n_finer)
@@ -464,6 +469,24 @@ class TelemacBackend(BaseBackend):
             ctx.progress(levels_done=len(report.levels), levels_total=len(report.levels),
                          converged=bool(getattr(report, "converged", False)))
         _write_study_report(report, base, "mesh-convergence", ctx, readme=True)
+        return report
+
+    def _catchment_convergence(self, cfg, *, ctx: Any = None, **options):
+        """The mesh study of a case in the hydrology mode: the hydrology run on every mesh, compared on the runoff through the outflow lines and the highest depth on the runoff paths (:mod:`axqua.hydrology.convergence`)."""
+        from axqua.hydrology import convergence
+
+        base = Path(cfg.postprocessing_dir) / "mesh-convergence"
+        report = convergence.run_study(cfg, ctx=ctx, base_dir=base,
+                                       ask=(ctx.ask if ctx is not None else None),
+                                       on_level=_level_progress(ctx), **options)
+        if ctx is not None:
+            ctx.progress(levels_done=len(report.levels), levels_total=len(report.levels),
+                         converged=bool(getattr(report, "converged", False)))
+        _write_study_report(report, base, "mesh-convergence", ctx)
+        try:
+            convergence.write_readme(base, report)
+        except OSError as exc:
+            log.warning("could not write the README of the study: %s", exc)
         return report
 
     def _vertical_convergence(self, cfg, *, ctx: Any = None,

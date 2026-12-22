@@ -453,9 +453,9 @@ def test_a_hydrology_case_builds_without_a_discharge_or_a_centerline(tmp_path):
     status = spec.SPEC.status(cfg)
     hydrology = status.capability(Capability.HYDROLOGY)
     assert hydrology.configured and hydrology.built and not hydrology.run
-    # a catchment has no steady simulation and no steady mesh study
+    # a catchment has no steady simulation; its mesh study runs the hydrology run on every mesh (since 2026-12-22)
     assert not status.capability(Capability.STEADY2D).configured
-    assert not status.capability(Capability.MESH_CONVERGENCE).configured
+    assert status.capability(Capability.MESH_CONVERGENCE).configured
     # its inflow lines follow their hydrograph in the hydrology run, and HydroBayesCal has no steady run to perturb
     from types import SimpleNamespace
 

@@ -310,6 +310,8 @@ class ConvergenceReport:
     verdict_basis: str = "rel_change"       # "gci" | "rel_change"
     #: the setting that makes the runs longer, for the advice on runs that ended early
     length_setting: str = "hydrodynamics.duration"
+    #: The quantities whose values belong to the liquid lines of the model and not to the points (a study of a catchment compares the runoff through each outflow line): quantity -> a label per value
+    lines: dict[str, list[str]] = field(default_factory=dict)
 
     @property
     def unsettled(self) -> list[LevelResult]:
@@ -650,9 +652,15 @@ def _points_sheet(wb, report, *, head_fill, head_font, border) -> None:
     from openpyxl.styles import Alignment
 
     lv = report.levels
+    lines = getattr(report, "lines", {}) or {}
+    at_points = [q for q in report.quantities if q not in lines]
+    if any(q in lines for q in report.quantities):
+        _lines_sheet(wb, report, head_fill=head_fill, head_font=head_font, border=border)
+    if not at_points:
+        return
     ws = wb.create_sheet("values at the points")
     head = ["point", "x [m]", "y [m]"]
-    for q in report.quantities:
+    for q in at_points:
         head += [f"{q} [{_unit(q)}] {x.label}" for x in lv]
         if len(lv) > 1:
             head.append(f"{q}: change of the finest [%]")
@@ -664,7 +672,7 @@ def _points_sheet(wb, report, *, head_fill, head_font, border) -> None:
     probes = np.asarray(report.probes, dtype=float)
     for i in range(len(probes)):
         values = [i + 1, float(probes[i, 0]), float(probes[i, 1])]
-        for q in report.quantities:
+        for q in at_points:
             column = [float(x.qoi[q][i]) for x in lv]
             values += column
             if len(lv) > 1:
@@ -685,8 +693,50 @@ def _points_sheet(wb, report, *, head_fill, head_font, border) -> None:
     ws.freeze_panes = "D2"
 
 
+def _lines_sheet(wb, report, *, head_fill, head_font, border) -> None:
+    """A sheet with every quantity of the liquid lines (:attr:`ConvergenceReport.lines`) at every line on every mesh."""
+    from openpyxl.styles import Alignment
+
+    lv = report.levels
+    ws = wb.create_sheet("values at the lines")
+    quantities = [q for q in report.quantities if q in report.lines]
+    labels = report.lines[quantities[0]]
+    head = ["line"]
+    for q in quantities:
+        head += [f"{q} [{_unit(q)}] {x.label}" for x in lv]
+        if len(lv) > 1:
+            head.append(f"{q}: change of the finest [%]")
+    ws.append(head)
+    for c in range(1, len(head) + 1):
+        cell = ws.cell(row=1, column=c)
+        cell.fill, cell.font, cell.border = head_fill, head_font, border
+        cell.alignment = Alignment(wrap_text=True, horizontal="center")
+    for i, label in enumerate(labels):
+        values: list = [label]
+        for q in quantities:
+            column = [float(x.qoi[q][i]) for x in lv]
+            values += column
+            if len(lv) > 1:
+                prev, last = column[-2], column[-1]
+                values.append(100.0 * (last - prev) / last if last else float("nan"))
+        ws.append(values)
+        for c, value in enumerate(values, start=1):
+            cell = ws.cell(row=ws.max_row, column=c)
+            cell.border = border
+            if c > 1 and isinstance(value, float):
+                cell.number_format = "0.000"
+    ws.column_dimensions["A"].width = 22
+    ws.row_dimensions[1].height = 45
+    ws.freeze_panes = "B2"
+
+
+#: The unit of each quantity a study compares.
+UNITS = {"WATER DEPTH": "m", "SCALAR VELOCITY": "m/s", "RUNOFF VOLUME": "m3",
+         "PEAK DISCHARGE": "m3/s", "HIGHEST DEPTH": "m"}
+
+
 def _unit(quantity: str) -> str:
-    return {"WATER DEPTH": "m", "SCALAR VELOCITY": "m/s"}.get(quantity.upper(), "-")
+    return UNITS.get(quantity.upper(), "-")
 
 
 #: An ordinal blue ramp, light (coarse) to dark (fine), for the meshes of a study; a
@@ -734,16 +784,22 @@ def plot_report(report, path, *, size_name: str = "cell size [m]") -> Path:
             for side in ("left", "bottom"):
                 ax.spines[side].set_color(muted)
             ax.tick_params(colors=muted, labelsize=9)
+        names = (getattr(report, "lines", {}) or {}).get(q)
+        where = "line" if names else "point"
+        places = np.arange(1, len(names) + 1) if names else points
         for k, x in enumerate(lv):
-            a.plot(points, x.qoi[q], linestyle="none",
+            a.plot(places, x.qoi[q], linestyle="none",
                    marker=_MESH_MARKERS[k % len(_MESH_MARKERS)], markersize=6,
                    markerfacecolor=colors[k], markeredgecolor="#fcfcfb",
                    markeredgewidth=0.8, label=x.label)
-        a.set_xlabel("measurement point", color=muted)
+        a.set_xlabel("outflow line" if names else "measurement point", color=muted)
         a.set_ylabel(f"{q.lower()} [{unit}]", color=muted)
-        a.set_xticks(points)
-        a.set_xlim(0.3, len(points) + 0.7)
-        a.set_title(f"{q.capitalize()} at each point", loc="left", color=ink,
+        if names:
+            a.set_xticks(places, names, fontsize=8)
+        else:
+            a.set_xticks(points)
+        a.set_xlim(0.3, len(places) + 0.7)
+        a.set_title(f"{q.capitalize()} at each {where}", loc="left", color=ink,
                     fontsize=11)
         if row == 0:
             a.legend(frameon=False, fontsize=9, ncol=min(n, 4), loc="upper left",
@@ -757,8 +813,8 @@ def plot_report(report, path, *, size_name: str = "cell size [m]") -> Path:
                    markeredgewidth=1.5, zorder=2)
         b.invert_xaxis()
         b.set_xlabel(f"{size_name} (finer to the right)", color=muted)
-        b.set_ylabel(f"mean over the points [{unit}]", color=muted)
-        b.set_title("Mean over the points", loc="left", color=ink, fontsize=11)
+        b.set_ylabel(f"mean over the {where}s [{unit}]", color=muted)
+        b.set_title(f"Mean over the {where}s", loc="left", color=ink, fontsize=11)
         span = means.max() - means.min()
         pad = max(span * 0.6, abs(means.mean()) * 0.05)
         b.set_ylim(means.min() - pad, means.max() + pad)
@@ -779,7 +835,7 @@ def plot_report(report, path, *, size_name: str = "cell size [m]") -> Path:
                    color=ink)
             c.set_xticks(range(changes.size), labels, fontsize=8)
             c.set_ylim(0, max(changes.max(), tol) * 1.35)
-        c.set_ylabel("change at the points [%]", color=muted)
+        c.set_ylabel(f"change at the {where}s [%]", color=muted)
         c.set_title("Change per refinement", loc="left", color=ink, fontsize=11)
     verdict = "converged" if report.converged else "not converged"
     case = f"{report.case}: " if getattr(report, "case", "") else ""
@@ -1764,7 +1820,7 @@ def run_mesh_convergence(cfg: Config, *, discharge: float, levels=None,
                          ask=None, on_level=None, result_name: str | None = None,
                          check_validity: bool = True,
                          run_length: tuple[str, float | None] | None = None,
-                         balance=None) -> ConvergenceReport:
+                         balance=None, load_level=None) -> ConvergenceReport:
     """Run the convergence study and return the :class:`ConvergenceReport`.
 
     *on_level(done, total, label)* is called before the first mesh and after every
@@ -1805,7 +1861,7 @@ def run_mesh_convergence(cfg: Config, *, discharge: float, levels=None,
     of a level, and whether the checks of the TELEMAC turbulence and roughness
     closure (:mod:`axqua.mesh_validity`) apply to its levels at all. *run_length* names
     the setting with the simulated time of its runs, and that time; *balance(folder)*
-    reads the share of :func:`storing_share` and the end time from a finished run.
+    reads the share of :func:`storing_share` and the end time from a finished run. *load_level(label, folder)* rebuilds a completed level of a study that compares other quantities than the river study (:mod:`axqua.hydrology.convergence`), None to run it again.
 
     **Runs that ended early**: where the reach still filled or drained at the end of a
     run (:data:`SETTLED_SHARE`), the study is not converged, no finer mesh is started,
@@ -1874,7 +1930,9 @@ def run_mesh_convergence(cfg: Config, *, discharge: float, levels=None,
     _report_level(levels[0][0] if levels else "")
     for label, ch, fp in levels:
         res = None
-        if label in reuse:
+        if label in reuse and load_level is not None:
+            res = load_level(label, reuse[label])
+        elif label in reuse:
             res = _load_completed_level(cfg, reuse[label], label, probes, quantities,
                                         ks=ks_channel, pinned_model=pinned,
                                         result_name=result_name,

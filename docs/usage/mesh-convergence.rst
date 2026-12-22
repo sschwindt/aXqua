@@ -83,6 +83,10 @@ The following options can be changed:
 
 **Lower limit of the cell size.** A mesh cannot be refined without limit. When the cells become smaller than the roughness length :math:`k_s` of the bed, the mesh starts to resolve individual roughness elements whose effect is already contained in the roughness coefficient. The report marks such meshes.
 
+.. _mesh-study-catchment:
+
+**A catchment in the hydrology mode.** A storm has no steady state, so a case in the :ref:`hydrology mode <help-hydrology>` runs its hydrology run on every mesh instead: the same rain, soil and run length, without pre-wetting. The meshes are compared on three quantities: the runoff volume through each outflow line of the liquid-boundary layer over the whole run, the peak discharge through each outflow line at the listing printouts (every minute of simulated time on every mesh), and the highest water depth over all printouts at 20 points on the runoff paths of the case's own hydrology run (nodes where the water was at least 2 cm deep at some time), at least 15 mesh nodes from a liquid line. The study therefore needs the hydrology run of the case first. TELEMAC numbers its boundaries from the south-westernmost node of the outline, which may lie on another stretch of it on another mesh, so each boundary of a mesh counts for the outflow line of the layer nearest to it. The workbook lists the runoff of each line on the sheet *values at the lines*. The turbulence model, the roughness length and the share of water that still fills the reach play no role for a catchment. The mesh of the hydrology mode is isotropic, and the study scales all of its edge lengths, including the ``Max Edge Length (m)`` of the mesh zones, by the refinement ratio.
+
 .. _mesh-study-run:
 
 Run mesh convergence study

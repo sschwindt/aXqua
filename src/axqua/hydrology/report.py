@@ -400,6 +400,24 @@ def sediment_budget(sediment: dict) -> dict:
                         for name, item in classes.items()}}
 
 
+def highest_depth(path) -> np.ndarray | None:
+    """The highest water depth of every node over all printouts of a result, or None where it cannot be read: where the runoff of a storm went, which its last printout no longer shows."""
+    from axqua.core.selafin import SelafinFile
+
+    try:
+        slf = SelafinFile(Path(path))
+        names = {name.upper(): name for name in slf.var_names}
+        if "WATER DEPTH" not in names:
+            return None
+        top = None
+        for i in range(slf.n_frames):
+            depth = np.nan_to_num(np.asarray(slf.frame(i, [names["WATER DEPTH"]])[names["WATER DEPTH"]], dtype=float))
+            top = depth if top is None else np.maximum(top, depth)
+        return top
+    except (OSError, ValueError, KeyError, IndexError):
+        return None
+
+
 def boundary_volumes(cfg, sortie) -> list[dict]:
     """The volume through each liquid boundary over the run [m3], positive entering, with its kind and outlet from ``liquid-boundaries.json`` of the build: what a river brings in at its inflow line and takes out at its own outflow line, and what leaves over the other outflow lines."""
     t = np.concatenate([[0.0], np.asarray(sortie.time, dtype=float)])

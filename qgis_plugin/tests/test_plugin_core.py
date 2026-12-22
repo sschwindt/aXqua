@@ -30,7 +30,7 @@ PLUGIN_ROOT = Path(__file__).resolve().parents[1]
 # share the name ``axqua`` and only one of them can own it in a pytest process.
 from axqua_plugin.core import job_model, project as project_io  # noqa: E402
 from axqua_plugin.core import runner_client  # noqa: E402
-from axqua_plugin.gui.capability_tabs import CaseView  # noqa: E402
+from axqua_plugin.gui.capability_tabs import NOT_IN_HYDROLOGY_MODE, CaseView  # noqa: E402
 
 
 # ------------------------------------------------------------------ metadata
@@ -595,21 +595,23 @@ def test_a_capability_with_no_job_kind_is_disabled_rather_than_dead():
 
 
 def test_a_hydrology_case_says_why_it_offers_no_steady_run_and_no_calibration():
-    """In hydrology mode the steady run, the unsteady runs, the 3D runs, both studies and the calibration are not configured, whatever the case file holds. "Add the relevant block" was the wrong advice: the block may well be there."""
+    """In hydrology mode the steady run, the unsteady runs, the 3D runs, the vertical study and the calibration are not configured, whatever the case file holds. "Add the relevant block" was the wrong advice: the block may well be there. The mesh study runs the hydrology run on every mesh since 2026-12-22, so it has no reason of the mode."""
     def payload(hydrology):
         return {"solvers": [{"solver": "telemac", "enabled": True, "capabilities": [
             {"capability": "hydrology", "implemented": "yes", "configured": hydrology},
             {"capability": "calibration", "implemented": "yes", "configured": False},
             {"capability": "unsteady2d", "implemented": "yes", "configured": False},
+            {"capability": "vertical_convergence", "implemented": "yes", "configured": False},
             {"capability": "mesh_convergence", "implemented": "yes",
              "configured": False}]}]}
 
     telemac = CaseView.from_payload(payload(True)).solver("telemac")
     assert "not yet available" in telemac.capability("calibration").reason
     assert "hydrology run" in telemac.capability("unsteady2d").reason
-    assert "steady simulations" in telemac.capability("mesh_convergence").reason
-    for name in ("calibration", "unsteady2d", "mesh_convergence"):
+    assert "steady 2D result" in telemac.capability("vertical_convergence").reason
+    for name in ("calibration", "unsteady2d", "vertical_convergence"):
         assert "relevant block" not in telemac.capability(name).reason
+    assert "mesh_convergence" not in NOT_IN_HYDROLOGY_MODE
     river = CaseView.from_payload(payload(False)).solver("telemac")
     assert "relevant block" in river.capability("mesh_convergence").reason
     # a river case is told where the two things a calibration needs are entered (trial of 2026-12-19)

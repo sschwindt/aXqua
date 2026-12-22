@@ -184,33 +184,10 @@ def strata(cfg, flow: FlowField, settings: SurveySettings, area: np.ndarray) -> 
 
 
 def outflow_lines(cfg, flow: FlowField) -> list[dict]:
-    """The liquid lines of the outline in TELEMAC's numbering, read from the ``.cli`` of the build: ``[{"index", "kind", "nodes"}]``. Lines on the outline of an island are not numbered here."""
-    from axqua.solvers.telemac.boundary import _front2_runs, row_kind
+    """The liquid lines of the outline in TELEMAC's numbering, read from the ``.cli`` of the build: ``[{"index", "kind", "nodes"}]`` (:func:`axqua.solvers.telemac.boundary.numbered_lines`)."""
+    from axqua.solvers.telemac.boundary import numbered_lines
 
-    cli = Path(cfg.model_path(cfg.boundary_cli))
-    if not cli.is_file():
-        return []
-    rows = []
-    for line in cli.read_text().splitlines():
-        tokens = line.partition("#")[0].split()
-        if len(tokens) >= 12:
-            rows.append((int(float(tokens[11])) - 1, row_kind(line)))
-    if not rows:
-        return []
-    edges = {(int(min(a, b)), int(max(a, b))) for a, b in flow.outline_edges()}
-    end = len(rows)
-    for k in range(1, len(rows)):                     # the outer loop comes first; an island begins where the walk jumps
-        a, b = rows[k - 1][0], rows[k][0]
-        if (min(a, b), max(a, b)) not in edges:
-            end = k
-            break
-    nodes = [n for n, _ in rows[:end]]
-    kinds = [kind for _, kind in rows[:end]]
-    out = []
-    for kind, members in _front2_runs(nodes, kinds, flow.x, flow.y):
-        if kind in ("inflow", "outflow"):
-            out.append({"index": len(out) + 1, "kind": kind, "nodes": list(members)})
-    return out
+    return numbered_lines(cfg.model_path(cfg.boundary_cli), flow.x, flow.y, flow.outline_edges())
 
 
 def outlet_volumes(cfg) -> dict[int, dict]:
@@ -231,21 +208,10 @@ def outlet_volumes(cfg) -> dict[int, dict]:
 
 
 def highest_depth(path) -> np.ndarray | None:
-    """The highest water depth of every node over all printouts of a result, or None where it cannot be read."""
-    from axqua.core.selafin import SelafinFile
+    """The highest water depth of every node over all printouts of a result (:func:`axqua.hydrology.report.highest_depth`)."""
+    from axqua.hydrology.report import highest_depth as highest
 
-    try:
-        slf = SelafinFile(Path(path))
-        names = {name.upper(): name for name in slf.var_names}
-        if "WATER DEPTH" not in names:
-            return None
-        top = None
-        for i in range(slf.n_frames):
-            depth = np.nan_to_num(np.asarray(slf.frame(i, [names["WATER DEPTH"]])[names["WATER DEPTH"]], dtype=float))
-            top = depth if top is None else np.maximum(top, depth)
-        return top
-    except (OSError, ValueError, KeyError, IndexError):
-        return None
+    return highest(path)
 
 
 def _polygons(flow: FlowField, index: np.ndarray, part: int, tolerance: float):

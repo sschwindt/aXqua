@@ -157,9 +157,6 @@ NOT_IN_HYDROLOGY_MODE = {
                  "mode does not have."),
     "vertical_convergence": ("TELEMAC-3D starts from a steady 2D result, which a case in "
                              "hydrology mode does not have."),
-    "mesh_convergence": ("The mesh convergence study compares steady simulations, which a "
-                         "case in hydrology mode does not have. The documentation, section "
-                         "Hydrology, describes how to check its mesh instead."),
     "calibration": ("The calibration is not yet available for a case in hydrology mode. "
                     "The documentation, section Hydrology, describes how to compare its "
                     "hydrograph with a measured one."),

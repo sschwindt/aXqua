@@ -252,8 +252,9 @@ SPEC = BackendSpec(
         ),
         Capability.MESH_CONVERGENCE: CapabilitySpec(
             support=Support.SUPPORTED,
-            # the study compares steady flux-balanced runs; a catchment has none
-            configured=lambda cfg: not _hydrology(cfg),
+            # a river case compares steady runs, a catchment its hydrology runs
+            # (axqua.hydrology.convergence); always available
+            configured=lambda cfg: True,
             built=lambda cfg: (Path(cfg.postprocessing_dir) / "mesh-convergence").is_dir(),
             run=lambda cfg: any((Path(cfg.postprocessing_dir) / "mesh-convergence")
                                 .glob("mesh-convergence.*")),

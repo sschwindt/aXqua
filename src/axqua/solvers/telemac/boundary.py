@@ -925,6 +925,32 @@ def write_cli(cfg: Config, mesh: Mesh) -> tuple[Path, list[LiquidBoundary]]:
     return path, liquids
 
 
+def numbered_lines(cli: str | Path, x, y, outline_edges) -> list[dict]:
+    """The liquid lines of the outline of a built model in TELEMAC's numbering, read from its ``.cli``: ``[{"index", "kind", "nodes"}]``, with *x*, *y* the node coordinates and *outline_edges* the node pairs of the outline. Lines on the outline of an island are not numbered here: the outer loop comes first in the file, and an island begins where the walk jumps."""
+    cli = Path(cli)
+    if not cli.is_file():
+        return []
+    rows = []
+    for line in cli.read_text().splitlines():
+        tokens = line.partition("#")[0].split()
+        if len(tokens) >= 12:
+            rows.append((int(float(tokens[11])) - 1, row_kind(line)))
+    if not rows:
+        return []
+    edges = {(int(min(a, b)), int(max(a, b))) for a, b in outline_edges}
+    end = len(rows)
+    for k in range(1, len(rows)):
+        a, b = rows[k - 1][0], rows[k][0]
+        if (min(a, b), max(a, b)) not in edges:
+            end = k
+            break
+    out = []
+    for kind, members in _front2_runs([n for n, _ in rows[:end]], [kind for _, kind in rows[:end]], x, y):
+        if kind in ("inflow", "outflow"):
+            out.append({"index": len(out) + 1, "kind": kind, "nodes": list(members)})
+    return out
+
+
 def row_kind(line: str) -> str:
     """``"wall"``, ``"inflow"`` or ``"outflow"`` for a row of a ``.cli``.
 
