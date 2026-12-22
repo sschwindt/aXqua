@@ -27,6 +27,7 @@ import pytest
 
 from axqua.hydrology import greenampt as ga
 from axqua.hydrology import rainfall, soil, weather
+from axqua.solvers.telemac import greenampt as ga_routine
 
 MM_H = 1.0 / 3.6e6
 
@@ -438,6 +439,17 @@ def test_a_hydrology_case_builds_without_a_discharge_or_a_centerline(tmp_path):
     routine = (model / "user_fortran" / "runoff_greenampt.f").read_text()
     assert max(len(line) for line in routine.splitlines()) <= 72
     assert "SUBROUTINE RUNOFF_GREENAMPT" in routine and "HMP_KRN = 1" in routine
+    # the routine reads the soil from the geometry, so the four private arrays are results
+    for name in ("KS", "GA SUCTION A", "GA DELTA THETA", "SOIL ZONE"):
+        assert f"'{name:<16}'" in routine, name
+    names = cas.split("NAMES OF PRIVATE VARIABLES :")[1].split("\n")[0:6]
+    for name in ("INFILTRATED", "OUTFLOW", "OUTFLOW VOLUME", "PEAK OUTFLOW"):
+        assert any(f"'{name:<16}" in line for line in names), name
+    # the discharge of a liquid line goes onto its boundary nodes, as TELEMAC's balance has it
+    assert "PRIVE%ADR(2)%P%R(HMP_N)=FLUX_BOUNDARIES(HMP_J)" in routine
+    # one soil zone: one Ks factor and one initial water content that HydroBayesCal rewrites
+    assert "HMP_KSF1 = 1.D0" in routine and "HMP_THI1 = 0.15D0" in routine
+    assert ga_routine.calibration_names({1: None}) == ["f.HMP_KSF1", "f.HMP_THI1"]
     # the outflow line prescribes its level from the Z(Q) curve, the rest is wall
     codes = [line.split()[:3] for line in (model / "boundaries.cli").read_text()
              .splitlines()]
@@ -446,8 +458,8 @@ def test_a_hydrology_case_builds_without_a_discharge_or_a_centerline(tmp_path):
     curves = (model / "outlet-rating.txt").read_text().splitlines()
     assert "Q(1) Z(1)" in curves
     geometry = SelafinFile(model / "geometry.slf")
-    assert {"KS", "GA SUCTION A", "GA DELTA THETA", "INFILTRATED"} <= set(
-        geometry.var_names)
+    assert {"KS", "GA SUCTION A", "GA DELTA THETA", "SOIL ZONE"} <= set(geometry.var_names)
+    assert np.allclose(geometry.frame(0)["SOIL ZONE"], 1.0)
     ks = geometry.frame(0)["KS"]
     assert np.allclose(ks, 10.9)                         # sandy loam, mm/h
     status = spec.SPEC.status(cfg)

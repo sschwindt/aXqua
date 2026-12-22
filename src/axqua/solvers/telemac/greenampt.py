@@ -3,11 +3,13 @@
 TELEMAC-2D v9.1.1 calls ``RUNOFF_GREENAMPT`` from ``prosou.f`` when ``RAINFALL-RUNOFF MODEL : 3`` and ``RAIN OR EVAPORATION : YES``. A routine of that name in the ``FORTRAN FILE`` folder replaces the shipped one, which is how this module brings in what TELEMAC lacks (see :mod:`axqua.hydrology.greenampt` for the physics and the papers):
 
 * the infiltration kernel of de Vos et al. (2024): Sadeghi's explicit solution with Chu's ponding for unsteady rain, ponded water infiltrating after the rain, and ponding by run-on as aXqua's extension; or the exact capacity on the infiltrated depth, or TELEMAC's own equations for comparison;
-* ``Ks`` and ``a = psi (theta_s - theta_i)`` per node, read by TELEMAC from the geometry as private variables (only ``Ks`` is spatial in the shipped routine);
+* ``Ks`` and ``a = psi (theta_s - theta_i)`` per node, read by the routine from the geometry with TELEMAC's ``FIND_VARIABLE`` (only ``Ks`` is spatial in the shipped routine), and per soil zone two values a calibration can change (:func:`calibration_names`);
 * a hyetograph and an evaporation series from ``FORMATTED DATA FILE 1`` (``forcing.txt``), where the shipped routine knows one constant rate;
 * evaporation of the surface water left after infiltration (the shipped routine stops on negative rain).
 
 The routine computes each step from the state at the start of the step and commits it when the next step begins, because ``PROSOU`` runs once per sub-iteration of a step (``NUMBER OF SUB-ITERATIONS FOR NON-LINEARITIES``): updating the state on every call would count the infiltration of a step several times. At every listing printout it writes the volumes of rain, infiltration and evaporation so far as one line ``AXQUA HYDROLOGY t rain infiltrated evaporated`` [s, m3], which the report of the run reads (:mod:`axqua.hydrology.report`).
+
+TELEMAC-2D names and prints four private arrays only (``NAMES OF PRIVATE VARIABLES``, letters N, O, R and Z), so the soil is not read through them: all four are results. The infiltrated depth, and at the nodes of every liquid line the discharge through it, the volume so far and the largest discharge so far, from TELEMAC's own ``FLUX_BOUNDARIES`` (the ``FLUX BOUNDARY`` of the listing, summed over the processors, positive where water leaves). Every subdomain knows the liquid line of its boundary nodes, so a result merged from a parallel run holds the same value at every node of a line. They are one time step behind: ``PROSOU`` runs before ``BILAN`` computes the fluxes of the step.
 
 The per-node update is line for line the one of :func:`axqua.hydrology.greenampt.step`; the tests compare a TELEMAC run on a closed flat basin with that reference.
 """
@@ -23,13 +25,28 @@ from axqua.solvers.telemac.fortran import FIXED_FORM_LIMIT, _dbl
 
 log = logging.getLogger("axqua")
 
-#: The private variables, in the order of TELEMAC's private arrays: name and unit, 16 characters each. The first three are read from the geometry, the fourth is written by the routine. TELEMAC matches the first 16 characters (fonstr.f).
-PRIVATE_VARIABLES = (
+#: The soil of a node in the geometry, which the routine reads with ``FIND_VARIABLE`` as TELEMAC reads its private variables (16 characters of the name): name and unit. ``SOIL ZONE`` is the zone of the soil table, on which the calibration values of a zone act.
+SOIL_VARIABLES = (
     ("KS", "MM/H"),
     ("GA SUCTION A", "M"),
     ("GA DELTA THETA", ""),
-    ("INFILTRATED", "M"),
+    ("SOIL ZONE", ""),
 )
+
+#: The private variables, in the order of TELEMAC's private arrays: name and unit, 16 characters each, all written by the routine. The last three hold values at the nodes of the liquid lines and zero elsewhere.
+PRIVATE_VARIABLES = (
+    ("INFILTRATED", "M"),
+    ("OUTFLOW", "M3/S"),
+    ("OUTFLOW VOLUME", "M3"),
+    ("PEAK OUTFLOW", "M3/S"),
+)
+
+#: The results of the liquid lines, as HydroBayesCal is told their names (:func:`axqua.calibration.emit_hbc_config`).
+LINE_RESULTS = tuple(name for name, _ in PRIVATE_VARIABLES[1:])
+
+#: Prefixes of the calibration values per soil zone in the routine: a factor on Ks and the initial water content. HydroBayesCal rewrites the line ``HMP_KSF<zone> = ...`` for the parameter ``f.HMP_KSF<zone>``.
+KS_FACTOR = "HMP_KSF"
+INITIAL_WATER = "HMP_THI"
 
 #: Graphic printout letters of the four private arrays in TELEMAC-2D.
 PRIVATE_LETTERS = ("N", "O", "R", "Z")
@@ -42,6 +59,23 @@ def private_name(index: int) -> str:
     """The 32-character name of private variable *index* (0-based)."""
     name, unit = PRIVATE_VARIABLES[index]
     return f"{name:<16}{unit:<16}"
+
+
+def calibration_names(zones) -> list[str]:
+    """The ``f.`` parameters of the routine for the soil zones *zones* (a dict id -> :class:`axqua.hydrology.soil.ZoneSoil`): per zone a factor on Ks and the initial water content."""
+    out = []
+    for zone_id in sorted(zones):
+        out += [f"f.{KS_FACTOR}{zone_id}", f"f.{INITIAL_WATER}{zone_id}"]
+    return out
+
+
+def _zones(cfg: Config) -> dict:
+    """The soil zones of the case, or none where nothing infiltrates."""
+    from axqua.hydrology import soil
+
+    if cfg.hydrology.infiltration == "none":
+        return {}
+    return soil.case_zones(cfg)
 
 
 def write_runoff_routine(cfg: Config) -> Path:
@@ -86,8 +120,9 @@ def write_runoff_routine(cfg: Config) -> Path:
     body.append("     &  RAIN_HDUR,FILES,FO2,NPOIN,MESH,RFM,FCAPA)")
     stmt("USE BIEF")
     stmt("USE DECLARATIONS_TELEMAC2D, ONLY: DT,LT,AT,HN,ENTET,T2DFO1,")
-    cont("PRIVE,VOLU2D")
+    cont("PRIVE,VOLU2D,T2DGEO,NUMLIQ,NFRLIQ,FLUX_BOUNDARIES")
     stmt("USE INTERFACE_PARALLEL, ONLY : P_SUM")
+    stmt("USE MOD_FIND_VARIABLE")
     stmt("USE DECLARATIONS_SPECIAL")
     stmt("IMPLICIT NONE")
     stmt("INTEGER         , INTENT(IN)    :: NPOIN,FO2")
@@ -115,14 +150,28 @@ def write_runoff_routine(cfg: Config) -> Path:
     stmt("DOUBLE PRECISION, ALLOCATABLE, SAVE :: HMP_TP0(:),HMP_TP1(:)")
     stmt("DOUBLE PRECISION, ALLOCATABLE, SAVE :: HMP_FP0(:),HMP_FP1(:)")
     stmt("LOGICAL, ALLOCATABLE, SAVE :: HMP_PD0(:),HMP_PD1(:)")
+    stmt("DOUBLE PRECISION, ALLOCATABLE, SAVE :: HMP_KN(:),HMP_AN(:)")
+    stmt("DOUBLE PRECISION, ALLOCATABLE, SAVE :: HMP_DN(:),HMP_ZN(:)")
+    stmt("DOUBLE PRECISION, ALLOCATABLE, SAVE :: HMP_QV(:),HMP_QP(:)")
+    stmt("DOUBLE PRECISION, SAVE :: HMP_DTO = 0.D0")
     stmt("LOGICAL, SAVE :: HMP_DEJA = .FALSE.")
     stmt("INTEGER, SAVE :: HMP_LT = -1, HMP_LTP = -1, HMP_IX = 1")
     stmt("INTEGER, SAVE :: HMP_NT = 0")
     stmt("DOUBLE PRECISION, SAVE :: HMP_P0 = 0.D0, HMP_P1 = 0.D0")
-    stmt("INTEGER HMP_I,HMP_UL")
+    stmt("INTEGER HMP_I,HMP_UL,HMP_J,HMP_K,HMP_N,HMP_IE")
+    stmt("DOUBLE PRECISION HMP_BID")
     stmt("DOUBLE PRECISION HMP_TM,HMP_RI,HMP_RE,HMP_KS,HMP_A,HMP_DTH")
     stmt("DOUBLE PRECISION HMP_H0,HMP_SUP,HMP_INF,HMP_CAP,HMP_EVA,HMP_F")
     stmt("DOUBLE PRECISION HMP_TGA,HMP_C1,HMP_VR,HMP_VI,HMP_VE,HMP_AR")
+    zones = _zones(cfg)
+    ids = sorted(zones)
+    if ids:
+        stmt(f"INTEGER, PARAMETER :: HMP_NZ = {len(ids)}")
+        stmt("DOUBLE PRECISION, SAVE :: HMP_ZI(HMP_NZ),HMP_PS(HMP_NZ)")
+        stmt("DOUBLE PRECISION, SAVE :: HMP_TS(HMP_NZ),HMP_TB(HMP_NZ)")
+        stmt("DOUBLE PRECISION, SAVE :: HMP_KF(HMP_NZ),HMP_TI(HMP_NZ)")
+        for zone_id in ids:
+            stmt(f"DOUBLE PRECISION {KS_FACTOR}{zone_id},{INITIAL_WATER}{zone_id}")
     comment()
     comment("first call: read the forcing table, allocate the state")
     stmt("IF(.NOT.HMP_DEJA) THEN")
@@ -154,15 +203,68 @@ def write_runoff_routine(cfg: Config) -> Path:
     stmt("  HMP_FP1=0.D0")
     stmt("  HMP_PD0=.FALSE.")
     stmt("  HMP_PD1=.FALSE.")
+    stmt("  ALLOCATE(HMP_KN(NPOIN),HMP_AN(NPOIN),HMP_DN(NPOIN))")
+    stmt("  ALLOCATE(HMP_ZN(NPOIN))")
+    stmt("  ALLOCATE(HMP_QV(MAX(NFRLIQ,1)),HMP_QP(MAX(NFRLIQ,1)))")
+    stmt("  HMP_QV=0.D0")
+    stmt("  HMP_QP=0.D0")
+    stmt("  HMP_ZN=0.D0")
+    comment("  the soil of each node, from the geometry")
+    for (name, _), array in zip(SOIL_VARIABLES, ("HMP_KN", "HMP_AN", "HMP_DN", "HMP_ZN")):
+        stmt("  CALL FIND_VARIABLE(FILES(T2DGEO)%FMT,FILES(T2DGEO)%LU,")
+        cont(f"'{name:<16}',{array},NPOIN,HMP_IE,")
+        cont("RECORD=0,TIME_RECORD=HMP_BID)")
+        if name != "SOIL ZONE" or ids:
+            stmt("  IF(HMP_IE.NE.0) THEN")
+            stmt("    WRITE(LU,*) 'RUNOFF_GREENAMPT: NOT IN THE GEOMETRY:',")
+            cont(f"' {name}'")
+            stmt("    CALL PLANTE(1)")
+            stmt("    STOP")
+            stmt("  ENDIF")
+    if ids:
+        comment("  calibratable: HydroBayesCal rewrites the lines of the")
+        comment(f"  parameters f.{KS_FACTOR}<zone> (a factor on Ks) and")
+        comment(f"  f.{INITIAL_WATER}<zone> (the initial water content)")
+        for zone_id in ids:
+            stmt(f"  {KS_FACTOR}{zone_id} = 1.D0")
+            stmt(f"  {INITIAL_WATER}{zone_id} = {_dbl(float(zones[zone_id].theta_i))}")
+        for j, zone_id in enumerate(ids, start=1):
+            z = zones[zone_id]
+            stmt(f"  HMP_ZI({j})={_dbl(float(zone_id))}")
+            stmt(f"  HMP_PS({j})={_dbl(float(z.suction_m))}")
+            stmt(f"  HMP_TS({j})={_dbl(float(z.theta_s))}")
+            stmt(f"  HMP_TB({j})={_dbl(float(z.theta_i))}")
+            stmt(f"  HMP_KF({j})={KS_FACTOR}{zone_id}")
+            stmt(f"  HMP_TI({j})={INITIAL_WATER}{zone_id}")
+        comment("  the values of each zone; the soil of the geometry where the")
+        comment("  initial water content is the one the case was built with")
+        stmt("  DO HMP_I=1,NPOIN")
+        stmt("    HMP_N=NINT(HMP_ZN(HMP_I))")
+        stmt("    DO HMP_J=1,HMP_NZ")
+        stmt("      IF(NINT(HMP_ZI(HMP_J)).EQ.HMP_N) THEN")
+        stmt("        HMP_KN(HMP_I)=HMP_KN(HMP_I)*HMP_KF(HMP_J)")
+        stmt("        IF(HMP_TI(HMP_J).NE.HMP_TB(HMP_J)) THEN")
+        stmt("          HMP_DN(HMP_I)=MAX(HMP_TS(HMP_J)-HMP_TI(HMP_J),0.D0)")
+        stmt("          HMP_AN(HMP_I)=HMP_PS(HMP_J)*HMP_DN(HMP_I)")
+        stmt("        ENDIF")
+        stmt("      ENDIF")
+        stmt("    ENDDO")
+        stmt("  ENDDO")
+        stmt("  DO HMP_J=1,HMP_NZ")
+        stmt("    WRITE(LU,'(A,I8,A,ES14.6,A,ES14.6)')")
+        cont("' RUNOFF_GREENAMPT (AXQUA): SOIL ZONE',NINT(HMP_ZI(HMP_J)),")
+        cont("' KS FACTOR',HMP_KF(HMP_J),' THETA_I',HMP_TI(HMP_J)")
+        stmt("  ENDDO")
     stmt("  DO HMP_I=1,NPOIN")
-    stmt("    KS%R(HMP_I)=PRIVE%ADR(1)%P%R(HMP_I)")
+    stmt("    KS%R(HMP_I)=HMP_KN(HMP_I)")
     stmt("  ENDDO")
     stmt("  HMP_DEJA=.TRUE.")
     stmt("  WRITE(LU,*) 'RUNOFF_GREENAMPT (AXQUA): ',HMP_NT,")
     cont(f"' FORCING ROWS, KERNEL {kernel.upper()}'")
     stmt("ENDIF")
     comment()
-    comment("commit the step before, once per step")
+    comment("commit the step before, once per step, with the discharge")
+    comment("through each liquid line in that step (BILAN, positive out)")
     stmt("IF(LT.NE.HMP_LT) THEN")
     stmt("  IF(HMP_LT.GE.0) THEN")
     stmt("    HMP_F0=HMP_F1")
@@ -171,6 +273,19 @@ def write_runoff_routine(cfg: Config) -> Path:
     stmt("    HMP_FP0=HMP_FP1")
     stmt("    HMP_PD0=HMP_PD1")
     stmt("    HMP_P0=HMP_P1")
+    stmt("    DO HMP_J=1,NFRLIQ")
+    stmt("      HMP_QV(HMP_J)=HMP_QV(HMP_J)+FLUX_BOUNDARIES(HMP_J)*HMP_DTO")
+    stmt("      HMP_QP(HMP_J)=MAX(HMP_QP(HMP_J),FLUX_BOUNDARIES(HMP_J))")
+    stmt("    ENDDO")
+    stmt("    DO HMP_K=1,MESH%NPTFR")
+    stmt("      HMP_J=NUMLIQ%I(HMP_K)")
+    stmt("      IF(HMP_J.GT.0) THEN")
+    stmt("        HMP_N=MESH%NBOR%I(HMP_K)")
+    stmt("        PRIVE%ADR(2)%P%R(HMP_N)=FLUX_BOUNDARIES(HMP_J)")
+    stmt("        PRIVE%ADR(3)%P%R(HMP_N)=HMP_QV(HMP_J)")
+    stmt("        PRIVE%ADR(4)%P%R(HMP_N)=HMP_QP(HMP_J)")
+    stmt("      ENDIF")
+    stmt("    ENDDO")
     stmt("  ENDIF")
     stmt("  HMP_LT=LT")
     stmt("ENDIF")
@@ -194,9 +309,9 @@ def write_runoff_routine(cfg: Config) -> Path:
     comment()
     comment("per node: infiltration, evaporation, net surface source")
     stmt("DO HMP_I=1,NPOIN")
-    stmt("  HMP_KS=PRIVE%ADR(1)%P%R(HMP_I)/3.6D6")
-    stmt("  HMP_A=MAX(PRIVE%ADR(2)%P%R(HMP_I),0.D0)")
-    stmt("  HMP_DTH=MAX(PRIVE%ADR(3)%P%R(HMP_I),0.D0)")
+    stmt("  HMP_KS=HMP_KN(HMP_I)/3.6D6")
+    stmt("  HMP_A=MAX(HMP_AN(HMP_I),0.D0)")
+    stmt("  HMP_DTH=MAX(HMP_DN(HMP_I),0.D0)")
     stmt("  HMP_F=HMP_F0(HMP_I)")
     stmt("  HMP_H0=MAX(HN%R(HMP_I),0.D0)")
     stmt("  HMP_SUP=HMP_RI*DT+HMP_H0")
@@ -259,7 +374,7 @@ def write_runoff_routine(cfg: Config) -> Path:
     stmt("  FCAPA(HMP_I)=MIN(HMP_CAP,HMP_BIG)")
     stmt("  RFM(HMP_I)=HMP_RI*DT")
     stmt("  ACCINF%R(HMP_I)=HMP_F1(HMP_I)")
-    stmt("  PRIVE%ADR(4)%P%R(HMP_I)=HMP_F1(HMP_I)")
+    stmt("  PRIVE%ADR(1)%P%R(HMP_I)=HMP_F1(HMP_I)")
     stmt("ENDDO")
     comment()
     comment("volumes so far, once per listing printout")
@@ -282,6 +397,7 @@ def write_runoff_routine(cfg: Config) -> Path:
     stmt(f"  WRITE(LU,'(A,4(1X,ES16.8))') '{BUDGET_MARKER}',AT,")
     cont("HMP_VR,HMP_VI,HMP_VE")
     stmt("ENDIF")
+    stmt("HMP_DTO=DT")
     stmt("RETURN")
     stmt("END")
 

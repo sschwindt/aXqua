@@ -76,7 +76,7 @@ The build generates the mesh, interpolates the bed elevation and the soil onto t
 
 | File | Content |
 | --- | --- |
-| `geometry.slf` | the mesh with the bed elevation and, per node, K_s, the product of suction head and moisture deficit (`GA SUCTION A`) and the moisture deficit (`GA DELTA THETA`) |
+| `geometry.slf` | the mesh with the bed elevation and, per node, K_s, the product of suction head and moisture deficit (`GA SUCTION A`) the moisture deficit (`GA DELTA THETA`) and the soil zone (`SOIL ZONE`) |
 | `boundaries.cli` | the boundary conditions: `5 4 4` on the outflow lines, `2 2 2` on the walls, and the code `4` for the suspended sediment on the outflow lines, so that it can leave |
 | `forcing.txt` | rain and evaporation as intervals of constant intensity |
 | `user_fortran/runoff_greenampt.f` | the infiltration routine that aXqua generates for TELEMAC |

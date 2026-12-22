@@ -2,7 +2,7 @@
 
 A hydrology case (``hydrology.enabled``) is built by the same pipeline as a river reach (:mod:`axqua.solvers.telemac.pipeline`): terrain, mesh, boundary conditions, steering. This module supplies what differs:
 
-* the soil fields of the geometry, read by TELEMAC as private variables (:func:`soil_variables`);
+* the soil fields of the geometry, read by the runoff routine (:func:`soil_variables`);
 * the forcing files: rain and evaporation for the generated runoff routine (``forcing.txt``), wind for TELEMAC's meteo module (``atmosphere.txt``) (:func:`write_forcing`);
 * the outlet on TELEMAC's stage-discharge curve, one Z(Q) curve per outflow line from Manning's normal flow through the section of that line, or the measured rating of ``boundaries.stage_discharge`` (:func:`write_outlet_curves`);
 * the keywords of ``hydrology2d.cas`` (:func:`steering_block`) and the case itself (:func:`write_case`).
@@ -31,24 +31,20 @@ log = logging.getLogger("axqua")
 #: Wind formulas of TELEMAC's ``COEFFICIENT OF WIND INFLUENCE FORMULA``.
 WIND_FORMULAS = {"constant": 0, "flather": 1, "wu": 2}
 
-#: Graphic printouts of a hydrology run: the flow, the four private arrays (soil and infiltrated depth) and TELEMAC's maxima of the free surface and of the velocity.
+#: Graphic printouts of a hydrology run: the flow, the four private arrays (the infiltrated depth and, at the liquid lines, discharge, volume and peak) and TELEMAC's maxima of the free surface and of the velocity.
 PRINTOUTS = "U,V,S,B,H,M,N,O,R,Z,MAXZ,TMXZ,MAXV,TMXV"
 
 
 def soil_variables(cfg: Config, mesh) -> list[tuple[str, str, np.ndarray]]:
-    """The private variables of the geometry: Ks, a, dtheta and the infiltrated depth.
-
-    The last one is zero in the geometry and written by the runoff routine.
-    """
+    """The soil variables of the geometry: Ks, a, dtheta and the soil zone of each node, which the runoff routine reads (:data:`axqua.solvers.telemac.greenampt.SOIL_VARIABLES`)."""
     fields = soil.node_soil(cfg, np.asarray(mesh.x), np.asarray(mesh.y))
     zones = sorted(set(fields.zone.tolist()))
     log.info("  soil: %d zone(s) %s, Ks %.3g..%.3g mm/h, a %.3g..%.3g mm, %d sealed "
              "node(s) of %d", len(zones), zones, float(fields.ks_mm_h.min()),
              float(fields.ks_mm_h.max()), 1000 * float(fields.a.min()),
              1000 * float(fields.a.max()), fields.sealed_nodes, fields.ks_mm_h.size)
-    values = (fields.ks_mm_h, fields.a, fields.dtheta, np.zeros(fields.ks_mm_h.size))
-    return [(name, unit, v) for (name, unit), v in zip(greenampt.PRIVATE_VARIABLES,
-                                                        values)]
+    values = (fields.ks_mm_h, fields.a, fields.dtheta, np.asarray(fields.zone, dtype=float))
+    return [(name, unit, v) for (name, unit), v in zip(greenampt.SOIL_VARIABLES, values)]
 
 
 def write_bed(cfg: Config, mesh) -> Path | None:
@@ -356,8 +352,8 @@ def steering_block(cfg: Config, liquids, forcing: Forcing) -> list[str]:
     lines = [
         "/",
         "/ HYDROLOGY: rain, Green-Ampt infiltration and evaporation in the",
-        "/ generated RUNOFF_GREENAMPT (FORTRAN FILE); soil per node as private",
-        "/ variables",
+        "/ generated RUNOFF_GREENAMPT (FORTRAN FILE); soil per node from the",
+        "/ geometry, results of the routine as private variables",
         "RAIN OR EVAPORATION : YES",
         "RAINFALL-RUNOFF MODEL : 3",
         f"FORTRAN FILE : '{cfg.user_fortran_dir}'",
