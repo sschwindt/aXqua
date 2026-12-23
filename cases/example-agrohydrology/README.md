@@ -1,6 +1,6 @@
 # Example: arable field in QGIS, rainfall-runoff with Green-Ampt infiltration
 
-This example runs the hydrology mode of aXqua from the QGIS plugin. Rain falls on every node of a two-dimensional (2D) TELEMAC model of an arable field, part of it infiltrates into the soil after Green-Ampt, and the rest flows over the field as sheet flow and leaves it over its lower edges, carrying soil with it (sediment transport with GAIA). The example checks the input data, builds the model, runs the storm, loads the result into QGIS, and repeats the storm on a second soil. Every step is a button in the plugin. The same steps are listed as terminal commands at the end.
+This example runs the hydrology mode of aXqua from the QGIS plugin. Rain falls on every node of a two-dimensional (2D) TELEMAC model of an arable field, part of it infiltrates into the soil after Green-Ampt, and the rest flows over the field as sheet flow and leaves it over its lower edges, together with the soil that it erodes (sediment transport with GAIA). The example checks the input data, builds the model, runs the storm, loads the result into QGIS, and repeats the storm on a second soil. Every step is a button in the plugin. The same steps are listed as terminal commands at the end.
 
 ## What the example computes
 
@@ -70,16 +70,17 @@ Start QGIS and open the panel with the aXqua button in the toolbar or with *Plug
 1. Go to the tab *Preprocessing*. The box *Hydrology checkup* lists what is not in order with the rain, the soil, the outlet and the terrain. Click *Check* to include the analysis of the terrain model, which routes the water of every cell of the field to the outline. For this example, the checkup finds nothing.
 2. Click *Build*. The job appears in the list of jobs below the tabs. Wait until its state is `COMPLETED`.
 
-**How the sediment transport was chosen.** On the tab *Simulations*, sub-tab *Hydrology*, click *Sediment transport wizard...*. The tab *Soil layer* holds the plough layer of 0.3 m, the tab *Grain sizes* the texture class silt loam, and the tab *Recommendation* shows what aXqua recommends for that soil and the slope of the field, with the reasons: the transport formulas of van Rijn for the sand and the erosion law of Partheniades for the silt and clay, with the slope effect, because the field is steeper than 2 %. The case file carries this recommendation already, so close the window without saving, or try another soil and click *Save* on the last tab before the build. Unticking *Transport sediment (strongly recommended)* and saving makes the run hydraulic only.
+**How the sediment transport was chosen.** On the tab *Simulations*, sub-tab *Hydrology*, click *Sediment transport wizard...*. The tab *Soil layer* holds the plough layer of 0.3 m, the tab *Grain sizes* the texture class silt loam, and the tab *Recommendation* shows what aXqua recommends for that soil and the slope of the field, with the reasons: the transport formulas of van Rijn for the sand and the erosion law of Partheniades for the silt and clay, with the slope effect, because the field is steeper than 2 %. The case file has this recommendation already, so close the window without saving, or try another soil and click *Save* on the last tab before the build. Unticking *Transport sediment (strongly recommended)* and saving makes the run hydraulic only.
 
 The build generates the mesh, interpolates the bed elevation and the soil onto the mesh nodes, assigns the boundary conditions, and writes the TELEMAC input files into `axqua-case/simulation/`:
 
 | File | Content |
 | --- | --- |
-| `geometry.slf` | the mesh with the bed elevation and, per node, K_s, the product of suction head and moisture deficit (`GA SUCTION A`) the moisture deficit (`GA DELTA THETA`) and the soil zone (`SOIL ZONE`) |
+| `geometry.slf` | the mesh with the bed elevation and, per node, K_s, the product of suction head and moisture deficit (`GA SUCTION A`), the moisture deficit (`GA DELTA THETA`) and the soil zone (`SOIL ZONE`) |
 | `boundaries.cli` | the boundary conditions: `5 4 4` on the outflow lines, `2 2 2` on the walls, and the code `4` for the suspended sediment on the outflow lines, so that it can leave |
 | `forcing.txt` | rain and evaporation as intervals of constant intensity |
 | `user_fortran/runoff_greenampt.f` | the infiltration routine that aXqua generates for TELEMAC |
+| `user_fortran/prep_advection_gaia.f`, `user_fortran/fv_balance.f` | two routines of your TELEMAC installation, in which aXqua corrects how suspended sediment settles in water a few millimeters deep |
 | `hydrology2d.cas` | the TELEMAC steering file of the hydrology run |
 | `gaia.cas` | the GAIA steering file of the sediment transport |
 
@@ -98,7 +99,7 @@ When the run has ended, aXqua writes the outlet hydrograph and the water balance
 | `hydrograph.csv` | the discharge through each outflow line over time |
 | `water-balance.csv`, `water-balance.json` | rain, infiltrated and evaporated volumes, outflow, the water left on the field, the error of the volume, the runoff coefficient and the peak discharge |
 | `boundary-volumes.csv` | the volume of water and the bed load through each outflow line |
-| `sediment-budget.csv`, `sediment-budget.json` | the soil eroded into suspension, deposited again, and carried off the field |
+| `sediment-budget.csv`, `sediment-budget.json` | the soil eroded into suspension, deposited again, and transported off the field |
 
 For this example, the water balance reads:
 
@@ -116,12 +117,12 @@ The sediment budget of the storm reads:
 
 | Quantity | Value |
 | --- | --- |
-| Soil eroded into suspension | 405 kg |
+| Soil eroded into suspension | 400 kg |
 | Deposited again on the field | 310 kg |
-| Carried off the field in suspension | 96 kg |
+| Transported off the field in suspension | 90 kg |
 | Bed load over the edges | 0 kg |
 
-These masses are small for 42 mm of rain on 5.6 ha of arable land, and they are not a prediction of its soil loss. GAIA detaches soil by the shear stress of the flow only, while on a bare field most soil is detached by the impact of raindrops and in rills, which the model does not represent; and the erosion parameters of the soil are GAIA's defaults, which need calibrating against measured sediment yields. The model shows where the flow picks up soil and where it deposits it.
+These masses are small for 42 mm of rain on 5.6 ha of arable land, and they are not a prediction of its soil loss. GAIA detaches soil by the shear stress of the flow only, while on a bare field most soil is detached by the impact of raindrops and in rills, which the model does not represent; and the erosion parameters of the soil are GAIA's defaults, which need calibrating against measured sediment yields. The model shows where the flow picks up soil and where it deposits it. How far the masses can be trusted is shown by the mesh study under *Optional steps*.
 
 The hydrograph follows each hour of rain within about 20 minutes, the response time of a field of this size and slope. In the fourth hour, the rain of 1.7 mm/h hardly exceeds the infiltration capacity, and the outflow falls almost to zero. After the last rain, the field drains within about 15 minutes.
 
@@ -141,7 +142,7 @@ Select the completed job in the list and click *Load results* below the list. QG
 | *GAIA result - bed shear stress [N/m2]* | the shear stress of the flow on the soil, which drives the erosion |
 | *Mesh geometry* | the mesh with the bed elevation and the soil |
 
-The result holds a map every 10 minutes (`hydrology.printout_period`). The time controller of QGIS steps through them. At the peak of the storm, the water on the field is a film of 1.2 mm in the median, and 99 % of the field carries less than 5 mm. Deeper water stands only in small depressions along a line parallel to the southeast edge and near the northeast corner, at most 9 cm. TELEMAC records its high water mark and its highest velocity only where the water is deeper than 1 cm, so these two layers show the depressions and leave the sheet flow out.
+The result holds a map every 10 minutes (`hydrology.printout_period`). The time controller of QGIS steps through them. At the peak of the storm, the water on the field is a film of 1.2 mm in the median, and 99 % of the field has less than 5 mm. Deeper water stands only in small depressions along a line parallel to the southeast edge and near the northeast corner, at most 9 cm. TELEMAC records its high water mark and its highest velocity only where the water is deeper than 1 cm, so these two layers show the depressions and leave the sheet flow out.
 
 ## Step 5: The second soil
 
@@ -156,19 +157,32 @@ The second model of the field has a more permeable soil with a larger pore volum
 | Infiltrated | 15.6 mm | 28.7 mm |
 | Runoff coefficient | 0.63 | 0.32 |
 | Peak discharge | 0.123 m³/s | 0.089 m³/s |
-| Soil eroded into suspension | 405 kg | 65 kg |
+| Soil eroded into suspension | 400 kg | 64 kg |
 | Deposited again on the field | 310 kg | 50 kg |
-| Carried off the field | 96 kg | 15 kg |
+| Transported off the field | 90 kg | 14 kg |
 
-On the more permeable soil, half as much of the rain leaves the field, and the peak discharge is 28 % lower. The sediment drops more than the water: the flow erodes and carries off the field about a sixth of the soil of the first run. The results of the first soil are overwritten. To keep both, copy the folder `axqua-case/` before the second build, or copy the case file under another name and set another `sim_dir` in its block `project`.
+On the more permeable soil, half as much of the rain leaves the field, and the peak discharge is 28 % lower. The sediment drops more than the water: the flow erodes about a sixth of the soil of the first run, and about a sixth of it leaves the field. The results of the first soil are overwritten. To keep both, copy the folder `axqua-case/` before the second build, or copy the case file under another name and set another `sim_dir` in its block `project`.
 
 ## Optional steps
+
+**Mesh study.** On the tab *Simulations*, sub-tab *Mesh convergence*, *Submit* repeats the storm on four meshes. On 8 processor cores of a laptop this took 4 hours 40 minutes. The runoff is the same on all of them, but the sediment is not:
+
+| Edge length of the cells | 2.6 m | 2.0 m (this case) | 1.54 m | 1.18 m |
+| --- | --- | --- | --- | --- |
+| Runoff volume | 1,479 m³ | 1,478 m³ | 1,478 m³ | 1,476 m³ |
+| Peak discharge | 0.123 m³/s | 0.123 m³/s | 0.123 m³/s | 0.123 m³/s |
+| Soil eroded into suspension | 234 kg | 400 kg | 138 kg | 449 kg |
+| Transported off the field | 52 kg | 90 kg | 57 kg | 103 kg |
+
+The soil erodes on less than 1 % of the field, in a few flow paths and at the edges, where the flow just exceeds what the soil resists. On another mesh, the water takes a slightly different way through the furrows, and a path erodes or does not. The mesh of 2 m is therefore sufficient for the runoff, while the sediment that leaves the field is known to a factor of two only. A measured sediment yield would narrow it down (documentation, section *Hydrology*, *Calibration of the sediment*).
+
+**Measured runoff, calibration and another storm.** This field has no measured runoff. For a field that has, enter it on the tab *Measured runoff* of the *Data wizard...*. Every hydrology run is then compared with it, and the sub-tab *Calibration* adjusts the soil and the roughness to it. The workflow *IV. Agro-hydrologic and catchment simulations* in the menu *Plugins > aXqua > Workflows* leads through all steps.
 
 **TELEMAC's own Green-Ampt equations.** Set `green_ampt: travert` in the block `hydrology` of the case file, or *Green-Ampt solution* to `travert` on the page *Hydrology*, and repeat steps 2 and 3. The infiltration then follows the equations that TELEMAC releases, as in the original models, and the water that ponds after the rain no longer infiltrates.
 
 **Without sediment transport.** In the *Sediment transport wizard...*, untick *Transport sediment (strongly recommended)* and click *Save* on the tab *Save*, then build and run again. The run then takes 7 to 8 min.
 
-**A river through the catchment.** This field has no river, but a catchment often drains into one that already carries water where it enters the model. The tab *River* of the *Data wizard...* gives an inflow line the discharge of the river and its outflow line an outlet of its own, while the edges of the field keep `overfall` (documentation, section *Hydrology*, *Boundaries and outlet*).
+**A river through the catchment.** This field has no river, but a catchment often drains into one that already has a discharge where it enters the model. The tab *River* of the *Data wizard...* gives an inflow line the discharge of the river and its outflow line an outlet of its own, while the edges of the field keep `overfall` (documentation, section *Hydrology*, *Boundaries and outlet*).
 
 **Data of one's own catchment.** *Data wizard...* on the sub-tab *Simulations > Hydrology* guides through rain, soil, initial moisture, wind and sun, and the outlet, with the data portals of the national agencies first. It can download a rain event, the soil moisture at its start, soil textures and sealed surfaces for any place on Earth. This example does not need it.
 
