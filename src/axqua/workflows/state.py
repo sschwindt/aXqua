@@ -179,6 +179,7 @@ TESTS: dict[str, Callable] = {
     # a catchment in the hydrology mode
     "soil": lambda cfg: bool(cfg.hydrology.soil_texture) or _is_file(cfg.hydrology.soil_table),
     "rain": lambda cfg: _is_file(cfg.hydrology.rainfall),
+    "weather": lambda cfg: _is_file(cfg.hydrology.weather) and bool(cfg.hydrology.wind or cfg.hydrology.evaporation != "none"),
     "hydrology-built": lambda cfg: _all_files(_result(cfg, cfg.geometry_slf), _result(cfg, cfg.hydrology_cas_file)),
     "hydrology-run": lambda cfg: _is_file(_result(cfg, cfg.results_hydrology_slf)),
     "runoff-records": lambda cfg: bool(cfg.hydrology.runoff_records) and all(_is_file(path) for path in _runoff_files(cfg)),

@@ -499,4 +499,4 @@ def test_a_window_of_a_step_has_its_page_in_the_wizard():
     source = (REPO / "qgis_plugin/axqua/gui/hydrology_wizard.py").read_text(encoding="utf-8")
     tabs = re.search(r"^TABS = \((.*?)\)$", source, re.MULTILINE | re.DOTALL)[1]
     named = [step.action.target for step in get("catchment").steps if step.action.target.startswith("hydrology-wizard")]
-    assert len(named) == 5 and all(f'"{target.partition(":")[2]}"' in tabs for target in named)
+    assert len(named) == 6 and all(f'"{target.partition(":")[2]}"' in tabs for target in named)

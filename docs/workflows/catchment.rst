@@ -181,6 +181,25 @@ Run the storm with the river
 
 Build the model again and submit the box *Hydrology*. In ``boundary-volumes.csv``, the volume that leaves through the outflow line of the river minus the volume that enters is what the catchment delivers.
 
+Several storms, wind and evaporation
+------------------------------------
+
+This part belongs to the workflow if you select the goal *Several storms, wind and evaporation*.
+
+.. _workflow-catchment-weather-data:
+
+Enter the weather
+~~~~~~~~~~~~~~~~~
+
+Select or download the weather series on the tab *Wind and sun* of the *Data wizard...* (:ref:`hydrology-weather`). Choose there whether the wind acts on the water, and how the evaporation is computed: with the equation of Penman and Monteith from radiation, temperature, humidity and wind, or from a series of measured values. During a storm of a few hours, the evaporation is much smaller than the rain. It matters where water stands in depressions for a day or longer. Only the water on the surface evaporates in the model.
+
+.. _workflow-catchment-storm-series:
+
+Simulate several storms
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Storms that are a few hours apart belong in one rain series. Enter it on the tab *Rain*, build the model again and submit the box *Hydrology*. The soil does not dry in the model: the water that has infiltrated stays where it is, so the next storm meets a soil that takes up less. For a few hours this is realistic. Where days lie between two storms, the soil drains and dries in reality, and one series would overestimate the runoff of the second storm. Simulate each storm with its own water content then, in a case of its own (:ref:`validation with another storm <hydrology-validation>`).
+
 Design storms and other land use
 --------------------------------
 

@@ -379,6 +379,17 @@ CATCHMENT_RIVER = Phase(
           Action("tab", "hydraulics-hydrology", "Go to the simulation"), done="river-run", jobs=("hydrology", "preprocessing"), needs=("storm-run", "river-lines"))),
     goal=True)
 
+CATCHMENT_WEATHER = Phase(
+    "weather", "Several storms, wind and evaporation",
+    "Storms that follow each other within hours, the wind on the water, and the evaporation by sun and heat.",
+    (Step("weather-data", "Enter the weather",
+          "Select or download the weather series on the tab *Wind and sun* of the Data wizard, and choose whether the wind acts on the water and how the evaporation is computed: from radiation, temperature, humidity and wind, or from a series. During a storm of a few hours, the evaporation is much smaller than the rain; it matters where water stands in depressions for a day or longer.",
+          Action("window", "hydrology-wizard:Wind and sun", "Open the Data wizard..."), done="weather"),
+     Step("storm-series", "Simulate several storms",
+          "Storms that are a few hours apart belong in one rain series: enter it on the tab *Rain* of the Data wizard, build the model again and submit the box *Hydrology*. The soil does not dry in the model, so the second storm meets the soil that the first one left wet. Where days lie between two storms, simulate each with its own water content instead, in a case of its own.",
+          Action("tab", "hydraulics-hydrology", "Go to the simulation"), jobs=("hydrology", "preprocessing"), needs=("storm-run",))),
+    goal=True)
+
 CATCHMENT_SCENARIOS = Phase(
     "scenarios", "Design storms and other land use",
     "What the model is for: the runoff and the erosion under a design storm, a wetter soil, or another use of the land.",
@@ -394,7 +405,7 @@ CATCHMENT = Workflow(
     "catchment", "IV", "Agro-hydrologic and catchment simulations",
     "Rain, infiltration, runoff and soil erosion on fields and in catchments with TELEMAC: from the land cover and a first storm to a survey of the soil and the runoff, and to a model that is tested against a measured storm.",
     fits="For a field, a slope or a catchment whose runoff comes from rain that falls on it. The model simulates the surface runoff of single storms with infiltration after Green and Ampt. It does not simulate groundwater, flow through the soil or snow, so it does not fit the water balance of a season. For a river whose discharge is known, choose workflow I.",
-    phases=(CATCHMENT_PREPARE, CATCHMENT_FLOW, CATCHMENT_RIVER, CATCHMENT_SCENARIOS), plannable=True)
+    phases=(CATCHMENT_PREPARE, CATCHMENT_FLOW, CATCHMENT_RIVER, CATCHMENT_WEATHER, CATCHMENT_SCENARIOS), plannable=True)
 
 #: The workflows in the order of the menu. One without phases is announced only.
 WORKFLOWS: tuple[Workflow, ...] = (

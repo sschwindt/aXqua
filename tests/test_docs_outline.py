@@ -103,7 +103,8 @@ OUTLINE: list[tuple[str, str, list[tuple[str, str, list[str] | None]]]] = [
           "The flow at an intake or a spillway with OpenFOAM"]),
         ("IV. Agro-hydrologic and catchment simulations", "catchment",
          ["From the map to the survey", "Runoff and sediment of the measured storm",
-          "A river through the catchment", "Design storms and other land use"]),
+          "A river through the catchment", "Several storms, wind and evaporation",
+          "Design storms and other land use"]),
     ]),
     ("Automation & Terminal Usage", "automation/index", [
         ("Terminal syntax", "terminal-syntax", None),
