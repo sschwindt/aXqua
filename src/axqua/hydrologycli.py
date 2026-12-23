@@ -14,7 +14,7 @@ from pathlib import Path
 from axqua.jobcli import _common, _setup_logging, emit, fail, parse_args
 
 ACTIONS = ("info", "portals", "textures", "rainfall", "design", "fetch", "check",
-           "lines", "sediment", "landcover")
+           "lines", "sediment", "landcover", "storm")
 FETCHES = ("event", "moisture", "soil", "sealed", "landcover")
 
 
@@ -90,6 +90,8 @@ def run_hydrology(argv: list[str]) -> int:
     parser.add_argument("--thickness", type=float, default=None,
                         help="sediment: thickness of the soil that can erode [m] "
                              "(default 0.3, the plough layer)")
+    parser.add_argument("--name", default="",
+                        help="storm: the name of the other storm, for example its date")
     parser.add_argument("--no-terrain", action="store_true",
                         help="check: leave out the analysis of the terrain model")
     args = parse_args(_common(parser), argv, "hydrology")
@@ -144,6 +146,8 @@ def _dispatch(args) -> tuple[dict, list[str]]:
         return _lines(args)
     if args.action == "sediment":
         return _sediment(args)
+    if args.action == "storm":
+        return _storm(args)
     if args.action == "landcover":
         return _landcover(args)
     return _check(args)
@@ -360,6 +364,16 @@ def _lines(args) -> tuple[dict, list[str]]:
     if "layer" in data:
         rows.append(f"-> {data['layer']}")
     return data, rows
+
+
+def _storm(args) -> tuple[dict, list[str]]:
+    """The calibrated catchment under another storm: a case file of its own."""
+    from axqua.hydrology import storms
+
+    if args.case is None:
+        raise ValueError("storm needs the calibrated case file")
+    data = storms.new_storm(args.case, args.name)
+    return data, [f"wrote {data['case']}", *data["values"], "to enter: " + ", ".join(data["to_enter"])]
 
 
 def _sediment(args) -> tuple[dict, list[str]]:

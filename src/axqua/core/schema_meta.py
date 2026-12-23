@@ -856,6 +856,10 @@ CURATED: dict[str, dict[str, Any]] = {
              "terrain falls away."),
     "hydrology.drain_time": _c("Simulated time after the rain", "number", "s"),
     "hydrology.printout_period": _c("Interval of the result maps", "number", "s"),
+    "hydrology.calibrated_with": _c(
+        "Calibrated with", "text",
+        help="The case whose calibration gave this case its soil and roughness. Named in the "
+             "comparison with the measured runoff; it changes no simulation."),
     "hydrology.runoff_records": _c(
         "Measured runoff", "yaml",
         help="One entry per gauged outflow line, for the calibration: line, values (a table of "

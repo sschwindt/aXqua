@@ -29,7 +29,7 @@ MENU_ENTRIES = (
     ("river", "I. River simulations", True),
     ("structures", "II. River simulations with hydraulic structures", True),
     ("reservoir", "III. Reservoir and lake simulations", True),
-    ("catchment", "IV. Agro-hydrologic and catchment simulations", False),
+    ("catchment", "IV. Agro-hydrologic and catchment simulations", True),
     ("ecohydraulics", "V. Ecohydraulics", False),
 )
 

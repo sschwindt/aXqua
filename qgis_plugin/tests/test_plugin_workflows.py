@@ -361,3 +361,21 @@ def test_options_survive_a_refresh_of_the_same_case(panel):
     tab.apply(view)
     assert tab._fields[key] is not field
     tab.deleteLater()
+
+
+def test_a_step_of_a_catchment_opens_the_data_wizard_on_its_tab(panel, monkeypatch):
+    """The case need not be in hydrology mode yet: its box has asked nothing, and the wizard switches the mode on when it saves."""
+    from axqua_plugin.gui import hydrology_box
+
+    opened = []
+    page = panel.page("hydraulics", "hydrology")
+    monkeypatch.setattr(type(page.data), "open_wizard", lambda self, tab="": opened.append(tab))
+    monkeypatch.setattr(type(page.data), "open_sediment_wizard", lambda self: opened.append("sediment"))
+    panel.open_window("hydrology-wizard:Measured runoff")
+    assert opened == ["Measured runoff"] and panel.current_section() == ("hydraulics", "hydrology")
+    panel.open_window("sediment-wizard")
+    panel.open_window("storm")
+    assert opened == ["Measured runoff", "sediment"] and panel.current_section()[0] == "calibration"
+    monkeypatch.undo()
+    box = hydrology_box.HydrologyDataBox(panel.ctx)
+    assert box.case is None and box._case_or_warn() and box.case.name == "reach.axq-case"

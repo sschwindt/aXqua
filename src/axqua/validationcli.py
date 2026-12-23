@@ -61,7 +61,20 @@ def describe(cfg) -> dict:
         boundaries = validation.boundaries_of(cfg)
     except Exception:                           # noqa: BLE001 - not built, or unreadable
         boundaries = []
-    return {"situations": situations, "boundaries": boundaries,
+    comparison = None
+    if getattr(cfg, "hydrology_mode", False):
+        # the last hydrology run beside the measured runoff (axqua.hydrology.comparison)
+        from axqua.hydrology.comparison import STEM
+
+        path = Path(cfg.postprocessing_dir) / "hydrology" / f"{STEM}.json"
+        try:
+            comparison = json.loads(path.read_text(encoding="utf-8"))
+            figure = path.with_suffix(".png")
+            comparison.update(path=str(path), figure=str(figure) if figure.is_file() else "")
+        except (OSError, ValueError):
+            comparison = None
+    return {"hydrology_mode": bool(getattr(cfg, "hydrology_mode", False)),
+            "runoff_comparison": comparison, "situations": situations, "boundaries": boundaries,
             "outflow_condition": cfg.boundaries.outflow_condition,
             "calibrated": found, "reports": reports, "folder": str(folder)}
 
@@ -75,11 +88,15 @@ def run_validation(argv: list[str]) -> int:
 
         data = describe(load_config(args.case.expanduser()))
         lines = []
+        if data["runoff_comparison"]:
+            from axqua.hydrology.comparison import describe as describe_line
+
+            lines += [describe_line(row) for row in data["runoff_comparison"]["lines"]]
         for situation in data["situations"]:
             flow = situation.get("inflows") or situation.get("prescribed_flowrate")
             lines.append(f"situation {situation['name']}: discharge {flow}, "
                          f"{len(situation.get('sources') or [])} data source(s)")
-        if not data["situations"]:
+        if not data["situations"] and not data["hydrology_mode"]:
             lines.append("the case names no validation data (calibration.validation)")
         for boundary in data["boundaries"]:
             if boundary["kind"] == "inflow":

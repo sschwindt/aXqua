@@ -229,14 +229,25 @@ class HydrologyDataBox(QGroupBox):
         self.check_button.setEnabled(True)
         self.state.setText("The checkup was cancelled.")
 
-    def open_wizard(self) -> None:
+    def _case_or_warn(self) -> bool:
+        """The box of a case that is not in hydrology mode yet has asked nothing, and a step of the workflow opens its wizards."""
+        if self.case is None:
+            active = self.ctx.project.active_case_path()
+            self.case = Path(active) if active is not None else None
         if self.case is None:
             self.ctx.warn("Add a case on the tab Case Setup first.")
+        return self.case is not None
+
+    def open_wizard(self, tab: str = "") -> None:
+        """The data wizard, on its page *tab* where a step of the workflow names one."""
+        if not self._case_or_warn():
             return
         from ..compat import exec_dialog
-        from .hydrology_wizard import HydrologyWizard
+        from .hydrology_wizard import TABS, HydrologyWizard
 
         wizard = HydrologyWizard(self.ctx, self.case, self.info, parent=self)
+        if tab in TABS:
+            wizard.tabs.setCurrentIndex(TABS.index(tab))
         exec_dialog(wizard)
         if wizard.saved or wizard.wrote:
             # every box asks again itself (this one, and the one of the other tab): the
@@ -248,8 +259,7 @@ class HydrologyDataBox(QGroupBox):
 
 
     def open_sediment_wizard(self) -> None:
-        if self.case is None:
-            self.ctx.warn("Add a case on the tab Case Setup first.")
+        if not self._case_or_warn():
             return
         from ..compat import exec_dialog
         from .sediment_wizard import SedimentWizard

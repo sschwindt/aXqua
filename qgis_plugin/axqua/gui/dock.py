@@ -401,6 +401,19 @@ class AxquaDock(QDockWidget):
         if key == "roughness-estimate":
             self.open_roughness()
             return
+        if key == "storm":
+            self.show_section("calibration")
+            return
+        if key.startswith(("hydrology-wizard", "sediment-wizard")):
+            # the part behind the colon is the tab of the Data wizard the step needs
+            window, _, tab = key.partition(":")
+            self.show_section("hydraulics", "hydrology")
+            box = self.page("hydraulics", "hydrology").data
+            if window == "sediment-wizard":
+                box.open_sediment_wizard()
+            else:
+                box.open_wizard(tab)
+            return
         self.ctx.warn("This function is not available.")
 
     def open_roughness(self):

@@ -24,8 +24,8 @@ Choose the workflow that fits the water body:
      - :doc:`reservoir`
      - Reservoirs and lakes whose water cannot be waded, surveyed from a boat, with layers of warm and cold water and turbid inflows in 3D. Estuaries, with the tide and the salt of the sea, are not yet available.
    * - IV
-     - Agro-hydrologic and catchment simulations
-     - Rain, infiltration and runoff on fields and in catchments. Not yet available as a workflow; the simulation itself is described in :doc:`../usage/hydrology-simulations`.
+     - :doc:`catchment`
+     - Fields, slopes and catchments whose runoff comes from the rain that falls on them: infiltration, runoff and soil erosion of single storms.
    * - V
      - Ecohydraulics
      - Habitat, fish passability, stranding risk and habitat restoration, based on the results of the other workflows. Not yet available.
@@ -62,7 +62,7 @@ Choose the workflow that fits the water body:
    * - skipped
      - You decided that the case does not need the step.
 
-The choices at the top of the window adapt the workflow to the project. *Measurements are available already* removes the steps that prepare a survey. *Nothing can be measured* is offered by workflows II and III, for a structure or a reservoir that is only planned, and removes the survey, the calibration and the validation. The check boxes under *Goals* add what is to be simulated beyond steady hydraulics. The workflow only guides: no tab or button of aXqua is locked because a step is open. The choices are stored next to the results of the case, in ``axqua-case/workflow-<case>.json``.
+The choices at the top of the window adapt the workflow to the project. *Measurements are available already* removes the steps that prepare a survey. *Nothing can be measured* is offered by workflows II and III, for a structure or a reservoir that is only planned, and by workflow IV, for a catchment without any measured runoff, and removes the survey, the calibration and the validation. The check boxes under *Goals* add what is to be simulated beyond steady hydraulics. The workflow only guides: no tab or button of aXqua is locked because a step is open. The choices are stored next to the results of the case, in ``axqua-case/workflow-<case>.json``.
 
 **In a terminal.** The same workflows are available without QGIS:
 
@@ -81,3 +81,4 @@ The choices at the top of the window adapt the workflow to the project. *Measure
    river
    structures
    reservoir
+   catchment

@@ -34,6 +34,8 @@ Introduction to Bayesian calibration
 
 A calibration by trial and error ends with one set of parameter values and no statement about how reliable these values are. Bayesian calibration answers a more useful question: which parameter values are probable, given the measurements and their errors?
 
+This page describes the calibration of a river model. A catchment in the hydrology mode is calibrated in the same way, but on the runoff and the sediment that were measured at its outflow lines (:ref:`calibration on the measured runoff <hydrology-calibration>`), and validated with another storm.
+
 The user states for each calibration parameter the range in which its true value is expected. This range is the **prior** distribution. Bayes' theorem combines the prior with the measurements. Parameter values with which the model reproduces the measurements become more probable, and all others become less probable. The result is the **posterior** distribution of each parameter. A narrow posterior indicates that the measurements determine the parameter well. A posterior that is as wide as the prior indicates that the measurements contain no information about this parameter.
 
 The direct evaluation of Bayes' theorem requires many thousands of model runs, which is not feasible for a model that runs for hours. HydroBayesCal therefore replaces the model by a **surrogate model**, in the following steps:

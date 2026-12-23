@@ -3524,6 +3524,49 @@ def validation_box(dock, tmp_path, monkeypatch):
     return box, use, submitted, case
 
 
+def test_a_catchment_is_validated_with_another_storm_as_a_case_of_its_own(dock, tmp_path, monkeypatch):
+    """In hydrology mode the box writes and opens the case of another storm, in place of the form for another discharge, and shows how the last run compares with the measured runoff."""
+    from axqua_plugin.gui import storm_box
+    from axqua_plugin.gui.capability_tabs import CaseView
+
+    case, second = tmp_path / "field.axq-case", tmp_path / "field-second.axq-case"
+    for path in (case, second):
+        path.write_text("project: {name: field}\n", encoding="utf-8")
+    dock.ctx.project.add_case(case)
+    dock.ctx.set_runner_ok(True)
+    monkeypatch.setattr(storm_box, "run_async", lambda title, call, on_success=None, on_error=None, owner=None: on_success(call()))
+
+    class _Client(_ValidationClient):
+        def hydrology_storm(self, case, name):
+            self.asked = (Path(case).name, name)
+            return {"case": str(second), "to_enter": ["rain series", "measured runoff"]}
+
+    def view(hydrology):
+        return CaseView.from_payload({"solvers": [{"solver": "telemac", "enabled": True, "capabilities": [
+            {"capability": "hydrology", "implemented": "yes", "configured": hydrology},
+            {"capability": "calibration", "implemented": "yes", "configured": True}]}]})
+
+    page = dock.page("calibration")
+    box = page.storm
+    client = dock.ctx.client = _Client({"calibrated": None, "runoff_comparison": None})
+    page.apply(view(True))
+    assert box.isVisibleTo(page) and not page.validation.isVisibleTo(page) and not page.parameters.isVisibleTo(page)
+    assert not box.new_button.isEnabled() and "no finished calibration" in box.hint.text()
+    client.info = {"calibrated": {"values": {}}, "runoff_comparison": {"calibrated_with": "field.axq-case", "figure": "", "lines": [
+        {"line": "north edge", "volume_difference": 0.031, "peak_difference": -0.02, "efficiency": 0.91}, {"line": "east", "sediment_difference": 0.4}]}}
+    box.refresh()
+    assert "values calibrated in field.axq-case" in box.result.text()
+    assert "north edge: runoff volume +3 %, peak -2 %, efficiency 0.91" in box.result.text() and "sediment yield +40 %" in box.result.text()
+    box.new_storm()
+    assert "name first" in box.hint.text() and not hasattr(client, "asked")
+    box.name.setText("second")
+    box.new_storm()
+    assert client.asked == ("field.axq-case", "second")
+    assert Path(dock.ctx.project.active_case_path()) == second             # the new case is the open one
+    page.apply(view(False))                                                 # a river keeps its form
+    assert not box.isVisibleTo(page) and page.validation.isVisibleTo(page)
+
+
 def test_the_validation_form_asks_for_another_situation_and_offers_no_split(
         validation_box):
     """Every inflow of the model with the discharge of the calibrated case, so that

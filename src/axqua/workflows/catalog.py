@@ -316,13 +316,92 @@ RESERVOIR = Workflow(
     fits="For lakes and reservoirs whose water cannot be waded and whose level is held by a dam or by the outflow of the lake. TELEMAC-2D computes water levels, floods and the paths of the through-flow, and TELEMAC-3D the layers of warm and cold water and the turbid inflows. For an estuary, the tide and the salt of the sea are not yet available.",
     phases=(LAKE_PREPARE, LAKE_FLOW, LAKE_FLOODS, LAKE_LAYERS, LAKE_TURBID, LAKE_STRUCTURE), plannable=True)
 
+# -- IV. Fields and catchments -------------------------------------------------------------
+# The user's design of 2026-12-11: layers, one estimated roughness that tells streets, buildings, fields, forest, rock, swamps and water apart, a base rain event, a very basic run, a survey that somebody can afford, then the defensible simulation, the mesh study, and a calibration only where the data suffice. The sediment belongs to the main steps and to every run (the user, 2026-12-23).
+
+CATCHMENT_PREPARE = Phase(
+    "prepare", "From the map to the survey",
+    "A first, rough model of the catchment shows where the water runs off and where to measure. Skip to the measurements if you have them already.",
+    (replace(GEODATA, text="The model needs a terrain model (GeoTIFF), the outline of the catchment, and the lines where the water leaves. The outline follows the drainage divide, or the edge of a field if only the field is simulated. "
+             "Draw the layers in QGIS as GeoPackages in the reference system of the project, and select them in the case settings on the pages *Geodata* and *Liquid boundaries*. Draw the stretch that a gauge measures as an outflow line of its own. On the page *Mesh configuration*, tick *Hydrology mode*."),
+     Step("land-cover", "Set the roughness of the land cover",
+          "The plants, the tillage and the streets slow the runoff, not the grains of the soil. For one field, choose its cover. For a catchment, download the land cover: a satellite map tells fields, meadows, forest, bare ground, wetland and water apart, and OpenStreetMap adds streets, railways, buildings and paved ground. Each class gets an estimated roughness and a range for the calibration. Check the classes on the map, because a satellite map can mistake a meadow for a field.",
+          Action("window", "hydrology-wizard:Land cover", "Open the Data wizard..."), done="roughness"),
+     Step("soil", "Estimate the soil",
+          "The soil decides how much of the rain runs off. Until it is measured, one texture class for the whole catchment, such as silt loam, or the textures of the global map SoilGrids are sufficient. Add an estimate of the water content before the storm on the tab *Initial moisture*.",
+          Action("window", "hydrology-wizard:Soil", "Open the Data wizard..."), done="soil", before_data=True),
+     Step("rain", "Choose a rain event",
+          "One storm that produces runoff is sufficient for the first run: a design storm of the national meteorological agency, a record of a rain gauge, or a past storm from a download. Prefer a storm like those you expect to measure.",
+          Action("window", "hydrology-wizard:Rain", "Open the Data wizard..."), done="rain", before_data=True),
+     replace(BUILD, needs=("geodata", "land-cover", "soil", "rain"), done="hydrology-built",
+             text="The preprocessing checks the layers and the data, generates a mesh of regular triangles and writes the input files of TELEMAC. Read the checkup table first: it names places where the terrain falls away across the outline, where water would leave in reality but not in the model."),
+     Step("basic-run", "Run a basic simulation of the storm",
+          "Submit the box *Hydrology*. The result shows where the runoff collects, which outflow lines take most of it, and how fast it arrives. This is all the survey planner needs. Do not interpret the volumes: nothing in this model is measured yet.",
+          Action("tab", "hydraulics-hydrology", "Go to the simulation"), done="hydrology-run", jobs=("hydrology",), needs=("build",), before_data=True),
+     replace(SURVEY_PLAN, needs_data=True,
+             text="Select *Soil, rain and runoff* in the survey planner. It divides the catchment into parts of the same soil and land cover and plans as few measurements as each part needs: readings of the soil moisture, soil cores for the porosity and the texture, infiltration tests, a rain gauge, and a runoff station at each outflow line that matters. With sediment transport, it adds control points for a comparison of the terrain. The planner writes a map and a one-page factsheet for the field."),
+     replace(SURVEY, needs_data=True,
+             text="Take the soil cores and the infiltration tests on a dry day. Set up the rain gauge, the runoff stations and the moisture loggers before the season of the storms and leave them there, because a calibration needs at least one storm and a validation a second one. For the sediment, take water samples at the runoff station during the storm. Mark this step as done when the data of a storm are on your computer."),
+     Step("measurements", "Enter the measurements",
+          "Enter the measured soil in the soil table, the measured rain as the rain series, and the water content before the storm. Then enter the hydrograph or the runoff volume of every gauged outflow line on the tab *Measured runoff*, together with the sediment that left with the water. The infiltration tests give the range of the hydraulic conductivity for the calibration (columns ks_min and ks_max of the soil table).",
+          Action("window", "hydrology-wizard:Measured runoff", "Open the Data wizard..."), done="runoff-records", needs=("survey",), needs_data=True)))
+
+CATCHMENT_FLOW = Phase(
+    "catchment-flow", "Runoff and sediment of the measured storm",
+    "The model of the measured storm, made defensible: the measured soil and rain, the sediment, an adequate mesh, and a test against the measured runoff.",
+    (Step("sediment", "Set up the sediment transport",
+          "Runoff transports soil, and how much of it reaches the outlet is often the question. The *Sediment transport wizard* suggests grain classes, transport formulas and starting values for the soil of the case. The critical shear stress decides whether the soil erodes at all, and a texture class does not give it, so treat the first masses as an estimate. If only the water matters, switch the sediment transport off there.",
+          Action("window", "sediment-wizard", "Open the Sediment transport wizard..."), done="sediment-decided"),
+     replace(MODEL, title="Build the model of the measured storm", needs=("geodata", "land-cover", "measurements", "sediment"), done="storm-built-after-data",
+             text="Build the model again, so that it has the measured soil, the measured rain and the sediment. Check the checkup table for soil zones without values, gaps in the rain, and a soil whose grain sizes do not fit the classes of the sediment transport."),
+     Step("storm-run", "Simulate the measured storm",
+          "Submit the box *Hydrology*. The report closes the water balance, writes the sediment budget, and compares the simulated with the measured hydrograph. A runoff volume that is too large points to a soil that infiltrates too little, and a peak that comes too early to a roughness that is too low.",
+          Action("tab", "hydraulics-hydrology", "Go to the simulation"), done="storm-run-after-data", jobs=("hydrology",), needs=("model",)),
+     replace(MESH_STUDY, needs=("storm-run",),
+             text="The study repeats the storm on a series of finer and coarser meshes and compares the runoff volume, the peak, the highest water depth and, with sediment transport, the soil erosion and the sediment yield. The runoff often settles on a coarse mesh where the sediment does not. If the sediment does not settle at all, the result says where soil may erode, but not how much. Choose the mesh before the calibration."),
+     replace(CALIBRATION, optional=True, needs_data=True, done="runoff-calibration", jobs=("calibration",),
+             text="Only with a measured storm: the Bayesian calibration adjusts the hydraulic conductivity of the soil and the roughness of the land cover to the measured runoff. One hydrograph determines at most three values and one runoff volume a single one, and aXqua refuses more. Afterwards, use the tables with the calibrated values from the folder of the report as soil table and roughness table, and build the model again."),
+     Step("sediment-calibration", "Calibrate the sediment",
+          "Only with a measured sediment yield, and after the runoff, which moves the sediment. Tick *Hydrology mode: calibrate the sediment instead of the runoff* in the box of the calibration. It adjusts the critical shear stress of the soil.",
+          Action("tab", "calibration", "Go to the calibration"), done="sediment-calibration", jobs=("calibration",), needs=("calibration", "sediment"), optional=True, needs_data=True),
+     Step("validation", "Validate with another storm",
+          "Only with a second measured storm. Enter a name for it in the box *Validation with another storm* on the tab *Calibration & validation*: aXqua writes a second case with the calibrated soil and roughness. Enter the rain, the water content and the runoff of that storm there, build it and run it. The report compares the runoff. Without a second storm, the model is calibrated but not validated: say so when you report its results.",
+          Action("window", "storm", "Go to the validation"), done="storm-validation", needs=("calibration",), optional=True, needs_data=True)))
+
+CATCHMENT_RIVER = Phase(
+    "river", "A river through the catchment",
+    "A river that already has a discharge where it enters the model, and takes up the runoff and the sediment of the slopes.",
+    (Step("river-lines", "Draw the river and give it its discharge",
+          "Draw an inflow line where the river enters the catchment and an outflow line where it leaves. On the tab *River* of the Data wizard, enter the discharge of the inflow line or a hydrograph, and give the outflow line the outlet *normal depth*. Give the bed of the river a soil without infiltration, or the river loses water into it during the whole storm.",
+          Action("window", "hydrology-wizard:River", "Open the Data wizard..."), done="river-lines"),
+     Step("river-run", "Run the storm with the river",
+          "Build the model again and submit the box *Hydrology*. The report lists the water and the bed load through every line: what leaves through the outflow line of the river minus what enters is the contribution of the catchment.",
+          Action("tab", "hydraulics-hydrology", "Go to the simulation"), done="river-run", jobs=("hydrology", "preprocessing"), needs=("storm-run", "river-lines"))),
+    goal=True)
+
+CATCHMENT_SCENARIOS = Phase(
+    "scenarios", "Design storms and other land use",
+    "What the model is for: the runoff and the erosion under a design storm, a wetter soil, or another use of the land.",
+    (Step("scenario-case", "Write the case of the scenario",
+          "Enter a name in the box *Validation with another storm*, for example the return period of a design storm: aXqua writes a case with the calibrated soil and roughness and an open rain. Without a calibration, copy the case file in a file manager and give the copy another folder for its results (*sim_dir*). Then change in it what the scenario changes: the design storm on the tab *Rain* of the Data wizard, the water content, or the cover of the fields. Mark this step as done when the case is ready.",
+          Action("window", "storm", "Go to the box")),
+     Step("scenario-run", "Run and compare the scenarios",
+          "Build and run the case of the scenario, and compare its water balance and its sediment budget with those of the measured storm. Change one thing at a time. Values calibrated for one storm lie in the range of that storm: the further the scenario is from it, the less certain is its result.",
+          Action("tab", "hydraulics-hydrology", "Go to the simulation"), jobs=("hydrology", "preprocessing"), needs=("storm-run", "scenario-case"))),
+    goal=True)
+
+CATCHMENT = Workflow(
+    "catchment", "IV", "Agro-hydrologic and catchment simulations",
+    "Rain, infiltration, runoff and soil erosion on fields and in catchments with TELEMAC: from the land cover and a first storm to a survey of the soil and the runoff, and to a model that is tested against a measured storm.",
+    fits="For a field, a slope or a catchment whose runoff comes from rain that falls on it. The model simulates the surface runoff of single storms with infiltration after Green and Ampt. It does not simulate groundwater, flow through the soil or snow, so it does not fit the water balance of a season. For a river whose discharge is known, choose workflow I.",
+    phases=(CATCHMENT_PREPARE, CATCHMENT_FLOW, CATCHMENT_RIVER, CATCHMENT_SCENARIOS), plannable=True)
+
 #: The workflows in the order of the menu. One without phases is announced only.
 WORKFLOWS: tuple[Workflow, ...] = (
     RIVER,
     STRUCTURES,
     RESERVOIR,
-    Workflow("catchment", "IV", "Agro-hydrologic and catchment simulations",
-             "Rain, infiltration and runoff on fields and in catchments."),
+    CATCHMENT,
     Workflow("ecohydraulics", "V", "Ecohydraulics",
              "Habitat, fish passability, stranding risk and habitat restoration, based on the results of the other workflows."),
 )

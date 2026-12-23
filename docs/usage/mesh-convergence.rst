@@ -87,6 +87,50 @@ The following options can be changed:
 
 **A catchment in the hydrology mode.** A storm has no steady state, so a case in the :ref:`hydrology mode <help-hydrology>` runs its hydrology run on every mesh instead: the same rain, soil and run length, without pre-wetting. The meshes are compared on three quantities: the runoff volume through each outflow line of the liquid-boundary layer over the whole run, the peak discharge through each outflow line at the listing printouts (every minute of simulated time on every mesh), and the highest water depth over all printouts at 20 points on the runoff paths of the case's own hydrology run (nodes where the water was at least 2 cm deep at some time), at least 15 mesh nodes from a liquid line. The study therefore needs the hydrology run of the case first. TELEMAC numbers its boundaries from the south-westernmost node of the outline, which may lie on another stretch of it on another mesh, so each boundary of a mesh counts for the outflow line of the layer nearest to it. The workbook lists the runoff of each line on the sheet *values at the lines*. A case with :ref:`sediment transport <hydrology-sediment>` keeps it in every run of the study, and the meshes are then compared on two more quantities: the soil erosion, which is the mass eroded into suspension over the run, and the sediment yield, which is the mass that left the catchment in suspension and as bed load. Erosion depends on the bed shear stress and therefore more strongly on the mesh than the runoff, so it often decides which cell size is needed. The turbulence model, the roughness length and the share of water that still fills the reach play no role for a catchment. The mesh of the hydrology mode is isotropic, and the study scales all of its edge lengths, including the ``Max Edge Length (m)`` of the mesh zones, by the refinement ratio.
 
+The study of the example field (5.6 ha, a storm of 42 mm in 7 hours, :ref:`Example cases <help-example-case>`) shows why both have to be compared:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 15 15 15 15
+
+   * - Edge length of the cells
+     - 2.6 m
+     - 2.0 m
+     - 1.54 m
+     - 1.18 m
+   * - Triangles
+     - 19,406
+     - 32,576
+     - 54,955
+     - 92,574
+   * - Runoff volume [m³]
+     - 1,479
+     - 1,478
+     - 1,478
+     - 1,476
+   * - Peak discharge [m³/s]
+     - 0.123
+     - 0.123
+     - 0.123
+     - 0.123
+   * - Soil erosion [kg]
+     - 234
+     - 400
+     - 138
+     - 449
+   * - Sediment yield [kg]
+     - 52
+     - 90
+     - 57
+     - 103
+   * - Computing time on 8 processor cores [min]
+     - 12
+     - 27
+     - 70
+     - 173
+
+For the runoff, the coarsest mesh would do: the volume through a single outflow line changes by 4 % at most from one mesh to the next. The sediment yield has not settled on any of the meshes and does not even change in one direction. The reason is the soil of the example, which hardly erodes: the part of the shear stress that acts on the grains exceeds the critical shear stress on less than 1 % of the field, where the water collects in a few flow paths and at the edges. On each mesh, the water takes a slightly different way through the furrows, and this decides whether a path erodes. A finer mesh does not remedy this, because the terrain model with its cells of 1 m does not show the furrows more precisely. Such a result says that the model can locate where soil may erode, but that its sediment mass is uncertain by a factor of two, whatever the mesh. Measure the sediment yield then, and calibrate the soil with it (:ref:`calibration of the sediment <hydrology-calibration-sediment>`).
+
 .. _mesh-study-run:
 
 Run mesh convergence study

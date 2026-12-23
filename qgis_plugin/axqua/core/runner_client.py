@@ -679,6 +679,11 @@ class RunnerClient:
         return self.call(["validation", str(case)], timeout=120).data or {}
 
     # -- the hydrology mode ---------------------------------------------------------
+    def hydrology_storm(self, case: str | os.PathLike, name: str) -> dict:
+        """``{case, values, to_enter, settings}``: writes the case of another storm with the
+        calibrated soil and roughness of *case*."""
+        return self.call(["hydrology", "storm", str(case), "--name", name], timeout=120).data or {}
+
     def hydrology_info(self, case: str | os.PathLike) -> dict:
         """``{latitude, longitude, area_m2, countries, files, ...}`` of a case."""
         return self.call(["hydrology", "info", str(case)], timeout=120).data or {}

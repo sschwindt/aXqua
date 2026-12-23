@@ -107,24 +107,30 @@ def boundaries_of_lines(cli, x, y, ikle, lines: list[dict]) -> list[tuple[dict, 
     return out
 
 
+def line_series(listing, cli, geometry, lines: list[dict]) -> tuple[np.ndarray, list[np.ndarray]]:
+    """The times [s, from 0] and the discharge [m3/s, positive out] through each line of *lines* at the printouts of the listing *listing*, on the mesh of *geometry* with the boundary conditions *cli*. Two boundaries of one line add up; a line no boundary is assigned to has none."""
+    from axqua.solvers.telemac.sortie import read_sortie
+
+    sortie = read_sortie(listing)
+    x, y, ikle = _geometry(geometry)
+    t = np.concatenate([[0.0], np.asarray(sortie.time, dtype=float)])
+    leaving = [np.zeros_like(t) for _ in lines]
+    for b, k in boundaries_of_lines(cli, x, y, ikle, lines):
+        j = b["index"] - 1
+        if j < sortie.n_boundaries:
+            leaving[k] = leaving[k] + np.concatenate([[0.0], -np.asarray(sortie.fluxes[:, j], dtype=float)])
+    return t, leaving
+
+
 def line_runoff(listing, cli, geometry, lines: list[dict]) -> tuple[np.ndarray, np.ndarray]:
     """The runoff volume [m3] and the peak discharge [m3/s] through each line of *lines* (:func:`outflow_lines`) in the run of the listing *listing*, on the mesh of *geometry* with the boundary conditions *cli*. A TELEMAC boundary counts for the outflow line of the layer nearest to its middle node; two boundaries of one line add up. A line no boundary is assigned to reads 0."""
     from axqua.hydrology.report import _integrate
-    from axqua.solvers.telemac.sortie import read_sortie
 
     volumes, peaks = np.zeros(len(lines)), np.zeros(len(lines))
     if not lines:
         return volumes, peaks
-    sortie = read_sortie(listing)
-    x, y, ikle = _geometry(geometry)
-    t = np.concatenate([[0.0], np.asarray(sortie.time, dtype=float)])
-    leaving = {k: np.zeros_like(t) for k in range(len(lines))}
-    for b, k in boundaries_of_lines(cli, x, y, ikle, lines):
-        j = b["index"] - 1
-        if j >= sortie.n_boundaries:
-            continue
-        leaving[k] += np.concatenate([[0.0], -np.asarray(sortie.fluxes[:, j], dtype=float)])
-    for k, q in leaving.items():
+    t, leaving = line_series(listing, cli, geometry, lines)
+    for k, q in enumerate(leaving):
         volumes[k] = _integrate(t, q)
         peaks[k] = float(q.max()) if q.size else 0.0
     return volumes, peaks

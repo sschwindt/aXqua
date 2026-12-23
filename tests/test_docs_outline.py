@@ -101,6 +101,9 @@ OUTLINE: list[tuple[str, str, list[tuple[str, str, list[str] | None]]]] = [
           "Floods through the reservoir", "Layers of different temperature",
           "Turbid inflows and fine sediment",
           "The flow at an intake or a spillway with OpenFOAM"]),
+        ("IV. Agro-hydrologic and catchment simulations", "catchment",
+         ["From the map to the survey", "Runoff and sediment of the measured storm",
+          "A river through the catchment", "Design storms and other land use"]),
     ]),
     ("Automation & Terminal Usage", "automation/index", [
         ("Terminal syntax", "terminal-syntax", None),
@@ -127,7 +130,7 @@ HELP_LABELS = [
     "help-hydrology-wizard",
     "help-sediment-wizard",
     "help-workflows", "help-workflow-river", "help-workflow-structures",
-    "help-workflow-reservoir",
+    "help-workflow-reservoir", "help-workflow-catchment",
     "help-survey-planner",        # the survey planner, the user's order of 2026-11-14
 ]
 

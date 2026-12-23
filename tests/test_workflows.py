@@ -413,3 +413,90 @@ def test_a_large_lake_is_pointed_to_telemac_3d(case, monkeypatch):
     assert "4.0 km2, 13 times" in text and "TELEMAC-3D" in text
     monkeypatch.setattr(advice, "model_size", lambda cfg: (800.0, 500.0))      # 40 ha, near the lake that was computed
     assert advice.advise(load_config(case), "reservoir") == ""
+
+
+# -- IV. catchments -----------------------------------------------------------------
+
+
+def storm_case(path: Path, **hydrology) -> Path:
+    write(path, {"project": {"name": path.stem, "crs_epsg": 25832, "sim_dir": f"results-{path.stem}"}, "telemac": {"solver": "telemac2d"},
+                 "hydrology": {"enabled": True, "rainfall": "rain.csv", "soil_texture": "loam", **hydrology}})
+    return path
+
+
+def test_a_catchment_is_followed_from_the_first_storm_to_another_one(case):
+    folder = case.parent
+    touch(folder / "rain.csv", 1000)
+    first = storm_case(folder / "field.axq-case")
+    model = folder / "results-field" / "simulation"
+
+    def found(path=first, **changes):
+        cfg = load_config(path)
+        return state.evaluate(cfg, state.change(state.Choices(), workflow="catchment", **changes))
+
+    states = found()
+    assert states["soil"] == states["rain"] == "done" and states["build"] == "waiting" and states["sediment"] == "open"
+    for name in ("geometry.slf", "hydrology2d.cas", "r2d-hydrology.slf"):
+        touch(model / name, 2000)
+    states = found()
+    assert states["build"] == states["basic-run"] == "done"
+    assert states["model"] != "done" and states["storm-run"] != "done"            # the rough run is not that of the measured storm
+    # the runoff arrives: the preparation of the survey is not needed any more, and the model has to be built again
+    touch(folder / "runoff.csv", 3000)
+    storm_case(first, runoff_records=[{"line": "outflow line 1", "values": "runoff.csv"}])
+    states = found()
+    assert states["measurements"] == "done" and states["survey-plan"] == "unneeded" and states["storm-run"] != "done"
+    for name in ("hydrology2d.cas", "r2d-hydrology.slf"):
+        touch(model / name, 4000)
+    assert found()["storm-run"] == "done"
+    # the calibration of the runoff and of the sediment are two steps
+    calibration = folder / "results-field" / "calibration-validation"
+    touch(calibration / "auto-saved-results-HydroBayesCal" / "restart_data" / "x.json")
+    states = found()
+    assert states["calibration"] == "done" and states["sediment-calibration"] != "done" and states["validation"] != "done"
+    touch(calibration / "sediment" / "auto-saved-results-HydroBayesCal" / "restart_data" / "x.json")
+    assert found()["sediment-calibration"] == "done"
+    # another storm is a case of its own beside this one
+    second = storm_case(folder / "field-june.axq-case", calibrated_with="field.axq-case")
+    assert found()["validation"] != "done"
+    touch(folder / "results-field-june" / "postprocessing" / "hydrology" / "runoff-comparison.json")
+    assert found()["validation"] == "done" and found(second)["validation"] == "done"
+    storm_case(second, calibrated_with="other.axq-case")
+    storm_case(folder / "other.axq-case")
+    assert found()["validation"] != "done"                                         # calibrated with another field
+
+
+def test_a_catchment_without_any_measured_runoff_needs_no_calibration(case):
+    touch(case.parent / "rain.csv", 1000)
+    path = storm_case(case.parent / "field.axq-case")
+    for name in ("geometry.slf", "hydrology2d.cas", "r2d-hydrology.slf"):
+        touch(case.parent / "results-field" / "simulation" / name, 2000)
+    found = state.evaluate(load_config(path), state.change(state.Choices(), workflow="catchment", no_data=True))
+    assert {key for key, value in found.items() if value == "unneeded"} == {"survey-plan", "survey", "measurements", "calibration", "sediment-calibration", "validation"}
+    assert found["model"] == found["storm-run"] == "done"
+
+
+def test_a_river_through_the_catchment_is_recognized_by_its_inflow_line(case):
+    touch(case.parent / "rain.csv", 1000)
+    path = storm_case(case.parent / "field.axq-case")
+    model = case.parent / "results-field" / "simulation"
+    touch(model / "r2d-hydrology.slf", 2000)
+
+    def found():
+        return state.evaluate(load_config(path), state.change(state.Choices(), workflow="catchment", goals=["river"]))
+
+    lines = touch(model / "liquid-boundaries.json", 1500)
+    lines.write_text(json.dumps([{"index": 1, "kind": "outflow"}]))
+    os.utime(lines, (1500, 1500))
+    assert found()["river-run"] != "done"
+    lines.write_text(json.dumps([{"index": 1, "kind": "outflow"}, {"index": 2, "kind": "inflow"}]))
+    os.utime(lines, (1500, 1500))
+    assert found()["river-lines"] == found()["river-run"] == "done"
+
+
+def test_a_window_of_a_step_has_its_page_in_the_wizard():
+    """The part behind the colon names a tab of the Data wizard."""
+    source = (REPO / "qgis_plugin/axqua/gui/hydrology_wizard.py").read_text(encoding="utf-8")
+    tabs = re.search(r"^TABS = \((.*?)\)$", source, re.MULTILINE | re.DOTALL)[1]
+    named = [step.action.target for step in get("catchment").steps if step.action.target.startswith("hydrology-wizard")]
+    assert len(named) == 5 and all(f'"{target.partition(":")[2]}"' in tabs for target in named)

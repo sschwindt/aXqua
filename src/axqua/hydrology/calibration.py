@@ -560,6 +560,10 @@ def run(cfg, *, sediment: bool = False, prepare_only: bool = False, resume: bool
         return emit_hbc_config(c, csv, complete_bal_mode=complete, only_bal_mode=only_bal, parameters=found, budget=budget,
                                measurement_share=0.0, point_time_column=TIME if goal.interval else None)
 
+    from axqua.hydrology import storms
+
+    if not (resume or extend) and not sediment:
+        storms.record_base(cfg, folder)
     driver = bayescal.stage_driver(folder, "bal_telemac.py")
     runs = bayescal.record_run_budget(c, folder, found)
     code = bayescal._launch_in_passes(
@@ -568,6 +572,12 @@ def run(cfg, *, sediment: bool = False, prepare_only: bool = False, resume: bool
         note=f"HydroBayesCal calibration of the {'sediment' if sediment else 'runoff'}", extend=extend, runs=runs[:2])
     if code == 0 and not prepare_only:
         bayescal.report(c, folder)
+        try:
+            _, said = storms.calibrated_settings(cfg, Path(cfg.calibration_dir) / "report")
+            for text in said:
+                log.info("calibrated: %s", text)
+        except Exception as exc:                  # noqa: BLE001 - the calibration is done
+            log.warning("the tables with the calibrated values could not be written: %s", exc)
     return code
 
 

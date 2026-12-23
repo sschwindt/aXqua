@@ -1852,6 +1852,9 @@ class Hydrology:
     # calibration compares with the model: a list of {line, values, units,
     # clock_offset, volume, error, sediment_yield, concentrations, sediment_error}.
     runoff_records: list[RunoffRecord] = field(default_factory=list)
+    # The case file whose calibration gave this case its soil and roughness, in a case
+    # for another storm (axqua hydrology storm). For the reports only.
+    calibrated_with: str | None = None
 
     def validate(self) -> None:
         if not self.enabled:

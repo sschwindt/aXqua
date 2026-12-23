@@ -606,7 +606,8 @@ class TelemacBackend(BaseBackend):
                 f"the {other} is not available in the hydrology mode",
                 subject="hydrology.enabled",
                 remedy="A case in the hydrology mode is calibrated on the runoff of its storm "
-                       "(hydrology.runoff_records).")
+                       "(hydrology.runoff_records), and validated with the case of another storm "
+                       "(axqua hydrology storm <case> --name <storm>).")
         folder = calibration.SEDIMENT_FOLDER if sediment else ""
         with _stoppable_calibration(cfg, ctx, report=not prepare_only, folder=folder), \
                 _calibration_progress(cfg, ctx, folder=folder):
@@ -731,6 +732,9 @@ class TelemacBackend(BaseBackend):
             ctx.record("Outlet hydrograph", folder / "hydrograph.png", kind="figure")
             ctx.record("Outlet hydrograph (table)", folder / "hydrograph.csv",
                        kind="table")
+            if cfg.hydrology.runoff_records:
+                ctx.record("Measured and simulated runoff", folder / "runoff-comparison.png", kind="figure")
+                ctx.record("Measured and simulated runoff (table)", folder / "runoff-comparison.csv", kind="table")
             ctx.record("Water balance", folder / "water-balance.csv", kind="table")
             ctx.record("Volume through each liquid boundary",
                        folder / "boundary-volumes.csv", kind="table")

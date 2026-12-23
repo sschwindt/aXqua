@@ -8,6 +8,7 @@ Standard library only. A test never fails: what cannot be read counts as not don
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
@@ -45,9 +46,14 @@ def _measurement_files(cfg) -> list[Path]:
     return [Path(path) for path in files if path]
 
 
+def _runoff_files(cfg) -> list[Path]:
+    """The tables of the runoff and the sediment measured at the outflow lines of a catchment."""
+    return [Path(path) for record in cfg.hydrology.runoff_records for path in (record.values, record.concentrations) if path]
+
+
 def _names_measurements(cfg) -> bool:
     try:
-        return bool(_measurement_files(cfg))
+        return bool(_measurement_files(cfg)) or bool(cfg.hydrology_mode and cfg.hydrology.runoff_records)
     except (AttributeError, TypeError):
         return False
 
@@ -72,6 +78,49 @@ def _sediment_run(cfg) -> bool:
     """A result written after GAIA was set up."""
     steering = _result(cfg, cfg.gaia_cas)
     return cfg.morphodynamics.enabled and any(_newer(_result(cfg, name), [steering]) for name in (cfg.results_slf, cfg.results_unsteady_slf))
+
+
+def _storm_after_data(cfg, name: str) -> bool:
+    """The file *name* of the model of a catchment is from after its data: the measured runoff, the rain, the soil and the roughness."""
+    h = cfg.hydrology
+    files = [*_runoff_files(cfg), *(Path(path) for path in (h.rainfall, h.soil_table, cfg.geodata.roughness_table) if path)]
+    return bool(h.runoff_records) and _newer(_result(cfg, name), files)
+
+
+#: What a run of a catchment beside its measured runoff leaves (:data:`axqua.hydrology.comparison.STEM`, a copy because this module does without numpy).
+COMPARISON = Path("hydrology") / "runoff-comparison.json"
+
+
+def _entry(text: str, key: str) -> str:
+    found = re.search(rf"^\s*{key}:\s*(\S.*?)\s*$", text, re.MULTILINE)
+    return found[1].strip("'\"") if found else ""
+
+
+def _storm_validation(cfg) -> bool:
+    """A case of another storm with the calibrated values of this one has been compared with its measured runoff (:mod:`axqua.hydrology.storms`); in the case of such a storm, its own run."""
+    if cfg.hydrology.calibrated_with:
+        return _is_file(Path(cfg.postprocessing_dir) / COMPARISON)
+    folder, mine = Path(cfg.config_dir), Path(cfg.model_dir).parent.resolve()
+    for path in folder.glob("*.axq-case"):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        source = _entry(text, "calibrated_with")
+        if not source or not _is_file(folder / source):
+            continue
+        original = _entry((folder / source).read_text(encoding="utf-8", errors="replace"), "sim_dir") or "axqua-case"
+        if (folder / original).resolve() == mine and _is_file(folder / _entry(text, "sim_dir") / "postprocessing" / COMPARISON):
+            return True
+    return False
+
+
+def _has_inflow(cfg) -> bool:
+    """Whether the built model has an inflow line: the build names its liquid lines."""
+    lines = _result(cfg, cfg.liquid_boundaries_json)
+    return _is_file(lines) and any(line.get("kind") == "inflow" for line in json.loads(lines.read_text(encoding="utf-8")))
+
+
+def _river_run(cfg) -> bool:
+    """A hydrology result of a model with an inflow line."""
+    return _has_inflow(cfg) and _newer(_result(cfg, cfg.results_hydrology_slf), [_result(cfg, cfg.liquid_boundaries_json)])
 
 
 def _any(folder, pattern: str) -> bool:
@@ -127,13 +176,27 @@ TESTS: dict[str, Callable] = {
     "layers-run": lambda cfg: cfg.stratification.enabled and _is_file(Path(cfg.postprocessing_dir) / "temperature-layers" / "layers.csv"),
     "turbid-data": lambda cfg: any(name.startswith("COH ") for name in cfg.morphodynamics.tracer_names),
     "turbid-run": lambda cfg: cfg.stratification.enabled and _is_file(Path(cfg.postprocessing_dir) / "turbid-water" / "turbid-water.csv"),
+    # a catchment in the hydrology mode
+    "soil": lambda cfg: bool(cfg.hydrology.soil_texture) or _is_file(cfg.hydrology.soil_table),
+    "rain": lambda cfg: _is_file(cfg.hydrology.rainfall),
+    "hydrology-built": lambda cfg: _all_files(_result(cfg, cfg.geometry_slf), _result(cfg, cfg.hydrology_cas_file)),
+    "hydrology-run": lambda cfg: _is_file(_result(cfg, cfg.results_hydrology_slf)),
+    "runoff-records": lambda cfg: bool(cfg.hydrology.runoff_records) and all(_is_file(path) for path in _runoff_files(cfg)),
+    "sediment-decided": lambda cfg: "morphodynamics" in cfg.declared_blocks,
+    "storm-built-after-data": lambda cfg: _storm_after_data(cfg, cfg.hydrology_cas_file),
+    "storm-run-after-data": lambda cfg: _storm_after_data(cfg, cfg.results_hydrology_slf),
+    "runoff-calibration": lambda cfg: _any(cfg.calibration_dir, "auto-saved-results*/restart_data"),
+    "sediment-calibration": lambda cfg: _any(Path(cfg.calibration_dir) / "sediment", "auto-saved-results*/restart_data"),
+    "storm-validation": _storm_validation,
+    "river-lines": lambda cfg: cfg.boundaries.prescribed_flowrate is not None or _is_file(cfg.boundaries.inflow) or _has_inflow(cfg),
+    "river-run": _river_run,
     "fine-sediment-data": lambda cfg: bool(cfg.fine_sediment.enabled),
     "fine-sediment-run": lambda cfg: cfg.fine_sediment.enabled and _is_file(Path(cfg.fine_sediment_case_dir) / "fine-sediment-bed.gpkg"),
 }
 
 
 #: Where nothing can be measured, there is no rough model that prepares a survey, so the files of the model count whatever their age.
-WITHOUT_DATA = {"built-after-data": "built", "steady-after-data": "steady"}
+WITHOUT_DATA = {"built-after-data": "built", "steady-after-data": "steady", "storm-built-after-data": "hydrology-built", "storm-run-after-data": "hydrology-run"}
 
 
 def finished(cfg, step: Step, *, no_data: bool = False) -> bool:

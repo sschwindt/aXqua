@@ -73,7 +73,7 @@ The hydrology mode is TELEMAC only. It is switched on in the case settings, with
      - Available and strongly recommended: GAIA is coupled into the hydrology run, and the *Sediment transport wizard...* recommends the setup for the soil and the slope (:ref:`hydrology-sediment`).
    * - Calibration and validation
      - Available (:doc:`calibration-validation`).
-     - The calibration is available: the soil and the roughness on the measured runoff of the storm, then the soil's resistance to erosion on the measured sediment yield (:ref:`calibration on the measured runoff <hydrology-calibration>`). The validation with another storm is not yet available.
+     - The calibration is available: the soil and the roughness on the measured runoff of the storm, then the soil's resistance to erosion on the measured sediment yield (:ref:`calibration on the measured runoff <hydrology-calibration>`). Another storm validates them, as a case of its own (:ref:`validation with another storm <hydrology-validation>`).
 
 **The example case.** ``example-agrohydrology`` is an arable field of 5.6 ha on a hillslope in Lower Bavaria under a rain of 42.1 mm in 7 hours (:ref:`Example cases <help-example-case>`). Its guide (``README.md`` in the folder of the example) walks through every step of this section in the plugin: the checkup, the build, the run of about 25 minutes on 4 processor cores of a workstation (7 to 8 minutes without the sediment transport), the loading of the result, and a second run on a more permeable soil. On the *Case Setup* tab, *Example case...* downloads it; in a terminal, the command is:
 
@@ -706,6 +706,8 @@ The erosion and the deposition come from GAIA's erosion and deposition fluxes at
 
 In a run on several processor cores with the finite-volume kernel, TELEMAC v9.1.1 writes into each processor's listing only the suspended mass that left through the boundaries of that processor's part of the mesh. aXqua therefore adds the listings of all processors before it deletes them. aXqua 1.2.0 read the main listing only and booked the mass that left through the other parts as deposited.
 
+**Where the soil erodes.** GAIA compares the critical shear stress with the skin friction, the part of the bed shear stress that acts on the grains, and not with the whole shear stress that the map shows. On a rough field under a few millimeters of water, the skin friction is only about a tenth of the whole, because plants, clods and tillage take the rest. In the example, the bed shear stress reaches 7 N/m², but the critical value of 0.5 N/m² is exceeded only where the water collects to about 4 mm on a steep slope. Such a result depends strongly on the mesh and on the critical shear stress, so compare the sediment in the :ref:`mesh study <mesh-study-catchment>` and calibrate it. In the first meters inside an outflow line with the outlet ``overfall``, the water speeds up to the edge, over which it falls freely in the model. If the terrain goes on beyond the edge in reality, the erosion in this strip is overestimated.
+
 **Limits.** GAIA detaches soil by the shear stress of the flow only. The detachment by raindrops, which dominates on bare soil under sheet flow a few millimeters deep, and the erosion of rills are not represented, so the model underestimates the erosion of interrill areas and is best used for where the eroded soil goes. The transport formulas were derived for rivers, and their parameters for a soil are starting values to be calibrated against measured sediment yields.
 
 .. _hydrology-preprocessing:
@@ -765,7 +767,7 @@ The volumes come from TELEMAC's own water balance and from the line ``AXQUA HYDR
 Mesh resolution, calibration and limits
 ---------------------------------------
 
-**Mesh resolution.** The mesh decides which flow paths a catchment model resolves (Caviedes-Voullième et al. 2012), so a hydrology case needs a mesh convergence study as much as a river case. A storm has no steady state, so the study (:doc:`mesh-convergence`) runs the hydrology run of the case on four meshes whose edge lengths differ by the ratio 1.3 (Celik et al. 2008) and compares them on the runoff volume and the peak discharge through each outflow line and on the highest water depth at points on the runoff paths (:ref:`A catchment in the hydrology mode <mesh-study-catchment>`). It needs the hydrology run of the case first, because the points come from it. On the sub-tab *Mesh convergence*, *Submit* starts it as for a river case. Each refinement by 1.3 costs about 2.2 times the computing time of the previous mesh, so the study takes about eight times as long as one hydrology run.
+**Mesh resolution.** The mesh decides which flow paths a catchment model resolves (Caviedes-Voullième et al. 2012), so a hydrology case needs a mesh convergence study as much as a river case. A storm has no steady state, so the study (:doc:`mesh-convergence`) runs the hydrology run of the case on four meshes whose edge lengths differ by the ratio 1.3 (Celik et al. 2008) and compares them on the runoff volume and the peak discharge through each outflow line and on the highest water depth at points on the runoff paths (:ref:`A catchment in the hydrology mode <mesh-study-catchment>`). It needs the hydrology run of the case first, because the points come from it. On the sub-tab *Mesh convergence*, *Submit* starts it as for a river case. Each refinement by 1.3 costs about 2.2 to 2.6 times the computing time of the previous mesh, so the study takes about ten times as long as one hydrology run.
 
 .. _hydrology-calibration:
 
@@ -803,7 +805,7 @@ The measured runoff of a storm determines only a few parameters. Jakeman and Hor
    axqua submit <case-file> --kind calibration
    axqua submit <case-file> --kind calibration --option prepare_only=true
 
-Every run is the hydrology run of the case, including its sediment transport, with other values of the parameters. Two parameters need 32 initial runs and at least 25 more in the active learning, so the calibration takes about 60 times as long as one hydrology run. The report (:ref:`calibration-quality`) additionally shows the measured hydrograph with the range of all runs and the best run (``runoff.png``). Afterwards, enter the calibrated :math:`K_s` in the soil table and the calibrated :math:`n` in the land cover table, and build the case again.
+Every run is the hydrology run of the case, including its sediment transport, with other values of the parameters. Two parameters need 32 initial runs and at least 25 more in the active learning, so the calibration takes about 60 times as long as one hydrology run. The report (:ref:`calibration-quality`) additionally shows the measured hydrograph with the range of all runs and the best run (``runoff.png``). aXqua also writes the soil table and the roughness table with the calibrated values into the folder of the report (``soil-calibrated.csv``, ``roughness-calibrated.csv``). To use them, select these files as *Soil table* and *Roughness table* in the case settings, and build the case again.
 
 .. figure:: ../img/hydrology-calibration-twin.png
    :alt: Measured discharge as dots along the best run of the calibration, within the wide range of all runs
@@ -821,7 +823,26 @@ Every run is the hydrology run of the case, including its sediment transport, wi
 
 The results are in the folder ``sediment`` below those of the runoff. A soil table with its own ``mud_erosion_shear`` or ``partheniades`` per zone outranks the keyword that the calibration varies, and aXqua says so instead of running the same model many times.
 
-**Another storm.** Fernández-Pato et al. (2016) calibrated Green-Ampt parameters of a shallow water model in a similar way and found that the calibrated values depend on the initial conditions of the catchment and on the rain pattern of the event. Compare the calibrated model with the runoff of another storm before you use it: the soil and the roughness stay, while the rain and the initial water content are those of the other storm. Until the validation is available in the hydrology mode, make a copy of the case with the other rain series and compare its ``hydrograph.csv`` with the measurement.
+.. _hydrology-validation:
+
+**Validation with another storm.** A calibrated model fits the storm it was calibrated with. Whether its soil and its roughness are right is only shown by a storm that the calibration has not seen. Fernández-Pato et al. (2016) calibrated Green-Ampt parameters of a shallow water model and found that the calibrated values depend on the initial conditions of the catchment and on the rain pattern of the event. Therefore, measure at least two storms, calibrate with one and validate with the other. Holding back a part of one hydrograph is no validation, because the same rain on the same soil produced all of it.
+
+In aXqua, another storm over the catchment is a case of its own. In the box *Validation with another storm* of the tab *Calibration & validation*, give the storm a name and click *New case for this storm*, or in a terminal:
+
+.. code-block:: text
+
+   axqua hydrology storm <case-file> --name 2024-06-02
+
+This writes a second case file beside the calibrated one and opens it. It has the same terrain, mesh settings, outlets and zones, and the calibrated soil and roughness in tables of its own below ``user-sources/hydrology``; the calibrated case stays as it is. The rain series, the initial water content and the measured runoff are left empty, because they belong to the storm. Enter them in the *Data wizard...*, build the case and run its hydrology simulation.
+
+Every hydrology run of a case with a measured runoff is compared with it, before a calibration as well as afterwards. The results are in the folder ``hydrology`` below ``postprocessing``: ``runoff-comparison.png`` shows the hydrographs, and ``runoff-comparison.csv`` has for each outflow line:
+
+* the runoff volume and the largest discharge of the measurement and of the simulation, with their relative differences, and by how much the simulated peak is late;
+* the efficiency of Nash and Sutcliffe (1970), which is 1 if the simulation agrees with every reading and 0 if it is no better than the mean of the readings;
+* the share of the readings that the simulation meets within their error;
+* the sediment yield of both, if it was measured.
+
+In the test catchment, the calibrated values were validated with a shorter and stronger storm on a wetter soil. The simulated volume was 3 % too large and the peak 2 % too small, with an efficiency of 0.997. Real measurements agree much less closely, because the test uses simulated measurements and knows the rain exactly.
 
 **Limits.** The hydrology mode simulates surface runoff with infiltration. It does not simulate flow below the surface: water that infiltrates is gone from the model and does not return as interflow or groundwater discharge. A catchment whose streams have a base flow therefore receives that base flow through an inflow line. Soil water does not evaporate (:ref:`hydrology-concept`), the rain is uniform in space, and snow is not represented. Gridded radar rain is planned for a later version.
 
@@ -848,6 +869,7 @@ The results are in the folder ``sediment`` below those of the runoff. A soil tab
 * Krone, R. B. (1962). Flume studies of the transport of sediment in estuarial shoaling processes. Final report, Hydraulic Engineering Laboratory and Sanitary Engineering Research Laboratory, University of California, Berkeley.
 * Mein, R. G. and Larson, C. L. (1973). Modeling infiltration during a steady rain. Water Resources Research, 9(2), 384-394.
 * Meyer-Peter, E. and Müller, R. (1948). Formulas for bed-load transport. Proceedings of the 2nd Meeting of the IAHR, Stockholm, 39-64.
+* Nash, J. E. and Sutcliffe, J. V. (1970). River flow forecasting through conceptual models part I: A discussion of principles. Journal of Hydrology, 10(3), 282-290. https://doi.org/10.1016/0022-1694(70)90255-6
 * Partheniades, E. (1965). Erosion and deposition of cohesive soils. Journal of the Hydraulics Division, ASCE, 91(HY1), 105-139.
 * Rawls, W. J., Brakensiek, D. L. and Miller, N. (1983). Green-Ampt infiltration parameters from soils data. Journal of Hydraulic Engineering, 109(1), 62-70.
 * Sadeghi, S. H., Loescher, H. W., Jacoby, P. W. and Sullivan, P. L. (2024). A simple, accurate, and explicit form of the Green-Ampt model to estimate infiltration, sorptivity, and hydraulic conductivity. Vadose Zone Journal, 23(4).

@@ -37,6 +37,7 @@ from ..core.tasks import run_async
 from .calibration_parameters_wizard import ParametersBox
 from .case_editor import stored_path
 from .section_pages import SectionPage
+from .storm_box import StormBox
 from .survey_box import SurveyBox
 
 INTRO = ("A validation compares the calibrated model with measurements of another "
@@ -425,13 +426,22 @@ class CalibrationPage(SectionPage):
         self.validation = ValidationBox(context)
         # above the stretch that keeps the boxes at the top
         self._layout.insertWidget(self._layout.count() - 1, self.validation)
+        # a catchment is validated with another storm, which is a case of its own
+        self.storm = StormBox(context)
+        self._layout.insertWidget(self._layout.count() - 1, self.storm)
 
     def apply(self, case_view) -> None:
         super().apply(case_view)
         self.survey.setVisible(case_view is not None)
-        self.parameters.setVisible(case_view is not None)
-        self.validation.setVisible(case_view is not None)
-        # the boxes of the capabilities are inserted from the top; keep this one last
-        self._layout.removeWidget(self.validation)
-        self._layout.insertWidget(self._layout.count() - 1, self.validation)
-        self.validation.refresh()
+        telemac = case_view.solver("telemac") if case_view is not None else None
+        calibration = telemac.capability("calibration") if telemac is not None else None
+        catchment = bool(calibration is not None and calibration.hydrology_mode)
+        # the ranges of a catchment are in its soil table and its land cover table
+        self.parameters.setVisible(case_view is not None and not catchment)
+        self.validation.setVisible(case_view is not None and not catchment)
+        self.storm.setVisible(catchment)
+        # the boxes of the capabilities are inserted from the top; keep these last
+        for box in (self.validation, self.storm):
+            self._layout.removeWidget(box)
+            self._layout.insertWidget(self._layout.count() - 1, box)
+        (self.storm if catchment else self.validation).refresh()

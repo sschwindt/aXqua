@@ -504,6 +504,13 @@ def analyze(cfg, *, out_dir: Path | None = None) -> WaterBalance:
                      f", {line['outlet']}" if line["outlet"] else "", line["volume_m3"])
     for line in result.lines():
         log.info("  water balance: %s", line)
+    if cfg.hydrology.runoff_records:
+        from axqua.hydrology import comparison
+
+        try:
+            comparison.compare(cfg, listing, out)
+        except Exception as exc:          # noqa: BLE001 - the run and its balance stand
+            log.warning("  the runoff could not be compared with the measurements: %s", exc)
     copies = processor_sorties(cfg.model_dir, cfg.hydrology_cas_file)
     for copy in copies:
         copy.unlink()
