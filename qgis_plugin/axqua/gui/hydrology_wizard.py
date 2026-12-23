@@ -741,7 +741,7 @@ class HydrologyWizard(QDialog):
         self.runoff_clock.setMinimum(-24.0)
         self.runoff_clock.setToolTip("Added to the dates of the table: -1 for a gauge in Central "
                                      "European Time and rain in UTC.")
-        form.addRow("Clock of the gauge", self.runoff_clock)
+        form.addRow("Add to the times of the gauge", self.runoff_clock)
         self.runoff_volume = number(" m³", 3, 1e9, "not given")
         form.addRow("Or the runoff volume", self.runoff_volume)
         self.runoff_error = number(" %", 1, 99.0)

@@ -3524,6 +3524,19 @@ def validation_box(dock, tmp_path, monkeypatch):
     return box, use, submitted, case
 
 
+def test_the_options_of_a_calibration_are_those_of_the_case(dock):
+    """A catchment calibrates its sediment and has no water temperature; a river the other way round."""
+    from axqua_plugin.gui.capability_tab_widget import CapabilityTab
+    from axqua_plugin.gui.capability_tabs import CapabilityView
+
+    def options(hydrology):
+        view = CapabilityView(name="calibration", solver="telemac", implemented="yes", configured=True, hydrology_mode=hydrology)
+        return set(CapabilityTab(view, dock.ctx)._fields)
+
+    assert "sediment" in options(True) and not {"heat", "sensitivity", "design_only"} & options(True)
+    assert "sediment" not in options(False) and {"heat", "sensitivity", "design_only", "resume"} <= options(False)
+
+
 def test_a_catchment_is_validated_with_another_storm_as_a_case_of_its_own(dock, tmp_path, monkeypatch):
     """In hydrology mode the box writes and opens the case of another storm, in place of the form for another discharge, and shows how the last run compares with the measured runoff."""
     from axqua_plugin.gui import storm_box
@@ -3563,7 +3576,10 @@ def test_a_catchment_is_validated_with_another_storm_as_a_case_of_its_own(dock, 
     box.new_storm()
     assert client.asked == ("field.axq-case", "second")
     assert Path(dock.ctx.project.active_case_path()) == second             # the new case is the open one
+    # the survey of a catchment is that of its soil, and its calibration has no water temperature
+    assert "soil" in page.survey.texts[0].text() and not page.survey.surface_button.isVisibleTo(page)
     page.apply(view(False))                                                 # a river keeps its form
+    assert "steady run" in page.survey.texts[1].text() and page.survey.surface_button.isVisibleTo(page)
     assert not box.isVisibleTo(page) and page.validation.isVisibleTo(page)
 
 

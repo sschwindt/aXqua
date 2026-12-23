@@ -15,6 +15,10 @@ INTRO = ("Before the field work: where does the calibration need measurements, a
          "calibration parameters act, and plans a ground-based survey with a velocity probe, drone videos, drifting kayaks, or a survey of the water temperature or the riverbed sediment, "
          "with a map and a one-page factsheet for the field.")
 NEEDS = "It plans in the water of the steady run, so build the model and run the steady simulation at the discharge you expect on the survey day first."
+#: The same for a case in hydrology mode, which has no steady run and no water to wade in.
+CATCHMENT_INTRO = ("Before the field work: how few measurements describe the soil of the catchment, and where? The planner divides it into parts of the same soil and land cover, and plans readings of the soil "
+                   "moisture, soil cores, infiltration tests, a rain gauge and runoff stations at the outflow lines, with a map and a one-page factsheet for the field.")
+CATCHMENT_NEEDS = "It plans on the result of the hydrology run, so build the model and simulate a first storm with estimated values first."
 
 
 class SurveyBox(QGroupBox):
@@ -26,8 +30,8 @@ class SurveyBox(QGroupBox):
         self.wizard = None
         self.surface = None
         layout = QVBoxLayout(self)
-        for text in (INTRO, NEEDS):
-            label = QLabel(text)
+        self.texts = (QLabel(INTRO), QLabel(NEEDS))
+        for label in self.texts:
             label.setWordWrap(True)
             layout.addWidget(label)
         row = QHBoxLayout()
@@ -40,6 +44,12 @@ class SurveyBox(QGroupBox):
         row.addWidget(self.surface_button)
         row.addStretch(1)
         layout.addLayout(row)
+
+    def set_catchment(self, catchment: bool) -> None:
+        """Describe the survey of a catchment or that of a river; only a river has a surface velocity."""
+        for label, text in zip(self.texts, (CATCHMENT_INTRO, CATCHMENT_NEEDS) if catchment else (INTRO, NEEDS)):
+            label.setText(text)
+        self.surface_button.setVisible(not catchment)
 
     def _case(self) -> Path | None:
         path = self.ctx.project.active_case_path()

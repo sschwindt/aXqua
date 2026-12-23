@@ -440,6 +440,7 @@ class CalibrationPage(SectionPage):
         self.parameters.setVisible(case_view is not None and not catchment)
         self.validation.setVisible(case_view is not None and not catchment)
         self.storm.setVisible(catchment)
+        self.survey.set_catchment(catchment)
         # the boxes of the capabilities are inserted from the top; keep these last
         for box in (self.validation, self.storm):
             self._layout.removeWidget(box)

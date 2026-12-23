@@ -50,8 +50,8 @@ OPTION_FIELDS = {
                      "bool", False),
                     ("design_only", "Water temperature: initial design only, without "
                      "active learning", "bool", False),
-                    ("sediment", "Hydrology mode: calibrate the sediment instead of the "
-                     "runoff", "bool", False)],
+                    ("sediment", "Calibrate the sediment instead of the runoff", "bool",
+                     False)],
     "openfoam-calibration": [
         ("prepare_only", "Prepare only (write inputs, do not launch)", "bool", False),
         ("smoke", "Smoke test (three short runs per situation)", "bool", False),
@@ -74,6 +74,11 @@ OPTION_FIELDS = {
         ("auto_extend", "Refine automatically until converged", "bool", False),
         ("pre_run", "Use TELEMAC warm-up", "bool", True)],
 }
+
+
+#: Options that only a case in hydrology mode has (True), or only another one (False): a catchment has no water temperature to calibrate.
+ONLY_IN_HYDROLOGY_MODE = {("calibration", "sediment"): True, ("calibration", "heat"): False,
+                          ("calibration", "sensitivity"): False, ("calibration", "design_only"): False}
 
 
 class CapabilityTab(QWidget):
@@ -156,7 +161,8 @@ class CapabilityTab(QWidget):
         """
         # The case is read again whenever one of its jobs ends. The same options of the same
         # case stay as they are then, because somebody may be setting them.
-        wanted = (kind, build_kind, getattr(getattr(self.ctx, "project", None), "active_case", ""))
+        wanted = (kind, build_kind, getattr(getattr(self.ctx, "project", None), "active_case", ""),
+                  self.view.hydrology_mode)
         if wanted == self._options_of:
             return
         self._options_of = wanted
@@ -171,6 +177,9 @@ class CapabilityTab(QWidget):
 
     def _add_options(self, kind: str | None, fields: dict) -> None:
         for key, label, dtype, default in OPTION_FIELDS.get(kind or "", []):
+            only = ONLY_IN_HYDROLOGY_MODE.get((kind, key))
+            if only is not None and only != self.view.hydrology_mode:
+                continue
             if dtype in ("int", "count"):
                 widget = QSpinBox()
                 widget.setRange(0, 4096 if dtype == "int" else 10_000_000)
