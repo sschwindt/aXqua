@@ -346,6 +346,79 @@ def test_auto_extend_stops_gracefully_on_failed_level(tmp_path):
         extend_ratio=1.3, max_extra_levels=5, auto_extend=True,
     )
     assert len(rep.levels) == 3          # no extra level survived; no exception raised
+    assert [label for label, _ in rep.failed] and "BAMG failed" in rep.format()
+
+
+def _ladder():
+    return [("coarser x1.30", 1.3, 3.9), ("baseline", 1.0, 3.0),
+            ("finer x1.30", 1 / 1.3, 3 / 1.3), ("finer x1.69", 1 / 1.69, 3 / 1.69)]
+
+
+def _failing(*labels):
+    def simulate(label, ch, fp, pts, quantities):
+        if label in labels:
+            raise RuntimeError("tracer = -1324.7,\n  a numerical instability")
+        return _fake_simulate(label, ch, fp, pts, quantities)
+    return simulate
+
+
+def test_a_failed_coarse_mesh_is_left_out_and_named(tmp_path):
+    """The storm of the agro-hydrology example stopped on the mesh 1.3 times coarser, and the study with it (2026-12-22)."""
+    seen = []
+    rep = convergence.run_mesh_convergence(
+        _DummyCfg(), discharge=47.0, probes=probes_lin(), tolerance=1e-12, levels=_ladder(),
+        simulate=_failing("coarser x1.30"), base_dir=tmp_path,
+        on_level=lambda done, total, label: seen.append((done, total, label)))
+    assert [x.label for x in rep.levels] == ["baseline", "finer x1.30", "finer x1.69"]
+    assert rep.failed == [("coarser x1.30", "tracer = -1324.7, a numerical instability")]
+    assert "'coarser x1.30' (tracer = -1324.7, a numerical instability)" in rep.format()
+    assert seen[-1] == (3, 3, "finer x1.69")
+    from openpyxl import load_workbook
+    sheet = load_workbook(rep.to_xlsx(tmp_path / "study.xlsx")).worksheets[0]
+    assert "tracer = -1324.7" in sheet["A3"].value
+
+
+def test_a_failed_fine_mesh_ends_the_refinement(tmp_path):
+    ran = []
+
+    def simulate(label, *args):
+        ran.append(label)
+        return _failing("finer x1.69")(label, *args)
+
+    rep = convergence.run_mesh_convergence(
+        _DummyCfg(), discharge=47.0, probes=probes_lin(), tolerance=1e-12, levels=_ladder(),
+        simulate=simulate, base_dir=tmp_path, extend_ratio=1.3, auto_extend=True)
+    assert [x.label for x in rep.levels] == ["coarser x1.30", "baseline", "finer x1.30"]
+    assert ran[-1] == "finer x1.69" and [label for label, _ in rep.failed] == ["finer x1.69"]
+
+
+@pytest.mark.parametrize("labels", [("baseline",), ("finer x1.30",), ("coarser x1.30", "finer x1.69")])
+def test_a_study_needs_the_mesh_of_the_case_and_three_meshes(tmp_path, labels):
+    with pytest.raises(RuntimeError, match="numerical instability"):
+        convergence.run_mesh_convergence(
+            _DummyCfg(), discharge=47.0, probes=probes_lin(), levels=_ladder(),
+            simulate=_failing(*labels), base_dir=tmp_path)
+
+
+def test_a_cancelled_run_is_no_failed_mesh(tmp_path):
+    class Cancelled(Exception):
+        pass
+
+    ran = []
+
+    def simulate(label, *args):
+        ran.append(label)
+        return _failing("coarser x1.30")(label, *args)
+
+    def check():
+        if ran:
+            raise Cancelled
+
+    with pytest.raises(Cancelled):
+        convergence.run_mesh_convergence(
+            _DummyCfg(), discharge=47.0, probes=probes_lin(), levels=_ladder(),
+            simulate=simulate, base_dir=tmp_path, check=check)
+    assert ran == ["coarser x1.30"]
 
 
 def probes_lin():

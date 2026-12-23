@@ -6,7 +6,9 @@ The river study (:mod:`axqua.convergence`) runs a steady flow on four meshes and
 * ``PEAK DISCHARGE``: the largest discharge through each outflow line at the listing printouts [m3/s], which come every minute of simulated time on every mesh;
 * ``HIGHEST DEPTH``: the highest water depth over all graphic printouts at points on the runoff paths of the case's own hydrology run [m], away from the liquid lines.
 
-The outflow lines are those of the liquid-boundary layer. On every mesh each TELEMAC boundary is assigned to the line of the layer nearest to it, because TELEMAC numbers its boundaries from the south-westernmost node of the outline, which may lie on another stretch of it on another mesh. The ladder of meshes (r = 1.3), the verdict after Celik et al. (2008), the resume of finished meshes and the extension by finer ones are those of the river study.
+The outflow lines are those of the liquid-boundary layer. On every mesh each TELEMAC boundary is assigned to the line of the layer nearest to it, because TELEMAC numbers its boundaries from the south-westernmost node of the outline, which may lie on another stretch of it on another mesh. A case with sediment transport keeps it in every run, and the meshes are then compared on two totals of the catchment as well (the user, 2026-12-23: the workflow has to show how to use it): ``SOIL EROSION``, the mass eroded into suspension over the run [kg], and ``SEDIMENT YIELD``, the mass that left through the liquid lines in suspension and as bed load [kg]. A mesh whose sediment transport becomes unstable (a concentration of -1325 g/l on the mesh 1.3 times coarser than that of the agro-hydrology example, 2026-12-22) is left out and named in the report.
+
+The ladder of meshes (r = 1.3), the verdict after Celik et al. (2008), the resume of finished meshes and the extension by finer ones are those of the river study.
 """
 
 from __future__ import annotations
@@ -28,6 +30,10 @@ log = logging.getLogger("axqua.hydrology.convergence")
 QUANTITIES = ("RUNOFF VOLUME", "PEAK DISCHARGE", "HIGHEST DEPTH")
 #: The quantities of the outflow lines (the others are at the points).
 LINE_QUANTITIES = ("RUNOFF VOLUME", "PEAK DISCHARGE")
+#: What the meshes of a case with sediment transport are compared on besides: totals of the catchment [kg], with their entries in ``sediment-budget.json`` of the hydrology report.
+SEDIMENT_QUANTITIES = {"SOIL EROSION": "suspended_eroded_kg", "SEDIMENT YIELD": "out_kg"}
+#: The label of a total of the catchment in the report.
+WHOLE = "whole catchment"
 #: A node is on a runoff path where the case's hydrology run had water at least this deep at some time [m] (as the runoff hatch of the soil survey).
 FLOW_DEPTH = 0.02
 #: The number of points of the highest depth.
@@ -85,12 +91,25 @@ def _geometry(path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return np.asarray(data["x"], float), np.asarray(data["y"], float), np.asarray(data["ikle"], int)
 
 
-def line_runoff(listing, cli, geometry, lines: list[dict]) -> tuple[np.ndarray, np.ndarray]:
-    """The runoff volume [m3] and the peak discharge [m3/s] through each line of *lines* (:func:`outflow_lines`) in the run of the listing *listing*, on the mesh of *geometry* with the boundary conditions *cli*. A TELEMAC boundary counts for the outflow line of the layer nearest to its middle node; two boundaries of one line add up. A line no boundary is assigned to reads 0."""
+def boundaries_of_lines(cli, x, y, ikle, lines: list[dict]) -> list[tuple[dict, int]]:
+    """The outflow boundaries of a mesh in TELEMAC's numbering, each with the place in *lines* (:func:`outflow_lines`) of the line of the layer nearest to its middle node."""
     import shapely
 
-    from axqua.hydrology.report import _integrate
     from axqua.solvers.telemac.boundary import numbered_lines
+
+    out = []
+    for b in numbered_lines(cli, x, y, _outline_edges(ikle)):
+        if b["kind"] != "outflow" or not lines:
+            continue
+        middle = b["nodes"][len(b["nodes"]) // 2]
+        point = shapely.Point(x[middle], y[middle])
+        out.append((b, int(np.argmin([line["geom"].distance(point) for line in lines]))))
+    return out
+
+
+def line_runoff(listing, cli, geometry, lines: list[dict]) -> tuple[np.ndarray, np.ndarray]:
+    """The runoff volume [m3] and the peak discharge [m3/s] through each line of *lines* (:func:`outflow_lines`) in the run of the listing *listing*, on the mesh of *geometry* with the boundary conditions *cli*. A TELEMAC boundary counts for the outflow line of the layer nearest to its middle node; two boundaries of one line add up. A line no boundary is assigned to reads 0."""
+    from axqua.hydrology.report import _integrate
     from axqua.solvers.telemac.sortie import read_sortie
 
     volumes, peaks = np.zeros(len(lines)), np.zeros(len(lines))
@@ -98,16 +117,12 @@ def line_runoff(listing, cli, geometry, lines: list[dict]) -> tuple[np.ndarray, 
         return volumes, peaks
     sortie = read_sortie(listing)
     x, y, ikle = _geometry(geometry)
-    boundaries = [b for b in numbered_lines(cli, x, y, _outline_edges(ikle)) if b["kind"] == "outflow"]
     t = np.concatenate([[0.0], np.asarray(sortie.time, dtype=float)])
     leaving = {k: np.zeros_like(t) for k in range(len(lines))}
-    for b in boundaries:
+    for b, k in boundaries_of_lines(cli, x, y, ikle, lines):
         j = b["index"] - 1
         if j >= sortie.n_boundaries:
             continue
-        middle = b["nodes"][len(b["nodes"]) // 2]
-        point = shapely.Point(x[middle], y[middle])
-        k = int(np.argmin([line["geom"].distance(point) for line in lines]))
         leaving[k] += np.concatenate([[0.0], -np.asarray(sortie.fluxes[:, j], dtype=float)])
     for k, q in leaving.items():
         volumes[k] = _integrate(t, q)
@@ -177,6 +192,28 @@ def runoff_points(cfg, n: int = N_POINTS) -> np.ndarray:
     return xy[picks]
 
 
+def sediment_quantities(cfg) -> list[str]:
+    """The totals of :data:`SEDIMENT_QUANTITIES` that a study of the case compares: none without sediment transport, and no erosion into suspension where every class moves as bed load."""
+    m = getattr(cfg, "morphodynamics", None)
+    if m is None or not m.enabled:
+        return []
+    return [q for q in SEDIMENT_QUANTITIES if q != "SOIL EROSION" or m.suspended_classes]
+
+
+def sediment_totals(folder: Path, quantities: list[str]) -> dict[str, np.ndarray]:
+    """The *quantities* of a finished mesh in *folder*, from the sediment budget its report wrote (the listings of the processors it needs are deleted afterwards)."""
+    if not quantities:
+        return {}
+    path = Path(folder) / "hydrology" / "sediment-budget.json"
+    if not path.is_file():
+        raise ValueError(f"the run in {Path(folder).name} has no sediment budget ({path.name})")
+    budget = json.loads(path.read_text())
+    missing = [q for q in quantities if budget.get(SEDIMENT_QUANTITIES[q]) is None]
+    if missing:
+        raise ValueError(f"the sediment budget of {Path(folder).name} has no value for {', '.join(missing)}")
+    return {q: np.array([float(budget[SEDIMENT_QUANTITIES[q]])]) for q in quantities}
+
+
 def _level(label, folder: Path, lc_like, probes, lines, *, runtime_s, cell_size, scale) -> "object":
     """The :class:`~axqua.convergence.LevelResult` of a finished hydrology run in *folder*."""
     from axqua.convergence import LevelResult
@@ -195,6 +232,7 @@ def _level(label, folder: Path, lc_like, probes, lines, *, runtime_s, cell_size,
     qoi = {"HIGHEST DEPTH": depth_at(result, geometry, probes)}
     if lines:
         qoi = {"RUNOFF VOLUME": volumes, "PEAK DISCHARGE": peaks, **qoi}
+    qoi.update(sediment_totals(folder, sediment_quantities(lc_like)))
     try:
         duration = cas_duration(folder / cas)
     except (OSError, ValueError):
@@ -245,13 +283,13 @@ def make_simulator(cfg, *, base_dir: Path, lines: list[dict], n_processors: int 
 def run_study(cfg, *, ctx=None, refinement_ratio: float = 1.3, tolerance: float = 0.05,
               n_coarser: int = 1, n_finer: int = 2, max_extra_levels: int = 3,
               auto_extend: bool = False, ncsize: int | None = None, ask=None, on_level=None,
-              simulate=None, base_dir: Path | None = None):
+              simulate=None, base_dir: Path | None = None, check=None):
     """Run the mesh study of a case in the hydrology mode and return its :class:`~axqua.convergence.ConvergenceReport`, written to ``<postprocessing>/mesh-convergence`` like the river study's. *simulate* replaces the TELEMAC runs (tests)."""
     from axqua.convergence import ratio_levels, run_mesh_convergence
 
     lines = outflow_lines(cfg)
     probes = runoff_points(cfg)
-    quantities = [q for q in QUANTITIES if lines or q not in LINE_QUANTITIES]
+    quantities = [q for q in QUANTITIES if lines or q not in LINE_QUANTITIES] + sediment_quantities(cfg)
     base = Path(base_dir) if base_dir else Path(cfg.postprocessing_dir) / "mesh-convergence"
     levels = ratio_levels(cfg, ratio=refinement_ratio, n_coarser=n_coarser, n_finer=n_finer)
     if simulate is None:
@@ -274,15 +312,17 @@ def run_study(cfg, *, ctx=None, refinement_ratio: float = 1.3, tolerance: float 
         length = cas_duration(cfg.model_path(cfg.hydrology_cas_file))
     except (OSError, ValueError):
         length = None
-    log.info("mesh convergence of a catchment: %d outflow line(s), %d points on the runoff paths",
-             len(lines), len(probes))
+    log.info("mesh convergence of a catchment: %d outflow line(s), %d points on the runoff paths%s",
+             len(lines), len(probes),
+             "; the sediment is compared too" if cfg.morphodynamics.enabled else "")
     report = run_mesh_convergence(
         cfg, discharge=math.nan, levels=levels, quantities=quantities, probes=probes,
         tolerance=tolerance, simulate=simulate, base_dir=base, extend_ratio=refinement_ratio,
         max_extra_levels=max_extra_levels, auto_extend=auto_extend, ask=ask, on_level=on_level,
         result_name=getattr(cfg, "results_hydrology_slf", "r2d-hydrology.slf"), check_validity=False,
-        run_length=(LENGTH_SETTING, length), balance=lambda folder: (None, None), load_level=load)
+        run_length=(LENGTH_SETTING, length), balance=lambda folder: (None, None), load_level=load, check=check)
     report.lines = {q: [line["label"] for line in lines] for q in quantities if q in LINE_QUANTITIES}
+    report.lines.update({q: [WHOLE] for q in quantities if q in SEDIMENT_QUANTITIES})
     return report
 
 
@@ -293,17 +333,21 @@ def write_readme(folder: Path, report) -> Path:
     text = [
         "# Mesh convergence study of a catchment" + (f" (case '{report.case}')" if report.case else ""),
         "",
-        "This folder documents a grid-independence study of a TELEMAC-2D rainfall-runoff model: the same storm over the same catchment (rain, soil, infiltration after Green-Ampt and run length unchanged) was run on meshes of increasing resolution, to find the coarsest mesh whose runoff does not depend on the cell size.",
+        "This folder documents a grid-independence study of a TELEMAC-2D rainfall-runoff model: the same storm over the same catchment (rain, soil, infiltration after Green-Ampt and run length unchanged) was run on meshes of increasing resolution, to find the coarsest mesh whose runoff does not depend on the cell size. ",
         "",
         "## Summary: mesh-convergence.xlsx",
         "",
         "Start with **`mesh-convergence.xlsx`**: per mesh the cell size, the number of elements and nodes, the shortest edge and the runtime; per quantity the value on every mesh, the relative change between successive meshes, the observed order of convergence and the Grid Convergence Index (GCI) of the finest three meshes (Celik et al. 2008), the verdict and a recommended cell size. `mesh-convergence.txt` is the same summary as text, and `mesh-convergence.png` draws it.",
         "",
+        *([f"Meshes {report.failed_text()}.", ""] if report.failed else []),
         "## Quantities",
         "",
         *([f"- runoff volume [m3]: the water that left through each outflow line over the run ({', '.join(lines)}); sheet *values at the lines*;",
            "- peak discharge [m3/s]: the largest discharge through each outflow line, at the listing printouts every minute of simulated time;"] if lines else []),
-        f"- highest depth [m]: the highest water depth over all printouts of the run at {len(report.probes)} points on the runoff paths of the case's own hydrology run, away from the liquid lines; sheet *values at the points*.",
+        f"- highest depth [m]: the highest water depth over all printouts of the run at {len(report.probes)} points on the runoff paths of the case's own hydrology run, away from the liquid lines; sheet *values at the points*"
+        + (";" if "SEDIMENT YIELD" in report.quantities else "."),
+        *(["- soil erosion [kg]: the mass eroded into suspension over the run, on the whole catchment;"] if "SOIL EROSION" in report.quantities else []),
+        *(["- sediment yield [kg]: the mass that left through the liquid lines in suspension and as bed load, all lines together."] if "SEDIMENT YIELD" in report.quantities else []),
         "",
         f"The relative change of a quantity is the L2 norm of its change over the lines or points, divided by that of the finer mesh. Tolerance: {report.tolerance * 100:g} % on the finest mesh.",
         "",

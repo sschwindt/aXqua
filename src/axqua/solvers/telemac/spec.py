@@ -138,7 +138,8 @@ def _table_calibrates_a_zone(path) -> bool:
     def column(*names):
         return next((header.index(n) for n in names if n in header), None)
 
-    low, high = column("ks_min", "ksmin"), column("ks_max", "ksmax")
+    low = column("ks_min", "ksmin", "roughness_min")
+    high = column("ks_max", "ksmax", "roughness_max")
     flag = column("calibration", "calibrate", "calibrated")
     zone = column("zone_id", "zoneid", "id") or 0
     if low is None or high is None:
@@ -163,9 +164,9 @@ _OPT_OUT = frozenset({"false", "f", "no", "n", "0"})
 
 
 def _calibration_configured(cfg) -> bool:
-    """Calibration needs parameters to perturb and ground truth to fit against, and a steady run to perturb: a hydrology case has none, so HydroBayesCal is not available in the mode yet."""
+    """Calibration needs parameters to perturb and ground truth to fit against. A case in the hydrology mode is compared with the runoff measured at its outflow lines, and always has soil parameters (:mod:`axqua.hydrology.calibration`)."""
     if _hydrology(cfg):
-        return False
+        return bool(cfg.hydrology.runoff_records)
     has_params = (bool(cfg.calibration.parameters)
                   or _table_calibrates_a_zone(cfg.geodata.roughness_table))
     gt = cfg.ground_truth

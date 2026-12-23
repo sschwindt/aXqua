@@ -49,7 +49,9 @@ OPTION_FIELDS = {
                     ("sensitivity", "Water temperature: sensitivity to every parameter only",
                      "bool", False),
                     ("design_only", "Water temperature: initial design only, without "
-                     "active learning", "bool", False)],
+                     "active learning", "bool", False),
+                    ("sediment", "Hydrology mode: calibrate the sediment instead of the "
+                     "runoff", "bool", False)],
     "openfoam-calibration": [
         ("prepare_only", "Prepare only (write inputs, do not launch)", "bool", False),
         ("smoke", "Smoke test (three short runs per situation)", "bool", False),
@@ -241,7 +243,8 @@ class CapabilityTab(QWidget):
                 on_error=lambda exc: self.ctx.error(user_text(exc)), owner=self)
 
         if (kind not in CHECKED_ZONES or options.get("resume") or options.get("extend")
-                or options.get("heat")):        # no roughness zone is calibrated then
+                or options.get("heat")          # no roughness zone is calibrated then
+                or self.view.hydrology_mode):   # and a catchment has no measurement points in its zones
             submit()
             return
         # which roughness zones the points can calibrate: asked first, so that a zone

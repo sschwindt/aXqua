@@ -23,6 +23,7 @@ digraph uml_case {
     Hydrodynamics [label="&#171;dataclass&#187;\nHydrodynamics"];
     Morphodynamics [label="&#171;dataclass&#187;\nMorphodynamics"];
     FineSediment [label="&#171;dataclass&#187;\nFineSediment"];
+    RunoffRecord [label="&#171;dataclass&#187;\nRunoffRecord"];
     Hydrology [label="&#171;dataclass&#187;\nHydrology"];
     Heat [label="&#171;dataclass&#187;\nHeat"];
     Stratification [label="&#171;dataclass&#187;\nStratification"];
@@ -40,6 +41,7 @@ digraph uml_case {
   GroundTruth -> GroundTruthSource [arrowtail=diamond, dir=back];
   GroundTruth -> CalibrationTargets [arrowtail=diamond, dir=back];
   Friction -> FrictionZone [arrowtail=diamond, dir=back];
+  Hydrology -> RunoffRecord [arrowtail=diamond, dir=back];
   ValidationSituation -> GroundTruthSource [arrowtail=diamond, dir=back];
   Calibration -> CalibrationParameter [arrowtail=diamond, dir=back];
   Calibration -> ValidationSituation [arrowtail=diamond, dir=back];

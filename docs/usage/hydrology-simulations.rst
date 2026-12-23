@@ -67,13 +67,13 @@ The hydrology mode is TELEMAC only. It is switched on in the case settings, with
      - 1 mm, because sheet flow is millimeters deep.
    * - Mesh convergence study
      - Available (:doc:`mesh-convergence`).
-     - Available: every mesh runs the storm and is compared on the runoff through the outflow lines and the highest depth on the runoff paths (:ref:`hydrology-mesh-calibration`).
+     - Available: every mesh runs the storm and is compared on the runoff through the outflow lines, the highest depth on the runoff paths and, with sediment transport, the soil erosion and the sediment yield (:ref:`hydrology-mesh-calibration`).
    * - Sediment transport
      - Available (:doc:`morphodynamic-simulations`).
      - Available and strongly recommended: GAIA is coupled into the hydrology run, and the *Sediment transport wizard...* recommends the setup for the soil and the slope (:ref:`hydrology-sediment`).
    * - Calibration and validation
      - Available (:doc:`calibration-validation`).
-     - Not yet available (:ref:`hydrology-mesh-calibration`).
+     - The calibration is available: the soil and the roughness on the measured runoff of the storm, then the soil's resistance to erosion on the measured sediment yield (:ref:`calibration on the measured runoff <hydrology-calibration>`). The validation with another storm is not yet available.
 
 **The example case.** ``example-agrohydrology`` is an arable field of 5.6 ha on a hillslope in Lower Bavaria under a rain of 42.1 mm in 7 hours (:ref:`Example cases <help-example-case>`). Its guide (``README.md`` in the folder of the example) walks through every step of this section in the plugin: the checkup, the build, the run of about 25 minutes on 4 processor cores of a workstation (7 to 8 minutes without the sediment transport), the loading of the result, and a second run on a more permeable soil. On the *Case Setup* tab, *Example case...* downloads it; in a terminal, the command is:
 
@@ -396,10 +396,13 @@ Which cover a class takes is aXqua's choice, and the class of a patch is a guess
    * - ``kernel``
      - ``finite-volumes``
      - The numerical kernel: ``finite-volumes`` or ``finite-elements`` (:ref:`hydrology-concept`).
+   * - ``runoff_records``
+     - empty
+     - The runoff and the sediment measured at the outflow lines during the storm, for the calibration (:ref:`calibration on the measured runoff <hydrology-calibration>`).
 
 *Morphodynamic simulation*. The block ``morphodynamics`` sets up sediment transport with GAIA, which the hydrology run couples (:ref:`hydrology-sediment`). The *Sediment transport wizard...* writes it, so the page needs no editing by hand.
 
-*OpenFOAM* and *Calibration and validation*. The exchange with a porous body and the internal source regions of a river case are refused in the hydrology mode, because the hydrology run writes neither of them. OpenFOAM has no hydrology mode. The calibration is not yet available for hydrology runs (:ref:`hydrology-mesh-calibration`).
+*OpenFOAM* and *Calibration and validation*. The exchange with a porous body and the internal source regions of a river case are refused in the hydrology mode, because the hydrology run writes neither of them. OpenFOAM has no hydrology mode. The measurement files of the page *Calibration and validation* are depths and velocities of a river; a catchment is calibrated on the runoff and the sediment at its outflow lines instead (:ref:`calibration on the measured runoff <hydrology-calibration>`).
 
 .. _hydrology-data-setup:
 
@@ -432,6 +435,8 @@ A hydrology case needs a terrain model, the outline of the catchment, a rain ser
      - The condition of the outflow lines and the numerical kernel (see below).
    * - River
      - Optional. The lines of the liquid boundaries in a table: the discharge of each inflow line and the outlet of each outflow line, for a river that flows through the catchment (:ref:`river through the catchment <hydrology-river>`). *Use these lines* writes a copy of the layer with the fields ``Target flow`` and ``Outlet`` into ``user-sources/hydrology``; the layer as drawn stays as it is. A hydrograph of the river can be selected below the table.
+   * - Measured runoff
+     - Optional. What was measured at an outflow line during the storm, for the calibration: a hydrograph or the runoff volume of the event, and the sediment that left with it (:ref:`calibration on the measured runoff <hydrology-calibration>`).
 
 .. figure:: ../img/gui-hydrology-wizard.png
    :alt: The data wizard of the hydrology mode on its tab Rain
@@ -447,7 +452,7 @@ The hyetograph file of TELEMAC itself, whose first line begins with ``#HYETOGRAP
 
 A value of -999, the code of the DWD for a missing measurement, or an empty cell is no measurement. In the rain it stays an interval of its own, simulated as dry, and the checkup names the gaps; in the weather series it is interpolated between the readings around it. A value of the DWD covers its own hour, 10 minutes or day, so an hour or a day that a file does not have at all is a gap as well, rather than being covered by the next value. A units row under the header and a sum at the end are left out. A row inside the data whose time cannot be read stops the import with that value, because its rain could not be placed in time.
 
-**Soil parameters.** The soil table has one row per zone, with the columns ``zone_id``, ``texture``, ``ks_mm_h``, ``suction_m``, ``theta_s`` and ``theta_i``; a value that a row leaves empty comes from its texture class. With sediment transport, further columns say what each zone can lose to erosion (:ref:`soil zones <hydrology-soil-sediment>`). Where no measurements exist, Rawls et al. (1983) give mean Green-Ampt parameters for the eleven USDA texture classes:
+**Soil parameters.** The soil table has one row per zone, with the columns ``zone_id``, ``texture``, ``ks_mm_h``, ``suction_m``, ``theta_s`` and ``theta_i``; a value that a row leaves empty comes from its texture class. With sediment transport, further columns say what each zone can lose to erosion (:ref:`soil zones <hydrology-soil-sediment>`), and for a calibration, ``ks_min``, ``ks_max``, ``theta_i_min``, ``theta_i_max`` and ``calibration`` give the ranges (:ref:`calibration on the measured runoff <hydrology-calibration>`). Where no measurements exist, Rawls et al. (1983) give mean Green-Ampt parameters for the eleven USDA texture classes:
 
 .. list-table::
    :header-rows: 1
@@ -658,7 +663,13 @@ An empty cell takes the value of the block ``morphodynamics`` as GAIA reads it, 
 
 The *Sediment transport wizard* offers *The soil zones of the case* first where the soil table has several zones (``--soil zones`` in a terminal). It sets up the classes for the mean of the zones weighted by their area outside sealed surfaces, and both a cohesive and a non-cohesive class wherever the zones fall under different rules, such as a sand beside a clay, so that each zone keeps what it is made of. The checkup names a zone made largely of a kind that the classes lack (:ref:`axqua-hydrology-soil-sediment-classes`).
 
-GAIA's keywords give one bed for the whole model, so the build writes the bed of every node into ``gaia-start.slf`` beside the geometry, the file GAIA continues from (``PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE``). It holds per node what GAIA would compute from the keywords: the thickness of the layer, the mass of each class after GAIA's own rule, the dry density, the critical shear stress and the Partheniades constant. On a test catchment, a uniform soil written this way and the same soil given by the keywords gave the same results to the last digit, also with erosion, and a case of two zones run on four processor cores differed from its serial run no more than a case without zones does. The porosity of the sand (``LAYERS NON COHESIVE BED POROSITY``, 0.4) is one value per bed layer in GAIA and cannot differ between zones. Where every zone comes out as the block, no file is written and the keywords alone describe the bed. The log of the build lists each zone with its shares, its thickness and its cohesive parameters.
+GAIA's keywords give one bed for the whole model, so the build writes the bed of every node into ``gaia-start.slf`` beside the geometry, the file GAIA continues from (``PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE``). It holds per node what GAIA would compute from the keywords: the thickness of the layer, the mass of each class after GAIA's own rule, the dry density, and the critical shear stress and the Partheniades constant where a zone gives its own. Without them, GAIA takes these two from its keywords, which a calibration can then vary. On a test catchment, a uniform soil written this way and the same soil given by the keywords gave the same results to the last digit, also with erosion, and a case of two zones run on four processor cores differed from its serial run no more than a case without zones does. The porosity of the sand (``LAYERS NON COHESIVE BED POROSITY``, 0.4) is one value per bed layer in GAIA and cannot differ between zones. Where every zone comes out as the block, no file is written and the keywords alone describe the bed. The log of the build lists each zone with its shares, its thickness and its cohesive parameters.
+
+.. _hydrology-sediment-coupling:
+
+**Suspended sediment in thin water.** GAIA gives TELEMAC-2D the erosion and the settling velocity of every suspended class, and the finite-volume kernel of TELEMAC up to v9.1 applies both explicitly, with the values at the start of the time step. This suits a river, but not the water of a storm on a field, which is millimeters deep. Sand of 0.15 mm settles through about 4 mm of water in a time step of 0.25 s. Where the water is shallower, more sand is deposited than the water contains: the concentration becomes negative, changes its sign from step to step and grows until TELEMAC stops the run. In addition, nothing settles below GAIA's minimum depth of 1 mm, so that a film of water that soaks into the soil concentrates its sediment without a limit, and the bed receives the sediment of the end of the step while the water loses that of its start.
+
+aXqua therefore corrects this coupling for a run with suspended sediment in the finite volumes. Erosion and settling of a step are divided by :math:`1 + w \, \Delta t / h` (settling velocity :math:`w`, time step :math:`\Delta t`, water depth :math:`h`), which is the implicit form of the same equation: it is stable at every depth and has the same equilibrium concentration. Water that soaks into the soil or evaporates leaves its sediment at the surface, the suspended sediment also settles below the minimum depth, and the bed receives exactly what the water loses. In deep water the correction changes next to nothing. To do this, the build reads the two routines ``prep_advection_gaia.f`` and ``fv_balance.f`` from your TELEMAC installation, inserts the lines and writes the copies into the folder ``user_fortran`` of the case; TELEMAC itself stays as it is. Where your version of TELEMAC has other lines at these places, the build says so in the log and uses TELEMAC's own coupling. On a test catchment with a soil that erodes easily, TELEMAC's own coupling stopped the run after 5 minutes of rain with a concentration of 2559 g/l. With the correction, the run reached its end, and erosion minus deposition differed from the sediment that the water gained by 0.03 % of the eroded mass.
 
 **What the build writes.** With ``morphodynamics.enabled``, the build writes the GAIA steering file ``gaia.cas`` beside ``hydrology2d.cas`` and couples it (``COUPLING WITH : 'GAIA'``). The suspended classes are tracers of TELEMAC-2D: the build declares that the rain contains none of them, and gives the inflow and outflow lines their codes for tracers, so that suspended sediment can leave the model. A river through the catchment (:ref:`river through the catchment <hydrology-river>`) brings the bed load that its flow can transport, GAIA's equilibrium at an inflow, and clear water without suspended sediment. The entries of the block that the wizard sets:
 
@@ -708,7 +719,7 @@ The preprocessing builds a hydrology case with the same five steps as a river ca
 #. **Mesh.** Gmsh (Geuzaine and Remacle 2009) divides the catchment into near-equal triangles with its Frontal-Delaunay algorithm, and each node receives its bed elevation from the terrain model, its roughness zone and its soil: :math:`K_s` (``KS``), the product of suction head and moisture deficit (``GA SUCTION A``) the moisture deficit (``GA DELTA THETA``) and the soil zone (``SOIL ZONE``), which the runoff routine reads from the geometry file. As in a river case, two builds from identical inputs give meshes that differ by less than 1 % in the number of nodes (:ref:`preprocessing-meshing`).
 #. **Boundaries.** The nodes on the outflow lines get the code ``5 4 4`` (a prescribed level) or, with a free outlet, ``4 4 4``, each line by its own outlet; the nodes on inflow lines ``4 5 5``; all other nodes of the outline are walls (``2 2 2``). Between two touching outflow lines with different outlets, two nodes become walls (:ref:`river through the catchment <hydrology-river>`).
 #. **Simulation settings.** aXqua writes the forcing (rain and evaporation, ``forcing.txt``), the wind (``atmosphere.txt``), the outlet curves of ``normal_depth``, the generated infiltration routine (``user_fortran/runoff_greenampt.f``), the steering file ``hydrology2d.cas`` and, with sediment transport, the GAIA steering file ``gaia.cas`` (:ref:`hydrology-sediment`). No ``steady2d.cas`` is written, because a catchment has no steady state.
-#. **Measurements.** Field measurements of the case are compiled as in a river case; the calibration that reads them is not yet available for hydrology runs.
+#. **Measurements.** The measured runoff is read when the calibration starts, not by the build (:ref:`calibration on the measured runoff <hydrology-calibration>`).
 
 The model is written to ``axqua-case/simulation/``. As for a river case, the log file ``axqua.log`` in that folder reports the quality of the mesh with its shortest edge, which limits the time step of the whole run, and the soil that each zone received.
 
@@ -745,7 +756,7 @@ After the run, aXqua writes into ``postprocessing/hydrology``:
 
 The volumes come from TELEMAC's own water balance and from the line ``AXQUA HYDROLOGY`` that the generated routine writes into the listing. The water balance takes the place of the flux balance of a river case (:ref:`hydraulics-dry-runs`): rain and inflow equal infiltration, evaporation, outflow and the water left on the catchment, and the remainder is the error of the volume, given relative to the water that entered (rain and inflow). On the test catchments and the example case it closes to less than 0.001 % of the rain. With a river, the error also includes the integration of the boundary fluxes between two listing printouts, which grows with the discharge of the river. Water left on the catchment at the end points to depressions or to a drain time that was too short.
 
-**Maps.** *Load results* adds the water depth, the velocity, the infiltrated depth and TELEMAC's high water mark and highest velocity of the run to QGIS (the high water mark drawn as the highest water depth, the mark minus the bed), with the styles of :ref:`help-postprocessing-qgis`. The map of the water depth shows water from 1 mm on, because the sheet flow of a hillslope is millimeters deep; a river case starts at 1 cm. The threshold is ``hydrodynamics.wet_depth``, which a case may set to another value. TELEMAC itself records its maxima only where the water is deeper than 1 cm (``preres_telemac2d.f``), so that on a hillslope the high water mark and the highest velocity show the furrows, channels and ponds, and not the sheet flow between them. The result also has, at the nodes of each outflow line, the discharge that leaves through that line (``OUTFLOW``, m³/s), the volume that has left through it so far (``OUTFLOW VOLUME``, m³) and its largest discharge so far (``PEAK OUTFLOW``, m³/s), zero elsewhere; these are TELEMAC's own fluxes through the liquid boundaries, the ones of the listing, one time step behind. The result holds one map every ``printout_period``. The *Temporal Controller* of QGIS steps through them, and *aXqua > Export movie* turns them into a video of the storm (:ref:`help-postprocessing-qgis`). For ParaView and VisIt, ``axqua export <case-file> --result r2d-hydrology.slf`` converts the result into VTK files (:ref:`Export of TELEMAC results <export-telemac-results>`).
+**Maps.** *Load results* adds the water depth, the velocity, the infiltrated depth and TELEMAC's high water mark and highest velocity of the run to QGIS (the high water mark drawn as the highest water depth, the mark minus the bed), with the styles of :ref:`help-postprocessing-qgis`. The map of the water depth shows water from 1 mm on, because the sheet flow of a hillslope is millimeters deep; a river case starts at 1 cm. The threshold is ``hydrodynamics.wet_depth``, which a case may set to another value. TELEMAC itself records its maxima only where the water is deeper than 1 cm (``preres_telemac2d.f``), so that on a hillslope the high water mark and the highest velocity show the furrows, channels and ponds, and not the sheet flow between them. The result also has, at the nodes of each outflow line, the discharge that leaves through that line (``OUTFLOW``, m³/s), the volume that has left through it so far (``OUTFLOW VOLUME``, m³) and its largest discharge so far (``PEAK OUTFLOW``, m³/s), zero elsewhere; these are TELEMAC's own fluxes through the liquid boundaries, the ones of the listing, one time step behind. With suspended sediment, the mass that has left through the line so far (``SEDIMENT YIELD``, kg, without the bed load) takes the place of the largest discharge, because TELEMAC-2D has room for four such variables only. The result holds one map every ``printout_period``. The *Temporal Controller* of QGIS steps through them, and *aXqua > Export movie* turns them into a video of the storm (:ref:`help-postprocessing-qgis`). For ParaView and VisIt, ``axqua export <case-file> --result r2d-hydrology.slf`` converts the result into VTK files (:ref:`Export of TELEMAC results <export-telemac-results>`).
 
 **Disk space.** *Clean Up* (:ref:`help-cleanup`) offers to remove the earlier time steps of results. For a river case these are the filling of the reach; for a hydrology case they are the storm itself. The hydrograph and the water balance are kept, because they are read from the listing, and the high water mark and the highest velocity are kept in the last time step, but the maps of the storm are lost. Keep every 5th or 10th time step rather than only the last one.
 
@@ -756,7 +767,61 @@ Mesh resolution, calibration and limits
 
 **Mesh resolution.** The mesh decides which flow paths a catchment model resolves (Caviedes-Voullième et al. 2012), so a hydrology case needs a mesh convergence study as much as a river case. A storm has no steady state, so the study (:doc:`mesh-convergence`) runs the hydrology run of the case on four meshes whose edge lengths differ by the ratio 1.3 (Celik et al. 2008) and compares them on the runoff volume and the peak discharge through each outflow line and on the highest water depth at points on the runoff paths (:ref:`A catchment in the hydrology mode <mesh-study-catchment>`). It needs the hydrology run of the case first, because the points come from it. On the sub-tab *Mesh convergence*, *Submit* starts it as for a river case. Each refinement by 1.3 costs about 2.2 times the computing time of the previous mesh, so the study takes about eight times as long as one hydrology run.
 
-**Calibration.** The Bayesian calibration with HydroBayesCal (:doc:`calibration-validation`) adjusts parameters of steady river runs to measured depths and velocities. It is not yet available for hydrology runs, and the plugin offers no calibration for a case in the hydrology mode. A measured outlet hydrograph is compared with ``hydrograph.csv`` instead. The survey planner plans what to measure for it in the field, as few measurements as the means of the soil zones and land covers need: :ref:`Soil, rain and runoff of a catchment <survey-soil>`. The parameters to adjust first are the initial water content and :math:`K_s`, which control how much rain becomes runoff, and then the roughness, which controls when the runoff arrives at the outlet. Fernández-Pato et al. (2016) calibrated Green-Ampt parameters of a shallow water model in this way and found that the calibrated values depend on the initial conditions of the catchment and on the rain pattern of the event. Parameters calibrated for one storm should therefore be validated with another storm, in the same way as a river model is validated in another flow situation (:doc:`calibration-validation`).
+.. _hydrology-calibration:
+
+**Calibration on the measured runoff.** A storm leaves one thing to compare a runoff model with that covers the whole catchment: the runoff at its outflow lines. The Bayesian calibration with HydroBayesCal (:doc:`calibration-validation`) adjusts the saturated hydraulic conductivity :math:`K_s` of the soil and Manning's :math:`n` of the land cover to it. :math:`K_s` controls how much rain becomes runoff, and :math:`n` controls when it arrives at the outflow line. The calibration is optional, and it is only worth its computing time with measurements of the storm that the case simulates. What to measure in the field, with as little effort as possible, is planned by the survey planner: :ref:`Soil, rain and runoff of a catchment <survey-soil>`.
+
+Enter the measurements on the tab *Measured runoff* of the *Data wizard...* (sub-tab *Hydrology*), one outflow line after the other. The case file then holds them in ``hydrology.runoff_records``:
+
+.. code-block:: yaml
+
+   hydrology:
+     runoff_records:
+     - line: north edge              # the name in the liquid-boundary layer
+       values: user-sources/runoff-north.csv
+       units: l/s                    # or m3/s
+       clock_offset: -1              # [h] a gauge in CET, the rain in UTC
+       error: 0.1                    # share of the value
+       concentrations: user-sources/samples-north.csv
+     - line: outflow line 2          # a line without a name, by its order
+       values: user-sources/runoff-2.csv
+
+* ``values`` is a table of time and discharge. Times are seconds from the start of the rain series, or dates if the rain series has dates.
+* ``volume`` replaces ``values`` where only the runoff volume of the event is known (m³), for example from a tank. As soon as one entry is a volume, aXqua compares all of them as volumes.
+* ``line`` is the whole outflow line. Runoff that leaves over a long field edge can rarely be gauged as a whole. Draw the part that drains into your ditch or gutter as an outflow line of its own, and build the case again.
+
+A hydrograph is compared at about 24 times that are spread evenly over the event. Readings of one hydrograph are not independent of each other: a model that is a little late is late at every reading. HydroBayesCal treats them as independent, so more readings would make the result look more certain than it is (Schoups and Vrugt 2010). The error of a reading is the given share of its value, and at least 2 % of the measured peak.
+
+**What is calibrated.** For each soil zone, the calibration varies a factor on :math:`K_s`, on a logarithmic scale because :math:`K_s` is log-normally distributed in a soil. The optional columns ``ks_min`` and ``ks_max`` (mm/h) of the soil table give its range, ideally from the infiltration tests of the survey. If the table has no such column, every zone that covers at least 10 % of the catchment gets a range from a quarter to four times its :math:`K_s`, which is an assumption of aXqua. The initial water content is not calibrated unless you give its range in ``theta_i_min`` and ``theta_i_max``: a wetter soil and a lower :math:`K_s` have nearly the same effect on the runoff, so one storm cannot tell them apart, and the water content is the easier one to measure. ``calibration: no`` in the soil table leaves a zone out. The land cover table has the same column, and its ``roughness_min`` and ``roughness_max`` are the range of Manning's :math:`n` (:ref:`land cover <hydrology-land-cover>`).
+
+The measured runoff of a storm determines only a few parameters. Jakeman and Hornberger (1993) found that even long records of rain and streamflow support models with about four. A single hydrograph has a volume, a peak and the time of the peak, so aXqua calibrates at most three parameters per hydrograph and one per runoff volume, and refuses to start with more. Keep the largest soil zone and the largest land cover then.
+
+**Run.** Build the case, run its hydrology simulation, and select *Submit* on the sub-tab *Calibration*, or in a terminal:
+
+.. code-block:: text
+
+   axqua submit <case-file> --kind calibration
+   axqua submit <case-file> --kind calibration --option prepare_only=true
+
+Every run is the hydrology run of the case, including its sediment transport, with other values of the parameters. Two parameters need 32 initial runs and at least 25 more in the active learning, so the calibration takes about 60 times as long as one hydrology run. The report (:ref:`calibration-quality`) additionally shows the measured hydrograph with the range of all runs and the best run (``runoff.png``). Afterwards, enter the calibrated :math:`K_s` in the soil table and the calibrated :math:`n` in the land cover table, and build the case again.
+
+.. figure:: ../img/hydrology-calibration-twin.png
+   :alt: Measured discharge as dots along the best run of the calibration, within the wide range of all runs
+   :width: 80%
+
+   Test of the calibration on a catchment of 60 m by 50 m: the "measured" hydrograph is that of a simulation with a known soil and roughness, with a random error of 5 %. The calibration found a Manning's :math:`n` of 0.047 (true value 0.045) and 1.9 times the :math:`K_s` it started from (true factor 2.0).
+
+.. _hydrology-calibration-sediment:
+
+**Calibration of the sediment.** The runoff moves the sediment, so the sediment is calibrated in a second step, when the calibrated runoff is in the case. The target is the suspended sediment that left through an outflow line during the event. Give it as a mass in ``sediment_yield`` (kg), or give the concentrations of samples along the hydrograph in ``concentrations`` (time and g/l), from which aXqua computes the mass; ``sediment_error`` is its error (a share, 0.2 unless you know better). The parameter is the critical shear stress of the cohesive soil, between a quarter and four times the value of the case. To vary another one, name the keyword of GAIA with its range in ``calibration.parameters``, for example ``gaiaLAYERS PARTHENIADES CONSTANT 1``, where the number is that of the bed layer. One sediment yield determines one parameter. Select *Hydrology mode: calibrate the sediment instead of the runoff* on the sub-tab *Calibration*, or in a terminal:
+
+.. code-block:: text
+
+   axqua submit <case-file> --kind calibration --option sediment=true
+
+The results are in the folder ``sediment`` below those of the runoff. A soil table with its own ``mud_erosion_shear`` or ``partheniades`` per zone outranks the keyword that the calibration varies, and aXqua says so instead of running the same model many times.
+
+**Another storm.** Fernández-Pato et al. (2016) calibrated Green-Ampt parameters of a shallow water model in a similar way and found that the calibrated values depend on the initial conditions of the catchment and on the rain pattern of the event. Compare the calibrated model with the runoff of another storm before you use it: the soil and the roughness stay, while the rain and the initial water content are those of the other storm. Until the validation is available in the hydrology mode, make a copy of the case with the other rain series and compare its ``hydrograph.csv`` with the measurement.
 
 **Limits.** The hydrology mode simulates surface runoff with infiltration. It does not simulate flow below the surface: water that infiltrates is gone from the model and does not return as interflow or groundwater discharge. A catchment whose streams have a base flow therefore receives that base flow through an inflow line. Soil water does not evaporate (:ref:`hydrology-concept`), the rain is uniform in space, and snow is not represented. Gridded radar rain is planned for a later version.
 
@@ -778,6 +843,7 @@ Mesh resolution, calibration and limits
 * Geuzaine, C. and Remacle, J.-F. (2009). Gmsh: A 3-D finite element mesh generator with built-in pre- and post-processing facilities. International Journal for Numerical Methods in Engineering, 79, 1309-1331. https://doi.org/10.1002/nme.2579
 * Green, W. H. and Ampt, G. A. (1911). Studies on soil physics. The Journal of Agricultural Science, 4(1), 1-24.
 * Hervouet, J.-M. (2007). Hydrodynamics of Free Surface Flows: Modelling with the Finite Element Method. Wiley, Chichester.
+* Jakeman, A. J. and Hornberger, G. M. (1993). How much complexity is warranted in a rainfall-runoff model? Water Resources Research, 29(8), 2637-2649. https://doi.org/10.1029/93WR00877
 * Koch, F. G. and Flokstra, C. (1981). Bed level computations for curved alluvial channels. Proceedings of the XIXth Congress of the IAHR, New Delhi.
 * Krone, R. B. (1962). Flume studies of the transport of sediment in estuarial shoaling processes. Final report, Hydraulic Engineering Laboratory and Sanitary Engineering Research Laboratory, University of California, Berkeley.
 * Mein, R. G. and Larson, C. L. (1973). Modeling infiltration during a steady rain. Water Resources Research, 9(2), 384-394.
@@ -785,6 +851,7 @@ Mesh resolution, calibration and limits
 * Partheniades, E. (1965). Erosion and deposition of cohesive soils. Journal of the Hydraulics Division, ASCE, 91(HY1), 105-139.
 * Rawls, W. J., Brakensiek, D. L. and Miller, N. (1983). Green-Ampt infiltration parameters from soils data. Journal of Hydraulic Engineering, 109(1), 62-70.
 * Sadeghi, S. H., Loescher, H. W., Jacoby, P. W. and Sullivan, P. L. (2024). A simple, accurate, and explicit form of the Green-Ampt model to estimate infiltration, sorptivity, and hydraulic conductivity. Vadose Zone Journal, 23(4).
+* Schoups, G. and Vrugt, J. A. (2010). A formal likelihood function for parameter and predictive inference of hydrologic models with correlated, heteroscedastic, and non-Gaussian errors. Water Resources Research, 46, W10531. https://doi.org/10.1029/2009WR008933
 * Toro, E. F., Spruce, M. and Speares, W. (1994). Restoration of the contact surface in the HLL-Riemann solver. Shock Waves, 4, 25-34. https://doi.org/10.1007/BF01414629
 * Travert, J.-P., Taccone, F. and Bacchi, V. (2022). Modelling runoff for extreme rainfall events on large catchments using TELEMAC-2D. Proceedings of the XXVIIIth TELEMAC User Conference, Paris-Saclay, 131-139.
 * USDA Soil Conservation Service (1986). Urban Hydrology for Small Watersheds. Technical Release 55, 2nd edition. Washington, D.C.

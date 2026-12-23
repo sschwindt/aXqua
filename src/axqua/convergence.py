@@ -312,6 +312,15 @@ class ConvergenceReport:
     length_setting: str = "hydrodynamics.duration"
     #: The quantities whose values belong to the liquid lines of the model and not to the points (a study of a catchment compares the runoff through each outflow line): quantity -> a label per value
     lines: dict[str, list[str]] = field(default_factory=dict)
+    #: The meshes of the ladder that could not be built or whose run stopped, ``(label, reason)``; the verdict rests on the others
+    failed: list[tuple[str, str]] = field(default_factory=list)
+
+    def failed_text(self) -> str:
+        """The meshes the study goes without, and why, in one sentence; empty when all ran."""
+        if not self.failed:
+            return ""
+        return "left out, because the build or the simulation failed: " + "; ".join(
+            f"'{label}' ({reason})" for label, reason in self.failed)
 
     @property
     def unsettled(self) -> list[LevelResult]:
@@ -394,6 +403,8 @@ class ConvergenceReport:
                       f"range check outside {ASYMPTOTIC_BAND[0]}..{ASYMPTOTIC_BAND[1]} "
                       "or order not computable")
         lines.append(f"  => {verdict} at {self.tolerance * 100:.1f}% ({basis})")
+        if self.failed:
+            lines.append(f"     {self.failed_text()}.")
         if self.unsettled:
             lines.append(f"     {self.unsettled_text()}.")
         elif not self.converged:
@@ -523,6 +534,9 @@ class ConvergenceReport:
         ws.append([f"probes: {len(self.probes)}    tolerance: {self.tolerance * 100:.1f}%    "
                    f"meshes: {len(lv)} (coarse to fine)    verdict: {basis}"])
         ws.merge_cells(start_row=2, end_row=2, start_column=1, end_column=ncol)
+        if self.failed:
+            ws.append([f"meshes {self.failed_text()}"])
+            ws.merge_cells(start_row=3, end_row=3, start_column=1, end_column=ncol)
         ws.append([])
 
         row(["", *[x.label for x in lv]], fill=head_fill, font=head_font, align=center)
@@ -700,7 +714,8 @@ def _lines_sheet(wb, report, *, head_fill, head_font, border) -> None:
     lv = report.levels
     ws = wb.create_sheet("values at the lines")
     quantities = [q for q in report.quantities if q in report.lines]
-    labels = report.lines[quantities[0]]
+    # every label once, in the order met: a total of the catchment has a row of its own
+    labels = list(dict.fromkeys(label for q in quantities for label in report.lines[q]))
     head = ["line"]
     for q in quantities:
         head += [f"{q} [{_unit(q)}] {x.label}" for x in lv]
@@ -711,9 +726,13 @@ def _lines_sheet(wb, report, *, head_fill, head_font, border) -> None:
         cell = ws.cell(row=1, column=c)
         cell.fill, cell.font, cell.border = head_fill, head_font, border
         cell.alignment = Alignment(wrap_text=True, horizontal="center")
-    for i, label in enumerate(labels):
+    for label in labels:
         values: list = [label]
         for q in quantities:
+            if label not in report.lines[q]:
+                values += [None] * (len(lv) + (len(lv) > 1))
+                continue
+            i = report.lines[q].index(label)
             column = [float(x.qoi[q][i]) for x in lv]
             values += column
             if len(lv) > 1:
@@ -732,7 +751,8 @@ def _lines_sheet(wb, report, *, head_fill, head_font, border) -> None:
 
 #: The unit of each quantity a study compares.
 UNITS = {"WATER DEPTH": "m", "SCALAR VELOCITY": "m/s", "RUNOFF VOLUME": "m3",
-         "PEAK DISCHARGE": "m3/s", "HIGHEST DEPTH": "m"}
+         "PEAK DISCHARGE": "m3/s", "HIGHEST DEPTH": "m",
+         "SOIL EROSION": "kg", "SEDIMENT YIELD": "kg"}
 
 
 def _unit(quantity: str) -> str:
@@ -1809,6 +1829,18 @@ def _with_turbulence_depth(cfg: Config):
     return out, case_mesh
 
 
+#: The meshes a verdict needs: the GCI of Celik et al. (2008) is that of a grid triplet.
+MIN_MESHES = 3
+#: The label of the mesh of the case in a ladder (:func:`ratio_levels`).
+BASELINE = "baseline"
+
+
+def _reason(exc: BaseException, longest: int = 200) -> str:
+    """The message of a failed mesh on one line, for the report."""
+    text = " ".join(str(exc).split()) or type(exc).__name__
+    return text if len(text) <= longest else text[:longest - 3] + "..."
+
+
 def run_mesh_convergence(cfg: Config, *, discharge: float, levels=None,
                          quantities=DEFAULT_QUANTITIES, probes=None,
                          tolerance: float = DEFAULT_TOLERANCE, simulate=None,
@@ -1820,7 +1852,7 @@ def run_mesh_convergence(cfg: Config, *, discharge: float, levels=None,
                          ask=None, on_level=None, result_name: str | None = None,
                          check_validity: bool = True,
                          run_length: tuple[str, float | None] | None = None,
-                         balance=None, load_level=None) -> ConvergenceReport:
+                         balance=None, load_level=None, check=None) -> ConvergenceReport:
     """Run the convergence study and return the :class:`ConvergenceReport`.
 
     *on_level(done, total, label)* is called before the first mesh and after every
@@ -1862,6 +1894,12 @@ def run_mesh_convergence(cfg: Config, *, discharge: float, levels=None,
     closure (:mod:`axqua.mesh_validity`) apply to its levels at all. *run_length* names
     the setting with the simulated time of its runs, and that time; *balance(folder)*
     reads the share of :func:`storing_share` and the end time from a finished run. *load_level(label, folder)* rebuilds a completed level of a study that compares other quantities than the river study (:mod:`axqua.hydrology.convergence`), None to run it again.
+
+    **A mesh that fails**: a mesh coarser than that of the case is left out, a finer one
+    ends the ladder, and the report names it (``ConvergenceReport.failed``), as long as
+    three meshes remain for the verdict. A failure of the mesh of the case itself ends the
+    study. *check()* is called before every mesh and after a failure; it raises when the
+    job was cancelled, so that a run ended by a cancel is no failed mesh.
 
     **Runs that ended early**: where the reach still filled or drained at the end of a
     run (:data:`SETTLED_SHARE`), the study is not converged, no finer mesh is started,
@@ -1926,9 +1964,12 @@ def run_mesh_convergence(cfg: Config, *, discharge: float, levels=None,
         except Exception:                # noqa: BLE001 - reporting must not stop a study
             log.debug("the level listener failed", exc_info=True)
 
+    check = check or (lambda: None)
+    failed: list[tuple[str, str]] = []
     results: list[LevelResult] = []
     _report_level(levels[0][0] if levels else "")
-    for label, ch, fp in levels:
+    for label, ch, fp in list(levels):
+        check()
         res = None
         if label in reuse and load_level is not None:
             res = load_level(label, reuse[label])
@@ -1943,7 +1984,25 @@ def run_mesh_convergence(cfg: Config, *, discharge: float, levels=None,
         if res is None:
             log.info("mesh convergence: running '%s' (channel %.3f m, floodplain "
                      "%.3f m)", label, ch, fp)
-            res = simulate(label, ch, fp, probes, quantities)
+            try:
+                res = simulate(label, ch, fp, probes, quantities)
+            except Exception as exc:
+                check()
+                names = [name for name, *_ in levels]
+                at, case = names.index(label), names.index(BASELINE) if BASELINE in names else None
+                finer = case is not None and at > case
+                kept = levels[:at] if finer else levels[:at] + levels[at + 1:]
+                if case is None or at == case or len(kept) < MIN_MESHES:
+                    raise
+                log.error("mesh convergence: the mesh '%s' (channel %.3f m) failed to build/run "
+                          "(%s: %s); %s", label, ch, type(exc).__name__, exc,
+                          "the refinement ends here" if finer else "the study goes on without it")
+                failed.append((label, _reason(exc)))
+                levels = kept
+                if finer:
+                    extend_ratio = None                          # a finer one would fail as well
+                    break
+                continue
             log.info("  '%s': %d elements, shortest edge %.4f m, dt~%.4f s",
                      label, res.n_elem, res.min_edge, res.dt if res.dt else float("nan"))
         results.append(res)
@@ -2012,9 +2071,11 @@ def run_mesh_convergence(cfg: Config, *, discharge: float, levels=None,
                      "(user choice / non-interactive default); writing the report")
             break
         _report_level(label, planned=1)      # one more mesh than the ladder had
+        check()
         try:
             res = simulate(label, ch, fp, probes, quantities)
         except Exception as exc:
+            check()
             # a finer level can outrun the mesher/solver (e.g. BAMG cannot honor
             # the metric even after its retries, or the run diverges): treat it as
             # the practical refinement limit -- stop extending and report from the
@@ -2023,6 +2084,7 @@ def run_mesh_convergence(cfg: Config, *, discharge: float, levels=None,
                       "build/run (%s: %s); stopping extension and writing the report "
                       "from the %d completed level(s)", label, ch,
                       type(exc).__name__, exc, len(results))
+            failed.append((label, _reason(exc)))
             break
         log.info("  '%s': %d elements, shortest edge %.4f m, dt~%.4f s",
                  label, res.n_elem, res.min_edge, res.dt if res.dt else float("nan"))
@@ -2033,6 +2095,7 @@ def run_mesh_convergence(cfg: Config, *, discharge: float, levels=None,
         report = build_report(results, quantities, tolerance, probes)
 
     report.case = getattr(cfg, "name", "")
+    report.failed = failed
     report.length_setting = length_setting
     if report.unsettled:
         log.warning("mesh convergence: %s.", report.unsettled_text())

@@ -142,3 +142,69 @@ def test_the_backend_runs_the_study_of_a_catchment_instead_of_refusing_it(catchm
     with pytest.raises(RuntimeError, match="stop here"):
         TelemacBackend().study(catchment, Capability.MESH_CONVERGENCE, auto_extend=True)
     assert seen["auto_extend"] is True and seen["base_dir"].name == "mesh-convergence"
+
+
+def _with_sediment(cfg):
+    cfg.morphodynamics.enabled = True
+    cfg.morphodynamics.suspended_load = True
+    if not cfg.morphodynamics.sediment_classes:
+        cfg.morphodynamics.sediment_classes = [{"diameter": 2e-5, "type": "CO"}]
+    return cfg
+
+
+def test_the_runs_of_the_study_keep_the_sediment(catchment, tmp_path, monkeypatch):
+    """The user, 2026-12-23: do not exclude the sediment, the workflow has to show how to use it."""
+    from axqua import pipeline
+    from axqua.hydrology import convergence
+
+    seen = {}
+
+    def run(lc, **_):
+        seen.update(sediment=lc.morphodynamics.enabled, scale=lc.mesh.size_scale)
+        raise RuntimeError("no simulation program here")
+
+    _with_sediment(catchment)
+    monkeypatch.setattr(pipeline, "run", run)
+    simulate = convergence.make_simulator(catchment, base_dir=tmp_path / "study", lines=[])
+    size = catchment.mesh.channel_size
+    with pytest.raises(RuntimeError, match="no simulation program"):
+        simulate("coarser x1.30", 1.3 * size, 1.3 * size, np.zeros((1, 2)), convergence.QUANTITIES)
+    assert seen == {"sediment": True, "scale": pytest.approx(1.3 * catchment.mesh.size_scale)}
+
+
+def test_a_case_with_sediment_compares_the_erosion_and_the_yield(catchment, tmp_path):
+    from axqua.hydrology.convergence import WHOLE, run_study, sediment_quantities, sediment_totals, write_readme
+
+    assert sediment_quantities(catchment) == []
+    cfg = _with_sediment(catchment)
+    assert sediment_quantities(cfg) == ["SOIL EROSION", "SEDIMENT YIELD"]
+    level = tmp_path / "level" / "hydrology"
+    level.mkdir(parents=True)
+    with pytest.raises(ValueError, match="no sediment budget"):
+        sediment_totals(level.parent, ["SEDIMENT YIELD"])
+    (level / "sediment-budget.json").write_text(json.dumps({"suspended_eroded_kg": 405.4, "out_kg": 95.6}))
+    assert {q: v.tolist() for q, v in sediment_totals(level.parent, sediment_quantities(cfg)).items()} == {
+        "SOIL EROSION": [405.4], "SEDIMENT YIELD": [95.6]}
+
+    from axqua.convergence import LevelResult
+
+    def simulate(label, ch, fp, probes, quantities):
+        assert quantities[-2:] == ["SOIL EROSION", "SEDIMENT YIELD"]
+        cell = ch / cfg.mesh.channel_size
+        qoi = {"RUNOFF VOLUME": np.array([1.0, 4.0]), "PEAK DISCHARGE": np.array([0.1, 0.4]),
+               "HIGHEST DEPTH": np.full(len(probes), 0.1), "SOIL EROSION": np.array([400.0 + 40.0 * cell ** 2]),
+               "SEDIMENT YIELD": np.array([90.0 + 30.0 * cell ** 2])}
+        return LevelResult(label=label, cell_size=cell, n_elem=int(100 / cell ** 2), n_nodes=60, min_edge=cell, dt=None,
+                           runtime_s=1.0, qoi=qoi, scale=cell)
+
+    report = run_study(cfg, simulate=simulate, base_dir=tmp_path / "study")
+    assert not report.converged                                 # the runoff has settled, the sediment yield has not
+    assert report.lines["SEDIMENT YIELD"] == [WHOLE] and len(report.lines["RUNOFF VOLUME"]) == 2
+    text = write_readme(tmp_path, report).read_text()
+    assert "sediment yield [kg]" in text and "soil erosion [kg]" in text
+    from openpyxl import load_workbook
+
+    sheet = load_workbook(report.to_xlsx(tmp_path / "study.xlsx"))["values at the lines"]
+    rows = {row[0].value: [cell.value for cell in row[1:]] for row in sheet.iter_rows(min_row=2)}
+    assert list(rows) == ["east edge", "west outlet", WHOLE]
+    assert rows[WHOLE][:10] == [None] * 10 and rows[WHOLE][-2] == pytest.approx(90.0 + 30.0 / 1.69 ** 2)

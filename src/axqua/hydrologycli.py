@@ -325,6 +325,14 @@ def _fetch(args) -> tuple[dict, list[str]]:
                   f"{100 * data['sealed_share']:.1f} % of the catchment"]
 
 
+def _record(record, case) -> dict:
+    """A measured runoff of the case as the case file has it: its files relative to the case, and only what is set."""
+    from dataclasses import asdict
+
+    data = {key: value for key, value in asdict(record).items() if value is not None}
+    return {key: _relative(value, case) if isinstance(value, Path) else value for key, value in data.items()}
+
+
 def _lines(args) -> tuple[dict, list[str]]:
     import json
 
@@ -344,6 +352,7 @@ def _lines(args) -> tuple[dict, list[str]]:
         cfg.boundaries.liquid_boundaries = path
         cfg.__dict__.pop("_geodata", None)      # the layer read before is the old one
     data["lines"] = river.lines(cfg)
+    data["runoff_records"] = [_record(record, args.case) for record in cfg.hydrology.runoff_records]
     rows = [f"{line['row']:>3} {line['kind']:<8} {line['length']:>9.1f} m"
             + (f"  Q {line['discharge']:g} m3/s" if line["discharge"] is not None else "")
             + (f"  outlet {line['outlet']}" if line["outlet"] else "")

@@ -9,7 +9,7 @@ TELEMAC-2D v9.1.1 calls ``RUNOFF_GREENAMPT`` from ``prosou.f`` when ``RAINFALL-R
 
 The routine computes each step from the state at the start of the step and commits it when the next step begins, because ``PROSOU`` runs once per sub-iteration of a step (``NUMBER OF SUB-ITERATIONS FOR NON-LINEARITIES``): updating the state on every call would count the infiltration of a step several times. At every listing printout it writes the volumes of rain, infiltration and evaporation so far as one line ``AXQUA HYDROLOGY t rain infiltrated evaporated`` [s, m3], which the report of the run reads (:mod:`axqua.hydrology.report`).
 
-TELEMAC-2D names and prints four private arrays only (``NAMES OF PRIVATE VARIABLES``, letters N, O, R and Z), so the soil is not read through them: all four are results. The infiltrated depth, and at the nodes of every liquid line the discharge through it, the volume so far and the largest discharge so far, from TELEMAC's own ``FLUX_BOUNDARIES`` (the ``FLUX BOUNDARY`` of the listing, summed over the processors, positive where water leaves). Every subdomain knows the liquid line of its boundary nodes, so a result merged from a parallel run holds the same value at every node of a line. They are one time step behind: ``PROSOU`` runs before ``BILAN`` computes the fluxes of the step.
+TELEMAC-2D names and prints four private arrays only (``NAMES OF PRIVATE VARIABLES``, letters N, O, R and Z), so the soil is not read through them: all four are results. The infiltrated depth, and at the nodes of every liquid line the discharge through it, the volume so far and the largest discharge so far, from TELEMAC's own ``FLUX_BOUNDARIES`` (the ``FLUX BOUNDARY`` of the listing, summed over the processors, positive where water leaves). Every subdomain knows the liquid line of its boundary nodes, so a result merged from a parallel run holds the same value at every node of a line. They are one time step behind: ``PROSOU`` runs before ``BILAN`` computes the fluxes of the step. With suspended sediment (GAIA's classes are TELEMAC's tracers, in g/l), the last array is the sediment that has left through the line, in kg: the discharge of every boundary node (``FLBOR``) times the concentration at the node at the start of the step, as ``flux_trac.f`` computes the flux of the finite-volume kernel, over all suspended classes. The bed load through a line is not part of it.
 
 The per-node update is line for line the one of :func:`axqua.hydrology.greenampt.step`; the tests compare a TELEMAC run on a closed flat basin with that reference.
 """
@@ -33,7 +33,7 @@ SOIL_VARIABLES = (
     ("SOIL ZONE", ""),
 )
 
-#: The private variables, in the order of TELEMAC's private arrays: name and unit, 16 characters each, all written by the routine. The last three hold values at the nodes of the liquid lines and zero elsewhere.
+#: The private variables, in the order of TELEMAC's private arrays: name and unit, 16 characters each, all written by the routine. The last three hold values at the nodes of the liquid lines and zero elsewhere. With suspended sediment, :data:`SEDIMENT_VARIABLE` takes the place of the last (:func:`private_variables`).
 PRIVATE_VARIABLES = (
     ("INFILTRATED", "M"),
     ("OUTFLOW", "M3/S"),
@@ -41,11 +41,14 @@ PRIVATE_VARIABLES = (
     ("PEAK OUTFLOW", "M3/S"),
 )
 
-#: The results of the liquid lines, as HydroBayesCal is told their names (:func:`axqua.calibration.emit_hbc_config`).
-LINE_RESULTS = tuple(name for name, _ in PRIVATE_VARIABLES[1:])
+#: The suspended sediment that has left through a liquid line so far, in place of the peak discharge, because TELEMAC-2D has only four private arrays.
+SEDIMENT_VARIABLE = ("SEDIMENT YIELD", "KG")
 
-#: Prefixes of the calibration values per soil zone in the routine: a factor on Ks and the initial water content. HydroBayesCal rewrites the line ``HMP_KSF<zone> = ...`` for the parameter ``f.HMP_KSF<zone>``.
-KS_FACTOR = "HMP_KSF"
+#: The results of the liquid lines, as HydroBayesCal is told their names (:func:`axqua.calibration.emit_hbc_config`).
+LINE_RESULTS = (*(name for name, _ in PRIVATE_VARIABLES[1:]), SEDIMENT_VARIABLE[0])
+
+#: Prefixes of the calibration values per soil zone in the routine: the decimal logarithm of a factor on Ks (0 keeps Ks; Ks is log-normally distributed in a soil, so a calibration varies its logarithm) and the initial water content. HydroBayesCal rewrites the line ``HMP_LKS<zone> = ...`` for the parameter ``f.HMP_LKS<zone>``.
+KS_FACTOR = "HMP_LKS"
 INITIAL_WATER = "HMP_THI"
 
 #: Graphic printout letters of the four private arrays in TELEMAC-2D.
@@ -55,14 +58,20 @@ PRIVATE_LETTERS = ("N", "O", "R", "Z")
 BUDGET_MARKER = "AXQUA HYDROLOGY"
 
 
-def private_name(index: int) -> str:
-    """The 32-character name of private variable *index* (0-based)."""
-    name, unit = PRIVATE_VARIABLES[index]
-    return f"{name:<16}{unit:<16}"
+def private_variables(cfg: Config) -> tuple[tuple[str, str], ...]:
+    """The four private variables of the case, names and units."""
+    if cfg.morphodynamics.suspended_classes:
+        return (*PRIVATE_VARIABLES[:-1], SEDIMENT_VARIABLE)
+    return PRIVATE_VARIABLES
+
+
+def private_names(cfg: Config) -> list[str]:
+    """Their names in the 32 characters of ``NAMES OF PRIVATE VARIABLES``."""
+    return [f"{name:<16}{unit:<16}" for name, unit in private_variables(cfg)]
 
 
 def calibration_names(zones) -> list[str]:
-    """The ``f.`` parameters of the routine for the soil zones *zones* (a dict id -> :class:`axqua.hydrology.soil.ZoneSoil`): per zone a factor on Ks and the initial water content."""
+    """The ``f.`` parameters of the routine for the soil zones *zones* (a dict id -> :class:`axqua.hydrology.soil.ZoneSoil`): per zone the logarithm of a factor on Ks and the initial water content."""
     out = []
     for zone_id in sorted(zones):
         out += [f"f.{KS_FACTOR}{zone_id}", f"f.{INITIAL_WATER}{zone_id}"]
@@ -105,6 +114,7 @@ def write_runoff_routine(cfg: Config) -> Path:
             raise ValueError(f"generated Fortran comment exceeds 72 columns: {line!r}")
         body.append(line)
 
+    sediment = cfg.morphodynamics.suspended_classes > 0
     comment("axqua-generated RUNOFF_GREENAMPT (replaces TELEMAC's routine)")
     comment(f"  infiltration: {kernel}"
             + (" (de Vos et al. 2024, Sadeghi + Chu)" if kernel == "sadeghi" else ""))
@@ -120,7 +130,10 @@ def write_runoff_routine(cfg: Config) -> Path:
     body.append("     &  RAIN_HDUR,FILES,FO2,NPOIN,MESH,RFM,FCAPA)")
     stmt("USE BIEF")
     stmt("USE DECLARATIONS_TELEMAC2D, ONLY: DT,LT,AT,HN,ENTET,T2DFO1,")
-    cont("PRIVE,VOLU2D,T2DGEO,NUMLIQ,NFRLIQ,FLUX_BOUNDARIES")
+    cont("PRIVE,VOLU2D,T2DGEO,NUMLIQ,NFRLIQ,FLUX_BOUNDARIES"
+         + (",TN," if sediment else ""))
+    if sediment:
+        cont("NTRAC,FLBOR")
     stmt("USE INTERFACE_PARALLEL, ONLY : P_SUM")
     stmt("USE MOD_FIND_VARIABLE")
     stmt("USE DECLARATIONS_SPECIAL")
@@ -153,7 +166,11 @@ def write_runoff_routine(cfg: Config) -> Path:
     stmt("DOUBLE PRECISION, ALLOCATABLE, SAVE :: HMP_KN(:),HMP_AN(:)")
     stmt("DOUBLE PRECISION, ALLOCATABLE, SAVE :: HMP_DN(:),HMP_ZN(:)")
     stmt("DOUBLE PRECISION, ALLOCATABLE, SAVE :: HMP_QV(:),HMP_QP(:)")
+    if sediment:
+        stmt("DOUBLE PRECISION, ALLOCATABLE, SAVE :: HMP_QS(:),HMP_CB(:)")
+        stmt("DOUBLE PRECISION, ALLOCATABLE, SAVE :: HMP_FS(:)")
     stmt("DOUBLE PRECISION, SAVE :: HMP_DTO = 0.D0")
+    stmt("DOUBLE PRECISION, PARAMETER :: HMP_EPS = 1.D-20")
     stmt("LOGICAL, SAVE :: HMP_DEJA = .FALSE.")
     stmt("INTEGER, SAVE :: HMP_LT = -1, HMP_LTP = -1, HMP_IX = 1")
     stmt("INTEGER, SAVE :: HMP_NT = 0")
@@ -206,6 +223,11 @@ def write_runoff_routine(cfg: Config) -> Path:
     stmt("  ALLOCATE(HMP_KN(NPOIN),HMP_AN(NPOIN),HMP_DN(NPOIN))")
     stmt("  ALLOCATE(HMP_ZN(NPOIN))")
     stmt("  ALLOCATE(HMP_QV(MAX(NFRLIQ,1)),HMP_QP(MAX(NFRLIQ,1)))")
+    if sediment:
+        stmt("  ALLOCATE(HMP_QS(MAX(NFRLIQ,1)),HMP_FS(MAX(NFRLIQ,1)))")
+        stmt("  ALLOCATE(HMP_CB(MAX(MESH%NPTFR,1)))")
+        stmt("  HMP_QS=0.D0")
+        stmt("  HMP_CB=0.D0")
     stmt("  HMP_QV=0.D0")
     stmt("  HMP_QP=0.D0")
     stmt("  HMP_ZN=0.D0")
@@ -223,10 +245,10 @@ def write_runoff_routine(cfg: Config) -> Path:
             stmt("  ENDIF")
     if ids:
         comment("  calibratable: HydroBayesCal rewrites the lines of the")
-        comment(f"  parameters f.{KS_FACTOR}<zone> (a factor on Ks) and")
+        comment(f"  parameters f.{KS_FACTOR}<zone> (log10 of a factor on Ks) and")
         comment(f"  f.{INITIAL_WATER}<zone> (the initial water content)")
         for zone_id in ids:
-            stmt(f"  {KS_FACTOR}{zone_id} = 1.D0")
+            stmt(f"  {KS_FACTOR}{zone_id} = 0.D0")
             stmt(f"  {INITIAL_WATER}{zone_id} = {_dbl(float(zones[zone_id].theta_i))}")
         for j, zone_id in enumerate(ids, start=1):
             z = zones[zone_id]
@@ -234,7 +256,7 @@ def write_runoff_routine(cfg: Config) -> Path:
             stmt(f"  HMP_PS({j})={_dbl(float(z.suction_m))}")
             stmt(f"  HMP_TS({j})={_dbl(float(z.theta_s))}")
             stmt(f"  HMP_TB({j})={_dbl(float(z.theta_i))}")
-            stmt(f"  HMP_KF({j})={KS_FACTOR}{zone_id}")
+            stmt(f"  HMP_KF({j})=10.D0**{KS_FACTOR}{zone_id}")
             stmt(f"  HMP_TI({j})={INITIAL_WATER}{zone_id}")
         comment("  the values of each zone; the soil of the geometry where the")
         comment("  initial water content is the one the case was built with")
@@ -264,7 +286,9 @@ def write_runoff_routine(cfg: Config) -> Path:
     stmt("ENDIF")
     comment()
     comment("commit the step before, once per step, with the discharge")
-    comment("through each liquid line in that step (BILAN, positive out)")
+    comment("through each liquid line in that step (BILAN, positive out).")
+    comment("A line without flow gets HMP_EPS: HydroBayesCal takes a run")
+    comment("whose outputs are all zero for one that has not run")
     stmt("IF(LT.NE.HMP_LT) THEN")
     stmt("  IF(HMP_LT.GE.0) THEN")
     stmt("    HMP_F0=HMP_F1")
@@ -277,16 +301,38 @@ def write_runoff_routine(cfg: Config) -> Path:
     stmt("      HMP_QV(HMP_J)=HMP_QV(HMP_J)+FLUX_BOUNDARIES(HMP_J)*HMP_DTO")
     stmt("      HMP_QP(HMP_J)=MAX(HMP_QP(HMP_J),FLUX_BOUNDARIES(HMP_J))")
     stmt("    ENDDO")
+    if sediment:
+        comment("    suspended sediment through each line [kg], g/l times m3")
+        stmt("    HMP_FS=0.D0")
+        stmt("    DO HMP_K=1,MESH%NPTFR")
+        stmt("      HMP_J=NUMLIQ%I(HMP_K)")
+        stmt("      IF(HMP_J.GT.0) THEN")
+        stmt("        HMP_FS(HMP_J)=HMP_FS(HMP_J)+FLBOR%R(HMP_K)*HMP_CB(HMP_K)")
+        stmt("      ENDIF")
+        stmt("    ENDDO")
+        stmt("    DO HMP_J=1,NFRLIQ")
+        stmt("      IF(NCSIZE.GT.1) HMP_FS(HMP_J)=P_SUM(HMP_FS(HMP_J))")
+        stmt("      HMP_QS(HMP_J)=HMP_QS(HMP_J)+HMP_FS(HMP_J)*HMP_DTO")
+        stmt("    ENDDO")
     stmt("    DO HMP_K=1,MESH%NPTFR")
     stmt("      HMP_J=NUMLIQ%I(HMP_K)")
     stmt("      IF(HMP_J.GT.0) THEN")
     stmt("        HMP_N=MESH%NBOR%I(HMP_K)")
-    stmt("        PRIVE%ADR(2)%P%R(HMP_N)=FLUX_BOUNDARIES(HMP_J)")
-    stmt("        PRIVE%ADR(3)%P%R(HMP_N)=HMP_QV(HMP_J)")
-    stmt("        PRIVE%ADR(4)%P%R(HMP_N)=HMP_QP(HMP_J)")
+    stmt("        PRIVE%ADR(2)%P%R(HMP_N)=FLUX_BOUNDARIES(HMP_J)+HMP_EPS")
+    stmt("        PRIVE%ADR(3)%P%R(HMP_N)=HMP_QV(HMP_J)+HMP_EPS")
+    stmt(f"        PRIVE%ADR(4)%P%R(HMP_N)={'HMP_QS' if sediment else 'HMP_QP'}(HMP_J)+HMP_EPS")
     stmt("      ENDIF")
     stmt("    ENDDO")
     stmt("  ENDIF")
+    if sediment:
+        comment("  the concentration at the start of the step that begins")
+        stmt("  HMP_CB=0.D0")
+        stmt("  DO HMP_I=1,NTRAC")
+        stmt("    DO HMP_K=1,MESH%NPTFR")
+        stmt("      HMP_CB(HMP_K)=HMP_CB(HMP_K)")
+        cont("    +TN%ADR(HMP_I)%P%R(MESH%NBOR%I(HMP_K))")
+        stmt("    ENDDO")
+        stmt("  ENDDO")
     stmt("  HMP_LT=LT")
     stmt("ENDIF")
     comment()

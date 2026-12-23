@@ -131,6 +131,10 @@ TEMPERATURE_INFO = (
     "run the steady 2D simulation first. The temperature of the inflow is in the discharge "
     "table of the page Liquid boundaries (column T, with dates), and the weather and the "
     "shade are the settings under Water temperature on the page Hydraulic simulation.")
+RUNOFF_INFO = (
+    "What was measured at the outflow lines during the storm of the case, for the calibration "
+    "of the soil and the roughness. The Data wizard on the sub-tab Simulations > Hydrology "
+    "fills this in on its tab Measured runoff.")
 OUTLET_INFO = (
     "The outline is the drainage divide and so a wall; water leaves through the outflow "
     "lines of the page Liquid boundaries. normal_depth holds the level at each outflow "
@@ -210,7 +214,8 @@ PAGES: tuple[tuple[str, str, str, tuple[tuple[str, str, str], ...]], ...] = (
         ("hydrology/rain", "Rain", RAIN_INFO),
         ("hydrology/infiltration", "Infiltration (Green-Ampt)", INFILTRATION_INFO),
         ("hydrology/wind and sun", "Wind and sun", WEATHER_INFO),
-        ("hydrology/outlet and run", "Outlet and run", OUTLET_INFO))),
+        ("hydrology/outlet and run", "Outlet and run", OUTLET_INFO),
+        ("hydrology/measured runoff", "Measured runoff", RUNOFF_INFO))),
     ("morphodynamics", "Morphodynamic simulation", "case-morphodynamics", (
         ("morphodynamics", "Sediment transport with TELEMAC and GAIA", ""),
         ("fine_sediment", "Fine sediment over a fixed bed with OpenFOAM", ""),
@@ -851,6 +856,11 @@ CURATED: dict[str, dict[str, Any]] = {
              "terrain falls away."),
     "hydrology.drain_time": _c("Simulated time after the rain", "number", "s"),
     "hydrology.printout_period": _c("Interval of the result maps", "number", "s"),
+    "hydrology.runoff_records": _c(
+        "Measured runoff", "yaml",
+        help="One entry per gauged outflow line, for the calibration: line, values (a table of "
+             "time and discharge) or volume [m3], units, error, and for the sediment "
+             "sediment_yield [kg] or concentrations (a table of time and g/l)."),
     "hydrology.kernel": _c(
         "Numerical kernel", "choice", choices=("finite-volumes", "finite-elements"),
         help="finite-volumes: TELEMAC's HLLC scheme with the hydrostatic "

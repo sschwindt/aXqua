@@ -713,6 +713,10 @@ def _rewritten_by_the_driver(cfg: Config) -> list[str]:
         names.append(f"{outflow_offset.FOLDER}/{outflow_offset.FILE}")
     if cfg.morphodynamics.enabled:
         names.append(cfg.gaia_cas)
+    if getattr(cfg, "hydrology_mode", False):
+        from axqua.hydrology.calibration import ROUTINE
+
+        names.append(f"{cfg.user_fortran_dir}/{ROUTINE}")
     if cfg.heat.enabled:
         from axqua.solvers.telemac import heat
 
@@ -760,16 +764,21 @@ def restore_as_built(cfg: Config) -> bool:
     cannot leak into the next simulation, and every build discards the copy
     (:func:`discard_as_built`), so it cannot replace a newer build either.
     """
-    keep = cfg.calibration_path(AS_BUILT)
-    if not keep.is_dir():
-        return False
+    folders = _set_aside(cfg)
     model = Path(cfg.model_dir)
-    for source in sorted(path for path in keep.rglob("*") if path.is_file()):
-        target = model / source.relative_to(keep)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, target)
-    shutil.rmtree(keep, ignore_errors=True)
-    return True
+    for keep in folders:
+        for source in sorted(path for path in keep.rglob("*") if path.is_file()):
+            target = model / source.relative_to(keep)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
+        shutil.rmtree(keep, ignore_errors=True)
+    return bool(folders)
+
+
+def _set_aside(cfg: Config) -> list[Path]:
+    """The copies of the built case that calibrations left: in the calibration folder, and in the folder below it of a calibration of the water temperature or of the sediment."""
+    root = Path(cfg.calibration_path(AS_BUILT))
+    return [path for path in (root, *sorted(root.parent.glob(f"*/{AS_BUILT}"))) if path.is_dir()]
 
 
 def discard_as_built(cfg: Config) -> bool:
@@ -781,21 +790,20 @@ def discard_as_built(cfg: Config) -> bool:
     ``DURATION``, then a steady run gave the old steering file and the old duration.
     Returns whether there was a copy.
     """
-    keep = cfg.calibration_path(AS_BUILT)
-    if not keep.is_dir():
-        return False
+    folders = _set_aside(cfg)
     # The routine of the outflow offset is no file of the build, so the build does not
     # write it anew: it goes back the way the calibration found it, or a killed
     # calibration would leave its last sampled offset in the folder of the case.
     from axqua.solvers.telemac import outflow_offset
 
     routine = Path(outflow_offset.FOLDER) / outflow_offset.FILE
-    if (keep / routine).is_file():
-        target = Path(cfg.model_dir) / routine
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(keep / routine, target)
-    shutil.rmtree(keep, ignore_errors=True)
-    return True
+    for keep in folders:
+        if (keep / routine).is_file():
+            target = Path(cfg.model_dir) / routine
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(keep / routine, target)
+        shutil.rmtree(keep, ignore_errors=True)
+    return bool(folders)
 
 
 # --------------------------------------------------------------------------- #

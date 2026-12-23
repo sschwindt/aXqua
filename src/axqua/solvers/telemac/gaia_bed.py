@@ -220,7 +220,7 @@ def variable_names(nsand: int, nmud: int, nlay: int) -> dict[str, list[str]]:
 
 
 def start_variables(b: Block, bed: NodeBed, bottom: np.ndarray) -> list[tuple[str, str, np.ndarray]]:
-    """The variables of the start file: ``BOTTOM`` (GAIA computes the rigid bed from it and the layers), and per layer the thickness, the masses (with several classes), the shares and, with a cohesive class, the dry density, the critical shear stress and the Partheniades constant."""
+    """The variables of the start file: ``BOTTOM`` (GAIA computes the rigid bed from it and the layers), and per layer the thickness, the masses (with several classes), the shares and, with a cohesive class, the dry density, and the critical shear stress and the Partheniades constant where a soil zone gives its own."""
     lay = layers(b, bed)
     kinds = list(b.kinds)
     sand = [k for k, t in enumerate(kinds) if t == "NCO"]
@@ -250,8 +250,11 @@ def start_variables(b: Block, bed: NodeBed, bottom: np.ndarray) -> list[tuple[st
                 for i, k in enumerate(mud) for j in range(nlay)]
     if mud:
         out += [(names["conc"][j], "KG/L", lay.concentration[j]) for j in range(nlay)]
-        out += [(names["toce"][j], "N M-2", lay.erosion_shear[j]) for j in range(nlay)]
-        out += [(names["parthe"][j], "KG M-2 S-1", lay.partheniades[j]) for j in range(nlay)]
+        # only where a zone gives its own: GAIA takes a variable the file lacks from its keyword (bed1_init_sediment.f), which a calibration can then vary
+        if np.isfinite(bed.mud_erosion_shear).any():
+            out += [(names["toce"][j], "N M-2", lay.erosion_shear[j]) for j in range(nlay)]
+        if np.isfinite(bed.partheniades).any():
+            out += [(names["parthe"][j], "KG M-2 S-1", lay.partheniades[j]) for j in range(nlay)]
     return out
 
 

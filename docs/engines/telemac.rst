@@ -176,6 +176,13 @@ The banks of a river and the side walls of a structure slow the flow down. In a 
 
 **Verification.** On a 200 m long and 4 m wide test channel, the rise of the water level that the wall friction causes differs by less than 0.4 cm between finite volumes and finite elements.
 
+.. _engines-telemac-fv-sediment:
+
+Suspended sediment in finite volumes
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+GAIA computes the erosion and the settling of the suspended sediment, and TELEMAC-2D transports the sediment with the flow. In the finite volumes, TELEMAC applies the settling with the concentration at the start of the time step. Where the water is shallower than the distance that the sediment settles in one step, more is deposited than the water contains, and the concentration grows from step to step until the run stops. This concerns the thin water of a storm on a field and the edges of a river. For every run with suspended sediment in the finite volumes, in a river as in a catchment, aXqua replaces two routines of TELEMAC in the folder ``user_fortran`` of the case. They apply erosion and settling in implicit form, let sediment settle down to dry ground, and give the bed exactly what the water loses. The routines are copies from your own TELEMAC installation with a few additional lines, so TELEMAC is neither changed nor compiled again. The reasons and the test are described in :ref:`Suspended sediment in thin water <hydrology-sediment-coupling>`.
+
 .. _engines-telemac-fv-3d:
 
 Multilayer finite volumes in TELEMAC-3D

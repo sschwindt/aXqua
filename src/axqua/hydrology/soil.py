@@ -190,6 +190,8 @@ class ZoneSoil:
     theta_i: float
     texture: str = ""
     sediment: ZoneSediment = field(default_factory=ZoneSediment)
+    #: What the table says about the calibration of the zone (:data:`CALIBRATION_COLUMNS`), empty where it says nothing
+    calibration: dict = field(default_factory=dict)
 
     @property
     def sealed(self) -> bool:
@@ -220,6 +222,21 @@ class ZoneSoil:
         return out
 
 
+#: Columns of the soil table for a calibration (:mod:`axqua.hydrology.calibration`): the range of Ks [mm/h] and of the initial water content, and whether the zone is calibrated at all (``yes`` or ``no``).
+CALIBRATION_COLUMNS = {"ks_min": ("ks_min", "ks_min_mm_h"), "ks_max": ("ks_max", "ks_max_mm_h"),
+                       "theta_i_min": ("theta_i_min",), "theta_i_max": ("theta_i_max",),
+                       "calibrate": ("calibration", "calibrate", "calibrated")}
+_YES, _NO = ("yes", "true", "1", "1.0", "y", "ja", "oui"), ("no", "false", "0", "0.0", "n", "nein", "non")
+
+
+def _calibration_entry(key: str, value):
+    """One cell of a calibration column, or None where it is empty."""
+    if key != "calibrate":
+        return _number(value)
+    text = str(value).strip().lower()
+    return True if text in _YES else False if text in _NO else None
+
+
 def _number(value) -> float | None:
     try:
         if value is None or (isinstance(value, float) and np.isnan(value)):
@@ -237,7 +254,7 @@ def zone_soil(zone_id: int, *, texture_name: str | None = None, ks_mm_h=None,
               suction_m=None, theta_s=None, theta_i=None,
               initial_water_content: float | None = None,
               initial_saturation: float = 0.3,
-              sediment: ZoneSediment | None = None) -> ZoneSoil:
+              sediment: ZoneSediment | None = None, calibration: dict | None = None) -> ZoneSoil:
     """Fill what a row does not give from its texture class, then ``theta_i``.
 
     A sealed zone (``texture: sealed``) has ``Ks = 0`` and takes the rest from loam, since without conductivity the other values do nothing.
@@ -269,12 +286,12 @@ def zone_soil(zone_id: int, *, texture_name: str | None = None, ks_mm_h=None,
     # the sediment columns are checked where sediment transport reads them (hydrology.checks, hydrology.bed), so that a soil table with such columns still serves the infiltration of a case without
     sediment = sediment or ZoneSediment()
     return ZoneSoil(int(zone_id), float(ks), float(psi), float(ts), float(ti),
-                    texture=name, sediment=sediment)
+                    texture=name, sediment=sediment, calibration=dict(calibration or {}))
 
 
 def read_soil_table(path: str | Path, *, initial_water_content: float | None = None,
                     initial_saturation: float = 0.3) -> dict[int, ZoneSoil]:
-    """Read ``zone_id, texture, ks_mm_h, suction_m, theta_s, theta_i`` (CSV or Excel), and the sediment columns of :data:`SEDIMENT_COLUMNS` and ``fraction_<n>`` where the table has them.
+    """Read ``zone_id, texture, ks_mm_h, suction_m, theta_s, theta_i`` (CSV or Excel), and the sediment columns of :data:`SEDIMENT_COLUMNS` and ``fraction_<n>`` and the ranges of :data:`CALIBRATION_COLUMNS` where the table has them.
 
     Any column but ``zone_id`` may be missing or empty; what a row does not give comes from its texture class.
     """
@@ -295,6 +312,8 @@ def read_soil_table(path: str | Path, *, initial_water_content: float | None = N
                "theta_s": col("theta_s", "porosity", "thetas"),
                "theta_i": col("theta_i", "thetai", "initial_water_content")}
     sediment_columns = {key: col(*names) for key, names in SEDIMENT_COLUMNS.items()}
+    calibration_columns = {key: c for key, names in CALIBRATION_COLUMNS.items()
+                           if (c := col(*names)) is not None}
     fraction_columns = sorted(((int(m.group(1)), c) for n, c in cols.items()
                                if (m := FRACTION_COLUMN.match(n))), key=lambda kc: kc[0])
     if fraction_columns and [k for k, _ in fraction_columns][0] < 1:
@@ -319,14 +338,17 @@ def read_soil_table(path: str | Path, *, initial_water_content: float | None = N
                                               for k in range(1, max(filled) + 1))
         out[int(ident)] = zone_soil(int(ident), initial_water_content=initial_water_content,
                                     initial_saturation=initial_saturation,
-                                    sediment=ZoneSediment(**sediment), **values)
+                                    sediment=ZoneSediment(**sediment),
+                                    calibration={key: entry for key, c in calibration_columns.items()
+                                                 if (entry := _calibration_entry(key, row[c])) is not None},
+                                    **values)
     if not out:
         raise ValueError(f"{path.name}: no soil zones")
     return out
 
 
 def write_soil_table(path: str | Path, zones: dict[int, ZoneSoil]) -> Path:
-    """Write the soil table :func:`read_soil_table` reads back, with the sediment columns that any zone gives."""
+    """Write the soil table :func:`read_soil_table` reads back, with the sediment and calibration columns that any zone gives."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     ordered = sorted(zones.values(), key=lambda z: z.zone_id)
@@ -340,6 +362,11 @@ def write_soil_table(path: str | Path, zones: dict[int, ZoneSoil]) -> Path:
                "ks_mm_h": round(z.ks_mm_h, 4), "suction_m": round(z.suction_m, 4),
                "theta_s": round(z.theta_s, 4), "theta_i": round(z.theta_i, 4)}
         row.update({key: getattr(z.sediment, key) for key in used})
+        for key in CALIBRATION_COLUMNS:
+            if any(key in other.calibration for other in ordered):
+                value = z.calibration.get(key)
+                name = "calibration" if key == "calibrate" else key
+                row[name] = {True: "yes", False: "no"}[value] if key == "calibrate" and value is not None else value
         for k in range(classes):
             shares = z.sediment.fractions
             row[f"fraction_{k + 1}"] = (shares[k] if shares is not None and k < len(shares)

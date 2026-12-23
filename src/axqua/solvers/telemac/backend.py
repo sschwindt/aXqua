@@ -32,10 +32,10 @@ log = logging.getLogger("axqua.solvers.telemac.backend")
 #: Which ``.cas`` each 3D variant runs, and what its result is called. Kept here rather
 #: than re-derived, because ``spec.py`` already names the same three files and the two
 #: must not drift.
-#: What a case in hydrology mode does not run: a steady state, the unsteady and 3D runs that start from one, the vertical study that compares 3D runs and the calibration that perturbs a steady run. A file left from when the case was a river case (``steady2d.cas``, ``r2d.slf``, ``unsteady2d.cas``) would otherwise run a model that is no longer the case. The mesh study runs the hydrology run on every mesh instead (:mod:`axqua.hydrology.convergence`, since 2026-12-22).
+#: What a case in hydrology mode does not run: a steady state, the unsteady and 3D runs that start from one, and the vertical study that compares 3D runs. A file left from when the case was a river case (``steady2d.cas``, ``r2d.slf``, ``unsteady2d.cas``) would otherwise run a model that is no longer the case. The mesh study and the calibration run the hydrology run instead (:mod:`axqua.hydrology.convergence`, :mod:`axqua.hydrology.calibration`).
 _NOT_IN_HYDROLOGY_MODE = frozenset({
     Capability.STEADY2D, Capability.UNSTEADY2D, Capability.UNSTEADY3D, Capability.STEADY3D,
-    Capability.VERTICAL_CONVERGENCE, Capability.CALIBRATION})
+    Capability.VERTICAL_CONVERGENCE})
 
 
 def _refuse_in_hydrology_mode(cfg, capability) -> None:
@@ -464,6 +464,7 @@ class TelemacBackend(BaseBackend):
             # own record, and every answer is logged (see jobs.interaction).
             ask=(ctx.ask if ctx is not None else None),
             on_level=_level_progress(ctx),
+            check=(ctx.check_cancelled if ctx is not None else None),
         )
         if ctx is not None:
             ctx.progress(levels_done=len(report.levels), levels_total=len(report.levels),
@@ -478,7 +479,9 @@ class TelemacBackend(BaseBackend):
         base = Path(cfg.postprocessing_dir) / "mesh-convergence"
         report = convergence.run_study(cfg, ctx=ctx, base_dir=base,
                                        ask=(ctx.ask if ctx is not None else None),
-                                       on_level=_level_progress(ctx), **options)
+                                       on_level=_level_progress(ctx),
+                                       check=(ctx.check_cancelled if ctx is not None else None),
+                                       **options)
         if ctx is not None:
             ctx.progress(levels_done=len(report.levels), levels_total=len(report.levels),
                          converged=bool(getattr(report, "converged", False)))
@@ -520,13 +523,23 @@ class TelemacBackend(BaseBackend):
                      validate: bool = False, situation: str = "",
                      compare_only: bool = False, ncsize: int | None = None,
                      heat: bool = False, sensitivity: bool = False,
-                     design_only: bool = False, **_ignored):
+                     design_only: bool = False, sediment: bool = False, **_ignored):
         from axqua import bayescal
 
         if ncsize:
             # HydroBayesCal runs every simulation on telemac.n_processors; the job's count
             # (--np, the profile's mpi_processes) never reached it before 1.7.2
             cfg.telemac.n_processors = int(ncsize)
+        if getattr(cfg, "hydrology_mode", False):
+            return self._runoff_calibration(cfg, ctx=ctx, sediment=sediment, prepare_only=prepare_only,
+                                            resume=resume, extend=extend,
+                                            other="validation" if validate else
+                                            "calibration of the water temperature" if heat else
+                                            "calibration at several discharges" if flows else "")
+        if sediment:
+            raise errors.ConfigError(
+                "the calibration of the sediment is available in the hydrology mode only", subject="hydrology.enabled",
+                remedy="In a river, name the keywords of GAIA in calibration.parameters.")
         if validate:
             return self._validation(cfg, ctx=ctx, situation=situation,
                                     compare_only=compare_only, ncsize=ncsize)
@@ -580,6 +593,32 @@ class TelemacBackend(BaseBackend):
             )
         if ctx is not None and not prepare_only and not flows and not heat:
             _record_calibration_report(cfg, ctx)
+        return code
+
+    def _runoff_calibration(self, cfg, *, ctx: Any = None, sediment: bool = False,
+                            prepare_only: bool = False, resume: bool = False,
+                            extend: bool = False, other: str = ""):
+        """The calibration of a case in the hydrology mode on its measured runoff, or with *sediment* on its measured sediment yield (:mod:`axqua.hydrology.calibration`)."""
+        from axqua.hydrology import calibration
+
+        if other:
+            raise errors.ConfigError(
+                f"the {other} is not available in the hydrology mode",
+                subject="hydrology.enabled",
+                remedy="A case in the hydrology mode is calibrated on the runoff of its storm "
+                       "(hydrology.runoff_records).")
+        folder = calibration.SEDIMENT_FOLDER if sediment else ""
+        with _stoppable_calibration(cfg, ctx, report=not prepare_only, folder=folder), \
+                _calibration_progress(cfg, ctx, folder=folder):
+            code = calibration.run(cfg, sediment=sediment, prepare_only=prepare_only, resume=resume, extend=extend)
+        if code != 0:
+            raise errors.SolverError(
+                f"the calibration driver exited with code {code}",
+                subject=str(cfg.calibration_dir),
+                remedy="Read the HydroBayesCal output in the calibration directory.",
+                component="hydrobayescal", return_code=code)
+        if ctx is not None and not prepare_only:
+            _record_calibration_report(cfg, ctx, folder)
         return code
 
     def _validation(self, cfg, *, ctx: Any = None, situation: str = "",
@@ -852,7 +891,7 @@ def _record_backwater(folder: Path, ctx) -> None:
 
 
 @contextmanager
-def _stoppable_calibration(cfg, ctx: Any, *, report: bool):
+def _stoppable_calibration(cfg, ctx: Any, *, report: bool, folder: str = ""):
     """Let a cancel of the job stop the calibration driver inside the block.
 
     The driver stops with its simulations (:func:`axqua.hbc.stoppable`), the built case
@@ -877,24 +916,25 @@ def _stoppable_calibration(cfg, ctx: Any, *, report: bool):
     except hbc.DriverStopped:
         if report:
             root = Path(cfg.calibration_dir)
-            folder = (root / bayescal.MULTIFLOW if bayescal.calibration_situations(cfg)
-                      else root)
-            if bayescal.report(cfg, folder):
-                _record_calibration_report(cfg, ctx)
+            where = (root / folder if folder else
+                     root / bayescal.MULTIFLOW if bayescal.calibration_situations(cfg) else root)
+            if bayescal.report(cfg, where):
+                _record_calibration_report(cfg, ctx, folder)
             else:
-                _record_backwater(folder, ctx)
+                _record_backwater(where, ctx)
         from axqua.jobs.executor import JobCancelled
 
         raise JobCancelled("the calibration was stopped on request") from None
 
 
-def _record_calibration_report(cfg, ctx) -> None:
-    """Put the calibration report (:mod:`axqua.calibration_report`) into the manifest."""
+def _record_calibration_report(cfg, ctx, below: str = "") -> None:
+    """Put the calibration report (:mod:`axqua.calibration_report`) into the manifest; *below* names the folder of a calibration that has its own."""
     from axqua import bayescal
-    from axqua.calibration_report import FOLDER
+    from axqua.calibration_report import FOLDER, _law
 
     root = Path(cfg.calibration_dir)
-    folder = (root / bayescal.MULTIFLOW if bayescal.calibration_situations(cfg)
+    folder = (root / below if below else
+              root / bayescal.MULTIFLOW if bayescal.calibration_situations(cfg)
               else root) / FOLDER
     _record_backwater(folder.parent, ctx)
     ctx.record("Calibration: posterior of each parameter", folder / "posteriors.png",
@@ -905,7 +945,10 @@ def _record_calibration_report(cfg, ctx) -> None:
                kind="figure")
     ctx.record("Calibration: summary", folder / "calibration-report.json", kind="file")
     ctx.record("Calibrated roughness zones", folder / "roughness-zones-calibrated.gpkg",
-               kind="vector", style="graduated", variable="ks_cm", label_field="label")
+               kind="vector", style="graduated",
+               variable="ks_cm" if _law(cfg) == 5 else "roughness", label_field="label")
+    if getattr(cfg, "hydrology_mode", False):
+        ctx.record(f"Calibration: measured and simulated {'sediment yield' if below else 'runoff'}", folder / "runoff.png", kind="figure")
 
 
 def _calibration_progress(cfg, ctx: Any, *, folder: str = ""):

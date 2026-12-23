@@ -175,7 +175,7 @@ def run_openfoam_mesh_convergence(cfg, *, seed: Any = None,
         auto_extend=auto_extend, ask=ask, on_level=on_level, probes=probes,
         result_name=planview.RESULT_NAME, check_validity=False,
         run_length=("openfoam.end_time", getattr(cfg.openfoam, "end_time", None)),
-        balance=lambda folder: _balance(cfg, folder))
+        balance=lambda folder: _balance(cfg, folder), check=check_cancelled)
     # A level taken over from an earlier study carries the scale its level.json stored, which before 2026-10-17 was relative to the first level simulated; the file is corrected too, so that the next resume reads the right one.
     for level in report.levels:
         scale = level.cell_size / spacing

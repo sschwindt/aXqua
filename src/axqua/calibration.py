@@ -383,6 +383,17 @@ def compile_ground_truth(cfg: Config) -> Path | None:
     return ground_truth.compile_ground_truth(cfg)
 
 
+#: What the values of the roughness table are, per TELEMAC friction law (``friction.roughness_law``).
+ROUGHNESS_NAMES = {1: "Haaland f [-]", 2: "Chezy C [m1/2/s]", 3: "Strickler Kst [m1/3/s]",
+                   4: "Manning n [s/m1/3]", 5: "ks [m] (Nikuradse)"}
+
+
+def roughness_name(cfg: Config) -> str:
+    """What the values of the roughness zones of the case are, with their unit."""
+    law = getattr(getattr(cfg, "friction", None), "roughness_law", None) or 5
+    return ROUGHNESS_NAMES.get(int(law), "roughness")
+
+
 def roughness_zone_parameters(cfg: Config) -> list:
     """``zone<N>`` calibration parameters declared by the roughness table.
 
@@ -413,7 +424,7 @@ def roughness_zone_parameters(cfg: Config) -> list:
             continue
         out.append(CalibrationParameter(
             name=f"zone{zid}", min=z.ks_min, max=z.ks_max,
-            comment=f"roughness zone {zid} ks [m] (Nikuradse)"))
+            comment=f"roughness zone {zid} {roughness_name(cfg)}"))
     return out
 
 
@@ -423,7 +434,8 @@ def merged_parameters(cfg: Config) -> list:
     Precedence, later wins on a name collision: config ``calibration.parameters``
     < the roughness table's ``zone<N>`` rows (``geodata.roughness_table`` with the
     bounds schema) < the ``parameters`` tab of the filled calibration-target
-    template, and ``calibration.outflow_offset`` as the parameter
+    template, in the hydrology mode the soil zones
+    (:func:`axqua.hydrology.calibration.soil_parameters`), and ``calibration.outflow_offset`` as the parameter
     ``f.OUTFLOW_OFFSET`` or ``calibration.outflow_slope`` as ``f.OUTFLOW_LOG_SLOPE``. The roughness table outranks the config because it is where the
     zonation itself is defined - adding a zone there must not require editing the
     parameter list in two files - while the spreadsheet stays the live override.
@@ -436,6 +448,15 @@ def merged_parameters(cfg: Config) -> list:
         by_name[p.name] = p
     for p in targets_mod.read_target_parameters(cfg):
         by_name[p.name] = p
+    if getattr(cfg, "hydrology_mode", False):
+        from axqua.hydrology import calibration as runoff
+
+        # the soil table outranks the list like the roughness table does; what aXqua
+        # assumes for a table without ranges does not
+        declared = runoff.table_declares(cfg)
+        for p in runoff.soil_parameters(cfg):
+            if declared or p.name not in by_name:
+                by_name[p.name] = p
     # The outflow level is declared by calibration.outflow_offset or outflow_slope only: the routine, the files a run rewrites and the ramp follow that setting, and a row of the parameter list or the template named neither (review of 2026-11-18).
     reserved = {name.upper() for name in outflow_offset.NAMES}
     rows = sorted(name for name in by_name if str(name).strip().upper() in reserved)
@@ -484,8 +505,14 @@ def fortran_file_of(cfg: Config, names) -> str | None:
     """The file of the user Fortran folder HydroBayesCal rewrites for the ``f.``
     parameters *names*: ``user_sl.f`` for the outflow level (offset or slope)
     (:mod:`axqua.solvers.telemac.outflow_offset`), ``user_rain.f`` for a gain-lose
-    reach, the heat routine for its own parameters, else None."""
+    reach, the heat routine for its own parameters, the runoff routine of a case in the
+    hydrology mode, else None."""
     from axqua.solvers.telemac import heat, heat_calibration, outflow_offset
+
+    if getattr(cfg, "hydrology_mode", False):
+        from axqua.hydrology.calibration import ROUTINE
+
+        return ROUTINE
 
     if outflow_offset.calibrated(names):
         return outflow_offset.FILE
@@ -528,7 +555,8 @@ def emit_hbc_config(cfg: Config, calibration_csv: Path | None, *,
                     complete_bal_mode: bool = True, only_bal_mode: bool = False,
                     parameters: list | None = None,
                     budget: tuple | None = None,
-                    measurement_share: float | None = None) -> Path:
+                    measurement_share: float | None = None,
+                    point_time_column: str | None = None) -> Path:
     """Emit a HydroBayesCal ``config_Telemac.py`` for the produced case.
 
     *complete_bal_mode* False runs the initial simulations only; *only_bal_mode* True
@@ -541,6 +569,8 @@ def emit_hbc_config(cfg: Config, calibration_csv: Path | None, *,
     :func:`axqua.bayescal._launch_in_passes`. *measurement_share* is HydroBayesCal's
     ``measurement_error``, the share of every measured value that it adds to the error of
     the points file; None writes its default (:data:`axqua.bayescal.HBC_MEASUREMENT_SHARE`).
+    *point_time_column* names a column of the points file with the time of each reading
+    [s]; the model is then read at the printout of that time and not at the end.
     """
     from axqua.bayescal import HBC_MEASUREMENT_SHARE
 
@@ -551,7 +581,7 @@ def emit_hbc_config(cfg: Config, calibration_csv: Path | None, *,
 
         # HydroBayesCal 1.16.0 refuses them when it sets up; say which and why first
         warn_zero_variance(calibration_csv, cfg.calibration.calibration_quantities, share)
-    from axqua.solvers.telemac import heat
+    from axqua.solvers.telemac import greenampt, heat
 
     c = cfg.calibration
     parameters = telemac_parameters(cfg) if parameters is None else list(parameters)
@@ -653,6 +683,8 @@ hydrodynamic_simulation = {{
 extraction = {{
     'output_extraction_time': 'last',
     'n_last': 1,
+    # column of the points file with the time of each reading [s], None for the end
+    'point_time_column': {point_time_column!r},
 }}
 
 sampling = {{
@@ -694,9 +726,10 @@ execution = {{
 }}
 '''
     # HydroBayesCal reads the result variables it has a list of, which the temperatures of a
-    # heat run are not in; the driver imports this file before it runs the model
+    # heat run and the runoff through a liquid line are not in; the driver imports this file
+    # before it runs the model
     own = [q for q in dict.fromkeys([*c.extraction_quantities, *c.calibration_quantities])
-           if q in heat.STATISTICS]
+           if q in heat.STATISTICS or q in greenampt.LINE_RESULTS]
     if own:
         text += f'''
 from hydroBayesCal.telemac import config_telemac as _known

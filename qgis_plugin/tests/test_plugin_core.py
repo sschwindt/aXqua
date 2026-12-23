@@ -594,8 +594,8 @@ def test_a_capability_with_no_job_kind_is_disabled_rather_than_dead():
     assert "cannot be started from the plugin yet" in capability.reason
 
 
-def test_a_hydrology_case_says_why_it_offers_no_steady_run_and_no_calibration():
-    """In hydrology mode the steady run, the unsteady runs, the 3D runs, the vertical study and the calibration are not configured, whatever the case file holds. "Add the relevant block" was the wrong advice: the block may well be there. The mesh study runs the hydrology run on every mesh since 2026-12-22, so it has no reason of the mode."""
+def test_a_hydrology_case_says_why_it_offers_no_steady_run_and_what_a_calibration_needs():
+    """In hydrology mode the steady run, the unsteady runs, the 3D runs and the vertical study are not configured, whatever the case file holds, and the calibration only with a measured runoff. "Add the relevant block" was the wrong advice: the block may well be there. The mesh study runs the hydrology run on every mesh since 2026-12-22, so it has no reason of the mode."""
     def payload(hydrology):
         return {"solvers": [{"solver": "telemac", "enabled": True, "capabilities": [
             {"capability": "hydrology", "implemented": "yes", "configured": hydrology},
@@ -606,7 +606,7 @@ def test_a_hydrology_case_says_why_it_offers_no_steady_run_and_no_calibration():
              "configured": False}]}]}
 
     telemac = CaseView.from_payload(payload(True)).solver("telemac")
-    assert "not yet available" in telemac.capability("calibration").reason
+    assert "Measured runoff" in telemac.capability("calibration").reason
     assert "hydrology run" in telemac.capability("unsteady2d").reason
     assert "steady 2D result" in telemac.capability("vertical_convergence").reason
     for name in ("calibration", "unsteady2d", "vertical_convergence"):

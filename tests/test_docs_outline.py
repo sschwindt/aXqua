@@ -197,8 +197,8 @@ def test_a_subsection_has_its_subsubsections_in_order(document, subsubsections):
 ENGINE_EXTENSIONS = {
     "Finite volumes (FV) extensions": [
         "TELEMAC as released and the patched TELEMAC", "Turbulence models in finite volumes",
-        "Wall friction in finite volumes", "Multilayer finite volumes in TELEMAC-3D",
-        "Finite volumes on GPUs"],
+        "Wall friction in finite volumes", "Suspended sediment in finite volumes",
+        "Multilayer finite volumes in TELEMAC-3D", "Finite volumes on GPUs"],
     "Hydrology / Green-Ampt extensions": ["Hydrology mode", "Green-Ampt infiltration"],
 }
 

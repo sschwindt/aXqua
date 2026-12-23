@@ -184,14 +184,16 @@ def test_the_masses_are_those_gaia_computes_from_its_keywords():
     from axqua.solvers.telemac import gaia_bed
 
     b = _block(mud_erosion_shear=0.2)
-    values = {name: v for name, _, v in gaia_bed.start_variables(b, _uniform(b),
-                                                                  np.zeros(3))}
+    own = _uniform(b)
+    own.mud_erosion_shear[1], own.partheniades[1] = 0.7, 0.002      # one node has a zone with values of its own
+    values = {name: v for name, _, v in gaia_bed.start_variables(b, own, np.zeros(3))}
     assert values["LAY1 MAS SAND1"] == pytest.approx(195.924, abs=5e-4)
     assert values["LAY1 MASS MUD1"] == pytest.approx(293.886, abs=5e-4)
     assert values["LAYER1  THICKNES"] == pytest.approx(0.3)
     assert not values["LAYER2  THICKNES"].any() and not values["LAY2 MAS SAND1"].any()
     assert values["LAYER1  CONC"][0] == 1300 and values["LAYER2  TOCEMU"][0] == 0.2
     assert values["LAYER1  PARTHE"][0] == 0.001
+    assert values["LAYER2  TOCEMU"][1] == 0.7 and values["LAYER1  PARTHE"][1] == 0.002
     # GAIA matches its variables on 16 characters: these are its names
     assert set(values) == {
         "BOTTOM", "LAYER1  THICKNES", "LAYER2  THICKNES", "LAY1 SAND RAT1",
@@ -199,6 +201,9 @@ def test_the_masses_are_those_gaia_computes_from_its_keywords():
         "LAY2 MAS SAND1", "LAY1 MASS MUD1", "LAY2 MASS MUD1", "LAYER1  CONC",
         "LAYER2  CONC", "LAYER1  TOCEMU", "LAYER2  TOCEMU", "LAYER1  PARTHE",
         "LAYER2  PARTHE"}
+    # without a zone of its own values GAIA takes them from its keywords, which a calibration can vary
+    names = {name for name, _, _ in gaia_bed.start_variables(b, _uniform(b), np.zeros(3))}
+    assert set(values) - names == {"LAYER1  TOCEMU", "LAYER2  TOCEMU", "LAYER1  PARTHE", "LAYER2  PARTHE"}
 
 
 def test_a_thin_active_layer_is_filled_from_the_strata_as_gaia_fills_it():
@@ -223,8 +228,7 @@ def test_one_class_gives_gaia_its_thickness_and_shares_but_no_masses():
         {"diameter": 5e-6, "density": 2650, "type": "CO", "fraction": 1.0}])
     names = [name for name, _, _ in gaia_bed.start_variables(clay, _uniform(clay),
                                                              np.zeros(3))]
-    assert names == ["BOTTOM", "LAYER1  THICKNES", "LAY1 RAT MUD1", "LAYER1  CONC",
-                     "LAYER1  TOCEMU", "LAYER1  PARTHE"]
+    assert names == ["BOTTOM", "LAYER1  THICKNES", "LAY1 RAT MUD1", "LAYER1  CONC"]
 
 
 # --------------------------------------------------------------------------- #

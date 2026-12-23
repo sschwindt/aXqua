@@ -349,6 +349,7 @@ def steering_block(cfg: Config, liquids, forcing: Forcing) -> list[str]:
     The steering-file writer puts values that do not fit DAMOCLES' 72 columns on lines of their own (:func:`axqua.solvers.telemac.steering.fit_columns`).
     """
     h = cfg.hydrology
+    names = greenampt.private_names(cfg)
     lines = [
         "/",
         "/ HYDROLOGY: rain, Green-Ampt infiltration and evaporation in the",
@@ -358,9 +359,9 @@ def steering_block(cfg: Config, liquids, forcing: Forcing) -> list[str]:
         "RAINFALL-RUNOFF MODEL : 3",
         f"FORTRAN FILE : '{cfg.user_fortran_dir}'",
         f"FORMATTED DATA FILE 1 : {forcing.forcing.name}",
-        f"NUMBER OF PRIVATE ARRAYS : {len(greenampt.PRIVATE_VARIABLES)}",
+        f"NUMBER OF PRIVATE ARRAYS : {len(names)}",
         "NAMES OF PRIVATE VARIABLES : " + ";".join(
-            f"'{greenampt.private_name(i)}'" for i in range(len(greenampt.PRIVATE_VARIABLES))),
+            f"'{name}'" for name in names),
     ]
     if finite_volumes(cfg):
         lines += [

@@ -204,8 +204,10 @@ def run(cfg: Config, *, validate_env: bool = True, dry_run: bool = False,
             proc = run_solver_streaming(runtime, cfg, cas_file=cas, duration=duration)
             log.info("solver finished rc=%d", proc.returncode)
             if proc.returncode != 0:
+                reason = getattr(proc, "stop_reason", None)
                 raise RuntimeError(
-                    f"{cfg.telemac.solver} failed (rc={proc.returncode}) on "
+                    (f"{reason}. " if reason else "")
+                    + f"{cfg.telemac.solver} failed (rc={proc.returncode}) on "
                     f"{cas}; see the listing above / {cfg.model_dir}")
 
     # refresh the case's MODEL= markers so the folder describes itself as it is now

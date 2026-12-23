@@ -442,6 +442,8 @@ class CalibrationOptions(Options):
     depth_err_floor: float | None = None
     #: Calibrate the water temperature (``heat.calibrate``) instead of the flow.
     heat: bool = False
+    #: Calibrate the sediment of a catchment (hydrology mode) instead of its runoff.
+    sediment: bool = False
     #: With *heat*: only how far the ends of the ranges move the targets, in one run.
     sensitivity: bool = False
     #: With *heat*: the surrogate model of the initial design, without active learning.

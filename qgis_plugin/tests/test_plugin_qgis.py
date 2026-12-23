@@ -3845,12 +3845,14 @@ class _HydroClient:
 
     def hydrology_lines(self, case, changes=None):
         lines = [{"row": 0, "kind": "outflow", "type": "outflow", "length": 25.0,
-                  "discharge": None, "outlet": ""},
+                  "discharge": None, "outlet": "", "name": "north edge"},
                  {"row": 1, "kind": "outflow", "type": "outflow", "length": 12.0,
-                  "discharge": None, "outlet": ""},
+                  "discharge": None, "outlet": "", "name": "outflow line 2"},
                  {"row": 2, "kind": "inflow", "type": "inflow", "length": 12.0,
                   "discharge": None, "outlet": ""}]
-        answer = {"lines": lines, "outlet_condition": "overfall"}
+        answer = {"lines": lines, "outlet_condition": "overfall", "runoff_records": [
+            {"line": "North Edge", "volume": 12.5, "error": 0.15, "units": "m3/s", "clock_offset": 0.0,
+             "sediment_error": 0.2}]}
         if changes is not None:
             self.changes = changes
             answer["settings"] = {
@@ -3882,7 +3884,7 @@ def test_the_data_wizard_lists_the_agency_first_and_saves_what_was_chosen(
     wizard = hydrology_wizard.HydrologyWizard(ctx, tmp_path / "c.axq-case")
     assert [wizard.tabs.tabText(i) for i in range(wizard.tabs.count())] == [
         "Rain", "Soil", "Land cover", "Initial moisture", "Wind and sun", "Outlet", "River",
-        "Save"]
+        "Measured runoff", "Save"]
     rain_links = next(label.text() for label, offers in wizard._portal_labels
                       if offers == "rain")
     assert rain_links.index("DWD RADOLAN") < rain_links.index("Open-Meteo")
@@ -3933,6 +3935,54 @@ def test_the_river_tab_gives_a_line_its_discharge_or_its_own_outlet(
     wizard.save()
     assert client.written[-1]["boundaries"]["liquid_boundaries"] == \
         "user-sources/hydrology/liquid-boundaries.gpkg"
+    wizard.deleteLater()
+
+
+def test_the_measured_runoff_belongs_to_an_outflow_line(qgis_app, tmp_path, monkeypatch):
+    """The records of the case are shown at their line; a line takes a hydrograph or a volume, and the sediment as a mass or as samples along the hydrograph."""
+    from axqua_plugin.gui import hydrology_wizard
+
+    monkeypatch.setattr(hydrology_wizard, "run_async",
+                        lambda title, call, on_success=None, on_error=None, owner=None:
+                        on_success(call()))
+    client = _HydroClient()
+
+    class _Ctx:
+        pass
+
+    ctx = _Ctx()
+    ctx.client = client
+    wizard = hydrology_wizard.HydrologyWizard(ctx, tmp_path / "c.axq-case")
+    assert "Optional" in hydrology_wizard.RUNOFF_INTRO
+    wizard.tabs.setCurrentIndex(hydrology_wizard.TABS.index("Measured runoff"))   # reads the lines
+    lines = [wizard.runoff_line.itemText(i) for i in range(wizard.runoff_line.count())]
+    assert lines == ["north edge", "outflow line 2"]           # the inflow has no runoff
+    assert wizard.runoff_volume.value() == 12.5 and wizard.runoff_error.value() == 15.0
+    assert "north edge: 12.5 m³" in wizard.runoff_note.text()
+    wizard.runoff_line.setCurrentIndex(1)
+    assert wizard.runoff_volume.value() == 0.0
+    wizard.use_record()
+    assert "either a hydrograph or a runoff volume" in wizard.status.text() and not wizard.pending
+    wizard.sediment_file.setText(str(tmp_path / "samples.csv"))
+    wizard.runoff_volume.setValue(3.0)
+    wizard.use_record()
+    assert "need the hydrograph" in wizard.status.text()
+    wizard.runoff_volume.setValue(0.0)
+    wizard.runoff_file.setText(str(tmp_path / "runoff.csv"))
+    wizard.runoff_units.setCurrentIndex(1)
+    wizard.runoff_clock.setValue(-1.0)
+    wizard.use_record()
+    first, second = wizard.pending["hydrology.runoff_records"]
+    assert first["volume"] == 12.5                             # what the case has is kept
+    assert second == {"line": "outflow line 2", "error": 0.1, "values": "runoff.csv", "units": "l/s",
+                      "clock_offset": -1.0, "sediment_error": 0.2, "concentrations": "samples.csv"}
+    wizard.load_lines()                                        # reading the lines again keeps the choice
+    assert wizard.runoff_line.currentText() == "outflow line 2" and wizard.runoff_file.text() == "runoff.csv"
+    wizard.save()
+    assert client.written[-1]["hydrology"]["runoff_records"] == [first, second]
+    wizard.runoff_line.setCurrentIndex(0)
+    wizard.remove_record()
+    assert [r["line"] for r in wizard.pending["hydrology.runoff_records"]] == ["outflow line 2"]
     wizard.deleteLater()
 
 

@@ -269,13 +269,61 @@ LABELS = {"f.OUTFLOW_OFFSET": ("Outflow level", "offset above the rating level (
                                   "log10 of the energy slope of the outflow section (-)")}
 
 
+#: What the roughness zones hold under the friction laws that take no roughness height.
+ROUGHNESS_LABELS = {1: "Haaland f (-)", 2: "Chezy C (m$^{1/2}$/s)", 3: "Strickler Kst (m$^{1/3}$/s)",
+                    4: "Manning n (s/m$^{1/3}$)"}
+#: Keywords of GAIA that a calibration of the sediment varies (:mod:`axqua.hydrology.calibration`): title and axis label.
+SEDIMENT_LABELS = {"LAYERS CRITICAL EROSION SHEAR STRESS OF THE MUD": ("Critical shear stress of the mud", "critical shear stress (N/m$^2$)"),
+                   "LAYERS PARTHENIADES CONSTANT": ("Erosion rate of the mud (Partheniades)", "Partheniades constant (kg/m$^2$/s)"),
+                   "CLASSES SHIELDS PARAMETERS": ("Critical Shields parameter", "critical Shields parameter (-)")}
+_GAIA = re.compile(r"^gaia\s*(.+?)(?:\s+(\d+))?$", re.IGNORECASE)
+_SOIL = re.compile(r"^f\.HMP_(LKS|THI)(\d+)$")
+
+
+def _law(cfg) -> int:
+    """The friction law of the roughness zones, Nikuradse where the case does not say."""
+    return int(getattr(getattr(cfg, "friction", None), "roughness_law", None) or 5)
+
+
+def _zone_names(cfg) -> dict[int, str]:
+    """The names of the zones of a land cover table (:mod:`axqua.hydrology.landcover`), empty for another roughness table."""
+    import csv
+
+    path = getattr(getattr(cfg, "geodata", None), "roughness_table", None)
+    try:
+        with Path(path).open(newline="", encoding="utf-8-sig") as handle:
+            return {int(float(row["zone_id"])): str(row["class"]).replace("_", " ") for row in csv.DictReader(handle)}
+    except (OSError, TypeError, ValueError, KeyError):
+        return {}
+
+
+def _labels(entry: dict) -> tuple[str, str]:
+    """The title and the axis label of a parameter."""
+    name = entry["name"]
+    if entry["zone"] is not None:
+        title = f"Zone {entry['zone']}" + (f" ({entry['cover']})" if entry.get("cover") else "")
+        return title, "ks (cm)" if _length(entry) else ROUGHNESS_LABELS.get(entry.get("law"), "roughness")
+    soil = _SOIL.match(name)
+    if soil:
+        return (f"Soil zone {soil[2]}: " + ("Ks" if soil[1] == "LKS" else "initial water content"),
+                "log10 of the factor on Ks (-)" if soil[1] == "LKS" else "initial water content (-)")
+    sediment = _GAIA.match(name)
+    if sediment:
+        keyword = sediment[1].strip()
+        return SEDIMENT_LABELS.get(keyword.upper(), (keyword.capitalize(), keyword.lower()))
+    return LABELS.get(name, (name, name))
+
+
 def _length(entry: dict) -> bool:
-    """Whether a parameter is a roughness height, shown in cm: a zone, or the ks of the
-    whole bed."""
-    return entry["zone"] is not None or entry["name"] == "ks"
+    """Whether a parameter is a roughness height, shown in cm: a zone under Nikuradse's
+    law, or the ks of the whole bed."""
+    return (entry["zone"] is not None and entry.get("law", 5) == 5) or entry["name"] == "ks"
 
 
 def _value_text(value: float, zone: bool, name: str = "") -> str:
+    if name.startswith("f.HMP_LKS"):
+        # the parameter is log10 of the factor; the factor itself is what a reader knows
+        return f"Ks x {10.0 ** value:.2f}"
     if name == "f.OUTFLOW_OFFSET":
         return f"{value:+.2f} m"
     if name == "f.OUTFLOW_LOG_SLOPE":
@@ -324,6 +372,7 @@ def summarize(cfg, folder: Path) -> dict | None:
         return None
     source, data = found
     names = [str(n) for n in data.get("calibration_parameters") or []]
+    law, covers = _law(cfg), _zone_names(cfg)
     ranges = [list(map(float, r)) for r in data.get("param_values") or []]
     # the last iteration that has run: the entries of the iterations to come are empty
     index = last_iteration(data)
@@ -355,6 +404,10 @@ def summarize(cfg, folder: Path) -> dict | None:
             "joint_maximum": float(joint[i]) if joint is not None else None,
             "points": info.get("points") if info else None,
         }
+        if zone is not None:
+            entry["law"] = law
+            if zone in covers:
+                entry["cover"] = covers[zone]
         entry["verdict"] = _verdict(info, entry["flags"], entry["variance_reduction"])
         parameters.append(entry)
     evidence = evidence_history(source, data)
@@ -402,13 +455,15 @@ def plot_posteriors(summary: dict, path: Path) -> Path:
     n = len(parameters)
     cols = 2 if n > 1 else 1
     rows = int(np.ceil(n / cols))
-    fig, axes = plt.subplots(rows, cols, figsize=(6.4 * cols, 3.3 * rows + 0.9),
+    # one panel is wide enough for the title and the legend above it
+    fig, axes = plt.subplots(rows, cols, figsize=(6.4 * cols if cols > 1 else 9.6, 3.3 * rows + 0.9),
                              facecolor=SURFACE, squeeze=False)
     # every title at the same height, above the longest verdict
     lines = max(len(textwrap.wrap(entry["verdict"], 72)) or 1 for entry in parameters)
     for k, (ax, entry) in enumerate(zip(axes.flat, parameters)):
-        zone = entry["zone"] is not None
-        scale = 100.0 if _length(entry) else 1.0
+        length = _length(entry)
+        scale = 100.0 if length else 1.0
+        title, axis = _labels(entry)
         lo, hi = (entry["prior"] or [np.nanmin(posterior[:, k]), np.nanmax(posterior[:, k])])
         _, counts, edges = marginal_peak(posterior[:, k])
         if counts is None:        # fewer than five samples: no peak, only where they are
@@ -431,19 +486,17 @@ def plot_posteriors(summary: dict, path: Path) -> Path:
             ax.axvline(v, color=INK, lw=2, zorder=3)
             right = v > lo + 0.6 * (hi - lo)
             ax.text(v + (-1 if right else 1) * 0.015 * (hi - lo), top * 0.93,
-                    "calibrated: " + _value_text(value, zone, entry["name"]),
+                    "calibrated: " + _value_text(value, length, entry["name"]),
                     ha="right" if right else "left", va="top", fontweight="bold",
                     color=INK, zorder=4)
         ax.set_xlim(lo, hi)
         ax.set_ylim(0, top)
         ax.set_yticks([])
-        ax.set_xlabel("ks (cm)" if zone else LABELS.get(entry["name"], ("", entry["name"]))[1])
+        ax.set_xlabel(axis)
         for side in ("top", "right", "left"):
             ax.spines[side].set_visible(False)
         ax.grid(axis="x", color=GRID, lw=0.8)
         ax.set_axisbelow(True)
-        title = (f"Zone {entry['zone']}" if zone
-                 else LABELS.get(entry["name"], (entry["name"],))[0])
         # the verdict wraps within its panel (a long one ran into the next panel)
         verdict = textwrap.wrap(entry["verdict"], 72) or [""]
         ax.set_title(title, loc="left", fontsize=14, fontweight="bold",
@@ -544,6 +597,9 @@ def zone_table(cfg, summary: dict):
     by_zone = {p["zone"]: (k, p) for k, p in enumerate(summary["parameters"])
                if p["zone"] is not None}
     plan = {z["zone"]: z for z in (summary.get("zone_plan") or {}).get("zones") or []}
+    length = _law(cfg) == 5
+    symbol = "ks" if length else ROUGHNESS_LABELS.get(_law(cfg), "roughness").split(" (")[0]
+    scale, unit = (100.0, " cm") if length else (1.0, "")
     ks, status, label, color = [], [], [], []
     for zone in zones["zone_id"].astype(int):
         if zone in by_zone and by_zone[zone][1]["value"] is not None:
@@ -555,17 +611,17 @@ def zone_table(cfg, summary: dict):
             value = nominal.get(zone)
             state = "left out" if plan.get(zone, {}).get("decision") == "excluded" else "fixed"
             color.append(FIXED)
-        ks.append(round(100 * value, 2) if value is not None else None)
+        ks.append(round(scale * value, 2 if length else 4) if value is not None else None)
         status.append(state)
         # calibrated values rounded as they are read out; fixed ones as the model has them
-        shown = ("?" if value is None else _value_text(value, True) if state == "calibrated"
-                 else f"{100 * value:g} cm")
-        text = f"Zone {zone}\nks {shown}"
+        shown = ("?" if value is None else _value_text(value, length) if state == "calibrated"
+                 else f"{scale * value:g}{unit}")
+        text = f"Zone {zone}\n{symbol} {shown}"
         if state != "calibrated":
             text += f", {state}"
         label.append(text)
     zones["zone"] = zones["zone_id"].astype(int)
-    zones["ks_cm"] = ks
+    zones["ks_cm" if length else "roughness"] = ks
     zones["status"] = status
     zones["label"] = label
     zones["_color"] = color
@@ -638,7 +694,8 @@ def plot_zone_map(cfg, summary: dict, zones, tables, path: Path) -> Path:
                Patch(facecolor=FIXED, hatch="//", label="fixed zone"),
                Patch(facecolor=FIXED, hatch="xx", label="left out (no or too shallow data)")]
     fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=9)
-    ax.set_title("Roughness zones and their ks; dots: calibration points", loc="left",
+    what = "ks" if _law(cfg) == 5 else ROUGHNESS_LABELS.get(_law(cfg), "roughness").split(" (")[0]
+    ax.set_title(f"Roughness zones and their {what}; dots: calibration points", loc="left",
                  fontsize=13, fontweight="bold")
     fig.tight_layout(rect=(0, 0.05, 1, 1))
     fig.savefig(path, dpi=150, facecolor=SURFACE)
@@ -738,7 +795,8 @@ def write_report(cfg, folder: Path, listing: Path | None = None) -> dict:
     if summary is None:
         return {}
     listing = listing or _job_listing()
-    if listing is not None:
+    catchment = bool(getattr(cfg, "hydrology_mode", False))
+    if listing is not None and not catchment:            # a storm never comes to a balance
         try:
             summary["run_balance"] = run_balances(
                 listing, float(cfg.hydrodynamics.flux_tolerance))
@@ -748,7 +806,7 @@ def write_report(cfg, folder: Path, listing: Path | None = None) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     written: dict[str, Path] = {}
     tables = _points(folder)
-    if not (summary.get("zone_plan") or {}).get("zones") and tables \
+    if not catchment and not (summary.get("zone_plan") or {}).get("zones") and tables \
             and cfg.geodata.roughness_zones is not None:
         # a calibration from before the zone plan: count its points per zone here
         try:
@@ -765,6 +823,10 @@ def write_report(cfg, folder: Path, listing: Path | None = None) -> dict:
             log.debug("points per zone not counted: %s", exc)
     steps = [("posteriors", lambda: plot_posteriors(summary, out / "posteriors.png")),
              ("evidence", lambda: plot_evidence(summary, out / "evidence.png"))]
+    if catchment:
+        from axqua.hydrology.calibration import plot_runoff
+
+        steps.append(("runoff", lambda: plot_runoff(folder, out / "runoff.png")))
     if cfg.geodata.roughness_zones is not None and any(
             entry["zone"] is not None for entry in summary["parameters"]):
         def zone_files():
@@ -791,7 +853,7 @@ def write_report(cfg, folder: Path, listing: Path | None = None) -> dict:
     for entry in summary["parameters"]:
         if entry["value"] is not None:
             log.info("calibrated %s = %s (%s)", entry["name"],
-                     _value_text(entry["value"], entry["zone"] is not None, entry["name"]), entry["verdict"])
+                     _value_text(entry["value"], _length(entry), entry["name"]), entry["verdict"])
     state = summary["evidence"]["convergence"]
     (log.info if state["converged"] else log.warning)(
         "active learning: %s", _convergence_text(state))

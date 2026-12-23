@@ -8,7 +8,8 @@ One window with a tab per kind of data, visited in any order, with *Back* and *N
 * **Initial moisture**: a number, or ERA5-Land at the start of the event;
 * **Wind and sun**: the weather series and what of it the run uses;
 * **Outlet**: the condition of the outflow lines and the numerical kernel;
-* **River** (optional): a river that flows through the catchment, with the discharge it brings and an outlet of its own (:mod:`axqua.hydrology.river` of the library).
+* **River** (optional): a river that flows through the catchment, with the discharge it brings and an outlet of its own (:mod:`axqua.hydrology.river` of the library);
+* **Measured runoff** (optional): the hydrograph or the runoff volume measured at an outflow line, and the sediment that left with it, for the calibration (:mod:`axqua.hydrology.calibration` of the library).
 
 Nothing is written into the case file before *Save*; the files a route writes go into ``user-sources/hydrology`` at once. The window decides nothing: every route is a call of ``axqua hydrology`` and its answer says which case settings point at the file.
 """
@@ -30,7 +31,7 @@ from . import help as help_pages
 from .case_editor import stored_path
 
 TABS = ("Rain", "Soil", "Land cover", "Initial moisture", "Wind and sun", "Outlet", "River",
-        "Save")
+        "Measured runoff", "Save")
 LAND_COVER_INTRO = (
     "The roughness of the surface slows the water that runs off it. On a field it is set "
     "by the tillage, the crop residue and the plants, not by the grains of the soil: "
@@ -40,6 +41,13 @@ LAND_COVER_INTRO = (
     "Manning n of each class. The n are those of TR-55 for sheet flow about 3 cm deep; "
     "the class a patch gets is a guess of the map.")
 
+RUNOFF_INTRO = (
+    "<b>Optional.</b> The calibration compares the model with the runoff that was measured at "
+    "an outflow line during the storm of the case: a table of time and discharge, or the volume "
+    "of the whole event where only that is known, for example from a tank. Times are dates like "
+    "those of the rain series, or seconds from its start. With sediment transport, give the "
+    "sediment that left during the event as well, as a mass or as samples (time and "
+    "concentration in g/l), to calibrate the sediment after the runoff.")
 RIVER_INTRO = (
     "<b>Optional.</b> A catchment often drains into a river that already has "
     "water when it enters the model, and that is what makes the runoff and the "
@@ -143,7 +151,7 @@ class HydrologyWizard(QDialog):
                                       self._land_cover_page(),
                                       self._moisture_page(), self._weather_page(),
                                       self._outlet_page(), self._river_page(),
-                                      self._save_page())):
+                                      self._runoff_page(), self._save_page())):
             self.tabs.addTab(_scrolling(page), title)
         self.tabs.currentChanged.connect(self._tab_changed)
         outer.addWidget(self.tabs, 1)
@@ -670,6 +678,7 @@ class HydrologyWizard(QDialog):
             self.river_table.setCellWidget(i, 4, outlet)
             kind.currentIndexChanged.connect(lambda _=0, row=i: self._kind_changed(row))
             self._kind_changed(i)
+        self.show_records(answer)
         case_outlet = answer.get("outlet_condition") or ""
         self.river_note.setText(
             (f"The outlet of the case is {case_outlet}. " if case_outlet else "")
@@ -701,6 +710,143 @@ class HydrologyWizard(QDialog):
         client, case, changes = self.client, self.case, self.line_changes()
         self._run("writing the lines of the river",
                   lambda: client.hydrology_lines(case, changes), "lines of the river")
+
+    # -- the measured runoff ------------------------------------------------------
+    def _runoff_page(self) -> QWidget:
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.addWidget(_label(RUNOFF_INTRO, rich=True))
+        form = QFormLayout()
+        self.runoff_line = QComboBox()
+        self.runoff_line.currentIndexChanged.connect(lambda _=0: self._show_record())
+        form.addRow("Outflow line", self.runoff_line)
+        tables = "Tables (*.csv *.txt *.xlsx);;All files (*)"
+
+        def number(suffix: str, decimals: int, top: float, unset: str = "") -> QDoubleSpinBox:
+            box = QDoubleSpinBox()
+            box.setDecimals(decimals)
+            box.setRange(0.0, top)
+            box.setSuffix(suffix)
+            if unset:
+                box.setSpecialValueText(unset)
+            return box
+
+        self.runoff_file, holder = self._file_row("Measured hydrograph", tables)
+        form.addRow("Hydrograph", holder)
+        self.runoff_units = QComboBox()
+        for unit, text in (("m3/s", "m³/s"), ("l/s", "L/s")):
+            self.runoff_units.addItem(text, unit)
+        form.addRow("Unit of the discharge", self.runoff_units)
+        self.runoff_clock = number(" h", 2, 24.0)
+        self.runoff_clock.setMinimum(-24.0)
+        self.runoff_clock.setToolTip("Added to the dates of the table: -1 for a gauge in Central "
+                                     "European Time and rain in UTC.")
+        form.addRow("Clock of the gauge", self.runoff_clock)
+        self.runoff_volume = number(" m³", 3, 1e9, "not given")
+        form.addRow("Or the runoff volume", self.runoff_volume)
+        self.runoff_error = number(" %", 1, 99.0)
+        self.runoff_error.setMinimum(0.1)
+        form.addRow("Error of the runoff", self.runoff_error)
+        self.sediment_yield = number(" kg", 3, 1e9, "not given")
+        form.addRow("Sediment yield", self.sediment_yield)
+        self.sediment_file, holder = self._file_row("Sediment samples", tables)
+        form.addRow("Or the sediment samples", holder)
+        self.sediment_error = number(" %", 1, 99.0)
+        self.sediment_error.setMinimum(0.1)
+        form.addRow("Error of the sediment", self.sediment_error)
+        layout.addLayout(form)
+        row = QHBoxLayout()
+        use = QPushButton("Use for this line")
+        use.clicked.connect(self.use_record)
+        row.addWidget(use)
+        remove = QPushButton("Remove from this line")
+        remove.clicked.connect(self.remove_record)
+        row.addWidget(remove)
+        row.addStretch(1)
+        layout.addLayout(row)
+        self.runoff_note = _label("")
+        layout.addWidget(self.runoff_note)
+        layout.addStretch(1)
+        self._records: dict[str, dict] = {}
+        self._show_record()
+        return page
+
+    def show_records(self, answer: dict) -> None:
+        """The outflow lines by their names, and what the case has measured at them."""
+        names = [line["name"] for line in self._lines
+                 if line.get("kind") == "outflow" and line.get("name")]
+        if "hydrology.runoff_records" not in self.pending:
+            by_name = {name.lower(): name for name in names}
+            self._records = {}
+            for record in answer.get("runoff_records") or []:
+                line = str(record.get("line") or "")
+                self._records[by_name.get(line.lower(), line)] = dict(record)
+        chosen = self.runoff_line.currentText()
+        self.runoff_line.blockSignals(True)
+        self.runoff_line.clear()
+        self.runoff_line.addItems(names)
+        self.runoff_line.setCurrentIndex(max(self.runoff_line.findText(chosen), 0) if names else -1)
+        self.runoff_line.blockSignals(False)
+        self._show_record()
+
+    def _show_record(self) -> None:
+        """The fields hold what is known of the chosen line; below, every line with a measurement."""
+        record = self._records.get(self.runoff_line.currentText(), {})
+        self.runoff_file.setText(str(record.get("values") or ""))
+        self.runoff_units.setCurrentIndex(max(self.runoff_units.findData(record.get("units") or "m3/s"), 0))
+        self.runoff_clock.setValue(float(record.get("clock_offset") or 0.0))
+        self.runoff_volume.setValue(float(record.get("volume") or 0.0))
+        self.runoff_error.setValue(100.0 * float(record.get("error") or 0.1))
+        self.sediment_yield.setValue(float(record.get("sediment_yield") or 0.0))
+        self.sediment_file.setText(str(record.get("concentrations") or ""))
+        self.sediment_error.setValue(100.0 * float(record.get("sediment_error") or 0.2))
+        said = []
+        for line, entry in self._records.items():
+            runoff = (Path(str(entry["values"])).name if entry.get("values")
+                      else f"{entry.get('volume')} m³")
+            soil = (f", {entry['sediment_yield']} kg of sediment" if entry.get("sediment_yield")
+                    else f", {Path(str(entry['concentrations'])).name}" if entry.get("concentrations") else "")
+            said.append(f"{line}: {runoff}{soil}")
+        self.runoff_note.setText("\n".join(said) if said else (
+            "No measured runoff yet." if self.runoff_line.count() else
+            "Draw the outflow lines first; the runoff belongs to one of them."))
+
+    def use_record(self) -> None:
+        """Keep the fields as the record of the chosen line."""
+        line = self.runoff_line.currentText()
+        table, samples = self.runoff_file.text().strip(), self.sediment_file.text().strip()
+        volume, mass = self.runoff_volume.value(), self.sediment_yield.value()
+        problem = ("Draw the outflow lines first." if not line else
+                   "Choose either a hydrograph or a runoff volume." if bool(table) == (volume > 0) else
+                   "Give either the sediment yield or the samples." if samples and mass > 0 else
+                   "The samples need the hydrograph, which gives the water they stand for."
+                   if samples and not table else "")
+        if problem:
+            self.status.setText(problem)
+            return
+        record: dict = {"line": line, "error": round(self.runoff_error.value() / 100.0, 4)}
+        if table:
+            record.update(values=stored_path(table, self.case.parent), units=self.runoff_units.currentData())
+            if self.runoff_clock.value():
+                record["clock_offset"] = self.runoff_clock.value()
+        else:
+            record["volume"] = volume
+        if samples or mass > 0:
+            record["sediment_error"] = round(self.sediment_error.value() / 100.0, 4)
+            if samples:
+                record["concentrations"] = stored_path(samples, self.case.parent)
+            else:
+                record["sediment_yield"] = mass
+        self._records[line] = record
+        self._keep_records(f"measured runoff at {line}")
+
+    def remove_record(self) -> None:
+        if self._records.pop(self.runoff_line.currentText(), None) is not None:
+            self._keep_records("measured runoff removed")
+
+    def _keep_records(self, what: str) -> None:
+        self._set({"hydrology.runoff_records": list(self._records.values()) or None}, what)
+        self._show_record()
 
     def _save_page(self) -> QWidget:
         page = QWidget()
@@ -878,7 +1024,7 @@ class HydrologyWizard(QDialog):
     def _tab_changed(self, index: int) -> None:
         self.back_button.setVisible(index > 0)
         self.next_button.setVisible(index < len(TABS) - 1)
-        if TABS[index] == "River" and not self._lines:
+        if TABS[index] in ("River", "Measured runoff") and not self._lines:
             self.load_lines()
         if TABS[index] == "Land cover" and not self.covers:
             self.load_land_cover()

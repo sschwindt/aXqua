@@ -446,10 +446,10 @@ def test_a_hydrology_case_builds_without_a_discharge_or_a_centerline(tmp_path):
     for name in ("INFILTRATED", "OUTFLOW", "OUTFLOW VOLUME", "PEAK OUTFLOW"):
         assert any(f"'{name:<16}" in line for line in names), name
     # the discharge of a liquid line goes onto its boundary nodes, as TELEMAC's balance has it
-    assert "PRIVE%ADR(2)%P%R(HMP_N)=FLUX_BOUNDARIES(HMP_J)" in routine
+    assert "PRIVE%ADR(2)%P%R(HMP_N)=FLUX_BOUNDARIES(HMP_J)+HMP_EPS" in routine
     # one soil zone: one Ks factor and one initial water content that HydroBayesCal rewrites
-    assert "HMP_KSF1 = 1.D0" in routine and "HMP_THI1 = 0.15D0" in routine
-    assert ga_routine.calibration_names({1: None}) == ["f.HMP_KSF1", "f.HMP_THI1"]
+    assert "HMP_LKS1 = 0.D0" in routine and "HMP_KF(1)=10.D0**HMP_LKS1" in routine and "HMP_THI1 = 0.15D0" in routine
+    assert ga_routine.calibration_names({1: None}) == ["f.HMP_LKS1", "f.HMP_THI1"]
     # the outflow line prescribes its level from the Z(Q) curve, the rest is wall
     codes = [line.split()[:3] for line in (model / "boundaries.cli").read_text()
              .splitlines()]
@@ -487,8 +487,7 @@ def test_a_hydrology_case_builds_without_a_discharge_or_a_centerline(tmp_path):
                              (BACKEND.run, Capability.STEADY3D),
                              (BACKEND.run, Capability.STEADY2D),
                              (BACKEND.run, Capability.UNSTEADY2D),
-                             (BACKEND.study, Capability.VERTICAL_CONVERGENCE),
-                             (BACKEND.study, Capability.CALIBRATION)):
+                             (BACKEND.study, Capability.VERTICAL_CONVERGENCE)):
         with pytest.raises(ConfigError, match="hydrology mode"):
             call(cfg, capability)
     cfg.hydrology.enabled = False

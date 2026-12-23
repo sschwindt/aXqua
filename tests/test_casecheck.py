@@ -222,7 +222,7 @@ def test_the_editor_pages_are_the_ones_the_user_named(tmp_path):
     assert "wins" in telemac_mesh["note"] and "Max Edge Length" in telemac_mesh["note"]
     assert "zones without one" in telemac_mesh["note"]
     assert frames["hydrology"] == ["Rain", "Infiltration (Green-Ampt)", "Wind and sun",
-                                   "Outlet and run"]
+                                   "Outlet and run", "Measured runoff"]
     # every setting is on exactly one frame, but for the one a switch stands for
     hidden = {item["key"] for section in sections for item in section["fields"]
               if item["hidden"]}

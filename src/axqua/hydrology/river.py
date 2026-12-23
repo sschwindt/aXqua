@@ -34,8 +34,11 @@ def _frame(cfg):
 
 
 def lines(cfg) -> list[dict]:
-    """Every line of the liquid-boundary layer: ``{row, kind, length, discharge, outlet}``, in the order of the layer. ``kind`` is inflow, outflow or internal; ``outlet`` the line's own outlet (empty: the case's)."""
+    """Every line of the liquid-boundary layer: ``{row, kind, length, discharge, outlet, name}``, in the order of the layer. ``kind`` is inflow, outflow or internal; ``outlet`` the line's own outlet (empty: the case's); ``name`` what an outflow line is called where its runoff is named (:func:`axqua.hydrology.convergence.outflow_lines`), empty for the other lines."""
+    from axqua.hydrology.convergence import outflow_lines
+
     gdf = _frame(cfg)
+    names = iter([line["label"] for line in outflow_lines(cfg)])
     type_col, flow_col, outlet_col = _type_column(gdf), _flow_column(gdf), _outlet_column(gdf)
     out = []
     for row, (_, feature) in enumerate(gdf.iterrows()):
@@ -46,6 +49,7 @@ def lines(cfg) -> list[dict]:
             "length": round(float(feature.geometry.length), 2),
             "discharge": parse_discharge(feature[flow_col]) if flow_col else None,
             "outlet": (normalise_condition(feature[outlet_col]) or "") if outlet_col else "",
+            "name": next(names, "") if kind == "outflow" else "",
         })
     return out
 

@@ -235,10 +235,10 @@ def write_routines(cfg: Config, model: int) -> Path | None:
 
 def generated_2d(path: str | Path) -> bool:
     """Whether *path* is a routine that aXqua generated for TELEMAC-2D."""
-    from axqua.solvers.telemac import bridges
+    from axqua.solvers.telemac import bridges, gaia_coupling
 
     path = Path(path)
-    return path.name in ROUTINES + bridges.ROUTINES and is_generated(path)
+    return path.name in ROUTINES + bridges.ROUTINES + gaia_coupling.ROUTINES and is_generated(path)
 
 
 def three_d_routines(folder: str | Path) -> bool:

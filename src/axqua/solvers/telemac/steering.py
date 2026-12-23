@@ -1571,10 +1571,12 @@ def write_cas(cfg: Config, liquids: list[LiquidBoundary],
     # generated turbulence routines (axqua.solvers.telemac.turbulence_fortran): the
     # bed turbulence of depth-averaged LES (smagor.f), the k-epsilon reset on shallow
     # and dry nodes (corvis.f); routines of another model are removed
-    from axqua.solvers.telemac import bridges, culverts, turbulence_fortran
+    from axqua.solvers.telemac import bridges, culverts, gaia_coupling, turbulence_fortran
 
     with_bridges = bridges.generated(cfg)         # written by the build, from the mesh
     turb_fortran = turbulence_fortran.write_routines(cfg, turb_model)
+    # suspended sediment in the finite volumes: TELEMAC's coupling, corrected
+    with_sediment = gaia_coupling.write_routines(cfg, fv) is not None and bool(gaia_cas)
 
     lines += [
         "/",
@@ -1692,7 +1694,7 @@ def write_cas(cfg: Config, liquids: list[LiquidBoundary],
             "simulation in the same way and the two need different ones. Compute the exchange with "
             "the routine of aXqua instead (gain_lose.implementation: fortran).")
     # the gain-lose routine above may have named the folder already
-    fortran_named = any(ln.startswith("FORTRAN FILE") for ln in lines)
+    fortran_named = any(ln.startswith("FORTRAN FILE") for ln in [*lines, *(extra_block or [])])
     lines += [
         "/",
         "/ FRICTION (zonal; coefficients calibrated by HydroBayesCal)",
@@ -1750,8 +1752,11 @@ def write_cas(cfg: Config, liquids: list[LiquidBoundary],
         # finite volumes refuse; they take it through the friction (user_fortran corvis.f)
         *(["/ bridges: user_fortran axqua_bridges.f adds the head loss of decks and piers",
            *([] if fv else ["VERTICAL STRUCTURES : YES"])] if with_bridges else []),
+        *(["/ suspended sediment: user_fortran prep_advection_gaia.f and fv_balance.f are",
+           "/ those of the TELEMAC installation with a corrected coupling"] if with_sediment else []),
         *([f"FORTRAN FILE : '{cfg.user_fortran_dir}'"]
-          if (turb_fortran or needs_fortran or with_bridges) and not fortran_named else []),
+          if (turb_fortran or needs_fortran or with_bridges or with_sediment)
+          and not fortran_named else []),
         *culvert_lines,
     ]
 

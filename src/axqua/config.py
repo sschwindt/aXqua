@@ -1707,6 +1707,57 @@ class FineSediment:
 
 
 @dataclass
+class RunoffRecord:
+    """The runoff measured at one outflow line of a catchment during the storm of the case, for a calibration (:mod:`axqua.hydrology.calibration`): a hydrograph (``values``), or the volume of the whole event (``volume``), as a tank collects it."""
+
+    #: The outflow line the station gauges: its name in the liquid-boundary layer, else ``outflow line <n>`` in the order of the layer. A gauge on a part of a field edge needs that part as an outflow line of its own.
+    line: str = ""
+    #: Table of time and discharge (CSV or Excel). Times are seconds from the start of the rain series, or dates when the rain series is dated.
+    values: Path | None = None
+    #: Unit of the discharges in ``values``: ``m3/s`` or ``l/s``.
+    units: str = "m3/s"
+    #: Hours added to the dates of ``values`` to get the clock of the rain series, for example -1 for a gauge in Central European Time and rain in UTC.
+    clock_offset: float = 0.0
+    #: Runoff volume of the event [m3], where no hydrograph was recorded.
+    volume: float | None = None
+    #: Error of the measurement as a share of the value. 0.1 is an assumption; the figure of the gauge is better.
+    error: float = 0.1
+    #: Suspended sediment that left through the line during the event [kg], for the calibration of the sediment.
+    sediment_yield: float | None = None
+    #: Or a table of time and suspended sediment concentration [g/l] of samples taken during the event; with ``values`` it gives the yield. Times as in ``values``.
+    concentrations: Path | None = None
+    #: Error of the sediment yield as a share of the value. 0.2 is an assumption.
+    sediment_error: float = 0.2
+
+    def problems(self) -> list[str]:
+        out = []
+        name = self.line or "a runoff record"
+        if not str(self.line).strip():
+            out.append("a runoff record names no outflow line")
+        if (self.values is None) == (self.volume is None):
+            out.append(f"{name}: give either a table of the discharge (values) or the volume of the event")
+        if self.values is not None and not Path(self.values).is_file():
+            out.append(f"{name}: the table {self.values} does not exist")
+        if self.units not in ("m3/s", "l/s"):
+            out.append(f"{name}: the units are m3/s or l/s, not {self.units!r}")
+        if self.volume is not None and not float(self.volume) > 0.0:
+            out.append(f"{name}: a runoff volume of {self.volume:g} m3 calibrates nothing")
+        for what, share in (("error", self.error), ("sediment_error", self.sediment_error)):
+            if not 0.0 < float(share) < 1.0:
+                out.append(f"{name}: {what} is a share between 0 and 1, not {share:g}")
+        if self.sediment_yield is not None and not float(self.sediment_yield) > 0.0:
+            out.append(f"{name}: a sediment yield of {self.sediment_yield:g} kg calibrates nothing")
+        if self.concentrations is not None:
+            if not Path(self.concentrations).is_file():
+                out.append(f"{name}: the table {self.concentrations} does not exist")
+            if self.values is None:
+                out.append(f"{name}: the concentrations need the discharge (values) to give a sediment yield")
+            if self.sediment_yield is not None:
+                out.append(f"{name}: give either the sediment yield or the concentrations")
+        return out
+
+
+@dataclass
 class Hydrology:
     """Rainfall-runoff over a catchment with TELEMAC-2D: the hydrology mode.
 
@@ -1796,6 +1847,11 @@ class Hydrology:
     # shallower than the steps of the bed between nodes. finite-elements: the
     # numerics of hydrodynamics; thin films drain slower and the outlet is fragile.
     kernel: str = "finite-volumes"
+    # ---- measured runoff ----
+    # The runoff measured at the outflow lines during the storm of the case, which a
+    # calibration compares with the model: a list of {line, values, units,
+    # clock_offset, volume, error, sediment_yield, concentrations, sediment_error}.
+    runoff_records: list[RunoffRecord] = field(default_factory=list)
 
     def validate(self) -> None:
         if not self.enabled:
@@ -3682,6 +3738,17 @@ def _load_hydrology(raw: Any, cfg_dir: Path) -> Hydrology:
     for key in ("rainfall", "soil_zones", "soil_table", "sealed_surfaces", "weather"):
         if data.get(key) is not None:
             data[key] = _resolve(cfg_dir, data[key])
+    records = []
+    for item in data.get("runoff_records") or []:
+        if isinstance(item, RunoffRecord):
+            records.append(item)
+            continue
+        item = _only_known(RunoffRecord, dict(item or {}))
+        for key in ("values", "concentrations"):
+            if item.get(key) is not None:
+                item[key] = _resolve(cfg_dir, item[key])
+        records.append(RunoffRecord(**item))
+    data["runoff_records"] = records
     return Hydrology(**data)
 
 
