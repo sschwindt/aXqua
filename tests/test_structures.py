@@ -634,7 +634,9 @@ def test_the_layers_to_draw_in_have_every_column_that_is_read(tmp_path):
     shapes = {"structures": box(0, 0, 5, 20), "structure_lines": LineString([(0, 30), (20, 30)])}
     for name, values in given.items():
         assert set(values) <= set(columns[name])
-        gpd.GeoDataFrame([values], geometry=[shapes[name]], crs="EPSG:25832").to_file(path, layer=name, driver="GPKG", mode="a")
+        # every column in the order of the layer: pyogrio before 0.12 appends by position, not by name (QGIS draws by name)
+        row = {column: values.get(column) for column in columns[name] if column != "geometry"}
+        gpd.GeoDataFrame([row], geometry=[shapes[name]], crs="EPSG:25832").to_file(path, layer=name, driver="GPKG", mode="a")
         assert len(structures.load_structures(_reach(tmp_path, path))) == list(given).index(name) + 1
     deck, culvert = structures.load_structures(_reach(tmp_path, path))
     assert (deck.mode, deck.z_low, culvert.mode, culvert.width) == ("ceiling", 101.0, "pipe", 1.2)
