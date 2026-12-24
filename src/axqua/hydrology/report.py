@@ -18,6 +18,8 @@ from pathlib import Path
 
 import numpy as np
 
+from axqua.core.numeric import trapezoid
+
 log = logging.getLogger("axqua")
 
 BUDGET_RE = re.compile(r"^\s*AXQUA HYDROLOGY\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)")
@@ -79,8 +81,7 @@ class WaterBalance:
 def _integrate(t: np.ndarray, q: np.ndarray) -> float:
     if t.size < 2:
         return 0.0
-    return float(np.trapezoid(q, t)) if hasattr(np, "trapezoid") else float(
-        np.trapz(q, t))
+    return float(trapezoid(q, t))
 
 
 FINAL_KEYS = {

@@ -36,6 +36,8 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
+from axqua.core.numeric import trapezoid
+
 log = logging.getLogger(__name__)
 
 #: sample spacing along a section, as a fraction of the mean mesh edge length
@@ -156,12 +158,12 @@ def line_discharges(results: Path, lines, *, geometry: Path | None = None,
         qy = np.asarray(interp_qy(pts[:, 0], pts[:, 1]).filled(0.0), dtype=float)
         hh = np.asarray(interp_h(pts[:, 0], pts[:, 1]).filled(0.0), dtype=float)
         qn = qx * nx + qy * ny
-        q_signed = float(np.trapezoid(qn, s))
+        q_signed = float(trapezoid(qn, s))
 
         wet = hh > 1e-3
-        width = float(np.trapezoid(wet.astype(float), s))
+        width = float(trapezoid(wet.astype(float), s))
         mean_h = float(hh[wet].mean()) if wet.any() else 0.0
-        area = float(np.trapezoid(hh, s))
+        area = float(trapezoid(hh, s))
         mean_u = abs(q_signed) / area if area > 1e-9 else 0.0
         # Maxima along the section, for comparing against a laboratory campaign that
         # reports a section maximum rather than a value at a coordinate (see

@@ -18,6 +18,7 @@ from __future__ import annotations
 import copy
 import logging
 import math
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -94,13 +95,27 @@ def _error(message: str, subject: str, remedy: str):
 
 def read_hydrograph(record, origin: pd.Timestamp | None = None) -> tuple[np.ndarray, np.ndarray]:
     """The times [s from the start of the rain series] and discharges [m3/s] of *record*. Dates need *origin*, the date of the model's time zero. Rows without a value (empty, -999) are left out."""
-    times, values = _read_series(record.values, origin, float(record.clock_offset),
-                                 ("discharge", "flow", "runoff", "abfluss", "m3/s", "l/s"), "q")
-    return times, values * (1e-3 if record.units == "l/s" else 1.0)
+    return _read_series(record.values, origin, float(record.clock_offset),
+                        ("discharge", "flow", "runoff", "abfluss", "m3/s", "l/s"), "q", lambda column: _flow_factor(column, record.units))
 
 
-def _read_series(path, origin: pd.Timestamp | None, clock_offset: float, words: tuple[str, ...], letter: str) -> tuple[np.ndarray, np.ndarray]:
-    """A table of time and one value: the column whose name has one of *words*, else one that begins with *letter*, else the first with numbers."""
+#: A unit of a discharge in the name of a column: a volume or a depth per time.
+_FLOW_UNIT = re.compile(r"(m3|m³|m\^3|ft3|ft³|(?<![a-zà-ÿ])(?:ml|mm|l))(?:\s*/\s*(s|sec|min|hr|h|day|d)(?!\w)|[\s.]*s\^?(?:-1|⁻¹))")
+
+
+def _flow_factor(column, units: str) -> float:
+    """The factor from *units* of the record to m3/s. A column that names another unit is refused: a factor of 1000 between l/s and m3/s is seen only in the calibrated values."""
+    found = _FLOW_UNIT.search(str(column).lower())
+    if found is not None:
+        time = found[2] or "s"
+        named = f"{found[1].replace('³', '3').replace('^', '')}/{'s' if time == 'sec' else time}"
+        if named != units:
+            raise ValueError(f"the column {column!r} is in {named} and the record in {units}: " + (f"set the units of the record to {named}" if named in ("m3/s", "l/s") else "convert it to m3/s or l/s"))
+    return 1e-3 if units == "l/s" else 1.0
+
+
+def _read_series(path, origin: pd.Timestamp | None, clock_offset: float, words: tuple[str, ...], letter: str, factor) -> tuple[np.ndarray, np.ndarray]:
+    """A table of time and one value: the column whose name has one of *words*, else one that begins with *letter*, else the first with numbers. *factor* gives the factor of the values from the name of their column."""
     from axqua.hydrology import rainfall
 
     path = Path(path)
@@ -120,7 +135,7 @@ def _read_series(path, origin: pd.Timestamp | None, clock_offset: float, words: 
         if origin is None:
             raise ValueError(f"{path.name} has dates and the rain series has none: give the times in seconds from the start of the rain series, or a rain series with dates")
         seconds = seconds + (first - origin).total_seconds() + 3600.0 * clock_offset
-    values = rainfall._no_measurement(frame[vcol]).to_numpy(dtype=float)
+    values = rainfall._no_measurement(frame[vcol]).to_numpy(dtype=float) * factor(vcol)
     there = np.isfinite(values)
     times, values = np.asarray(seconds, dtype=float)[there], values[there]
     if times.size < 3:
@@ -139,11 +154,14 @@ def event_window(times: np.ndarray, values: np.ndarray) -> tuple[float, float]:
 
 
 def sediment_yield(record, hydrograph: tuple[np.ndarray, np.ndarray] | None, origin: pd.Timestamp | None = None) -> tuple[float, float]:
-    """The suspended sediment of the event [kg] and the share of the runoff volume that lies outside the time of the samples: the mass the record gives, or the integral of discharge times concentration (g/l is kg/m3). The first and the last concentration hold before and after the samples."""
+    """The suspended sediment of the event [kg] and the share of the runoff volume that lies outside the time of the samples: the mass the record gives, or the integral of discharge times concentration (g/l is kg/m3; a column that names mg/l or g/m3 is converted). The first and the last concentration hold before and after the samples."""
     if record.concentrations is None:
         return float(record.sediment_yield), 0.0
+    from axqua.hydraulics import concentration_factor
+
     t, q = hydrograph
-    at, c = _read_series(record.concentrations, origin, float(record.clock_offset), ("concentration", "sediment", "ssc", "g/l", "kg/m3", "schweb"), "c")
+    at, c = _read_series(record.concentrations, origin, float(record.clock_offset), ("concentration", "sediment", "ssc", "g/l", "kg/m3", "schweb"), "c",
+                         lambda column: concentration_factor(column) or 1.0)
     times = np.unique(np.concatenate([t, at[(at > t[0]) & (at < t[-1])]]))
     flow = np.interp(times, t, q)
     load = flow * np.interp(times, at, c)
@@ -604,10 +622,11 @@ def runs_at_points(folder: Path) -> tuple[pd.DataFrame, str, np.ndarray] | None:
     return points, quantity, bayescal._run_values(points, outputs, quantity)
 
 
-def best_run(points: pd.DataFrame, quantity: str, values: np.ndarray) -> int:
-    """The row of *values* that fits the measurements best, weighted by their errors."""
-    misfit = (values - points[f"{quantity}_DATA"].to_numpy()) / points[f"{quantity}_ERROR"].to_numpy()
-    return int(np.nanargmin(np.nansum(misfit ** 2, axis=1)))
+def best_run(points: pd.DataFrame, quantity: str, values: np.ndarray) -> int | None:
+    """The row of *values* that fits the measurements best, weighted by their errors. A run without a value at every point has failed and is never the best one; None where every run has."""
+    misfit = np.sum(((values - points[f"{quantity}_DATA"].to_numpy()) / points[f"{quantity}_ERROR"].to_numpy()) ** 2, axis=1)
+    misfit = np.where(np.isfinite(misfit), misfit, np.inf)
+    return int(np.argmin(misfit)) if np.isfinite(misfit).any() else None
 
 
 def plot_runoff(folder: Path, path: Path) -> Path | None:
@@ -619,6 +638,9 @@ def plot_runoff(folder: Path, path: Path) -> Path | None:
         return None
     points, quantity, values = found
     best = best_run(points, quantity, values)
+    if best is None:
+        return None
+    complete = values[np.isfinite(values).all(axis=1)]
     plt = _style()
     groups = list(points.groupby("line", sort=False)) if quantity == DISCHARGE else [("", points)]
     fig, axes = plt.subplots(len(groups), 1, figsize=(9.0, 3.4 * len(groups) + 0.8), facecolor=SURFACE, squeeze=False)
@@ -627,12 +649,12 @@ def plot_runoff(folder: Path, path: Path) -> Path | None:
         measured, error = rows[f"{quantity}_DATA"].to_numpy(), rows[f"{quantity}_ERROR"].to_numpy()
         small = quantity == DISCHARGE and measured.max() < 1.0
         scale = 1000.0 if small else 1.0
-        low, high = scale * values[:, at].min(axis=0), scale * values[:, at].max(axis=0)
+        low, high = scale * complete[:, at].min(axis=0), scale * complete[:, at].max(axis=0)
         ax.set_facecolor(SURFACE)
         if quantity == DISCHARGE:
             hours = float(rows[TIME].max()) >= 7200.0
             where = rows[TIME].to_numpy() / (3600.0 if hours else 60.0)
-            ax.fill_between(where, low, high, color=FIXED, lw=0, label=f"range of the {len(values)} runs")
+            ax.fill_between(where, low, high, color=FIXED, lw=0, label=f"range of the {len(complete)} runs")
             ax.plot(where, scale * values[best, at], color=COLORS[0], lw=2, label=f"best run (run {best + 1})")
             ax.set_xlabel(f"time from the start of the rain series ({'h' if hours else 'min'})")
             ax.margins(x=0.02)
@@ -640,7 +662,7 @@ def plot_runoff(folder: Path, path: Path) -> Path | None:
             ax.set_title(str(line), loc="left", fontsize=13, fontweight="bold")
         else:
             where = np.arange(len(rows), dtype=float)
-            ax.vlines(where, low, high, color=FIXED, lw=14, label=f"range of the {len(values)} runs")
+            ax.vlines(where, low, high, color=FIXED, lw=14, label=f"range of the {len(complete)} runs")
             ax.plot(where, values[best, at], "_", color=COLORS[0], ms=22, mew=3, label=f"best run (run {best + 1})")
             ax.set_xticks(where, [str(name) for name in rows["line"]])
             ax.set_xlim(-0.6, len(rows) - 0.4)

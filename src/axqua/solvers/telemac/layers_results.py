@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 from axqua.core import selafin
+from axqua.core.numeric import trapezoid
 from axqua.solvers.telemac import layers, sortie
 
 log = logging.getLogger("axqua.layers")
@@ -236,7 +237,6 @@ def _sediment(cfg, listing: Path, names: dict) -> dict | None:
 
 def _passed(outlets: pd.DataFrame, end: float) -> dict[str, float]:
     """The sediment [kg] that passed every line from the start to *end*, positive into the model. The listing has the fluxes only at its printouts; before the first one each line keeps its first flux."""
-    integrate = getattr(np, "trapezoid", None) or np.trapz      # numpy 1 has only the old name
     passed = {}
     for name, part in outlets.groupby("boundary", sort=False):
         part = part[part["time_s"] <= end + 1e-6]
@@ -244,7 +244,7 @@ def _passed(outlets: pd.DataFrame, end: float) -> dict[str, float]:
             continue
         times = np.concatenate([[0.0], part["time_s"].to_numpy()])
         fluxes = np.concatenate([[part["sediment"].iloc[0]], part["sediment"].to_numpy()])
-        passed[name] = float(integrate(fluxes, times))
+        passed[name] = float(trapezoid(fluxes, times))
     return passed
 
 
@@ -289,7 +289,7 @@ def _sensor(name: str, height: float) -> str:
 def _at_height(z: np.ndarray, t: np.ndarray, height: float) -> tuple[float, bool]:
     """``(temperature, above the water)`` of the column *z*, *t* (planes from the bed up) at *height* above the bed; the mean over the depth where the height is NaN."""
     if not np.isfinite(height):
-        return float((getattr(np, "trapezoid", None) or np.trapz)(t, z) / max(z[-1] - z[0], 1e-9)), False
+        return float(trapezoid(t, z) / max(z[-1] - z[0], 1e-9)), False
     target = z[0] + height
     return float(np.interp(target, z, t)), bool(target > z[-1])
 

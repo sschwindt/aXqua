@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from pathlib import Path
 
 import numpy as np
@@ -64,10 +65,12 @@ def calibrated(catchment, monkeypatch):  # noqa: F811
     cfg = catchment
     Path(cfg.calibration_dir).mkdir(parents=True, exist_ok=True)
     storms.record_base(cfg, Path(cfg.calibration_dir))
+    result = Path(cfg.calibration_dir) / "BAL_dictionary.pkl"
+    result.write_bytes(b"")
 
     def found(cfg, roots=None):
         sediment = Path(roots[0]).name == calibration.SEDIMENT_FOLDER
-        return SimpleNamespace(as_dict=lambda: {calibration.MUD_SHEAR: 0.8, "gaiaCLASSES SHIELDS PARAMETERS 2": 0.05} if sediment else
+        return SimpleNamespace(source=result, as_dict=lambda: {calibration.MUD_SHEAR: 0.8, "gaiaCLASSES SHIELDS PARAMETERS 2": 0.05} if sediment else
                                {"zone40": 0.0912, "f.HMP_LKS1": math.log10(2.0), "f.HMP_THI1": 0.27})
 
     monkeypatch.setattr(validation, "calibrated_parameters", found)
@@ -143,3 +146,70 @@ def test_the_command_of_the_validation_shows_the_comparison(catchment, tmp_path)
     comparison.compare(cfg, _listing(cfg.model_dir), folder)
     data = describe(cfg)["runoff_comparison"]
     assert data["lines"][0]["line"] == "west outlet" and Path(data["figure"]).is_file()
+
+
+def test_the_factor_refers_to_the_soil_that_its_calibration_was_run_with(calibrated, tmp_path):
+    """A calibration that was started and has no result yet changes nothing: the newest result is still that of the one before."""
+    from axqua.hydrology import soil
+
+    cfg = calibrated
+    first, _ = storms.calibrated_settings(cfg, tmp_path / "first")
+    ks = soil.read_soil_table(first["hydrology.soil_table"])[1].ks_mm_h
+    base, result = Path(cfg.calibration_dir) / storms.BASE, Path(cfg.calibration_dir) / "BAL_dictionary.pkl"
+    # the calibrated table goes into the case, which is built with it, and the next calibration begins
+    cfg.hydrology.soil_table = first["hydrology.soil_table"]
+    storms.record_base(cfg, Path(cfg.calibration_dir))
+    entries = json.loads(base.read_text())
+    assert [e["ks_mm_h"]["1"] for e in entries] == [pytest.approx(ks / 2.0), pytest.approx(ks)]
+    entries[1]["started"] = result.stat().st_mtime + 10.0
+    base.write_text(json.dumps(entries))
+    again, _ = storms.calibrated_settings(cfg, tmp_path / "again")
+    assert soil.read_soil_table(again["hydrology.soil_table"])[1].ks_mm_h == pytest.approx(ks)
+    # once it has a result, its factor refers to the new soil
+    os.utime(result, (entries[1]["started"] + 10.0,) * 2)
+    later, _ = storms.calibrated_settings(cfg, tmp_path / "later")
+    assert soil.read_soil_table(later["hydrology.soil_table"])[1].ks_mm_h == pytest.approx(2.0 * ks)
+
+
+def test_another_storm_writes_into_folders_of_its_own_and_needs_its_own_water_content(calibrated, tmp_path, monkeypatch):
+    """The folders that the case template names, a calibration of the roughness alone, and a relative path."""
+    from types import SimpleNamespace
+
+    from axqua import validation
+    from axqua.core.casecheck import read_raw
+    from axqua.hydrology import soil
+
+    case = tmp_path / "field.axq-case"
+    folders = "".join(f"  {key}: axqua-case/{key}\n" for key in storms.OUTPUT_FOLDERS)
+    case.write_text(case.read_text().replace("project:\n", "project:\n" + folders, 1))
+    monkeypatch.setattr(validation, "calibrated_parameters", lambda cfg, roots=None: SimpleNamespace(source=case, as_dict=lambda: {"zone40": 0.0912}))
+    before = load_config(case)
+    assert "theta_i" in Path(before.hydrology.soil_table).read_text().splitlines()[0]
+    monkeypatch.chdir(tmp_path)
+    target = Path(storms.new_storm(Path("field.axq-case"), "june")["case"])
+    raw = read_raw(target)
+    assert raw["hydrology"]["soil_table"] == "user-sources/hydrology/calibrated-june/soil-calibrated.csv"
+    target.write_text(target.read_text().replace("hydrology:\n", "hydrology:\n  rainfall: geo/rain.csv\n  initial_water_content: 0.33\n", 1))
+    after = load_config(target)
+    for key in storms.OUTPUT_FOLDERS:
+        assert getattr(after, key) != getattr(before, key)
+    assert after.model_dir == tmp_path / "axqua-case-june" / "simulation"
+    old, new = soil.case_zones(before), soil.case_zones(after)
+    assert {z.theta_i for z in new.values()} == {0.33} and {k: z.ks_mm_h for k, z in new.items()} == {k: z.ks_mm_h for k, z in old.items()}
+
+
+def test_the_factor_refers_to_the_built_model_and_not_to_a_table_changed_since(catchment):  # noqa: F811
+    from axqua.core import selafin
+
+    cfg = catchment
+    geometry = Path(cfg.model_path(cfg.geometry_slf))
+    data = selafin.read_slf(geometry, frame=0)
+    zone = np.where(np.arange(len(data["x"])) < 5, 1.0, 2.0)
+    ks = np.where(zone == 1.0, 4.4, 10.9)
+    ks[0] = 0.0                                                              # a node on a road
+    selafin._write_selafin(geometry, data["x"], data["y"], np.asarray(data["ikle"]) + 1, np.zeros(len(data["x"]), int),
+                           [("KS", "MM/H", ks), ("SOIL ZONE", "", zone)], title="built", date=(2026, 1, 1, 0, 0, 0), double_precision=True)
+    assert storms._built_ks(cfg) == {1: pytest.approx(4.4), 2: pytest.approx(10.9)}
+    Path(cfg.calibration_dir).mkdir(parents=True, exist_ok=True)
+    entry, = json.loads(storms.record_base(cfg, Path(cfg.calibration_dir)).read_text())
+    assert entry["ks_mm_h"]["1"] == pytest.approx(4.4)

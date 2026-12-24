@@ -21,6 +21,7 @@ from pathlib import Path
 import numpy as np
 
 from axqua.core import errors
+from axqua.core.numeric import trapezoid
 from axqua.heat import fluxes, forcing, profile, shading
 from axqua.solvers.openfoam import part
 from axqua.solvers.openfoam.fields import GRAVITY
@@ -1261,12 +1262,12 @@ def _series(cfg, period: Period, case_dir: Path, weather, flux, report):
         "heat_flux_W_m2": np.interp(clock, *np.array(flux).T)})
     span = clock[-1] - clock[0]
     stored = float(frame["T_water"].iloc[-1] - frame["T_water"].iloc[0])
-    flow = float(np.trapezoid(inflow - outflow, clock) * period.discharge / period.volume)
-    summary = {"inflow_mean": float(np.trapezoid(inflow, clock) / span),
-               "outflow_mean": float(np.trapezoid(outflow, clock) / span),
+    flow = float(trapezoid(inflow - outflow, clock) * period.discharge / period.volume)
+    summary = {"inflow_mean": float(trapezoid(inflow, clock) / span),
+               "outflow_mean": float(trapezoid(outflow, clock) / span),
                "heat_stored": stored, "heat_flow": flow}
     if len(flux) > 2:
-        heat = float(np.trapezoid(frame["heat_flux_W_m2"], clock) * period.surface
+        heat = float(trapezoid(frame["heat_flux_W_m2"], clock) * period.surface
                      / (fluxes.RHO_W * fluxes.CP_W * period.volume))
         summary |= {"heat_surface": heat, "balance_error": stored - flow - heat}
     return frame, summary

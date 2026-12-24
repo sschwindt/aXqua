@@ -88,6 +88,7 @@ def test_without_a_hydrology_run_the_study_says_to_run_it(catchment):
 def _level_folders(cfg, base: Path, scales) -> None:
     """Finished meshes of the ladder: the model of the case with a listing whose runoff grows by *scale*, and the level.json a run writes."""
     from axqua.convergence import _slug, ratio_levels
+    from axqua.hydrology.convergence import study_inputs
 
     for (label, ch, fp), scale in zip(ratio_levels(cfg), scales):
         d = base / _slug(label)
@@ -96,7 +97,7 @@ def _level_folders(cfg, base: Path, scales) -> None:
             shutil.copy(cfg.model_path(name), d / name)
         _listing(d, scale)
         (d / "level.json").write_text(json.dumps({"label": label, "channel_size": ch, "floodplain_size": fp, "scale": ch / cfg.mesh.channel_size,
-                                                  "cell_size": ch, "n_elem": 1, "n_nodes": 1, "runtime_s": 60.0 * ch, "storing": None, "duration": 1200.0}))
+                                                  "cell_size": ch, "n_elem": 1, "n_nodes": 1, "runtime_s": 60.0 * ch, "storing": None, "duration": 1200.0, "inputs": study_inputs(cfg)}))
 
 
 def test_the_study_compares_the_meshes_on_the_runoff_of_each_line_and_the_depths(catchment, tmp_path):
@@ -208,3 +209,49 @@ def test_a_case_with_sediment_compares_the_erosion_and_the_yield(catchment, tmp_
     rows = {row[0].value: [cell.value for cell in row[1:]] for row in sheet.iter_rows(min_row=2)}
     assert list(rows) == ["east edge", "west outlet", WHOLE]
     assert rows[WHOLE][:10] == [None] * 10 and rows[WHOLE][-2] == pytest.approx(90.0 + 30.0 / 1.69 ** 2)
+
+
+def test_lines_of_the_same_name_are_told_apart(catchment):
+    import geopandas as gpd
+
+    from axqua.config import RunoffRecord
+    from axqua.core.errors import ConfigError
+    from axqua.hydrology import calibration, convergence
+
+    path = Path(catchment.boundaries.liquid_boundaries)
+    layer = gpd.read_file(path)
+    name = next(c for c in layer.columns if (layer[c] == "west outlet").any())
+    layer.loc[layer[name].isin(["west outlet", "east edge"]), name] = ["Ditch", "ditch"]
+    layer.to_file(path)
+    labels = [line["label"] for line in convergence.outflow_lines(catchment)]
+    assert sorted(labels, key=str.lower) == ["Ditch (1)", "ditch (2)"] and set(calibration.stations(catchment)) == set(labels)
+    with pytest.raises(ConfigError, match="no outflow line is called 'ditch'"):
+        calibration._station_of(RunoffRecord(line="ditch", volume=1.0), calibration.stations(catchment), labels)
+
+
+def test_a_mesh_that_ran_another_storm_is_run_again(catchment, tmp_path):
+    from axqua.convergence import _changed_inputs, _scan_completed, ratio_levels
+    from axqua.hydrology import convergence
+
+    base = tmp_path / "study"
+    _level_folders(catchment, base, (1.2, 1.0, 1.0, 1.0))
+    levels, result = ratio_levels(catchment), catchment.results_hydrology_slf
+    before = convergence.study_inputs(catchment)
+
+    def finished():
+        return len(_scan_completed(catchment, base, levels, result_name=result, inputs=convergence.study_inputs(catchment)))
+
+    assert finished() == 4
+    catchment.hydrology.calibrated_with = "field.axq-case"                   # says where a value comes from
+    assert finished() == 4
+    rain = Path(catchment.hydrology.rainfall)
+    text = rain.read_text()
+    rain.write_text(text + "\n")
+    assert _changed_inputs(before, convergence.study_inputs(catchment)) == "hydrology.rainfall" and finished() == 0
+    rain.write_text(text)
+    assert finished() == 4
+    catchment.hydrology.initial_saturation = 0.77
+    assert finished() == 0
+    # a setting that only another version of aXqua has is no difference, a level without a record is
+    assert _changed_inputs({"hydrology.of_the_future": "1", "hydrology.rainfall": before["hydrology.rainfall"]}, before) == ""
+    assert _changed_inputs(None, before) == "not recorded"

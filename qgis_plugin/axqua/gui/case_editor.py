@@ -1159,6 +1159,8 @@ class CaseEditor(EditorDialog):
         outside = [f"{c['discharge']:.2g} m3/s" for c in answer.get("left_out") or []]
         if outside:
             lines.append(f"Not in the model, because dry ground separates it from the main flow: water with {', '.join(outside)}.")
+        if answer.get("kept"):
+            lines.append(f"The outline that you changed is kept in {os.path.basename(answer['kept'])}.")
         if answer.get("eddy"):
             lines.append("Water enters and leaves side by side: change the outline in QGIS so that it does not cut through an eddy.")
         self.status.setText("\n".join(lines))

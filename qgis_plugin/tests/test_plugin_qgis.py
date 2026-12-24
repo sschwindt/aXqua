@@ -4624,6 +4624,10 @@ def test_the_button_around_structures_enters_the_outline(qgis_app, tmp_path, mon
     text = editor.status.text()
     assert "20 m above and 25 m below" in text and "80,458 cells" in text and "outflow of 2.36 m3/s, 12.0 m wide, water level 816.55 m" in text and "eddy" in text
     assert "Not in the model" in text and "water with 0.08 m3/s" in text
+    assert "is kept in" not in text
+    answers[0]["kept"] = str(tmp_path / "user-sources" / "geodata" / "openfoam-outline-2026-12-24-120000.gpkg")
+    row.part_button.click()
+    assert "kept in openfoam-outline-2026-12-24-120000.gpkg" in editor.status.text()
     answers[0] = None
     row.part_button.click()
     assert "not drawn" in editor.status.text() and row.part_button.isEnabled()

@@ -29,6 +29,8 @@ from pathlib import Path
 
 import numpy as np
 
+from axqua.core.numeric import trapezoid
+
 log = logging.getLogger("axqua")
 
 # SELAFIN variable names, in the order they are looked for
@@ -49,8 +51,7 @@ def _depth_average(field: np.ndarray, z: np.ndarray) -> np.ndarray:
     velocity is smallest, so the error is one-sided.
     """
     depth = z[-1] - z[0]
-    integral = np.trapezoid(field, z, axis=0) if hasattr(np, "trapezoid") else \
-        np.trapz(field, z, axis=0)
+    integral = trapezoid(field, z, axis=0)
     return np.where(depth > 1e-9, integral / np.maximum(depth, 1e-9), field[0])
 
 

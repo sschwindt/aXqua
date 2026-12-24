@@ -441,7 +441,15 @@ def _landcover(args) -> tuple[dict, list[str]]:
         sealed = landcover.write_sealed(table.with_name(landcover.ZONES), rows, table.with_name(landcover.SEALED))
         data["settings"] = {"hydrology.sealed_surfaces": _relative(sealed, args.case)}
     else:
-        rows = landcover.read_table(Path(table))
+        try:
+            rows = landcover.read_table(table)
+        except landcover.LandCoverError:
+            if args.file is not None:
+                raise
+            # a roughness table of the user's own: the covers are still an answer
+            data["rows"] = []
+            data["notes"] = [f"The roughness of the case comes from {table.name}, which is no land cover table. A cover for the whole field or a downloaded land cover replaces it."]
+            return data, [*lines, "", *data["notes"]]
     data["rows"] = rows
     return data, [*lines, "", *_cover_rows(rows)]
 

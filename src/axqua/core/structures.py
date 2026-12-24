@@ -90,9 +90,13 @@ PIER = "pier"
 ABUTMENT = "abutment"
 
 # The parts of a bridge by the words in the type text. Piers and abutments are asked
-# first, since "bridge pier" and "bridge abutment" name the bridge too.
-_PIER_WORDS = ("pier", "pillar", "column", "pile")
-_ABUTMENT_WORDS = ("abutment", "lateral", "confinement")
+# first, since "bridge pier" and "bridge abutment" name the bridge too; then the other
+# structures, since a "sheet pile wall" is a wall and a "lateral weir" a weir; and only
+# then the words that a pier and an abutment share with them.
+_PIER_WORDS = ("pier", "pillar", "column")
+_ABUTMENT_WORDS = ("abutment",)
+_LOOSE_PIER_WORDS = ("pile",)
+_LOOSE_ABUTMENT_WORDS = ("lateral", "confinement")
 _PIPE_WORDS = ("culvert", "pipe", "tube", "siphon")
 _DECK_WORDS = ("deck", "ceiling", "bridge", "culvert", "slab", "roof", "soffit",
                "superstructure")
@@ -111,7 +115,7 @@ PIER_DRAG = (
 # Substrings that classify a structure when no explicit mode column is present.
 # "block" is deliberately absent: a *block ramp* is an overflow structure while a
 # *concrete block* is solid, so the word carries no usable signal on its own.
-_SOLID_WORDS = ("wall", "building", "pier", "abutment", "sheet pile", "sheetpile")
+_SOLID_WORDS = ("wall", "building", "pier", "abutment", "sheet pile", "sheetpile", "sheet-pile")
 _OVERFLOW_WORDS = ("dam", "weir", "embankment", "levee", "dyke", "dike", "sill",
                    "ramp", "spillway", "groyne", "groin")
 
@@ -146,8 +150,12 @@ def bridge_part(text: str) -> str:
         return PIER
     if any(word in lowered for word in _ABUTMENT_WORDS):
         return ABUTMENT
-    if any(word in lowered for word in _OVERFLOW_WORDS + ("wall", "building")):
+    if any(word in lowered for word in _OVERFLOW_WORDS + ("wall", "building", "sheet pile", "sheetpile", "sheet-pile")):
         return ""
+    if any(word in lowered for word in _LOOSE_PIER_WORDS):
+        return PIER
+    if any(word in lowered for word in _LOOSE_ABUTMENT_WORDS):
+        return ABUTMENT
     return DECK if any(word in lowered for word in _DECK_WORDS) else ""
 
 

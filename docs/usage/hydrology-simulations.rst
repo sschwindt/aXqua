@@ -788,9 +788,9 @@ Enter the measurements on the tab *Measured runoff* of the *Data wizard...* (sub
      - line: outflow line 2          # a line without a name, by its order
        values: user-sources/runoff-2.csv
 
-* ``values`` is a table of time and discharge. Times are seconds from the start of the rain series, or dates if the rain series has dates.
+* ``values`` is a table of time and discharge. Times are seconds from the start of the rain series, or dates if the rain series has dates. If the header of the discharge column names a unit, such as ``Q [l/s]``, it has to be the one in ``units``; aXqua stops where they differ.
 * ``volume`` replaces ``values`` where only the runoff volume of the event is known (m³), for example from a tank. As soon as one entry is a volume, aXqua compares all of them as volumes.
-* ``line`` is the whole outflow line. Runoff that leaves over a long field edge can rarely be gauged as a whole. Draw the part that drains into your ditch or gutter as an outflow line of its own, and build the case again.
+* ``line`` is the whole outflow line. Lines with the same name in the layer are numbered in the order of the layer: *ditch (1)* and *ditch (2)*. Runoff that leaves over a long field edge can rarely be gauged as a whole. Draw the part that drains into your ditch or gutter as an outflow line of its own, and build the case again.
 
 A hydrograph is compared at about 24 times that are spread evenly over the event. Readings of one hydrograph are not independent of each other: a model that is a little late is late at every reading. HydroBayesCal treats them as independent, so more readings would make the result look more certain than it is (Schoups and Vrugt 2010). The error of a reading is the given share of its value, and at least 2 % of the measured peak.
 
@@ -815,7 +815,7 @@ Every run is the hydrology run of the case, including its sediment transport, wi
 
 .. _hydrology-calibration-sediment:
 
-**Calibration of the sediment.** The runoff moves the sediment, so the sediment is calibrated in a second step, when the calibrated runoff is in the case. The target is the suspended sediment that left through an outflow line during the event. Give it as a mass in ``sediment_yield`` (kg), or give the concentrations of samples along the hydrograph in ``concentrations`` (time and g/l), from which aXqua computes the mass; ``sediment_error`` is its error (a share, 0.2 unless you know better). The parameter is the critical shear stress of the cohesive soil, between a quarter and four times the value of the case. To vary another one, name the keyword of GAIA with its range in ``calibration.parameters``, for example ``gaiaLAYERS PARTHENIADES CONSTANT 1``, where the number is that of the bed layer. One sediment yield determines one parameter. Select *Calibrate the sediment instead of the runoff* on the sub-tab *Calibration*, or in a terminal:
+**Calibration of the sediment.** The runoff moves the sediment, so the sediment is calibrated in a second step, when the calibrated runoff is in the case. The target is the suspended sediment that left through an outflow line during the event. Give it as a mass in ``sediment_yield`` (kg), or give the concentrations of samples along the hydrograph in ``concentrations`` (time and g/l; a column whose header names mg/l or g/m³ is converted), from which aXqua computes the mass; ``sediment_error`` is its error (a share, 0.2 unless you know better). The parameter is the critical shear stress of the cohesive soil, between a quarter and four times the value of the case. To vary another one, name the keyword of GAIA with its range in ``calibration.parameters``, for example ``gaiaLAYERS PARTHENIADES CONSTANT 1``, where the number is that of the bed layer. One sediment yield determines one parameter. Select *Calibrate the sediment instead of the runoff* on the sub-tab *Calibration*, or in a terminal:
 
 .. code-block:: text
 

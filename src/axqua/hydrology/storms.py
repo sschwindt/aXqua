@@ -10,30 +10,68 @@ from __future__ import annotations
 import json
 import logging
 import re
+import time
 from pathlib import Path
 
 import numpy as np
 
 log = logging.getLogger("axqua.hydrology.storms")
 
-#: What the calibrated factors refer to, in the calibration folder: the Ks of every soil zone when the calibration started. The soil table may hold the calibrated values since then.
+#: What the calibrated factors refer to, in the calibration folder: the Ks of every soil zone in the built model, one entry per calibration that was started. The soil table may hold the calibrated values since then.
 BASE = "calibration-base.json"
 SOIL_TABLE, ROUGHNESS_TABLE = "soil-calibrated.csv", "roughness-calibrated.csv"
 #: The settings of a case that belong to its storm and are left out of the case of another one.
 OF_THE_STORM = ("rainfall", "rainfall_start", "weather", "initial_water_content", "runoff_records")
+#: The output folders that a case file may name itself. The case of another storm has its own, or it would write over the results of the calibrated one.
+OUTPUT_FOLDERS = ("preprocessing_dir", "model_dir", "postprocessing_dir", "calibration_dir", "openfoam_dir")
 #: Keywords of GAIA with a setting of their own.
 GAIA_SETTINGS = {"LAYERS CRITICAL EROSION SHEAR STRESS OF THE MUD 1": "mud_erosion_shear",
                  "LAYERS PARTHENIADES CONSTANT 1": "partheniades", "LAYERS MUD CONCENTRATION 1": "mud_concentration"}
 
 
+def _built_ks(cfg) -> dict[int, float]:
+    """The Ks [mm/h] of every soil zone in the geometry of the built case, which the factors of a calibration multiply; empty without one."""
+    from axqua.core import selafin
+
+    path = Path(cfg.model_path(cfg.geometry_slf))
+    if not path.is_file():
+        return {}
+    values = {name.strip().upper(): np.asarray(v, dtype=float) for name, v in selafin.read_slf(path, frame=0)["values"].items()}
+    if "KS" not in values or "SOIL ZONE" not in values:
+        return {}
+    ids = np.rint(values["SOIL ZONE"]).astype(int)
+    # a sealed surface inside a zone has Ks 0
+    return {int(i): float(values["KS"][ids == i].max()) for i in np.unique(ids)}
+
+
 def record_base(cfg, folder: Path) -> Path:
-    """Write :data:`BASE` when a calibration starts."""
+    """Add the Ks of the built case to :data:`BASE` when a calibration starts. The entries before it stay, because the newest result is that of an earlier calibration until this one has a result."""
     from axqua.hydrology import soil
 
     zones = {} if cfg.hydrology.infiltration == "none" else soil.case_zones(cfg)
+    built = _built_ks(cfg)
     path = Path(folder) / BASE
-    path.write_text(json.dumps({"ks_mm_h": {str(k): z.ks_mm_h for k, z in zones.items()}}, indent=2) + "\n")
+    path.write_text(json.dumps([*_bases(path), {"started": time.time(), "ks_mm_h": {str(k): built.get(k, z.ks_mm_h) for k, z in zones.items()}}], indent=2) + "\n")
     return path
+
+
+def _bases(path: Path) -> list[dict]:
+    try:
+        found = json.loads(Path(path).read_text())
+    except (OSError, ValueError):
+        return []
+    return found if isinstance(found, list) else []
+
+
+def base_of(cfg) -> dict[str, float]:
+    """The Ks that the factors of the newest calibration refer to: that of the last calibration started before its result was written. Empty where nothing was recorded."""
+    from axqua.validation import calibrated_parameters
+
+    entries = _bases(Path(cfg.calibration_dir) / BASE)
+    if not entries:
+        return {}
+    written = Path(calibrated_parameters(cfg, roots=(Path(cfg.calibration_dir),)).source).stat().st_mtime
+    return ([e for e in entries if e["started"] <= written] or entries[:1])[-1]["ks_mm_h"]
 
 
 def calibrated_values(cfg) -> dict[str, float]:
@@ -70,8 +108,7 @@ def calibrated_settings(cfg, out: Path) -> tuple[dict, list[str]]:
     thetas = {int(m[1]): v for name, v in values.items() if (m := re.fullmatch(rf"f\.{INITIAL_WATER}(\d+)", name))}
     if factors or thetas:
         zones = soil.case_zones(cfg)
-        base = Path(cfg.calibration_dir) / BASE
-        before = json.loads(base.read_text()).get("ks_mm_h", {}) if base.is_file() else {}
+        before = base_of(cfg)
         for ident, zone in zones.items():
             if ident in factors:
                 ks = float(before.get(str(ident), zone.ks_mm_h))
@@ -116,12 +153,15 @@ def _slug(name: str) -> str:
 
 def new_storm(case: Path, name: str) -> dict:
     """Write the case file of another storm beside the calibrated case *case*: ``{"case", "settings", "values", "to_enter"}``."""
+    import pandas as pd
+
     from axqua.casecli import _write
     from axqua.config import load_config
     from axqua.core.casecheck import read_raw
     from axqua.core.errors import ConfigError
+    from axqua.hydrology import soil
 
-    case = Path(case)
+    case = Path(case).expanduser().resolve()
     tag = _slug(name)
     if not tag:
         raise ConfigError("the storm needs a name", subject="name", remedy="Name it by its date, for example 2024-06-02.")
@@ -134,15 +174,17 @@ def new_storm(case: Path, name: str) -> dict:
         raise ConfigError(f"{target.name} exists already", subject=str(target), remedy="Open it, or choose another name for the storm.")
     folder = Path(cfg.config_dir or case.parent) / "user-sources" / "hydrology"
     settings, said = calibrated_settings(cfg, folder / f"calibrated-{tag}")
-    if "hydrology.soil_table" in settings:                # the water content is that of the other storm
-        import pandas as pd
-
+    if "hydrology.soil_table" not in settings and cfg.hydrology.soil_table is not None:      # a calibration of the roughness alone
+        settings["hydrology.soil_table"] = soil.write_soil_table(folder / f"calibrated-{tag}" / SOIL_TABLE, soil.case_zones(cfg))
+    if "hydrology.soil_table" in settings:                # the water content is that of the other storm, and a value in the table would outrank it
         path = settings["hydrology.soil_table"]
-        pd.read_csv(path).drop(columns=["theta_i"]).to_csv(path, index=False)
+        pd.read_csv(path).drop(columns=["theta_i", "theta_i_min", "theta_i_max"], errors="ignore").to_csv(path, index=False)
     data = read_raw(case)
     project = data.setdefault("project", {})
     project["name"] = f"{cfg.name}, {name.strip()}"
     project["sim_dir"] = f"{project.get('sim_dir') or 'axqua-case'}-{tag}"
+    for key in OUTPUT_FOLDERS:
+        project.pop(key, None)
     hydrology = data.setdefault("hydrology", {})
     for key in OF_THE_STORM:
         hydrology.pop(key, None)

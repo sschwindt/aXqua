@@ -450,11 +450,26 @@ def _openstreetmap(cfg):
     for server in OVERPASS:
         try:
             answer = json.loads(_post(server, data).decode("utf-8"))
+            # a query that ran out of time or memory comes with HTTP 200 and the elements found until then
+            if "error" in str(answer.get("remark") or "").lower():
+                raise ValueError(answer["remark"])
         except (OSError, ValueError) as exc:
             failures.append(f"{urllib.parse.urlparse(server).netloc}: {exc}")
             continue
         return osm_features(answer.get("elements", []), cfg.crs_epsg)
     raise OSError("; ".join(failures))
+
+
+#: The share of the catchment without WorldCover from which the download says so.
+LEAST_UNCOVERED = 0.005
+
+
+def uncovered_share(layers, roi) -> float:
+    """The share of *roi* that no polygon of *layers* covers: a tile that could not be read, or ground without a class."""
+    from shapely.ops import unary_union
+
+    ground = unary_union([geom for layer in layers for geom in layer.geometry if geom is not None])
+    return float(roi.difference(ground).area / roi.area) if roi.area else 0.0
 
 
 def fetch_land_cover(cfg, out_dir, *, osm: bool = True) -> dict:
@@ -471,10 +486,14 @@ def fetch_land_cover(cfg, out_dir, *, osm: bool = True) -> dict:
     layers = _worldcover(cfg)
     if not layers:
         raise LandCoverError("no tile of ESA WorldCover could be read for the catchment; check the network")
-    notes = []
+    notes, buildings = [], False
+    missing = uncovered_share(layers, roi)
+    if missing > LEAST_UNCOVERED:
+        notes.append(f"ESA WorldCover could not be read for {100 * missing:.0f} % of the catchment, which takes the class of the nearest zone there: download the land cover again, or draw the missing zones")
     if osm:
         try:
             layers.insert(0, _openstreetmap(cfg))
+            buildings = True
         except (OSError, ValueError) as exc:
             notes.append(f"OpenStreetMap could not be read ({exc}): buildings and roads are WorldCover's built-up only")
     zones = combine(layers, roi)
@@ -486,7 +505,7 @@ def fetch_land_cover(cfg, out_dir, *, osm: bool = True) -> dict:
     sources = [{"source": "ESA WorldCover 10 m 2021 v200", "url": "https://esa-worldcover.org",
                 "license": "CC BY 4.0",
                 "attribution": "ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium."}]
-    if osm and not notes:
+    if buildings:
         sources.append({"source": "OpenStreetMap", "url": "https://www.openstreetmap.org/copyright",
                         "license": "ODbL 1.0", "attribution": "© OpenStreetMap contributors"})
     _provenance(zones_path, sources=sources, roughness=f"Manning n after {TR55} and {CHOW}",

@@ -55,6 +55,7 @@ from pathlib import Path
 import numpy as np
 
 from axqua.config import Config
+from axqua.core.numeric import trapezoid
 from axqua.solvers.telemac.lake import changing_level
 from axqua.solvers.telemac.sortie import Sortie, latest_sortie, processor_sorties, read_sortie
 
@@ -181,7 +182,6 @@ def net_imbalance(times, gross_in, gross_out, *, window: float | None = None
     if inside.sum() < 3:
         return None
     t, q_in, q_out = t[inside], q_in[inside], q_out[inside]
-    trapezoid = getattr(np, "trapezoid", None) or np.trapz
     volume_in = trapezoid(q_in, t)
     if volume_in <= 0:
         return None

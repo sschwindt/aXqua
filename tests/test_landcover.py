@@ -176,3 +176,51 @@ def test_a_land_cover_is_fetched_into_the_case_without_a_network(tmp_path, monke
     data = json.loads(capsys.readouterr().out)["data"]
     assert {row["class"]: float(row["roughness"]) for row in data["rows"]}["cropland"] == 0.05
     assert Path(tmp_path / "user-sources" / "hydrology" / landcover.SEALED).is_file()
+
+
+@pytest.mark.parametrize("first", ['{"elements": [], "remark": "runtime error: Query timed out in \"query\" at line 1 after 181 seconds."}', "no json"])
+def test_an_answer_that_ran_out_of_time_is_no_answer(monkeypatch, first):
+    """Overpass sends it with HTTP 200 and the elements found until then: the next server is asked."""
+    from axqua.hydrology import fetch
+
+    monkeypatch.setattr(fetch, "catchment_bounds_lonlat", lambda cfg: (13.0, 48.0, 13.1, 48.1))
+    cfg = type("Case", (), {"crs_epsg": 25832})()
+    asked = []
+
+    def post(server, data):
+        asked.append(server)
+        return (first if len(asked) == 1 else json.dumps({"elements": _overpass()})).encode()
+
+    monkeypatch.setattr(landcover, "_post", post)
+    assert len(landcover._openstreetmap(cfg)) > 0 and asked == list(landcover.OVERPASS[:2])
+    monkeypatch.setattr(landcover, "_post", lambda server, data: first.encode())
+    with pytest.raises(OSError, match="overpass"):
+        landcover._openstreetmap(cfg)
+
+
+def test_the_download_says_where_the_map_has_no_class(tmp_path, monkeypatch, capsys):
+    """A tile of WorldCover that could not be read leaves a part of the catchment without a class."""
+    from axqua.hydrologycli import run_hydrology
+    from test_hydrology import _catchment
+
+    case = _catchment(tmp_path)
+    monkeypatch.setattr(landcover, "_worldcover", lambda cfg: [_worldcover().set_geometry(_worldcover().geometry.translate(40, -50))])
+    monkeypatch.setattr(landcover, "_openstreetmap", lambda cfg: landcover.osm_features(_overpass(), 25832))
+    assert run_hydrology(["fetch", str(case), "landcover", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)["data"]
+    assert len(data["notes"]) == 1 and "ESA WorldCover could not be read for" in data["notes"][0]
+    assert "OpenStreetMap" in Path(data["zones"] + ".json").read_text()                 # which was read all the same
+
+
+def test_a_case_with_a_roughness_table_of_its_own_still_gets_the_covers(tmp_path, capsys):
+    from axqua.hydrologycli import run_hydrology
+    from test_hydrology import _catchment
+
+    case = _catchment(tmp_path)
+    table = tmp_path / "ks.csv"
+    table.write_text("zone_id,ks\n1,0.05\n")
+    case.write_text(case.read_text().replace("geodata:\n", "geodata:\n  roughness_table: ks.csv\n", 1))
+    assert run_hydrology(["landcover", str(case), "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)["data"]
+    assert {c["cover"] for c in data["covers"]} == set(landcover.COVERS) and data["rows"] == [] and "ks.csv" in data["notes"][0]
+    assert run_hydrology(["landcover", str(case), "--file", str(table), "--json"]) != 0

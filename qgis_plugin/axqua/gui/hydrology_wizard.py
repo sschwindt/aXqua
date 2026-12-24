@@ -424,10 +424,10 @@ class HydrologyWizard(QDialog):
                 self.cover_table.setCellWidget(i, column, check)
             combo.currentIndexChanged.connect(lambda _=0, r=i: self._cover_chosen(r))
             value.valueChanged.connect(lambda _=0.0, r=i: self._n_typed(r))
-        self.cover_note.setText(
+        self.cover_note.setText(" ".join(answer.get("notes") or []) or (
             "Change a cover or type a value; Use these values writes them into the table "
             "of the land cover." if self._cover_rows else
-            "The case has no land cover map yet.")
+            "The case has no land cover map yet."))
 
     def _cover_n(self, key: str) -> float | None:
         return next((float(c["n"]) for c in self.covers if c["cover"] == key), None)
@@ -479,9 +479,6 @@ class HydrologyWizard(QDialog):
         def done(answer: dict) -> None:
             self._fetched(answer, "land cover")
             self.show_land_cover({"covers": self.covers, **(answer or {})})
-            notes = (answer or {}).get("notes") or []
-            if notes:
-                self.cover_note.setText(" ".join(notes))
 
         run_async("aXqua: downloading the land cover",
                   lambda: client.hydrology_fetch(case, "landcover"),

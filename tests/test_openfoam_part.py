@@ -321,3 +321,25 @@ def test_the_command_writes_the_outline_and_shows_where_the_water_crosses_it(tmp
     case.write_text(before.replace("openfoam: {", f"openfoam: {{roi: {data['path']}, "))
     assert main(["part", str(case), "--show"]) == 0
     assert "outflow of 8" in capsys.readouterr().out.replace("7.9", "8")
+
+
+def test_an_outline_that_was_changed_by_hand_is_kept(tmp_path):
+    from axqua.core.errors import ConfigError
+    from axqua.partcli import write_outline
+
+    path = tmp_path / "geodata" / "outline.gpkg"
+    square = box(690000.1234, 5340000.0, 690030.0, 5340020.0)
+    assert write_outline(path, square, 25832) is None
+    assert write_outline(path, square.buffer(5.0), 25832) is None                       # its own outline is drawn again
+    by_hand = gpd.read_file(path)
+    by_hand.geometry = [square.buffer(2.0)]
+    by_hand.to_file(path, driver="GPKG", layer="outline")
+    kept = write_outline(path, square, 25832)
+    assert gpd.read_file(kept).area[0] == pytest.approx(square.buffer(2.0).area) and gpd.read_file(path).area[0] == pytest.approx(square.area)
+    # a file with other layers stays as it is
+    zones = tmp_path / "geodata.gpkg"
+    gpd.GeoDataFrame({"Zone ID": [1]}, geometry=[square], crs=25832).to_file(zones, driver="GPKG", layer="mesh-zones")
+    before = zones.read_bytes()
+    with pytest.raises(ConfigError, match="mesh-zones"):
+        write_outline(zones, square, 25832)
+    assert zones.read_bytes() == before

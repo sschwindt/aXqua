@@ -671,3 +671,14 @@ def test_the_command_creates_the_layers_of_a_case_without_a_terrain(tmp_path, ca
     data = json.loads(capsys.readouterr().out)["data"]
     assert data["path"] == str(tmp_path / structures.TEMPLATE) and data["created"] == ["structures", "structure_lines"]
     assert data["type_field"] == "Type" and "pier" in data["types"]["structures"]
+
+
+@pytest.mark.parametrize(("text", "part", "mode"), [
+    ("sheet pile wall", "", SOLID), ("sheet pile", "", SOLID), ("sheet-pile", "", SOLID), ("lateral wall", "", SOLID), ("lateral weir", "", OVERFLOW),
+    ("bridge pier", "pier", SOLID), ("pile", "pier", None), ("bridge abutment", "abutment", SOLID), ("lateral confinement", "abutment", None), ("weir below the bridge", "", OVERFLOW)])
+def test_a_wall_of_sheet_piles_is_a_wall_and_a_lateral_weir_a_weir(text, part, mode):
+    from axqua.core.structures import bridge_part, classify_structure
+
+    assert bridge_part(text) == part
+    if mode is not None:
+        assert classify_structure(text) == mode

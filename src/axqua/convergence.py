@@ -1596,12 +1596,13 @@ def _cfl_dt(min_edge: float, depth: float, velocity: float, courant: float = 0.9
 
 
 def _write_level_json(level_dir: Path, level: LevelResult, ch: float,
-                      fp: float) -> None:
+                      fp: float, inputs: dict[str, str] | None = None) -> None:
     """Persist a completed level's metadata so a later run can resume from it.
 
     The QoI are deliberately *not* persisted - on resume they are re-extracted
     from the existing result SELAFIN, which keeps resume robust to changed probe
-    points or quantities.
+    points or quantities. *inputs* are the settings and files the run was made with
+    (see :func:`_scan_completed`).
     """
     from datetime import datetime, timezone
 
@@ -1611,6 +1612,7 @@ def _write_level_json(level_dir: Path, level: LevelResult, ch: float,
             "min_edge": level.min_edge, "dt": level.dt,
             "runtime_s": level.runtime_s,
             "storing": level.storing, "duration": level.duration,
+            **({"inputs": inputs} if inputs is not None else {}),
             **({"developing": level.developing} if level.developing is not None else {}),
             "created": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     try:
@@ -1633,7 +1635,8 @@ def _scan_completed(cfg: Config, base_dir: Path, levels, *,
                     result_name: str | None = None,
                     turbulence_model: int | None = None,
                     duration: float | None = None,
-                    tolerance: float = DEFAULT_TOLERANCE, balance=None) -> dict[str, Path]:
+                    tolerance: float = DEFAULT_TOLERANCE, balance=None,
+                    inputs: dict[str, str] | None = None) -> dict[str, Path]:
     """Map ``{label: level_dir}`` of planned levels with a reusable result.
 
     A level is reusable when its folder holds both the result SELAFIN and a
@@ -1643,7 +1646,9 @@ def _scan_completed(cfg: Config, base_dir: Path, levels, *,
     of an older study with another closure is run again). A level whose run ended while
     the reach still filled is run again once the case asks for a longer *duration*; a level of a study before 2026-12-20 gets that
     record now, from *balance(folder) -> (share, end time)*.
-    *result_name* is the result file of a level (TELEMAC's ``r2d.slf`` by default)."""
+    *result_name* is the result file of a level (TELEMAC's ``r2d.slf`` by default). With *inputs*, a level that was run with other
+    settings or files, or that did not record them, is run again; a setting that only one of the two records has (another version of
+    aXqua) does not count."""
     results_slf = result_name or getattr(cfg, "results_slf", "r2d.slf")
     done: dict[str, Path] = {}
     for label, ch, fp in levels:
@@ -1660,6 +1665,8 @@ def _scan_completed(cfg: Config, base_dir: Path, levels, *,
             if ran is not None and ran != turbulence_model:
                 log.info("existing level '%s' ran turbulence model %d, the study "
                          "uses %d; it will be re-run", label, ran, turbulence_model)
+            elif inputs is not None and (changed := _changed_inputs(meta.get("inputs"), inputs)):
+                log.info("existing level '%s' was run with other inputs (%s); it will be re-run", label, changed)
             elif (_is_unsettled(meta.get("storing"), tolerance, meta.get("developing")) and duration
                     and duration > 1.001 * float(meta.get("duration") or math.inf)):
                 log.info("existing level '%s' ended after %g s, before the flow was "
@@ -1674,6 +1681,14 @@ def _scan_completed(cfg: Config, base_dir: Path, levels, *,
         except (KeyError, ValueError, TypeError, OSError) as exc:
             log.debug("unreadable level.json in %s: %s", d, exc)
     return done
+
+
+def _changed_inputs(before: dict | None, now: dict[str, str]) -> str:
+    """The inputs that differ between a finished level and the study, by name; empty where none does."""
+    if not before:
+        return "not recorded"
+    changed = [key for key, value in now.items() if key in before and before[key] != value]
+    return ", ".join(changed[:5]) + (f" and {len(changed) - 5} more" if len(changed) > 5 else "")
 
 
 def _level_turbulence(cfg: Config, level_dir: Path) -> int | None:
@@ -1852,7 +1867,8 @@ def run_mesh_convergence(cfg: Config, *, discharge: float, levels=None,
                          ask=None, on_level=None, result_name: str | None = None,
                          check_validity: bool = True,
                          run_length: tuple[str, float | None] | None = None,
-                         balance=None, load_level=None, check=None) -> ConvergenceReport:
+                         balance=None, load_level=None, check=None,
+                         inputs: dict[str, str] | None = None) -> ConvergenceReport:
     """Run the convergence study and return the :class:`ConvergenceReport`.
 
     *on_level(done, total, label)* is called before the first mesh and after every
@@ -1946,7 +1962,8 @@ def run_mesh_convergence(cfg: Config, *, discharge: float, levels=None,
     if base_dir.exists():
         done = _scan_completed(cfg, base_dir, levels, result_name=result_name,
                                turbulence_model=pinned, duration=length, tolerance=tolerance,
-                               balance=balance or (_telemac_balance if result_name is None else None))
+                               balance=balance or (_telemac_balance if result_name is None else None),
+                               inputs=inputs)
         if done:
             summary = ", ".join(f"'{lbl}'" for lbl in done)
             if ask(f"mesh convergence: found {len(done)} completed level(s) in "

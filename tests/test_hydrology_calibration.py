@@ -410,3 +410,34 @@ def test_the_command_names_the_lines_and_what_was_measured_there(catchment, tmp_
     assert [line["name"] for line in data["lines"]] == ["east edge", "west outlet"]
     record, = data["runoff_records"]
     assert record["values"] == "geo/runoff.csv" and record["units"] == "l/s" and "volume" not in record
+
+
+@pytest.mark.parametrize(("header", "units", "peak"), [("time,Q [l/s]", "l/s", 0.1), ("time,Q (m³/s)", "m3/s", 100.0), ("time,runoff", "l/s", 0.1),
+                                                       ("time,Q [l/s]", "m3/s", None), ("time,Q [m3/s]", "l/s", None), ("time,Q [m3/h]", "m3/s", None), ("time,flow l/min", "l/s", None),
+                                                       ("time,Q l s-1", "m3/s", None), ("time,Q l/s corrected", "m3/s", None), ("time,Abfluss Kanal/Süd", "m3/s", 100.0), ("time,Qm3/s", "m3/s", 100.0)])
+def test_a_unit_in_the_header_has_to_be_that_of_the_record(tmp_path, header, units, peak):
+    table = tmp_path / "gauge.csv"
+    table.write_text(header + "\n0,1\n600,100\n1200,2\n")
+    record = RunoffRecord(line="ditch", values=table, units=units)
+    if peak is None:
+        with pytest.raises(ValueError, match="and the record in"):
+            calibration.read_hydrograph(record)
+    else:
+        assert calibration.read_hydrograph(record)[1].max() == pytest.approx(peak)
+
+
+def test_a_concentration_in_mg_per_liter_is_converted(tmp_path):
+    flow = (np.array([0.0, 600.0, 1200.0]), np.array([0.0, 0.1, 0.0]))
+    masses = []
+    for header, factor in (("time,SSC [g/l]", 1.0), ("time,SSC [mg/l]", 1000.0), ("time,concentration", 1.0)):
+        table = tmp_path / "samples.csv"
+        table.write_text(header + "".join(f"\n{t},{2.0 * factor:g}" for t in (0, 600, 1200)) + "\n")
+        masses.append(calibration.sediment_yield(RunoffRecord(line="ditch", values=table, concentrations=table), flow)[0])
+    assert masses == pytest.approx([120.0] * 3)
+
+
+def test_a_run_without_values_is_never_the_best(tmp_path):
+    points = pd.DataFrame({"OUTFLOW_DATA": [1.0, 2.0], "OUTFLOW_ERROR": [0.1, 0.1]})
+    values = np.array([[np.nan, np.nan], [1.5, 2.5], [1.0, np.nan], [1.1, 2.1]])
+    assert calibration.best_run(points, "OUTFLOW", values) == 3
+    assert calibration.best_run(points, "OUTFLOW", values[[0, 2]]) is None

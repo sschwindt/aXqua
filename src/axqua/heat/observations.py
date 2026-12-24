@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from axqua.core.numeric import trapezoid
 from axqua.heat.forcing import normalise, parse_times, read_table, time_column
 
 log = logging.getLogger("axqua")
@@ -121,6 +122,6 @@ def statistics(series: pd.DataFrame, start: float, end: float) -> pd.DataFrame:
             log.warning("water temperature of %s: its readings do not cover the window of the "
                         "run (longest gap %.1f h); not used", name, gaps.max() / 3600.0)
             continue
-        mean = float(np.trapezoid(v, t) / (t[-1] - t[0]))
+        mean = float(trapezoid(v, t) / (t[-1] - t[0]))
         rows.append((name, mean, float(v.max()), float(v.min()), int(v.size)))
     return pd.DataFrame(rows, columns=["id", "mean", "max", "min", "readings"])
