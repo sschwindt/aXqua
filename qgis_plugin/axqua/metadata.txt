@@ -4,7 +4,7 @@ qgisMinimumVersion=3.44
 qgisMaximumVersion=4.99
 description=Guides you through the entire modeling of rivers, lakes, reservoirs, hydraulic structures and catchments with TELEMAC and OpenFOAM, from the geodata to the calibrated, validated and post-processed model, with jobs that keep running after QGIS is closed.
 about=aXqua walks hydraulic engineers through the entire modeling procedure. It prepares and organizes the geodata and the field measurements, plans field surveys, and pre-processes the model, from the terrain and the meshing to the boundary conditions and the steering files. It runs mesh convergence studies, calibrates hydrodynamic and morphodynamic models with Bayesian inference assisted by supervised learning (HydroBayesCal: a Gaussian-process surrogate model trained by Bayesian active learning), and validates the calibrated model in another flow situation. The models are TELEMAC-2D and TELEMAC-3D with the sediment transport module GAIA, and OpenFOAM free-surface flow, including fine sediment over a fixed bed. On top of TELEMAC as released, aXqua installs its own changes: finite volumes of TELEMAC-2D with every turbulence model and with wall friction (the default of new cases, in parallel on the processor cores), which can also compute on an NVIDIA graphics card (GPU; the build for AMD cards is not yet tested). On top of OpenFOAM (v2406 or v2606), aXqua installs Olsen's sediment solvers and the stage-discharge outflow boundary of the German Federal Waterways Engineering and Research Institute (BAW); a build of both for NVIDIA graphics cards is prepared but not yet tested. A hydrology mode simulates rainfall-runoff in catchments together with their rivers and lakes in one physics-based model (TELEMAC with Green-Ampt infiltration, wind and evaporation). Post-processing draws maps in QGIS, exports results to ParaView and VisIt, and renders movies. Simulations run as detached system jobs, so they survive closing QGIS, and are found again with their live state when QGIS reopens. The plugin drives the aXqua command-line tool, installed separately with 'pip install axqua', and needs a working TELEMAC and/or OpenFOAM installation.
-version=1.8.3
+version=1.9.0
 author=Sebastian Schwindt
 email=schwindt.water@gmail.com
 
@@ -25,7 +25,50 @@ deprecated=False
 server=False
 hasProcessingProvider=yes
 
-changelog=1.8.3
+changelog=1.9.0
+    - New: the menu Workflows leads step by step through a project, from
+      the data to the finished model: (I) rivers, (II) rivers with
+      hydraulic structures, (III) reservoirs and lakes, and (IV)
+      catchments with rainfall, runoff and soil erosion. The window
+      shows which steps are done and opens the tab of each step. The
+      documentation has a page for each in the section Workflow
+      Templates.
+    - New for structures: bridge decks, piers, abutments and culverts
+      are drawn in the layer of the structures and act in TELEMAC-2D,
+      TELEMAC-3D and OpenFOAM. OpenFOAM can compute a part of the reach
+      from its outline alone (button Around structures), a part of a
+      hydrograph, and the water temperature in three dimensions. It
+      reads geometry from a Blender model.
+    - New for reservoirs and lakes: the simulation starts from a level
+      water surface, outlets take a given discharge (turbines, gates,
+      bottom outlets), and TELEMAC-3D computes layers of warm and cold
+      water and turbid water that flows along the bed.
+    - New for catchments: the land cover from ESA WorldCover and
+      OpenStreetMap with its roughness, the mesh convergence study, the
+      calibration on measured runoff and sediment, the comparison of
+      every simulation with the measurements, and the calibrated model
+      under another storm.
+    - New in the survey planner: surveys of the riverbed sediment, of
+      soil, rain and runoff of a catchment, and of lakes (boat with an
+      ADCP, temperature, sediment). Surface velocities from a drone or
+      a kayak are converted into calibration points.
+    - New: aXqua corrects the settling of suspended sediment in the
+      finite volumes of TELEMAC, which became unstable in water a few
+      millimeters deep and could stop the simulation. The installation
+      of TELEMAC applies aXqua's own patch. A TELEMAC that is installed
+      already needs no new installation: aXqua then corrects the
+      simulation in the folder of the case.
+    - Change: a mesh convergence study uses a finished mesh again only
+      if the discharge, the terrain, the roughness and the other inputs
+      are still the same. Meshes of older studies, which did not record
+      their inputs, are used again with a warning.
+    - Change: a mesh convergence study is not converged as long as its
+      simulations have not settled, and says which run length to change.
+    - Change: the roughness zones of a mesh are found much faster (the
+      build of the Isar example took 4 minutes and now takes seconds).
+    - Fix: the calibration report counted a simulation that a cancel
+      had interrupted.
+    1.8.3
     - Fix: Validate removed the measurement file of the validation
       situation from the case file when the file had been added under
       Measurement files of the case settings. The validation box read
