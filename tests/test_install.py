@@ -165,10 +165,34 @@ def run(argv, cwd=None, log=None, env=None):
 '''
 
 
+@pytest.fixture(scope="session")
+def telemac_repository(tmp_path_factory) -> Path:
+    """A Git repository with the tag aXqua installs, whose two routines aXqua's correction of the sediment fits."""
+    import subprocess
+
+    from test_gaia_coupling import SOURCES
+
+    from axqua.install import TELEMAC_TAG
+
+    root = tmp_path_factory.mktemp("telemac-repository")
+    (root / "sources" / "telemac2d").mkdir(parents=True)
+    (root / "scripts").mkdir()
+    (root / "scripts" / "telemac2d.py").write_text("")
+    (root / "CMakeLists.txt").write_text("project(telemac)\n")
+    for name, text in SOURCES.items():
+        (root / "sources" / "telemac2d" / name).write_text(text)
+    identity = ["-c", "user.name=test", "-c", "user.email=test@example.org", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false"]
+    for command in (["init", "-q"], ["add", "-A"], [*identity, "commit", "-q", "-m", "release"], ["tag", TELEMAC_TAG],
+                    [*identity, "commit", "-q", "--allow-empty", "-m", "development"]):
+        subprocess.run(["git", "-C", str(root), *command], check=True)
+    return root
+
+
 @pytest.fixture
-def installers(tmp_path, fake_pysource, fake_bashrc) -> Path:
+def installers(tmp_path, fake_pysource, fake_bashrc, telemac_repository, monkeypatch) -> Path:
     """A folder laid out like the installer repository, with scripts that build
     nothing and leave behind the files the real ones promise."""
+    monkeypatch.setenv("TELEMAC_REPO", str(telemac_repository))
     root = tmp_path / "installers"
     for folder, script, name in (
             ("debian12", "telemac_debian12_installer.sh", "pysource.debian12.sh"),
@@ -2253,3 +2277,62 @@ def test_the_command_chooses_the_build_for_the_gpu_and_the_changes():
     assert str(options("--amdflang", "/opt/amd").amdflang) == "/opt/amd"
     assert installcli._options(parser.parse_args(
         ["plan", "gpu-compiler", "--accept-license"])).accept_license is True
+
+
+# ---- aXqua's own correction of the suspended sediment (2026-12-24) ---------------------
+def test_the_sediment_is_corrected_before_the_scripts_and_without_them(installers, helper, debian, tmp_path, monkeypatch):
+    """The patch does not depend on the installer scripts: a step of aXqua's own before them, also for scripts that know no patches."""
+    from axqua.install import TELEMAC_TAG
+    _graphics(monkeypatch, vendor="none", usable=False)
+    patch = str(recipes.telemac_sediment_patch(TELEMAC_TAG))
+    for older in (False, True):
+        if older:
+            (installers / "telemac-axqua" / "axqua_telemac.sh").unlink()
+        plan = _plan("telemac", installers, debian, tmp_path)
+        names = [" ".join(step.argv) for step in plan.steps]
+        own = next(i for i, argv in enumerate(names) if "axqua.install.telemac_source" in argv)
+        assert patch in names[own] and own < next(i for i, argv in enumerate(names) if "telemac_debian12_installer.sh" in argv)
+        assert patch not in " ".join(names[own + 1:]) and any("axqua-sediment" in note for note in plan.notes)
+    plan = _plan("telemac", installers, debian, tmp_path, stock=True)
+    assert not any("telemac_source" in " ".join(step.argv) for step in plan.steps) and recipes.SEDIMENT_STOCK_NOTE in plan.notes
+    plan = _plan("telemac", installers, debian, tmp_path, tag="v9.0.0")          # no patch for it: aXqua corrects each run
+    assert not any("telemac_source" in " ".join(step.argv) for step in plan.steps) and recipes.SEDIMENT_STOCK_NOTE in plan.notes
+
+
+def test_the_sources_are_downloaded_and_corrected_once(telemac_repository, tmp_path, monkeypatch, capfd):
+    import subprocess
+
+    from axqua.install import TELEMAC_TAG, telemac_source
+    from axqua.solvers.telemac import gaia_coupling
+    from test_gaia_coupling import SOURCES
+
+    monkeypatch.setenv("TELEMAC_REPO", str(telemac_repository))
+    home, patch = tmp_path / "opt" / "telemac-mascaret", tmp_path / "sediment.patch"
+    folder = home / "sources" / "telemac2d"
+    corrected = {name: gaia_coupling.patched(name, text) for name, text in SOURCES.items()}
+    work = tmp_path / "work"
+    subprocess.run(["git", "clone", "-q", str(telemac_repository), str(work)], check=True)
+    for name, text in corrected.items():
+        (work / "sources" / "telemac2d" / name).write_text(text)
+    patch.write_text(subprocess.run(["git", "-C", str(work), "diff"], check=True, capture_output=True, text=True).stdout)
+    arguments = ["--home", str(home), "--tag", TELEMAC_TAG, "--patch", str(patch)]
+
+    (home / ".git").mkdir(parents=True)                                           # what an interrupted download leaves
+    for message in ("Changes applied", "already"):
+        assert telemac_source.main(arguments) == 0 and message in capfd.readouterr().out
+        assert {name: (folder / name).read_text() for name in SOURCES} == corrected
+    # an installation of another version is brought to this one first
+    subprocess.run(["git", "-C", str(home), "checkout", "-q", "--", "."], check=True)
+    subprocess.run(["git", "-C", str(home), "checkout", "-q", "HEAD~0", "--detach"], check=True)
+    subprocess.run(["git", "-C", str(home), "checkout", "-q", "origin/HEAD"], check=True)
+    assert not telemac_source.at_tag("git", home, TELEMAC_TAG)
+    assert telemac_source.main(arguments) == 0 and telemac_source.at_tag("git", home, TELEMAC_TAG)
+    assert (folder / gaia_coupling.BALANCE).read_text() == corrected[gaia_coupling.BALANCE]
+    # a file that somebody else changed there: TELEMAC is built without the correction
+    (folder / gaia_coupling.BALANCE).write_text("      END\n")
+    assert telemac_source.main(arguments) == 0 and "does not fit" in capfd.readouterr().out
+    assert (folder / gaia_coupling.BALANCE).read_text() == "      END\n"
+    other = tmp_path / "documents"
+    other.mkdir()
+    (other / "thesis.txt").write_text("mine")
+    assert telemac_source.main(["--home", str(other), "--tag", TELEMAC_TAG]) == 2 and (other / "thesis.txt").is_file()

@@ -640,7 +640,7 @@ def test_the_build_in_windows_applies_axquas_changes_unless_stock(tmp_path, cond
     """aXqua's changes to TELEMAC (finite volumes with every turbulence model and wall
     friction) reach the build in Windows too; the GPU build is Linux and WSL only."""
     source = _windows_plan(tmp_path / "opt" / "telemac").steps[1].argv
-    assert source[source.index("--patch") + 1] == str(recipes.telemac_patch(wt.TAG))
+    assert [source[i + 1] for i, word in enumerate(source) if word == "--patch"] == [str(recipes.telemac_sediment_patch(wt.TAG)), str(recipes.telemac_patch(wt.TAG))]
     source = _windows_plan(tmp_path / "opt" / "telemac", stock=True).steps[1].argv
     assert "--patch" not in source
 

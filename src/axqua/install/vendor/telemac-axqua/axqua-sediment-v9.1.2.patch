@@ -1,0 +1,113 @@
+aXqua's correction of the suspended sediment in the finite volumes of TELEMAC-2D,
+coupled with GAIA.
+
+Up to v9.1.2, INIT_TRAC applies the erosion and the settling of a suspended class
+explicitly. Where the class settles through more than the water depth in one time step,
+more is deposited than the water contains: the concentration becomes negative, changes
+its sign from step to step and grows until the run stops. Below HMIN, nothing settles at
+all, so a film that soaks into the soil concentrates its sediment without a limit. And
+FV_BALANCE gives the bed the settling velocity times the concentration at the end of the
+step, while the water lost that at its start.
+
+The correction divides both terms by 1 + W*DT/H, the implicit form, lets the sediment
+settle below HMIN and stay at the surface where the water soaks in, and gives the bed
+what the water loses.
+
+Base: TELEMAC v9.1.2 (https://gitlab.pam-retd.fr/otm/telemac-mascaret, tag v9.1.2)
+Made by scripts/build_telemac_sediment_patch.py of aXqua from
+axqua.solvers.telemac.gaia_coupling. It does not depend on axqua-fv-v9.1.2.patch and
+fits with it and without it, in any order.
+Apply in the folder of a v9.1.2 checkout with:  git apply <this file>
+
+TELEMAC is free software under the GNU General Public License v3 (GPL-3.0); so is this
+change. No warranty.
+
+diff --git a/sources/telemac2d/fv_balance.f b/sources/telemac2d/fv_balance.f
+index 7ab9abf5bdf73544d8d1934a614e533207122e83..ef902cb160540081d641be26534fb561726d825f 100644
+--- a/sources/telemac2d/fv_balance.f
++++ b/sources/telemac2d/fv_balance.f
+@@ -25,6 +25,7 @@
+       USE DECLARATIONS_TELEMAC2D, ONLY:MSK,MASKEL,T6,IND_SED,BILMAS,
+      &                            RAIN,NPOIN,NTRAC,DT,PLUIE,SMTR,FLUXT,
+      &                            MESH,EPS_FV
++      USE DECLARATIONS_TELEMAC2D, ONLY:AXQ_TN=>TN
+       USE DECLARATIONS_TELEMAC, ONLY:COUPLING
+       USE DECLARATIONS_GAIA, ONLY:FLUDPT,FLUDP,NSUSP_TEL
+       USE INTERFACE_TELEMAC2D, EX_FV_BALANCE => FV_BALANCE
+@@ -119,7 +120,7 @@
+      &       (ITRAC.GE.IND_SED.AND.ITRAC.LT.IND_SED+NSUSP_TEL)) THEN
+             ISUSP=ITRAC-IND_SED+1
+             CALL OS('X=YZ    ',X=FLUDP%ADR(ISUSP)%P,
+-     &              Y=FLUDPT%ADR(ISUSP)%P,Z=T%ADR(ITRAC)%P)
++     &              Y=FLUDPT%ADR(ISUSP)%P,Z=AXQ_TN%ADR(ITRAC)%P)
+             CALL OS('X=+(Y,C)',X=FLUDP%ADR(ISUSP)%P,
+      &              Y=FLUDP%ADR(ISUSP)%P,C=0.D0)
+           ENDIF
+diff --git a/sources/telemac2d/init_trac.f b/sources/telemac2d/init_trac.f
+index 2381116a7703c40a625bf562d0de5baa9c74d3a2..5fb2fb34e117eabddaeb759b69049311040e62bf 100644
+--- a/sources/telemac2d/init_trac.f
++++ b/sources/telemac2d/init_trac.f
+@@ -147,6 +147,7 @@
+           CALL PREP_ADVECTION_GAIA(U,V,0,1,
+      &         ISUSP,LITBOR%ADR(ITRAC)%P%I,TBOR%ADR(ITRAC)%P%R,
+      &         TN%ADR(ITRAC)%P%R,KENT,FLBOR,HN,EMPT)
++          CALL AXQ_SETTLING_FV(ISUSP)
+ 
+           DO IS=1,NPOIN
+             SMTR%ADR(ITRAC)%P%R(IS)=
+@@ -282,3 +283,55 @@
+ !
+       RETURN
+       END
++!> @brief Implicit form of the erosion and the settling of a suspended
++!!        class of GAIA in the finite volumes (aXqua)
++!!
++!!        INIT_TRAC applies both explicitly from the start of the step,
++!!        which is unstable where the class settles through more than
++!!        the water depth in one step. Dividing them by 1+W*DT/H is the
++!!        implicit form: stable at every depth, with the same
++!!        equilibrium. Water that soaks into the soil or evaporates
++!!        leaves its sediment at the surface, and the class also
++!!        settles below HMIN, where nothing erodes.
++!!
++!! @param[in]     J         Number of the suspended class
++      SUBROUTINE AXQ_SETTLING_FV(J)
++!
++      USE DECLARATIONS_GAIA, ONLY: FLUER,FLUER_ADV,FLUDPT,FLUDPT_ADV,
++     &                             CSRATIO,XWC,SEDCO,TOBCW_MEAN,
++     &                             TOCD_MUD0
++      USE DECLARATIONS_TELEMAC2D, ONLY: HN,NPOIN,DT,RAIN,PLUIE
++      IMPLICIT NONE
++!
++      INTEGER, INTENT(IN) :: J
++!
++      INTEGER I
++      DOUBLE PRECISION W,R,H1,F
++!
++      DO I=1,NPOIN
++        IF(HN%R(I).GT.1.D-9) THEN
++!         THE SETTLING VELOCITY. GAIA SETS IT TO ZERO WHERE ITS OWN
++!         DEPTH IS BELOW HMIN: THERE IT IS COMPUTED AS GAIA DOES
++          W=FLUDPT%ADR(J)%P%R(I)
++          IF(W.LE.0.D0) THEN
++            W=XWC(J)*CSRATIO%ADR(J)%P%R(I)
++            IF(SEDCO(J)) W=W*(1.D0-MIN(TOBCW_MEAN%R(I)
++     &                        /MAX(TOCD_MUD0(J),1.D-30),1.D0))
++          ENDIF
++          W=MAX(W,0.D0)
++!         THE WATER THAT LEAVES INTO THE SOIL OR THE AIR IN THIS STEP
++          R=0.D0
++          IF(RAIN) R=MIN(MAX(-PLUIE%R(I),0.D0)*DT,HN%R(I))
++          H1=HN%R(I)-R
++          F=H1/MAX(H1+W*DT,1.D-30)
++          FLUER_ADV%R(I)=FLUER_ADV%R(I)*F
++          FLUER%ADR(J)%P%R(I)=FLUER%ADR(J)%P%R(I)*F
++          FLUDPT%ADR(J)%P%R(I)=W*F+R/DT
++          FLUDPT_ADV%R(I)=-FLUDPT%ADR(J)%P%R(I)
++        ENDIF
++      ENDDO
++!
++!-----------------------------------------------------------------------
++!
++      RETURN
++      END

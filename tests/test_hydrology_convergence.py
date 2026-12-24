@@ -252,6 +252,5 @@ def test_a_mesh_that_ran_another_storm_is_run_again(catchment, tmp_path):
     assert finished() == 4
     catchment.hydrology.initial_saturation = 0.77
     assert finished() == 0
-    # a setting that only another version of aXqua has is no difference, a level without a record is
+    # a setting that only another version of aXqua has is no difference
     assert _changed_inputs({"hydrology.of_the_future": "1", "hydrology.rainfall": before["hydrology.rainfall"]}, before) == ""
-    assert _changed_inputs(None, before) == "not recorded"

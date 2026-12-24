@@ -47,7 +47,7 @@ from typing import Any
 from axqua.core.diagnostics import ERROR, WARNING, Finding
 # One constant for the release the profile check accepts and the release that is installed.
 from axqua.core.profile import OPENFOAM_RELEASE, OPENFOAM_RELEASES
-from axqua.install import TELEMAC_TAG
+from axqua.install import TELEMAC_TAG, telemac_source
 from axqua.install import host as hosts
 from axqua.install import visit_compat
 
@@ -592,7 +592,8 @@ def clean_environment() -> dict[str, str]:
     """The environment an installer runs in: the system's, and nothing of conda.
 
     The proxy and certificate variables are kept, because without them a download
-    behind a proxy fails; the display variables are kept for the graphical installers
+    behind a proxy fails, and ``TELEMAC_REPO``, by which the scripts and aXqua's own
+    download take TELEMAC from another server; the display variables are kept for the graphical installers
     of the postprocessors.
 
     The language is English (``C.UTF-8``) whatever the computer is set to: aXqua reads the answers of apt (``Unable to locate package``, ``selecting ... instead of``), which a German system writes in German, and an English installation log is one language with the English lines of aXqua (review of 2026-11-06).
@@ -603,7 +604,7 @@ def clean_environment() -> dict[str, str]:
             "AXQUA_WSL_DISTRO",
             "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS",
             "XAUTHORITY", "http_proxy", "https_proxy", "no_proxy",
-            "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "SSL_CERT_FILE"}
+            "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "SSL_CERT_FILE", "TELEMAC_REPO"}
     env = {key: value for key, value in os.environ.items() if key in keep}
     env["PATH"] = SYSTEM_PATH
     env["LANG"] = env["LC_ALL"] = "C.UTF-8"
@@ -1572,6 +1573,15 @@ def _plan_telemac(out: Plan, checkout: Path, add) -> None:
     if out.options.salome:
         argv += ["--salome-tar", str(out.options.salome)]
     patch = telemac_patch(tag)
+    sediment = telemac_sediment_patch(tag)
+    if not out.options.stock and sediment.is_file():
+        # a step of aXqua's own, before the scripts: they find the folder and compile what is in it
+        out.steps.append(Step("Download the source code of TELEMAC and correct its suspended sediment",
+                              [sys.executable, "-B", "-m", telemac_source.__name__, "--home", str(home), "--tag", tag, "--patch", str(sediment)],
+                              env={} if out.options.telemac_examples == "all" else {"GIT_LFS_SKIP_SMUDGE": "1"}))
+        out.notes.append(SEDIMENT_NOTE.format(name=sediment.name))
+    else:
+        out.notes.append(SEDIMENT_STOCK_NOTE)
     if helper:
         if out.options.stock:
             argv += ["--stock"]
@@ -1662,6 +1672,16 @@ TELEMAC_DEFAULT_NOTE = ("TELEMAC computes on the processor cores, in parallel, b
 def telemac_patch(tag: str) -> Path:
     """aXqua's changes to TELEMAC *tag*, shipped with aXqua (absent for other versions)."""
     return BUNDLED / "telemac-axqua" / f"axqua-fv-{tag}.patch"
+
+
+def telemac_sediment_patch(tag: str) -> Path:
+    """aXqua's correction of the suspended sediment in the finite volumes of TELEMAC *tag*, a file of its own beside :func:`telemac_patch` (absent for other versions, whose runs aXqua corrects in the folder of the case)."""
+    return BUNDLED / "telemac-axqua" / f"axqua-sediment-{tag}.patch"
+
+
+#: Told with an installation whose TELEMAC has the correction of the suspended sediment, and with one as released.
+SEDIMENT_NOTE = "aXqua's correction of suspended sediment in the finite volumes is applied before TELEMAC is compiled (the file {name}), whatever the installer scripts do."
+SEDIMENT_STOCK_NOTE = "TELEMAC as released settles suspended sediment in the finite volumes in a way that becomes unstable in water a few millimeters deep. aXqua corrects this in the folder of each case that needs it."
 
 
 def telemac_gpu_script(home: Path, script_name: str) -> Path:
@@ -1924,9 +1944,14 @@ def _plan_telemac_windows(out: Plan, add) -> None:
     tag = options.tag or wt.TAG
     patch = telemac_patch(tag)
     changes = [] if options.stock or not patch.is_file() else ["--patch", str(patch)]
+    sediment = telemac_sediment_patch(tag)
+    corrected = not options.stock and sediment.is_file()
+    if corrected:
+        changes = ["--patch", str(sediment), *changes]
     out.steps.append(Step("Download the source code of TELEMAC",
                           [*python, "source", *where, "--tag", tag, *changes]))
-    if changes:
+    out.notes.append(SEDIMENT_NOTE.format(name=sediment.name) if corrected else SEDIMENT_STOCK_NOTE)
+    if not options.stock and patch.is_file():
         out.notes.append(f"aXqua's changes to TELEMAC {tag} are applied after the download: the "
                          "finite volumes of TELEMAC-2D with every turbulence model and with wall "
                          "friction (--stock builds TELEMAC as released). The build for the GPU is "

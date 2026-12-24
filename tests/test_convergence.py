@@ -910,3 +910,76 @@ def test_a_lake_whose_eddies_still_develop_is_no_mesh_result(tmp_path):
     report.to_xlsx(tmp_path / "r.xlsx")
     levels[1].developing = 0.03
     assert build_report(levels, convergence.DEFAULT_QUANTITIES, 0.05, np.zeros((2, 2))).converged
+
+
+def _river(tmp_path):
+    """The case template of a river with files of its own."""
+    from axqua.config import load_config
+
+    (tmp_path / "ks.csv").write_text("zone_id,ks\n1,0.05\n")
+    (tmp_path / "dem.tif").write_bytes(b"terrain")
+    case = tmp_path / "river.axq-case"
+    case.write_text("project: {name: river, crs_epsg: 25832}\ngeodata: {dem_initial: dem.tif, roughness_table: ks.csv}\n"
+                    "boundaries: {prescribed_flowrate: 50, prescribed_elevation: 400.0}\n")
+    return load_config(case)
+
+
+def test_a_finished_mesh_of_a_river_is_run_again_after_another_input(tmp_path, caplog):
+    """The study is resumed after a change of the case: with another discharge, roughness or outflow level the finished meshes show another flow."""
+    from axqua.convergence import _scan_completed, _slug, study_inputs
+
+    cfg = _river(tmp_path)
+    base, levels = tmp_path / "study", [("baseline", 2.0, 4.0), ("finer", 1.5, 3.0)]
+    for label, ch, fp in levels:
+        d = base / _slug(label)
+        d.mkdir(parents=True)
+        (d / "r2d.slf").write_bytes(b"")
+        (d / "level.json").write_text(json.dumps({"channel_size": ch, "floodplain_size": fp, "storing": 0.0, "duration": 100.0,
+                                                  "inputs": study_inputs(cfg, discharge=50.0)}))
+
+    def finished(discharge=50.0):
+        caplog.clear()
+        return len(_scan_completed(cfg, base, levels, inputs=study_inputs(cfg, discharge=discharge)))
+
+    assert finished() == 2 and not [r for r in caplog.records if r.levelname == "WARNING"]
+    assert finished(80.0) == 0 and "other inputs (discharge)" in caplog.text
+    cfg.boundaries.prescribed_elevation = 400.5
+    assert finished() == 0 and "boundaries.prescribed_elevation" in caplog.text
+    cfg.boundaries.prescribed_elevation = 400.0
+    (tmp_path / "ks.csv").write_text("zone_id,ks\n1,0.08\n")
+    assert finished() == 0 and "geodata.roughness_table" in caplog.text
+    (tmp_path / "ks.csv").write_text("zone_id,ks\n1,0.05\n")
+    # what does not change the steady flow, or is compared by itself, changes nothing here
+    cfg.hydrodynamics.duration, cfg.hydrodynamics.graphic_printout_period, cfg.telemac.n_processors = 9000.0, 77, 3
+    cfg.boundaries.prescribed_flowrate = 80.0                               # the study was asked for 50 all the same
+    assert finished() == 2
+
+
+def test_a_finished_mesh_of_an_older_study_is_kept_with_a_warning(tmp_path, caplog):
+    from axqua.convergence import _scan_completed, study_inputs
+
+    cfg = _river(tmp_path)
+    d = tmp_path / "study" / "baseline"
+    d.mkdir(parents=True)
+    (d / "r2d.slf").write_bytes(b"")
+    (d / "level.json").write_text(json.dumps({"channel_size": 2.0, "floodplain_size": 4.0, "storing": 0.0, "duration": 100.0}))
+    levels = [("baseline", 2.0, 4.0)]
+    assert set(_scan_completed(cfg, tmp_path / "study", levels, inputs=study_inputs(cfg, discharge=80.0))) == {"baseline"}
+    assert "'baseline' of an earlier study did not record their inputs" in caplog.text and "delete their folders" in caplog.text
+
+
+def test_the_study_of_a_river_records_the_inputs_of_its_runs(tmp_path, monkeypatch):
+    """The TELEMAC route hands the inputs to the runs and to the comparison."""
+    from axqua import convergence
+
+    cfg = _river(tmp_path)
+    seen = {}
+
+    def simulator(cfg, discharge, **options):
+        seen["runs"] = options["inputs"]
+        raise RuntimeError("far enough")
+
+    monkeypatch.setattr(convergence, "make_telemac_simulator", simulator)
+    with pytest.raises(RuntimeError, match="far enough"):
+        convergence.run_mesh_convergence(cfg, discharge=80.0, levels=[("baseline", 2.0, 4.0)], probes=np.zeros((1, 2)), base_dir=tmp_path / "study", check_validity=False)
+    assert seen["runs"]["discharge"] == "80.0" and "geodata.dem_initial" in seen["runs"]

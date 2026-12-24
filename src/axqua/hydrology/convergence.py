@@ -14,8 +14,6 @@ The ladder of meshes (r = 1.3), the verdict after Celik et al. (2008), the resum
 from __future__ import annotations
 
 import copy
-import dataclasses
-import hashlib
 import json
 import logging
 import math
@@ -255,59 +253,15 @@ def _level(label, folder: Path, lc_like, probes, lines, *, runtime_s, cell_size,
 
 
 #: The blocks of a case that decide what a storm does on a mesh, and their entries that do not: the measurements.
-_INPUT_BLOCKS = ("hydrology", "friction", "morphodynamics", "hydrodynamics", "initialization", "boundaries", "geodata", "structures", "mesh")
+_INPUT_BLOCKS = ("hydrology", "friction", "morphodynamics", "hydrodynamics", "initialization", "boundaries", "geodata", "structures", "surfaces", "mesh")
 _NO_INPUT = ("hydrology.runoff_records", "hydrology.calibrated_with")
-#: A file above this size [bytes] is compared by its size and time instead of its content.
-_LARGE_FILE = 200_000_000
 
 
 def study_inputs(cfg) -> dict[str, str]:
-    """The settings of the case and the contents of the files they name, ``{"hydrology.rainfall": ...}``: a finished mesh is used again only where they are the same. Another storm, soil or roughness on the same mesh sizes gives another runoff."""
-    out = {}
-    for block in _INPUT_BLOCKS:
-        part = getattr(cfg, block, None)
-        for entry in dataclasses.fields(part) if dataclasses.is_dataclass(part) else ():
-            key = f"{block}.{entry.name}"
-            if key not in _NO_INPUT:
-                text = json.dumps(_described(getattr(part, entry.name)), sort_keys=True, default=str)
-                out[key] = text if len(text) <= 80 else hashlib.sha256(text.encode()).hexdigest()[:16]
-    return out
+    """What the hydrology run of the case depends on (:func:`axqua.convergence.study_inputs`): another storm, soil or roughness on the same mesh sizes gives another runoff."""
+    from axqua.convergence import study_inputs as inputs
 
-
-def _described(value):
-    if isinstance(value, Path):
-        return _content(value)
-    if dataclasses.is_dataclass(value):
-        return {entry.name: _described(getattr(value, entry.name)) for entry in dataclasses.fields(value)}
-    if isinstance(value, dict):
-        return {str(k): _described(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple, set, frozenset)):
-        items = [_described(v) for v in value]
-        return sorted(items, key=str) if isinstance(value, (set, frozenset)) else items
-    return value
-
-
-def _content(path: Path) -> str:
-    """A checksum of a file. That of a layer is taken from its features, because QGIS writes into a GeoPackage when it only opens it, and a shapefile has its columns in another file."""
-    if not path.is_file():
-        return str(path.name)
-    size = path.stat().st_size
-    if size > _LARGE_FILE:
-        return f"{path.name} {size} {path.stat().st_mtime_ns}"
-    if path.suffix.lower() in (".gpkg", ".shp"):
-        import geopandas as gpd
-        import pyogrio
-
-        found = hashlib.sha256()
-        for layer in sorted(str(name) for name, _ in pyogrio.list_layers(path)):
-            frame = gpd.read_file(path, layer=layer)
-            found.update(layer.encode() + frame.to_csv(index=False).encode())
-        return found.hexdigest()[:16]
-    found = hashlib.sha256()
-    with path.open("rb") as handle:
-        while block := handle.read(1 << 20):
-            found.update(block)
-    return found.hexdigest()[:16]
+    return inputs(cfg, _INPUT_BLOCKS, _NO_INPUT)
 
 
 def make_simulator(cfg, *, base_dir: Path, lines: list[dict], n_processors: int | None = None, inputs: dict[str, str] | None = None):

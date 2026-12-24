@@ -34,6 +34,8 @@ maths are unit-testable without the solver.
 
 from __future__ import annotations
 
+import dataclasses
+import hashlib
 import json
 import logging
 import math
@@ -1450,7 +1452,8 @@ def default_probes(cfg: Config, n: int = 40, *,
 
 def make_telemac_simulator(cfg: Config, discharge: float, *, base_dir: Path,
                            runtime=None, n_processors: int | None = None,
-                           pinned_turbulence: int | None = None):
+                           pinned_turbulence: int | None = None,
+                           inputs: dict[str, str] | None = None):
     """Build a ``simulate(label, ch, fp, probes, quantities) -> LevelResult`` that
     builds the case at the given resolution, runs TELEMAC once at constant
     *discharge* (variable time step for per-mesh CFL), and samples the QoI.
@@ -1542,7 +1545,7 @@ def make_telemac_simulator(cfg: Config, discharge: float, *, base_dir: Path,
                              n_frames=avg.n_frames,
                              storing=_telemac_balance(d, lc.cas_file)[0],
                              developing=_developing(lc, d), duration=_run_length(lc))
-        _write_level_json(d, result, ch, fp)
+        _write_level_json(d, result, ch, fp, inputs)
         return result
 
     return simulate
@@ -1646,11 +1649,12 @@ def _scan_completed(cfg: Config, base_dir: Path, levels, *,
     of an older study with another closure is run again). A level whose run ended while
     the reach still filled is run again once the case asks for a longer *duration*; a level of a study before 2026-12-20 gets that
     record now, from *balance(folder) -> (share, end time)*.
-    *result_name* is the result file of a level (TELEMAC's ``r2d.slf`` by default). With *inputs*, a level that was run with other
-    settings or files, or that did not record them, is run again; a setting that only one of the two records has (another version of
-    aXqua) does not count."""
+    *result_name* is the result file of a level (TELEMAC's ``r2d.slf`` by default). With *inputs* (:func:`study_inputs`), a level that was
+    run with other settings or files is run again; a setting that only one of the two records has (another version of aXqua) does not
+    count, and a level of a study before 2026-12-24, which recorded none, is taken over with a warning."""
     results_slf = result_name or getattr(cfg, "results_slf", "r2d.slf")
     done: dict[str, Path] = {}
+    unrecorded: list[str] = []
     for label, ch, fp in levels:
         d = Path(base_dir) / _slug(label)
         jf = d / "level.json"
@@ -1666,7 +1670,7 @@ def _scan_completed(cfg: Config, base_dir: Path, levels, *,
                 log.info("existing level '%s' ran turbulence model %d, the study "
                          "uses %d; it will be re-run", label, ran, turbulence_model)
             elif inputs is not None and (changed := _changed_inputs(meta.get("inputs"), inputs)):
-                log.info("existing level '%s' was run with other inputs (%s); it will be re-run", label, changed)
+                log.warning("the finished mesh '%s' was run with other inputs (%s); it is run again", label, changed)
             elif (_is_unsettled(meta.get("storing"), tolerance, meta.get("developing")) and duration
                     and duration > 1.001 * float(meta.get("duration") or math.inf)):
                 log.info("existing level '%s' ended after %g s, before the flow was "
@@ -1674,19 +1678,88 @@ def _scan_completed(cfg: Config, base_dir: Path, levels, *,
             elif (math.isclose(float(meta["channel_size"]), ch, rel_tol=1e-6)
                     and math.isclose(float(meta["floodplain_size"]), fp, rel_tol=1e-6)):
                 done[label] = d
+                if inputs is not None and not meta.get("inputs"):
+                    unrecorded.append(label)
             else:
                 log.info("existing level '%s' was built at different sizes "
                          "(%.3f/%.3f m vs. planned %.3f/%.3f m); it will be re-run",
                          label, meta["channel_size"], meta["floodplain_size"], ch, fp)
         except (KeyError, ValueError, TypeError, OSError) as exc:
             log.debug("unreadable level.json in %s: %s", d, exc)
+    if unrecorded:
+        log.warning("the finished mesh(es) %s of an earlier study did not record their inputs and are taken over: where the discharge, the terrain, the roughness or another input of the case has changed since, "
+                    "delete their folders in %s to run them again", ", ".join(f"'{label}'" for label in unrecorded), base_dir)
     return done
 
 
+#: The blocks of a case that decide the steady flow on a mesh, and their entries that do not: how long and with which steps a run approaches it, what it prints, what the study sets itself (the cell sizes, the turbulence model with its depth), and data of other runs.
+STEADY_BLOCKS = ("boundaries", "geodata", "friction", "hydrodynamics", "morphodynamics", "gain_lose", "drying", "structures", "surfaces", "mesh")
+NOT_STEADY = (
+    "boundaries.inflow", "boundaries.prescribed_flowrate",          # the hydrograph of the unsteady run; the discharge is an entry of its own
+    "geodata.dem_target", "geodata.dem_of_difference", "geodata.control_sections", "geodata.control_section_name_field",
+    "mesh.channel_size", "mesh.floodplain_size",
+    *(f"hydrodynamics.{name}" for name in (
+        "regime", "time_step", "n_time_steps", "duration", "graphic_printout_period", "listing_printout_period", "stop_if_steady", "stop_criteria",
+        "variable_timestep", "desired_courant", "flux_tolerance", "wet_depth", "turbulence_model", "turbulence_length_scale", "initial_velocity_guess")))
+#: A file above this size [bytes] is compared by its size and time instead of its content.
+_LARGE_FILE = 200_000_000
+
+
+def study_inputs(cfg, blocks=STEADY_BLOCKS, leave_out=NOT_STEADY, **more) -> dict[str, str]:
+    """The settings of the case in *blocks* and the contents of the files they name, ``{"friction.zones": ..., "geodata.roughness_table": ...}``, without *leave_out*; *more* adds values that are no setting. A finished mesh is used again only where they are the same (:func:`_scan_completed`)."""
+    out = {key: _short(value) for key, value in more.items()}
+    for block in blocks:
+        part = getattr(cfg, block, None)
+        for entry in dataclasses.fields(part) if dataclasses.is_dataclass(part) else ():
+            key = f"{block}.{entry.name}"
+            if key not in leave_out:
+                out[key] = _short(getattr(part, entry.name))
+    return out
+
+
+def _short(value) -> str:
+    text = json.dumps(_described(value), sort_keys=True, default=str)
+    return text if len(text) <= 80 else hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def _described(value):
+    if isinstance(value, Path):
+        return _content(value)
+    if dataclasses.is_dataclass(value):
+        return {entry.name: _described(getattr(value, entry.name)) for entry in dataclasses.fields(value)}
+    if isinstance(value, dict):
+        return {str(k): _described(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple, set, frozenset)):
+        items = [_described(v) for v in value]
+        return sorted(items, key=str) if isinstance(value, (set, frozenset)) else items
+    return value
+
+
+def _content(path: Path) -> str:
+    """A checksum of a file. That of a layer is taken from its features, because QGIS writes into a GeoPackage when it only opens it, and a shapefile has its columns in another file."""
+    if not path.is_file():
+        return str(path.name)
+    size = path.stat().st_size
+    if size > _LARGE_FILE:
+        return f"{path.name} {size} {path.stat().st_mtime_ns}"
+    found = hashlib.sha256()
+    if path.suffix.lower() in (".gpkg", ".shp"):
+        import geopandas as gpd
+        import pyogrio
+
+        for layer in sorted(str(name) for name, _ in pyogrio.list_layers(path)):
+            frame = gpd.read_file(path, layer=layer)
+            found.update(layer.encode() + frame.to_csv(index=False).encode())
+        return found.hexdigest()[:16]
+    with path.open("rb") as handle:
+        while block := handle.read(1 << 20):
+            found.update(block)
+    return found.hexdigest()[:16]
+
+
 def _changed_inputs(before: dict | None, now: dict[str, str]) -> str:
-    """The inputs that differ between a finished level and the study, by name; empty where none does."""
-    if not before:
-        return "not recorded"
+    """The inputs that differ between a finished level and the study, by name; empty where none does or none is recorded."""
+    before = before or {}
     changed = [key for key, value in now.items() if key in before and before[key] != value]
     return ", ".join(changed[:5]) + (f" and {len(changed) - 5} more" if len(changed) > 5 else "")
 
@@ -1954,9 +2027,10 @@ def run_mesh_convergence(cfg: Config, *, discharge: float, levels=None,
         except Exception:
             ks_channel = None
     if simulate is None:
+        inputs = inputs or study_inputs(cfg, discharge=float(discharge))
         simulate = make_telemac_simulator(
             cfg, discharge, base_dir=base_dir, runtime=runtime,
-            n_processors=n_processors, pinned_turbulence=pinned)
+            n_processors=n_processors, pinned_turbulence=pinned, inputs=inputs)
 
     reuse: dict[str, Path] = {}
     if base_dir.exists():

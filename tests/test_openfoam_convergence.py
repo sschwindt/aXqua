@@ -390,3 +390,18 @@ def test_a_level_says_how_much_water_the_reach_still_stored(tmp_path):
     assert ofc._balance(cfg, tmp_path) == (pytest.approx(0.1), 30.0)         # 2.0 enter, 1.7 leave, 0.1 through the top
     cfg.rigid_lid = True
     assert ofc._balance(cfg, tmp_path) == (None, None)
+
+
+def test_the_inputs_of_the_study_are_those_that_change_the_flow(tmp_path):
+    from axqua.config import load_config
+    from axqua.solvers.openfoam.convergence import study_inputs
+
+    case = tmp_path / "river.axq-case"
+    case.write_text("project: {name: river, crs_epsg: 25832}\nboundaries: {prescribed_flowrate: 50, prescribed_elevation: 400.0}\nopenfoam: {n_layers: 8}\n")
+    cfg = load_config(case)
+    before = study_inputs(cfg)
+    assert before["discharge"] == "50.0" and before["openfoam.n_layers"] == "8"
+    cfg.openfoam.n_processors, cfg.openfoam.end_time, cfg.openfoam.cell_size, cfg.openfoam.write_interval = 12, 777.0, 0.3, 5.0
+    assert study_inputs(cfg) == before
+    cfg.openfoam.n_layers = 12
+    assert {k for k, v in study_inputs(cfg, 60.0).items() if before[k] != v} == {"discharge", "openfoam.n_layers"}

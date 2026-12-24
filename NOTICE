@@ -38,6 +38,13 @@ v3.0, whose text is LICENSE.txt in the same folder. The installation of TELEMAC
 applies it to the sources it downloads; aXqua itself neither imports nor links any
 of it and runs the TELEMAC built from it as a separate program.
 
+axqua-sediment-v9.1.2.patch is a second, independent change to the same sources (the
+settling of suspended sediment in the finite volumes of TELEMAC-2D), under the same
+license. Its new lines are aXqua's own and are kept in
+axqua.solvers.telemac.gaia_coupling, which also inserts them into copies of the two
+routines of the user's own TELEMAC, in the folder of a case; those copies are under the
+GPL-3.0 as well.
+
 docs/img/active-layer.jpg
 -------------------------
 The illustration of the active layer in the documentation is taken unchanged from the

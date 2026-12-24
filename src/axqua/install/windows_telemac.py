@@ -28,7 +28,7 @@ import tarfile
 import urllib.request
 from pathlib import Path
 
-from axqua.install import TELEMAC_TAG
+from axqua.install import TELEMAC_TAG, telemac_source
 
 __all__ = ["BUILD", "BUILD_MPI", "METIS_URL", "MSMPI_FILES", "MSMPI_URL", "REPOSITORY", "SCRIPT", "SCRIPT_MPI", "TAG",
            "activation_hooks", "build_dir", "cmd_line", "compiler_env", "configure_argv", "environment_script",
@@ -36,7 +36,7 @@ __all__ = ["BUILD", "BUILD_MPI", "METIS_URL", "MSMPI_FILES", "MSMPI_URL", "REPOS
 
 #: Where the source code of TELEMAC is published, and the version this route builds (the
 #: route was tested with v9.1.1; v9.1.2 is its bugfix release, see :data:`axqua.install.TELEMAC_TAG`).
-REPOSITORY = "https://gitlab.pam-retd.fr/otm/telemac-mascaret.git"
+REPOSITORY = telemac_source.REPOSITORY
 TAG = TELEMAC_TAG
 #: The build configuration below ``builds``, and the environment script below ``configs``: sequential, and with MPI.
 BUILD = "win64-seq"
@@ -160,49 +160,28 @@ def _git(env: Path) -> str | None:
     return str(found) if found else shutil.which("git")
 
 
-def _complete(home: Path) -> bool:
-    return (home / "CMakeLists.txt").is_file() and (home / "sources").is_dir() and (home / "scripts").is_dir()
+_complete = telemac_source.complete
 
 
 def apply_patch(home: Path, env: Path, patch: Path) -> int:
-    """Apply aXqua's changes to TELEMAC (*patch*) to the sources in *home*.
+    """Apply aXqua's changes to TELEMAC (*patch*) to the sources in *home*, with the rule of :func:`axqua.install.telemac_source.apply_patch`."""
+    return telemac_source.apply_patch(_git(env), home, Path(patch), compiler_env(env))
 
-    The rule of the installer scripts' ``axqua_apply_patch``: changes found in the sources
-    already are kept, and a patch that does not fit leaves TELEMAC as released (with a
-    message), because TELEMAC builds and runs without it.
-    """
-    git = _git(env)
-    if git is None or not Path(patch).is_file():
-        print(f"aXqua's changes to TELEMAC were not applied: {'no Git' if git is None else patch} "
-              "is missing. TELEMAC is built as released.", flush=True)
-        return 0
-    base = [git, "-c", "core.autocrlf=false", "apply"]
 
-    def run(*args: str) -> subprocess.CompletedProcess:
-        return subprocess.run([*base, *args, str(patch)], cwd=home, env=compiler_env(env),
-                              capture_output=True, text=True)
-
-    if run("-R", "--check").returncode == 0:
-        print("aXqua's changes are in the sources of TELEMAC already.", flush=True)
-        return 0
-    if run("--check").returncode != 0:
-        print(f"aXqua's changes ({patch.name}) do not fit the sources in {home}; TELEMAC is built as "
-              "released, without them.", flush=True)
-        return 0
-    done = run("--whitespace=nowarn")
-    if done.returncode:
-        print(done.stderr, flush=True)
-        return done.returncode
-    print(f"aXqua's changes to TELEMAC applied: {patch.name}", flush=True)
+def _apply(home: Path, env: Path, patches) -> int:
+    for patch in patches:
+        code = apply_patch(home, env, patch)
+        if code:
+            return code
     return 0
 
 
-def source(home: Path, env: Path, tag: str, patch: Path | None = None) -> int:
+def source(home: Path, env: Path, tag: str, patches=()) -> int:
     """Download the source code into *home*, unless it is there already (an installation
-    continued), and apply aXqua's changes (*patch*) to it."""
+    continued), and apply aXqua's changes (*patches*, in their order) to it."""
     if _complete(home):
         print(f"The source code of TELEMAC is in {home} already and is kept.", flush=True)
-        return apply_patch(home, env, patch) if patch else 0
+        return _apply(home, env, patches)
     if home.exists():
         left = [p.name for p in home.iterdir()]
         if left and set(left) != {".git"}:
@@ -229,7 +208,7 @@ def source(home: Path, env: Path, tag: str, patch: Path | None = None) -> int:
         print("The download failed. When the server of TELEMAC does not answer (HTTP 502 or 504), start the "
               "installation again later; it continues from here.", flush=True)
         return code
-    return apply_patch(home, env, patch) if patch else 0
+    return _apply(home, env, patches)
 
 
 def _tool(env: Path, *names: str) -> Path:
@@ -556,7 +535,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--env", type=Path, help="the compiler environment")
     p.add_argument("--conda-base", type=Path, help=argparse.SUPPRESS)   # not used; a plan of aXqua 1.3.1 passes it
     p.add_argument("--tag", default=TAG)
-    p.add_argument("--patch", type=Path, help="source: aXqua's changes to TELEMAC, applied after the download")
+    p.add_argument("--patch", type=Path, action="append", default=[], help="source: aXqua's changes to TELEMAC, applied after the download")
     p.add_argument("--jobs", type=int, default=4)
     p.add_argument("--modules", choices=sorted(TARGETS), default="2d")
     p.add_argument("--mpi", action="store_true", help="the parallel build with MS-MPI")

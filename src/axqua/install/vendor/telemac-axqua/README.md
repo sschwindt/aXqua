@@ -10,4 +10,11 @@
 
 The header of the patch names the commits it was made from. `axqua install telemac` hands this file to the TELEMAC installer of the repository `Ecohydraulics/numerical-software-installers` (option `--fv-patch`), which carries the same file in its folder `telemac-axqua`; TELEMAC built in Windows itself applies it after the download of the sources. `--stock` installs TELEMAC as released.
 
-TELEMAC is free software under the GNU General Public License, version 3 (GPL-3.0); this patch is a change to TELEMAC and is distributed under the same license. aXqua neither imports nor links TELEMAC: it runs the programs built from it as separate programs.
+`axqua-sediment-v9.1.2.patch` is a change of its own, independent of the one above (either fits without the other, in any order) and of the installer scripts:
+
+- erosion and settling of GAIA's suspended classes in the finite volumes of TELEMAC-2D in implicit form (`INIT_TRAC`, new routine `AXQ_SETTLING_FV`): as released, a class that settles through more than the water depth in one time step makes the concentration negative and growing;
+- the bed receives what the water loses (`FV_BALANCE`).
+
+`axqua install telemac` applies it in a step of its own (`axqua.install.telemac_source`), before the scripts compile TELEMAC. It is written by `scripts/build_telemac_sediment_patch.py` from `axqua.solvers.telemac.gaia_coupling`, never by hand: aXqua inserts the same lines into the folder of a case whose TELEMAC was compiled without them.
+
+TELEMAC is free software under the GNU General Public License, version 3 (GPL-3.0); these patches are changes to TELEMAC and are distributed under the same license. aXqua neither imports nor links TELEMAC: it runs the programs built from it as separate programs.

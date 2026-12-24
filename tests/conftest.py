@@ -170,3 +170,9 @@ def _fresh_wsl_discovery(monkeypatch):
 
     monkeypatch.setattr(machine, "_WSL_FOUND", {})
     monkeypatch.setattr(machine, "_WSL_DISTROS", None)
+
+
+@pytest.fixture(autouse=True)
+def _telemac_from_nowhere(monkeypatch):
+    """No test downloads TELEMAC: a plan that is run without a repository of its own (``telemac_repository`` of test_install.py) fails at once."""
+    monkeypatch.setenv("TELEMAC_REPO", "/no/telemac/in/a/test")

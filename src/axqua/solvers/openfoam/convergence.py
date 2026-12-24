@@ -85,7 +85,8 @@ def _balance(cfg, folder: Path) -> tuple[float | None, float | None]:
 def make_openfoam_simulator(cfg, discharge: float | None, *, base_dir: Path,
                             seed: Any = None, n_processors: int | None = None,
                             check_cancelled=None, backend=None, plan_view=None,
-                            spacing: float | None = None):
+                            spacing: float | None = None,
+                            inputs: dict[str, str] | None = None):
     """A ``simulate(label, dx, dx, probes, quantities) -> LevelResult`` that builds the OpenFOAM case at the plan spacing *dx*, runs it, and samples the result seen from above at the probe points.
 
     *seed* is the 2D result every level starts from; *spacing* is the plan spacing the case asks for, against which the size scale of a level is given (read from the case when not given). *backend* replaces the OpenFOAM backend and *plan_view* the writer of the result seen from above, ``(cfg, folder) -> (path, summary)`` (both for tests).
@@ -129,10 +130,24 @@ def make_openfoam_simulator(cfg, discharge: float | None, *, base_dir: Path,
             mean_depth=mean_depth, mean_velocity=mean_velocity,
             storing=_balance(level, folder)[0],
             duration=float(getattr(level.openfoam, "end_time", 0.0) or 0.0) or None)
-        _write_level_json(folder, out, float(dx), float(dx))
+        _write_level_json(folder, out, float(dx), float(dx), inputs)
         return out
 
     return simulate
+
+
+#: What a finished mesh of the study was run with (:func:`axqua.convergence.study_inputs`). The size of the cells and the length of the run are compared by themselves, and where the programs lie and what a run writes changes no result.
+_INPUT_BLOCKS = ("openfoam", "boundaries", "geodata", "friction", "structures", "surfaces")
+_NO_INPUT = tuple(f"openfoam.{name}" for name in (
+    "bashrc", "environment", "gpu_bashrc", "gpu_environment", "device", "n_processors", "pre_run", "cell_size", "cell_size_factor", "end_time", "write_interval", "purge_write",
+    "hydrograph", "hydrograph_start", "hydrograph_end", "hydrograph_write_interval",
+    "temperature", "temperature_start", "temperature_end", "temperature_write_interval", "temperature_spinup"))
+
+
+def study_inputs(cfg, discharge: float | None = None) -> dict[str, str]:
+    from axqua.convergence import NOT_STEADY, study_inputs as inputs
+
+    return inputs(cfg, _INPUT_BLOCKS, NOT_STEADY + _NO_INPUT, discharge=float(discharge or cfg.boundaries.prescribed_flowrate or 0.0))
 
 
 def run_openfoam_mesh_convergence(cfg, *, seed: Any = None,
@@ -161,11 +176,12 @@ def run_openfoam_mesh_convergence(cfg, *, seed: Any = None,
             probes = study_points(cfg, state)
     levels = openfoam_levels(cfg, ratio=refinement_ratio, n_coarser=n_coarser,
                              n_finer=n_finer)
+    inputs = study_inputs(cfg, discharge)
     simulate = make_openfoam_simulator(cfg, discharge, base_dir=base_dir, seed=seed,
                                        n_processors=n_processors,
                                        check_cancelled=check_cancelled,
                                        backend=backend, plan_view=plan_view,
-                                       spacing=spacing)
+                                       spacing=spacing, inputs=inputs)
     log.info("OpenFOAM mesh convergence: %d levels, plan spacing %s m",
              len(levels), ", ".join(f"{dx:.3f}" for _, dx, _ in levels))
     report = run_mesh_convergence(
@@ -175,7 +191,7 @@ def run_openfoam_mesh_convergence(cfg, *, seed: Any = None,
         auto_extend=auto_extend, ask=ask, on_level=on_level, probes=probes,
         result_name=planview.RESULT_NAME, check_validity=False,
         run_length=("openfoam.end_time", getattr(cfg.openfoam, "end_time", None)),
-        balance=lambda folder: _balance(cfg, folder), check=check_cancelled)
+        balance=lambda folder: _balance(cfg, folder), check=check_cancelled, inputs=inputs)
     # A level taken over from an earlier study carries the scale its level.json stored, which before 2026-10-17 was relative to the first level simulated; the file is corrected too, so that the next resume reads the right one.
     for level in report.levels:
         scale = level.cell_size / spacing
