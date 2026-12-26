@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/_modules/axqua/config.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=c4cb232b"></script>
+      <script src="../../_static/documentation_options.js?v=1d24b1d9"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -114,6 +114,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../usage/case-setup.html#hydraulic-simulation">Hydraulic simulation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/case-setup.html#hydrology">Hydrology</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/case-setup.html#morphodynamic-simulation">Morphodynamic simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../usage/case-setup.html#ecohydraulics">Ecohydraulics</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../usage/preprocessing.html">Preprocessing</a><ul>
@@ -162,6 +163,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../usage/calibration-validation.html#bayesian-calibration-validation-setup">Bayesian calibration &amp; validation setup</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/calibration-validation.html#run-hydrobayescal">Run HydroBayesCal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../usage/calibration-validation.html#quality-analysis">Quality analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../usage/ecohydraulics.html">Ecohydraulics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../usage/ecohydraulics.html#series-of-discharges">Series of discharges</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../usage/ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../usage/ecohydraulics.html#stranding">Stranding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../usage/ecohydraulics.html#passage">Passage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../usage/ecohydraulics.html#restoration-measures">Restoration measures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../usage/ecohydraulics.html#files">Files</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../usage/postprocessing.html">Postprocessing</a><ul>
@@ -233,6 +243,14 @@
 <li class="toctree-l3"><a class="reference internal" href="../../workflows/catchment.html#a-river-through-the-catchment">A river through the catchment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../workflows/catchment.html#several-storms-wind-and-evaporation">Several storms, wind and evaporation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../workflows/catchment.html#design-storms-and-other-land-use">Design storms and other land use</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../workflows/ecohydraulics.html">V. Ecohydraulics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../workflows/ecohydraulics.html#the-model-and-its-discharges">The model and its discharges</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../workflows/ecohydraulics.html#habitat-of-fish">Habitat of fish</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../workflows/ecohydraulics.html#stranding-during-hydropeaking">Stranding during hydropeaking</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../workflows/ecohydraulics.html#the-way-upstream">The way upstream</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../workflows/ecohydraulics.html#restoration-measures">Restoration measures</a></li>
 </ul>
 </li>
 </ul>
@@ -2723,6 +2741,128 @@
 
 
 
+<div class="viewcode-block" id="Ecohydraulics">
+<a class="viewcode-back" href="../../code/configuration.html#axqua.config.Ecohydraulics">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Ecohydraulics</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Habitat, stranding and swimming routes of fish (:mod:`axqua.ecohydraulics`), evaluated on the results of the model at several discharges."""</span>
+
+    <span class="c1"># ---- habitat ----</span>
+    <span class="c1"># Lifestages to evaluate: species/lifestage (brown trout/adult), or a species for all of its lifestages.</span>
+    <span class="c1"># aXqua knows brown trout, grayling and nase; others come from fish_table.</span>
+    <span class="n">species</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="c1"># Own habitat values: a CSV table with the columns species, lifestage, quantity (depth,</span>
+    <span class="c1"># velocity or grain), value (m, m/s, mm) and suitability (0 to 1), or a Fish.xlsx of River Architect.</span>
+    <span class="n">fish_table</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># How the suitabilities of depth, velocity and grain are combined: geometric mean, product or minimum.</span>
+    <span class="n">combine</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"geometric mean"</span>
+    <span class="c1"># A place counts as suitable from this suitability on.</span>
+    <span class="n">threshold</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span>
+    <span class="c1"># Polygons that limit the evaluation, for example to the reach without the zones at the model boundaries.</span>
+    <span class="n">area</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># Polygons with the grain size of the bed (column Grain size (mm)); it decides for spawning.</span>
+    <span class="n">grain_zones</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># ---- discharges ----</span>
+    <span class="c1"># Discharges [m3/s] to simulate (job discharge-series), each until it is steady.</span>
+    <span class="n">discharges</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="c1"># Outflow water levels [m] at these discharges, in the same order, for a case that prescribes its</span>
+    <span class="c1"># level. Empty: the level of the case is shifted along the rating curve aXqua derives.</span>
+    <span class="n">outflow_levels</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="c1"># Low and high discharge [m3/s] of the natural flow regime, and of the present or planned one.</span>
+    <span class="n">reference_regime</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="n">present_regime</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="c1"># Table of date and daily discharge [m3/s], and the season of the lifestages (MM-DD).</span>
+    <span class="n">flow_record</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">season_start</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+    <span class="n">season_end</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+    <span class="c1"># ---- stranding ----</span>
+    <span class="c1"># Depth [m] the fish needs to leave a place. 0.06 m is what River Architect takes for salmon fry (0.2 ft).</span>
+    <span class="n">stranding_depth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.06</span>
+    <span class="c1"># Speed [m/s] it swims at most to leave it; faster water takes it along. 0.58 m/s is what Larrieu and</span>
+    <span class="c1"># Pasternack (2021) take for juvenile Chinook salmon (1.9 ft/s). 0: the flow is not considered.</span>
+    <span class="n">stranding_speed</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.58</span>
+    <span class="c1"># The falling rate is evaluated below this depth [m] (0.2 in the Swiss guideline, less for larvae).</span>
+    <span class="n">rate_depth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.20</span>
+    <span class="c1"># ---- swimming routes ----</span>
+    <span class="c1"># The fish that has to pass: brown trout, grayling, nase, barbel, chub, bream, huchen or pike.</span>
+    <span class="n">fish</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"brown trout"</span>
+    <span class="c1"># Its body length [m], and the percentage of the fish of this length that have to pass (50, 75 or 95).</span>
+    <span class="n">fish_length</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.30</span>
+    <span class="n">fish_share</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">75</span>
+    <span class="c1"># Depth [m] it needs to pass. Empty: 2.5 times its body height, at least 0.20 m.</span>
+    <span class="n">passage_depth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># Fish region whose limits of depth and velocity are compared: upper trout region,</span>
+    <span class="c1"># lower trout region, grayling region or barbel region.</span>
+    <span class="n">fish_region</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+    <span class="c1"># Two lines with a column Role (start, target). Empty: from the outflow to the inflow of the model.</span>
+    <span class="n">route_lines</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># ---- restoration ----</span>
+    <span class="c1"># The case whose river this one changes (axqua eco variant); the reports compare with it.</span>
+    <span class="n">variant_of</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># a list with one entry is easily written without its brackets, and several entries as one text</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"species"</span><span class="p">,</span> <span class="s2">"discharges"</span><span class="p">,</span> <span class="s2">"outflow_levels"</span><span class="p">,</span> <span class="s2">"reference_regime"</span><span class="p">,</span> <span class="s2">"present_regime"</span><span class="p">):</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+                <span class="c1"># with semicolons a comma is a decimal comma, as in the window Ecohydraulics</span>
+                <span class="n">parts</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">"[]"</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">";"</span> <span class="k">if</span> <span class="s2">";"</span> <span class="ow">in</span> <span class="n">value</span> <span class="k">else</span> <span class="s2">","</span><span class="p">)</span>
+                <span class="n">value</span> <span class="o">=</span> <span class="p">[</span><span class="n">part</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"species"</span> <span class="k">else</span> <span class="n">part</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">"."</span><span class="p">)</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">parts</span> <span class="k">if</span> <span class="n">part</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span>
+            <span class="k">elif</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">value</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">elif</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)):</span>
+                <span class="n">value</span> <span class="o">=</span> <span class="p">[</span><span class="n">value</span><span class="p">]</span>
+            <span class="nb">setattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">value</span><span class="p">]</span> <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"species"</span> <span class="k">else</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_number</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">value</span><span class="p">])</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_number</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ecohydraulics.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> is a list of numbers, for example [2, 5, 10], and </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2"> is none"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+
+<div class="viewcode-block" id="Ecohydraulics.validate">
+<a class="viewcode-back" href="../../code/configuration.html#axqua.config.Ecohydraulics.validate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># the names of fish and limits live in axqua.ecohydraulics.fish, which loads numpy anyway</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.ecohydraulics.fish</span><span class="w"> </span><span class="kn">import</span> <span class="n">REGIONS</span><span class="p">,</span> <span class="n">SWIMMERS</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.ecohydraulics.habitat</span><span class="w"> </span><span class="kn">import</span> <span class="n">COMBINATIONS</span>
+
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">known</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"combine"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">combine</span><span class="p">,</span> <span class="n">COMBINATIONS</span><span class="p">),</span> <span class="p">(</span><span class="s2">"fish"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">fish</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">SWIMMERS</span><span class="p">)),</span> <span class="p">(</span><span class="s2">"fish_region"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">fish_region</span><span class="p">,</span> <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="o">*</span><span class="n">REGIONS</span><span class="p">))):</span>
+            <span class="k">if</span> <span class="n">value</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">known</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ecohydraulics.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must be one of </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">k</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">known</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">k</span><span class="p">)</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fish_share</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">75</span><span class="p">,</span> <span class="mi">95</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ecohydraulics.fish_share is 50, 75 or 95 (percent of the fish), got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">fish_share</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.0</span> <span class="o">&lt;</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">threshold</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">1.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ecohydraulics.threshold is a suitability above 0 and up to 1, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">threshold</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.02</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fish_length</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">3.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ecohydraulics.fish_length is the body length in meters, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">fish_length</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"stranding_depth"</span><span class="p">,</span> <span class="s2">"rate_depth"</span><span class="p">,</span> <span class="s2">"passage_depth"</span><span class="p">):</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="mf">0.0</span> <span class="o">&lt;</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">2.0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ecohydraulics.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> is a depth in meters, got </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.0</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stranding_speed</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">10.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ecohydraulics.stranding_speed is a speed in m/s, or 0 to leave the flow out, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">stranding_speed</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="nb">float</span><span class="p">(</span><span class="n">q</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">0.0</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">discharges</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"ecohydraulics.discharges have to be larger than 0 m3/s"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">outflow_levels</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">outflow_levels</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">discharges</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ecohydraulics.outflow_levels names </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">outflow_levels</span><span class="p">)</span><span class="si">}</span><span class="s2"> levels for </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">discharges</span><span class="p">)</span><span class="si">}</span><span class="s2"> discharges"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"reference_regime"</span><span class="p">,</span> <span class="s2">"present_regime"</span><span class="p">):</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">values</span> <span class="ow">and</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">2</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="nb">float</span><span class="p">(</span><span class="n">q</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">0.0</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">values</span><span class="p">)):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ecohydraulics.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> is a low and a high discharge in m3/s, for example [3.5, 25]"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"season_start"</span><span class="p">,</span> <span class="s2">"season_end"</span><span class="p">):</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">value</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">re</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])"</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ecohydraulics.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> is a day of the year as MM-DD, for example 03-15, got </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"fish_table"</span><span class="p">,</span> <span class="s2">"area"</span><span class="p">,</span> <span class="s2">"grain_zones"</span><span class="p">,</span> <span class="s2">"flow_record"</span><span class="p">,</span> <span class="s2">"route_lines"</span><span class="p">):</span>
+            <span class="n">path</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+                <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ecohydraulics.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> not found: </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+</div>
+
+
+
 <div class="viewcode-block" id="DemOfDifference">
 <a class="viewcode-back" href="../../code/configuration.html#axqua.config.DemOfDifference">[docs]</a>
 <span class="nd">@dataclass</span>
@@ -3631,6 +3771,7 @@
     <span class="n">heat</span><span class="p">:</span> <span class="n">Heat</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">Heat</span><span class="p">)</span>
     <span class="c1"># layers of different temperature in a lake or a reservoir, in three dimensions (optional; off by default)</span>
     <span class="n">stratification</span><span class="p">:</span> <span class="n">Stratification</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">Stratification</span><span class="p">)</span>
+    <span class="n">ecohydraulics</span><span class="p">:</span> <span class="n">Ecohydraulics</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">Ecohydraulics</span><span class="p">)</span>
     <span class="c1"># rainfall-runoff over a catchment, the hydrology mode (optional; off by default)</span>
     <span class="n">hydrology</span><span class="p">:</span> <span class="n">Hydrology</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">Hydrology</span><span class="p">)</span>
     <span class="n">postproc</span><span class="p">:</span> <span class="n">PostProcessing</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">PostProcessing</span><span class="p">)</span>
@@ -3866,6 +4007,7 @@
             <span class="p">(</span><span class="s2">"heat"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_heat</span><span class="p">),</span>
             <span class="p">(</span><span class="s2">"stratification"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">stratification</span><span class="o">.</span><span class="n">validate</span><span class="p">),</span>
             <span class="p">(</span><span class="s2">"stratification"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_stratification</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"ecohydraulics"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ecohydraulics</span><span class="o">.</span><span class="n">validate</span><span class="p">),</span>
             <span class="p">(</span><span class="s2">"machine"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">postproc</span><span class="o">.</span><span class="n">environment</span><span class="o">.</span><span class="n">validate</span><span class="p">),</span>
             <span class="p">(</span><span class="s2">"postproc"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">postproc</span><span class="o">.</span><span class="n">validate</span><span class="p">),</span>
             <span class="p">(</span><span class="s2">"initialization"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">initialization</span><span class="o">.</span><span class="n">validate</span><span class="p">),</span>
@@ -4295,6 +4437,10 @@
     <span class="n">hydrology</span> <span class="o">=</span> <span class="n">_load_hydrology</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"hydrology"</span><span class="p">),</span> <span class="n">cfg_dir</span><span class="p">)</span>
     <span class="n">heat</span> <span class="o">=</span> <span class="n">_load_heat</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"heat"</span><span class="p">),</span> <span class="n">cfg_dir</span><span class="p">)</span>
     <span class="n">strat</span> <span class="o">=</span> <span class="n">_only_known</span><span class="p">(</span><span class="n">Stratification</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"stratification"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}))</span>
+    <span class="n">eco</span> <span class="o">=</span> <span class="n">_only_known</span><span class="p">(</span><span class="n">Ecohydraulics</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ecohydraulics"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}))</span>
+    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"fish_table"</span><span class="p">,</span> <span class="s2">"area"</span><span class="p">,</span> <span class="s2">"grain_zones"</span><span class="p">,</span> <span class="s2">"flow_record"</span><span class="p">,</span> <span class="s2">"route_lines"</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">eco</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">eco</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">_resolve</span><span class="p">(</span><span class="n">cfg_dir</span><span class="p">,</span> <span class="n">eco</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
     <span class="n">calib</span> <span class="o">=</span> <span class="n">Calibration</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"calibration"</span><span class="p">,</span> <span class="p">{})</span> <span class="ow">or</span> <span class="p">{},</span> <span class="n">cfg_dir</span><span class="p">)</span>
 
     <span class="c1"># OpenFOAM extension: absent block -&gt; defaults, and nothing consults them</span>
@@ -4374,6 +4520,7 @@
         <span class="n">hydrology</span><span class="o">=</span><span class="n">hydrology</span><span class="p">,</span>
         <span class="n">heat</span><span class="o">=</span><span class="n">heat</span><span class="p">,</span>
         <span class="n">stratification</span><span class="o">=</span><span class="n">Stratification</span><span class="p">(</span><span class="o">**</span><span class="n">strat</span><span class="p">),</span>
+        <span class="n">ecohydraulics</span><span class="o">=</span><span class="n">Ecohydraulics</span><span class="p">(</span><span class="o">**</span><span class="n">eco</span><span class="p">),</span>
         <span class="n">postproc</span><span class="o">=</span><span class="n">postproc</span><span class="p">,</span>
         <span class="n">openfoam_dir</span><span class="o">=</span><span class="n">openfoam_dir</span><span class="p">,</span>
         <span class="n">imported_from</span><span class="o">=</span><span class="n">imported_from</span><span class="p">,</span>

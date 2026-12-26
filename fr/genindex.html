@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/genindex.html" />
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=4c47cf29"></script>
+      <script src="_static/documentation_options.js?v=95a85ddb"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -115,6 +115,7 @@
 <li class="toctree-l3"><a class="reference internal" href="usage/case-setup.html#hydraulic-simulation">Simulation hydraulique</a></li>
 <li class="toctree-l3"><a class="reference internal" href="usage/case-setup.html#hydrology">Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="usage/case-setup.html#morphodynamic-simulation">Simulation morphodynamique</a></li>
+<li class="toctree-l3"><a class="reference internal" href="usage/case-setup.html#ecohydraulics">Écohydraulique</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="usage/preprocessing.html">Prétraitement</a><ul>
@@ -165,6 +166,15 @@
 <li class="toctree-l3"><a class="reference internal" href="usage/calibration-validation.html#quality-analysis">Analyse de la qualité</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="usage/ecohydraulics.html">Écohydraulique</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="usage/ecohydraulics.html#series-of-discharges">Série de débits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="usage/ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="usage/ecohydraulics.html#stranding">Échouage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="usage/ecohydraulics.html#passage">Franchissement</a></li>
+<li class="toctree-l3"><a class="reference internal" href="usage/ecohydraulics.html#restoration-measures">Mesures de restauration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="usage/ecohydraulics.html#files">Fichiers</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="usage/postprocessing.html">Post-traitement</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="usage/postprocessing.html#qgis-map-generation">Génération de cartes QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="usage/postprocessing.html#paraview">ParaView</a></li>
@@ -203,24 +213,24 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="workflows/index.html">Modèles de flux de travail</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="workflows/river.html">I. Simulations fluviales</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="workflows/river.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="workflows/river.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="workflows/river.html#steady-hydraulics">Hydraulique stationnaire</a></li>
-<li class="toctree-l3"><a class="reference internal" href="workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et crues</a></li>
 <li class="toctree-l3"><a class="reference internal" href="workflows/river.html#water-temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="workflows/river.html#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="workflows/structures.html">II. Simulations fluviales avec des ouvrages hydrauliques</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="workflows/structures.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="workflows/structures.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="workflows/structures.html#the-flow-of-the-reach-with-telemac">Le flux du tronçon avec TELEMAC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="workflows/structures.html#the-flow-at-the-structure-with-openfoam">Le débit à la structure avec OpenFOAM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="workflows/structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="workflows/structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et crues</a></li>
 <li class="toctree-l3"><a class="reference internal" href="workflows/structures.html#water-temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="workflows/structures.html#fine-sediment">Sédiments fins</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="workflows/reservoir.html">III. Simulations de réservoir et de lac</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="workflows/reservoir.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l2"><a class="reference internal" href="workflows/reservoir.html">III. Simulations de réservoirs et de lacs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="workflows/reservoir.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="workflows/reservoir.html#steady-flow-through-the-lake">Courroie à travers le lac</a></li>
 <li class="toctree-l3"><a class="reference internal" href="workflows/reservoir.html#floods-through-the-reservoir">Inondations dans le réservoir</a></li>
 <li class="toctree-l3"><a class="reference internal" href="workflows/reservoir.html#layers-of-different-temperature">Couches de température différente</a></li>
@@ -228,12 +238,20 @@
 <li class="toctree-l3"><a class="reference internal" href="workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Le débit à une prise ou un déversoir avec OpenFOAM</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="workflows/catchment.html">IV. Simulations agro-hydrologiques et de captage</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="workflows/catchment.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
-<li class="toctree-l3"><a class="reference internal" href="workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la tempête mesurée</a></li>
+<li class="toctree-l2"><a class="reference internal" href="workflows/catchment.html">IV. Simulations agro-hydrologiques et de bassins versants</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="workflows/catchment.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la pluie mesurée</a></li>
 <li class="toctree-l3"><a class="reference internal" href="workflows/catchment.html#a-river-through-the-catchment">Une rivière à travers le bassin versant</a></li>
-<li class="toctree-l3"><a class="reference internal" href="workflows/catchment.html#several-storms-wind-and-evaporation">Plusieurs tempêtes, vent et évaporation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="workflows/catchment.html#design-storms-and-other-land-use">Concevoir des tempêtes et autres utilisations des terres</a></li>
+<li class="toctree-l3"><a class="reference internal" href="workflows/catchment.html#several-storms-wind-and-evaporation">Plusieurs pluies, vent et évaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="workflows/catchment.html#design-storms-and-other-land-use">Concevoir des pluies et autres utilisations des terres</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="workflows/ecohydraulics.html">V. Écohydraulique</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="workflows/ecohydraulics.html#the-model-and-its-discharges">Le modèle et ses débits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="workflows/ecohydraulics.html#habitat-of-fish">Habitat des poissons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="workflows/ecohydraulics.html#stranding-during-hydropeaking">Échouage pendant les éclusées</a></li>
+<li class="toctree-l3"><a class="reference internal" href="workflows/ecohydraulics.html#the-way-upstream">Le chemin vers l’amont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="workflows/ecohydraulics.html#restoration-measures">Mesures de restauration</a></li>
 </ul>
 </li>
 </ul>
@@ -246,7 +264,7 @@
 <li class="toctree-l3"><a class="reference internal" href="automation/terminal-syntax.html#scripts-in-the-case-folder">Scripts dans le dossier cas</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="automation/batch-headless.html">Batch-processing (sans tête)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="automation/batch-headless.html">Batch-processing (sans fenêtre)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="automation/batch-headless.html#jobs">Tâches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="automation/batch-headless.html#monitor-and-control-jobs">Surveiller et contrôler les tâches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="automation/batch-headless.html#sequences-of-jobs">Séquences des tâches</a></li>
@@ -558,8 +576,12 @@
 </li>
       <li><a href="code/workflow.html#axqua.bayescal.archive_dictionary">archive_dictionary() (dans le module axqua.bayescal)</a>
 </li>
-      <li><a href="code/telemac.html#axqua.solvers.telemac.boundary.InternalSourceRegion.area">area (attribut axqua.solvers.telemac.boundary.InternalSourceRegion)</a>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.area">area (attribut axqua.config.Ecohydraulics)</a>
+
+      <ul>
+        <li><a href="code/telemac.html#axqua.solvers.telemac.boundary.InternalSourceRegion.area">(attribut axqua.solvers.telemac.boundary.InternalSourceRegion)</a>
 </li>
+      </ul></li>
       <li><a href="code/telemac.html#axqua.solvers.telemac.mesh_quality.QualityReport.area_jump_threshold">area_jump_threshold (attribut axqua.solvers.telemac.mesh_quality.QualityReport)</a>
 </li>
       <li><a href="code/core.html#axqua.core.structures.AREA_TYPES">AREA_TYPES (dans le module axqua.core.structures)</a>
@@ -1791,11 +1813,17 @@
         <li><a href="code/core.html#axqua.core.geodata.ZoneRoughness.calibrate">(attribut axqua.core.geodata.ZoneRoughness)</a>
 </li>
       </ul></li>
+      <li><a href="code/telemac.html#axqua.solvers.telemac.unsteady.CALIBRATED">CALIBRATED (dans le module axqua.solvers.telemac.unsteady)</a>
+</li>
       <li><a href="code/workflow.html#axqua.validation.calibrated_from">calibrated_from() (dans le module axqua.validation)</a>
 </li>
       <li><a href="code/jobs.html#axqua.jobs.model.UnsteadyOptions.calibrated_heat">calibrated_heat (attribut axqua.jobs.model.UnsteadyOptions)</a>
 </li>
       <li><a href="code/workflow.html#axqua.validation.calibrated_parameters">calibrated_parameters() (dans le module axqua.validation)</a>
+</li>
+      <li><a href="code/jobs.html#axqua.jobs.model.UnsteadyOptions.calibrated_values">calibrated_values (attribut axqua.jobs.model.UnsteadyOptions)</a>
+</li>
+      <li><a href="code/telemac.html#axqua.solvers.telemac.unsteady.calibrated_values">calibrated_values() (dans le module axqua.solvers.telemac.unsteady)</a>
 </li>
       <li><a href="code/configuration.html#axqua.config.Hydrology.calibrated_with">calibrated_with (attribut axqua.config.Hydrology)</a>
 </li>
@@ -2113,10 +2141,10 @@
       </ul></li>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.runtime.OpenFoamRuntime.check_mesh">check_mesh() (méthode axqua.solvers.openfoam.runtime.OpenFoamRuntime)</a>
 </li>
-      <li><a href="code/workflow.html#axqua.calibration.check_run_budget">check_run_budget() (dans le module axqua.calibration)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="code/workflow.html#axqua.calibration.check_run_budget">check_run_budget() (dans le module axqua.calibration)</a>
+</li>
       <li><a href="code/telemac.html#axqua.solvers.telemac.unsteady.check_steady_result">check_steady_result() (dans le module axqua.solvers.telemac.unsteady)</a>
 </li>
       <li><a href="code/jobs.html#axqua.jobs.model.check_transition">check_transition() (dans le module axqua.jobs.model)</a>
@@ -2230,6 +2258,8 @@
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.mesh.OpenFoamMesh.column_wse">column_wse (attribut axqua.solvers.openfoam.mesh.OpenFoamMesh)</a>
 </li>
       <li><a href="code/workflow.html#axqua.model_column.columns_from_openfoam_mesh">columns_from_openfoam_mesh() (dans le module axqua.model_column)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.combine">combine (attribut axqua.config.Ecohydraulics)</a>
 </li>
       <li><a href="code/configuration.html#axqua.core.environment.SolverEnvironment.command">command() (méthode axqua.core.environment.SolverEnvironment)</a>
 </li>
@@ -2647,10 +2677,10 @@
         <li><a href="code/jobs.html#axqua.jobs.model.OpenFoamUnsteadyRunOptions.device">(attribut axqua.jobs.model.OpenFoamUnsteadyRunOptions)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.runtime.device_of">device_of() (dans le module axqua.solvers.openfoam.runtime)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="code/configuration.html#axqua.config.DEVICES">DEVICES (dans le module axqua.config)</a>
 </li>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.case.OpenFoamArtifacts.dict_files">dict_files (attribut axqua.solvers.openfoam.case.OpenFoamArtifacts)</a>
@@ -2699,11 +2729,21 @@
 </li>
       <li><a href="code/core.html#axqua.core.boundaries.discharge_outlets">discharge_outlets() (dans le module axqua.core.boundaries)</a>
 </li>
+      <li><a href="code/jobs.html#axqua.jobs.model.JobKind.DISCHARGE_SERIES">DISCHARGE_SERIES (attribut axqua.jobs.model.JobKind)</a>
+</li>
       <li><a href="code/telemac.html#axqua.solvers.telemac.boundary.discharge_takers">discharge_takers() (dans le module axqua.solvers.telemac.boundary)</a>
 </li>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.temperature.DISCHARGE_TOLERANCE">DISCHARGE_TOLERANCE (dans le module axqua.solvers.openfoam.temperature)</a>
 </li>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.report.DischargeHistory">DischargeHistory (classe dans axqua.solvers.openfoam.report)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.discharges">discharges (attribut axqua.config.Ecohydraulics)</a>
+
+      <ul>
+        <li><a href="code/jobs.html#axqua.jobs.model.DischargeSeriesOptions.discharges">(attribut axqua.jobs.model.DischargeSeriesOptions)</a>
+</li>
+      </ul></li>
+      <li><a href="code/jobs.html#axqua.jobs.model.DischargeSeriesOptions">DischargeSeriesOptions (classe dans axqua.jobs.model)</a>
 </li>
       <li><a href="code/core.html#axqua.core.registry.discover">discover() (dans le module axqua.core.registry)</a>
 </li>
@@ -2842,6 +2882,10 @@
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="code/workflow.html#axqua.progress.ProgressBar.echo">echo() (méthode axqua.progress.ProgressBar)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.Config.ecohydraulics">ecohydraulics (attribut axqua.config.Config)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics">Ecohydraulics (classe dans axqua.config)</a>
 </li>
       <li><a href="code/telemac.html#axqua.solvers.telemac.steering.eddy_viscosity_estimate">eddy_viscosity_estimate() (dans le module axqua.solvers.telemac.steering)</a>
 </li>
@@ -3271,6 +3315,16 @@
 </li>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.mesh.OpenFoamMesh.first_layer_height">first_layer_height (propriété axqua.solvers.openfoam.mesh.OpenFoamMesh)</a>
 </li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.fish">fish (attribut axqua.config.Ecohydraulics)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.fish_length">fish_length (attribut axqua.config.Ecohydraulics)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.fish_region">fish_region (attribut axqua.config.Ecohydraulics)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.fish_share">fish_share (attribut axqua.config.Ecohydraulics)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.fish_table">fish_table (attribut axqua.config.Ecohydraulics)</a>
+</li>
       <li><a href="code/telemac.html#axqua.solvers.telemac.steering.fit_columns">fit_columns() (dans le module axqua.solvers.telemac.steering)</a>
 </li>
       <li><a href="code/telemac.html#axqua.solvers.telemac.steering.fit_line">fit_line() (dans le module axqua.solvers.telemac.steering)</a>
@@ -3293,18 +3347,20 @@
 </li>
       <li><a href="code/jobs.html#axqua.jobs.model.CalibrationProgress.flow_index">flow_index (attribut axqua.jobs.model.CalibrationProgress)</a>
 </li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.flow_record">flow_record (attribut axqua.config.Ecohydraulics)</a>
+</li>
       <li><a href="code/telemac.html#axqua.solvers.telemac.steering.flow_scale">flow_scale() (dans le module axqua.solvers.telemac.steering)</a>
 </li>
       <li><a href="code/workflow.html#axqua.validation.ValidationSetup.flowrate">flowrate (attribut axqua.validation.ValidationSetup)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="code/workflow.html#axqua.validation.ValidationSetup.flowrates">flowrates (attribut axqua.validation.ValidationSetup)</a>
 </li>
       <li><a href="code/jobs.html#axqua.jobs.model.MultiflowCalibrationOptions.flows">flows (attribut axqua.jobs.model.MultiflowCalibrationOptions)</a>
 </li>
       <li><a href="code/telemac.html#axqua.solvers.telemac.steering.FlowScale">FlowScale (classe dans axqua.solvers.telemac.steering)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="code/workflow.html#axqua.bayescal.FlowSpec">FlowSpec (classe dans axqua.bayescal)</a>
 </li>
       <li><a href="code/workflow.html#axqua.convergence.LevelResult.fluctuation">fluctuation (attribut axqua.convergence.LevelResult)</a>
@@ -3581,10 +3637,10 @@
 </li>
       <li><a href="code/install.html#axqua.install.recipes.Options.gpu">gpu (attribut axqua.install.recipes.Options)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="code/install.html#axqua.install.recipes.Options.gpu_arch">gpu_arch (attribut axqua.install.recipes.Options)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="code/configuration.html#axqua.config.OpenFoam.gpu_bashrc">gpu_bashrc (attribut axqua.config.OpenFoam)</a>
 </li>
       <li><a href="code/configuration.html#axqua.config.OpenFoam.gpu_environment">gpu_environment (attribut axqua.config.OpenFoam)</a>
@@ -3616,6 +3672,8 @@
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.sediment.GRAIN_DENSITY">GRAIN_DENSITY (dans le module axqua.solvers.openfoam.sediment)</a>
 </li>
       <li><a href="code/configuration.html#axqua.config.FineSediment.grain_size">grain_size (attribut axqua.config.FineSediment)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.grain_zones">grain_zones (attribut axqua.config.Ecohydraulics)</a>
 </li>
       <li><a href="code/configuration.html#axqua.config.Hydrodynamics.graphic_printout_period">graphic_printout_period (attribut axqua.config.Hydrodynamics)</a>
 </li>
@@ -5495,6 +5553,8 @@
       <li><a href="code/jobs.html#axqua.jobs.model.CalibrationOptions.ncsize">ncsize (attribut axqua.jobs.model.CalibrationOptions)</a>
 
       <ul>
+        <li><a href="code/jobs.html#axqua.jobs.model.DischargeSeriesOptions.ncsize">(attribut axqua.jobs.model.DischargeSeriesOptions)</a>
+</li>
         <li><a href="code/jobs.html#axqua.jobs.model.HydrologyOptions.ncsize">(attribut axqua.jobs.model.HydrologyOptions)</a>
 </li>
         <li><a href="code/jobs.html#axqua.jobs.model.MeshConvergenceOptions.ncsize">(attribut axqua.jobs.model.MeshConvergenceOptions)</a>
@@ -5738,10 +5798,10 @@
 </li>
       <li><a href="code/install.html#axqua.install.recipes.Step.optional">optional (attribut axqua.install.recipes.Step)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="code/install.html#axqua.install.recipes.Plan.optional_outputs">optional_outputs (attribut axqua.install.recipes.Plan)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="code/install.html#axqua.install.recipes.Plan.options">options (attribut axqua.install.recipes.Plan)</a>
 
       <ul>
@@ -5784,6 +5844,10 @@
         <li><a href="code/configuration.html#axqua.config.Config.outflow_condition">(propriété axqua.config.Config)</a>
 </li>
       </ul></li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.outflow_levels">outflow_levels (attribut axqua.config.Ecohydraulics)</a>
+</li>
+      <li><a href="code/workflow.html#axqua.hydraulics.outflow_levels">outflow_levels() (dans le module axqua.hydraulics)</a>
+</li>
       <li><a href="code/workflow.html#axqua.rating.outflow_lines">outflow_lines() (dans le module axqua.rating)</a>
 </li>
       <li><a href="code/configuration.html#axqua.config.Calibration.outflow_offset">outflow_offset (attribut axqua.config.Calibration)</a>
@@ -5925,6 +5989,8 @@
 </li>
       </ul></li>
       <li><a href="code/workflow.html#axqua.calibration.pass_ceiling">pass_ceiling() (dans le module axqua.calibration)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.passage_depth">passage_depth (attribut axqua.config.Ecohydraulics)</a>
 </li>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.polymesh.Patch">Patch (classe dans axqua.solvers.openfoam.polymesh)</a>
 </li>
@@ -6184,6 +6250,8 @@
       </ul></li>
       <li><a href="code/configuration.html#axqua.config.Morphodynamics.prescribed_solid_discharges">prescribed_solid_discharges (attribut axqua.config.Morphodynamics)</a>
 </li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.present_regime">present_regime (attribut axqua.config.Ecohydraulics)</a>
+</li>
       <li><a href="code/configuration.html#axqua.config.OpenFoam.pressure_correctors">pressure_correctors (attribut axqua.config.OpenFoam)</a>
 </li>
       <li><a href="code/install.html#axqua.install.host.Host.pretty">pretty (attribut axqua.install.host.Host)</a>
@@ -6349,6 +6417,8 @@
       <li><a href="code/telemac.html#axqua.solvers.telemac.pipeline.Artifacts.rasters">rasters (attribut axqua.solvers.telemac.pipeline.Artifacts)</a>
 </li>
       <li><a href="code/telemac.html#axqua.solvers.telemac.flux_convergence.FluxConvergence.rate_csv">rate_csv (attribut axqua.solvers.telemac.flux_convergence.FluxConvergence)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.rate_depth">rate_depth (attribut axqua.config.Ecohydraulics)</a>
 </li>
       <li><a href="code/telemac.html#axqua.solvers.telemac.flux_convergence.FluxConvergence.rate_plot">rate_plot (attribut axqua.solvers.telemac.flux_convergence.FluxConvergence)</a>
 </li>
@@ -6522,6 +6592,8 @@
 </li>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.fields.reference_level">reference_level() (dans le module axqua.solvers.openfoam.fields)</a>
 </li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.reference_regime">reference_regime (attribut axqua.config.Ecohydraulics)</a>
+</li>
       <li><a href="code/workflow.html#axqua.labdata.reference_table">reference_table() (dans le module axqua.labdata)</a>
 </li>
       <li><a href="code/jobs.html#axqua.jobs.model.MeshConvergenceOptions.refinement_ratio">refinement_ratio (attribut axqua.jobs.model.MeshConvergenceOptions)</a>
@@ -6656,10 +6728,10 @@
 </li>
       <li><a href="code/jobs.html#axqua.jobs.logs.require_free_space">require_free_space() (dans le module axqua.jobs.logs)</a>
 </li>
-      <li><a href="code/workflow.html#axqua.hbc.require_hbc">require_hbc() (dans le module axqua.hbc)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="code/workflow.html#axqua.hbc.require_hbc">require_hbc() (dans le module axqua.hbc)</a>
+</li>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.calibration.require_multiflow_driver">require_multiflow_driver() (dans le module axqua.solvers.openfoam.calibration)</a>
 </li>
       <li><a href="code/configuration.html#axqua.core.schema_meta.REQUIRED">REQUIRED (dans le module axqua.core.schema_meta)</a>
@@ -6859,6 +6931,8 @@
       <li><a href="code/core.html#axqua.core.geodata.Dataset.roughness_zones">roughness_zones() (méthode axqua.core.geodata.Dataset)</a>
 </li>
       <li><a href="code/configuration.html#axqua.config.Surfaces.roughness_zones_name">roughness_zones_name (attribut axqua.config.Surfaces)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.route_lines">route_lines (attribut axqua.config.Ecohydraulics)</a>
 </li>
       <li><a href="code/core.html#axqua.core.capabilities.CapabilityState.row">row() (méthode axqua.core.capabilities.CapabilityState)</a>
 </li>
@@ -7073,6 +7147,10 @@
       <li><a href="code/configuration.html#axqua.core.profile.AxquaProfile.script">script() (méthode axqua.core.profile.AxquaProfile)</a>
 </li>
       <li><a href="code/configuration.html#axqua.config.Hydrology.sealed_surfaces">sealed_surfaces (attribut axqua.config.Hydrology)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.season_end">season_end (attribut axqua.config.Ecohydraulics)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.season_start">season_start (attribut axqua.config.Ecohydraulics)</a>
 </li>
       <li><a href="code/configuration.html#axqua.config.Morphodynamics.secondary_currents">secondary_currents (attribut axqua.config.Morphodynamics)</a>
 </li>
@@ -7418,6 +7496,8 @@
         <li><a href="code/jobs.html#axqua.jobs.paths.JobDir.spec">(propriété axqua.jobs.paths.JobDir)</a>
 </li>
       </ul></li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.species">species (attribut axqua.config.Ecohydraulics)</a>
+</li>
       <li><a href="code/telemac.html#axqua.solvers.telemac.steering.spill_elevations">spill_elevations() (dans le module axqua.solvers.telemac.steering)</a>
 </li>
       <li><a href="code/core.html#axqua.core.structures.Structure.spine">spine (attribut axqua.core.structures.Structure)</a>
@@ -7589,6 +7669,10 @@
       <li><a href="code/workflow.html#axqua.convergence.LevelResult.storing">storing (attribut axqua.convergence.LevelResult)</a>
 </li>
       <li><a href="code/workflow.html#axqua.convergence.storing_share">storing_share() (dans le module axqua.convergence)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.stranding_depth">stranding_depth (attribut axqua.config.Ecohydraulics)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.stranding_speed">stranding_speed (attribut axqua.config.Ecohydraulics)</a>
 </li>
       <li><a href="code/configuration.html#axqua.config.Config.stratification">stratification (attribut axqua.config.Config)</a>
 </li>
@@ -7867,6 +7951,8 @@
       <li><a href="code/telemac.html#axqua.solvers.telemac.threed.THREE_D_DIR">THREE_D_DIR (dans le module axqua.solvers.telemac.threed)</a>
 </li>
       <li><a href="code/telemac.html#axqua.solvers.telemac.threed.ThreeDSetup">ThreeDSetup (classe dans axqua.solvers.telemac.threed)</a>
+</li>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.threshold">threshold (attribut axqua.config.Ecohydraulics)</a>
 </li>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.hotstart.State2D.time">time (attribut axqua.solvers.openfoam.hotstart.State2D)</a>
 
@@ -8177,6 +8263,8 @@
 </li>
         <li><a href="code/configuration.html#axqua.config.Drying.validate">(méthode axqua.config.Drying)</a>
 </li>
+        <li><a href="code/configuration.html#axqua.config.Ecohydraulics.validate">(méthode axqua.config.Ecohydraulics)</a>
+</li>
         <li><a href="code/configuration.html#axqua.config.Environment.validate">(méthode axqua.config.Environment)</a>
 </li>
         <li><a href="code/configuration.html#axqua.config.FineSediment.validate">(méthode axqua.config.FineSediment)</a>
@@ -8264,10 +8352,12 @@
 </li>
       <li><a href="code/jobs.html#axqua.jobs.model.Steady3DOptions.variant">variant (attribut axqua.jobs.model.Steady3DOptions)</a>
 </li>
-      <li><a href="code/workflow.html#axqua.hydraulics.Inflow.varies">varies (propriété axqua.hydraulics.Inflow)</a>
+      <li><a href="code/configuration.html#axqua.config.Ecohydraulics.variant_of">variant_of (attribut axqua.config.Ecohydraulics)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="code/workflow.html#axqua.hydraulics.Inflow.varies">varies (propriété axqua.hydraulics.Inflow)</a>
+</li>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.sediment.BedGeometry.vector">vector (attribut axqua.solvers.openfoam.sediment.BedGeometry)</a>
 </li>
       <li><a href="code/postprocessing.html#axqua.postproc.dataset.Dataset.vector_fields">vector_fields (attribut axqua.postproc.dataset.Dataset)</a>
@@ -8515,6 +8605,8 @@
       <li><a href="code/workflow.html#axqua.bayescal.with_every_target">with_every_target() (dans le module axqua.bayescal)</a>
 </li>
       <li><a href="code/openfoam.html#axqua.solvers.openfoam.part.with_own_boundaries">with_own_boundaries() (dans le module axqua.solvers.openfoam.part)</a>
+</li>
+      <li><a href="code/workflow.html#axqua.validation.with_parameters">with_parameters() (dans le module axqua.validation)</a>
 </li>
       <li><a href="code/jobs.html#axqua.jobs.model.Resources.working_root">working_root (attribut axqua.jobs.model.Resources)</a>
 

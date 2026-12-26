@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/_modules/axqua/solvers/telemac/backend.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=c4cb232b"></script>
+      <script src="../../../../_static/documentation_options.js?v=1d24b1d9"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -114,6 +114,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/case-setup.html#hydraulic-simulation">Hydraulic simulation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/case-setup.html#hydrology">Hydrology</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/case-setup.html#morphodynamic-simulation">Morphodynamic simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/case-setup.html#ecohydraulics">Ecohydraulics</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../usage/preprocessing.html">Preprocessing</a><ul>
@@ -162,6 +163,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/calibration-validation.html#bayesian-calibration-validation-setup">Bayesian calibration &amp; validation setup</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/calibration-validation.html#run-hydrobayescal">Run HydroBayesCal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/calibration-validation.html#quality-analysis">Quality analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../usage/ecohydraulics.html">Ecohydraulics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/ecohydraulics.html#series-of-discharges">Series of discharges</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/ecohydraulics.html#stranding">Stranding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/ecohydraulics.html#passage">Passage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/ecohydraulics.html#restoration-measures">Restoration measures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/ecohydraulics.html#files">Files</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../usage/postprocessing.html">Postprocessing</a><ul>
@@ -233,6 +243,14 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#a-river-through-the-catchment">A river through the catchment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#several-storms-wind-and-evaporation">Several storms, wind and evaporation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#design-storms-and-other-land-use">Design storms and other land use</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/ecohydraulics.html">V. Ecohydraulics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/ecohydraulics.html#the-model-and-its-discharges">The model and its discharges</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/ecohydraulics.html#habitat-of-fish">Habitat of fish</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/ecohydraulics.html#stranding-during-hydropeaking">Stranding during hydropeaking</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/ecohydraulics.html#the-way-upstream">The way upstream</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/ecohydraulics.html#restoration-measures">Restoration measures</a></li>
 </ul>
 </li>
 </ul>
@@ -693,10 +711,15 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_run_unsteady</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">mode_3d</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
                       <span class="n">control_sections</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">ncsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-                      <span class="n">run</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">calibrated_heat</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="o">**</span><span class="n">_ignored</span><span class="p">):</span>
+                      <span class="n">run</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">calibrated_heat</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+                      <span class="n">calibrated_values</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="o">**</span><span class="n">_ignored</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""The hydrograph run. In 2D the case is written first, from the case file as it is now, so the run continues from the steady result and a changed hydrograph needs no new mesh; the 3D case is the one of the build-3d job. With *run* false the 2D case is written and not started."""</span>
         <span class="k">if</span> <span class="n">mode_3d</span><span class="p">:</span>
             <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac.threed</span><span class="w"> </span><span class="kn">import</span> <span class="n">UNSTEADY3D_CAS</span><span class="p">,</span> <span class="n">three_d_case</span>
+
+            <span class="k">if</span> <span class="n">calibrated_values</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">ConfigError</span><span class="p">(</span><span class="s2">"the 3D simulation of a hydrograph with the calibrated values of the 2D model is not yet available"</span><span class="p">,</span>
+                                         <span class="n">subject</span><span class="o">=</span><span class="s2">"options.calibrated_values"</span><span class="p">,</span> <span class="n">remedy</span><span class="o">=</span><span class="s2">"Leave the option out, or run the hydrograph in 2D."</span><span class="p">)</span>
 
             <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">stratification</span><span class="o">.</span><span class="n">enabled</span><span class="p">:</span>
                 <span class="c1"># written here as in 2D, so that a changed weather or inflow table needs no other job</span>
@@ -724,6 +747,7 @@
                 <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate_layers</span><span class="p">(</span><span class="n">c3</span><span class="p">,</span> <span class="n">UNSTEADY3D_CAS</span><span class="p">,</span> <span class="n">ctx</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">proc</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">axqua</span><span class="w"> </span><span class="kn">import</span> <span class="n">bayescal</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac</span><span class="w"> </span><span class="kn">import</span> <span class="n">discharge_series</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac.unsteady</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_unsteady_case</span>
 
         <span class="c1"># before the case is written, or the files of an interrupted calibration would be</span>
@@ -736,7 +760,7 @@
 
             <span class="n">heat_calibration</span><span class="o">.</span><span class="n">use_calibrated</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">setup</span> <span class="o">=</span> <span class="n">build_unsteady_case</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">control_sections</span><span class="o">=</span><span class="n">control_sections</span><span class="p">)</span>
+            <span class="n">setup</span> <span class="o">=</span> <span class="n">build_unsteady_case</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">control_sections</span><span class="o">=</span><span class="n">control_sections</span><span class="p">,</span> <span class="n">parameters</span><span class="o">=</span><span class="n">discharge_series</span><span class="o">.</span><span class="n">_parameters</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span> <span class="k">if</span> <span class="n">calibrated_values</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>                <span class="c1"># no hydrograph, or a constant one</span>
             <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">ConfigError</span><span class="p">(</span>
                 <span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">),</span> <span class="n">subject</span><span class="o">=</span><span class="s2">"boundaries.inflow"</span><span class="p">,</span>
@@ -875,6 +899,8 @@
         <span class="n">_refuse_in_hydrology_mode</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">capability</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">capability</span> <span class="ow">is</span> <span class="n">Capability</span><span class="o">.</span><span class="n">MESH_CONVERGENCE</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mesh_convergence</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="o">=</span><span class="n">ctx</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">capability</span> <span class="ow">is</span> <span class="n">Capability</span><span class="o">.</span><span class="n">STEADY2D</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_discharge_series</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="o">=</span><span class="n">ctx</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">capability</span> <span class="ow">is</span> <span class="n">Capability</span><span class="o">.</span><span class="n">VERTICAL_CONVERGENCE</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_vertical_convergence</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="o">=</span><span class="n">ctx</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">capability</span> <span class="ow">is</span> <span class="n">Capability</span><span class="o">.</span><span class="n">CALIBRATION</span><span class="p">:</span>
@@ -918,6 +944,20 @@
                          <span class="n">converged</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">report</span><span class="p">,</span> <span class="s2">"converged"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)))</span>
         <span class="n">_write_study_report</span><span class="p">(</span><span class="n">report</span><span class="p">,</span> <span class="n">base</span><span class="p">,</span> <span class="s2">"mesh-convergence"</span><span class="p">,</span> <span class="n">ctx</span><span class="p">,</span> <span class="n">readme</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">report</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_discharge_series</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">discharges</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">ncsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Steady runs at the discharges of the ecohydraulics (:mod:`axqua.solvers.telemac.discharge_series`), in the model folder under names of their own."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac</span><span class="w"> </span><span class="kn">import</span> <span class="n">discharge_series</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">launch</span><span class="p">(</span><span class="n">cas</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_launch</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="o">=</span><span class="n">ctx</span><span class="p">,</span> <span class="n">cas_file</span><span class="o">=</span><span class="n">cas</span><span class="p">,</span> <span class="n">ncsize</span><span class="o">=</span><span class="n">ncsize</span><span class="p">,</span> <span class="n">solver</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">cas</span><span class="p">)</span><span class="o">.</span><span class="n">stem</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">)</span>
+
+        <span class="n">runs</span> <span class="o">=</span> <span class="n">discharge_series</span><span class="o">.</span><span class="n">run_series</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">launch</span><span class="p">,</span> <span class="n">discharges</span><span class="o">=</span><span class="n">discharges</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="n">ctx</span><span class="o">.</span><span class="n">progress</span> <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">:</span>
+                <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Flow at </span><span class="si">{</span><span class="n">run</span><span class="o">.</span><span class="n">discharge</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> m3/s"</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">model_path</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">result</span><span class="p">),</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"mesh"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">STYLE_DEPTH</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"WATER DEPTH"</span><span class="p">)</span>
+            <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="s2">"Series of discharges"</span><span class="p">,</span> <span class="n">discharge_series</span><span class="o">.</span><span class="n">record_path</span><span class="p">(</span><span class="n">cfg</span><span class="p">),</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"file"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">runs</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_catchment_convergence</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""The mesh study of a case in the hydrology mode: the hydrology run on every mesh, compared on the runoff through the outflow lines and the highest depth on the runoff paths (:mod:`axqua.hydrology.convergence`)."""</span>

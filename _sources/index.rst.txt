@@ -19,6 +19,7 @@ Building a numerical model by hand involves many steps in which input files can 
 #. **Morphodynamic simulations** add sediment transport and bed elevation change (:doc:`usage/morphodynamic-simulations`).
 #. **Hydrology** computes the runoff of rain over a catchment or a field with TELEMAC, with Green-Ampt infiltration, wind and evaporation (:doc:`usage/hydrology-simulations`).
 #. **Calibration and validation** adjust uncertain model parameters to field measurements with a surrogate-assisted Bayesian method (Oladyshkin et al. 2020) and report the remaining uncertainty (:doc:`usage/calibration-validation`) based on the `hydroBayesCal <https://hydrobayescal.readthedocs.io>`_ project.
+#. **Ecohydraulics** evaluates the habitat of fish, the risk that they strand during hydropeaking, their way upstream, and restoration measures (:doc:`usage/ecohydraulics`).
 #. **Postprocessing** turns results into maps and figures (:doc:`usage/postprocessing`) via QGIS, `ParaView <https://www.paraview.org/>`_, and `Visit DAV <https://visit-dav.github.io/visit-website/index.html>`_.
 
 The :doc:`workflow templates <workflows/index>` lead through these steps for a given kind of water body.

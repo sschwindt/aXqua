@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/_modules/axqua/solvers/telemac/threed.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=c4cb232b"></script>
+      <script src="../../../../_static/documentation_options.js?v=1d24b1d9"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -114,6 +114,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/case-setup.html#hydraulic-simulation">Hydraulic simulation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/case-setup.html#hydrology">Hydrology</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/case-setup.html#morphodynamic-simulation">Morphodynamic simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/case-setup.html#ecohydraulics">Ecohydraulics</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../usage/preprocessing.html">Preprocessing</a><ul>
@@ -162,6 +163,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/calibration-validation.html#bayesian-calibration-validation-setup">Bayesian calibration &amp; validation setup</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/calibration-validation.html#run-hydrobayescal">Run HydroBayesCal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../usage/calibration-validation.html#quality-analysis">Quality analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../usage/ecohydraulics.html">Ecohydraulics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/ecohydraulics.html#series-of-discharges">Series of discharges</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/ecohydraulics.html#stranding">Stranding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/ecohydraulics.html#passage">Passage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/ecohydraulics.html#restoration-measures">Restoration measures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../usage/ecohydraulics.html#files">Files</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../usage/postprocessing.html">Postprocessing</a><ul>
@@ -233,6 +243,14 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#a-river-through-the-catchment">A river through the catchment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#several-storms-wind-and-evaporation">Several storms, wind and evaporation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#design-storms-and-other-land-use">Design storms and other land use</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/ecohydraulics.html">V. Ecohydraulics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/ecohydraulics.html#the-model-and-its-discharges">The model and its discharges</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/ecohydraulics.html#habitat-of-fish">Habitat of fish</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/ecohydraulics.html#stranding-during-hydropeaking">Stranding during hydropeaking</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/ecohydraulics.html#the-way-upstream">The way upstream</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/ecohydraulics.html#restoration-measures">Restoration measures</a></li>
 </ul>
 </li>
 </ul>
@@ -1262,7 +1280,7 @@
         <span class="n">fields</span><span class="p">[</span><span class="s2">"BOTTOM"</span><span class="p">]</span> <span class="o">=</span> <span class="n">bottom</span>
     <span class="n">variables</span> <span class="o">=</span> <span class="p">[(</span><span class="n">n</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">fields</span><span class="p">[</span><span class="n">n</span><span class="p">])</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">u</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">units</span><span class="p">)]</span>
     <span class="k">return</span> <span class="n">selafin</span><span class="o">.</span><span class="n">_write_selafin</span><span class="p">(</span>
-        <span class="n">Path</span><span class="p">(</span><span class="n">out</span><span class="p">),</span> <span class="n">target</span><span class="p">[</span><span class="s2">"x"</span><span class="p">],</span> <span class="n">target</span><span class="p">[</span><span class="s2">"y"</span><span class="p">],</span> <span class="n">target</span><span class="p">[</span><span class="s2">"ikle"</span><span class="p">],</span> <span class="n">target</span><span class="p">[</span><span class="s2">"ipobo"</span><span class="p">],</span> <span class="n">variables</span><span class="p">,</span>
+        <span class="n">Path</span><span class="p">(</span><span class="n">out</span><span class="p">),</span> <span class="n">target</span><span class="p">[</span><span class="s2">"x"</span><span class="p">],</span> <span class="n">target</span><span class="p">[</span><span class="s2">"y"</span><span class="p">],</span> <span class="n">target</span><span class="p">[</span><span class="s2">"ikle"</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">target</span><span class="p">[</span><span class="s2">"ipobo"</span><span class="p">],</span> <span class="n">variables</span><span class="p">,</span>
         <span class="n">title</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">source</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> interpolated onto the 3D mesh"</span><span class="p">,</span> <span class="n">date</span><span class="o">=</span><span class="p">(</span><span class="mi">2026</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
         <span class="n">double_precision</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></div>
 

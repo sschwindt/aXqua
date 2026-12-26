@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/de/usage/postprocessing.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=b9b4f821"></script>
+      <script src="../_static/documentation_options.js?v=605b6ad3"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -33,7 +33,7 @@
     <link rel="index" title="Stichwortverzeichnis" href="../genindex.html" />
     <link rel="search" title="Suche" href="../search.html" />
     <link rel="next" title="Batch-processing (visuelle Automatisierung)" href="batch-processing.html" />
-    <link rel="prev" title="Kalibrierung und Validierung" href="calibration-validation.html" /> 
+    <link rel="prev" title="Ökohydraulik" href="ecohydraulics.html" /> 
 <!-- axqua-i18n --><link rel="alternate" hreflang="en" href="https://axqua.eu/usage/postprocessing.html"><link rel="alternate" hreflang="de" href="https://axqua.eu/de/usage/postprocessing.html"><link rel="alternate" hreflang="fr" href="https://axqua.eu/fr/usage/postprocessing.html"><link rel="alternate" hreflang="x-default" href="https://axqua.eu/usage/postprocessing.html"><link rel="stylesheet" href="../../_i18n/lang.css"><script src="../../_i18n/lang.js" data-lang="de" data-root="../../" data-page="usage/postprocessing.html"></script></head>
 
 <body class="wy-body-for-nav"><details class="axqua-lang"><summary title="Language / Sprache / Langue" aria-label="Language / Sprache / Langue"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/></svg><span>DE</span></summary><ul role="menu"><li><a href="../../usage/postprocessing.html" hreflang="en" lang="en" data-axqua-lang="en">English</a></li><li><strong aria-current="true" lang="de">Deutsch</strong></li><li><a href="../../fr/usage/postprocessing.html" hreflang="fr" lang="fr" data-axqua-lang="fr">Français</a></li></ul></details> 
@@ -118,14 +118,15 @@
 <li class="toctree-l3"><a class="reference internal" href="case-setup.html#hydraulic-simulation">Hydraulische Simulation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="case-setup.html#hydrology">Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="case-setup.html#morphodynamic-simulation">Morphodynamische Simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="case-setup.html#ecohydraulics">Ökohydraulik</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="preprocessing.html">Preprocessing</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="preprocessing.html#axqua-workflow">aXqua Workflow</a></li>
-<li class="toctree-l3"><a class="reference internal" href="preprocessing.html#meshing">Maschen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="preprocessing.html#meshing">Meshing</a></li>
 <li class="toctree-l3"><a class="reference internal" href="preprocessing.html#pre-processing-checkup">Überprüfung vor der Verarbeitung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="preprocessing.html#telemac-choices">TELEMAC-Entscheidungen</a></li>
-<li class="toctree-l3"><a class="reference internal" href="preprocessing.html#openfoam-choices">OpenFOAM-Auswahl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="preprocessing.html#telemac-choices">TELEMAC Entscheidungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="preprocessing.html#openfoam-choices">OpenFOAM Entscheidungen</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="hydraulic-simulations.html">Hydraulische Simulationen</a><ul>
@@ -138,7 +139,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="mesh-convergence.html">Netzkonvergenz</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="mesh-convergence.html#mesh-study-setup">Rechennetz-Studienaufbau</a></li>
-<li class="toctree-l3"><a class="reference internal" href="mesh-convergence.html#run-mesh-convergence-study">Lauf Netzkonvergenzstudie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mesh-convergence.html#run-mesh-convergence-study">Ausführen von Netzkonvergenzstudie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="mesh-convergence.html#study-report">Studienbericht</a></li>
 </ul>
 </li>
@@ -156,7 +157,7 @@
 <li class="toctree-l3"><a class="reference internal" href="hydrology-simulations.html#boundaries-and-outlet">Ränder und Auslass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hydrology-simulations.html#sediment-transport">Sedimenttransport</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hydrology-simulations.html#preprocessing">Preprocessing</a></li>
-<li class="toctree-l3"><a class="reference internal" href="hydrology-simulations.html#run-and-results">Lauf und Ergebnisse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="hydrology-simulations.html#run-and-results">Laufen und Ergebnisse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hydrology-simulations.html#mesh-resolution-calibration-and-limits">Netzauflösung, Kalibrierung und Limits</a></li>
 </ul>
 </li>
@@ -164,8 +165,17 @@
 <li class="toctree-l3"><a class="reference internal" href="calibration-validation.html#introduction-to-bayesian-calibration">Einführung in die Bayessche Kalibrierung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="calibration-validation.html#ground-truth-data-setup">Einrichtung von Referenzdaten</a></li>
 <li class="toctree-l3"><a class="reference internal" href="calibration-validation.html#bayesian-calibration-validation-setup">Bayessche Kalibrierung und Validierung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="calibration-validation.html#run-hydrobayescal">Lauf HydroBayesCal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="calibration-validation.html#run-hydrobayescal">Starten Sie HydroBaysCal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="calibration-validation.html#quality-analysis">Qualitätsanalyse</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="ecohydraulics.html">Ökohydraulik</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#series-of-discharges">Reihe von Abflüssen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#stranding">Stranden</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#passage">Durchgängigkeit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#restoration-measures">Renaturierungsmaßnahmen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#files">Dateien</a></li>
 </ul>
 </li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Postprocessing</a><ul>
@@ -176,7 +186,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="batch-processing.html">Batch-processing (visuelle Automatisierung)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="batch-processing.html#a-sequence-of-steps">Eine Abfolge von Schritten</a></li>
-<li class="toctree-l3"><a class="reference internal" href="batch-processing.html#detach-jobs-continue-without-qgis">Detach: Jobs gehen ohne QGIS weiter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="batch-processing.html#detach-jobs-continue-without-qgis">Detach: Arbeitsplätze bleiben ohne QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="batch-processing.html#sequences-with-the-qgis-model-designer">Sequenzen mit dem QGIS Model Designer</a></li>
 </ul>
 </li>
@@ -184,7 +194,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../engines/index.html">Simulationsmaschinen</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite Elemente und endliche Volumen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite Elemente und finite Volumen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">Das endliche Volumensystem</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D und 3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-fv-extensions">Finite Volumen (FV) Erweiterungen</a></li>
@@ -206,7 +216,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Workflow-Vorlagen</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Flusssimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Steady Hydraulik</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Wassertemperatur</a></li>
@@ -214,7 +224,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/structures.html">II. Flusssimulationen mit Wasserbauwerken</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-of-the-reach-with-telemac">Der Fluss des Flussabschnitts mit TELEMAC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-at-the-structure-with-openfoam">Der Fluss an der Struktur mit OpenFOAM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
@@ -222,8 +232,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#fine-sediment">Feinsediment</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Reservoir und Seesimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Stausee- und Seesimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#steady-flow-through-the-lake">Steady Fluss durch den See</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#floods-through-the-reservoir">Überflutungen durch das Reservoir</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#layers-of-different-temperature">Layer</a></li>
@@ -231,12 +241,20 @@
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Der Fluss an einer Einfahrt oder einer Einfahrt mit OpenFOAM</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Agro-hydrologische und Einzugssimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Ablauf und Sediment des gemessenen Sturms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Agrarhydrologische und Einzugsgebietssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Ablauf und Sediment des gemessenen Regens</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#a-river-through-the-catchment">Ein Fluss durch das Einzugsgebiet</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Mehrere Stürme, Wind und Verdunstung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Mehrere Regenereignisse, Wind und Verdunstung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Designstürme und andere Landnutzung</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/ecohydraulics.html">V. Ökohydraulik</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-model-and-its-discharges">Das Modell und seine Abflüsse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#habitat-of-fish">Habitat der Fische</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#stranding-during-hydropeaking">Stranden bei Schwall und Sunk</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-way-upstream">Der Weg flussaufwärts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#restoration-measures">Renaturierungsmaßnahmen</a></li>
 </ul>
 </li>
 </ul>
@@ -249,7 +267,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#scripts-in-the-case-folder">Skripte im Fall Ordner</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (Kopflos)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (kopflos)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#jobs">Arbeitsplätze</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#monitor-and-control-jobs">Überwachungs- und Kontrollaufgaben</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#sequences-of-jobs">Sequenzen von Arbeitsplätzen</a></li>
@@ -293,8 +311,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.pipeline">Aufbausequenz</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.mesh">Rechennetz und Rechennetz Qualität</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.boundary">Randbedingungen</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.steering">Akten über Lenkung und Reibung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.sortie">Bewertung von Läufen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.steering">Lenk- und Reibdateien</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.sortie">Auswertung der Auflagen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.threed">TELEMAC-3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.unsteady">Unterschiedlicher Abfluss</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.gainlose">Austausch mit einem porösen Körper</a></li>
@@ -305,11 +323,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.polymesh">Rechennetz</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.hotstart">Ausgangszustand aus einem TELEMAC-Ergebnis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.dicts">Wörterbücher und Fall Assembly</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Lauf und Bewertung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Läufe und Auswertung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Kalibrierung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Einphasige freie Oberfläche</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Wassertemperatur</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Feinsediment über einem Festbett</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Feinsediment über ein Festbett</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend Adapter</a></li>
 </ul>
 </li>
@@ -327,11 +345,11 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../code/jobs.html">Jobsystem</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.model">Stellenbeschreibung und Speicherung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.procs">Prozesse und Staatenabstimmung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.procs">Prozesse und Staatsversöhnung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.profiles">SolverProfile</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.events">Fortschrittsereignisse und Protokolle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.submit">Einreichung und Ausführung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.launcher">Abgestellte Trägerraketen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.launcher">Entschlossene Starter</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../code/install.html">Installation der Simulationssoftware</a><ul>
@@ -343,9 +361,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../code/postprocessing.html">Postprocessing</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.dataset">Beschreibung des Ergebnisses</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.scenes">Zahlen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.scenes">Abbildungen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.visit">VisIt</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.selafin_vtk">Export von TELEMAC-Ergebnissen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.selafin_vtk">Export von TELEMAC Ergebnissen</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../code/cli.html">Kommandozeile</a><ul>
@@ -353,7 +371,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.jobcli">Auftragsbefehle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.profilecli">Profilbefehle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.installcli">Installation Befehle</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.exportcli">Ausfuhrbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.exportcli">Exportbefehle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.casecli">Falldatei-Befehle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.examplecli">Beispiel Fallbefehle</a></li>
 </ul>
@@ -379,7 +397,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#preprocessing">Preprocessing</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#simulations">Simulationen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#check-of-a-case">Kontrolle eines Falls</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#hydrology-checkup">Hydrologieprüfung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#hydrology-checkup">Überprüfung der Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#profile-of-this-computer">Profil dieses Computers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#installation-of-the-simulation-software">Installation der Simulationssoftware</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#simulation-software">Simulationssoftware</a></li>
@@ -389,7 +407,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#installation">Installation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#installation-of-the-simulation-software">Installation der Simulationssoftware</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#check-of-a-case">Kontrolle eines Falls</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#hydrology-checkup">Hydrologieprüfung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#hydrology-checkup">Überprüfung der Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#profile-of-this-computer">Profil dieses Computers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#case-file">Falldatei</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#preprocessing-and-simulations">Preprocessing und Simulationen</a></li>
@@ -434,7 +452,7 @@
              
   <section id="postprocessing">
 <span id="help-postprocessing"></span><h1>Postprocessing<a class="headerlink" href="#postprocessing" title="Link to this heading"></a></h1>
-<p>Postprocessing verwandelt Simulationsergebnisse in Karten, Zahlen und Tabellen. Tiefengemittelte Ergebnisse werden am besten als Karten in QGIS dargestellt. Dreidimensionale Ergebnisse erfordern ParaView oder VisIt (<a class="reference internal" href="../installation/postprocessors.html"><span class="doc">Postprozessoren</span></a>).</p>
+<p>Postprocessing verwandelt Simulationsergebnisse in Karten, Abbildungen und Tabellen. Depth-durchschnittliche Ergebnisse werden am besten als Karten in QGIS präsentiert. Dreidimensionale Ergebnisse erfordern ParaView oder VisIt (<a class="reference internal" href="../installation/postprocessors.html"><span class="doc">Postprozessoren</span></a>).</p>
 <div class="tip dropdown admonition">
 <p class="admonition-title">Beobachten Sie aXua Postprocessing Grundlagen auf YouTube</p>
 <div class="video-embed">
@@ -451,12 +469,12 @@
 <section id="qgis-map-generation">
 <span id="help-postprocessing-qgis"></span><h2>QGIS-Kartenerzeugung<a class="headerlink" href="#qgis-map-generation" title="Link to this heading"></a></h2>
 <p><strong>Belastungsergebnisse.</strong> Wählen Sie in der Jobliste unter Registerkarten einen abgeschlossenen Job aus und klicken Sie auf <em>Load results</em>. Das Ergebnis Layer wird dem QGIS-Projekt in einer Gruppe hinzugefügt, die nach dem Job benannt ist. aXqua kopiert keine Dateien. Die Layer beziehen sich auf die Ergebnisdateien an ihrem Standort in <code class="docutils literal notranslate"><span class="pre">axqua-case/</span></code>. Die Karte zeigt das letzte Zeitschritt des Ergebnisses, das für stationäre Simulation das stationärer Zustand ist. Das <em>Temporal Controller</em> Panel von QGIS wählt ein anderes Zeitschritt aus, zum Beispiel eine Simulation mit einem variierenden Abfluss.</p>
-<p><strong>Ergebnisse von Fall.</strong> Das Feld <em>Results of the case</em> listet die TELEMAC-Ergebnisse im Ordner des aktiven Fall auf, auch wenn kein Job sie erzeugt hat, wie bei einem Fall, das von einem TELEMAC Steuerdatei (<a class="reference internal" href="case-setup.html#help-import-case"><span class="std std-ref">Importieren eines TELEMAC Fall</span></a>) importiert wurde. Wählen Sie ein Ergebnis und klicken Sie auf <em>Load the selected result</em>: Die Layer von Wassertiefe und die Geschwindigkeit werden hinzugefügt, wenn <em>Load results</em> sie hinzufügt, in einer Gruppe, die nach Fall benannt ist. <em>Refresh</em> liest den Ordner erneut, zum Beispiel nach einem Lauf mit TELEMAC außerhalb von aXqua.</p>
+<p><strong>Ergebnisse der Fall.</strong> Die Box <em>Results of the case</em> listet die TELEMAC-Ergebnisse im Ordner der aktiven Fall an, auch wenn keine Stelle sie produziert, wie für eine Fall, die aus einem TELEMAC Steuerdatei (<a class="reference internal" href="case-setup.html#help-import-case"><span class="std std-ref">Importieren eines TELEMAC Fall</span></a>) importiert wird. Wählen Sie ein Ergebnis aus und klicken Sie auf <em>Load the selected result</em>: Die Layer vonWassertiefe und die Geschwindigkeit werden wie <em>Load results</em> in einer Gruppe nach der Fall hinzugefügt. <em>Refresh</em> liest den Ordner erneut, beispielsweise nach einem Lauf mit TELEMAC außerhalb aXqua.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../_images/gui-postprocessing-qgis.png"><img alt="Die Unterregisterkarte QGIS der Registerkarte Postprocessing" src="../_images/gui-postprocessing-qgis.png" style="width: 70%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Die Registerkarte <em>Postprocessing</em>, Unterregisterkarte <em>QGIS</em>. (1) Laden der Ergebnisse des ausgewählten Auftrags. (2) Die vordefinierten Kartenstile. (3) Das Drucklayout, der Filmexport und die Anzeigeeinstellungen.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+<p><span class="caption-text">Die Registerkarte <em>Postprocessing</em>, Unterregisterkarte <em>QGIS</em>. (1) Die Ergebnisse des ausgewählten Jobs werden geladen. (2) Die vordefinierten Kartenstile. (3) Das Drucklayout, der Filmexport und die Anzeigeeinstellungen.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>Die TELEMAC-Ergebnisse werden als Rechennetz Layer mit zwei vordefinierten Stilen geladen:</p>
@@ -499,15 +517,15 @@
 <p><span class="caption-text">Ein stetiges Ergebnis im Kartenstil <em>Water depth with streamlines</em>: die Wassertiefe in Blau und die Stromlinien, die durch die Geschwindigkeitsgröße gefärbt sind.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<p><strong>Drucklayout.</strong> <em>aXqua &gt; Add the default A3 print layout</em> erstellt ein Kartenlayout für die aktuelle Kartenausdehnung. Es enthält die Karte, einen Nordpfeil, einen Pfeil in Strömungsrichtung, einen Maßstabstab und eine Legende. Füllen Sie die Legende aus und exportieren Sie das Layout als PDF oder Bild aus dem QGIS-Layout-Manager.</p>
-<p><strong>Filme.</strong> Für eine Simulation mit einer variierenden Abfluss, <em>aXqua &gt; Export movie</em> rendert ein Bild pro Ausgabe Zeitschritt einer Ergebnisvariablen und kombiniert die Bilder zu einer Videodatei. Der Film verwendet die aktuelle Karte Umfang und Layer Stile. Die Kodierung erfordert das Programm <code class="docutils literal notranslate"><span class="pre">ffmpeg</span></code>. Wenn es nicht installiert ist, werden die Bilder beibehalten, und aXqua zeigt den Befehl, mit dem sie später codiert werden können.</p>
-<p><strong>Ausfuhr.</strong> Das Ergebnis Layer ist gewöhnliches QGIS Layer. Sie werden in andere Formate mit den Exportfunktionen von QGIS exportiert, zum Beispiel in ein Raster von Wassertiefen.</p>
-<p><strong>Tabellen.</strong> Die Auswertungen eines Laufs, wie das Abflüsse am Ränder und der benetzte Bereich, werden als CSV-Dateien neben den Ergebnissen gespeichert (<a class="reference internal" href="hydraulic-simulations.html#hydraulics-dry-runs"><span class="std std-ref">TELEMAC Trockenläufe 2D/3D</span></a>). Mit <code class="docutils literal notranslate"><span class="pre">geodata.control_sections</span></code>, aXqua berechnet zusätzlich die Abfluss durch jeden Querprofil dieses Layer aus dem Ergebnis. Der Querprofile kann in QGIS verschoben und erneut ausgewertet werden, ohne die Simulation zu wiederholen.</p>
+<p><strong>Print layout.</strong> <em>aXqua &gt; Add the default A3 print layout</em> erstellt ein Kartenlayout für den aktuellen Kartenumfang. Es enthält die Karte, einen Nordpfeil, einen Pfeil in Strömungsrichtung, eine Skalenleiste und eine Legende. Füllen Sie die Legende aus und exportieren Sie das Layout als PDF oder Bild vom QGIS Layout Manager.</p>
+<p><strong>Movies.</strong> Für eine Simulation mit einem variierenden Abfluss macht <em>aXqua &gt; Export movie</em> ein Bild pro Ausgang Zeitschritt einer Ergebnisvariable und kombiniert die Bilder in eine Videodatei. Der Film nutzt den aktuellen Kartenumfang und Layer-Stile. Die Kodierung erfordert das Programm <code class="docutils literal notranslate"><span class="pre">ffmpeg</span></code>. Wenn es nicht installiert ist, werden die Bilder gehalten und aXqua zeigt den Befehl, mit dem sie später codiert werden können.</p>
+<p><strong>Export.</strong> Das Ergebnis Layer sind gewöhnliche QGIS Layer. Sie werden in andere Formate mit den Exportfunktionen von QGIS exportiert, zum Beispiel in einen Raster von Wassertiefen.</p>
+<p><strong>Tische.</strong> Die Auswertungen eines Laufs, wie z.B. die Abflüsse an derRänder und die benetzte Fläche, werden als CSV-Dateien neben den Ergebnissen gespeichert (<a class="reference internal" href="hydraulic-simulations.html#hydraulics-dry-runs"><span class="std std-ref">TELEMAC Trockenläufe 2D/3D</span></a>). Mit <code class="docutils literal notranslate"><span class="pre">geodata.control_sections</span></code> berechnet aXqua zusätzlich die Abfluss durch jede Querprofil davon Layer aus dem Ergebnis. Die Querprofile kann in QGIS bewegt und ohne Wiederholung der Simulation erneut ausgewertet werden.</p>
 </section>
 <section id="paraview">
 <span id="help-postprocessing-paraview"></span><h2>Paraview<a class="headerlink" href="#paraview" title="Link to this heading"></a></h2>
-<p>ParaView eignet sich für die interaktive Inspektion von Ergebnissen in drei Dimensionen. Es öffnet ein OpenFOAM-Modell direkt und ein TELEMAC-Ergebnis nach einem Export.</p>
-<p id="export-telemac-results"><strong>Export von TELEMAC-Ergebnissen.</strong> ParaView und VisIt lesen das Ergebnisformat von TELEMAC (SELAFIN) nicht. aXqua konvertiert daher ein Ergebnis einmalig in das VTK-Format, das beide Programme lesen. Auf der Registerkarte <em>Postprocessing &gt; ParaView</em> listet die Tabelle die TELEMAC-Ergebnisse des ausgewählten Falls mit ihrer Anzahl an Zeitschritten auf. Wählen Sie ein oder mehrere Ergebnisse, wählen Sie zwischen allen Zeitschritten und nur dem letzten Zeitschritt und klicken Sie auf <em>Export</em>. Ohne Auswahl werden alle Ergebnisse exportiert. Die Umrechnung eines Zeitschritts dauert etwa eine Sekunde für ein Rechennetz von 230.000 Knoten. Der gleiche Export dient ParaView und VisIt und wird wiederholt, nachdem eine Simulation erneut ausgeführt wurde: In der Spalte <em>Exported</em> wird angegeben, ob die exportierten Dateien älter sind als das Ergebnis.</p>
+<p>ParaView ist für die interaktive Untersuchung der Ergebnisse in drei Dimensionen geeignet. Es öffnet ein OpenFOAM-Modell direkt und ein TELEMAC-Ergebnis nach einem Export.</p>
+<p id="export-telemac-results"><strong>Export von TELEMAC Ergebnissen.</strong> ParaView und VisIt lesen das Ergebnisformat von TELEMAC (SELAFIN). aXqua konvertiert daher einmal ein Ergebnis in das VTK-Format, das beide Programme gelesen haben. Auf der Registerkarte <em>Postprocessing &gt; ParaView</em> listet die Tabelle die TELEMAC-Ergebnisse der ausgewählten Fall mit der Anzahl der Zeitschritte auf. Wählen Sie ein oder mehrere Ergebnisse aus, wählen Sie zwischen allen Zeitschritte und der letzten Zeitschritt nur und klicken Sie auf <em>Export</em>. Ohne eine Auswahl werden alle Ergebnisse exportiert. Die Umrechnung eines Zeitschritt erfolgt ca. eine Sekunde für eine Rechennetz von 230.000 Knoten. Derselbe Export dient ParaView und VisIt und wiederholt sich nach einer erneuten Simulation: In der Spalte <em>Exported</em> heißt es, ob die exportierten Dateien älter sind als das Ergebnis.</p>
 <p>Die exportierten Dateien werden in den Ordner <code class="docutils literal notranslate"><span class="pre">axqua-case/postprocessing/vtk/</span></code> geschrieben. Jedes Ergebnis hat eine Datei <code class="docutils literal notranslate"><span class="pre">&lt;result&gt;.pvd</span></code> für ParaView, eine Datei <code class="docutils literal notranslate"><span class="pre">&lt;result&gt;.visit</span></code> für VisIt und einen Ordner mit einer Datei pro Zeitschritt. In einem Terminal ist der Export:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>axqua export &lt;case-file&gt;                              # all results of the case
 axqua export &lt;case-file&gt; --result r2d.slf --frames last
@@ -518,31 +536,31 @@ axqua export &lt;case-file&gt; --list                       # what the case has,
 <a class="reference internal image-reference" href="../_images/gui-postprocessing-paraview.png"><img alt="Die Unterregisterkarte ParaView der Registerkarte Postprocessing" src="../_images/gui-postprocessing-paraview.png" style="width: 70%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Die Registerkarte <em>Postprocessing</em>, Unterregisterkarte <em>ParaView</em>. (1) Die Unterregisterkarten der drei Programme. (2) Die TELEMAC-Ergebnisse des aktiven Falls. (3) <em>Export</em> konvertiert die ausgewählten Ergebnisse. (4) <em>Open in ParaView</em> startet das Programm mit dem exportierten Ergebnis. Die Unterregisterkarte <em>VisIt</em> hat die gleiche Struktur.</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+<p><span class="caption-text">Die Registerkarte <em>Postprocessing</em>,Unterregisterkarte <em>ParaView</em>. (1) Die Unterregisterkarten der drei Programme. (2) Die TELEMAC-Ergebnisse der aktiven Fall. (3) <em>Export</em> wandelt die ausgewählten Ergebnisse um. (4) <em>Open in ParaView</em> startet das Programm mit dem exportierten Ergebnis. Die Unterregisterkarte <em>VisIt</em> hat die gleiche Struktur.</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>Was die exportierten Dateien enthalten:</p>
 <ul class="simple">
-<li><p><strong>Ein 2D-Ergebnis</strong> ist eine Fläche von Dreiecken in der horizontalen Ebene, in der Höhe Null. Die Felder halten ihre TELEMAC-Namen, z.B. <code class="docutils literal notranslate"><span class="pre">WATER</span> <span class="pre">DEPTH</span></code>,``FREE SURFACE``,``BOTTOM`` und <code class="docutils literal notranslate"><span class="pre">SCALAR</span> <span class="pre">VELOCITY</span></code>. Die Geschwindigkeit ist zusätzlich als Vektor <code class="docutils literal notranslate"><span class="pre">VELOCITY</span></code> erhältlich, die Pfeile und Stromlinien erfordern.</p></li>
-<li><p><strong>Ein 3D-Ergebnis</strong> ist ein Prismenvolumen zwischen dem Bett und dem Wasserspiegel, mit den Knotenhöhen jedes Zeitschritts. Der Vektor <code class="docutils literal notranslate"><span class="pre">VELOCITY</span></code> hat drei Komponenten.</p></li>
+<li><p><strong>Ein 2D-Ergebnis</strong> ist eine Fläche von Dreiecken in der horizontalen Ebene, in der Höhe Null. Die Felder halten ihre TELEMAC-Namen, z.B. <code class="docutils literal notranslate"><span class="pre">WATER</span> <span class="pre">DEPTH</span></code>, <code class="docutils literal notranslate"><span class="pre">FREE</span> <span class="pre">SURFACE</span></code>, <code class="docutils literal notranslate"><span class="pre">BOTTOM</span></code> und <code class="docutils literal notranslate"><span class="pre">SCALAR</span> <span class="pre">VELOCITY</span></code>. Die Geschwindigkeit ist zusätzlich als Vektor <code class="docutils literal notranslate"><span class="pre">VELOCITY</span></code> erhältlich, die Pfeile und Stromlinien erfordern.</p></li>
+<li><p><strong>Ein 3D-Ergebnis</strong> ist ein Prismenvolumen zwischen dem Bett und dem Wasserspiegel mit den Knotenhöhen jedes Zeitschritts. Der Vektor <code class="docutils literal notranslate"><span class="pre">VELOCITY</span></code> hat drei Komponenten.</p></li>
 <li><p><strong>Die Zeit</strong> jedes Zeitschritts ist die simulierte Zeit in Sekunden.</p></li>
 </ul>
 <p>Die Knoten-Koordinaten stammen aus der Geometriedatei des Modells und nicht aus der Ergebnisdatei. TELEMAC speichert ein Ergebnis in Einzelpräzision, einschließlich seiner Koordinaten, und eine Koordinate von mehreren Millionen Metern hat eine Auflösung von 0,5 m in dieser Präzision. Die Berechnung ist nicht betroffen, da TELEMAC mit der genauen Geometrie berechnet. Das Rechennetz, das in einer Ergebnisdatei gespeichert ist, ist jedoch verzerrt: In einem Modell mit Gerinne-Zellen von 0,5 m hatten 14 % der Zellen des gespeicherten Rechennetzes keine Fläche mehr. aXqua platziert die Felder auf dem genauen Knoten.</p>
 <p><strong>Öffne ein TELEMAC-Ergebnis.</strong> Klicken Sie auf <em>Open in ParaView</em> oder starten Sie ParaView und öffnen Sie die Datei <code class="docutils literal notranslate"><span class="pre">&lt;result&gt;.pvd</span></code>. Klicken Sie auf <em>Apply</em>. Folgende Schritte sind typisch:</p>
 <ol class="arabic simple">
 <li><p>Wählen Sie das Feld aus, das in der Symbolleiste angezeigt werden soll, z. B. <code class="docutils literal notranslate"><span class="pre">WATER</span> <span class="pre">DEPTH</span></code>. Der Zeitschritt wird mit den Animationssteuerelementen ausgewählt.</p></li>
-<li><p>Um nur das Wasser anzuzeigen, wenden Sie den Filter <em>Threshold</em> auf <code class="docutils literal notranslate"><span class="pre">WATER</span> <span class="pre">DEPTH</span></code> mit einer unteren Grenze von 0,01 m an. Dies ist das Minimum an Wassertiefe, das aXqua in seinen eigenen Auswertungen verwendet (<a class="reference internal" href="hydraulic-simulations.html#hydraulics-dry-runs"><span class="std std-ref">TELEMAC Trockenläufe 2D/3D</span></a>).</p></li>
-<li><p>Um das Relief eines 2D-Ergebnisses anzuzeigen, wenden Sie den Filter <em>Warp By Scalar</em> mit <code class="docutils literal notranslate"><span class="pre">BOTTOM</span></code> für das Gelände oder mit <code class="docutils literal notranslate"><span class="pre">FREE</span> <span class="pre">SURFACE</span></code> für den Wasserspiegel an. Das Rechennetz ist standardmäßig aus einem Grund flach: Ein Bereich oder ein Volumen, den der Filter <em>Integrate Variables</em> über das flache Rechennetz berechnet, ist der Bereich oder das Volumen des Modells, während das gleiche Integral über ein Rechennetz auf dem geneigten Bett größer ist.</p></li>
-<li><p>Für Stromlinien wenden Sie den Filter <em>Stream Tracer</em> mit dem Vektor <code class="docutils literal notranslate"><span class="pre">VELOCITY</span></code> und einer Linie über die Gerinne als Seed an.</p></li>
+<li><p>Um nur das Wasser anzuzeigen, wenden Sie den Filter <em>Threshold</em> an <code class="docutils literal notranslate"><span class="pre">WATER</span> <span class="pre">DEPTH</span></code> mit einer unteren Grenze von 0,01 m. Dies ist die minimale Wassertiefe, die aXqua in eigenen Bewertungen verwendet (<a class="reference internal" href="hydraulic-simulations.html#hydraulics-dry-runs"><span class="std std-ref">TELEMAC Trockenläufe 2D/3D</span></a>).</p></li>
+<li><p>Um die Entlastung eines 2D-Ergebnisses anzuzeigen, wenden Sie den Filter <em>Warp By Scalar</em> mit <code class="docutils literal notranslate"><span class="pre">BOTTOM</span></code> für das Gelände oder mit <code class="docutils literal notranslate"><span class="pre">FREE</span> <span class="pre">SURFACE</span></code> für den Wasserspiegel an. Das Rechennetz ist standardmäßig flach: ein Bereich oder ein Volumen, das der Filter <em>Integrate Variables</em> über das Rechennetz berechnet, ist der Bereich oder das Volumen des Modells, während das gleiche Integral über ein Rechennetz auf dem Schrägbett größer ist.</p></li>
+<li><p>Für Streamlines wenden Sie den Filter <em>Stream Tracer</em> mit dem Vektor <code class="docutils literal notranslate"><span class="pre">VELOCITY</span></code> und einer Zeile über die Gerinne als Saatgut an.</p></li>
 </ol>
-<p><strong>Öffne ein OpenFOAM-Modell.</strong> Ein OpenFOAM-Modell von aXqua benötigt keinen Export. Die Box <em>OpenFOAM cases of the selected case</em> auf den Unterregisterkarten <em>ParaView</em> und <em>VisIt</em> listet die OpenFOAM-Modelle des aktiven Falls (das freie Oberfläche-Modell und das Feinsediment-Modell) auf und <em>Open the OpenFOAM case in ParaView</em> (oder <em>in VisIt</em>) startet das Programm damit. Was ein OpenFOAM-Modell bietet, ist in den Falleinstellungen, Seite <em>Post-processing</em>, mit <code class="docutils literal notranslate"><span class="pre">postproc.openfoam_outputs</span></code> festgelegt: <code class="docutils literal notranslate"><span class="pre">paraview</span></code> (die Datei <code class="docutils literal notranslate"><span class="pre">case.foam</span></code>), <code class="docutils literal notranslate"><span class="pre">visit</span></code> (die Datei <code class="docutils literal notranslate"><span class="pre">system/controlDict</span></code>, durch die VisIt einen OpenFOAM Fall öffnet), und <code class="docutils literal notranslate"><span class="pre">vtk</span></code>, eine Konvertierung mit <code class="docutils literal notranslate"><span class="pre">foamToVTK</span></code> nach jedem Durchlauf, die die Größe eines Falls verdoppeln kann. ParaView und VisIt werden standardmäßig angeboten. In ParaView kann das Modell auch mit <em>File &gt; Open</em> und der Datei <code class="docutils literal notranslate"><span class="pre">case.foam</span></code> im Ordner <code class="docutils literal notranslate"><span class="pre">axqua-case/openfoam/</span></code> geöffnet werden. Die Rechennetz-Regionen und die Ergebnisfelder können dann im Eigenschaften-Panel ausgewählt werden. Um nur das Wasser anzuzeigen, wenden Sie den Filter <em>Threshold</em> oder <em>Clip</em> auf das Feld <code class="docutils literal notranslate"><span class="pre">alpha.water</span></code> an, das 1 in Wasser und 0 in Luft ist.</p>
+<p><strong>Öffne ein OpenFOAM-Modell.</strong> Ein OpenFOAM-Modell von aXqua braucht keinen Export. Die Box <em>OpenFOAM cases of the selected case</em> an derUnterregisterkarten <em>ParaView</em> und <em>VisIt</em> listet die OpenFOAM-Modelle des aktiven Fall (das freie Oberfläche-Modell und das Feinsediment-Modell) auf und <em>Open the OpenFOAM case in ParaView</em> (oder <em>in VisIt</em>) startet mit diesem Programm. Was ein OpenFOAM-Modell bietet, ist in der Falleinstellungen, Seite <em>Post-processing</em>, mit <code class="docutils literal notranslate"><span class="pre">postproc.openfoam_outputs</span></code>: <code class="docutils literal notranslate"><span class="pre">paraview</span></code> (die Datei <code class="docutils literal notranslate"><span class="pre">case.foam</span></code>), <code class="docutils literal notranslate"><span class="pre">visit</span></code> (die Datei <code class="docutils literal notranslate"><span class="pre">system/controlDict</span></code>, durch die VisIt eine OpenFOAM Fall öffnet), und <code class="docutils literal notranslate"><span class="pre">vtk</span></code>, eine Umrechnung mit <code class="docutils literal notranslate"><span class="pre">foamToVTK</span></code> nach jedem Lauf, die die Größe eines Fall verdoppeln kann. ParaView und VisIt werden standardmäßig angeboten. In ParaView kann das Modell auch mit <em>File &gt; Open</em> und der Datei <code class="docutils literal notranslate"><span class="pre">case.foam</span></code> im Ordner <code class="docutils literal notranslate"><span class="pre">axqua-case/openfoam/</span></code> geöffnet werden. Die Rechennetz-Regionen und die Ergebnisfelder können dann im Eigenschaften-Panel ausgewählt werden. Um nur das Wasser anzuzeigen, wenden Sie den Filter <em>Threshold</em> oder <em>Clip</em> auf das Feld <code class="docutils literal notranslate"><span class="pre">alpha.water</span></code> an, das 1 in Wasser und 0 in Luft ist.</p>
 </section>
 <section id="visit">
 <span id="help-postprocessing-visit"></span><h2>VisIt<a class="headerlink" href="#visit" title="Link to this heading"></a></h2>
-<p>VisIt dient zwei Zwecken: der interaktiven Inspektion von Ergebnissen, wie bei ParaView, und den vordefinierten Zahlen, die aXqua ohne Interaktion darstellt.</p>
-<p><strong>Öffne ein TELEMAC-Ergebnis.</strong> Exportieren Sie das Ergebnis wie für ParaView beschrieben (<a class="reference internal" href="#export-telemac-results"><span class="std std-ref">Export von TELEMAC-Ergebnissen</span></a>). Die Registerkarte <em>Postprocessing &gt; VisIt</em> hat die gleiche Tabelle und die gleiche <em>Export</em> Schaltfläche, und ein Export dient beiden Programmen. Klicken Sie auf <em>Open in VisIt</em> oder starten Sie VisIt und öffnen Sie die Datei <code class="docutils literal notranslate"><span class="pre">&lt;result&gt;.visit</span></code>. Fügen Sie einen Plot mit <em>Add &gt; Pseudocolor</em> hinzu und wählen Sie ein Feld aus, z. B. <code class="docutils literal notranslate"><span class="pre">WATER</span> <span class="pre">DEPTH</span></code>, und klicken Sie dann auf <em>Draw</em>. Der Zeitschieber bewegt sich durch die Zeitschritte. Der Operator <em>Elevate</em> zeigt das Relief eines 2D-Ergebnisses an, und der Operator <em>Threshold</em> beschränkt den Plot auf das Wasser.</p>
+<p>VisIt dient zwei Zwecken: die interaktive Untersuchung der Ergebnisse, wie bei ParaView, und die vordefinierten Abbildungen, die aXqua ohne Interaktion macht.</p>
+<p><strong>Öffne ein TELEMAC-Ergebnis.</strong> Exportieren Sie das Ergebnis wie für ParaView (<a class="reference internal" href="#export-telemac-results"><span class="std std-ref">Export von TELEMAC Ergebnissen</span></a>) beschrieben. Die Registerkarte <em>Postprocessing &gt; VisIt</em> hat die gleiche Tabelle und die gleiche <em>Export</em> Schaltfläche und ein Export dient beiden Programmen. Klicken Sie auf <em>Open in VisIt</em> oder starten Sie VisIt und öffnen Sie die Datei <code class="docutils literal notranslate"><span class="pre">&lt;result&gt;.visit</span></code>. Fügen Sie ein Grundstück mit <em>Add &gt; Pseudocolor</em> hinzu und wählen Sie ein Feld, z.B. <code class="docutils literal notranslate"><span class="pre">WATER</span> <span class="pre">DEPTH</span></code>, und klicken Sie dann auf <em>Draw</em>. Der Zeitschieber bewegt sich durch die Zeitschritte. Der Betreiber <em>Elevate</em> zeigt die Entlastung eines 2D-Ergebnisses an und der Betreiber <em>Threshold</em> begrenzt das Grundstück auf das Wasser.</p>
 <p><strong>Öffne ein OpenFOAM-Modell.</strong> VisIt öffnet ein OpenFOAM-Modell durch die Datei <code class="docutils literal notranslate"><span class="pre">system/controlDict</span></code> im Ordner <code class="docutils literal notranslate"><span class="pre">axqua-case/openfoam/</span></code>. Im Gegensatz zu ParaView akzeptiert es die Datei <code class="docutils literal notranslate"><span class="pre">case.foam</span></code> nicht.</p>
-<p><strong>Vordefinierte Zahlen.</strong> aXqua rendert vordefinierte Zahlen dreidimensionaler OpenFOAM-Ergebnisse mit VisIt. Es ist keine Interaktion mit VisIt erforderlich: aXqua schreibt für jede Figur ein Skript und lässt VisIt es ausführen, ohne ein Fenster zu öffnen.</p>
+<p><strong>Vordefinierte Abbildungen.</strong> aXqua macht vordefinierte Abbildungen dreidimensionaler OpenFOAM-Ergebnisse mit VisIt. Keine Interaktion mit VisEs ist erforderlich: aXqua schreibt ein Skript für jede Abbildung und lässt VisIt es ohne Öffnen eines Fensters ausführen.</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 22.0%" />
@@ -555,10 +573,10 @@ axqua export &lt;case-file&gt; --list                       # what the case has,
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">free-surface</span></code></p></td>
-<td><p>Der Wasserspiegel, gefärbt von der Fließgeschwindigkeit. Für ein Modell im Modus <code class="docutils literal notranslate"><span class="pre">rigid-lid</span></code> gibt die Figur an, dass der Wasserspiegel vorgeschrieben und nicht berechnet wurde.</p></td>
+<td><p>Der Wasserspiegel, gefärbt von der Fließgeschwindigkeit. Für ein Modell im Modus <code class="docutils literal notranslate"><span class="pre">rigid-lid</span></code> gibt die Abbildung an, dass der Wasserspiegel verschrieben und nicht berechnet wurde.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">velocity-plan</span></code></p></td>
-<td><p>Die Fließgeschwindigkeit in einem Horizontalschnitt auf der relativen Höhe, in der die Geschwindigkeit einer Messsenkrechten verglichen wird (0,6 der Wassertiefe über dem Bett).</p></td>
+<td><p>Die Fließgeschwindigkeit in einem horizontalen Abschnitt in der relativen Höhe, bei der die Geschwindigkeit einer Messhöhe verglichen wird (0,6 der Wassertiefe über dem Bett).</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">profiles</span></code></p></td>
 <td><p>Vertikale Geschwindigkeitsprofile an den Messpunkten zusammen mit den Messwerten und ihren Fehlerbalken.</p></td>
@@ -571,10 +589,10 @@ axqua postproc &lt;case-file&gt;             # render all figures
 axqua postproc &lt;case-file&gt; --script-only   # write the VisIt scripts without rendering
 </pre></div>
 </div>
-<p>Die Zahlen werden an <code class="docutils literal notranslate"><span class="pre">axqua-case/postprocessing/figures/</span></code> geschrieben. Die Skripte werden in <code class="docutils literal notranslate"><span class="pre">axqua-case/postprocessing/visit/</span></code> gehalten, so dass jede Figur reproduziert und angepasst werden kann. Die Liste der Figuren (<code class="docutils literal notranslate"><span class="pre">postproc.scenes</span></code>) und die Bildgröße werden im <code class="docutils literal notranslate"><span class="pre">postproc</span></code>-Block der Falldatei festgelegt, der die Seite <em>Post-processing</em> der Falleinstellungen ist.</p>
+<p>Die Zahlen sind an <code class="docutils literal notranslate"><span class="pre">axqua-case/postprocessing/figures/</span></code> geschrieben. Die Skripte werden in <code class="docutils literal notranslate"><span class="pre">axqua-case/postprocessing/visit/</span></code> aufbewahrt, so dass jede Abbildung wiedergegeben und angepasst werden kann. Die Zahlenliste (<code class="docutils literal notranslate"><span class="pre">postproc.scenes</span></code>) und die Bildgröße sind im <code class="docutils literal notranslate"><span class="pre">postproc</span></code>-Block der Falldatei festgelegt, der die Seite <em>Post-processing</em> der Falleinstellungen ist.</p>
 <div class="admonition note">
 <p class="admonition-title">Bemerkung</p>
-<p>Das Starten der vordefinierten Figuren aus dem Plugin ist in dieser Version noch nicht verfügbar. Verwenden Sie die Befehle oben.</p>
+<p>Das Starten der vordefinierten Abbildungen aus dem Plugin ist in dieser Version noch nicht verfügbar. Verwenden Sie die oben genannten Befehle.</p>
 </div>
 </section>
 </section>
@@ -583,7 +601,7 @@ axqua postproc &lt;case-file&gt; --script-only   # write the VisIt scripts witho
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="calibration-validation.html" class="btn btn-neutral float-left" title="Kalibrierung und Validierung" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Zurück</a>
+        <a href="ecohydraulics.html" class="btn btn-neutral float-left" title="Ökohydraulik" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Zurück</a>
         <a href="batch-processing.html" class="btn btn-neutral float-right" title="Batch-processing (visuelle Automatisierung)" accesskey="n" rel="next">Weiter <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/de/troubleshooting/warnings.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=b9b4f821"></script>
+      <script src="../_static/documentation_options.js?v=605b6ad3"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -118,14 +118,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydraulic-simulation">Hydraulische Simulation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydrology">Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#morphodynamic-simulation">Morphodynamische Simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#ecohydraulics">Ökohydraulik</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/preprocessing.html">Preprocessing</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#axqua-workflow">aXqua Workflow</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#meshing">Maschen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#meshing">Meshing</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#pre-processing-checkup">Überprüfung vor der Verarbeitung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#telemac-choices">TELEMAC-Entscheidungen</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#openfoam-choices">OpenFOAM-Auswahl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#telemac-choices">TELEMAC Entscheidungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#openfoam-choices">OpenFOAM Entscheidungen</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/hydraulic-simulations.html">Hydraulische Simulationen</a><ul>
@@ -138,7 +139,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/mesh-convergence.html">Netzkonvergenz</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#mesh-study-setup">Rechennetz-Studienaufbau</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#run-mesh-convergence-study">Lauf Netzkonvergenzstudie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#run-mesh-convergence-study">Ausführen von Netzkonvergenzstudie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#study-report">Studienbericht</a></li>
 </ul>
 </li>
@@ -156,7 +157,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#boundaries-and-outlet">Ränder und Auslass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#sediment-transport">Sedimenttransport</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#preprocessing">Preprocessing</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#run-and-results">Lauf und Ergebnisse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#run-and-results">Laufen und Ergebnisse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#mesh-resolution-calibration-and-limits">Netzauflösung, Kalibrierung und Limits</a></li>
 </ul>
 </li>
@@ -164,8 +165,17 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#introduction-to-bayesian-calibration">Einführung in die Bayessche Kalibrierung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#ground-truth-data-setup">Einrichtung von Referenzdaten</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#bayesian-calibration-validation-setup">Bayessche Kalibrierung und Validierung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#run-hydrobayescal">Lauf HydroBayesCal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#run-hydrobayescal">Starten Sie HydroBaysCal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#quality-analysis">Qualitätsanalyse</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/ecohydraulics.html">Ökohydraulik</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#series-of-discharges">Reihe von Abflüssen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#stranding">Stranden</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#passage">Durchgängigkeit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#restoration-measures">Renaturierungsmaßnahmen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#files">Dateien</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/postprocessing.html">Postprocessing</a><ul>
@@ -176,7 +186,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/batch-processing.html">Batch-processing (visuelle Automatisierung)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#a-sequence-of-steps">Eine Abfolge von Schritten</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: Jobs gehen ohne QGIS weiter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: Arbeitsplätze bleiben ohne QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequenzen mit dem QGIS Model Designer</a></li>
 </ul>
 </li>
@@ -184,7 +194,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../engines/index.html">Simulationsmaschinen</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite Elemente und endliche Volumen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite Elemente und finite Volumen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">Das endliche Volumensystem</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D und 3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-fv-extensions">Finite Volumen (FV) Erweiterungen</a></li>
@@ -206,7 +216,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Workflow-Vorlagen</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Flusssimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Steady Hydraulik</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Wassertemperatur</a></li>
@@ -214,7 +224,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/structures.html">II. Flusssimulationen mit Wasserbauwerken</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-of-the-reach-with-telemac">Der Fluss des Flussabschnitts mit TELEMAC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-at-the-structure-with-openfoam">Der Fluss an der Struktur mit OpenFOAM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
@@ -222,8 +232,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#fine-sediment">Feinsediment</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Reservoir und Seesimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Stausee- und Seesimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#steady-flow-through-the-lake">Steady Fluss durch den See</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#floods-through-the-reservoir">Überflutungen durch das Reservoir</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#layers-of-different-temperature">Layer</a></li>
@@ -231,12 +241,20 @@
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Der Fluss an einer Einfahrt oder einer Einfahrt mit OpenFOAM</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Agro-hydrologische und Einzugssimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Ablauf und Sediment des gemessenen Sturms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Agrarhydrologische und Einzugsgebietssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Ablauf und Sediment des gemessenen Regens</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#a-river-through-the-catchment">Ein Fluss durch das Einzugsgebiet</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Mehrere Stürme, Wind und Verdunstung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Mehrere Regenereignisse, Wind und Verdunstung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Designstürme und andere Landnutzung</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/ecohydraulics.html">V. Ökohydraulik</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-model-and-its-discharges">Das Modell und seine Abflüsse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#habitat-of-fish">Habitat der Fische</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#stranding-during-hydropeaking">Stranden bei Schwall und Sunk</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-way-upstream">Der Weg flussaufwärts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#restoration-measures">Renaturierungsmaßnahmen</a></li>
 </ul>
 </li>
 </ul>
@@ -249,7 +267,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#scripts-in-the-case-folder">Skripte im Fall Ordner</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (Kopflos)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (kopflos)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#jobs">Arbeitsplätze</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#monitor-and-control-jobs">Überwachungs- und Kontrollaufgaben</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#sequences-of-jobs">Sequenzen von Arbeitsplätzen</a></li>
@@ -293,8 +311,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.pipeline">Aufbausequenz</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.mesh">Rechennetz und Rechennetz Qualität</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.boundary">Randbedingungen</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.steering">Akten über Lenkung und Reibung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.sortie">Bewertung von Läufen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.steering">Lenk- und Reibdateien</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.sortie">Auswertung der Auflagen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.threed">TELEMAC-3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.unsteady">Unterschiedlicher Abfluss</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.gainlose">Austausch mit einem porösen Körper</a></li>
@@ -305,11 +323,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.polymesh">Rechennetz</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.hotstart">Ausgangszustand aus einem TELEMAC-Ergebnis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.dicts">Wörterbücher und Fall Assembly</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Lauf und Bewertung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Läufe und Auswertung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Kalibrierung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Einphasige freie Oberfläche</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Wassertemperatur</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Feinsediment über einem Festbett</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Feinsediment über ein Festbett</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend Adapter</a></li>
 </ul>
 </li>
@@ -327,11 +345,11 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../code/jobs.html">Jobsystem</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.model">Stellenbeschreibung und Speicherung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.procs">Prozesse und Staatenabstimmung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.procs">Prozesse und Staatsversöhnung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.profiles">SolverProfile</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.events">Fortschrittsereignisse und Protokolle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.submit">Einreichung und Ausführung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.launcher">Abgestellte Trägerraketen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.launcher">Entschlossene Starter</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../code/install.html">Installation der Simulationssoftware</a><ul>
@@ -343,9 +361,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../code/postprocessing.html">Postprocessing</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.dataset">Beschreibung des Ergebnisses</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.scenes">Zahlen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.scenes">Abbildungen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.visit">VisIt</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.selafin_vtk">Export von TELEMAC-Ergebnissen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.selafin_vtk">Export von TELEMAC Ergebnissen</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../code/cli.html">Kommandozeile</a><ul>
@@ -353,7 +371,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.jobcli">Auftragsbefehle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.profilecli">Profilbefehle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.installcli">Installation Befehle</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.exportcli">Ausfuhrbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.exportcli">Exportbefehle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.casecli">Falldatei-Befehle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.examplecli">Beispiel Fallbefehle</a></li>
 </ul>
@@ -379,7 +397,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#preprocessing">Preprocessing</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#simulations">Simulationen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#check-of-a-case">Kontrolle eines Falls</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#hydrology-checkup">Hydrologieprüfung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#hydrology-checkup">Überprüfung der Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#profile-of-this-computer">Profil dieses Computers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#installation-of-the-simulation-software">Installation der Simulationssoftware</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#simulation-software">Simulationssoftware</a></li>
@@ -389,7 +407,7 @@
 <li class="toctree-l3"><a class="reference internal" href="errors.html#installation">Installation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="errors.html#installation-of-the-simulation-software">Installation der Simulationssoftware</a></li>
 <li class="toctree-l3"><a class="reference internal" href="errors.html#check-of-a-case">Kontrolle eines Falls</a></li>
-<li class="toctree-l3"><a class="reference internal" href="errors.html#hydrology-checkup">Hydrologieprüfung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="errors.html#hydrology-checkup">Überprüfung der Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="errors.html#profile-of-this-computer">Profil dieses Computers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="errors.html#case-file">Falldatei</a></li>
 <li class="toctree-l3"><a class="reference internal" href="errors.html#preprocessing-and-simulations">Preprocessing und Simulationen</a></li>
@@ -442,18 +460,18 @@
 <section id="case-file">
 <h2>Falldatei<a class="headerlink" href="#case-file" title="Link to this heading"></a></h2>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">deprecated</span> <span class="pre">config</span> <span class="pre">keys</span> <span class="pre">...,</span> <span class="pre">still</span> <span class="pre">loaded</span> <span class="pre">but</span> <span class="pre">rename</span> <span class="pre">them</span></code></dt><dd><p>Die Falldatei verwendet Einträge einer älteren aXqua Version. Das Fall wird korrekt gelesen. Führen Sie <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">migrate</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--to-case</span></code> aus, um ein Falldatei des aktuellen Typs daneben zu schreiben.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">deprecated</span> <span class="pre">config</span> <span class="pre">keys</span> <span class="pre">...,</span> <span class="pre">still</span> <span class="pre">loaded</span> <span class="pre">but</span> <span class="pre">rename</span> <span class="pre">them</span></code></dt><dd><p>Die Falldatei verwendet Einträge einer älteren aXqua-Version. Die Fall wird richtig gelesen. Führen Sie <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">migrate</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--to-case</span></code> aus, um eine Falldatei zu schreiben.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">using</span> <span class="pre">the</span> <span class="pre">pre-rename</span> <span class="pre">artifact</span> <span class="pre">folder</span> <span class="pre">hydromate-case/</span></code></dt><dd><p>Der Fall wurde mit einer früheren Version erstellt, in der der Ausgabeordner einen anderen Namen hatte. aXqua verwendet weiterhin den vorhandenen Ordner. Benennen Sie den Ordner in <code class="docutils literal notranslate"><span class="pre">axqua-case</span></code>, wenn kein Job dieses Falls ausgeführt wird.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">morphodynamics.enabled</span> <span class="pre">but</span> <span class="pre">no</span> <span class="pre">geodata.dem_target</span> <span class="pre">/</span> <span class="pre">dem_of_difference</span></code></dt><dd><p>Die Fall-Paare GAIA, und keine gemessene Bettänderung wird angegeben, um den berechneten mit zu vergleichen. Die Simulation läuft; ihre Bettänderung kann nicht gegen eine Umfrage überprüft werden. Geben Sie ein zweites Gelände-Modell oder ein DGM des Unterschieds ein, in dem der Flussabschnitt eine zuverlässige (<a class="reference internal" href="../usage/case-setup.html#case-morphodynamics"><span class="std std-ref">Morphodynamische Simulation</span></a>) hat. Ein Fluss, dessen befragte Bettänderung ein Messartefakt ist, braucht keinen.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">morphodynamics.enabled</span> <span class="pre">but</span> <span class="pre">no</span> <span class="pre">geodata.dem_target</span> <span class="pre">/</span> <span class="pre">dem_of_difference</span></code></dt><dd><p>Die Fall-Paare GAIA, und keine gemessene Bettänderung wird angegeben, um den berechneten mit zu vergleichen. Die Simulation läuft; ihre Bettänderung kann nicht gegen eine Messkampagne überprüft werden. Geben Sie ein zweites Gelände-Modell oder ein DGM des Unterschieds ein, in dem der Flussabschnitt eine zuverlässige (<a class="reference internal" href="../usage/case-setup.html#case-morphodynamics"><span class="std std-ref">Morphodynamische Simulation</span></a>) hat. Ein Fluss, dessen befragte Bettänderung ein Messartefakt ist, braucht keinen.</p>
 </dd>
 </dl>
 </section>
 <section id="preprocessing">
 <h2>Preprocessing<a class="headerlink" href="#preprocessing" title="Link to this heading"></a></h2>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">BAMG</span> <span class="pre">meshing</span> <span class="pre">failed</span> <span class="pre">(...);</span> <span class="pre">retrying</span> <span class="pre">with</span> <span class="pre">a</span> <span class="pre">coarser</span> <span class="pre">background</span> <span class="pre">metric</span> <span class="pre">grid</span></code></dt><dd><p>Der Rechennetz-Generator war mit seinen ersten Einstellungen nicht erfolgreich und wiederholt das Verzahnen mit angepassten Einstellungen. Wenn kein Fehler folgt, ist das Rechennetz gültig und es ist keine Aktion erforderlich. Fällt die Verzahnung wiederholt aus, ist der Unterschied zwischen den Kantenlängen benachbarter Rechennetzzonen zu groß. Erhöhen Sie die kleinste Kantenlänge oder vergrößern Sie die Veredelungszone.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">BAMG</span> <span class="pre">meshing</span> <span class="pre">failed</span> <span class="pre">(...);</span> <span class="pre">retrying</span> <span class="pre">with</span> <span class="pre">a</span> <span class="pre">coarser</span> <span class="pre">background</span> <span class="pre">metric</span> <span class="pre">grid</span></code></dt><dd><p>Der Rechennetz-Generator konnte mit seinen ersten Einstellungen nicht erfolgreich sein und wiederholt die Vernetzung mit angepassten Einstellungen. Wenn kein Fehler folgt, ist das Rechennetz gültig und keine Aktion erforderlich. Wenn das Meshing wiederholt ausfällt, ist der Unterschied zwischen den Kantenlängen benachbarter Rechennetzzonen zu groß. Erhöhen Sie die kleinste Kantenlänge oder vergrößern Sie die Verfeinerungszone.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">STABILITY</span> <span class="pre">RISK:</span> <span class="pre">inflow</span> <span class="pre">and</span> <span class="pre">outflow</span> <span class="pre">are</span> <span class="pre">resolved</span> <span class="pre">at</span> <span class="pre">different</span> <span class="pre">node</span> <span class="pre">spacings</span></code></dt><dd><p>Das Rechennetz ist an einem offenen Rand viel feiner als am anderen, was zu einer instabilen Simulation führen kann. Weisen Sie den Rechennetzzonen am Zufluss und am Ausfluss eine ähnliche Kantenlänge zu.</p>
 </dd>
@@ -461,9 +479,9 @@
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">liquid_boundaries</span> <span class="pre">...</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">inflow/outflow</span> <span class="pre">type</span> <span class="pre">column;</span> <span class="pre">treating</span> <span class="pre">every</span> <span class="pre">line</span> <span class="pre">as</span> <span class="pre">inflow</span></code></dt><dd><p>Der Linienlayer hat kein Attributfeld, das Zufluss und Ausfluss identifiziert. Fügen Sie das Feld <code class="docutils literal notranslate"><span class="pre">Type</span> <span class="pre">(inflow/outflow)</span></code> (<a class="reference internal" href="../usage/case-setup.html#case-boundaries"><span class="std std-ref">Offene Ränder</span></a>) hinzu.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">ground-truth</span> <span class="pre">data</span> <span class="pre">do</span> <span class="pre">not</span> <span class="pre">match;</span> <span class="pre">skipping</span> <span class="pre">HydroBayesCal</span> <span class="pre">setup</span></code></dt><dd><p>Das Modell wurde gebaut, aber die Messtabellen für die Kalibrierung wurden nicht geschrieben, weil die Feldmessungen nicht gelesen werden konnten oder nicht zu ihrem Punktlayer passen. Der Grund folgt in derselben Botschaft. Korrigieren Sie die Messdateien und wiederholen Sie Preprocessing, bevor Sie eine Kalibrierung starten.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">ground-truth</span> <span class="pre">data</span> <span class="pre">do</span> <span class="pre">not</span> <span class="pre">match;</span> <span class="pre">skipping</span> <span class="pre">HydroBayesCal</span> <span class="pre">setup</span></code></dt><dd><p>Das Modell wurde gebaut, aber die Messtabellen für die Kalibrierung wurden nicht geschrieben, weil die Feldmessungen nicht gelesen werden konnten oder nicht mit ihrem Punktlayer übereinstimmen. Der Grund folgt in derselben Botschaft. Korrigieren Sie die Messdateien und wiederholen Sie die Preprocessing vor der Kalibrierung.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">finite</span> <span class="pre">volumes</span> <span class="pre">accept</span> <span class="pre">only</span> <span class="pre">TURBULENCE</span> <span class="pre">MODEL</span> <span class="pre">1</span> <span class="pre">(constant</span> <span class="pre">viscosity)</span> <span class="pre">in</span> <span class="pre">TELEMAC</span> <span class="pre">as</span> <span class="pre">released</span></code></dt><dd><p>Die endliche Volumenmethode wurde zusammen mit einer weiteren Turbulenzmodell ausgewählt, und das TELEMAC der Fall wurde ohne aXquas Änderungen installiert, deren endliche Volumina alle Turbulenzmodell laufen.aXqua verwendet stattdessen das konstante Viskositätsmodell. Installieren Sie TELEMAC erneut mit der InstallationsprogrammaXqua, die die Änderungen standardmäßig anwendet (<a class="reference internal" href="../engines/index.html#simulation-engines"><span class="std std-ref">Simulationsmaschinen</span></a>) oder wählen Sie endliche Elemente (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-telemac-choices"><span class="std std-ref">TELEMAC-Entscheidungen</span></a>).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">finite</span> <span class="pre">volumes</span> <span class="pre">accept</span> <span class="pre">only</span> <span class="pre">TURBULENCE</span> <span class="pre">MODEL</span> <span class="pre">1</span> <span class="pre">(constant</span> <span class="pre">viscosity)</span> <span class="pre">in</span> <span class="pre">TELEMAC</span> <span class="pre">as</span> <span class="pre">released</span></code></dt><dd><p>Die endliche Volumenmethode wurde zusammen mit einer weiteren Turbulenzmodell ausgewählt, und das TELEMAC der Fall wurde ohne aXquas Änderungen installiert, deren finite Volumen alle Turbulenzmodell laufen.aXqua verwendet stattdessen das konstante Viskositätsmodell. Installieren Sie TELEMAC erneut mit der InstallationsprogrammaXqua, die die Änderungen standardmäßig anwendet (<a class="reference internal" href="../engines/index.html#simulation-engines"><span class="std std-ref">Simulationsmaschinen</span></a>) oder wählen Sie finite Elemente (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-telemac-choices"><span class="std std-ref">TELEMAC Entscheidungen</span></a>).</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">morphodynamics.enabled</span> <span class="pre">but</span> <span class="pre">neither</span> <span class="pre">bedload</span> <span class="pre">nor</span> <span class="pre">suspended_load</span> <span class="pre">is</span> <span class="pre">on</span></code></dt><dd><p>Die morphodynamische Simulation würde kein Sediment transportieren: keine Klasse ist kohäsiv, die GAIA immer in Suspension transportiert, und keiner Transportmodus ist an. Aktivieren Sie mindestens einen Transportmodus (<a class="reference internal" href="../usage/morphodynamic-simulations.html#help-morphodynamics-telemac"><span class="std std-ref">Einrichtung von TELEMAC-GAIA</span></a>).</p>
 </dd>
@@ -472,21 +490,21 @@
 <section id="simulations">
 <h2>Simulationen<a class="headerlink" href="#simulations" title="Link to this heading"></a></h2>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">fluxes</span> <span class="pre">did</span> <span class="pre">NOT</span> <span class="pre">reach</span> <span class="pre">the</span> <span class="pre">...</span> <span class="pre">imbalance</span> <span class="pre">tolerance</span> <span class="pre">within</span> <span class="pre">the</span> <span class="pre">run</span></code></dt><dd><p>Zufluss und Ausfluss unterschieden sich am Ende des Laufs noch, so dass der Fluss nicht stetig ist. Erhöhen Sie <code class="docutils literal notranslate"><span class="pre">hydrodynamics.duration</span></code> und wiederholen Sie den Lauf. Wenn die Differenz nicht mehr abnimmt, überprüfen Sie den nachgelagerten Wasserstand und den Benetzungsbericht (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-dry-runs"><span class="std std-ref">TELEMAC Trockenläufe 2D/3D</span></a>).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">fluxes</span> <span class="pre">did</span> <span class="pre">NOT</span> <span class="pre">reach</span> <span class="pre">the</span> <span class="pre">...</span> <span class="pre">imbalance</span> <span class="pre">tolerance</span> <span class="pre">within</span> <span class="pre">the</span> <span class="pre">run</span></code></dt><dd><p>Zufluss und Ausfluss haben sich am Ende des Laufs noch unterschieden, so dass die Strömung nicht stabil ist. Erhöhen Sie <code class="docutils literal notranslate"><span class="pre">hydrodynamics.duration</span></code> und wiederholen Sie den Lauf. Wenn der Unterschied nicht mehr abnimmt, überprüfen Sie den nachgeschalteten Wasserstand und den Netzbericht (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-dry-runs"><span class="std std-ref">TELEMAC Trockenläufe 2D/3D</span></a>).</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">flow</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">lake</span> <span class="pre">has</span> <span class="pre">not</span> <span class="pre">settled,</span> <span class="pre">although</span> <span class="pre">inflow</span> <span class="pre">and</span> <span class="pre">outflow</span> <span class="pre">agree</span></code></dt><dd><p>In einem See oder einem Stausee hält der Wasserstand an der Ausfluss-Linie das Volumen, so dass Zufluss und Ausfluss bald nach dem Start zustimmen. Die großen horizontalen Wirbel brauchen Stunden zu entwickeln, bis die Reibung am Bett das ausgleicht, was der Zufluss fährt. Die Nachricht sagt, wie viel ein Lauf von doppelter Länge den Fluss als Anteil seiner Geschwindigkeit ändern würde. Erhöhen Sie <code class="docutils literal notranslate"><span class="pre">hydrodynamics.duration</span></code>, bis dieser Anteil unter 5 % liegt.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">lake</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">reach</span> <span class="pre">a</span> <span class="pre">steady</span> <span class="pre">state</span></code> oder <code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">water</span> <span class="pre">level</span> <span class="pre">rises</span> <span class="pre">...</span> <span class="pre">and</span> <span class="pre">the</span> <span class="pre">flow</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">become</span> <span class="pre">steady</span></code></dt><dd><p>Jede Ausfluss-Linie nimmt einen gegebenen Abfluss und ihre Summe unterscheidet sich vom Abfluss der Zufluss-Linien. Keine Linie hält den Wasserstand, so dass er während des gesamten Laufs ansteigt oder fällt, und ein längerer Lauf ändert das nicht. Für einen stetigen Fluss, korrigieren Sie die Spalte <code class="docutils literal notranslate"><span class="pre">Target</span> <span class="pre">flow</span></code> der Linien oder lassen Sie eine Zeile halten den Wasserstand (<a class="reference internal" href="../usage/case-setup.html#case-discharge-outlets"><span class="std std-ref">Auslässe der Mutter</span></a>). Das Befüllen oder Entleeren eines Sees ist ein unruhiger Prozess: sein Ergebnis ist der Wasserstand über die Zeit, nicht der Zustand am Ende. Wenn die Ebene so weit fällt, dass die Zufluss-Linie flach wird, kann die endliche Element-Methode dort instabil werden. Verwenden Sie die endliche Volumenmethode für einen solchen Lauf (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-telemac-choices"><span class="std std-ref">TELEMAC-Entscheidungen</span></a>).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">lake</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">reach</span> <span class="pre">a</span> <span class="pre">steady</span> <span class="pre">state</span></code> oder <code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">water</span> <span class="pre">level</span> <span class="pre">rises</span> <span class="pre">...</span> <span class="pre">and</span> <span class="pre">the</span> <span class="pre">flow</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">become</span> <span class="pre">steady</span></code></dt><dd><p>Jede Ausfluss-Linie nimmt einen gegebenen Abfluss und ihre Summe unterscheidet sich vom Abfluss der Zufluss-Linien. Keine Linie hält den Wasserstand, so dass er während des gesamten Laufs ansteigt oder fällt, und ein längerer Lauf ändert das nicht. Für einen stetigen Fluss, korrigieren Sie die Spalte <code class="docutils literal notranslate"><span class="pre">Target</span> <span class="pre">flow</span></code> der Linien oder lassen Sie eine Zeile halten den Wasserstand (<a class="reference internal" href="../usage/case-setup.html#case-discharge-outlets"><span class="std std-ref">Auslässe der Mutter</span></a>). Das Befüllen oder Entleeren eines Sees ist ein unruhiger Prozess: sein Ergebnis ist der Wasserstand über die Zeit, nicht der Zustand am Ende. Wenn die Ebene so weit fällt, dass die Zufluss-Linie flach wird, kann die finite Element-Methode dort instabil werden. Verwenden Sie die endliche Volumenmethode für einen solchen Lauf (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-telemac-choices"><span class="std std-ref">TELEMAC Entscheidungen</span></a>).</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">hotstart</span> <span class="pre">end</span> <span class="pre">time;</span> <span class="pre">extend</span> <span class="pre">the</span> <span class="pre">run</span> <span class="pre">or</span> <span class="pre">relax</span> <span class="pre">abs_tolerance</span></code></dt><dd><p>Der Unterschied zwischen Zufluss und Ausfluss blieb nicht lange genug klein. Die Hotstart-Datei, die die Kalibrierung erfordert, wurde daher nicht geschrieben. Erhöhen Sie <code class="docutils literal notranslate"><span class="pre">hydrodynamics.duration</span></code>.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">GRACJG:</span> <span class="pre">EXCEEDING</span> <span class="pre">MAXIMUM</span> <span class="pre">ITERATIONS</span></code> (in der TELEMAC-Auflistung)</dt><dd><p>Ein lineares Solver von TELEMAC erreichte seine Genauigkeit nicht innerhalb der erlaubten Anzahl von Iterationen. Während des Befüllens eines trockenen Flussabschnitts ist diese Nachricht üblich und harmlos, sofern sie nach dem Befüllen des Flussabschnitts verschwindet. Wenn es bis zum Ende des Laufs anhält, sollte das Ergebnis nicht verwendet werden.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">GRACJG:</span> <span class="pre">EXCEEDING</span> <span class="pre">MAXIMUM</span> <span class="pre">ITERATIONS</span></code> (in der TELEMAC-Auflistung)</dt><dd><p>Eine lineare Solver von TELEMAC erreichte ihre Genauigkeit nicht innerhalb der zulässigen Anzahl von Iterationen. Während der Füllung eines trockenen Flussabschnitts ist diese Botschaft häufig und harmlos, sofern sie nach dem Befüllen des Flussabschnitts verschwindet. Wenn es bis zum Ende des Laufs anhält, sollte das Ergebnis nicht verwendet werden.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">boundaries.cli</span> <span class="pre">was</span> <span class="pre">built</span> <span class="pre">without</span> <span class="pre">tracers;</span> <span class="pre">...</span> <span class="pre">liquid</span> <span class="pre">row(s)</span> <span class="pre">now</span> <span class="pre">prescribe</span> <span class="pre">the</span> <span class="pre">tracers</span></code></dt><dd><p>Der Fall wurde ohne GAIAs suspendierte Klassen oder die Wassertemperatur gebaut, die danach für den unruhigen Lauf eingeschaltet wurden. Seine Rand-Datei erklärte die Zufluss eine Wand für Tracer, so dass kein suspendiertes Sediment oder Wärme in das Modell eingegeben hätte. aXqua ändert den Tracer-Code der Zufluss- und Ausflusszeilen in <code class="docutils literal notranslate"><span class="pre">boundaries.cli</span></code> und hält alles andere der Datei. Es ist keine Handlung erforderlich.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">2D</span> <span class="pre">result</span> <span class="pre">at</span> <span class="pre">...:</span> <span class="pre">the</span> <span class="pre">OpenFOAM</span> <span class="pre">case</span> <span class="pre">will</span> <span class="pre">use</span> <span class="pre">a</span> <span class="pre">flat</span> <span class="pre">lid</span> <span class="pre">and</span> <span class="pre">a</span> <span class="pre">cold</span> <span class="pre">start</span></code></dt><dd><p>Das OpenFOAM-Modell ist ohne ein TELEMAC-Warm-up aufgebaut, was die Rechenzeit erheblich erhöht. Führen Sie zuerst die stetige TELEMAC-Simulation aus (<a class="reference internal" href="../usage/hydraulic-simulations.html#warm-up-concept"><span class="std std-ref">aXqua Warm-up Konzept</span></a>).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">2D</span> <span class="pre">result</span> <span class="pre">at</span> <span class="pre">...:</span> <span class="pre">the</span> <span class="pre">OpenFOAM</span> <span class="pre">case</span> <span class="pre">will</span> <span class="pre">use</span> <span class="pre">a</span> <span class="pre">flat</span> <span class="pre">lid</span> <span class="pre">and</span> <span class="pre">a</span> <span class="pre">cold</span> <span class="pre">start</span></code></dt><dd><p>Das OpenFOAM-Modell wird ohne TELEMAC-Aufwärmung gebaut, was seine Rechenzeit erheblich erhöht. Führen Sie zunächst die stetige TELEMAC-Simulation aus (<a class="reference internal" href="../usage/hydraulic-simulations.html#warm-up-concept"><span class="std std-ref">aXqua Warm-up Konzept</span></a>).</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">checkMesh</span> <span class="pre">flagged</span> <span class="pre">marginal</span> <span class="pre">faces</span> <span class="pre">(the</span> <span class="pre">mesh</span> <span class="pre">is</span> <span class="pre">still</span> <span class="pre">runnable)</span></code></dt><dd><p>Der Rechennetz-Check von OpenFOAM fand eine kleine Anzahl von Zellen von geringer Qualität, typischerweise an Stufen im Gelände. Die Simulation kann durchgeführt werden. Wenn es instabil wird, erhöhen Sie die Zellgröße oder glätten Sie das Gelände an den gemeldeten Orten.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">checkMesh</span> <span class="pre">flagged</span> <span class="pre">marginal</span> <span class="pre">faces</span> <span class="pre">(the</span> <span class="pre">mesh</span> <span class="pre">is</span> <span class="pre">still</span> <span class="pre">runnable)</span></code></dt><dd><p>Das Rechennetz-Check von OpenFOAM fand eine kleine Anzahl von Zellen von geringer Qualität, typischerweise bei Schritten im Gelände. Die Simulation kann ausgeführt werden. Wenn es instabil wird, erhöhen Sie die Zellgröße oder glatt das Gelände an den gemeldeten Standorten.</p>
 </dd>
 </dl>
 </section>
@@ -502,35 +520,35 @@
 </dd>
 </dl>
 <dl class="simple" id="axqua-config-discharge-conflict">
-<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">files</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">validation</span> <span class="pre">situation</span> <span class="pre">'High</span> <span class="pre">flow'</span> <span class="pre">show</span> <span class="pre">different</span> <span class="pre">discharges;</span> <span class="pre">the</span> <span class="pre">last</span> <span class="pre">one</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">table</span> <span class="pre">was</span> <span class="pre">saved.</span></code></dt><dd><p>Eine Validierungssituation hat einen Abfluss, und die Tabelle <em>Measurement files</em> der Falleinstellungen zeigt sie in jeder Zeile der Situation. Wo die Zeilen noch unterschiedliche Werte zeigen, wurde der letzte in der Tabelle gespeichert. Geben Sie den Abfluss der Situation in einer ihrer Zeilen ein; die anderen Zeilen folgen (<a class="reference internal" href="../usage/calibration-validation.html#validation-setup"><span class="std std-ref">Validierungssituation</span></a>).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">files</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">validation</span> <span class="pre">situation</span> <span class="pre">'High</span> <span class="pre">flow'</span> <span class="pre">show</span> <span class="pre">different</span> <span class="pre">discharges;</span> <span class="pre">the</span> <span class="pre">last</span> <span class="pre">one</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">table</span> <span class="pre">was</span> <span class="pre">saved.</span></code></dt><dd><p>Eine Validierungssituation hat einen Abfluss, und die Tabelle <em>Measurement files</em> der Falleinstellungen zeigt es in jeder Zeile der Situation. Wo die Zeilen noch verschiedene Werte anzeigen, wurde die letzte in der Tabelle gespeichert. Geben Sie den Abfluss der Situation in einer ihrer Zeilen ein; die anderen Zeilen folgen (<a class="reference internal" href="../usage/calibration-validation.html#validation-setup"><span class="std std-ref">Validierungssituation</span></a>).</p>
 </dd>
 </dl>
 </section>
 <section id="hydrology-checkup">
-<h2>Hydrologieprüfung<a class="headerlink" href="#hydrology-checkup" title="Link to this heading"></a></h2>
-<p>Die Hydrologieprüfung eines Falls im Hydrologiemodus meldet die folgenden Warnungen (<a class="reference internal" href="../usage/hydrology-simulations.html"><span class="doc">Hydrologie</span></a>). Eine Warnung stoppt den Build nicht.</p>
+<h2>Überprüfung der Hydrologie<a class="headerlink" href="#hydrology-checkup" title="Link to this heading"></a></h2>
+<p>Die Hydrologieprüfung eines Fall-in-Hydologie-Modus berichtet über folgende Warnungen (<a class="reference internal" href="../usage/hydrology-simulations.html"><span class="doc">Hydrologie</span></a>). Eine Warnung hört nicht auf den Bau.</p>
 <dl class="simple" id="axqua-hydrology-rainfall-intense">
-<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">rain</span> <span class="pre">peaks</span> <span class="pre">at</span> <span class="pre">...</span> <span class="pre">mm/h</span></code></dt><dd><p>Mehr als 150 mm/h werden durch einen Wolkenbruch nur Minuten lang gehalten. Die übliche Ursache ist eine Reihe von Tiefen pro Intervall, die als Intensitäten gelesen werden: setzen Sie <code class="docutils literal notranslate"><span class="pre">hydrology.rainfall_units</span></code> auf <code class="docutils literal notranslate"><span class="pre">mm</span></code>.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">rain</span> <span class="pre">peaks</span> <span class="pre">at</span> <span class="pre">...</span> <span class="pre">mm/h</span></code></dt><dd><p>Mehr als 150 mm/h wird nur für Minuten von einem Cloudburst gehalten. Die übliche Ursache ist eine Reihe von Tiefen pro Intervall, die als Intensitäten gelesen wird: setzen <code class="docutils literal notranslate"><span class="pre">hydrology.rainfall_units</span></code> an <code class="docutils literal notranslate"><span class="pre">mm</span></code>.</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-rainfall-gaps">
-<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">rain</span> <span class="pre">record</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">value</span> <span class="pre">for</span> <span class="pre">...</span> <span class="pre">intervals</span></code></dt><dd><p>Reihen der Regenreihe sind leer oder halten -999, so dass der DWD eine fehlende Messung markiert. aXqua hält ihre Intervalle und nimmt sie trocken, so dass kein Regen erfunden wird, sondern Regen, der in eine Lücke gefallen ist, in der Simulation fehlt. Füllen Sie die Lücken von einem benachbarten Pegel oder einem Radarprodukt oder stellen Sie sicher, dass das Ereignis außerhalb von ihnen liegt.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">rain</span> <span class="pre">record</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">value</span> <span class="pre">for</span> <span class="pre">...</span> <span class="pre">intervals</span></code></dt><dd><p>Rows der Regenserie sind leer oder halten -999, so markiert die DWD eine fehlende Messung. aXqua hält ihre Intervalle und nimmt sie als trocken, so dass kein Regen erfunden wird, aber Regen, der in eine Lücke fiel, fehlt an der Simulation. Füllen Sie die Lücken von einem benachbarten Pegel oder einem Radarprodukt, oder stellen Sie sicher, dass das Ereignis außerhalb liegt.</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-reanalysis-rain">
-<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">rain</span> <span class="pre">comes</span> <span class="pre">from</span> <span class="pre">a</span> <span class="pre">reanalysis</span> <span class="pre">(ERA5)</span></code></dt><dd><p>Der Regen wurde von Open-Meteo heruntergeladen. Eine Reanalyse verbreitet einen Sturm über Zellen von 10 bis 30 km und einer Stunde und unterschätzt kurze Intensitäten. Verwenden Sie Pegel- oder Radardaten der nationalen Wetterbehörde, wo sie vorhanden sind, oder einen Designsturm.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">rain</span> <span class="pre">comes</span> <span class="pre">from</span> <span class="pre">a</span> <span class="pre">reanalysis</span> <span class="pre">(ERA5)</span></code></dt><dd><p>Der Regen wurde von Open-Meteo heruntergeladen. Eine Reanalyse verbreitet einen Regen über Zellen von 10 bis 30 km und eine Stunde und unterschätzt kurze Intensitäten. Verwenden Sie Pegel oder Radardaten der nationalen meteorologischen Agentur, wo sie existieren, oder einen Designsturm.</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-weather-alignment">
-<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">rain</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">date,</span> <span class="pre">the</span> <span class="pre">weather</span> <span class="pre">does</span></code></dt><dd><p>Ein Designsturm oder ein Regentisch in Sekunden hat keine Kalenderzeit, während die Wetterserie Daten hat, beispielsweise von einem Ereignis, das der Datenassistent zuvor heruntergeladen hat. Das Wetter wird dann vom Beginn des Regens mit seinem Wind und der Verdunstung seiner eigenen Tage angewendet. Setzen Sie <code class="docutils literal notranslate"><span class="pre">hydrology.rainfall_start</span></code> auf das Datum und die Uhrzeit, zu der der Regen in der Wetterserie beginnen soll, oder entfernen Sie die Wetterserie, wenn sie zu einem anderen Ereignis gehört.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">rain</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">date,</span> <span class="pre">the</span> <span class="pre">weather</span> <span class="pre">does</span></code></dt><dd><p>Ein Designsturm oder ein Regentisch in Sekunden hat keine Kalenderzeit, während die Wetterserie Daten hat, zum Beispiel aus einer Veranstaltung, die der Datenassistent zuvor heruntergeladen hat. Das Wetter wird dann von Beginn des Regens mit seinem Wind und der Verdunstung seiner eigenen Tage aufgetragen. Setzen Sie <code class="docutils literal notranslate"><span class="pre">hydrology.rainfall_start</span></code> auf das Datum und die Uhrzeit des Regens in der Wetterserie, oder entfernen Sie die Wetterserie, wenn es zu einem anderen Ereignis gehört.</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-weather-gaps">
-<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">weather</span> <span class="pre">series</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">value</span> <span class="pre">for</span> <span class="pre">...</span> <span class="pre">readings</span> <span class="pre">of</span> <span class="pre">...</span></code></dt><dd><p>Zellen der Wetterserie sind leer oder halten -999, so dass der DWD eine fehlende Messung markiert. aXqua interpoliert jeden von ihnen in der Zeit zwischen den Messwerten davor und danach und die Windrichtung als Winkel, da sich Wind, Strahlung, Temperatur und Feuchtigkeit allmählich ändern und ein Wert von -999 sonst in den Wind und die Verdunstung eintreten würde, als ob er gemessen worden wäre. Über eine Lücke von wenigen Stunden verfehlt die Interpolation den Tagesverlauf: Längere Lücken von einer Nachbarstation aus füllen oder sicherstellen, dass das Ereignis außerhalb liegt.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">weather</span> <span class="pre">series</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">value</span> <span class="pre">for</span> <span class="pre">...</span> <span class="pre">readings</span> <span class="pre">of</span> <span class="pre">...</span></code></dt><dd><p>Zellen der Wetterserie sind leer oder halten -999, so markiert die DWD eine fehlende Messung. aXqua interpoliert jeden von ihnen in der Zeit zwischen den Messwerten vor und nach, und die Windrichtung als Winkel, weil sich Wind, Strahlung, Temperatur und Luftfeuchtigkeit allmählich ändern, und ein Wert von -999 würde ansonsten in den Wind und die Verdunstung eintreten, als wäre er gemessen worden. Über eine Lücke von wenigen Stunden verfehlt die Interpolation den Tagesverlauf: Befüllen Sie längere Lücken von einer Nachbarstation oder stellen Sie sicher, dass das Ereignis außerhalb liegt.</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-weather-short">
-<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">weather</span> <span class="pre">ends</span> <span class="pre">at</span> <span class="pre">...</span> <span class="pre">s,</span> <span class="pre">the</span> <span class="pre">run</span> <span class="pre">at</span> <span class="pre">...</span> <span class="pre">s</span></code></dt><dd><p>Nach dem Ende der Wetterserie gibt es keinen Wind und keine Verdunstung. Erweitern Sie die Serie bis zum Ende des Laufs.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">weather</span> <span class="pre">ends</span> <span class="pre">at</span> <span class="pre">...</span> <span class="pre">s,</span> <span class="pre">the</span> <span class="pre">run</span> <span class="pre">at</span> <span class="pre">...</span> <span class="pre">s</span></code></dt><dd><p>Nach Ende der Wetterserie gibt es keinen Wind und keine Verdunstung. Erweitern Sie die Serie bis zum Ende des Laufs.</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-wind-strong">
@@ -546,15 +564,15 @@
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-initial-moisture-default">
-<dt><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">initial</span> <span class="pre">water</span> <span class="pre">content</span> <span class="pre">is</span> <span class="pre">given</span></code></dt><dd><p>Der Boden beginnt mit einer effektiven Sättigung von <code class="docutils literal notranslate"><span class="pre">initial_saturation</span></code> (0.3). Der Ablauf eines Sturms hängt stark vom Wassergehalt am Anfang ab: Geben Sie einen Messwert an, den ERA5-Landwert des Ereignisses (Daten Assistent) oder <code class="docutils literal notranslate"><span class="pre">theta_i</span></code> pro Zone.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">initial</span> <span class="pre">water</span> <span class="pre">content</span> <span class="pre">is</span> <span class="pre">given</span></code></dt><dd><p>Der Boden beginnt mit einer effektiven Sättigung von <code class="docutils literal notranslate"><span class="pre">initial_saturation</span></code> (0,3). Der Ablauf eines Regens hängt stark vom Wassergehalt am Start ab: geben Sie einen Messwert, den ERA5-Land-Wert des Ereignisses (dataAssistent) oder <code class="docutils literal notranslate"><span class="pre">theta_i</span></code> pro Zone.</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-closed-catchment">
-<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">case</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">outflow</span> <span class="pre">line:</span> <span class="pre">all</span> <span class="pre">rain</span> <span class="pre">stays</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">catchment</span></code></dt><dd><p>Recht für eine geschlossene Depression; andernfalls ziehen Sie eine Ausfluss Linie auf dem Umriss über das Auslass des Einzugsgebiets (Seite <em>Liquid boundaries</em> des Falleinstellungen).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">case</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">outflow</span> <span class="pre">line:</span> <span class="pre">all</span> <span class="pre">rain</span> <span class="pre">stays</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">catchment</span></code></dt><dd><p>Recht auf eine geschlossene Depression; ansonsten ziehen Sie eine Ausfluss-Linie auf den Umriss über den Auslass des Einzugs (Seite <em>Liquid boundaries</em> der Falleinstellungen).</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-free-outlet">
-<dt><code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">free</span> <span class="pre">outlet</span> <span class="pre">holds</span> <span class="pre">only</span> <span class="pre">where</span> <span class="pre">the</span> <span class="pre">flow</span> <span class="pre">leaves</span> <span class="pre">supercritical</span></code></dt><dd><p>Ein freier Auslass schreibt nichts vor. Bei einem langsameren Auslass füllt sich das Wasser in einen Teich, oder der Finite-Elemente-Kernel wird instabil, und der Finite-Volume-Kernel lässt Wasser dort ein, wo die Geschwindigkeit an der Ausflusslinie in den Bereich zeigt. Verwenden Sie <code class="docutils literal notranslate"><span class="pre">normal_depth</span></code>, es sei denn, der Auslass ist steil und glatt, und <code class="docutils literal notranslate"><span class="pre">overfall</span></code> am unteren Rand eines Feldes, über das das Gelände fällt (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-outlet"><span class="std std-ref">Ränder und Auslass</span></a>).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">free</span> <span class="pre">outlet</span> <span class="pre">holds</span> <span class="pre">only</span> <span class="pre">where</span> <span class="pre">the</span> <span class="pre">flow</span> <span class="pre">leaves</span> <span class="pre">supercritical</span></code></dt><dd><p>Ein freier Auslass verschreibt nichts. Bei einem langsameren Auslass füllt sich das Wasser in einen Teich, oder der finite Elementkern wird instabil, und der endliche Volumenkern lässt Wasser, wo immer die Geschwindigkeit an der Ausfluss-Linie in die Domäne zeigt. Verwenden Sie <code class="docutils literal notranslate"><span class="pre">normal_depth</span></code>, es sei denn, der Ausgang ist steil und glatt, und <code class="docutils literal notranslate"><span class="pre">overfall</span></code> am unteren Rand eines Feldes, über das das Gelände abfällt (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-outlet"><span class="std std-ref">Ränder und Auslass</span></a>).</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-river-without-outlet">
@@ -562,15 +580,15 @@
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-sediment-undecided">
-<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">case</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">transport</span> <span class="pre">sediment</span></code></dt><dd><p>Der Fall in hydrology-Modus hat keinen Block <code class="docutils literal notranslate"><span class="pre">morphodynamics</span></code>, so dass die Hydrologie nur Wasser berechnet. Der Abfluss eines Einzugs transportiert Boden, und wie viel davon erreicht den Auslass oder einen Fluss ist oft die Frage der Studie, so aXqua empfiehlt dringend den Sedimenttransport im Hydralogie-Modus. Öffnen Sie die <em>Sediment transport wizard…</em> auf der Unterregisterkarte <em>Simulations &gt; Hydrology</em>, die eine Einrichtung für den Boden und die Steigung des Einzugs empfiehlt (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-sediment"><span class="std std-ref">Sedimenttransport</span></a>). Um den Fall nur hydraulisch zu halten, untick <em>Transport sediment</em> im Assistenten und speichern: Der Fall sagt dann <code class="docutils literal notranslate"><span class="pre">enabled:</span> <span class="pre">false</span></code> und der Check-up fragt nicht mehr.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">case</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">transport</span> <span class="pre">sediment</span></code></dt><dd><p>Der Fall in hydrology-Modus hat keinen Block <code class="docutils literal notranslate"><span class="pre">morphodynamics</span></code>, so dass die Hydrologie nur Wasser berechnet. Der Abfluss eines Einzugs transportiert Boden, und wie viel davon erreicht den Auslass oder einen Fluss ist oft die Frage der Studie, so aXqua empfiehlt dringend den Sedimenttransport im Hydrologie-Modus. Öffnen Sie die <em>Sediment transport wizard…</em> auf der Unterregisterkarte <em>Simulations &gt; Hydrology</em>, die eine Einrichtung für den Boden und die Steigung des Einzugs empfiehlt (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-sediment"><span class="std std-ref">Sedimenttransport</span></a>). Um den Fall nur hydraulisch zu halten, untick <em>Transport sediment</em> im Assistenten und speichern: Der Fall sagt dann <code class="docutils literal notranslate"><span class="pre">enabled:</span> <span class="pre">false</span></code> und der Check-up fragt nicht mehr.</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-sediment-out-of-range">
-<dt><code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">class</span> <span class="pre">of</span> <span class="pre">...</span> <span class="pre">mm</span> <span class="pre">is</span> <span class="pre">coarser</span> <span class="pre">than</span> <span class="pre">the</span> <span class="pre">2</span> <span class="pre">mm</span> <span class="pre">...</span></code> oder <code class="docutils literal notranslate"><span class="pre">...</span> <span class="pre">is</span> <span class="pre">finer</span> <span class="pre">than</span> <span class="pre">the</span> <span class="pre">gravel</span> <span class="pre">and</span> <span class="pre">coarse</span> <span class="pre">sand</span> <span class="pre">...</span></code></dt><dd><p>Die Geschiebe-Formel passt nicht in die Korngröße einer Sedimentklasse: van Rijn (1984) leitete seine Formel für Sand von 0,2 bis 2 mm, Meyer-Peter und Müller (1948) für Kies und Grobsand ab. Wählen Sie die Formel die Nachrichtennamen, oder lassen Sie <em>Sediment transport wizard…</em> einen empfehlen (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-sediment"><span class="std std-ref">Sedimenttransport</span></a>).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">class</span> <span class="pre">of</span> <span class="pre">...</span> <span class="pre">mm</span> <span class="pre">is</span> <span class="pre">coarser</span> <span class="pre">than</span> <span class="pre">the</span> <span class="pre">2</span> <span class="pre">mm</span> <span class="pre">...</span></code> oder <code class="docutils literal notranslate"><span class="pre">...</span> <span class="pre">is</span> <span class="pre">finer</span> <span class="pre">than</span> <span class="pre">the</span> <span class="pre">gravel</span> <span class="pre">and</span> <span class="pre">coarse</span> <span class="pre">sand</span> <span class="pre">...</span></code></dt><dd><p>Die Geschiebe Formel passt nicht zu den Korngröße einer Sedimentklasse: van Rijn (1984) leitete seine Formel für Sand von 0,2 bis 2 mm, Meyer-Peter und Müller (1948) ihre für Kies- und Grobsand. Wählen Sie die Formel die Nachrichtennamen, oder lassen Sie die <em>Sediment transport wizard…</em> eine empfehlen (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-sediment"><span class="std std-ref">Sedimenttransport</span></a>).</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-soil-sediment-classes">
-<dt><code class="docutils literal notranslate"><span class="pre">Soil</span> <span class="pre">zone</span> <span class="pre">...</span> <span class="pre">is</span> <span class="pre">...</span> <span class="pre">%</span> <span class="pre">of</span> <span class="pre">a</span> <span class="pre">kind</span> <span class="pre">the</span> <span class="pre">sediment</span> <span class="pre">classes</span> <span class="pre">do</span> <span class="pre">not</span> <span class="pre">have</span></code></dt><dd><p>Die Sedimentklassen des Falls sind alle nicht-kohäsiv (oder alle kohäsiv) und eine Bodenzone besteht weitgehend aus der anderen Art, so dass seine Silbe und Ton erode wie Sand (oder sein Sand wie Ton). Das geschieht, wenn die Klassen für einen Boden eingerichtet wurden und der Bodentisch mehrere beschreibt. Richten Sie sie für die Bodenzonen ein (<em>Sediment transport wizard…</em>, select <em>The soil zones of the case</em> oder <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">hydrology</span> <span class="pre">sediment</span> <span class="pre">&lt;case&gt;</span> <span class="pre">--soil</span> <span class="pre">zones</span></code>): wobei die Zonen unter verschiedenen Regeln fallen, sowohl eine kohäsive als auch eine nichtkohäsive Klasse eingerichtet werden (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-soil-sediment"><span class="std std-ref">Bodenzonen</span></a>).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">Soil</span> <span class="pre">zone</span> <span class="pre">...</span> <span class="pre">is</span> <span class="pre">...</span> <span class="pre">%</span> <span class="pre">of</span> <span class="pre">a</span> <span class="pre">kind</span> <span class="pre">the</span> <span class="pre">sediment</span> <span class="pre">classes</span> <span class="pre">do</span> <span class="pre">not</span> <span class="pre">have</span></code></dt><dd><p>Die Sedimentklassen des Falls sind alle nicht-kohäsiv (oder alle kohäsiv) und eine Bodenzone besteht weitgehend aus der anderen Art, so dass sein Schluff und Ton erode wie Sand (oder sein Sand wie Ton). Das geschieht, wenn die Klassen für einen Boden eingerichtet wurden und die Bodentabelle mehrere beschreibt. Richten Sie sie für die Bodenzonen ein (<em>Sediment transport wizard…</em>, select <em>The soil zones of the case</em> oder <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">hydrology</span> <span class="pre">sediment</span> <span class="pre">&lt;case&gt;</span> <span class="pre">--soil</span> <span class="pre">zones</span></code>): wobei die Zonen unter verschiedenen Regeln fallen, sowohl eine kohäsive als auch eine nichtkohäsive Klasse eingerichtet werden (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-soil-sediment"><span class="std std-ref">Bodenzonen</span></a>).</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-soil-sediment-unused">
@@ -578,11 +596,11 @@
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-finite-elements">
-<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">finite-element</span> <span class="pre">kernel</span> <span class="pre">lets</span> <span class="pre">thin</span> <span class="pre">films</span> <span class="pre">drain</span> <span class="pre">slowly</span></code></dt><dd><p>TELEMAC validiert den Niederschlagsabfluss mit seinem endlichen Volumenkern und die hydrostatische Rekonstruktion von Chen und Noelle (<code class="docutils literal notranslate"><span class="pre">hydrology.kernel:</span> <span class="pre">finite-volumes</span></code>).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">finite-element</span> <span class="pre">kernel</span> <span class="pre">lets</span> <span class="pre">thin</span> <span class="pre">films</span> <span class="pre">drain</span> <span class="pre">slowly</span></code></dt><dd><p>TELEMAC validiert Niederschlagsabfluss mit seinem endlichen Volumenkern und der hydrostatischen Rekonstruktion von Chen und Noelle (<code class="docutils literal notranslate"><span class="pre">hydrology.kernel:</span> <span class="pre">finite-volumes</span></code>).</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-drain-short">
-<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">run</span> <span class="pre">ends</span> <span class="pre">...</span> <span class="pre">s</span> <span class="pre">after</span> <span class="pre">the</span> <span class="pre">rain</span></code></dt><dd><p>Wasser vom anderen Ende des Einzugsgebietes erreicht den Auslass nicht vor dem Ende des Laufs, so dass die Rezession des Hydrographen abgeschnitten wird. Raise <code class="docutils literal notranslate"><span class="pre">hydrology.drain_time</span></code>.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">run</span> <span class="pre">ends</span> <span class="pre">...</span> <span class="pre">s</span> <span class="pre">after</span> <span class="pre">the</span> <span class="pre">rain</span></code></dt><dd><p>Wasser vom weiten Ende des Einzugs erreicht nicht den Auslass vor Ende des Auslaufs, so dass der Rückgang des Hydrographs abgeschnitten wird. Raise <code class="docutils literal notranslate"><span class="pre">hydrology.drain_time</span></code>.</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-large-mesh">
@@ -590,11 +608,11 @@
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-flow-across-wall">
-<dt><code class="docutils literal notranslate"><span class="pre">...</span> <span class="pre">%</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">catchment</span> <span class="pre">drains</span> <span class="pre">across</span> <span class="pre">the</span> <span class="pre">outline</span> <span class="pre">where</span> <span class="pre">it</span> <span class="pre">is</span> <span class="pre">a</span> <span class="pre">wall</span></code></dt><dd><p>Der Umriss folgt nicht der dortigen Entwässerungstrennung: Das Gelände fällt unter einer Mauer aus dem Domäne ab, und das Wasser sammelte sich an Hangteichen. Machen Sie diese Dehnungen Ausflusslinien, oder verschieben Sie den Umriss auf die Teilung (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-outlet"><span class="std std-ref">Ränder und Auslass</span></a>).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">...</span> <span class="pre">%</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">catchment</span> <span class="pre">drains</span> <span class="pre">across</span> <span class="pre">the</span> <span class="pre">outline</span> <span class="pre">where</span> <span class="pre">it</span> <span class="pre">is</span> <span class="pre">a</span> <span class="pre">wall</span></code></dt><dd><p>Der Umriss folgt nicht der Entwässerungsteil dort: Der Gelände fällt unter einer Mauer aus der Domäne heraus und das Wasser sammelte sich darüber hinweg. Erweitern Sie diese Zeilen Ausfluss oder verschieben Sie den Umriss auf die Teilung (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-outlet"><span class="std std-ref">Ränder und Auslass</span></a>).</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-depressions">
-<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">terrain</span> <span class="pre">holds</span> <span class="pre">...</span> <span class="pre">closed</span> <span class="pre">depressions</span></code></dt><dd><p>Eine Depression hält den Regen, bis er voll ist. Das ist richtig für einen Teich und falsch, wo das Gelände-Modell einen Durchgang oder die Öffnung einer Brücke blockiert: Schneiden Sie diese Öffnungen in das Gelände-Modell, zum Beispiel als Struktur (<a class="reference internal" href="../usage/case-setup.html#case-geodata"><span class="std std-ref">Geodaten</span></a>).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">terrain</span> <span class="pre">holds</span> <span class="pre">...</span> <span class="pre">closed</span> <span class="pre">depressions</span></code></dt><dd><p>Eine Depression hält den Regen, bis er voll ist. Das ist richtig für einen Teich und falsch, wo das Gelände-Modell einen Durchlass oder die Öffnung einer Brücke blockiert: diese Öffnungen in das Gelände-Modell schneiden, zum Beispiel als Struktur (<a class="reference internal" href="../usage/case-setup.html#case-geodata"><span class="std std-ref">Geodaten</span></a>).</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-terrain-unreadable">
@@ -673,7 +691,7 @@
 </dd>
 </dl>
 <dl class="simple" id="axqua-install-folder-in-home">
-<dt><code class="docutils literal notranslate"><span class="pre">...</span> <span class="pre">is</span> <span class="pre">inside</span> <span class="pre">your</span> <span class="pre">home</span> <span class="pre">folder,</span> <span class="pre">which</span> <span class="pre">other</span> <span class="pre">users</span> <span class="pre">usually</span> <span class="pre">cannot</span> <span class="pre">open</span></code></dt><dd><p>Ein Installation für alle Benutzer wurde ein Ordner in Ihrem Home-Ordner gegeben. Andere Benutzerkonten haben normalerweise keinen Zugriff auf einen Home-Ordner, so dass sie die Programme nicht ausführen können. Wählen Sie einen Ordner außerhalb, wie <code class="docutils literal notranslate"><span class="pre">/opt/openfoam-sediment-v2406</span></code>.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">...</span> <span class="pre">is</span> <span class="pre">inside</span> <span class="pre">your</span> <span class="pre">home</span> <span class="pre">folder,</span> <span class="pre">which</span> <span class="pre">other</span> <span class="pre">users</span> <span class="pre">usually</span> <span class="pre">cannot</span> <span class="pre">open</span></code></dt><dd><p>Ein Installation für alle Benutzer wurde in Ihrem Home-Ordner ein Ordner gegeben. Andere Benutzerkonten haben in der Regel keinen Zugriff auf einen Home-Ordner, so dass sie die Programme nicht ausführen konnten. Wählen Sie einen Ordner außerhalb davon, wie <code class="docutils literal notranslate"><span class="pre">/opt/openfoam-sediment-v2406</span></code>.</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-install-folder-exists">

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Batch-processing (sans tête) &mdash; aXqua</title>
+  <title>Batch-processing (sans fenêtre) &mdash; aXqua</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/automation/batch-headless.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=4c47cf29"></script>
+      <script src="../_static/documentation_options.js?v=95a85ddb"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -118,6 +118,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydraulic-simulation">Simulation hydraulique</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydrology">Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#morphodynamic-simulation">Simulation morphodynamique</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#ecohydraulics">Écohydraulique</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/preprocessing.html">Prétraitement</a><ul>
@@ -168,6 +169,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#quality-analysis">Analyse de la qualité</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/ecohydraulics.html">Écohydraulique</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#series-of-discharges">Série de débits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#stranding">Échouage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#passage">Franchissement</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#restoration-measures">Mesures de restauration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#files">Fichiers</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/postprocessing.html">Post-traitement</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#qgis-map-generation">Génération de cartes QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#paraview">ParaView</a></li>
@@ -206,24 +216,24 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Modèles de flux de travail</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Simulations fluviales</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Hydraulique stationnaire</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et crues</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/structures.html">II. Simulations fluviales avec des ouvrages hydrauliques</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-of-the-reach-with-telemac">Le flux du tronçon avec TELEMAC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-at-the-structure-with-openfoam">Le débit à la structure avec OpenFOAM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et crues</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#water-temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#fine-sediment">Sédiments fins</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Simulations de réservoir et de lac</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Simulations de réservoirs et de lacs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#steady-flow-through-the-lake">Courroie à travers le lac</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#floods-through-the-reservoir">Inondations dans le réservoir</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#layers-of-different-temperature">Couches de température différente</a></li>
@@ -231,12 +241,20 @@
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Le débit à une prise ou un déversoir avec OpenFOAM</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Simulations agro-hydrologiques et de captage</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la tempête mesurée</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Simulations agro-hydrologiques et de bassins versants</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la pluie mesurée</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#a-river-through-the-catchment">Une rivière à travers le bassin versant</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Plusieurs tempêtes, vent et évaporation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Concevoir des tempêtes et autres utilisations des terres</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Plusieurs pluies, vent et évaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Concevoir des pluies et autres utilisations des terres</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/ecohydraulics.html">V. Écohydraulique</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-model-and-its-discharges">Le modèle et ses débits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#habitat-of-fish">Habitat des poissons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#stranding-during-hydropeaking">Échouage pendant les éclusées</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-way-upstream">Le chemin vers l’amont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#restoration-measures">Mesures de restauration</a></li>
 </ul>
 </li>
 </ul>
@@ -249,7 +267,7 @@
 <li class="toctree-l3"><a class="reference internal" href="terminal-syntax.html#scripts-in-the-case-folder">Scripts dans le dossier cas</a></li>
 </ul>
 </li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Batch-processing (sans tête)</a><ul>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Batch-processing (sans fenêtre)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#jobs">Tâches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#monitor-and-control-jobs">Surveiller et contrôler les tâches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sequences-of-jobs">Séquences des tâches</a></li>
@@ -422,7 +440,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="index.html">Automatisation &amp; Terminal Utilisation</a></li>
-      <li class="breadcrumb-item active">Batch-processing (sans tête)</li>
+      <li class="breadcrumb-item active">Batch-processing (sans fenêtre)</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/automation/batch-headless.rst.txt" rel="nofollow"> Afficher la source de la page</a>
       </li>
@@ -433,8 +451,8 @@
            <div itemprop="articleBody"><div class="axqua-mt-note" role="note"><button type="button" aria-label="Fermer la remarque" title="Fermer la remarque">&times;</button>Cette page a été traduite automatiquement de l’anglais et peut contenir des erreurs. <a href="../../automation/batch-headless.html" hreflang="en" lang="en" data-axqua-lang="en">Original en anglais</a></div>
              
   <section id="batch-processing-headless">
-<h1>Batch-processing (sans tête)<a class="headerlink" href="#batch-processing-headless" title="Lien vers cette rubrique"></a></h1>
-<p>Le traitement par lots sans tête exécute des simulations sur un ordinateur sans bureau graphique et sans supervision. Sa base est le <strong>tâche</strong>: une simulation qui fonctionne comme un processus indépendant et continue de fonctionner après que le terminal qui a commencé a été fermé.</p>
+<h1>Batch-processing (sans fenêtre)<a class="headerlink" href="#batch-processing-headless" title="Lien vers cette rubrique"></a></h1>
+<p>Le traitement par lots sans fenêtre exécute des simulations sur un ordinateur sans bureau graphique et sans supervision. Sa base est le <strong>tâche</strong>: une simulation qui fonctionne comme un processus indépendant et continue de fonctionner après que le terminal qui a commencé a été fermé.</p>
 <section id="jobs">
 <h2>Tâches<a class="headerlink" href="#jobs" title="Lien vers cette rubrique"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>axqua submit &lt;case-file&gt; --kind steady
@@ -474,7 +492,7 @@
 <td><p>Construire et exécuter le modèle OpenFOAM.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">openfoam-unsteady-build</span></code>, <code class="docutils literal notranslate"><span class="pre">openfoam-unsteady</span></code></p></td>
-<td><p>Construisez et exécutez le modèle OpenFOAM d’un hydrographe (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-openfoam-unsteady"><span class="std std-ref">une vague d’inondation dans OpenFOAM</span></a>).</p></td>
+<td><p>Construisez et exécutez le modèle OpenFOAM d’un hydrographe (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-openfoam-unsteady"><span class="std std-ref">une onde de crue dans OpenFOAM</span></a>).</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">openfoam-temperature-build</span></code>, <code class="docutils literal notranslate"><span class="pre">openfoam-temperature</span></code></p></td>
 <td><p>Construisez et exécutez le modèle OpenFOAM de la température de l’eau (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-openfoam-temperature"><span class="std std-ref">son utilisation</span></a>).</p></td>
@@ -518,7 +536,7 @@ axqua cancel &lt;job-id&gt;               # stop the job
 </section>
 <section id="sequences-of-jobs">
 <h2>Séquences des tâches<a class="headerlink" href="#sequences-of-jobs" title="Lien vers cette rubrique"></a></h2>
-<p>TELEMAC Les tâches d’un cas courent l’un après l’autre. Une tâche qui est soumise alors qu’une autre tâche du même cas est en cours d’attente jusqu’à ce que cette tâche soit terminée, de sorte que les étapes d’une séquence puissent être soumises en succession directe. Les constructions des modèles OpenFOAM et de la simulation sédiments fins attendent dans la même séquence, car elles partent du résultat 2D stable. Une exécution du modèle OpenFOAM (<code class="docutils literal notranslate"><span class="pre">openfoam-run</span></code>) n’attend pas : soumettez-le à la fin de sa construction. Une attente tâche ne vérifie pas si la précédente tâche a réussi. Le script suivant pour Linux exécute donc le prétraitement, la course à sec et l’étude de convergence en maillage d’un cas en séquence et s’arrête lorsqu’une étape échoue :</p>
+<p>TELEMAC Les tâches d’un cas courent l’un après l’autre. Une tâche qui est soumise alors qu’une autre tâche du même cas est en cours d’attente jusqu’à ce que cette tâche soit terminée, de sorte que les étapes d’une séquence puissent être soumises en succession directe. Les constructions des modèles OpenFOAM et de la simulation sédiments fins attendent dans la même séquence, car elles partent du résultat 2D stable. Une exécution du modèle OpenFOAM (<code class="docutils literal notranslate"><span class="pre">openfoam-run</span></code>) n’attend pas : soumettez-le à la fin de sa construction. Une attente tâche ne vérifie pas si la précédente tâche a réussi. Le script suivant pour Linux exécute donc le prétraitement, la simulation à sec et l’étude de convergence en maillage d’un cas en séquence et s’arrête lorsqu’une étape échoue :</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 <span class="nv">CASE</span><span class="o">=</span>cases/my-reach/my-reach.axq-case
 

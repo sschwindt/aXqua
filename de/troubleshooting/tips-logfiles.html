@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/de/troubleshooting/tips-logfiles.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=b9b4f821"></script>
+      <script src="../_static/documentation_options.js?v=605b6ad3"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -118,14 +118,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydraulic-simulation">Hydraulische Simulation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydrology">Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#morphodynamic-simulation">Morphodynamische Simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#ecohydraulics">Ökohydraulik</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/preprocessing.html">Preprocessing</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#axqua-workflow">aXqua Workflow</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#meshing">Maschen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#meshing">Meshing</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#pre-processing-checkup">Überprüfung vor der Verarbeitung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#telemac-choices">TELEMAC-Entscheidungen</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#openfoam-choices">OpenFOAM-Auswahl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#telemac-choices">TELEMAC Entscheidungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#openfoam-choices">OpenFOAM Entscheidungen</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/hydraulic-simulations.html">Hydraulische Simulationen</a><ul>
@@ -138,7 +139,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/mesh-convergence.html">Netzkonvergenz</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#mesh-study-setup">Rechennetz-Studienaufbau</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#run-mesh-convergence-study">Lauf Netzkonvergenzstudie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#run-mesh-convergence-study">Ausführen von Netzkonvergenzstudie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#study-report">Studienbericht</a></li>
 </ul>
 </li>
@@ -156,7 +157,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#boundaries-and-outlet">Ränder und Auslass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#sediment-transport">Sedimenttransport</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#preprocessing">Preprocessing</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#run-and-results">Lauf und Ergebnisse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#run-and-results">Laufen und Ergebnisse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#mesh-resolution-calibration-and-limits">Netzauflösung, Kalibrierung und Limits</a></li>
 </ul>
 </li>
@@ -164,8 +165,17 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#introduction-to-bayesian-calibration">Einführung in die Bayessche Kalibrierung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#ground-truth-data-setup">Einrichtung von Referenzdaten</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#bayesian-calibration-validation-setup">Bayessche Kalibrierung und Validierung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#run-hydrobayescal">Lauf HydroBayesCal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#run-hydrobayescal">Starten Sie HydroBaysCal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#quality-analysis">Qualitätsanalyse</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/ecohydraulics.html">Ökohydraulik</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#series-of-discharges">Reihe von Abflüssen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#stranding">Stranden</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#passage">Durchgängigkeit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#restoration-measures">Renaturierungsmaßnahmen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#files">Dateien</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/postprocessing.html">Postprocessing</a><ul>
@@ -176,7 +186,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/batch-processing.html">Batch-processing (visuelle Automatisierung)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#a-sequence-of-steps">Eine Abfolge von Schritten</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: Jobs gehen ohne QGIS weiter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: Arbeitsplätze bleiben ohne QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequenzen mit dem QGIS Model Designer</a></li>
 </ul>
 </li>
@@ -184,7 +194,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../engines/index.html">Simulationsmaschinen</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite Elemente und endliche Volumen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite Elemente und finite Volumen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">Das endliche Volumensystem</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D und 3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-fv-extensions">Finite Volumen (FV) Erweiterungen</a></li>
@@ -206,7 +216,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Workflow-Vorlagen</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Flusssimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Steady Hydraulik</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Wassertemperatur</a></li>
@@ -214,7 +224,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/structures.html">II. Flusssimulationen mit Wasserbauwerken</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-of-the-reach-with-telemac">Der Fluss des Flussabschnitts mit TELEMAC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-at-the-structure-with-openfoam">Der Fluss an der Struktur mit OpenFOAM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
@@ -222,8 +232,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#fine-sediment">Feinsediment</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Reservoir und Seesimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Stausee- und Seesimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#steady-flow-through-the-lake">Steady Fluss durch den See</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#floods-through-the-reservoir">Überflutungen durch das Reservoir</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#layers-of-different-temperature">Layer</a></li>
@@ -231,12 +241,20 @@
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Der Fluss an einer Einfahrt oder einer Einfahrt mit OpenFOAM</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Agro-hydrologische und Einzugssimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Ablauf und Sediment des gemessenen Sturms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Agrarhydrologische und Einzugsgebietssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Ablauf und Sediment des gemessenen Regens</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#a-river-through-the-catchment">Ein Fluss durch das Einzugsgebiet</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Mehrere Stürme, Wind und Verdunstung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Mehrere Regenereignisse, Wind und Verdunstung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Designstürme und andere Landnutzung</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/ecohydraulics.html">V. Ökohydraulik</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-model-and-its-discharges">Das Modell und seine Abflüsse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#habitat-of-fish">Habitat der Fische</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#stranding-during-hydropeaking">Stranden bei Schwall und Sunk</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-way-upstream">Der Weg flussaufwärts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#restoration-measures">Renaturierungsmaßnahmen</a></li>
 </ul>
 </li>
 </ul>
@@ -249,7 +267,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#scripts-in-the-case-folder">Skripte im Fall Ordner</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (Kopflos)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (kopflos)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#jobs">Arbeitsplätze</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#monitor-and-control-jobs">Überwachungs- und Kontrollaufgaben</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#sequences-of-jobs">Sequenzen von Arbeitsplätzen</a></li>
@@ -293,8 +311,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.pipeline">Aufbausequenz</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.mesh">Rechennetz und Rechennetz Qualität</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.boundary">Randbedingungen</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.steering">Akten über Lenkung und Reibung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.sortie">Bewertung von Läufen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.steering">Lenk- und Reibdateien</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.sortie">Auswertung der Auflagen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.threed">TELEMAC-3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.unsteady">Unterschiedlicher Abfluss</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.gainlose">Austausch mit einem porösen Körper</a></li>
@@ -305,11 +323,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.polymesh">Rechennetz</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.hotstart">Ausgangszustand aus einem TELEMAC-Ergebnis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.dicts">Wörterbücher und Fall Assembly</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Lauf und Bewertung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Läufe und Auswertung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Kalibrierung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Einphasige freie Oberfläche</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Wassertemperatur</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Feinsediment über einem Festbett</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Feinsediment über ein Festbett</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend Adapter</a></li>
 </ul>
 </li>
@@ -327,11 +345,11 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../code/jobs.html">Jobsystem</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.model">Stellenbeschreibung und Speicherung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.procs">Prozesse und Staatenabstimmung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.procs">Prozesse und Staatsversöhnung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.profiles">SolverProfile</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.events">Fortschrittsereignisse und Protokolle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.submit">Einreichung und Ausführung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.launcher">Abgestellte Trägerraketen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.launcher">Entschlossene Starter</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../code/install.html">Installation der Simulationssoftware</a><ul>
@@ -343,9 +361,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../code/postprocessing.html">Postprocessing</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.dataset">Beschreibung des Ergebnisses</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.scenes">Zahlen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.scenes">Abbildungen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.visit">VisIt</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.selafin_vtk">Export von TELEMAC-Ergebnissen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.selafin_vtk">Export von TELEMAC Ergebnissen</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../code/cli.html">Kommandozeile</a><ul>
@@ -353,7 +371,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.jobcli">Auftragsbefehle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.profilecli">Profilbefehle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.installcli">Installation Befehle</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.exportcli">Ausfuhrbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.exportcli">Exportbefehle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.casecli">Falldatei-Befehle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.examplecli">Beispiel Fallbefehle</a></li>
 </ul>
@@ -379,7 +397,7 @@
 <li class="toctree-l3"><a class="reference internal" href="warnings.html#preprocessing">Preprocessing</a></li>
 <li class="toctree-l3"><a class="reference internal" href="warnings.html#simulations">Simulationen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="warnings.html#check-of-a-case">Kontrolle eines Falls</a></li>
-<li class="toctree-l3"><a class="reference internal" href="warnings.html#hydrology-checkup">Hydrologieprüfung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="warnings.html#hydrology-checkup">Überprüfung der Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="warnings.html#profile-of-this-computer">Profil dieses Computers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="warnings.html#installation-of-the-simulation-software">Installation der Simulationssoftware</a></li>
 <li class="toctree-l3"><a class="reference internal" href="warnings.html#simulation-software">Simulationssoftware</a></li>
@@ -389,7 +407,7 @@
 <li class="toctree-l3"><a class="reference internal" href="errors.html#installation">Installation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="errors.html#installation-of-the-simulation-software">Installation der Simulationssoftware</a></li>
 <li class="toctree-l3"><a class="reference internal" href="errors.html#check-of-a-case">Kontrolle eines Falls</a></li>
-<li class="toctree-l3"><a class="reference internal" href="errors.html#hydrology-checkup">Hydrologieprüfung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="errors.html#hydrology-checkup">Überprüfung der Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="errors.html#profile-of-this-computer">Profil dieses Computers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="errors.html#case-file">Falldatei</a></li>
 <li class="toctree-l3"><a class="reference internal" href="errors.html#preprocessing-and-simulations">Preprocessing und Simulationen</a></li>
@@ -440,8 +458,8 @@
 <li><p><strong>Beginnen Sie mit einem groben Rechennetz.</strong> Die voreingestellten Kantenlängen ergeben ein feines Rechennetz mit langen Rechenzeiten. Verwenden Sie größere Kantenlängen, während der Ränder, der Rauheit und der Ausgangszustand noch verifiziert werden, und verfeinern Sie danach (<a class="reference internal" href="../usage/case-setup.html#case-mesh"><span class="std std-ref">Rechennetzkonfiguration</span></a>).</p></li>
 <li><p><strong>Überprüfen Sie vor dem Bau.</strong> <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--check</span></code> überprüft die Falldatei, die Eingabedateien und die Simulationssoftware innerhalb einer Sekunde und erkennt die meisten Probleme, die das Preprocessing sonst nach einigen Minuten stoppen würden.</p></li>
 <li><p><strong>Lesen Sie das Protokoll des Preprocessing vor dem Start einer Simulation.</strong> Die Rechennetz-Qualität, die Zuordnung des Ränders und der Anfangszustand werden unter Preprocessing entschieden und in dessen Log-Datei gemeldet.</p></li>
-<li><p><strong>Testen Sie zuerst ein OpenFOAM-Modell mit dem starren Deckel.</strong> Ein grober Lauf im Modus <code class="docutils literal notranslate"><span class="pre">rigid-lid</span></code> dauert Minuten und zeigt Fehler im Rechennetz und im Ränder auf, bevor ein langer Lauf gestartet wird (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-openfoam-choices"><span class="std std-ref">OpenFOAM-Auswahl</span></a>).</p></li>
-<li><p><strong>Wiederholen Sie einen fehlgeschlagenen Job im Vordergrund.</strong> <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">execute</span> <span class="pre">&lt;job-id&gt;</span></code> führt den Job im Terminal aus, so dass alle Nachrichten sichtbar sind.</p></li>
+<li><p><strong>Testen Sie zuerst ein OpenFOAM-Modell mit dem starren Deckel.</strong> Ein grober Lauf im Modus <code class="docutils literal notranslate"><span class="pre">rigid-lid</span></code> dauert Minuten und zeigt Fehler im Rechennetz und im Ränder vor einem langen Start (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-openfoam-choices"><span class="std std-ref">OpenFOAM Entscheidungen</span></a>).</p></li>
+<li><p><strong>Wiederholen Sie einen gescheiterten Job im Vordergrund.</strong> <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">execute</span> <span class="pre">&lt;job-id&gt;</span></code> führt den Job in der Terminal, so dass alle Nachrichten sichtbar sind.</p></li>
 <li><p><strong>Verwenden Sie das gleiche Minimum Wassertiefe in allen Auswertungen.</strong> Die Auswertungen von aXqua betrachten Wasser flacher als <code class="docutils literal notranslate"><span class="pre">hydrodynamics.wet_depth</span></code> (0,01 m) als trocken. Wenden Sie den gleichen Grenzwert in QGIS, ParaView und VisIt an, damit Karten und gemeldete Zahlen übereinstimmen.</p></li>
 </ul>
 </section>
@@ -460,7 +478,7 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua.log</span></code></p></td>
-<td><p>Das Protokoll eines Workflowschritts. Jeder Schritt schreibt seine eigene Datei in seinen Ausgabeordner, zum Beispiel <code class="docutils literal notranslate"><span class="pre">axqua-case/simulation/axqua.log</span></code> für Preprocessing und den ersten Durchlauf.</p></td>
+<td><p>Das Protokoll eines Arbeitsablaufs. Jeder Schritt schreibt seine eigene Datei in seinen Ausgabeordner, z.B. <code class="docutils literal notranslate"><span class="pre">axqua-case/simulation/axqua.log</span></code> für den Preprocessing und den ersten Lauf.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;job-folder&gt;/runner.log</span></code></p></td>
 <td><p>Das Protokoll eines Jobs: seine Zustände, die Befehle, die ausgegeben wurden und, wenn der Job fehlschlug, der Fehler mit seiner Abhilfe.</p></td>
@@ -495,13 +513,13 @@
 </section>
 <section id="freeing-disk-space">
 <span id="help-cleanup"></span><h2>Freigeben des Scheibenraums<a class="headerlink" href="#freeing-disk-space" title="Link to this heading"></a></h2>
-<p>Ein Fall sammelt Dateien, die nichts mehr braucht, und Ergebnisse, die größer sind, als sie sein müssen. Ein stetiger TELEMAC-Lauf schreibt jeden Zeitschritt in sein Ergebnis, von dem aXqua nur den letzten liest; auf einem Flussabschnitt mit einigen hunderttausend Knoten dauert ein solches Ergebnis etwa 1 GB, und jeder Lauf einer Kalibrierung oder einer Netzkonvergenzstudie schreibt einen. <em>Clean Up</em>, links von <em>Help</em> über den Registerkarten des Plugins, listet für einen Fall auf, was gehen kann, nach Kategorie und mit dem Platz, den es freigibt:</p>
+<p>Ein Fall sammelt Dateien, die nichts mehr braucht, und Ergebnisse, die größer sind als sie sein müssen. Ein stetiger TELEMAC-Lauf schreibt jeden Zeitschritt in sein Ergebnis, von dem aXqua nur den letzten liest; auf einem Flussabschnitt mit einigen hunderttausend Knoten dauert ein solches Ergebnis etwa 1 GB, und jeder Lauf einer Kalibrierung oder einer Netzkonvergenzstudie schreibt eins. <em>Clean Up</em>, links von <em>Help</em> über den Registerkarten des Plugins, Listen für einen Fall zu einer Zeit, was gehen kann, nach Kategorie und mit dem Raum es frei:</p>
 <ul class="simple">
-<li><p>Arbeitsordner, die TELEMAC hinterlässt, wenn ein Lauf gestoppt wurde oder fehlgeschlagen ist;</p></li>
-<li><p>Listen der einzelnen Prozessoren eines Parallellaufs und Listen früherer Läufe (die neueste Liste jeder Steuerdatei wird beibehalten);</p></li>
-<li><p><strong>Zeitschritte von TELEMAC-Ergebnissen</strong>: das Ergebnis wird nur mit dem letzten Zeitschritt oder mit jedem 5. oder 10. Zeitschritt und dem letzten umgeschrieben. Die gespeicherten Zeitschritte werden unverändert kopiert. Der letzte Zeitschritt ist derjenige, den aXqua liest, von dem ein Hotstart weitergeht und den QGIS zeigt, also funktionieren diese weiter; eine Animation des Laufs verliert die entfernten Zeitschritte;</p></li>
-<li><p>Prozessorordner von OpenFOAM-Läufen, die rekonstruiert wurden, die Zeitordner zwischen dem Start und der letzten Zeit und die Ergebnisse eines früheren Laufs, den OpenFOAM in <code class="docutils literal notranslate"><span class="pre">previous-run</span></code>;</p></li>
-<li><p>Exporte für ParaView und VisIt, die <em>Export</em> wieder macht.</p></li>
+<li><p>Arbeitsordner, die TELEMAC hinterlässt, wenn ein Lauf gestoppt oder versagt wurde;</p></li>
+<li><p>Auflistungen der einzelnen Prozessoren eines Parallellaufs und Auflistungen früherer Laufwerke (die neueste Auflistung jeder Steuerdatei wird gespeichert);</p></li>
+<li><p><strong>Zeitschritte der TELEMAC Ergebnisse</strong>: das Ergebnis wird nur mit dem letzten Zeitschritt oder mit jedem 5. oder 10. Zeitschritt und dem letzten neu geschrieben. Die gehaltenen Zeitschritte werden unverändert kopiert. Der letzte Zeitschritt ist derjenige, den aXqua liest, aus dem ein Hotstart weitergeht und den QGIS zeigt, so dass diese weiter arbeiten; eine Animation des Laufs verliert den entfernten Zeitschritte;</p></li>
+<li><p>Prozessor-Ordner von OpenFOAM-Läufen, die rekonstruiert wurden, die Zeitordner zwischen Start und neueste Zeit, und die Ergebnisse eines früheren Laufs, den OpenFOAM beiseite gesetzt <code class="docutils literal notranslate"><span class="pre">previous-run</span></code>;</p></li>
+<li><p>Exporte für ParaView und VisIt, was <em>Export</em> wieder macht.</p></li>
 </ul>
 <p>Die Kategorien, die keinen zweiten Gedanken brauchen, werden angekreuzt; die Zeitschritte sind es nicht. <em>Remove selected</em> fragt, bevor etwas entfernt wird, und entfernte Dateien können nicht wiederhergestellt werden. Die Eingabedateien, die Falldatei, das erstellte Modell (Geometrie, Randbedingungen, Lenk- und Reibungsdateien, Anfangsbedingungen) und der letzte Zeitschritt eines Ergebnisses werden nie aufgeführt, ebenso wenig wie die Prozessorordner eines nicht rekonstruierten OpenFOAM-Laufs, die die einzige Kopie seiner Ergebnisse enthalten. Nichts wird entfernt, während ein Job des Falls wartet oder läuft oder während die Liste der Jobs nicht gelesen werden kann. Ein Lauf, der von einem Terminal gestartet wird, ist kein Job, daher wird ein Arbeitsordner oder ein Ergebnis auch nicht aufgeführt, während ein Programm auf diesem Computer darin arbeitet, oder für 15 Minuten, nachdem es zuletzt geschrieben wurde; Das Fenster benennt, was es aus diesem Grund zurückhält. In einem Terminal listet <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">cleanup</span> <span class="pre">&lt;case-file&gt;</span></code> die gleichen Elemente auf und <code class="docutils literal notranslate"><span class="pre">--remove</span></code> entfernt sie (<a class="reference internal" href="../automation/terminal-syntax.html"><span class="doc">Terminalsyntax</span></a>).</p>
 </section>

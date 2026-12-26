@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/troubleshooting/warnings.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=4c47cf29"></script>
+      <script src="../_static/documentation_options.js?v=95a85ddb"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -118,6 +118,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydraulic-simulation">Simulation hydraulique</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydrology">Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#morphodynamic-simulation">Simulation morphodynamique</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#ecohydraulics">Écohydraulique</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/preprocessing.html">Prétraitement</a><ul>
@@ -168,6 +169,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#quality-analysis">Analyse de la qualité</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/ecohydraulics.html">Écohydraulique</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#series-of-discharges">Série de débits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#stranding">Échouage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#passage">Franchissement</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#restoration-measures">Mesures de restauration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#files">Fichiers</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/postprocessing.html">Post-traitement</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#qgis-map-generation">Génération de cartes QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#paraview">ParaView</a></li>
@@ -206,24 +216,24 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Modèles de flux de travail</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Simulations fluviales</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Hydraulique stationnaire</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et crues</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/structures.html">II. Simulations fluviales avec des ouvrages hydrauliques</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-of-the-reach-with-telemac">Le flux du tronçon avec TELEMAC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-at-the-structure-with-openfoam">Le débit à la structure avec OpenFOAM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et crues</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#water-temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#fine-sediment">Sédiments fins</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Simulations de réservoir et de lac</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Simulations de réservoirs et de lacs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#steady-flow-through-the-lake">Courroie à travers le lac</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#floods-through-the-reservoir">Inondations dans le réservoir</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#layers-of-different-temperature">Couches de température différente</a></li>
@@ -231,12 +241,20 @@
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Le débit à une prise ou un déversoir avec OpenFOAM</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Simulations agro-hydrologiques et de captage</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la tempête mesurée</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Simulations agro-hydrologiques et de bassins versants</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la pluie mesurée</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#a-river-through-the-catchment">Une rivière à travers le bassin versant</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Plusieurs tempêtes, vent et évaporation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Concevoir des tempêtes et autres utilisations des terres</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Plusieurs pluies, vent et évaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Concevoir des pluies et autres utilisations des terres</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/ecohydraulics.html">V. Écohydraulique</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-model-and-its-discharges">Le modèle et ses débits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#habitat-of-fish">Habitat des poissons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#stranding-during-hydropeaking">Échouage pendant les éclusées</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-way-upstream">Le chemin vers l’amont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#restoration-measures">Mesures de restauration</a></li>
 </ul>
 </li>
 </ul>
@@ -249,7 +267,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#scripts-in-the-case-folder">Scripts dans le dossier cas</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (sans tête)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (sans fenêtre)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#jobs">Tâches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#monitor-and-control-jobs">Surveiller et contrôler les tâches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#sequences-of-jobs">Séquences des tâches</a></li>
@@ -446,7 +464,7 @@
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">using</span> <span class="pre">the</span> <span class="pre">pre-rename</span> <span class="pre">artifact</span> <span class="pre">folder</span> <span class="pre">hydromate-case/</span></code></dt><dd><p>Le cas a été construit avec une version antérieure, dans laquelle la sortie dossier avait un autre nom. aXqua continue d’utiliser le dossier existant. Renommer le dossier à <code class="docutils literal notranslate"><span class="pre">axqua-case</span></code> quand aucune tâche de ce cas ne fonctionne.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">morphodynamics.enabled</span> <span class="pre">but</span> <span class="pre">no</span> <span class="pre">geodata.dem_target</span> <span class="pre">/</span> <span class="pre">dem_of_difference</span></code></dt><dd><p>Le cas couples GAIA, et aucun changement de lit mesuré est donné pour comparer celui calculé avec. La simulation tourne ; son changement de lit ne peut pas être vérifié par une enquête. Entrez un modèle de deuxième terrain ou un MNT de différence où le tronçon a un modèle fiable (<a class="reference internal" href="../usage/case-setup.html#case-morphodynamics"><span class="std std-ref">Simulation morphodynamique</span></a>). Un tronçon dont le changement de lit est un artefact de mesure n’a pas besoin.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">morphodynamics.enabled</span> <span class="pre">but</span> <span class="pre">no</span> <span class="pre">geodata.dem_target</span> <span class="pre">/</span> <span class="pre">dem_of_difference</span></code></dt><dd><p>Le cas couples GAIA, et aucun changement de lit mesuré est donné pour comparer celui calculé avec. La simulation tourne ; son changement de lit ne peut pas être vérifié par une campagne de mesure. Entrez un modèle de deuxième terrain ou un MNT de différence où le tronçon a un modèle fiable (<a class="reference internal" href="../usage/case-setup.html#case-morphodynamics"><span class="std std-ref">Simulation morphodynamique</span></a>). Un tronçon dont le changement de lit est un artefact de mesure n’a pas besoin.</p>
 </dd>
 </dl>
 </section>
@@ -472,17 +490,17 @@
 <section id="simulations">
 <h2>Simulations<a class="headerlink" href="#simulations" title="Lien vers cette rubrique"></a></h2>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">fluxes</span> <span class="pre">did</span> <span class="pre">NOT</span> <span class="pre">reach</span> <span class="pre">the</span> <span class="pre">...</span> <span class="pre">imbalance</span> <span class="pre">tolerance</span> <span class="pre">within</span> <span class="pre">the</span> <span class="pre">run</span></code></dt><dd><p>L’écoulement et l’écoulement diffèrent toujours à la fin de la course, de sorte que l’écoulement n’est pas stable. Augmenter <code class="docutils literal notranslate"><span class="pre">hydrodynamics.duration</span></code> et répéter la course. Si la différence ne diminue plus, vérifiez le niveau d’eau en aval et le rapport de mouillage (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-dry-runs"><span class="std std-ref">TELEMAC à sec 2D/3D</span></a>).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">fluxes</span> <span class="pre">did</span> <span class="pre">NOT</span> <span class="pre">reach</span> <span class="pre">the</span> <span class="pre">...</span> <span class="pre">imbalance</span> <span class="pre">tolerance</span> <span class="pre">within</span> <span class="pre">the</span> <span class="pre">run</span></code></dt><dd><p>L’écoulement et l’écoulement diffèrent toujours à la fin de la simulation, de sorte que l’écoulement n’est pas stable. Augmenter <code class="docutils literal notranslate"><span class="pre">hydrodynamics.duration</span></code> et répéter la simulation. Si la différence ne diminue plus, vérifiez le niveau d’eau en aval et le rapport de mouillage (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-dry-runs"><span class="std std-ref">TELEMAC à sec 2D/3D</span></a>).</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">flow</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">lake</span> <span class="pre">has</span> <span class="pre">not</span> <span class="pre">settled,</span> <span class="pre">although</span> <span class="pre">inflow</span> <span class="pre">and</span> <span class="pre">outflow</span> <span class="pre">agree</span></code></dt><dd><p>Dans un lac ou un réservoir, le niveau d’eau à la ligne d’écoulement retient le volume, de sorte que l’écoulement et l’écoulement conviennent peu après le départ. Les grands tourbillons horizontaux ont besoin d’heures pour se développer, jusqu’à ce que la friction au lit équilibre ce que l’entrée conduit. Le message indique par combien une course de deux fois la longueur changerait le flux, en part de sa vitesse. Augmentez <code class="docutils literal notranslate"><span class="pre">hydrodynamics.duration</span></code> jusqu’à ce que cette part soit inférieure à 5 %.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">flow</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">lake</span> <span class="pre">has</span> <span class="pre">not</span> <span class="pre">settled,</span> <span class="pre">although</span> <span class="pre">inflow</span> <span class="pre">and</span> <span class="pre">outflow</span> <span class="pre">agree</span></code></dt><dd><p>Dans un lac ou un réservoir, le niveau d’eau à la ligne d’écoulement retient le volume, de sorte que l’écoulement et l’écoulement conviennent peu après le départ. Les grands tourbillons horizontaux ont besoin d’heures pour se développer, jusqu’à ce que la friction au lit équilibre ce que l’entrée conduit. Le message indique par combien une simulation de deux fois la longueur changerait le flux, en part de sa vitesse. Augmentez <code class="docutils literal notranslate"><span class="pre">hydrodynamics.duration</span></code> jusqu’à ce que cette part soit inférieure à 5 %.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">lake</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">reach</span> <span class="pre">a</span> <span class="pre">steady</span> <span class="pre">state</span></code> ou <code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">water</span> <span class="pre">level</span> <span class="pre">rises</span> <span class="pre">...</span> <span class="pre">and</span> <span class="pre">the</span> <span class="pre">flow</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">become</span> <span class="pre">steady</span></code></dt><dd><p>Chaque ligne de sortie prend un débit donné, et leur somme diffère du débit des lignes d’entrée. Aucune ligne ne tient le niveau d’eau, de sorte qu’il s’élève ou tombe pendant toute la course, et une course plus longue ne change rien. Pour un flux constant, corrigez la colonne <code class="docutils literal notranslate"><span class="pre">Target</span> <span class="pre">flow</span></code> des lignes, ou laissez une ligne tenir le niveau d’eau (<a class="reference internal" href="../usage/case-setup.html#case-discharge-outlets"><span class="std std-ref">sorties d’un barrage</span></a>). Le remplissage ou la vidange d’un lac est un processus instable : son résultat est le niveau d’eau au fil du temps, et non l’état à la fin. Lorsque le niveau tombe jusqu’à ce que la ligne d’entrée devient peu profonde, la méthode des éléments finis peut devenir instable là. Utilisez la méthode du volume fini pour une telle course (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-telemac-choices"><span class="std std-ref">TELEMAC choix</span></a>).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">lake</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">reach</span> <span class="pre">a</span> <span class="pre">steady</span> <span class="pre">state</span></code> ou <code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">water</span> <span class="pre">level</span> <span class="pre">rises</span> <span class="pre">...</span> <span class="pre">and</span> <span class="pre">the</span> <span class="pre">flow</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">become</span> <span class="pre">steady</span></code></dt><dd><p>Chaque ligne de sortie prend un débit donné, et leur somme diffère du débit des lignes d’entrée. Aucune ligne ne tient le niveau d’eau, de sorte qu’il s’élève ou tombe pendant toute la simulation, et une simulation plus longue ne change rien. Pour un flux constant, corrigez la colonne <code class="docutils literal notranslate"><span class="pre">Target</span> <span class="pre">flow</span></code> des lignes, ou laissez une ligne tenir le niveau d’eau (<a class="reference internal" href="../usage/case-setup.html#case-discharge-outlets"><span class="std std-ref">sorties d’un barrage</span></a>). Le remplissage ou la vidange d’un lac est un processus instable : son résultat est le niveau d’eau au fil du temps, et non l’état à la fin. Lorsque le niveau tombe jusqu’à ce que la ligne d’entrée devient peu profonde, la méthode des éléments finis peut devenir instable là. Utilisez la méthode du volume fini pour une telle simulation (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-telemac-choices"><span class="std std-ref">TELEMAC choix</span></a>).</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">hotstart</span> <span class="pre">end</span> <span class="pre">time;</span> <span class="pre">extend</span> <span class="pre">the</span> <span class="pre">run</span> <span class="pre">or</span> <span class="pre">relax</span> <span class="pre">abs_tolerance</span></code></dt><dd><p>La différence entre les entrées et les sorties n’est pas restée assez longue. Le fichier hotstart, dont le calage a besoin, n’a donc pas été écrit. Augmenter <code class="docutils literal notranslate"><span class="pre">hydrodynamics.duration</span></code>.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">GRACJG:</span> <span class="pre">EXCEEDING</span> <span class="pre">MAXIMUM</span> <span class="pre">ITERATIONS</span></code> (dans la liste TELEMAC)</dt><dd><p>Un solveur linéaire de TELEMAC n’a pas atteint sa précision dans le nombre autorisé d’itérations. Lors du remplissage d’un tronçon sec, ce message est commun et inoffensif, à condition qu’il disparaisse une fois le tronçon rempli. Si elle persiste jusqu’à la fin de la course, le résultat ne doit pas être utilisé.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">GRACJG:</span> <span class="pre">EXCEEDING</span> <span class="pre">MAXIMUM</span> <span class="pre">ITERATIONS</span></code> (dans la liste TELEMAC)</dt><dd><p>Un solveur linéaire de TELEMAC n’a pas atteint sa précision dans le nombre autorisé d’itérations. Lors du remplissage d’un tronçon sec, ce message est commun et inoffensif, à condition qu’il disparaisse une fois le tronçon rempli. Si elle persiste jusqu’à la fin de la simulation, le résultat ne doit pas être utilisé.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">boundaries.cli</span> <span class="pre">was</span> <span class="pre">built</span> <span class="pre">without</span> <span class="pre">tracers;</span> <span class="pre">...</span> <span class="pre">liquid</span> <span class="pre">row(s)</span> <span class="pre">now</span> <span class="pre">prescribe</span> <span class="pre">the</span> <span class="pre">tracers</span></code></dt><dd><p>Le cas a été construit sans les classes suspendues de GAIA ou la température de l’eau, qui ont été activés par la suite pour la course instable. Son fichier frontière a déclaré l’entrée un mur pour traceurs, de sorte qu’aucun sédiment ou chaleur en suspension n’aurait pu entrer dans le modèle. aXqua modifie le code de traceur des lignes d’entrée et de sortie dans <code class="docutils literal notranslate"><span class="pre">boundaries.cli</span></code> et conserve tout le reste du fichier. Aucune mesure n’est nécessaire.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">boundaries.cli</span> <span class="pre">was</span> <span class="pre">built</span> <span class="pre">without</span> <span class="pre">tracers;</span> <span class="pre">...</span> <span class="pre">liquid</span> <span class="pre">row(s)</span> <span class="pre">now</span> <span class="pre">prescribe</span> <span class="pre">the</span> <span class="pre">tracers</span></code></dt><dd><p>Le cas a été construit sans les classes suspendues de GAIA ou la température de l’eau, qui ont été activés par la suite pour la simulation instable. Son fichier frontière a déclaré l’entrée un mur pour traceurs, de sorte qu’aucun sédiment ou chaleur en suspension n’aurait pu entrer dans le modèle. aXqua modifie le code de traceur des lignes d’entrée et de sortie dans <code class="docutils literal notranslate"><span class="pre">boundaries.cli</span></code> et conserve tout le reste du fichier. Aucune mesure n’est nécessaire.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">2D</span> <span class="pre">result</span> <span class="pre">at</span> <span class="pre">...:</span> <span class="pre">the</span> <span class="pre">OpenFOAM</span> <span class="pre">case</span> <span class="pre">will</span> <span class="pre">use</span> <span class="pre">a</span> <span class="pre">flat</span> <span class="pre">lid</span> <span class="pre">and</span> <span class="pre">a</span> <span class="pre">cold</span> <span class="pre">start</span></code></dt><dd><p>Le modèle OpenFOAM est construit sans échauffement TELEMAC, ce qui augmente considérablement son temps de calcul. Lancez d’abord la simulation TELEMAC stable (<a class="reference internal" href="../usage/hydraulic-simulations.html#warm-up-concept"><span class="std std-ref">aXqua concept d’échauffement</span></a>).</p>
 </dd>
@@ -518,11 +536,11 @@
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-reanalysis-rain">
-<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">rain</span> <span class="pre">comes</span> <span class="pre">from</span> <span class="pre">a</span> <span class="pre">reanalysis</span> <span class="pre">(ERA5)</span></code></dt><dd><p>La pluie a été téléchargée depuis Open-Meteo. Une réanalyse répand une tempête sur des cellules de 10 à 30 km et d’une heure et sous-estime de courtes intensités. Utilisez la station hydrométrique ou les données radar de l’agence météorologique nationale où elles existent, ou une tempête de conception.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">rain</span> <span class="pre">comes</span> <span class="pre">from</span> <span class="pre">a</span> <span class="pre">reanalysis</span> <span class="pre">(ERA5)</span></code></dt><dd><p>La pluie a été téléchargée depuis Open-Meteo. Une réanalyse répand une pluie sur des cellules de 10 à 30 km et d’une heure et sous-estime de courtes intensités. Utilisez la station hydrométrique ou les données radar de l’agence météorologique nationale où elles existent, ou une pluie de conception.</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-weather-alignment">
-<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">rain</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">date,</span> <span class="pre">the</span> <span class="pre">weather</span> <span class="pre">does</span></code></dt><dd><p>Une tempête de conception, ou une table de pluie en quelques secondes, n’a pas d’heure de calendrier, tandis que les séries météorologiques ont des dates, par exemple d’un événement que l’assistant de données a téléchargé avant. Le temps est ensuite appliqué dès le début de la pluie, avec son vent et l’évaporation de ses propres jours. Définissez <code class="docutils literal notranslate"><span class="pre">hydrology.rainfall_start</span></code> à la date et à l’heure où la pluie est censée commencer dans la série météorologique, ou retirez la série météorologique quand elle appartient à un autre événement.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">rain</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">date,</span> <span class="pre">the</span> <span class="pre">weather</span> <span class="pre">does</span></code></dt><dd><p>Une pluie de conception, ou une table de pluie en quelques secondes, n’a pas d’heure de calendrier, tandis que les séries météorologiques ont des dates, par exemple d’un événement que l’assistant de données a téléchargé avant. Le temps est ensuite appliqué dès le début de la pluie, avec son vent et l’évaporation de ses propres jours. Définissez <code class="docutils literal notranslate"><span class="pre">hydrology.rainfall_start</span></code> à la date et à l’heure où la pluie est censée commencer dans la série météorologique, ou retirez la série météorologique quand elle appartient à un autre événement.</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-weather-gaps">
@@ -530,7 +548,7 @@
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-weather-short">
-<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">weather</span> <span class="pre">ends</span> <span class="pre">at</span> <span class="pre">...</span> <span class="pre">s,</span> <span class="pre">the</span> <span class="pre">run</span> <span class="pre">at</span> <span class="pre">...</span> <span class="pre">s</span></code></dt><dd><p>Après la fin de la série météo, il n’y a ni vent ni évaporation. Étendre la série jusqu’à la fin de la course.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">weather</span> <span class="pre">ends</span> <span class="pre">at</span> <span class="pre">...</span> <span class="pre">s,</span> <span class="pre">the</span> <span class="pre">run</span> <span class="pre">at</span> <span class="pre">...</span> <span class="pre">s</span></code></dt><dd><p>Après la fin de la série météo, il n’y a ni vent ni évaporation. Étendre la série jusqu’à la fin de la simulation.</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-wind-strong">
@@ -546,7 +564,7 @@
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-initial-moisture-default">
-<dt><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">initial</span> <span class="pre">water</span> <span class="pre">content</span> <span class="pre">is</span> <span class="pre">given</span></code></dt><dd><p>Le sol commence par une saturation efficace de <code class="docutils literal notranslate"><span class="pre">initial_saturation</span></code> (0.3). Le ruissellement d’une tempête dépend fortement du contenu en eau au début : donner une valeur mesurée, la valeur ERA5-Land de l’événement (assistant de données), ou <code class="docutils literal notranslate"><span class="pre">theta_i</span></code> par zone.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">initial</span> <span class="pre">water</span> <span class="pre">content</span> <span class="pre">is</span> <span class="pre">given</span></code></dt><dd><p>Le sol commence par une saturation efficace de <code class="docutils literal notranslate"><span class="pre">initial_saturation</span></code> (0.3). Le ruissellement d’une pluie dépend fortement du contenu en eau au début : donner une valeur mesurée, la valeur ERA5-Land de l’événement (assistant de données), ou <code class="docutils literal notranslate"><span class="pre">theta_i</span></code> par zone.</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-closed-catchment">
@@ -582,7 +600,7 @@
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-drain-short">
-<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">run</span> <span class="pre">ends</span> <span class="pre">...</span> <span class="pre">s</span> <span class="pre">after</span> <span class="pre">the</span> <span class="pre">rain</span></code></dt><dd><p>L’eau de l’extrémité du bassin versant n’atteint pas la sortie avant la fin de la course, de sorte que la récession de l’hydrographe est coupée. Élever <code class="docutils literal notranslate"><span class="pre">hydrology.drain_time</span></code>.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">run</span> <span class="pre">ends</span> <span class="pre">...</span> <span class="pre">s</span> <span class="pre">after</span> <span class="pre">the</span> <span class="pre">rain</span></code></dt><dd><p>L’eau de l’extrémité du bassin versant n’atteint pas la sortie avant la fin de la simulation, de sorte que la récession de l’hydrographe est coupée. Élever <code class="docutils literal notranslate"><span class="pre">hydrology.drain_time</span></code>.</p>
 </dd>
 </dl>
 <dl class="simple" id="axqua-hydrology-large-mesh">

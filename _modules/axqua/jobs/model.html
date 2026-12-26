@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/_modules/axqua/jobs/model.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=c4cb232b"></script>
+      <script src="../../../_static/documentation_options.js?v=1d24b1d9"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -114,6 +114,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/case-setup.html#hydraulic-simulation">Hydraulic simulation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/case-setup.html#hydrology">Hydrology</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/case-setup.html#morphodynamic-simulation">Morphodynamic simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/case-setup.html#ecohydraulics">Ecohydraulics</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../usage/preprocessing.html">Preprocessing</a><ul>
@@ -162,6 +163,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/calibration-validation.html#bayesian-calibration-validation-setup">Bayesian calibration &amp; validation setup</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/calibration-validation.html#run-hydrobayescal">Run HydroBayesCal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/calibration-validation.html#quality-analysis">Quality analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../usage/ecohydraulics.html">Ecohydraulics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/ecohydraulics.html#series-of-discharges">Series of discharges</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/ecohydraulics.html#stranding">Stranding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/ecohydraulics.html#passage">Passage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/ecohydraulics.html#restoration-measures">Restoration measures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/ecohydraulics.html#files">Files</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../usage/postprocessing.html">Postprocessing</a><ul>
@@ -233,6 +243,14 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../workflows/catchment.html#a-river-through-the-catchment">A river through the catchment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../workflows/catchment.html#several-storms-wind-and-evaporation">Several storms, wind and evaporation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../workflows/catchment.html#design-storms-and-other-land-use">Design storms and other land use</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../workflows/ecohydraulics.html">V. Ecohydraulics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../workflows/ecohydraulics.html#the-model-and-its-discharges">The model and its discharges</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../workflows/ecohydraulics.html#habitat-of-fish">Habitat of fish</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../workflows/ecohydraulics.html#stranding-during-hydropeaking">Stranding during hydropeaking</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../workflows/ecohydraulics.html#the-way-upstream">The way upstream</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../workflows/ecohydraulics.html#restoration-measures">Restoration measures</a></li>
 </ul>
 </li>
 </ul>
@@ -593,6 +611,7 @@
     <span class="n">VERTICAL_CONVERGENCE</span> <span class="o">=</span> <span class="s2">"vertical-convergence"</span>
     <span class="n">UNSTEADY_RUN</span> <span class="o">=</span> <span class="s2">"unsteady"</span>
     <span class="n">HYDROLOGY_RUN</span> <span class="o">=</span> <span class="s2">"hydrology"</span>
+    <span class="n">DISCHARGE_SERIES</span> <span class="o">=</span> <span class="s2">"discharge-series"</span>
     <span class="n">OPENFOAM_BUILD</span> <span class="o">=</span> <span class="s2">"openfoam-build"</span>
     <span class="n">OPENFOAM_RUN</span> <span class="o">=</span> <span class="s2">"openfoam-run"</span>
     <span class="n">OPENFOAM_UNSTEADY_BUILD</span> <span class="o">=</span> <span class="s2">"openfoam-unsteady-build"</span>
@@ -627,6 +646,7 @@
                <span class="s2">"steady3d"</span><span class="p">:</span> <span class="n">JobKind</span><span class="o">.</span><span class="n">STEADY_RUN_3D</span><span class="p">,</span> <span class="s2">"vertconv"</span><span class="p">:</span> <span class="n">JobKind</span><span class="o">.</span><span class="n">VERTICAL_CONVERGENCE</span><span class="p">,</span>
                <span class="s2">"bal"</span><span class="p">:</span> <span class="n">JobKind</span><span class="o">.</span><span class="n">CALIBRATION</span><span class="p">,</span> <span class="s2">"balmf"</span><span class="p">:</span> <span class="n">JobKind</span><span class="o">.</span><span class="n">CALIBRATION_MULTIFLOW</span><span class="p">,</span>
                <span class="s2">"val"</span><span class="p">:</span> <span class="n">JobKind</span><span class="o">.</span><span class="n">VALIDATION</span><span class="p">,</span>
+               <span class="s2">"flows"</span><span class="p">:</span> <span class="n">JobKind</span><span class="o">.</span><span class="n">DISCHARGE_SERIES</span><span class="p">,</span>
                <span class="s2">"rainfall-runoff"</span><span class="p">:</span> <span class="n">JobKind</span><span class="o">.</span><span class="n">HYDROLOGY_RUN</span><span class="p">,</span> <span class="s2">"hydro"</span><span class="p">:</span> <span class="n">JobKind</span><span class="o">.</span><span class="n">HYDROLOGY_RUN</span><span class="p">,</span>
                <span class="s2">"of-build"</span><span class="p">:</span> <span class="n">JobKind</span><span class="o">.</span><span class="n">OPENFOAM_BUILD</span><span class="p">,</span> <span class="s2">"of-run"</span><span class="p">:</span> <span class="n">JobKind</span><span class="o">.</span><span class="n">OPENFOAM_RUN</span><span class="p">,</span>
                <span class="s2">"fine-sediment-build"</span><span class="p">:</span> <span class="n">JobKind</span><span class="o">.</span><span class="n">OPENFOAM_SEDIMENT_BUILD</span><span class="p">,</span>
@@ -820,7 +840,9 @@
     <span class="n">run</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="n">ncsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="c1">#: With the heat parameters of the calibration instead of those of the case file.</span>
-    <span class="n">calibrated_heat</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span></div>
+    <span class="n">calibrated_heat</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="c1">#: Whether the 2D run is an event of the ecohydraulics. It then has the calibrated roughness and outflow level where the case was calibrated, and starts from the simulated discharge with which the hydrograph begins.</span>
+    <span class="n">calibrated_values</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span></div>
 
 
 
@@ -970,6 +992,19 @@
     <span class="c1">#: job said (a calibration trial on a 16-core workstation, 2026-12-10).</span>
     <span class="n">ncsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span></div>
 
+
+
+<div class="viewcode-block" id="DischargeSeriesOptions">
+<a class="viewcode-back" href="../../../code/jobs.html#axqua.jobs.model.DischargeSeriesOptions">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">DischargeSeriesOptions</span><span class="p">(</span><span class="n">Options</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Steady runs at several discharges (:mod:`axqua.solvers.telemac.discharge_series`), for habitat, stranding and the routes of fish.</span>
+
+<span class="sd">    *discharges* [m3/s] are those of the case (``ecohydraulics.discharges``) where the job names none. A discharge with a valid result is not simulated again.</span>
+<span class="sd">    """</span>
+
+    <span class="n">discharges</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="n">ncsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span></div>
 
 
 <div class="viewcode-block" id="ValidationOptions">
@@ -1265,6 +1300,9 @@
     <span class="n">JobKind</span><span class="o">.</span><span class="n">HYDROLOGY_RUN</span><span class="p">:</span> <span class="n">KindMeta</span><span class="p">(</span>
         <span class="n">JobKind</span><span class="o">.</span><span class="n">HYDROLOGY_RUN</span><span class="p">,</span> <span class="s2">"hydro"</span><span class="p">,</span> <span class="s2">"telemac"</span><span class="p">,</span> <span class="s2">"Hydrology (rainfall-runoff) run"</span><span class="p">,</span>
         <span class="n">Capability</span><span class="o">.</span><span class="n">HYDROLOGY</span><span class="p">,</span> <span class="s2">"run"</span><span class="p">,</span> <span class="n">HydrologyOptions</span><span class="p">,</span> <span class="n">SolverRunProgress</span><span class="p">,</span> <span class="s2">"case"</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
+    <span class="n">JobKind</span><span class="o">.</span><span class="n">DISCHARGE_SERIES</span><span class="p">:</span> <span class="n">KindMeta</span><span class="p">(</span>
+        <span class="n">JobKind</span><span class="o">.</span><span class="n">DISCHARGE_SERIES</span><span class="p">,</span> <span class="s2">"flows"</span><span class="p">,</span> <span class="s2">"telemac"</span><span class="p">,</span> <span class="s2">"Series of discharges (steady runs)"</span><span class="p">,</span>
+        <span class="n">Capability</span><span class="o">.</span><span class="n">STEADY2D</span><span class="p">,</span> <span class="s2">"study"</span><span class="p">,</span> <span class="n">DischargeSeriesOptions</span><span class="p">,</span> <span class="n">LadderProgress</span><span class="p">,</span> <span class="s2">"case"</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
     <span class="n">JobKind</span><span class="o">.</span><span class="n">OPENFOAM_BUILD</span><span class="p">:</span> <span class="n">KindMeta</span><span class="p">(</span>
         <span class="n">JobKind</span><span class="o">.</span><span class="n">OPENFOAM_BUILD</span><span class="p">,</span> <span class="s2">"ofbuild"</span><span class="p">,</span> <span class="s2">"openfoam"</span><span class="p">,</span> <span class="s2">"Build the OpenFOAM case"</span><span class="p">,</span>
         <span class="n">Capability</span><span class="o">.</span><span class="n">FREE_SURFACE_3D</span><span class="p">,</span> <span class="s2">"build"</span><span class="p">,</span> <span class="n">OpenFoamBuildOptions</span><span class="p">,</span> <span class="n">OpenFoamBuildProgress</span><span class="p">,</span>

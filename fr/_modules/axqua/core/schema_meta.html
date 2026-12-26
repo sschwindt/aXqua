@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/_modules/axqua/core/schema_meta.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=4c47cf29"></script>
+      <script src="../../../_static/documentation_options.js?v=95a85ddb"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -115,6 +115,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/case-setup.html#hydraulic-simulation">Simulation hydraulique</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/case-setup.html#hydrology">Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/case-setup.html#morphodynamic-simulation">Simulation morphodynamique</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/case-setup.html#ecohydraulics">Écohydraulique</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../usage/preprocessing.html">Prétraitement</a><ul>
@@ -165,6 +166,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/calibration-validation.html#quality-analysis">Analyse de la qualité</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../usage/ecohydraulics.html">Écohydraulique</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/ecohydraulics.html#series-of-discharges">Série de débits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/ecohydraulics.html#stranding">Échouage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/ecohydraulics.html#passage">Franchissement</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/ecohydraulics.html#restoration-measures">Mesures de restauration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../usage/ecohydraulics.html#files">Fichiers</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../../usage/postprocessing.html">Post-traitement</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/postprocessing.html#qgis-map-generation">Génération de cartes QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../usage/postprocessing.html#paraview">ParaView</a></li>
@@ -203,24 +213,24 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../workflows/index.html">Modèles de flux de travail</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../workflows/river.html">I. Simulations fluviales</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../workflows/river.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../workflows/river.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../workflows/river.html#steady-hydraulics">Hydraulique stationnaire</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et crues</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../workflows/river.html#water-temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../workflows/river.html#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../workflows/structures.html">II. Simulations fluviales avec des ouvrages hydrauliques</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../workflows/structures.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../workflows/structures.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../workflows/structures.html#the-flow-of-the-reach-with-telemac">Le flux du tronçon avec TELEMAC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../workflows/structures.html#the-flow-at-the-structure-with-openfoam">Le débit à la structure avec OpenFOAM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../workflows/structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../workflows/structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et crues</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../workflows/structures.html#water-temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../workflows/structures.html#fine-sediment">Sédiments fins</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../workflows/reservoir.html">III. Simulations de réservoir et de lac</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../workflows/reservoir.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../workflows/reservoir.html">III. Simulations de réservoirs et de lacs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../workflows/reservoir.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../workflows/reservoir.html#steady-flow-through-the-lake">Courroie à travers le lac</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../workflows/reservoir.html#floods-through-the-reservoir">Inondations dans le réservoir</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../workflows/reservoir.html#layers-of-different-temperature">Couches de température différente</a></li>
@@ -228,12 +238,20 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Le débit à une prise ou un déversoir avec OpenFOAM</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../workflows/catchment.html">IV. Simulations agro-hydrologiques et de captage</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../workflows/catchment.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la tempête mesurée</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../workflows/catchment.html">IV. Simulations agro-hydrologiques et de bassins versants</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../workflows/catchment.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la pluie mesurée</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../workflows/catchment.html#a-river-through-the-catchment">Une rivière à travers le bassin versant</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../workflows/catchment.html#several-storms-wind-and-evaporation">Plusieurs tempêtes, vent et évaporation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../workflows/catchment.html#design-storms-and-other-land-use">Concevoir des tempêtes et autres utilisations des terres</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../workflows/catchment.html#several-storms-wind-and-evaporation">Plusieurs pluies, vent et évaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../workflows/catchment.html#design-storms-and-other-land-use">Concevoir des pluies et autres utilisations des terres</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../workflows/ecohydraulics.html">V. Écohydraulique</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../workflows/ecohydraulics.html#the-model-and-its-discharges">Le modèle et ses débits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../workflows/ecohydraulics.html#habitat-of-fish">Habitat des poissons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../workflows/ecohydraulics.html#stranding-during-hydropeaking">Échouage pendant les éclusées</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../workflows/ecohydraulics.html#the-way-upstream">Le chemin vers l’amont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../workflows/ecohydraulics.html#restoration-measures">Mesures de restauration</a></li>
 </ul>
 </li>
 </ul>
@@ -246,7 +264,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../automation/terminal-syntax.html#scripts-in-the-case-folder">Scripts dans le dossier cas</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../automation/batch-headless.html">Batch-processing (sans tête)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../automation/batch-headless.html">Batch-processing (sans fenêtre)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../automation/batch-headless.html#jobs">Tâches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../automation/batch-headless.html#monitor-and-control-jobs">Surveiller et contrôler les tâches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../automation/batch-headless.html#sequences-of-jobs">Séquences des tâches</a></li>
@@ -497,6 +515,7 @@
     <span class="p">(</span><span class="s2">"openfoam"</span><span class="p">,</span> <span class="s2">"OpenFOAM"</span><span class="p">,</span> <span class="s2">"case-hydraulics"</span><span class="p">),</span>
     <span class="p">(</span><span class="s2">"structures"</span><span class="p">,</span> <span class="s2">"Structures"</span><span class="p">,</span> <span class="s2">"case-geodata"</span><span class="p">),</span>
     <span class="p">(</span><span class="s2">"surfaces"</span><span class="p">,</span> <span class="s2">"Surfaces from CAD"</span><span class="p">,</span> <span class="s2">"case-surfaces"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"ecohydraulics"</span><span class="p">,</span> <span class="s2">"Ecohydraulics"</span><span class="p">,</span> <span class="s2">"case-ecohydraulics"</span><span class="p">),</span>
     <span class="p">(</span><span class="s2">"ground_truth"</span><span class="p">,</span> <span class="s2">"Measurements"</span><span class="p">,</span> <span class="s2">"help-calibration"</span><span class="p">),</span>
     <span class="p">(</span><span class="s2">"calibration"</span><span class="p">,</span> <span class="s2">"Calibration and validation"</span><span class="p">,</span> <span class="s2">"help-calibration"</span><span class="p">),</span>
     <span class="p">(</span><span class="s2">"postproc"</span><span class="p">,</span> <span class="s2">"Post-processing"</span><span class="p">,</span> <span class="s2">"help-postprocessing"</span><span class="p">),</span>
@@ -596,6 +615,20 @@
     <span class="s2">"the settings of the frames Water temperature above, also when the 2D simulation of "</span>
     <span class="s2">"the temperature is off, and the discharge and the temperature of the inflow from the page "</span>
     <span class="s2">"Liquid boundaries. Run the steady 2D simulation first."</span><span class="p">)</span>
+<span class="n">HABITAT_INFO</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"Every lifestage of a fish prefers certain depths, velocities and grains of the bed. aXqua compares "</span>
+    <span class="s2">"them with the result of the model at each discharge and adds up the suitable area. It knows brown "</span>
+    <span class="s2">"trout, grayling and nase; for other fish, enter a table with values that fit your river."</span><span class="p">)</span>
+<span class="n">SERIES_INFO</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"Habitat, stranding and swimming routes change with the discharge. The job Series of discharges "</span>
+    <span class="s2">"simulates each of these discharges until it is steady, starting from the steady result of the case. "</span>
+    <span class="s2">"Choose them from low flow to the highest discharge of interest."</span><span class="p">)</span>
+<span class="n">STRANDING_INFO</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"When a power plant reduces its discharge, bars fall dry and pools are cut off. aXqua finds the "</span>
+    <span class="s2">"pools in the series of discharges, and the falling rate in the unsteady simulation of an event."</span><span class="p">)</span>
+<span class="n">ROUTE_INFO</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"aXqua looks for the way upstream that takes the least strength, with the endurance measured in "</span>
+    <span class="s2">"swimming tests. The fish recovers where the water is slow."</span><span class="p">)</span>
 <span class="n">SHADE_INFO</span> <span class="o">=</span> <span class="p">(</span>
     <span class="s2">"Trees, valley sides and buildings keep the direct sun from the water, and part of "</span>
     <span class="s2">"the sky as well. On the Sarine, the shade reduced the error of a thermal model by "</span>
@@ -651,6 +684,12 @@
         <span class="p">(</span><span class="s2">"morphodynamics"</span><span class="p">,</span> <span class="s2">"Sediment transport with TELEMAC and GAIA"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
         <span class="p">(</span><span class="s2">"fine_sediment"</span><span class="p">,</span> <span class="s2">"Fine sediment over a fixed bed with OpenFOAM"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
         <span class="p">(</span><span class="s2">"dem_of_difference"</span><span class="p">,</span> <span class="s2">"DEM of difference"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))),</span>
+    <span class="p">(</span><span class="s2">"ecohydraulics"</span><span class="p">,</span> <span class="s2">"Ecohydraulics"</span><span class="p">,</span> <span class="s2">"case-ecohydraulics"</span><span class="p">,</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"ecohydraulics/discharges"</span><span class="p">,</span> <span class="s2">"Series of discharges"</span><span class="p">,</span> <span class="n">SERIES_INFO</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"ecohydraulics/habitat"</span><span class="p">,</span> <span class="s2">"Habitat"</span><span class="p">,</span> <span class="n">HABITAT_INFO</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"ecohydraulics/stranding"</span><span class="p">,</span> <span class="s2">"Stranding"</span><span class="p">,</span> <span class="n">STRANDING_INFO</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"ecohydraulics/swimming routes"</span><span class="p">,</span> <span class="s2">"Swimming routes"</span><span class="p">,</span> <span class="n">ROUTE_INFO</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"ecohydraulics/restoration"</span><span class="p">,</span> <span class="s2">"Restoration"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))),</span>
     <span class="p">(</span><span class="s2">"telemac"</span><span class="p">,</span> <span class="s2">"TELEMAC"</span><span class="p">,</span> <span class="s2">"case-hydraulics"</span><span class="p">,</span> <span class="p">((</span><span class="s2">"telemac"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">),)),</span>
     <span class="p">(</span><span class="s2">"openfoam"</span><span class="p">,</span> <span class="s2">"OpenFOAM"</span><span class="p">,</span> <span class="s2">"case-hydraulics"</span><span class="p">,</span> <span class="p">(</span>
         <span class="p">(</span><span class="s2">"openfoam"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
@@ -1224,6 +1263,61 @@
         <span class="s2">"Steady or unsteady"</span><span class="p">,</span> <span class="s2">"choice"</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">(</span><span class="s2">"steady"</span><span class="p">,</span> <span class="s2">"unsteady"</span><span class="p">),</span>
         <span class="n">help</span><span class="o">=</span><span class="s2">"unsteady runs the hydrograph given on the page Liquid boundaries."</span><span class="p">),</span>
     <span class="s2">"drying.film_infiltration"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span><span class="s2">"Remove thin films"</span><span class="p">,</span> <span class="s2">"bool"</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.species"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
+        <span class="s2">"Lifestages"</span><span class="p">,</span> <span class="s2">"yaml"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"species/lifestage, for example brown trout/adult, or a species for all of its lifestages."</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.fish_table"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
+        <span class="s2">"Own habitat values"</span><span class="p">,</span> <span class="s2">"table"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Columns species, lifestage, quantity (depth, velocity or grain), value (m, m/s, mm) and "</span>
+             <span class="s2">"suitability (0 to 1), or the workbook Fish.xlsx of River Architect."</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.combine"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
+        <span class="s2">"Combine the suitabilities by"</span><span class="p">,</span> <span class="s2">"choice"</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">(</span><span class="s2">"geometric mean"</span><span class="p">,</span> <span class="s2">"product"</span><span class="p">,</span> <span class="s2">"minimum"</span><span class="p">),</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"minimum: the least suitable property decides. product: the strictest of the three."</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.threshold"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span><span class="s2">"Suitable from"</span><span class="p">,</span> <span class="s2">"number"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.area"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span><span class="s2">"Area of the evaluation"</span><span class="p">,</span> <span class="s2">"vector"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Empty: the whole model."</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.grain_zones"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
+        <span class="s2">"Grain size of the bed"</span><span class="p">,</span> <span class="s2">"vector"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Polygons with a column Grain size (mm). It decides for spawning grounds."</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.discharges"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
+        <span class="s2">"Discharges"</span><span class="p">,</span> <span class="s2">"yaml"</span><span class="p">,</span> <span class="s2">"m3/s"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"A list, for example [2, 5, 10, 25, 50]."</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.outflow_levels"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
+        <span class="s2">"Outflow water levels"</span><span class="p">,</span> <span class="s2">"yaml"</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"One per discharge, for a case that prescribes its level. Empty: aXqua derives them."</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.reference_regime"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
+        <span class="s2">"Natural regime: low and high discharge"</span><span class="p">,</span> <span class="s2">"yaml"</span><span class="p">,</span> <span class="s2">"m3/s"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"For example [3.5, 25]."</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.present_regime"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
+        <span class="s2">"Present or planned regime: low and high discharge"</span><span class="p">,</span> <span class="s2">"yaml"</span><span class="p">,</span> <span class="s2">"m3/s"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"For example [5, 45]."</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.flow_record"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
+        <span class="s2">"Daily discharges"</span><span class="p">,</span> <span class="s2">"table"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Date and discharge, for the habitat over a season."</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.season_start"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span><span class="s2">"Season from"</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Month and day, MM-DD."</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.season_end"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span><span class="s2">"Season to"</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Month and day, MM-DD."</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.stranding_depth"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
+        <span class="s2">"Depth the fish needs to leave"</span><span class="p">,</span> <span class="s2">"number"</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"It decides more than any other value how many pools are found."</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.stranding_speed"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
+        <span class="s2">"Speed the fish can swim"</span><span class="p">,</span> <span class="s2">"number"</span><span class="p">,</span> <span class="s2">"m/s"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Faster water takes the fish along. 0: the flow is not considered."</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.rate_depth"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
+        <span class="s2">"Falling rate below a depth of"</span><span class="p">,</span> <span class="s2">"number"</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Swiss guideline: 0.2 m, and less for larvae."</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.fish"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
+        <span class="s2">"Fish"</span><span class="p">,</span> <span class="s2">"choice"</span><span class="p">,</span>
+        <span class="n">choices</span><span class="o">=</span><span class="p">(</span><span class="s2">"brown trout"</span><span class="p">,</span> <span class="s2">"grayling"</span><span class="p">,</span> <span class="s2">"nase"</span><span class="p">,</span> <span class="s2">"barbel"</span><span class="p">,</span> <span class="s2">"chub"</span><span class="p">,</span> <span class="s2">"bream"</span><span class="p">,</span> <span class="s2">"huchen"</span><span class="p">,</span> <span class="s2">"pike"</span><span class="p">)),</span>
+    <span class="s2">"ecohydraulics.fish_length"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span><span class="s2">"Body length"</span><span class="p">,</span> <span class="s2">"number"</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.fish_share"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
+        <span class="s2">"Share of the fish that have to pass"</span><span class="p">,</span> <span class="s2">"choice"</span><span class="p">,</span> <span class="s2">"%"</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">75</span><span class="p">,</span> <span class="mi">95</span><span class="p">)),</span>
+    <span class="s2">"ecohydraulics.passage_depth"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
+        <span class="s2">"Depth the fish needs to pass"</span><span class="p">,</span> <span class="s2">"number"</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Empty: 2.5 times its body height, and at least 0.20 m."</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.fish_region"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
+        <span class="s2">"Fish region"</span><span class="p">,</span> <span class="s2">"choice"</span><span class="p">,</span>
+        <span class="n">choices</span><span class="o">=</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"upper trout region"</span><span class="p">,</span> <span class="s2">"lower trout region"</span><span class="p">,</span> <span class="s2">"grayling region"</span><span class="p">,</span> <span class="s2">"barbel region"</span><span class="p">),</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Compares the route with the limits of depth and velocity of this region."</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.route_lines"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
+        <span class="s2">"Start and target of the routes"</span><span class="p">,</span> <span class="s2">"vector"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Two lines with a column Role (start, target). Empty: from the outflow to the inflow."</span><span class="p">),</span>
+    <span class="s2">"ecohydraulics.variant_of"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
+        <span class="s2">"Variant of"</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"The case file of the river before the restoration."</span><span class="p">),</span>
     <span class="s2">"hydrology.rainfall"</span><span class="p">:</span> <span class="n">_c</span><span class="p">(</span>
         <span class="s2">"Rain series"</span><span class="p">,</span> <span class="s2">"table"</span><span class="p">,</span>
         <span class="n">help</span><span class="o">=</span><span class="s2">"A table of time and rain (CSV or Excel), or the file the data wizard "</span>

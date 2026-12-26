@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/installation/plugin-setup.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=4c47cf29"></script>
+      <script src="../_static/documentation_options.js?v=95a85ddb"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -118,6 +118,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydraulic-simulation">Simulation hydraulique</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydrology">Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#morphodynamic-simulation">Simulation morphodynamique</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#ecohydraulics">Écohydraulique</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/preprocessing.html">Prétraitement</a><ul>
@@ -168,6 +169,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#quality-analysis">Analyse de la qualité</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/ecohydraulics.html">Écohydraulique</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#series-of-discharges">Série de débits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#stranding">Échouage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#passage">Franchissement</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#restoration-measures">Mesures de restauration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#files">Fichiers</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/postprocessing.html">Post-traitement</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#qgis-map-generation">Génération de cartes QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#paraview">ParaView</a></li>
@@ -206,24 +216,24 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Modèles de flux de travail</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Simulations fluviales</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Hydraulique stationnaire</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et crues</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/structures.html">II. Simulations fluviales avec des ouvrages hydrauliques</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-of-the-reach-with-telemac">Le flux du tronçon avec TELEMAC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-at-the-structure-with-openfoam">Le débit à la structure avec OpenFOAM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et crues</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#water-temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#fine-sediment">Sédiments fins</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Simulations de réservoir et de lac</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Simulations de réservoirs et de lacs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#steady-flow-through-the-lake">Courroie à travers le lac</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#floods-through-the-reservoir">Inondations dans le réservoir</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#layers-of-different-temperature">Couches de température différente</a></li>
@@ -231,12 +241,20 @@
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Le débit à une prise ou un déversoir avec OpenFOAM</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Simulations agro-hydrologiques et de captage</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la tempête mesurée</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Simulations agro-hydrologiques et de bassins versants</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la pluie mesurée</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#a-river-through-the-catchment">Une rivière à travers le bassin versant</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Plusieurs tempêtes, vent et évaporation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Concevoir des tempêtes et autres utilisations des terres</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Plusieurs pluies, vent et évaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Concevoir des pluies et autres utilisations des terres</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/ecohydraulics.html">V. Écohydraulique</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-model-and-its-discharges">Le modèle et ses débits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#habitat-of-fish">Habitat des poissons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#stranding-during-hydropeaking">Échouage pendant les éclusées</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-way-upstream">Le chemin vers l’amont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#restoration-measures">Mesures de restauration</a></li>
 </ul>
 </li>
 </ul>
@@ -249,7 +267,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#scripts-in-the-case-folder">Scripts dans le dossier cas</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (sans tête)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (sans fenêtre)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#jobs">Tâches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#monitor-and-control-jobs">Surveiller et contrôler les tâches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#sequences-of-jobs">Séquences des tâches</a></li>
@@ -453,7 +471,7 @@
 <p>Tous les paramètres d’un ordinateur sont stockés dans un seul fichier, le <strong>profil</strong>. Son nom se termine par <code class="docutils literal notranslate"><span class="pre">.axq-profile</span></code>. Le profil par défaut est le fichier <code class="docutils literal notranslate"><span class="pre">default.axq-profile</span></code> dans la configuration aXqua dossier de l’utilisateur (<code class="docutils literal notranslate"><span class="pre">~/.config/axqua/</span></code> sur Linux). Chaque compte utilisateur d’un ordinateur a son propre profil.</p>
 <p><strong>Dans le extension.</strong> L’onglet <em>Configuration</em> affiche le profil de cet ordinateur. Sur un ordinateur sans profil, cliquez sur <em>Create profile…</em>: aXqua recherche pour Python, TELEMAC, OpenFOAM, ParaView et VisIt et ouvre l’éditeur de profil avec ce qu’il a trouvé. Avec un profil, le bouton lit <em>Edit profile…</em>. Chaque chemin dans l’éditeur a un bouton qui ouvre une boîte de dialogue de fichiers, de sorte que rien ne doit être tapé. L’éditeur a trois boutons en bas à droite :</p>
 <ul class="simple">
-<li><p><em>Save</em> écrit le profil et le vérifie. La fenêtre reste ouverte et montre ce que le chèque a trouvé.</p></li>
+<li><p><em>Save</em> écrit le profil et le vérifie. La fenêtre reste ouverte et montre ce que le contrôle a trouvé.</p></li>
 <li><p><em>Cancel</em> Rejete les modifications depuis la dernière sauvegarde et ferme la fenêtre.</p></li>
 <li><p><em>Exit</em> ferme la fenêtre et demande d’abord s’il y a des changements qui n’ont pas été enregistrés.</p></li>
 </ul>
@@ -473,7 +491,7 @@
 </figcaption>
 </figure>
 <p>Un programme qui est installé avec l’un des assistants d’installation, ou sélectionné comme une installation existante dans le <em>Setup Wizard</em>, est entré dans le profil par l’assistant, avec son installation dossier (<a class="reference internal" href="simulation-software.html"><span class="doc">Logiciel de simulation</span></a>). Le <em>Setup Wizard</em> vérifie également si l’installation a toutes les parties utilisées par aXqua. L’éditeur est nécessaire pour les paramètres restants, et pour un programme qui est entré à la main.</p>
-<p>Le chèque n’empêche jamais les économies. Il marque chaque entrée qui n’est pas en ordre avec un triangle, orange pour un avertissement et rouge foncé pour une erreur. Un clic sur un triangle ouvre le message avec son remède et un bouton qui ouvre cette documentation à l’explication du message (<a class="reference internal" href="../troubleshooting/warnings.html"><span class="doc">Messages d’avertissement</span></a>, <a class="reference internal" href="../troubleshooting/errors.html"><span class="doc">Messages d’erreur</span></a>). Le bouton <em>Check</em> sur l’onglet <em>Configuration</em> répète la vérification à tout moment.</p>
+<p>Le contrôle n’empêche jamais les économies. Il marque chaque entrée qui n’est pas en ordre avec un triangle, orange pour un avertissement et rouge foncé pour une erreur. Un clic sur un triangle ouvre le message avec son remède et un bouton qui ouvre cette documentation à l’explication du message (<a class="reference internal" href="../troubleshooting/warnings.html"><span class="doc">Messages d’avertissement</span></a>, <a class="reference internal" href="../troubleshooting/errors.html"><span class="doc">Messages d’erreur</span></a>). Le bouton <em>Check</em> sur l’onglet <em>Configuration</em> répète la vérification à tout moment.</p>
 <p><strong>Dans un terminal.</strong> Pour créer le profil, laissez aXqua détecter ce qui est installé sur l’ordinateur :</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>axqua profile init
 </pre></div>
@@ -562,7 +580,7 @@
 <td><p>Le script environnement du code : <code class="docutils literal notranslate"><span class="pre">pysource.&lt;system&gt;.sh</span></code> pour TELEMAC et <code class="docutils literal notranslate"><span class="pre">etc/bashrc</span></code> pour OpenFOAM.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mpi_processes</span></code></p></td>
-<td><p>Nombre de cœurs de processeur qu’une simulation utilise sur cet ordinateur. Sans cette entrée, le numéro du fichier de cas s’applique. Utilisez le nombre de noyaux physiques, pas de noyaux logiques.</p></td>
+<td><p>Nombre de cœurs de processeur qu’une simulation utilise sur cet ordinateur. Sans cette entrée, le numéro du fichier de cas s’applique. Utilisez le nombre de cœurs physiques, pas de cœurs logiques.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">environment</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">posix</span></code> (Linux et macOS, par défaut), <code class="docutils literal notranslate"><span class="pre">windows</span></code> (une installation directement sous Windows) ou <code class="docutils literal notranslate"><span class="pre">wsl</span></code> (une installation dans le sous-système Windows pour Linux).</p></td>
@@ -586,7 +604,7 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">root</span></code> est le dossier dans lequel les dossiers tâche sont créés. Sélectionnez un lecteur avec suffisamment d’espace libre, car les résultats d’une seule simulation peuvent atteindre des dizaines de gigaoctets. Sans cette entrée, les tâches sont écrites au dossier de données aXqua de l’utilisateur.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">launcher</span></code> est la méthode qui détache une tâche de QGIS. La méthode par défaut <code class="docutils literal notranslate"><span class="pre">auto</span></code> sélectionne une méthode appropriée pour le système d’exploitation et doit rarement être modifiée. Sur un ordinateur Linux utilisé sur <code class="docutils literal notranslate"><span class="pre">ssh</span></code>, une tâche surpasse la connexion fermée uniquement avec l’activation persistante ou avec le lanceur <code class="docutils literal notranslate"><span class="pre">posix</span></code> (<a class="reference internal" href="remote-ssh.html"><span class="doc">Installation sur ssh sans droits d’administrateur</span></a>).</p></li>
 </ul>
-<p><a class="reference internal" href="../automation/batch-headless.html"><span class="doc">Batch-processing (sans tête)</span></a> décrit les tâches en détail.</p>
+<p><a class="reference internal" href="../automation/batch-headless.html"><span class="doc">Batch-processing (sans fenêtre)</span></a> décrit les tâches en détail.</p>
 </section>
 </section>
 

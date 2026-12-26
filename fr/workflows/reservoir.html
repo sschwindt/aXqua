@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>III. Simulations de réservoir et de lac &mdash; aXqua</title>
+  <title>III. Simulations de réservoirs et de lacs &mdash; aXqua</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/workflows/reservoir.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=4c47cf29"></script>
+      <script src="../_static/documentation_options.js?v=95a85ddb"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -32,7 +32,7 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Recherche" href="../search.html" />
-    <link rel="next" title="IV. Simulations agro-hydrologiques et de captage" href="catchment.html" />
+    <link rel="next" title="IV. Simulations agro-hydrologiques et de bassins versants" href="catchment.html" />
     <link rel="prev" title="II. Simulations fluviales avec des ouvrages hydrauliques" href="structures.html" /> 
 <!-- axqua-i18n --><link rel="alternate" hreflang="en" href="https://axqua.eu/workflows/reservoir.html"><link rel="alternate" hreflang="de" href="https://axqua.eu/de/workflows/reservoir.html"><link rel="alternate" hreflang="fr" href="https://axqua.eu/fr/workflows/reservoir.html"><link rel="alternate" hreflang="x-default" href="https://axqua.eu/workflows/reservoir.html"><link rel="stylesheet" href="../../_i18n/lang.css"><script src="../../_i18n/lang.js" data-lang="fr" data-root="../../" data-page="workflows/reservoir.html"></script></head>
 
@@ -118,6 +118,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydraulic-simulation">Simulation hydraulique</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydrology">Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#morphodynamic-simulation">Simulation morphodynamique</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#ecohydraulics">Écohydraulique</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/preprocessing.html">Prétraitement</a><ul>
@@ -168,6 +169,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#quality-analysis">Analyse de la qualité</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/ecohydraulics.html">Écohydraulique</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#series-of-discharges">Série de débits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#stranding">Échouage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#passage">Franchissement</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#restoration-measures">Mesures de restauration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#files">Fichiers</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/postprocessing.html">Post-traitement</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#qgis-map-generation">Génération de cartes QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#paraview">ParaView</a></li>
@@ -206,24 +216,24 @@
 </li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Modèles de flux de travail</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="river.html">I. Simulations fluviales</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="river.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="river.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="river.html#steady-hydraulics">Hydraulique stationnaire</a></li>
-<li class="toctree-l3"><a class="reference internal" href="river.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="river.html#unsteady-hydraulics-and-floods">Hydraulique instable et crues</a></li>
 <li class="toctree-l3"><a class="reference internal" href="river.html#water-temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="river.html#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="structures.html">II. Simulations fluviales avec des ouvrages hydrauliques</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="structures.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="structures.html#the-flow-of-the-reach-with-telemac">Le flux du tronçon avec TELEMAC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="structures.html#the-flow-at-the-structure-with-openfoam">Le débit à la structure avec OpenFOAM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et crues</a></li>
 <li class="toctree-l3"><a class="reference internal" href="structures.html#water-temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="structures.html#fine-sediment">Sédiments fins</a></li>
 </ul>
 </li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">III. Simulations de réservoir et de lac</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">III. Simulations de réservoirs et de lacs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#steady-flow-through-the-lake">Courroie à travers le lac</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#floods-through-the-reservoir">Inondations dans le réservoir</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#layers-of-different-temperature">Couches de température différente</a></li>
@@ -231,12 +241,20 @@
 <li class="toctree-l3"><a class="reference internal" href="#the-flow-at-an-intake-or-a-spillway-with-openfoam">Le débit à une prise ou un déversoir avec OpenFOAM</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="catchment.html">IV. Simulations agro-hydrologiques et de captage</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="catchment.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
-<li class="toctree-l3"><a class="reference internal" href="catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la tempête mesurée</a></li>
+<li class="toctree-l2"><a class="reference internal" href="catchment.html">IV. Simulations agro-hydrologiques et de bassins versants</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la pluie mesurée</a></li>
 <li class="toctree-l3"><a class="reference internal" href="catchment.html#a-river-through-the-catchment">Une rivière à travers le bassin versant</a></li>
-<li class="toctree-l3"><a class="reference internal" href="catchment.html#several-storms-wind-and-evaporation">Plusieurs tempêtes, vent et évaporation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="catchment.html#design-storms-and-other-land-use">Concevoir des tempêtes et autres utilisations des terres</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#several-storms-wind-and-evaporation">Plusieurs pluies, vent et évaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#design-storms-and-other-land-use">Concevoir des pluies et autres utilisations des terres</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="ecohydraulics.html">V. Écohydraulique</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#the-model-and-its-discharges">Le modèle et ses débits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#habitat-of-fish">Habitat des poissons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#stranding-during-hydropeaking">Échouage pendant les éclusées</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#the-way-upstream">Le chemin vers l’amont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#restoration-measures">Mesures de restauration</a></li>
 </ul>
 </li>
 </ul>
@@ -249,7 +267,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#scripts-in-the-case-folder">Scripts dans le dossier cas</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (sans tête)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (sans fenêtre)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#jobs">Tâches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#monitor-and-control-jobs">Surveiller et contrôler les tâches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#sequences-of-jobs">Séquences des tâches</a></li>
@@ -422,7 +440,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="index.html">Modèles de flux de travail</a></li>
-      <li class="breadcrumb-item active">III. Simulations de réservoir et de lac</li>
+      <li class="breadcrumb-item active">III. Simulations de réservoirs et de lacs</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/workflows/reservoir.rst.txt" rel="nofollow"> Afficher la source de la page</a>
       </li>
@@ -433,10 +451,10 @@
            <div itemprop="articleBody"><div class="axqua-mt-note" role="note"><button type="button" aria-label="Fermer la remarque" title="Fermer la remarque">&times;</button>Cette page a été traduite automatiquement de l’anglais et peut contenir des erreurs. <a href="../../workflows/reservoir.html" hreflang="en" lang="en" data-axqua-lang="en">Original en anglais</a></div>
              
   <section id="iii-reservoir-and-lake-simulations">
-<span id="help-workflow-reservoir"></span><h1>III. Simulations de réservoir et de lac<a class="headerlink" href="#iii-reservoir-and-lake-simulations" title="Lien vers cette rubrique"></a></h1>
-<p>Ce flux de travail conduit à un modèle de réservoir ou de lac. TELEMAC-2D calcule le niveaux d’eau et le débit à travers le lac, et TELEMAC-3D le couches de l’eau chaude et froide et l’eau trouble d’une inondation. OpenFOAM peut résoudre l’environnement d’une prise ou d’un déversoir. Le relevé se fait à partir d’un bateau, parce que l’eau d’un lac ne peut pas être balayée.</p>
+<span id="help-workflow-reservoir"></span><h1>III. Simulations de réservoirs et de lacs<a class="headerlink" href="#iii-reservoir-and-lake-simulations" title="Lien vers cette rubrique"></a></h1>
+<p>Ce flux de travail conduit à un modèle de réservoir ou de lac. TELEMAC-2D calcule le niveaux d’eau et le débit à travers le lac, et TELEMAC-3D le couches de l’eau chaude et froide et l’eau trouble d’une crue. OpenFOAM peut résoudre l’environnement d’une prise ou d’un déversoir. Le relevé se fait à partir d’un bateau, parce que l’eau d’un lac ne peut pas être balayée.</p>
 <div class="info admonition">
-<p class="admonition-title">Quand utiliser ce workflow</p>
+<p class="admonition-title">Quand utiliser ce flux de travail</p>
 <p>Le flux de travail s’adapte aux lacs et aux réservoirs dont le niveau est maintenu par un barrage ou par l’écoulement du lac, et dont l’eau coule lentement. Pour une rivière empiétée qui peut encore être balayée, le workflow I est suffisant (<a class="reference internal" href="river.html"><span class="doc">I. Simulations fluviales</span></a>). Pour un estuaire, la marée et le sel de la mer ne sont pas encore disponibles : les étapes ci-dessous ne s’appliquent qu’à son eau douce.</p>
 </div>
 <p><strong>Quel programme pour quelle question.</strong> Un lac diffère d’une rivière en un seul point de vue : son eau est profonde et lente, et le soleil réchauffe ses mètres supérieurs plus rapidement que le vent les mélange. Là où cela importe, un modèle en moyenne de profondeur n’a rien pour le calculer.</p>
@@ -453,7 +471,7 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Niveaux d’eau, une inondation à travers le lac, les chemins du passage, le temps que l’eau reste dans le lac</p></td>
+<tr class="row-even"><td><p>Niveaux d’eau, une crue à travers le lac, les chemins du passage, le temps que l’eau reste dans le lac</p></td>
 <td><p>TELEMAC-2D</p></td>
 <td><p>L’eau est mélangée sur la profondeur, ou la question ne dépend pas du couches.</p></td>
 </tr>
@@ -481,7 +499,7 @@
 </figcaption>
 </figure>
 <section id="from-the-map-to-the-survey">
-<h2>De la carte à l’enquête<a class="headerlink" href="#from-the-map-to-the-survey" title="Lien vers cette rubrique"></a></h2>
+<h2>De la carte à la campagne de mesure<a class="headerlink" href="#from-the-map-to-the-survey" title="Lien vers cette rubrique"></a></h2>
 <p>Le relevé a besoin d’un modèle rugueux du lac, comme dans le flux de travail I. Lorsque des mesures existent déjà, cochez <em>Measurements are available already</em>.</p>
 <section id="draw-the-geodata-layers">
 <span id="workflow-reservoir-geodata"></span><h3>Dessiner les données géographiques couches<a class="headerlink" href="#draw-the-geodata-layers" title="Lien vers cette rubrique"></a></h3>
@@ -503,7 +521,7 @@
 </section>
 <section id="set-the-inflows-and-the-outlets">
 <span id="workflow-reservoir-baseflow"></span><h3>Définir les entrées et les sorties<a class="headerlink" href="#set-the-inflows-and-the-outlets" title="Lien vers cette rubrique"></a></h3>
-<p>Entrez le débit de chaque ligne d’entrée, et pour chaque sortie qui prend un débit donné, le mot <code class="docutils literal notranslate"><span class="pre">discharge</span></code> dans la colonne <em>Outlet</em> et son débit à <em>Target flow</em> (<a class="reference internal" href="../usage/case-setup.html#case-discharge-outlets"><span class="std std-ref">sorties d’un barrage</span></a>). Un déversoir sans entrée prend ce que les autres sorties laissent. Utilisez les débits attendus le jour de l’enquête ; l’exploitant du barrage les connaît. Pour une course régulière, les sorties doivent prendre autant que les entrées d’eau, ou le niveau augmente ou tombe pendant la course.</p>
+<p>Entrez le débit de chaque ligne d’entrée, et pour chaque sortie qui prend un débit donné, le mot <code class="docutils literal notranslate"><span class="pre">discharge</span></code> dans la colonne <em>Outlet</em> et son débit à <em>Target flow</em> (<a class="reference internal" href="../usage/case-setup.html#case-discharge-outlets"><span class="std std-ref">sorties d’un barrage</span></a>). Un déversoir sans entrée prend ce que les autres sorties laissent. Utilisez les débits attendus le jour de la campagne de mesure ; l’exploitant du barrage les connaît. Pour une simulation régulière, les sorties doivent prendre autant que les entrées d’eau, ou le niveau augmente ou tombe pendant la simulation.</p>
 </section>
 <section id="build-the-model">
 <span id="workflow-reservoir-build"></span><h3>Construire le modèle<a class="headerlink" href="#build-the-model" title="Lien vers cette rubrique"></a></h3>
@@ -511,14 +529,14 @@
 </section>
 <section id="run-a-basic-steady-simulation">
 <span id="workflow-reservoir-basic-run"></span><h3>Lancez une base simulation en régime permanent<a class="headerlink" href="#run-a-basic-steady-simulation" title="Lien vers cette rubrique"></a></h3>
-<p>Soumettre la case <em>Steady 2D</em> (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-dry-runs"><span class="std std-ref">TELEMAC à sec 2D/3D</span></a>). Le lac commence à niveau et avec les vitesses du passage, donc le parcours est court. L’équilibre débit d’un lac se ferme alors que ses grands tourbillons se développent encore, et le log indique combien une course de deux fois la longueur changerait encore. Pour le plan d’enquête, un changement d’un pour cent ne compte pas.</p>
+<p>Soumettre la case <em>Steady 2D</em> (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-dry-runs"><span class="std std-ref">TELEMAC à sec 2D/3D</span></a>). Le lac commence à niveau et avec les vitesses du passage, donc le parcours est court. L’équilibre débit d’un lac se ferme alors que ses grands tourbillons se développent encore, et le log indique combien une simulation de deux fois la longueur changerait encore. Pour le plan de campagne de mesure, un changement d’un pour cent ne compte pas.</p>
 </section>
 <section id="plan-the-survey">
-<span id="workflow-reservoir-survey-plan"></span><h3>Planifier l’enquête<a class="headerlink" href="#plan-the-survey" title="Lien vers cette rubrique"></a></h3>
-<p>Utilisez le <a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">Planificateur d’enquête</span></a> avec <em>Boat-based velocimetry (ADCP)</em> (<a class="reference internal" href="../usage/calibration-validation.html#survey-boat"><span class="std std-ref">le relevé d’un bateau</span></a>) et définissez le passage comme point d’accès. Dans un lac, le planificateur planifie les autres types d’arpentage du bateau aussi bien :</p>
+<span id="workflow-reservoir-survey-plan"></span><h3>Planifier la campagne de mesure<a class="headerlink" href="#plan-the-survey" title="Lien vers cette rubrique"></a></h3>
+<p>Utilisez le <a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">Planificateur de campagne de mesure</span></a> avec <em>Boat-based velocimetry (ADCP)</em> (<a class="reference internal" href="../usage/calibration-validation.html#survey-boat"><span class="std std-ref">le relevé d’un bateau</span></a>) et définissez le passage comme point d’accès. Dans un lac, le planificateur planifie les autres types d’arpentage du bateau aussi bien :</p>
 <ul class="simple">
 <li><p><em>Water temperature</em>: thermistor chaînes ancrées au point le plus profond et devant les sorties, profils du bateau avec la profondeur Secchi, et un bûcheron dans chaque entrée (<a class="reference internal" href="../usage/calibration-validation.html#survey-lake-temperature"><span class="std std-ref">la température d’un lac</span></a>).</p></li>
-<li><p><em>Riverbed sediment</em>: prélever des échantillons du lit, des pièges à sédiments, des enregistreurs de turbidité avec des échantillons d’eau dans les entrées et les sorties, et les profondeurs à sonder à nouveau dans une deuxième enquête (<a class="reference internal" href="../usage/calibration-validation.html#survey-lake-sediment"><span class="std std-ref">les sédiments d’un lac</span></a>).</p></li>
+<li><p><em>Riverbed sediment</em>: prélever des échantillons du lit, des pièges à sédiments, des enregistreurs de turbidité avec des échantillons d’eau dans les entrées et les sorties, et les profondeurs à sonder à nouveau dans une deuxième campagne de mesure (<a class="reference internal" href="../usage/calibration-validation.html#survey-lake-sediment"><span class="std std-ref">les sédiments d’un lac</span></a>).</p></li>
 </ul>
 <p>Un drone ou un kayak mesure la vitesse à la surface libre seulement. Dans une rivière, la vitesse au-dessous de la surface en découle, mais dans un lac, le vent et les couches conduisent l’eau de surface dans une autre direction que l’eau au-dessous. Ne les planifiez qu’avec le bateau, qui mesure ensuite les profils où ils filment.</p>
 <figure class="align-default" id="id3">
@@ -529,7 +547,7 @@
 </figure>
 </section>
 <section id="run-the-survey">
-<span id="workflow-reservoir-survey"></span><h3>Effectuer l’enquête<a class="headerlink" href="#run-the-survey" title="Lien vers cette rubrique"></a></h3>
+<span id="workflow-reservoir-survey"></span><h3>Effectuer la campagne de mesure<a class="headerlink" href="#run-the-survey" title="Lien vers cette rubrique"></a></h3>
 <p>Sortir un jour calme : le vent tourne l’eau d’un lac en quelques heures, et les vagues perturbent l’ADCP. D’accord le jour avec l’exploitant du barrage et d’enregistrer le niveau du lac et les débits des entrées et sorties au moment du relevé.</p>
 <div class="admonition warning">
 <p class="admonition-title">Avertissement</p>
@@ -550,7 +568,7 @@
 </section>
 <section id="build-the-model-for-the-surveyed-flow">
 <span id="workflow-reservoir-model"></span><h3>Construire le modèle pour le débit étudié<a class="headerlink" href="#build-the-model-for-the-surveyed-flow" title="Lien vers cette rubrique"></a></h3>
-<p>Construisez à nouveau le modèle, de sorte que ses fichiers d’entrée aient les valeurs de l’enquête et que les mesures deviennent des points calage.</p>
+<p>Construisez à nouveau le modèle, de sorte que ses fichiers d’entrée aient les valeurs de la campagne de mesure et que les mesures deviennent des points calage.</p>
 </section>
 <section id="simulate-the-lake">
 <span id="workflow-reservoir-steady"></span><h3>Simuler le lac<a class="headerlink" href="#simulate-the-lake" title="Lien vers cette rubrique"></a></h3>
@@ -566,19 +584,19 @@
 </section>
 <section id="validate-the-model">
 <span id="workflow-reservoir-validation"></span><h3>Valider le modèle<a class="headerlink" href="#validate-the-model" title="Lien vers cette rubrique"></a></h3>
-<p>Comparer le modèle étalonné avec des mesures provenant d’une autre situation, par exemple un autre niveau du réservoir ou une autre saison (<a class="reference internal" href="../usage/calibration-validation.html#validation-setup"><span class="std std-ref">validation</span></a>). Sans une deuxième enquête, le modèle est étalonné mais non validé.</p>
+<p>Comparer le modèle calé avec des mesures provenant d’une autre situation, par exemple un autre niveau du réservoir ou une autre saison (<a class="reference internal" href="../usage/calibration-validation.html#validation-setup"><span class="std std-ref">validation</span></a>). Sans une deuxième campagne de mesure, le modèle est calé mais non validé.</p>
 </section>
 </section>
 <section id="floods-through-the-reservoir">
 <span id="workflow-reservoir-unsteady"></span><h2>Inondations dans le réservoir<a class="headerlink" href="#floods-through-the-reservoir" title="Lien vers cette rubrique"></a></h2>
-<p>Un lac stocke une grande partie d’une inondation et la libère plus tard. La course instable montre à quelle vitesse le niveau monte et combien d’eau passe le déversoir. Il commence par le résultat stable (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-hotstarts"><span class="std std-ref">TELEMAC hotstarts</span></a>).</p>
+<p>Un lac stocke une grande partie d’une crue et la libère plus tard. La simulation instable montre à quelle vitesse le niveau monte et combien d’eau passe le déversoir. Il commence par le résultat stable (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-hotstarts"><span class="std std-ref">TELEMAC hotstarts</span></a>).</p>
 <section id="enter-the-hydrograph">
 <span id="workflow-reservoir-hydrograph"></span><h3>Saisissez l’hydrographe<a class="headerlink" href="#enter-the-hydrograph" title="Lien vers cette rubrique"></a></h3>
 <p>Sélectionnez une table avec l’heure et le débit de chaque ligne d’entrée comme <em>Inflow</em> sur la page <em>Liquid boundaries</em>. Une colonne <code class="docutils literal notranslate"><span class="pre">Q</span></code> et le nom d’une prise, comme <code class="docutils literal notranslate"><span class="pre">Q</span> <span class="pre">turbine</span></code>, donne le fonctionnement de cette prise au fil du temps ; une prise sans elle garde sa constante débit (<a class="reference internal" href="../usage/case-setup.html#case-discharge-outlets"><span class="std std-ref">sorties d’un barrage</span></a>). Construisez encore le modèle.</p>
 </section>
 <section id="run-the-unsteady-simulation">
 <span id="workflow-reservoir-unsteady-run"></span><h3>Exécuter la simulation en régime transitoire<a class="headerlink" href="#run-the-unsteady-simulation" title="Lien vers cette rubrique"></a></h3>
-<p>Soumettre la case <em>Unsteady 2D</em>. Laissez la course continuer après le pic jusqu’à ce que le niveau tombe à nouveau. Comparez le niveau le plus élevé avec la crête du barrage et avec le niveau auquel l’opérateur ouvre les portes.</p>
+<p>Soumettre la case <em>Unsteady 2D</em>. Laissez la simulation continuer après le pic jusqu’à ce que le niveau tombe à nouveau. Comparez le niveau le plus élevé avec la crête du barrage et avec le niveau auquel l’opérateur ouvre les portes.</p>
 </section>
 </section>
 <section id="layers-of-different-temperature">
@@ -604,10 +622,10 @@
 </section>
 <section id="run-the-layers-in-3d">
 <span id="workflow-reservoir-layers-run"></span><h3>Exécuter le couches en 3D<a class="headerlink" href="#run-the-layers-in-3d" title="Lien vers cette rubrique"></a></h3>
-<p>Cliquez sur <em>Submit</em> dans la boîte <em>Unsteady 3D</em>. L’évaluation à <code class="docutils literal notranslate"><span class="pre">postprocessing/temperature-layers/</span></code> montre la température au-dessus de la hauteur à l’endroit le plus profond et de l’eau à chaque sortie, et compare la course avec les chaînes de thermistor du cas. Deux vérifications avant l’utilisation du résultat :</p>
+<p>Cliquez sur <em>Submit</em> dans la boîte <em>Unsteady 3D</em>. L’évaluation à <code class="docutils literal notranslate"><span class="pre">postprocessing/temperature-layers/</span></code> montre la température au-dessus de la hauteur à l’endroit le plus profond et de l’eau à chaque sortie, et compare la simulation avec les chaînes de thermistor du cas. Deux vérifications avant l’utilisation du résultat :</p>
 <ul class="simple">
-<li><p><strong>Le bilan thermique</strong> dans le bûcher : la chaleur qui a traversé la surface doit correspondre au réchauffement du lac.</p></li>
-<li><p><strong>Les avions.</strong> Répétez la course avec plus d’avions (<em>Number of planes over the depth</em>). Lorsque le frontière entre le couches se déplace de moins que la distance entre deux avions, les avions sont suffisants.</p></li>
+<li><p><strong>Le bilan thermique</strong> dans le journal : la chaleur qui a traversé la surface doit correspondre au réchauffement du lac.</p></li>
+<li><p><strong>Les avions.</strong> Répétez la simulation avec plus d’avions (<em>Number of planes over the depth</em>). Lorsque le frontière entre le couches se déplace de moins que la distance entre deux avions, les avions sont suffisants.</p></li>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -624,7 +642,7 @@
 </section>
 <section id="turbid-inflows-and-fine-sediment">
 <span id="workflow-reservoir-morphodynamics"></span><h2>Entrées turques et sédiments fins<a class="headerlink" href="#turbid-inflows-and-fine-sediment" title="Lien vers cette rubrique"></a></h2>
-<p>Une inondation amène sédiments fins dans le lac. Là où le lac devient assez profond, l’eau turbide plonge sous l’eau claire et s’écoule le long du lit vers le barrage comme courant de turbidité. Là, il s’installe ou part à travers une sortie. La simulation fait partie de celle des couches, donc cet objectif a aussi besoin des données des couches (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-turbid-water"><span class="std std-ref">eau trouble dans un lac</span></a>, <a class="reference internal" href="../engines/telemac.html#engines-telemac-turbid-water"><span class="std std-ref">eau trouble dans TELEMAC-3D</span></a>).</p>
+<p>Une crue amène sédiments fins dans le lac. Là où le lac devient assez profond, l’eau turbide plonge sous l’eau claire et s’écoule le long du lit vers le barrage comme courant de turbidité. Là, il s’installe ou part à travers une sortie. La simulation fait partie de celle des couches, donc cet objectif a aussi besoin des données des couches (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-turbid-water"><span class="std std-ref">eau trouble dans un lac</span></a>, <a class="reference internal" href="../engines/telemac.html#engines-telemac-turbid-water"><span class="std std-ref">eau trouble dans TELEMAC-3D</span></a>).</p>
 <section id="enter-the-fine-sediment-of-the-inflows">
 <span id="workflow-reservoir-turbid-data"></span><h3>Entrez les sédiments fins des entrées<a class="headerlink" href="#enter-the-fine-sediment-of-the-inflows" title="Lien vers cette rubrique"></a></h3>
 <p>Tournez sur le transport des sédiments sur la page <em>Morphodynamic simulation</em>, avec une classe cohésive pour les sédiments fins, sa vitesse de sédimentation et la contrainte de cisaillement au fond en dessous duquel il s’installe. Ajouter la concentration de chaque entrée dans la table d’entrée, dans une colonne comme <code class="docutils literal notranslate"><span class="pre">SSC</span> <span class="pre">[kg/m3]</span></code>. Les enregistreurs de turbidité, les échantillons d’eau et les pièges à sédiments du relevé fournissent ces valeurs : la relation entre la turbidité et la concentration diffère d’une rivière à l’autre, convertissant ainsi les lectures d’un enregistreur de turbidité avec des échantillons d’eau prélevés au même endroit.</p>
@@ -639,7 +657,7 @@
 <p>OpenFOAM résout l’environnement d’une structure en trois dimensions, dans le cadre du modèle TELEMAC : le vortex devant une prise d’eau, l’eau qui tombe sur un déversoir ou le jet d’une sortie inférieure. Les étapes sont celles du workflow II (<a class="reference internal" href="structures.html#workflow-structures-structure-flow"><span class="std std-ref">Le débit à la structure avec OpenFOAM</span></a>).</p>
 <section id="choose-the-openfoam-model">
 <span id="workflow-reservoir-openfoam-settings"></span><h3>Choisissez le modèle OpenFOAM<a class="headerlink" href="#choose-the-openfoam-model" title="Lien vers cette rubrique"></a></h3>
-<p>Cochez <em>Simulate with OpenFOAM</em> en haut de la page <em>OpenFOAM</em>, et dessinez un polygone autour de la structure comme <em>Outline of the OpenFOAM model</em>. Le modèle reçoit ses entrées, ses sorties et leur niveaux d’eau du résultat TELEMAC où l’eau traverse le polygone (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-openfoam-part"><span class="std std-ref">une partie du tronçon</span></a>). Une prise avec un débit donné devient une sortie avec le niveau d’eau de TELEMAC dans le modèle OpenFOAM, donc vérifiez que son débit accepte après la course. Laissez au moins dix hauteurs d’eau du lac dans le polygone.</p>
+<p>Cochez <em>Simulate with OpenFOAM</em> en haut de la page <em>OpenFOAM</em>, et dessinez un polygone autour de la structure comme <em>Outline of the OpenFOAM model</em>. Le modèle reçoit ses entrées, ses sorties et leur niveaux d’eau du résultat TELEMAC où l’eau traverse le polygone (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-openfoam-part"><span class="std std-ref">une partie du tronçon</span></a>). Une prise avec un débit donné devient une sortie avec le niveau d’eau de TELEMAC dans le modèle OpenFOAM, donc vérifiez que son débit accepte après la simulation. Laissez au moins dix hauteurs d’eau du lac dans le polygone.</p>
 </section>
 <section id="build-and-run-the-openfoam-model">
 <span id="workflow-reservoir-openfoam-run"></span><h3>Construire et exécuter le modèle OpenFOAM<a class="headerlink" href="#build-and-run-the-openfoam-model" title="Lien vers cette rubrique"></a></h3>
@@ -660,7 +678,7 @@
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Pied de page">
         <a href="structures.html" class="btn btn-neutral float-left" title="II. Simulations fluviales avec des ouvrages hydrauliques" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Précédent</a>
-        <a href="catchment.html" class="btn btn-neutral float-right" title="IV. Simulations agro-hydrologiques et de captage" accesskey="n" rel="next">Suivant <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="catchment.html" class="btn btn-neutral float-right" title="IV. Simulations agro-hydrologiques et de bassins versants" accesskey="n" rel="next">Suivant <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

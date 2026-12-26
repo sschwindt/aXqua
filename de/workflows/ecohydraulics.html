@@ -1,0 +1,628 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="de" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V. Ökohydraulik &mdash; aXqua</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../_static/axqua.css?v=bf862e3e" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.ico"/>
+    <link rel="canonical" href="https://axqua.eu/de/workflows/ecohydraulics.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=605b6ad3"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
+      <script>let toggleHintHide = 'Klicken zum Ausblenden';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../_static/translations.js?v=9bf55d28"></script>
+      <script src="../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script src="../_static/video-embed.js?v=830180e0"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Stichwortverzeichnis" href="../genindex.html" />
+    <link rel="search" title="Suche" href="../search.html" />
+    <link rel="next" title="Automatisierung &amp; Terminal Nutzung" href="../automation/index.html" />
+    <link rel="prev" title="IV. Agrarhydrologische und Einzugsgebietssimulationen" href="catchment.html" /> 
+<!-- axqua-i18n --><link rel="alternate" hreflang="en" href="https://axqua.eu/workflows/ecohydraulics.html"><link rel="alternate" hreflang="de" href="https://axqua.eu/de/workflows/ecohydraulics.html"><link rel="alternate" hreflang="fr" href="https://axqua.eu/fr/workflows/ecohydraulics.html"><link rel="alternate" hreflang="x-default" href="https://axqua.eu/workflows/ecohydraulics.html"><link rel="stylesheet" href="../../_i18n/lang.css"><script src="../../_i18n/lang.js" data-lang="de" data-root="../../" data-page="workflows/ecohydraulics.html"></script></head>
+
+<body class="wy-body-for-nav"><details class="axqua-lang"><summary title="Language / Sprache / Langue" aria-label="Language / Sprache / Langue"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/></svg><span>DE</span></summary><ul role="menu"><li><a href="../../workflows/ecohydraulics.html" hreflang="en" lang="en" data-axqua-lang="en">English</a></li><li><strong aria-current="true" lang="de">Deutsch</strong></li><li><a href="../../fr/workflows/ecohydraulics.html" hreflang="fr" lang="fr" data-axqua-lang="fr">Français</a></li></ul></details> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            aXqua
+              <img src="../_static/aXqua-icon-reduced.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Dokumentation durchsuchen" aria-label="Dokumentation durchsuchen" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../index.html">Zweck</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/index.html">Installation &amp; Konfiguration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../installation/requirements.html">Anforderungen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#hardware">Hardware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#linux">Linux</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#windows">Windows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#system-packages-for-administrators">Systempakete für Administratoren</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/qgis-plugin.html">QGIS Plugin</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-qgis">Installieren Sie QGIS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-the-axqua-plugin-qgis">Installieren Sie das aXqua Plugin (QGIS)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-the-axqua-program-backend">Installieren Sie das aXqua Programm (Backend)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#upgrade-the-backend">Upgrade der Backend</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-from-the-source-code-development">Installieren aus dem Quellcode (Entwicklung)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#connect-the-plugin-to-the-axqua-program">Verbinden Sie das Plugin mit dem aXqua Programm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#find-the-path-of-the-installed-program">Finden Sie den Pfad des installierten Programms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#axqua-panel-layout">aXqua Panel Layout</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/simulation-software.html">Simulationssoftware</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/simulation-software.html#installation-wizards-short-version">Installationsassistenten (Kurzfassung)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/simulation-software.html#user-rights">Nutzerrechte</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/simulation-software.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/simulation-software.html#openfoam">OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/plugin-setup.html">Plugin Setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/plugin-setup.html#plugin-profile">Plugin-Profil</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/plugin-setup.html#define-solver-bindings">Definieren Sie Solver Bindungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/plugin-setup.html#job-execution">Ausführung des Auftrags</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/postprocessors.html">Postprozessoren</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/postprocessors.html#visit">VisIt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/postprocessors.html#paraview">Paraview</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/remote-ssh.html">Installation über ssh ohne Administratorrechte</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#connect-with-x-forwarding">Verbindung mit X Weiterleitung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#check-the-remote-computer">Überprüfen Sie den Remote-Computer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-axqua-program-backend">Installieren Sie das aXqua Programm (Backend)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-axqua-plugin">Installieren Sie das aXqua Plugin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Halten Sie Jobs, die nach dem Schließen der Verbindung laufen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-simulation-software">Installieren der Simulationssoftware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#check-the-installation">Überprüfen Sie die Installation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/index.html">Nutzung</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../usage/case-setup.html">aXqua Fall Setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#project-settings">Projekteinstellungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#geodata">Geodaten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#liquid-boundaries">Offene Ränder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#initial-conditions">Ausgangsbedingungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#mesh-configuration">Rechennetzkonfiguration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#wall-roughness">Wandrauheit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydraulic-simulation">Hydraulische Simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydrology">Hydrologie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#morphodynamic-simulation">Morphodynamische Simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#ecohydraulics">Ökohydraulik</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/preprocessing.html">Preprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#axqua-workflow">aXqua Workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#meshing">Meshing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#pre-processing-checkup">Überprüfung vor der Verarbeitung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#telemac-choices">TELEMAC Entscheidungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#openfoam-choices">OpenFOAM Entscheidungen</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/hydraulic-simulations.html">Hydraulische Simulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua Warm-up Konzept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC Trockenläufe 2D/3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC-Hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#temperature-dynamics">Temperaturdynamik</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#openfoam">OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/mesh-convergence.html">Netzkonvergenz</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#mesh-study-setup">Rechennetz-Studienaufbau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#run-mesh-convergence-study">Ausführen von Netzkonvergenzstudie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#study-report">Studienbericht</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/morphodynamic-simulations.html">Morphodynamische Simulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#concept">Konzept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#telemac-gaia-setup">Einrichtung von TELEMAC-GAIA</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#openfoam-setup">OpenFOAM Setup</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/hydrology-simulations.html">Hydrologie</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#concept">Konzept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#case-setup">Fallaufbau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#data-setup">Datenaufbau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#wind-and-evaporation">Wind und Verdunstung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#boundaries-and-outlet">Ränder und Auslass</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#sediment-transport">Sedimenttransport</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#preprocessing">Preprocessing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#run-and-results">Laufen und Ergebnisse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#mesh-resolution-calibration-and-limits">Netzauflösung, Kalibrierung und Limits</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/calibration-validation.html">Kalibrierung und Validierung</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#introduction-to-bayesian-calibration">Einführung in die Bayessche Kalibrierung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#ground-truth-data-setup">Einrichtung von Referenzdaten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#bayesian-calibration-validation-setup">Bayessche Kalibrierung und Validierung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#run-hydrobayescal">Starten Sie HydroBaysCal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#quality-analysis">Qualitätsanalyse</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/ecohydraulics.html">Ökohydraulik</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#series-of-discharges">Reihe von Abflüssen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#stranding">Stranden</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#passage">Durchgängigkeit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#restoration-measures">Renaturierungsmaßnahmen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#files">Dateien</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/postprocessing.html">Postprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#qgis-map-generation">QGIS-Kartenerzeugung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#paraview">Paraview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#visit">VisIt</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/batch-processing.html">Batch-processing (visuelle Automatisierung)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#a-sequence-of-steps">Eine Abfolge von Schritten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: Arbeitsplätze bleiben ohne QGIS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequenzen mit dem QGIS Model Designer</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../engines/index.html">Simulationsmaschinen</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite Elemente und finite Volumen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">Das endliche Volumensystem</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D und 3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-fv-extensions">Finite Volumen (FV) Erweiterungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-green-ampt-extensions">Hydrologie / Green-Ampt Erweiterungen</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../engines/openfoam.html">OpenFOAM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#a-mesh-that-follows-the-riverbed">Ein Rechennetz, das der Flusssohle folgt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#inflow-and-outflow-boundaries">Zufluss und Ausflussränder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">BAW Ausfluss mit Abflusskurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">Der starre Deckel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Olsens Sediment Solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#water-temperature-in-three-dimensions">Wassertemperatur in drei Dimensionen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">OpenFOAM veröffentlicht</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam auf GPUs</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Workflow-Vorlagen</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="river.html">I. Flusssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="river.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
+<li class="toctree-l3"><a class="reference internal" href="river.html#steady-hydraulics">Steady Hydraulik</a></li>
+<li class="toctree-l3"><a class="reference internal" href="river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="river.html#water-temperature">Wassertemperatur</a></li>
+<li class="toctree-l3"><a class="reference internal" href="river.html#sediment-transport-and-morphodynamics">Sedimenttransport und Morphodynamik</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="structures.html">II. Flusssimulationen mit Wasserbauwerken</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#the-flow-of-the-reach-with-telemac">Der Fluss des Flussabschnitts mit TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#the-flow-at-the-structure-with-openfoam">Der Fluss an der Struktur mit OpenFOAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#water-temperature">Wassertemperatur</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#fine-sediment">Feinsediment</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="reservoir.html">III. Stausee- und Seesimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#steady-flow-through-the-lake">Steady Fluss durch den See</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#floods-through-the-reservoir">Überflutungen durch das Reservoir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#layers-of-different-temperature">Layer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#turbid-inflows-and-fine-sediment">Turbid Zuflüsse und Feinsediment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Der Fluss an einer Einfahrt oder einer Einfahrt mit OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="catchment.html">IV. Agrarhydrologische und Einzugsgebietssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#runoff-and-sediment-of-the-measured-storm">Ablauf und Sediment des gemessenen Regens</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#a-river-through-the-catchment">Ein Fluss durch das Einzugsgebiet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#several-storms-wind-and-evaporation">Mehrere Regenereignisse, Wind und Verdunstung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#design-storms-and-other-land-use">Designstürme und andere Landnutzung</a></li>
+</ul>
+</li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">V. Ökohydraulik</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#the-model-and-its-discharges">Das Modell und seine Abflüsse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#habitat-of-fish">Habitat der Fische</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#stranding-during-hydropeaking">Stranden bei Schwall und Sunk</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-way-upstream">Der Weg flussaufwärts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#restoration-measures">Renaturierungsmaßnahmen</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../automation/index.html">Automatisierung &amp; Terminal Nutzung</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../automation/terminal-syntax.html">Terminalsyntax</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#open-a-terminal">Öffnen Sie ein Terminal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#commands">Befehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#options-for-scripts">Optionen für Skripte</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#scripts-in-the-case-folder">Skripte im Fall Ordner</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (kopflos)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#jobs">Arbeitsplätze</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#monitor-and-control-jobs">Überwachungs- und Kontrollaufgaben</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#sequences-of-jobs">Sequenzen von Arbeitsplätzen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#how-jobs-are-detached">Wie Jobs losgelöst werden</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../code/index.html">Codedokumentation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../code/structure-uml.html">Allgemeine Struktur &amp; UML</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#design-rules">Entwurfsregeln</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#packages">Packungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#capabilities">Kapazitäten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#licenses">Lizenzen</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/configuration.html">Konfiguration</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.config">Fallbeschreibung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.casefile">Falldatei-Typ</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.schema">Klassifizierung der Einstellungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.schema_meta">Tabelle der Einstellungen für Formulare</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.casecheck">Kontrolle eines Falls</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#profile-of-the-computer">Profil des Computers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.diagnostics">Kontrollergebnisse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.errors">Fehlerarten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.machine">Standort der Simulationssoftware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.environment">Umgebungen der Simulationscodes</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/core.html">Solver-Agnostischer Kern</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.geodata">Geodaten und Raster</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.boundaries">Ränder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.structures">Strukturen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.surfaces">Gelände von CAD-Oberflächen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.selafin">SELAFIN-Dateiformat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.examples">Beispielfälle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#capabilities-and-backend-registry">Fähigkeiten und Backend Registry</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/telemac.html">TELEMAC Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.pipeline">Aufbausequenz</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.mesh">Rechennetz und Rechennetz Qualität</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.boundary">Randbedingungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.steering">Lenk- und Reibdateien</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.sortie">Auswertung der Auflagen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.threed">TELEMAC-3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.unsteady">Unterschiedlicher Abfluss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.gainlose">Austausch mit einem porösen Körper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.backend">Backend Adapter</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/openfoam.html">OpenFOAM Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.polymesh">Rechennetz</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.hotstart">Ausgangszustand aus einem TELEMAC-Ergebnis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.dicts">Wörterbücher und Fall Assembly</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Läufe und Auswertung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Kalibrierung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Einphasige freie Oberfläche</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Wassertemperatur</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Feinsediment über ein Festbett</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend Adapter</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/workflow.html">Workflow, Studien und Kalibrierung</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.dem">Gelände</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.hydraulics">Abflussdaten und Abflusskurven</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.ground_truth">Feldmessungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.workflow">Gemeinsame Schritte der Fall-Skripte</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.convergence">Netzkonvergenzstudie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.vertical_convergence">Studie der vertikalen Layer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.calibration">Kalibrierung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.validation">Validierung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.progress">Fortschrittsanzeige und -protokollierung</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/jobs.html">Jobsystem</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.model">Stellenbeschreibung und Speicherung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.procs">Prozesse und Staatsversöhnung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.profiles">SolverProfile</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.events">Fortschrittsereignisse und Protokolle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.submit">Einreichung und Ausführung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.launcher">Entschlossene Starter</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/install.html">Installation der Simulationssoftware</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.host">Betriebssystem</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.recipes">Installation Pläne</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.telemac_examples">Beispiel Fälle von TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.runner">Ausführen eines Installation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/postprocessing.html">Postprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.dataset">Beschreibung des Ergebnisses</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.scenes">Abbildungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.visit">VisIt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.selafin_vtk">Export von TELEMAC Ergebnissen</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/cli.html">Kommandozeile</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.cli">Fallbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.jobcli">Auftragsbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.profilecli">Profilbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.installcli">Installation Befehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.exportcli">Exportbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.casecli">Falldatei-Befehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.examplecli">Beispiel Fallbefehle</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/plugin.html">QGIS Plugin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../code/build-docs.html">Aufbau der Dokumentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/build-docs.html#languages-and-publication">Sprachen und Veröffentlichung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/build-docs.html#rules-for-the-structure">Vorschriften für die Struktur</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting/index.html">Fehlerbehebung</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/tips-logfiles.html">Allgemeine Tipps &amp; Logfiles</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#tips">Tipps</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#logfiles">Logfiles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#freeing-disk-space">Freigeben des Scheibenraums</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#reporting-a-problem">Melden eines Problems</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/warnings.html">Warnmeldungen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#case-file">Falldatei</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#preprocessing">Preprocessing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#simulations">Simulationen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#check-of-a-case">Kontrolle eines Falls</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#hydrology-checkup">Überprüfung der Hydrologie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#profile-of-this-computer">Profil dieses Computers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#installation-of-the-simulation-software">Installation der Simulationssoftware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#simulation-software">Simulationssoftware</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/errors.html">Fehlermeldungen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#installation">Installation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#installation-of-the-simulation-software">Installation der Simulationssoftware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#check-of-a-case">Kontrolle eines Falls</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#hydrology-checkup">Überprüfung der Hydrologie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#profile-of-this-computer">Profil dieses Computers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#case-file">Falldatei</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#preprocessing-and-simulations">Preprocessing und Simulationen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#jobs">Arbeitsplätze</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#plugin">Plugin</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../license.html">Lizenz und Disclaimer</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#license">Lizenz</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#disclaimer">Disclaimer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#third-party-software">Drittsoftware</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">aXqua</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Workflow-Vorlagen</a></li>
+      <li class="breadcrumb-item active">V. Ökohydraulik</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/workflows/ecohydraulics.rst.txt" rel="nofollow"> Quelltext anzeigen</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody"><div class="axqua-mt-note" role="note"><button type="button" aria-label="Hinweis schließen" title="Hinweis schließen">&times;</button>Diese Seite wurde maschinell aus dem Englischen übersetzt und kann Fehler enthalten. <a href="../../workflows/ecohydraulics.html" hreflang="en" lang="en" data-axqua-lang="en">Englisches Original</a></div>
+             
+  <section id="v-ecohydraulics">
+<span id="help-workflow-ecohydraulics"></span><h1>V. Ökohydraulik<a class="headerlink" href="#v-ecohydraulics" title="Link to this heading"></a></h1>
+<p>Dieser Workflow wertet für Fische aus, was die anderen Workflows berechnen. Er beantwortet vier Fragen: Wo finden Fische geeigneten Lebensraum, und bei welchen Abflüssen? Wo werden sie gefangen, wenn ein Kraftwerk seinen Abfluss verringert? Finden sie einen Weg flussaufwärts? Und was verändert eine Renaturierungsmaßnahme?</p>
+<div class="info admonition">
+<p class="admonition-title">Wann dieser Workflow passt</p>
+<p>Der Workflow beginnt dort, wo ein anderer endet. Habitat, Stranden und Renaturierung brauchen ein Flussmodell aus Workflow I (<a class="reference internal" href="river.html"><span class="doc">I. Flusssimulationen</span></a>). Der Weg durch ein Wehr, eine Rampe oder eine Fischaufstiegsanlage braucht ein Modell des Bauwerks aus Workflow II (<a class="reference internal" href="structures.html"><span class="doc">II. Flusssimulationen mit Wasserbauwerken</span></a>), und der in einen Stausee ein Modell aus Workflow III (<a class="reference internal" href="reservoir.html"><span class="doc">III. Stausee- und Seesimulationen</span></a>).</p>
+</div>
+<p><strong>Was vom Ergebnis zu erwarten ist.</strong> Die Auswertung vergleicht Tiefen und Geschwindigkeiten mit den Bedürfnissen eines Fisches. Am zuverlässigsten ist sie dort, wo sie vergleicht: zwei Abflüsse, zwei Abflussregime, den Fluss vor und nach einer Maßnahme. Die Flächen selbst hängen von den Habitatwerten ab, die sich zwischen Flüssen unterscheiden. Verwenden Sie sie nicht als Anzahl von Fischen.</p>
+<p><strong>Ziele.</strong> Die erste Phase ist immer nötig. Haken Sie im Fenster <em>Workflow</em> die Ziele Ihres Projekts an; jedes funktioniert ohne die anderen. Die Methoden, ihre Formeln und ihre Quellen stehen in <a class="reference internal" href="../usage/ecohydraulics.html"><span class="doc">Ökohydraulik</span></a>.</p>
+<figure class="align-default" id="id1">
+<img alt="Das Fenster Workflow mit den Schritten der Ökohydraulik und der Erklärung der Habitatauswertung" src="../_images/gui-workflow-ecohydraulics.png" />
+<figcaption>
+<p><span class="caption-text">Das Fenster <em>Workflow</em> für einen Abschnitt der Isar mit allen Zielen. (1) Die Schritte mit ihrem Stand. (2) Die Erklärung des gewählten Schritts. (3) Die Schaltfläche, die die Stelle in aXqua öffnet, an der der Schritt erledigt wird.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<section id="the-model-and-its-discharges">
+<h2>Das Modell und seine Abflüsse<a class="headerlink" href="#the-model-and-its-discharges" title="Link to this heading"></a></h2>
+<p>Habitat, das bei Niedrigwasser groß ist, kann bei Hochwasser verschwunden sein, und eine Rausche, die den Fisch im Sommer aufhält, ist im Frühling passierbar. Deshalb reicht eine einzige Simulation nicht aus.</p>
+<section id="finish-the-model">
+<span id="workflow-ecohydraulics-river-model"></span><h3>Das Modell fertigstellen<a class="headerlink" href="#finish-the-model" title="Link to this heading"></a></h3>
+<p>Öffnen Sie den Fall des Flusses oder des Bauwerks. Seine stationäre Simulation ist der Anfang von allem, was folgt. Die Eignung einer Stelle ändert sich innerhalb weniger Zentimeter Tiefe und weniger Zentimeter pro Sekunde. Das ist die Genauigkeit einer guten Kalibrierung. Kalibrieren und validieren Sie das Modell also zuerst, wo Sie können. Wenn das nicht möglich ist, verwenden Sie die Ergebnisse nur für Vergleiche.</p>
+<p>Auch die Größe der Zellen spielt eine Rolle. Larven leben in einem Streifen flachen Wassers entlang der Ufer, der oft schmaler als zwei Meter ist. Wenn die Zellen größer sind als die Hälfte dieses Streifens, kennt das Modell ihn nicht.</p>
+</section>
+<section id="choose-the-discharges">
+<span id="workflow-ecohydraulics-discharges"></span><h3>Die Abflüsse wählen<a class="headerlink" href="#choose-the-discharges" title="Link to this heading"></a></h3>
+<p>Öffnen Sie das Fenster <em>Ecohydraulics</em> und geben Sie die Abflüsse auf der Registerkarte <em>Discharges</em> ein. Diese Regeln helfen:</p>
+<ul class="simple">
+<li><p>Beginnen Sie beim niedrigsten Abfluss der Saison, die Sie interessiert, und enden Sie beim höchsten, mit dem die Fische leben. Für die Stabilität von zugegebenem Kies nehmen Sie ein Hochwasser auf.</p></li>
+<li><p>Nehmen Sie mindestens fünf, und legen Sie sie dort dichter, wo die benetzte Fläche schnell wächst, weil dort Kiesbänke und Seitengerinne überflutet werden.</p></li>
+<li><p>Für Schwall und Sunk nehmen Sie den niedrigen und den hohen Abfluss des Kraftwerks auf. Für einen Vergleich mit dem natürlichen Regime nehmen Sie auch dessen Abflüsse auf.</p></li>
+</ul>
+</section>
+<section id="simulate-the-discharges">
+<span id="workflow-ecohydraulics-series"></span><h3>Die Abflüsse simulieren<a class="headerlink" href="#simulate-the-discharges" title="Link to this heading"></a></h3>
+<p>Klicken Sie auf <em>Simulate the discharges</em>. Der Job <em>Series of discharges</em> dauert etwa so lange wie eine stationäre Simulation pro Abfluss, und kürzer, wo zwei Abflüsse nahe beieinander liegen (<a class="reference internal" href="../usage/ecohydraulics.html#eco-discharges"><span class="std std-ref">Reihe von Abflüssen</span></a>). Die Registerkarte listet auf, welche Abflüsse fertig sind und welche davon nicht stationär wurden. Ein Abfluss kann instationär bleiben, weil sich Wirbel in der Strömung bewegen. Sein Ergebnis ist für das Habitat trotzdem brauchbar, aber sehen Sie sich seine Karte an, bevor Sie es verwenden.</p>
+</section>
+</section>
+<section id="habitat-of-fish">
+<h2>Habitat der Fische<a class="headerlink" href="#habitat-of-fish" title="Link to this heading"></a></h2>
+<section id="choose-the-lifestages">
+<span id="workflow-ecohydraulics-fish"></span><h3>Die Lebensstadien wählen<a class="headerlink" href="#choose-the-lifestages" title="Link to this heading"></a></h3>
+<p>Haken Sie die Lebensstadien auf der Registerkarte <em>Habitat</em> an. Wählen Sie die Art, die für den Fluss typisch ist, und alle ihre Lebensstadien, denn eine Population braucht Plätze für alle davon. aXqua kennt Bachforelle, Äsche und Nase (<a class="reference internal" href="../usage/ecohydraulics.html#eco-habitat"><span class="std std-ref">Habitat</span></a>). Für andere Arten, und wo es Werte aus Ihrem eigenen Fluss gibt, geben Sie in den Falleinstellungen unter <em>Own habitat values</em> eine Tabelle an.</p>
+</section>
+<section id="draw-the-grain-size-of-the-bed">
+<span id="workflow-ecohydraulics-grain"></span><h3>Die Korngröße der Sohle zeichnen<a class="headerlink" href="#draw-the-grain-size-of-the-bed" title="Link to this heading"></a></h3>
+<p>Dieser Schritt ist nur für Laichplätze. Forelle und Äsche graben ihre Eier in Kies ein, und feines oder sehr grobes Material nützt ihnen nichts. Zeichnen Sie Polygone und geben Sie für jedes die mittlere Korngröße (d50) in Millimetern ein. Die Sedimentproben der Messkampagne liefern sie (<a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">Messkampagnenplaner</span></a>).</p>
+</section>
+<section id="evaluate-the-habitat">
+<span id="workflow-ecohydraulics-habitat-area"></span><h3>Das Habitat auswerten<a class="headerlink" href="#evaluate-the-habitat" title="Link to this heading"></a></h3>
+<p>Klicken Sie auf <em>Evaluate the habitat</em>. Lesen Sie Abbildung und Karte zusammen:</p>
+<ul class="simple">
+<li><p><strong>Die Abbildung</strong> zeigt die geeignete Fläche über dem Abfluss. Ein Lebensstadium, dessen Fläche bei den üblichen Abflüssen klein ist, kann der Engpass der Population sein.</p></li>
+<li><p><strong>Die Karte</strong> zeigt, wo die Fläche liegt. Geeignete Stellen, die groß und zusammenhängend sind und bei mehreren Abflüssen am selben Ort liegen, sind mehr wert als verstreute, die mit dem Wasserstand wandern.</p></li>
+</ul>
+<p>aXqua kennt nicht den Unterstand, den Ufer, Wurzeln und große Steine bieten und der bei adulten Forellen oft entscheidet. Kartieren Sie ihn im Gelände und berücksichtigen Sie ihn, wenn Sie das Ergebnis beurteilen.</p>
+</section>
+<section id="compare-two-flow-regimes">
+<span id="workflow-ecohydraulics-regimes"></span><h3>Zwei Abflussregime vergleichen<a class="headerlink" href="#compare-two-flow-regimes" title="Link to this heading"></a></h3>
+<p>Geben Sie den niedrigen und den hohen Abfluss beider Regime ein und werten Sie erneut aus. Für jedes Regime zählt die kleinere der beiden Flächen. Das Ergebnis sagt, wie viel Habitat das heutige Regime wegnimmt und ob sein niedriger oder sein hoher Abfluss der Grund ist. Das erste verlangt einen höheren Mindestabfluss, das zweite eine niedrigere Spitze oder Stellen, die bei der Spitze ruhig bleiben.</p>
+<p>Bleiben Sie nicht bei der Note stehen. Lesen Sie die Fläche, die die ganze Zeit an derselben Stelle geeignet bleibt, und den Hinweis auf die Abflüsse dazwischen (<a class="reference internal" href="../usage/ecohydraulics.html#eco-habitat"><span class="std std-ref">Habitat</span></a>). Bei Schwall und Sunk wandern die geeigneten Stellen oft vom Gerinne ins Vorland und zurück. Die Flächen an beiden Enden können dann groß sein, während Eier und Brütlinge keinen Platz finden, der bleibt. Ein Lebensstadium, das wenig Ansprüche an Tiefe und Geschwindigkeit stellt oder zu seinem neuen Platz schwimmt, kommt besser zurecht, und die Note kann dafür trotzdem stimmen. Entscheiden Sie das für jedes Lebensstadium.</p>
+</section>
+</section>
+<section id="stranding-during-hydropeaking">
+<h2>Stranden bei Schwall und Sunk<a class="headerlink" href="#stranding-during-hydropeaking" title="Link to this heading"></a></h2>
+<section id="find-the-pools-that-are-cut-off">
+<span id="workflow-ecohydraulics-pools"></span><h3>Die abgeschnittenen Tümpel finden<a class="headerlink" href="#find-the-pools-that-are-cut-off" title="Link to this heading"></a></h3>
+<p>Geben Sie auf der Registerkarte <em>Stranding</em> die Tiefe ein, die der Fisch zum Wegschwimmen braucht, und die Geschwindigkeit, die er schwimmen kann, und klicken Sie auf <em>Evaluate the stranding</em>. Die Karte zeigt jeden Tümpel und den Abfluss, bei dem er seine Verbindung zum Fluss verliert (<a class="reference internal" href="../usage/ecohydraulics.html#eco-stranding"><span class="std std-ref">Stranden</span></a>). Stellen, von denen der Fisch nicht wegkommt, weil das Wasser auf dem Weg zu schnell ist, werden getrennt genannt. Sehen Sie sich die größten zuerst an und prüfen Sie sie im Gelände: Einem Geländemodell fehlt oft die kleine Rinne, die einen Tümpel entwässert.</p>
+</section>
+<section id="enter-an-event-of-the-power-plant">
+<span id="workflow-ecohydraulics-event"></span><h3>Ein Ereignis des Kraftwerks eingeben<a class="headerlink" href="#enter-an-event-of-the-power-plant" title="Link to this heading"></a></h3>
+<p>Geben Sie den niedrigen und den hohen Abfluss des Kraftwerks und die Zeiten von Anstieg und Rückgang ein und klicken Sie auf <em>Enter the event in the case</em>. aXqua schreibt die Ganglinie und trägt sie als Zuflussreihe des Falls ein. Die Welle eines Kraftwerks wird auf ihrem Weg flacher. Der Betrieb der Turbinen stimmt also nur für einen Abschnitt direkt unterhalb des Kraftwerks. Weiter flussabwärts verwenden Sie die Aufzeichnung eines Pegels in der Nähe des Abschnitts.</p>
+</section>
+<section id="simulate-the-event">
+<span id="workflow-ecohydraulics-event-run"></span><h3>Das Ereignis simulieren<a class="headerlink" href="#simulate-the-event" title="Link to this heading"></a></h3>
+<p>Klicken Sie auf der Registerkarte <em>Stranding</em> auf <em>Simulate the event</em>. Der Lauf verwendet die kalibrierten Werte, wenn der Fall kalibriert ist, und beginnt mit dem simulierten Abfluss, mit dem das Ereignis anfängt. Dieser Abfluss sollte also zur Reihe gehören. Wenn der Fall seinen Wasserstand am Ausfluss vorgibt, geben Sie zuerst auf der Registerkarte <em>Discharges</em> für jeden Abfluss einen Wasserstand ein, sonst bleibt er während des Ereignisses gleich. Die Sunkrate braucht alle ein bis zwei Minuten ein Ergebnis. Der Abstand wird in Zeitschritten gezählt (<code class="docutils literal notranslate"><span class="pre">graphic_printout_period</span></code> in den Falleinstellungen, Seite <em>Hydraulic simulation</em>); die Auswertung sagt Ihnen, wenn er zu groß ist.</p>
+</section>
+<section id="evaluate-the-falling-water">
+<span id="workflow-ecohydraulics-falling-water"></span><h3>Das fallende Wasser auswerten<a class="headerlink" href="#evaluate-the-falling-water" title="Link to this heading"></a></h3>
+<p>Klicken Sie noch einmal auf <em>Evaluate the stranding</em>. Das Ergebnis enthält jetzt den Anteil der benetzten Fläche, der trockenfällt, die Sunkrate dort und den Weg zum Wasser, mit den Noten der Schweizer Vollzugshilfe.</p>
+<figure class="align-default" id="id2">
+<img alt="Karte der abgeschnittenen Tümpel in einem Seitengerinne und Karte der Sunkrate auf den Kiesbänken des Flusses" src="../_images/example-eco-stranding.png" />
+<figcaption>
+<p><span class="caption-text">Stranden im Beispielabschnitt an der Isar bei einem erfundenen Kraftwerksbetrieb. Links: die Tümpel, die zwischen 15 und 1,2 m³/s abgeschnitten werden, die meisten davon im Seitengerinne. Rechts: wie schnell das Wasser dort fällt, wo die Sohle trockenfällt, wenn der Abfluss innerhalb von 15 Minuten von 15 auf 2,4 m³/s sinkt.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Larven stranden schon bei wenigen Millimetern pro Minute, aber nur in den Wochen, nachdem sie den Kies verlassen haben. Ein langsamerer Rückgang in diesen Wochen kann deshalb mehr helfen als eine kleine Änderung während des ganzen Jahres. Geben Sie ein anderes Ereignis ein, zum Beispiel mit einem längeren Rückgang oder einem höheren Grundabfluss, simulieren Sie es und vergleichen Sie.</p>
+</section>
+</section>
+<section id="the-way-upstream">
+<h2>Der Weg flussaufwärts<a class="headerlink" href="#the-way-upstream" title="Link to this heading"></a></h2>
+<section id="choose-the-fish-and-its-way">
+<span id="workflow-ecohydraulics-route"></span><h3>Den Fisch und seinen Weg wählen<a class="headerlink" href="#choose-the-fish-and-its-way" title="Link to this heading"></a></h3>
+<p>Geben Sie den Fisch und seine Körperlänge auf der Registerkarte <em>Passage</em> ein. Über die Geschwindigkeit entscheidet der schwächste Schwimmer, der durchkommen muss, und über die Tiefe der größte Fisch. Werten Sie also beide aus. Wählen Sie die Fischregion, um den Weg mit den Grenzwerten der deutschen Praxis zu vergleichen. Für ein Bauwerk zeichnen Sie mit <em>Draw</em> eine Linie unterhalb und eine oberhalb davon und geben ihnen die Rollen <em>start</em> und <em>target</em>. Ohne Linien führt der Weg vom Ausfluss zum Zufluss des Modells.</p>
+</section>
+<section id="use-the-openfoam-result-of-a-structure">
+<span id="workflow-ecohydraulics-structure-result"></span><h3>Das OpenFOAM-Ergebnis eines Bauwerks verwenden<a class="headerlink" href="#use-the-openfoam-result-of-a-structure" title="Link to this heading"></a></h3>
+<p>Ein zweidimensionales Modell löst den Strahl über ein Wehr oder die Strömung durch die Schlitze einer Fischaufstiegsanlage nicht auf. Simulieren Sie das Bauwerk mit Workflow II und wählen Sie sein Ergebnis unter <em>Result</em>. Die Auswertung verwendet die tiefengemittelten Geschwindigkeiten. Sehen Sie sich auch das dreidimensionale Ergebnis an, denn eine schnelle Schicht nahe der Oberfläche oder ein starker Wirbel in einem Becken ist im Mittelwert nicht sichtbar.</p>
+</section>
+<section id="look-for-the-way">
+<span id="workflow-ecohydraulics-way"></span><h3>Den Weg suchen<a class="headerlink" href="#look-for-the-way" title="Link to this heading"></a></h3>
+<p>Klicken Sie auf <em>Look for the way</em>. aXqua findet bei jedem Abfluss den Weg, der am wenigsten Kraft kostet, und nennt seine schwerste Strecke (<a class="reference internal" href="../usage/ecohydraulics.html#eco-passage"><span class="std std-ref">Durchgängigkeit</span></a>).</p>
+<figure class="align-default" id="id3">
+<img alt="Diagramm der Kraft, die eine Bachforelle über dem Abfluss braucht, und Karte ihres Wegs flussaufwärts" src="../_images/example-eco-passage.png" />
+<figcaption>
+<p><span class="caption-text">Der Weg einer Bachforelle von 30 cm durch den Beispielabschnitt. Links: die Kraft, die die schwerste Strecke kostet. Rechts: der Weg bei einem Abfluss. Er folgt dem langsameren Wasser entlang der Ufer, und die Kreise markieren die Stellen, die entscheiden.</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Drei Ergebnisse sind möglich:</p>
+<ul class="simple">
+<li><p><strong>Passierbar in der mittleren Strömung.</strong> Der Fisch kommt ohne Hilfe der Sohle durch.</p></li>
+<li><p><strong>Nur nahe der Sohle passierbar.</strong> Der Durchgang hängt von einer rauen Sohle ohne Lücken ab. Glätten Sie sie nicht, und prüfen Sie sie nach Hochwassern.</p></li>
+<li><p><strong>Nicht passierbar.</strong> Die Antwort nennt den Grund: Das Wasser ist zu flach, zu schnell, oder die schnelle Strecke ist zu lang. Das erste verlangt eine Niedrigwasserrinne, das zweite ein kleineres Gefälle, das dritte einen Ruheplatz dazwischen.</p></li>
+</ul>
+<p>In einem natürlichen Fluss mit großen Steinen ruhen Fische an Stellen, die das Modell nicht auflöst. Eine Rausche, die im Modell nicht passierbar ist, ist dann eine Stelle zum Hinsehen, kein Beweis.</p>
+</section>
+</section>
+<section id="restoration-measures">
+<h2>Renaturierungsmaßnahmen<a class="headerlink" href="#restoration-measures" title="Link to this heading"></a></h2>
+<section id="draw-the-measures">
+<span id="workflow-ecohydraulics-measures"></span><h3>Die Maßnahmen zeichnen<a class="headerlink" href="#draw-the-measures" title="Link to this heading"></a></h3>
+<p>Klicken Sie auf der Registerkarte <em>Restoration</em> neben <em>Measures</em> auf <em>Draw</em> und zeichnen Sie für jede Maßnahme ein Polygon. Geben Sie ein, um wie viel sie die Sohle verändert, oder die Höhe der neuen Sohle, und die Neigung an ihren Rändern (<a class="reference internal" href="../usage/ecohydraulics.html#eco-restoration"><span class="std std-ref">Renaturierungsmaßnahmen</span></a>). Gehen Sie von dem Engpass aus, den die Auswertung des Habitats oder des Strandens gezeigt hat: ruhiges, flaches Wasser für Larven, Kies zum Laichen oder ein Anschluss eines Seitengerinnes, der nicht trockenfällt.</p>
+</section>
+<section id="write-the-case-of-the-changed-river">
+<span id="workflow-ecohydraulics-variant"></span><h3>Den Fall des veränderten Flusses schreiben<a class="headerlink" href="#write-the-case-of-the-changed-river" title="Link to this heading"></a></h3>
+<p>Geben Sie einen Namen ein und klicken Sie auf <em>New case with the measures</em>. aXqua ändert das Geländemodell, berechnet die Volumen von Auftrag und Abtrag und öffnet neben dem ursprünglichen einen neuen Fall. Prüfen Sie dessen Rauheitszonen: Neuer Kies ist meistens glatter als ein bewachsenes Ufer.</p>
+</section>
+<section id="simulate-the-changed-river">
+<span id="workflow-ecohydraulics-variant-run"></span><h3>Den veränderten Fluss simulieren<a class="headerlink" href="#simulate-the-changed-river" title="Link to this heading"></a></h3>
+<p>Bauen Sie den neuen Fall, führen Sie seine stationäre Simulation aus und simulieren Sie dieselben Abflüsse wie im ursprünglichen. Sehen Sie sich vor dem Start das Rechennetz an: Ein neues Gerinne braucht mindestens drei bis fünf Zellen über seine Breite und eine eigene Netzzone, wenn die Zellen größer sind.</p>
+</section>
+<section id="compare-before-and-after">
+<span id="workflow-ecohydraulics-effect"></span><h3>Davor und danach vergleichen<a class="headerlink" href="#compare-before-and-after" title="Link to this heading"></a></h3>
+<p>Klicken Sie im neuen Fall auf <em>Compare with the river before</em>. Die Abbildung zeigt die geeignete Fläche beider Zustände über dem Abfluss und der Text die abgeschnittenen Tümpel.</p>
+<figure class="align-default" id="id4">
+<img alt="Geeignete Fläche über dem Abfluss vor und nach dem Anschluss eines Seitengerinnes an den Fluss" src="../_images/example-eco-restoration.png" />
+<figcaption>
+<p><span class="caption-text">Die geeignete Fläche vor und nach einer erfundenen Maßnahme im Beispielabschnitt: einem Graben, der das Seitengerinne mit dem Fluss verbindet.</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Eine gute Maßnahme verbessert den Engpass bei den Abflüssen, die oft vorkommen, und schafft keine neue Falle. Wenn nicht, ändern Sie die Polygone im ursprünglichen Fall und schreiben Sie eine weitere Variante.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="catchment.html" class="btn btn-neutral float-left" title="IV. Agrarhydrologische und Einzugsgebietssimulationen" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Zurück</a>
+        <a href="../automation/index.html" class="btn btn-neutral float-right" title="Automatisierung &amp; Terminal Nutzung" accesskey="n" rel="next">Weiter <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Sebastian Schwindt.</p>
+  </div>
+
+  Erstellt mit <a href="https://www.sphinx-doc.org/">Sphinx</a> mit einem
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    bereitgestellt von <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

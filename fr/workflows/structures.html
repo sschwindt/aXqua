@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/workflows/structures.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=4c47cf29"></script>
+      <script src="../_static/documentation_options.js?v=95a85ddb"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -33,7 +33,7 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Recherche" href="../search.html" />
-    <link rel="next" title="III. Simulations de réservoir et de lac" href="reservoir.html" />
+    <link rel="next" title="III. Simulations de réservoirs et de lacs" href="reservoir.html" />
     <link rel="prev" title="I. Simulations fluviales" href="river.html" /> 
 <!-- axqua-i18n --><link rel="alternate" hreflang="en" href="https://axqua.eu/workflows/structures.html"><link rel="alternate" hreflang="de" href="https://axqua.eu/de/workflows/structures.html"><link rel="alternate" hreflang="fr" href="https://axqua.eu/fr/workflows/structures.html"><link rel="alternate" hreflang="x-default" href="https://axqua.eu/workflows/structures.html"><link rel="stylesheet" href="../../_i18n/lang.css"><script src="../../_i18n/lang.js" data-lang="fr" data-root="../../" data-page="workflows/structures.html"></script></head>
 
@@ -119,6 +119,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydraulic-simulation">Simulation hydraulique</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydrology">Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#morphodynamic-simulation">Simulation morphodynamique</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#ecohydraulics">Écohydraulique</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/preprocessing.html">Prétraitement</a><ul>
@@ -169,6 +170,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#quality-analysis">Analyse de la qualité</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/ecohydraulics.html">Écohydraulique</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#series-of-discharges">Série de débits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#stranding">Échouage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#passage">Franchissement</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#restoration-measures">Mesures de restauration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#files">Fichiers</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/postprocessing.html">Post-traitement</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#qgis-map-generation">Génération de cartes QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#paraview">ParaView</a></li>
@@ -207,24 +217,24 @@
 </li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Modèles de flux de travail</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="river.html">I. Simulations fluviales</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="river.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="river.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="river.html#steady-hydraulics">Hydraulique stationnaire</a></li>
-<li class="toctree-l3"><a class="reference internal" href="river.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="river.html#unsteady-hydraulics-and-floods">Hydraulique instable et crues</a></li>
 <li class="toctree-l3"><a class="reference internal" href="river.html#water-temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="river.html#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
 </ul>
 </li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">II. Simulations fluviales avec des ouvrages hydrauliques</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#the-flow-of-the-reach-with-telemac">Le flux du tronçon avec TELEMAC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#the-flow-at-the-structure-with-openfoam">Le débit à la structure avec OpenFOAM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#unsteady-hydraulics-and-floods">Hydraulique instable et crues</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#water-temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#fine-sediment">Sédiments fins</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="reservoir.html">III. Simulations de réservoir et de lac</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="reservoir.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reservoir.html">III. Simulations de réservoirs et de lacs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="reservoir.html#steady-flow-through-the-lake">Courroie à travers le lac</a></li>
 <li class="toctree-l3"><a class="reference internal" href="reservoir.html#floods-through-the-reservoir">Inondations dans le réservoir</a></li>
 <li class="toctree-l3"><a class="reference internal" href="reservoir.html#layers-of-different-temperature">Couches de température différente</a></li>
@@ -232,12 +242,20 @@
 <li class="toctree-l3"><a class="reference internal" href="reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Le débit à une prise ou un déversoir avec OpenFOAM</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="catchment.html">IV. Simulations agro-hydrologiques et de captage</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="catchment.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
-<li class="toctree-l3"><a class="reference internal" href="catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la tempête mesurée</a></li>
+<li class="toctree-l2"><a class="reference internal" href="catchment.html">IV. Simulations agro-hydrologiques et de bassins versants</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la pluie mesurée</a></li>
 <li class="toctree-l3"><a class="reference internal" href="catchment.html#a-river-through-the-catchment">Une rivière à travers le bassin versant</a></li>
-<li class="toctree-l3"><a class="reference internal" href="catchment.html#several-storms-wind-and-evaporation">Plusieurs tempêtes, vent et évaporation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="catchment.html#design-storms-and-other-land-use">Concevoir des tempêtes et autres utilisations des terres</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#several-storms-wind-and-evaporation">Plusieurs pluies, vent et évaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#design-storms-and-other-land-use">Concevoir des pluies et autres utilisations des terres</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="ecohydraulics.html">V. Écohydraulique</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#the-model-and-its-discharges">Le modèle et ses débits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#habitat-of-fish">Habitat des poissons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#stranding-during-hydropeaking">Échouage pendant les éclusées</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#the-way-upstream">Le chemin vers l’amont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#restoration-measures">Mesures de restauration</a></li>
 </ul>
 </li>
 </ul>
@@ -250,7 +268,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#scripts-in-the-case-folder">Scripts dans le dossier cas</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (sans tête)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (sans fenêtre)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#jobs">Tâches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#monitor-and-control-jobs">Surveiller et contrôler les tâches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#sequences-of-jobs">Séquences des tâches</a></li>
@@ -435,10 +453,10 @@
              
   <section id="ii-river-simulations-with-hydraulic-structures">
 <span id="help-workflow-structures"></span><h1>II. Simulations fluviales avec des ouvrages hydrauliques<a class="headerlink" href="#ii-river-simulations-with-hydraulic-structures" title="Lien vers cette rubrique"></a></h1>
-<p>Ce flux de travail conduit à un modèle tridimensionnel du flux à ouvrage hydraulique, comme un Weir, un passe à poissons, un pont ou un ponceau. TELEMAC calcule le tronçon dans lequel se trouve la structure, et OpenFOAM résout le flux à la structure elle-même. Une vague d’inondation, couches d’eau chaude et froide, et sédiments fins peut être ajoutée après.</p>
+<p>Ce flux de travail conduit à un modèle tridimensionnel du flux à ouvrage hydraulique, comme un Weir, un passe à poissons, un pont ou un ponceau. TELEMAC calcule le tronçon dans lequel se trouve la structure, et OpenFOAM résout le flux à la structure elle-même. Une onde de crue, couches d’eau chaude et froide, et sédiments fins peut être ajoutée après.</p>
 <div class="info admonition">
-<p class="admonition-title">Quand utiliser ce workflow</p>
-<p>Le flux de travail correspond à l’endroit où le flux à la structure est la question du projet : l’eau qui est pressée par une ouverture, un jet sous un déversoir, les vitesses dans les piscines d’un passe à poissons. Les équations moyennes de TELEMAC-2D supposent que la pression augmente avec la profondeur comme dans l’eau au repos, et cette hypothèse échoue à de tels endroits. Si seulement les niveaux d’eau et les vitesses de la matière tronçon, les ponts, ponceaux et spires de TELEMAC sont suffisants (<a class="reference internal" href="river.html"><span class="doc">I. Simulations fluviales</span></a>), et ils ont besoin d’une petite partie du temps de calcul.</p>
+<p class="admonition-title">Quand utiliser ce flux de travail</p>
+<p>Le flux de travail correspond à l’endroit où le flux à la structure est la question du projet : l’eau qui est pressée par une ouverture, un jet sous un déversoir, les vitesses dans les bassins d’un passe à poissons. Les équations moyennes de TELEMAC-2D supposent que la pression augmente avec la profondeur comme dans l’eau au repos, et cette hypothèse échoue à de tels endroits. Si seulement les niveaux d’eau et les vitesses de la matière tronçon, les ponts, ponceaux et spires de TELEMAC sont suffisants (<a class="reference internal" href="river.html"><span class="doc">I. Simulations fluviales</span></a>), et ils ont besoin d’une petite partie du temps de calcul.</p>
 </div>
 <p><strong>La longueur et la largeur décident.</strong> Un modèle OpenFOAM d’un long tronçon a trop de cellules. Pour un tronçon de plus de 10 km, ou plus de dix fois plus large, utilisez le pont et la routine de ponceau de TELEMAC et suivez le flux de travail I. Lorsque le flux de travail est ouvert, aXqua évalue la longueur et la largeur du contour du modèle et montre une note si l’étirement est trop long. Une structure dans un long tronçon peut encore être résolue : TELEMAC calcule l’ensemble du tronçon, et OpenFOAM seulement une petite partie autour de la structure (<a class="reference internal" href="#workflow-structures-openfoam-settings"><span class="std std-ref">étape Choisir le modèle OpenFOAM</span></a>).</p>
 <p><strong>Ce que chaque programme contribue.</strong></p>
@@ -462,7 +480,7 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Objectif</p></td>
-<td><p>Plan de sondage, niveaux d’eau du tronçon, début de la course OpenFOAM</p></td>
+<td><p>Plan de sondage, niveaux d’eau du tronçon, début de la simulation OpenFOAM</p></td>
 <td><p>Flux à la structure</p></td>
 </tr>
 <tr class="row-odd"><td><p>Structures</p></td>
@@ -487,8 +505,8 @@
 </figcaption>
 </figure>
 <section id="from-the-map-to-the-survey">
-<h2>De la carte à l’enquête<a class="headerlink" href="#from-the-map-to-the-survey" title="Lien vers cette rubrique"></a></h2>
-<p>L’enquête a besoin d’un modèle brut, comme dans le flux de travail I. Les étapes sont les mêmes, donc cette section ne nomme que ce qu’une structure change. Lorsque des mesures existent déjà, cochez <em>Measurements are available already</em>.</p>
+<h2>De la carte à la campagne de mesure<a class="headerlink" href="#from-the-map-to-the-survey" title="Lien vers cette rubrique"></a></h2>
+<p>La campagne de mesure a besoin d’un modèle brut, comme dans le flux de travail I. Les étapes sont les mêmes, donc cette section ne nomme que ce qu’une structure change. Lorsque des mesures existent déjà, cochez <em>Measurements are available already</em>.</p>
 <section id="draw-the-geodata-layers">
 <span id="workflow-structures-geodata"></span><h3>Dessiner les données géographiques couches<a class="headerlink" href="#draw-the-geodata-layers" title="Lien vers cette rubrique"></a></h3>
 <p>Il y a deux façons de décrire le tronçon :</p>
@@ -502,7 +520,7 @@
 <p>Dessiner chaque partie de la structure comme une caractéristique avec son type et ses élévations : les spires et les murs, les jetées, les culées et les ponts (<a class="reference internal" href="../usage/case-setup.html#case-bridges"><span class="std std-ref">ponts et ponceaux</span></a>). Les deux programmes lisent le même couche. Les élévations décident le résultat plus que toute autre entrée : une erreur de 5 cm dans la crête d’un Weir change le niveau d’eau au-dessus de 5 cm. Prenez-les des plans de construction ou d’un relevé avec une station totale, et convertissez-les au système de hauteur du modèle de terrain.</p>
 <p>Un ponceau qui est tracé comme une ligne n’existe que dans TELEMAC. Dessinez-le comme deux murs et un toit si OpenFOAM doit le résoudre.</p>
 <figure class="align-default" id="id3">
-<img alt="Carte d'un pont avec son pont, le quai et les culées, et le contour du modèle OpenFOAM autour" src="../_images/gui-map-structures.png" />
+<img alt="Carte d'un pont avec son pont, la pile et les culées, et le contour du modèle OpenFOAM autour" src="../_images/gui-map-structures.png" />
 <figcaption>
 <p><span class="caption-text">Un pont composé au-dessus de la rivière de l’exemple cas <code class="docutils literal notranslate"><span class="pre">example-isar</span></code>, dessiné comme quatre polygones de la couche <code class="docutils literal notranslate"><span class="pre">structures</span></code>, sur la hauteur d’eau de la simulation en régime permanent. (1) Le pont. (2) La jetée. (3) Une des deux culées. (4) Les contours du modèle OpenFOAM (dashed), que <em>Around structures</em> dessine plus tard.</span><a class="headerlink" href="#id3" title="Lien vers cette image"></a></p>
 </figcaption>
@@ -514,26 +532,26 @@
 </section>
 <section id="set-the-baseflow-discharge">
 <span id="workflow-structures-baseflow"></span><h3>Définir le débit de base débit<a class="headerlink" href="#set-the-baseflow-discharge" title="Lien vers cette rubrique"></a></h3>
-<p>Entrez le débit prévu le jour de l’enquête (<a class="reference internal" href="river.html#workflow-river-baseflow"><span class="std std-ref">flux de travail I</span></a>).</p>
+<p>Entrez le débit prévu le jour de la campagne de mesure (<a class="reference internal" href="river.html#workflow-river-baseflow"><span class="std std-ref">flux de travail I</span></a>).</p>
 </section>
 <section id="build-the-model">
 <span id="workflow-structures-build"></span><h3>Construire le modèle<a class="headerlink" href="#build-the-model" title="Lien vers cette rubrique"></a></h3>
-<p>Construisez le modèle TELEMAC sur l’onglet <em>Preprocessing</em> (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-workflow"><span class="std std-ref">flux de travail aXqua</span></a>). Un maillage grossier suffit pour planifier une enquête.</p>
+<p>Construisez le modèle TELEMAC sur l’onglet <em>Preprocessing</em> (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-workflow"><span class="std std-ref">flux de travail aXqua</span></a>). Un maillage grossier suffit pour planifier une campagne de mesure.</p>
 </section>
 <section id="run-a-basic-steady-simulation">
 <span id="workflow-structures-basic-run"></span><h3>Lancez une base simulation en régime permanent<a class="headerlink" href="#run-a-basic-steady-simulation" title="Lien vers cette rubrique"></a></h3>
 <p>Soumettre la case <em>Steady 2D</em> sur l’onglet <em>Simulations &gt; Baseline (Telemac)</em> (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-dry-runs"><span class="std std-ref">TELEMAC à sec 2D/3D</span></a>).</p>
 </section>
 <section id="plan-the-survey">
-<span id="workflow-structures-survey-plan"></span><h3>Planifier l’enquête<a class="headerlink" href="#plan-the-survey" title="Lien vers cette rubrique"></a></h3>
-<p>Utilisez le <a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">Planificateur d’enquête</span></a>. Le calage du modèle OpenFOAM compare les vitesses près de la structure, donc mesure dans le débit d’approche et dans le débit sous la structure. Planifiez des verticales avec plusieurs profondeurs : le changement de vitesse sur la profondeur est ce qui distingue le modèle 3D du modèle 2D.</p>
+<span id="workflow-structures-survey-plan"></span><h3>Planifier la campagne de mesure<a class="headerlink" href="#plan-the-survey" title="Lien vers cette rubrique"></a></h3>
+<p>Utilisez le <a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">Planificateur de campagne de mesure</span></a>. Le calage du modèle OpenFOAM compare les vitesses près de la structure, donc mesure dans le débit d’approche et dans le débit sous la structure. Planifiez des verticales avec plusieurs profondeurs : le changement de vitesse sur la profondeur est ce qui distingue le modèle 3D du modèle 2D.</p>
 <div class="admonition warning">
 <p class="admonition-title">Avertissement</p>
 <p>L’eau directement au-dessus et au-dessous d’un déversoir est dangereuse. Le rouleau au-dessous d’un Weir retient les nageurs en arrière même à un débit bas. Ne bougez pas. Utilisez une sonde sur un poteau de la rive ou d’un pont, ou filmez la surface libre d’un drone.</p>
 </div>
 </section>
 <section id="run-the-survey">
-<span id="workflow-structures-survey"></span><h3>Effectuer l’enquête<a class="headerlink" href="#run-the-survey" title="Lien vers cette rubrique"></a></h3>
+<span id="workflow-structures-survey"></span><h3>Effectuer la campagne de mesure<a class="headerlink" href="#run-the-survey" title="Lien vers cette rubrique"></a></h3>
 <p>Mesurer les niveaux d’eau au-dessus et au-dessous de la structure en plus des vitesses. Leur différence est la première valeur avec laquelle le modèle est comparé, et il est rapide à mesurer. Notez le débit de la station de jaugeage, et la position des portes et des volets si la structure en a.</p>
 </section>
 <section id="enter-the-measurements">
@@ -546,11 +564,11 @@
 <p>Le résultat TELEMAC détermine la hauteur de l’OpenFOAM maillage, où se trouve sa première surface libre et avec quelles vitesses il commence. Sans cela, OpenFOAM devrait d’abord remplir le chenal, ce qui prend la plupart du temps de calcul (<a class="reference internal" href="../usage/hydraulic-simulations.html#warm-up-concept"><span class="std std-ref">aXqua concept d’échauffement</span></a>).</p>
 <section id="set-the-discharge-to-simulate">
 <span id="workflow-structures-survey-discharge"></span><h3>Définir le débit pour simuler<a class="headerlink" href="#set-the-discharge-to-simulate" title="Lien vers cette rubrique"></a></h3>
-<p>Entrez le débit du jour de l’enquête, ou la conception du débit d’une structure planifiée, et le niveau d’eau à la ligne de sortie qui lui appartient. Lorsque plusieurs débits comptent, commencez par le plus haut. L’OpenFOAM maillage se termine peu au-dessus de la surface libre de TELEMAC, donc un maillage qui a été construit pour un débit bas n’a pas d’espace pour un plus haut.</p>
+<p>Entrez le débit du jour de la campagne de mesure, ou la conception du débit d’une structure planifiée, et le niveau d’eau à la ligne de sortie qui lui appartient. Lorsque plusieurs débits comptent, commencez par le plus haut. L’OpenFOAM maillage se termine peu au-dessus de la surface libre de TELEMAC, donc un maillage qui a été construit pour un débit bas n’a pas d’espace pour un plus haut.</p>
 </section>
 <section id="build-the-telemac-model">
 <span id="workflow-structures-model"></span><h3>Construire le modèle TELEMAC<a class="headerlink" href="#build-the-telemac-model" title="Lien vers cette rubrique"></a></h3>
-<p>Construisez à nouveau le modèle s’il a préparé une enquête. Donner chaque ouverture entre les piliers et les murs au moins cinq cellules à travers le flux, avec une zone de raffinement si nécessaire ; la construction avertit où une ouverture a moins.</p>
+<p>Construisez à nouveau le modèle s’il a préparé une campagne de mesure. Donner chaque ouverture entre les piliers et les murs au moins cinq cellules à travers le flux, avec une zone de raffinement si nécessaire ; la construction avertit où une ouverture a moins.</p>
 </section>
 <section id="simulate-the-reach">
 <span id="workflow-structures-steady"></span><h3>Simuler le tronçon<a class="headerlink" href="#simulate-the-reach" title="Lien vers cette rubrique"></a></h3>
@@ -567,7 +585,7 @@
 <span id="workflow-structures-openfoam-settings"></span><h3>Choisissez le modèle OpenFOAM<a class="headerlink" href="#choose-the-openfoam-model" title="Lien vers cette rubrique"></a></h3>
 <p>Cochez <em>Simulate with OpenFOAM</em> en haut de la page <em>OpenFOAM</em> des paramètres cas ; ses paramètres sont verrouillés jusqu’alors. Trois choix décident de ce que le modèle peut montrer et combien de temps il calcule (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-openfoam-choices"><span class="std std-ref">Choix OpenFOAM</span></a>) :</p>
 <ul class="simple">
-<li><p><strong>La surface libre</strong> (page <em>OpenFOAM</em>). Avec <em>vof</em>, la surface libre est un résultat. C’est le choix pour les déversoirs, pour l’eau au-dessus d’un pont, et pour chaque structure où tombe le niveau d’eau. Avec <em>rigid-lid</em>, la surface libre est celle de TELEMAC et ne peut pas bouger. Une telle course prend des minutes et est adaptée pour tester le maillage et les frontières.</p></li>
+<li><p><strong>La surface libre</strong> (page <em>OpenFOAM</em>). Avec <em>vof</em>, la surface libre est un résultat. C’est le choix pour les déversoirs, pour l’eau au-dessus d’un pont, et pour chaque structure où tombe le niveau d’eau. Avec <em>rigid-lid</em>, la surface libre est celle de TELEMAC et ne peut pas bouger. Une telle simulation prend des minutes et est adaptée pour tester le maillage et les frontières.</p></li>
 <li><p><strong>La taille de maille</strong> (page <em>Mesh configuration</em>, cadre <em>OpenFOAM lattice</em>). Divisez chaque ouverture dans au moins huit cellules à travers le flux et sur sa hauteur (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-openfoam-bridges"><span class="std std-ref">ponts dans OpenFOAM</span></a>). La moitié de la taille de maille signifie environ huit à seize fois le temps de calcul : quatre fois les cellules en plan, plus de couches, et un pas de temps plus court.</p></li>
 <li><p><strong>L’étendue</strong> (page <em>OpenFOAM</em>). OpenFOAM n’a pas à calculer l’ensemble du tronçon. Cliquez sur <em>Around structures</em> à côté de <em>Outline of the OpenFOAM model</em>, ou dessinez un contour autour de la structure vous-même. Le modèle plus court reçoit ses entrées, ses sorties et leurs niveaux d’eau du résultat TELEMAC (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-openfoam-part"><span class="std std-ref">comment une partie obtient ses frontières</span></a>). L’eau entre avec la même vitesse sur toute la profondeur, et un profil de vitesse naturelle nécessite des dizaines de hauteurs d’eau pour se développer. Laissez chenal aussi droit que le permet le temps de calcul, au moins dix hauteurs d’eau, et terminez le modèle sous la structure où la surface libre est à nouveau calme.</p></li>
 </ul>
@@ -580,11 +598,11 @@
 </section>
 <section id="build-and-run-the-openfoam-model">
 <span id="workflow-structures-openfoam-run"></span><h3>Construire et exécuter le modèle OpenFOAM<a class="headerlink" href="#build-and-run-the-openfoam-model" title="Lien vers cette rubrique"></a></h3>
-<p>Cliquez sur <em>Build</em>, puis sur <em>Submit</em> dans la boîte <em>Free surface (VOF)</em> (<a class="reference internal" href="../usage/hydraulic-simulations.html#help-hydraulics-openfoam"><span class="std std-ref">Ouvrir</span></a>). La construction indique le nombre de cellules et pas de temps avant que tout soit calculé. Après la course, comparez trois valeurs : la sortie avec l’entrée, le niveau d’eau au-dessus de la structure aux deux derniers temps enregistrés, et ce niveau d’eau avec celui de TELEMAC. Les deux programmes peuvent différer de quelques centimètres à une structure, car TELEMAC y utilise des coefficients. Une différence de décimètres nécessite une explication avant d’utiliser le modèle.</p>
+<p>Cliquez sur <em>Build</em>, puis sur <em>Submit</em> dans la boîte <em>Free surface (VOF)</em> (<a class="reference internal" href="../usage/hydraulic-simulations.html#help-hydraulics-openfoam"><span class="std std-ref">Ouvrir</span></a>). La construction indique le nombre de cellules et pas de temps avant que tout soit calculé. Après la simulation, comparez trois valeurs : la sortie avec l’entrée, le niveau d’eau au-dessus de la structure aux deux derniers temps enregistrés, et ce niveau d’eau avec celui de TELEMAC. Les deux programmes peuvent différer de quelques centimètres à une structure, car TELEMAC y utilise des coefficients. Une différence de décimètres nécessite une explication avant d’utiliser le modèle.</p>
 </section>
 <section id="study-the-mesh-convergence">
 <span id="workflow-structures-openfoam-mesh"></span><h3>Etude de convergence en maillage<a class="headerlink" href="#study-the-mesh-convergence" title="Lien vers cette rubrique"></a></h3>
-<p>Sélectionnez <em>OpenFOAM</em> sur le sous-tab <em>Mesh convergence</em> (<a class="reference internal" href="../usage/mesh-convergence.html#mesh-study-run"><span class="std std-ref">Exécuter étude de convergence en maillage</span></a>). L’étude varie la taille de maille dans le plan et conserve le nombre de couches, donc répéter la course avec plus de couches aussi si le flux sous un pont compte. Le meilleur maillage domine le temps de calcul. Si le rapport dit que les courses étaient trop courtes, l’étape reste ouverte : définissez un plus long <code class="docutils literal notranslate"><span class="pre">openfoam.end_time</span></code> et soumettez l’étude à nouveau. Une étude du maillage TELEMAC n’est pas nécessaire dans ce workflow, car l’exécution OpenFOAM ne part que de son résultat.</p>
+<p>Sélectionnez <em>OpenFOAM</em> sur le sous-tab <em>Mesh convergence</em> (<a class="reference internal" href="../usage/mesh-convergence.html#mesh-study-run"><span class="std std-ref">Exécuter étude de convergence en maillage</span></a>). L’étude varie la taille de maille dans le plan et conserve le nombre de couches, donc répéter la simulation avec plus de couches aussi si le flux sous un pont compte. Le meilleur maillage domine le temps de calcul. Si le rapport dit que les simulations étaient trop courtes, l’étape reste ouverte : définissez un plus long <code class="docutils literal notranslate"><span class="pre">openfoam.end_time</span></code> et soumettez l’étude à nouveau. Une étude du maillage TELEMAC n’est pas nécessaire dans ce workflow, car l’exécution OpenFOAM ne part que de son résultat.</p>
 </section>
 <section id="calibrate-the-model">
 <span id="workflow-structures-openfoam-calibration"></span><h3>Étalonner le modèle<a class="headerlink" href="#calibrate-the-model" title="Lien vers cette rubrique"></a></h3>
@@ -596,19 +614,19 @@
 </section>
 </section>
 <section id="unsteady-hydraulics-and-floods">
-<span id="workflow-structures-unsteady"></span><h2>Hydraulique instable et inondations<a class="headerlink" href="#unsteady-hydraulics-and-floods" title="Lien vers cette rubrique"></a></h2>
-<p>De nombreuses questions au sujet d’une inondation n’ont pas besoin d’une course instable : le niveau le plus élevé de niveau d’eau à un Weir suit une course régulière au pic débit. Un parcours instable est nécessaire lorsque la vitesse du changement est importante, par exemple à quelle vitesse l’eau monte dans une passe à poissons, ou quand un pont commence à être submergé.</p>
+<span id="workflow-structures-unsteady"></span><h2>Hydraulique instable et crues<a class="headerlink" href="#unsteady-hydraulics-and-floods" title="Lien vers cette rubrique"></a></h2>
+<p>De nombreuses questions au sujet d’une crue n’ont pas besoin d’une simulation instable : le niveau le plus élevé de niveau d’eau à un Weir suit une simulation régulière au pic débit. Un parcours instable est nécessaire lorsque la vitesse du changement est importante, par exemple à quelle vitesse l’eau monte dans une passe à poissons, ou quand un pont commence à être submergé.</p>
 <section id="enter-the-hydrograph">
 <span id="workflow-structures-hydrograph"></span><h3>Saisissez l’hydrographe<a class="headerlink" href="#enter-the-hydrograph" title="Lien vers cette rubrique"></a></h3>
 <p>Sélectionnez une table avec l’heure et le débit de chaque ligne d’entrée comme <em>Inflow</em> sur la page <em>Liquid boundaries</em>, utilisez une relation hauteur-débit à la ligne de sortie, et construisez à nouveau le modèle TELEMAC (<a class="reference internal" href="../usage/case-setup.html#case-boundaries"><span class="std std-ref">Frontières liquides</span></a>).</p>
 </section>
 <section id="run-the-flood-with-telemac">
-<span id="workflow-structures-unsteady-run"></span><h3>Exécutez l’inondation avec TELEMAC<a class="headerlink" href="#run-the-flood-with-telemac" title="Lien vers cette rubrique"></a></h3>
-<p>Soumettre la case <em>Unsteady 2D</em> (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-hotstarts"><span class="std std-ref">TELEMAC hotstarts</span></a>). Il calcule toute l’inondation, habituellement quelques minutes à quelques heures.</p>
+<span id="workflow-structures-unsteady-run"></span><h3>Exécutez la crue avec TELEMAC<a class="headerlink" href="#run-the-flood-with-telemac" title="Lien vers cette rubrique"></a></h3>
+<p>Soumettre la case <em>Unsteady 2D</em> (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-hotstarts"><span class="std std-ref">TELEMAC hotstarts</span></a>). Il calcule toute la crue, habituellement quelques minutes à quelques heures.</p>
 </section>
 <section id="run-the-flood-with-openfoam">
-<span id="workflow-structures-openfoam-hydrograph"></span><h3>Lancer l’inondation avec OpenFOAM<a class="headerlink" href="#run-the-flood-with-openfoam" title="Lien vers cette rubrique"></a></h3>
-<p>Choisissez la partie de l’inondation qui compte, par exemple les minutes autour du pic, sur la page <em>OpenFOAM</em>, frame <em>Unsteady simulation (hydrograph)</em>. Puis construisez et soumettez la boîte <em>Unsteady (hydrograph)</em> (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-openfoam-unsteady"><span class="std std-ref">vague d’inondation dans OpenFOAM</span></a>). La course commence à partir de l’état que TELEMAC a calculé pour le début de cette partie, et ses tronçons maillage au-dessus de la plus haute niveau d’eau.</p>
+<span id="workflow-structures-openfoam-hydrograph"></span><h3>Lancer la crue avec OpenFOAM<a class="headerlink" href="#run-the-flood-with-openfoam" title="Lien vers cette rubrique"></a></h3>
+<p>Choisissez la partie de la crue qui compte, par exemple les minutes autour du pic, sur la page <em>OpenFOAM</em>, frame <em>Unsteady simulation (hydrograph)</em>. Puis construisez et soumettez la boîte <em>Unsteady (hydrograph)</em> (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-openfoam-unsteady"><span class="std std-ref">onde de crue dans OpenFOAM</span></a>). La simulation commence à partir de l’état que TELEMAC a calculé pour le début de cette partie, et ses tronçons maillage au-dessus de la plus haute niveau d’eau.</p>
 </section>
 </section>
 <section id="water-temperature">
@@ -625,10 +643,10 @@
 </section>
 <section id="fine-sediment">
 <span id="workflow-structures-morphodynamics"></span><h2>Sédiments fins<a class="headerlink" href="#fine-sediment" title="Lien vers cette rubrique"></a></h2>
-<p>Sédiments fins s’installe dans l’eau lente au-dessus d’un barrage et dans les piscines d’une passe à poissons. Le solveur de Nils Reidar Olsen calcule comment le flux le transporte et où il s’installe, sur un lit dont l’altitude ne change pas (<a class="reference internal" href="../engines/openfoam.html#engines-openfoam-sediment"><span class="std std-ref">Solveurs des sédiments d’Olsen</span></a>). L’érosion et la montée d’un lit de gravier sont des questions pour GAIA dans le workflow I (<a class="reference internal" href="river.html#workflow-river-morphodynamics"><span class="std std-ref">Transport des sédiments et morphodynamique</span></a>).</p>
+<p>Sédiments fins s’installe dans l’eau lente au-dessus d’un barrage et dans les bassins d’une passe à poissons. Le solveur de Nils Reidar Olsen calcule comment le flux le transporte et où il s’installe, sur un lit dont l’altitude ne change pas (<a class="reference internal" href="../engines/openfoam.html#engines-openfoam-sediment"><span class="std std-ref">Solveurs des sédiments d’Olsen</span></a>). L’érosion et la montée d’un lit de gravier sont des questions pour GAIA dans le workflow I (<a class="reference internal" href="river.html#workflow-river-morphodynamics"><span class="std std-ref">Transport des sédiments et morphodynamique</span></a>).</p>
 <section id="enter-the-fine-sediment">
 <span id="workflow-structures-sediment-data"></span><h3>Entrez les sédiments fins<a class="headerlink" href="#enter-the-fine-sediment" title="Lien vers cette rubrique"></a></h3>
-<p>Cochez <em>Simulate the fine sediment</em> sur la page <em>Morphodynamic simulation</em>, et entrez la taille des grains et la concentration à l’entrée (<a class="reference internal" href="../usage/morphodynamic-simulations.html#help-morphodynamics-openfoam"><span class="std std-ref">Configuration OpenFOAM</span></a>). Un échantillon d’eau provenant d’une inondation fournit les deux. La concentration augmente fortement avec le débit, donc un échantillon prélevé à faible débit sous-estime ce qu’une inondation transporte.</p>
+<p>Cochez <em>Simulate the fine sediment</em> sur la page <em>Morphodynamic simulation</em>, et entrez la taille des grains et la concentration à l’entrée (<a class="reference internal" href="../usage/morphodynamic-simulations.html#help-morphodynamics-openfoam"><span class="std std-ref">Configuration OpenFOAM</span></a>). Un échantillon d’eau provenant d’une crue fournit les deux. La concentration augmente fortement avec le débit, donc un échantillon prélevé à faible débit sous-estime ce qu’une crue transporte.</p>
 </section>
 <section id="run-with-fine-sediment">
 <span id="workflow-structures-sediment-run"></span><h3>Courez avec sédiments fins<a class="headerlink" href="#run-with-fine-sediment" title="Lien vers cette rubrique"></a></h3>
@@ -642,7 +660,7 @@
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Pied de page">
         <a href="river.html" class="btn btn-neutral float-left" title="I. Simulations fluviales" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Précédent</a>
-        <a href="reservoir.html" class="btn btn-neutral float-right" title="III. Simulations de réservoir et de lac" accesskey="n" rel="next">Suivant <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="reservoir.html" class="btn btn-neutral float-right" title="III. Simulations de réservoirs et de lacs" accesskey="n" rel="next">Suivant <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

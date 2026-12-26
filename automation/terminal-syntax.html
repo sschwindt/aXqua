@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/automation/terminal-syntax.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=c4cb232b"></script>
+      <script src="../_static/documentation_options.js?v=1d24b1d9"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -117,6 +117,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydraulic-simulation">Hydraulic simulation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydrology">Hydrology</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#morphodynamic-simulation">Morphodynamic simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#ecohydraulics">Ecohydraulics</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/preprocessing.html">Preprocessing</a><ul>
@@ -165,6 +166,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#bayesian-calibration-validation-setup">Bayesian calibration &amp; validation setup</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#run-hydrobayescal">Run HydroBayesCal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#quality-analysis">Quality analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/ecohydraulics.html">Ecohydraulics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#series-of-discharges">Series of discharges</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#stranding">Stranding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#passage">Passage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#restoration-measures">Restoration measures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#files">Files</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/postprocessing.html">Postprocessing</a><ul>
@@ -236,6 +246,14 @@
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#a-river-through-the-catchment">A river through the catchment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Several storms, wind and evaporation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Design storms and other land use</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/ecohydraulics.html">V. Ecohydraulics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-model-and-its-discharges">The model and its discharges</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#habitat-of-fish">Habitat of fish</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#stranding-during-hydropeaking">Stranding during hydropeaking</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-way-upstream">The way upstream</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#restoration-measures">Restoration measures</a></li>
 </ul>
 </li>
 </ul>
@@ -565,13 +583,16 @@ axqua<span class="w"> </span>--version
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">roughness</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--grain-size</span> <span class="pre">&lt;mm&gt;</span></code></p></td>
 <td><p>Estimate the bed roughness from a grain size, with an allowance for ripples, dunes or steps (<a class="reference internal" href="../usage/case-setup.html#help-roughness-estimate"><span class="std std-ref">roughness estimate</span></a>). <code class="docutils literal notranslate"><span class="pre">--apply</span></code> enters the value for all roughness zones. Without a case file, the command only computes.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">status</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">eco</span> <span class="pre">habitat</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
+<td><p>Evaluate the habitat of fish over the simulated discharges (<a class="reference internal" href="../usage/ecohydraulics.html"><span class="doc">Ecohydraulics</span></a>). <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">eco</span> <span class="pre">stranding</span></code> finds pools that are cut off and evaluates an event, <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">eco</span> <span class="pre">passage</span></code> looks for the way upstream (<code class="docutils literal notranslate"><span class="pre">--result</span></code> names a single result, for example of OpenFOAM), <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">eco</span> <span class="pre">event</span></code> writes the hydrograph of a hydropeaking event (<code class="docutils literal notranslate"><span class="pre">--base</span></code>, <code class="docutils literal notranslate"><span class="pre">--peak</span></code>, <code class="docutils literal notranslate"><span class="pre">--rise</span></code>, <code class="docutils literal notranslate"><span class="pre">--hold</span></code>, <code class="docutils literal notranslate"><span class="pre">--fall</span></code>), <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">eco</span> <span class="pre">variant</span></code> writes the case of a restored river (<code class="docutils literal notranslate"><span class="pre">--name</span></code>, <code class="docutils literal notranslate"><span class="pre">--measures</span></code>), and <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">eco</span> <span class="pre">compare</span></code> compares it with the river before. <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">eco</span> <span class="pre">layer</span></code> creates an empty layer to draw in, and <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">eco</span> <span class="pre">info</span></code> lists the lifestages, the fish and the simulated discharges.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">status</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
 <td><p>Show the steps of the guided workflow of a case, which are done, and which one is next (<a class="reference internal" href="../workflows/index.html#help-workflows"><span class="std std-ref">workflow templates</span></a>). <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">list</span></code> lists the workflows, <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">start</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--workflow</span> <span class="pre">river</span></code> chooses one, and <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">set</span> <span class="pre">&lt;case-file&gt;</span></code> changes the goals and skips steps. <code class="docutils literal notranslate"><span class="pre">--data-at-hand</span> <span class="pre">yes</span></code> removes the steps that prepare a survey, and <code class="docutils literal notranslate"><span class="pre">--no-data</span> <span class="pre">yes</span></code> the survey, the calibration and the validation of a structure that is only planned.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">check-gt</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">check-gt</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
 <td><p>Compare the elevations of the measurement points with the terrain model.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">postproc</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">postproc</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
 <td><p>Render the predefined figures with VisIt.</p></td>
 </tr>
 </tbody>
@@ -669,19 +690,22 @@ axqua<span class="w"> </span>--version
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">submit</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--kind</span> <span class="pre">&lt;kind&gt;</span></code></p></td>
 <td><p>Start a simulation as a job and print its ID.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">submit</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--kind</span> <span class="pre">validation</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">submit</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--kind</span> <span class="pre">discharge-series</span></code></p></td>
+<td><p>Simulate the discharges of the block <code class="docutils literal notranslate"><span class="pre">ecohydraulics</span></code> until each is steady (<a class="reference internal" href="../usage/ecohydraulics.html#eco-discharges"><span class="std std-ref">Series of discharges</span></a>). <code class="docutils literal notranslate"><span class="pre">--option</span> <span class="pre">discharges=[2,5,10]</span></code> names others.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">submit</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--kind</span> <span class="pre">validation</span></code></p></td>
 <td><p>Run the calibrated model for the validation situation of the case and compare it with the validation data (<a class="reference internal" href="../usage/calibration-validation.html#validation-run"><span class="std std-ref">validation run</span></a>). <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">validation</span> <span class="pre">&lt;case-file&gt;</span></code> lists the validation situations, the inflows of the model and the results of earlier validations.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">list</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">list</span></code></p></td>
 <td><p>List all jobs.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">status</span> <span class="pre">&lt;job-id&gt;</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">status</span> <span class="pre">&lt;job-id&gt;</span></code></p></td>
 <td><p>Show the state and the progress of a job.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">logs</span> <span class="pre">&lt;job-id&gt;</span> <span class="pre">--follow</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">logs</span> <span class="pre">&lt;job-id&gt;</span> <span class="pre">--follow</span></code></p></td>
 <td><p>Show the log of a job while it runs.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">cancel</span> <span class="pre">&lt;job-id&gt;</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">cancel</span> <span class="pre">&lt;job-id&gt;</span></code></p></td>
 <td><p>Stop a job and all processes that it started.</p></td>
 </tr>
 </tbody>

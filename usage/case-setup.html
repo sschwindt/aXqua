@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/usage/case-setup.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=c4cb232b"></script>
+      <script src="../_static/documentation_options.js?v=1d24b1d9"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -118,6 +118,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#hydraulic-simulation">Hydraulic simulation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#hydrology">Hydrology</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#morphodynamic-simulation">Morphodynamic simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ecohydraulics">Ecohydraulics</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="preprocessing.html">Preprocessing</a><ul>
@@ -166,6 +167,15 @@
 <li class="toctree-l3"><a class="reference internal" href="calibration-validation.html#bayesian-calibration-validation-setup">Bayesian calibration &amp; validation setup</a></li>
 <li class="toctree-l3"><a class="reference internal" href="calibration-validation.html#run-hydrobayescal">Run HydroBayesCal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="calibration-validation.html#quality-analysis">Quality analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="ecohydraulics.html">Ecohydraulics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#series-of-discharges">Series of discharges</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#stranding">Stranding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#passage">Passage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#restoration-measures">Restoration measures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#files">Files</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="postprocessing.html">Postprocessing</a><ul>
@@ -237,6 +247,14 @@
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#a-river-through-the-catchment">A river through the catchment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Several storms, wind and evaporation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Design storms and other land use</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/ecohydraulics.html">V. Ecohydraulics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-model-and-its-discharges">The model and its discharges</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#habitat-of-fish">Habitat of fish</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#stranding-during-hydropeaking">Stranding during hydropeaking</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-way-upstream">The way upstream</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#restoration-measures">Restoration measures</a></li>
 </ul>
 </li>
 </ul>
@@ -913,6 +931,22 @@ axqua roughness my-reach.axq-case --grain-size 0.4 --bed dunes --depth 2 --apply
 <p>van Rijn, L. C., 1982. Equivalent roughness of alluvial bed. Journal of the Hydraulics Division 108(10), 1215–1218.</p>
 <p>van Rijn, L. C., 2007. Unified view of sediment transport by currents and waves. I: Initiation of motion, bed roughness, and bed-load transport. Journal of Hydraulic Engineering 133(6), 649–667.</p>
 <p>Yochum, S. E., Comiti, F., Wohl, E., David, G. C. L., Mao, L., 2014. Photographic guidance for selecting flow resistance coefficients in high-gradient channels. General Technical Report RMRS-GTR-323, USDA Forest Service, Fort Collins.</p>
+</section>
+<section id="ecohydraulics">
+<span id="case-ecohydraulics"></span><h2>Ecohydraulics<a class="headerlink" href="#ecohydraulics" title="Link to this heading"></a></h2>
+<p>The page <em>Ecohydraulics</em> of the case settings holds what the evaluation for fish needs (<a class="reference internal" href="ecohydraulics.html"><span class="doc">Ecohydraulics</span></a>): the discharges to simulate, the lifestages and their habitat values, the depth that the fish needs to leave a pool and the speed at which it can swim, and the fish that has to pass. The window <em>Ecohydraulics</em> writes the most important entries for you. In the case file, they are the block <code class="docutils literal notranslate"><span class="pre">ecohydraulics</span></code>:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">ecohydraulics</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">discharges</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">2</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">5</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">10</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">25</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">50</span><span class="p p-Indicator">]</span><span class="w">                 </span><span class="c1"># [m3/s]</span>
+<span class="w">  </span><span class="nt">species</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">brown trout/juvenile</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">brown trout/adult</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">reference_regime</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">3.5</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">25</span><span class="p p-Indicator">]</span><span class="w">                    </span><span class="c1"># natural regime, low and high discharge</span>
+<span class="w">  </span><span class="nt">present_regime</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">5</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">45</span><span class="p p-Indicator">]</span><span class="w">                        </span><span class="c1"># present or planned regime</span>
+<span class="w">  </span><span class="nt">stranding_depth</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.06</span><span class="w">                          </span><span class="c1"># [m]</span>
+<span class="w">  </span><span class="nt">stranding_speed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.58</span><span class="w">                          </span><span class="c1"># [m/s]</span>
+<span class="w">  </span><span class="nt">fish</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">grayling</span>
+<span class="w">  </span><span class="nt">fish_length</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.35</span><span class="w">                              </span><span class="c1"># [m]</span>
+<span class="w">  </span><span class="nt">fish_region</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">grayling region</span>
+</pre></div>
+</div>
 </section>
 </section>
 

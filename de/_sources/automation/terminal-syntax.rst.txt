@@ -102,6 +102,8 @@ Preparing and checking a case:
      - Convert the surface velocities of a drone or kayak survey into calibration points at 0.6 of the water depth (:ref:`surface velocity <help-surface-velocity>`). ``--verticals`` names a file with velocity profiles measured in the water, ``--points`` the largest number of points.
    * - ``axqua roughness <case-file> --grain-size <mm>``
      - Estimate the bed roughness from a grain size, with an allowance for ripples, dunes or steps (:ref:`roughness estimate <help-roughness-estimate>`). ``--apply`` enters the value for all roughness zones. Without a case file, the command only computes.
+   * - ``axqua eco habitat <case-file>``
+     - Evaluate the habitat of fish over the simulated discharges (:doc:`../usage/ecohydraulics`). ``axqua eco stranding`` finds pools that are cut off and evaluates an event, ``axqua eco passage`` looks for the way upstream (``--result`` names a single result, for example of OpenFOAM), ``axqua eco event`` writes the hydrograph of a hydropeaking event (``--base``, ``--peak``, ``--rise``, ``--hold``, ``--fall``), ``axqua eco variant`` writes the case of a restored river (``--name``, ``--measures``), and ``axqua eco compare`` compares it with the river before. ``axqua eco layer`` creates an empty layer to draw in, and ``axqua eco info`` lists the lifestages, the fish and the simulated discharges.
    * - ``axqua workflow status <case-file>``
      - Show the steps of the guided workflow of a case, which are done, and which one is next (:ref:`workflow templates <help-workflows>`). ``axqua workflow list`` lists the workflows, ``axqua workflow start <case-file> --workflow river`` chooses one, and ``axqua workflow set <case-file>`` changes the goals and skips steps. ``--data-at-hand yes`` removes the steps that prepare a survey, and ``--no-data yes`` the survey, the calibration and the validation of a structure that is only planned.
    * - ``axqua check-gt <case-file>``
@@ -170,6 +172,8 @@ Running simulations as jobs (:doc:`batch-headless`):
      - Function
    * - ``axqua submit <case-file> --kind <kind>``
      - Start a simulation as a job and print its ID.
+   * - ``axqua submit <case-file> --kind discharge-series``
+     - Simulate the discharges of the block ``ecohydraulics`` until each is steady (:ref:`eco-discharges`). ``--option discharges=[2,5,10]`` names others.
    * - ``axqua submit <case-file> --kind validation``
      - Run the calibrated model for the validation situation of the case and compare it with the validation data (:ref:`validation run <validation-run>`). ``axqua validation <case-file>`` lists the validation situations, the inflows of the model and the results of earlier validations.
    * - ``axqua list``

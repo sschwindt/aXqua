@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/code/workflow.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=c4cb232b"></script>
+      <script src="../_static/documentation_options.js?v=1d24b1d9"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -117,6 +117,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydraulic-simulation">Hydraulic simulation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydrology">Hydrology</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#morphodynamic-simulation">Morphodynamic simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#ecohydraulics">Ecohydraulics</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/preprocessing.html">Preprocessing</a><ul>
@@ -165,6 +166,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#bayesian-calibration-validation-setup">Bayesian calibration &amp; validation setup</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#run-hydrobayescal">Run HydroBayesCal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#quality-analysis">Quality analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/ecohydraulics.html">Ecohydraulics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#series-of-discharges">Series of discharges</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#stranding">Stranding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#passage">Passage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#restoration-measures">Restoration measures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#files">Files</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/postprocessing.html">Postprocessing</a><ul>
@@ -236,6 +246,14 @@
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#a-river-through-the-catchment">A river through the catchment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Several storms, wind and evaporation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Design storms and other land use</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/ecohydraulics.html">V. Ecohydraulics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-model-and-its-discharges">The model and its discharges</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#habitat-of-fish">Habitat of fish</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#stranding-during-hydropeaking">Stranding during hydropeaking</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-way-upstream">The way upstream</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#restoration-measures">Restoration measures</a></li>
 </ul>
 </li>
 </ul>
@@ -813,9 +831,20 @@ or the two models are not driven the same way.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="axqua.hydraulics.outflow_levels">
+<span class="sig-prename descclassname"><span class="pre">axqua.hydraulics.</span></span><span class="sig-name descname"><span class="pre">outflow_levels</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/hydraulics.html#outflow_levels"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.hydraulics.outflow_levels" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">discharge</span> <span class="pre">-&gt;</span> <span class="pre">outflow</span> <span class="pre">level</span></code> of a case that prescribes its level: that of the case and those it names for other discharges (<code class="docutils literal notranslate"><span class="pre">ecohydraulics.outflow_levels</span></code>), by their discharge. Empty for every other outflow.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="axqua.hydraulics.outflow_wse_fn">
 <span class="sig-prename descclassname"><span class="pre">axqua.hydraulics.</span></span><span class="sig-name descname"><span class="pre">outflow_wse_fn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/hydraulics.html#outflow_wse_fn"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.hydraulics.outflow_wse_fn" title="Link to this definition"></a></dt>
-<dd><p>Callable Q -&gt; level of the outflow lines for a liquid-boundaries file, or None where the file gives no level: a free outflow prescribes none, and a <code class="docutils literal notranslate"><span class="pre">normal_depth</span></code> outlet takes its level from TELEMAC’s own Z(Q) curve as the discharge changes. A rating curve gives the level of each discharge, every other outlet one level: <em>level</em> where the caller has it already (the hydrology build, from its mesh), else <a class="reference internal" href="#axqua.hydraulics.resolve_outflow_wse" title="axqua.hydraulics.resolve_outflow_wse"><code class="xref py py-func docutils literal notranslate"><span class="pre">resolve_outflow_wse()</span></code></a>.</p>
+<dd><p>Callable Q -&gt; level of the outflow lines for a liquid-boundaries file, or None where the file gives no level: a free outflow prescribes none, and a <code class="docutils literal notranslate"><span class="pre">normal_depth</span></code> outlet takes its level from TELEMAC’s own Z(Q) curve as the discharge changes. A rating curve gives the level of each discharge, and so does a case that prescribes its level and names the levels of other discharges (<a class="reference internal" href="#axqua.hydraulics.outflow_levels" title="axqua.hydraulics.outflow_levels"><code class="xref py py-func docutils literal notranslate"><span class="pre">outflow_levels()</span></code></a>, linear between them). Every other outlet has one level: <em>level</em> where the caller has it already (the hydrology build, from its mesh), else <a class="reference internal" href="#axqua.hydraulics.resolve_outflow_wse" title="axqua.hydraulics.resolve_outflow_wse"><code class="xref py py-func docutils literal notranslate"><span class="pre">resolve_outflow_wse()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>level</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em>)</p>
@@ -5234,7 +5263,7 @@ written its <code class="docutils literal notranslate"><span class="pre">liquid-
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.bayescal.case_discharge">
 <span class="sig-prename descclassname"><span class="pre">axqua.bayescal.</span></span><span class="sig-name descname"><span class="pre">case_discharge</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/bayescal.html#case_discharge"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.bayescal.case_discharge" title="Link to this definition"></a></dt>
-<dd><p>The total inflow of the case: <code class="docutils literal notranslate"><span class="pre">prescribed_flowrate</span></code>, else the sum of the discharges of its inflow lines.</p>
+<dd><p>The total inflow of the case: <code class="docutils literal notranslate"><span class="pre">prescribed_flowrate</span></code>, else the sum of the discharges of its inflow lines, else the mean of its inflow table, which the build takes then (<a class="reference internal" href="#axqua.workflow.resolve_discharge" title="axqua.workflow.resolve_discharge"><code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.workflow.resolve_discharge()</span></code></a>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>cfg</strong> (<a class="reference internal" href="configuration.html#axqua.config.Config" title="axqua.config.Config"><em>Config</em></a>)</p>
@@ -7480,6 +7509,24 @@ deviation and a correctly stated error they are about 0.68 and 0.95.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.validation.with_parameters">
+<span class="sig-prename descclassname"><span class="pre">axqua.validation.</span></span><span class="sig-name descname"><span class="pre">with_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">suffix</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/validation.html#with_parameters"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.validation.with_parameters" title="Link to this definition"></a></dt>
+<dd><p><em>text</em> of a steering file with the calibrated <em>parameters</em>, which are written into copies of the files that HydroBayesCal changed; <em>suffix</em> names the copies. Returns the text, the friction table and notes for the report.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>text</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>)</p></li>
+<li><p><strong>parameters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em>)</p></li>
+<li><p><strong>suffix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>Path</em></a> | None, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]]</p>
 </dd>
 </dl>
 </dd></dl>

@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/usage/morphodynamic-simulations.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=4c47cf29"></script>
+      <script src="../_static/documentation_options.js?v=95a85ddb"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -118,6 +118,7 @@
 <li class="toctree-l3"><a class="reference internal" href="case-setup.html#hydraulic-simulation">Simulation hydraulique</a></li>
 <li class="toctree-l3"><a class="reference internal" href="case-setup.html#hydrology">Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="case-setup.html#morphodynamic-simulation">Simulation morphodynamique</a></li>
+<li class="toctree-l3"><a class="reference internal" href="case-setup.html#ecohydraulics">Écohydraulique</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="preprocessing.html">Prétraitement</a><ul>
@@ -168,6 +169,15 @@
 <li class="toctree-l3"><a class="reference internal" href="calibration-validation.html#quality-analysis">Analyse de la qualité</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="ecohydraulics.html">Écohydraulique</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#series-of-discharges">Série de débits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#stranding">Échouage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#passage">Franchissement</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#restoration-measures">Mesures de restauration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#files">Fichiers</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="postprocessing.html">Post-traitement</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="postprocessing.html#qgis-map-generation">Génération de cartes QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="postprocessing.html#paraview">ParaView</a></li>
@@ -206,24 +216,24 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Modèles de flux de travail</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Simulations fluviales</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Hydraulique stationnaire</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et crues</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/structures.html">II. Simulations fluviales avec des ouvrages hydrauliques</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-of-the-reach-with-telemac">Le flux du tronçon avec TELEMAC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-at-the-structure-with-openfoam">Le débit à la structure avec OpenFOAM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et crues</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#water-temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#fine-sediment">Sédiments fins</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Simulations de réservoir et de lac</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Simulations de réservoirs et de lacs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#steady-flow-through-the-lake">Courroie à travers le lac</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#floods-through-the-reservoir">Inondations dans le réservoir</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#layers-of-different-temperature">Couches de température différente</a></li>
@@ -231,12 +241,20 @@
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Le débit à une prise ou un déversoir avec OpenFOAM</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Simulations agro-hydrologiques et de captage</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la tempête mesurée</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Simulations agro-hydrologiques et de bassins versants</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la pluie mesurée</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#a-river-through-the-catchment">Une rivière à travers le bassin versant</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Plusieurs tempêtes, vent et évaporation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Concevoir des tempêtes et autres utilisations des terres</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Plusieurs pluies, vent et évaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Concevoir des pluies et autres utilisations des terres</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/ecohydraulics.html">V. Écohydraulique</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-model-and-its-discharges">Le modèle et ses débits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#habitat-of-fish">Habitat des poissons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#stranding-during-hydropeaking">Échouage pendant les éclusées</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-way-upstream">Le chemin vers l’amont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#restoration-measures">Mesures de restauration</a></li>
 </ul>
 </li>
 </ul>
@@ -249,7 +267,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#scripts-in-the-case-folder">Scripts dans le dossier cas</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (sans tête)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (sans fenêtre)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#jobs">Tâches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#monitor-and-control-jobs">Surveiller et contrôler les tâches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#sequences-of-jobs">Séquences des tâches</a></li>
@@ -447,7 +465,7 @@
 </ul>
 <p><strong>Début de la motion.</strong> Un grain commence à se déplacer lorsque la contrainte de cisaillement que le flux exerce sur le lit dépasse une valeur critique. Ce seuil est exprimé par le paramètre Shields critique sans dimension, qui doit être défini pour chaque classe taille des grains. Parce qu’il est incertain, c’est un paramètre de calage typique.</p>
 <p><strong>Modification de l “ état civil</strong> La cote du fond change partout où le taux de transport des sédiments change le long de la voie d’écoulement. Si plus de sédiments entrent dans un endroit qu’ils ne le laissent, les dépôts de sédiments et le lit s’élèvent. Dans le cas opposé, le lit s’érode. Ce bilan massique de sédiments est appelé l’équation Exner (Exner 1925).</p>
-<p><strong>Couche active</strong> Seul la couche supérieur du lit de la rivière participe au transport des sédiments à un moment donné. Cette couche est appelé la couche actif. Il fournit les sédiments qui sont érodés et reçoit les sédiments qui sont déposés. Son épaisseur est un multiple du diamètre caractéristique du grain. Les couches ci-dessous forment le substrat, qui n’est atteint que lorsque la couche actif est érodé. La distinction est importante dans les rivières avec un lit blindé, où une surface grossière couche protège les sédiments plus fins en dessous (Hirano 1971) : tant que l’armure couche est intacte, peu de sédiments se déplace, et une fois qu’il se brise, le substrat plus fin est rapidement érodé.</p>
+<p><strong>Couche active</strong> Seul la couche supérieur du lit de la rivière participe au transport des sédiments à un moment donné. Cette couche est appelé la couche actif. Il fournit les sédiments qui sont érodés et reçoit les sédiments qui sont déposés. Son épaisseur est un multiple du diamètre caractéristique du grain. Les couches ci-dessous forment le substrat, qui n’est atteint que lorsque la couche actif est érodé. La distinction est importante dans les rivières avec un lit pavé, où une surface grossière couche protège les sédiments plus fins en dessous (Hirano 1971) : tant que la couche de pavage est intacte, peu de sédiments se déplace, et une fois qu’il se brise, le substrat plus fin est rapidement érodé.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../_images/active-layer.jpg"><img alt="Couche active à la surface du lit de la rivière et du substrat couches ci-dessous" src="../_images/active-layer.jpg" style="width: 80%;" />
 </a>
@@ -455,8 +473,8 @@
 <p><span class="caption-text">La couche actif à la surface du lit de la rivière est en contact avec le flux. Les couches substratum ci-dessous peuvent avoir différentes compositions taille des grains. Figure par Schwindt (<a class="reference external" href="https://hydro-informatics.com">hydro-informatique.com</a>, CC BY-NC-ND), conceptuellement après du Boys (1879) et Church and Haschenburger (2017).</span><a class="headerlink" href="#id1" title="Lien vers cette image"></a></p>
 </figcaption>
 </figure>
-<p><strong>Sédiments fins dans un lit stable.</strong> Entre les inondations, le gravier d’un lit de la rivière ne bouge pas, et deux relevés de terrain ne montrent aucun changement de lit. Le lit change néanmoins : le sable et le limon transportés par l’écoulement s’installent sur lui et dans ses pores, et l’écoulement plus rapide les enlève à nouveau. La quantité qui décrit ce changement est la part des sédiments fins dans le matériau du lit, et non la cote du fond.</p>
-<p><strong>Données de référence.</strong> Un modèle de lit mobile est évalué par rapport aux changements de lit mesurés, qui sont obtenus comme la différence de deux relevés de terrain (<a class="reference internal" href="case-setup.html#case-morphodynamics"><span class="std std-ref">Simulation morphodynamique</span></a>). Un modèle de sédiments fins sur un lit stable est évalué en fonction de la part des amendes dans les échantillons prélevés à deux dates.</p>
+<p><strong>Sédiments fins dans un lit stable.</strong> Entre les crues, le gravier d’un lit de la rivière ne bouge pas, et deux relevés de terrain ne montrent aucun changement de lit. Le lit change néanmoins : le sable et le limon transportés par l’écoulement s’installent sur lui et dans ses pores, et l’écoulement plus rapide les enlève à nouveau. La quantité qui décrit ce changement est la part des sédiments fins dans le matériau du lit, et non la cote du fond.</p>
+<p><strong>Données de référence.</strong> Un modèle de lit mobile est évalué par rapport aux changements de lit mesurés, qui sont obtenus comme la différence de deux relevés de terrain (<a class="reference internal" href="case-setup.html#case-morphodynamics"><span class="std std-ref">Simulation morphodynamique</span></a>). Un modèle de sédiments fins sur un lit stable est évalué en fonction de la part des particules fines dans les échantillons prélevés à deux dates.</p>
 </section>
 <section id="telemac-gaia-setup">
 <span id="help-morphodynamics-telemac"></span><h2>TELEMAC-GAIA Configuration<a class="headerlink" href="#telemac-gaia-setup" title="Lien vers cette rubrique"></a></h2>
@@ -515,14 +533,14 @@
 </tbody>
 </table>
 <p>Une classe de <code class="docutils literal notranslate"><span class="pre">sediment_classes</span></code> peut avoir sa propre <code class="docutils literal notranslate"><span class="pre">type</span></code> (<code class="docutils literal notranslate"><span class="pre">CO</span></code> cohésion ou <code class="docutils literal notranslate"><span class="pre">NCO</span></code> non cohésive) et <code class="docutils literal notranslate"><span class="pre">fraction</span></code>. Une classe cohésive peut aussi avoir son propre <code class="docutils literal notranslate"><span class="pre">settling_velocity</span></code> [m/s], pour les flocs d’argile et de limon qui se déposent plus vite que les grains simples (GAIA autrement calcule la vitesse de sédimentation à partir du diamètre), et <code class="docutils literal notranslate"><span class="pre">deposition_shear</span></code> [N/m2], la contrainte de cisaillement au fond au-dessous duquel il s’installe (GAIA par défaut de 1000 le laisse s’installer partout). Les deux matières sont l’eau trouble dans un lac ou un réservoir (<a class="reference internal" href="hydraulic-simulations.html#hydraulics-turbid-water"><span class="std std-ref">eau trouble dans un lac</span></a>). GAIA calcule le transport à chaque pas de temps du flux ; le réglage <code class="docutils literal notranslate"><span class="pre">coupling_period</span></code> des versions antérieures de aXqua est ignoré, car TELEMAC v9.1.1 n’a pas de tel mot clé et s’est arrêté à lui.</p>
-<p><strong>En mode hydrologie</strong>, le GAIA est couplé à la course hydrologique, et le <em>Sediment transport wizard…</em> sur le sous-tab <em>Simulations &gt; Hydrology</em> recommande les classes et les formules pour le sol et la pente du bassin versant (<a class="reference internal" href="hydrology-simulations.html#hydrology-sediment"><span class="std std-ref">Transport des sédiments</span></a>).</p>
-<p>Des changements importants se produisent lors des inondations. Une simulation morphodynamique est donc généralement effectuée avec une série chronologique débit. Définir les séries chronologiques sous <code class="docutils literal notranslate"><span class="pre">boundaries.inflow</span></code>, activer <code class="docutils literal notranslate"><span class="pre">morphodynamics</span></code>, répéter le prétraitement et commencer la course instable (<a class="reference internal" href="hydraulic-simulations.html#hydraulics-hotstarts"><span class="std std-ref">TELEMAC hotstarts</span></a>) :</p>
+<p><strong>En mode hydrologie</strong>, le GAIA est couplé à la simulation hydrologique, et le <em>Sediment transport wizard…</em> sur le sous-tab <em>Simulations &gt; Hydrology</em> recommande les classes et les formules pour le sol et la pente du bassin versant (<a class="reference internal" href="hydrology-simulations.html#hydrology-sediment"><span class="std std-ref">Transport des sédiments</span></a>).</p>
+<p>Des changements importants se produisent lors des crues. Une simulation morphodynamique est donc généralement effectuée avec une série chronologique débit. Définir les séries chronologiques sous <code class="docutils literal notranslate"><span class="pre">boundaries.inflow</span></code>, activer <code class="docutils literal notranslate"><span class="pre">morphodynamics</span></code>, répéter le prétraitement et commencer la simulation instable (<a class="reference internal" href="hydraulic-simulations.html#hydraulics-hotstarts"><span class="std std-ref">TELEMAC hotstarts</span></a>) :</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>axqua &lt;case-file&gt;
 axqua submit &lt;case-file&gt; --kind unsteady
 </pre></div>
 </div>
 <p>Les résultats GAIA sont écrits à côté des résultats hydrauliques. La variable pour le changement de lit est l’évolution cumulée du lit.</p>
-<p><strong>Sédiments en suspension à l’entrée.</strong> Lorsque le GAIA transporte une classe en suspension (une classe cohésive, ou une classe non cohésive avec <code class="docutils literal notranslate"><span class="pre">suspended_load</span></code>), les séries chronologiques peuvent donner la concentration de l’eau entrante dans une colonne <code class="docutils literal notranslate"><span class="pre">SSC</span></code> dont le nom tient son unité : <code class="docutils literal notranslate"><span class="pre">SSC</span> <span class="pre">[g/m3]</span></code>, <code class="docutils literal notranslate"><span class="pre">SSC</span> <span class="pre">[mg/l]</span></code>, <code class="docutils literal notranslate"><span class="pre">SSC</span> <span class="pre">[kg/m3]</span></code> ou <code class="docutils literal notranslate"><span class="pre">SSC</span> <span class="pre">[g/l]</span></code>, par exemple, l’enregistrement d’une station hydrométrique déplacée en amont par le temps de voyage vers le tronçon. aXqua le convertit en kg/m3 de GAIA et le prescrit à chaque ligne d’entrée, ou avec <code class="docutils literal notranslate"><span class="pre">SSC</span> <span class="pre">&lt;name</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">line&gt;</span></code> par ligne, et l’eau du tronçon détient la première valeur au début de la course. Une colonne sans unité est refusée, car les deux unités des enregistrements de station hydrométrique et de GAIA diffèrent par un facteur de 1000. Sans la colonne, GAIA prend la concentration d’entrée de ses propres mots clés. La concentration dans le tronçon est écrite au fichier des résultats de TELEMAC-2D, une variable par classe suspendue (<code class="docutils literal notranslate"><span class="pre">COH</span> <span class="pre">SEDIMENT1</span></code> pour la première classe cohésive), car GAI calcule les classes suspendues comme traceurs de TELEMAC-2D. Une colonne pour plusieurs classes suspendues n’est pas encore disponible dans cette version.</p>
+<p><strong>Sédiments en suspension à l’entrée.</strong> Lorsque le GAIA transporte une classe en suspension (une classe cohésive, ou une classe non cohésive avec <code class="docutils literal notranslate"><span class="pre">suspended_load</span></code>), les séries chronologiques peuvent donner la concentration de l’eau entrante dans une colonne <code class="docutils literal notranslate"><span class="pre">SSC</span></code> dont le nom tient son unité : <code class="docutils literal notranslate"><span class="pre">SSC</span> <span class="pre">[g/m3]</span></code>, <code class="docutils literal notranslate"><span class="pre">SSC</span> <span class="pre">[mg/l]</span></code>, <code class="docutils literal notranslate"><span class="pre">SSC</span> <span class="pre">[kg/m3]</span></code> ou <code class="docutils literal notranslate"><span class="pre">SSC</span> <span class="pre">[g/l]</span></code>, par exemple, l’enregistrement d’une station hydrométrique déplacée en amont par le temps de voyage vers le tronçon. aXqua le convertit en kg/m3 de GAIA et le prescrit à chaque ligne d’entrée, ou avec <code class="docutils literal notranslate"><span class="pre">SSC</span> <span class="pre">&lt;name</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">line&gt;</span></code> par ligne, et l’eau du tronçon détient la première valeur au début de la simulation. Une colonne sans unité est refusée, car les deux unités des enregistrements de station hydrométrique et de GAIA diffèrent par un facteur de 1000. Sans la colonne, GAIA prend la concentration d’entrée de ses propres mots clés. La concentration dans le tronçon est écrite au fichier des résultats de TELEMAC-2D, une variable par classe suspendue (<code class="docutils literal notranslate"><span class="pre">COH</span> <span class="pre">SEDIMENT1</span></code> pour la première classe cohésive), car GAI calcule les classes suspendues comme traceurs de TELEMAC-2D. Une colonne pour plusieurs classes suspendues n’est pas encore disponible dans cette version.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>time,Q [m3/s],SSC [g/m3]
 2026-02-24 00:00,42.2,29
 2026-02-24 00:15,42.2,24
@@ -536,7 +554,7 @@ axqua submit &lt;case-file&gt; --kind unsteady
 </section>
 <section id="openfoam-setup">
 <span id="help-morphodynamics-openfoam"></span><h2>Configuration OpenFOAM<a class="headerlink" href="#openfoam-setup" title="Lien vers cette rubrique"></a></h2>
-<p>Avec OpenFOAM, aXqua simule <strong>sédiments fins sur un lit de la rivière qui reste en place</strong>. La simulation montre où le sable ou le limon transporté par l’écoulement se dépose sur le lit, et où l’écoulement reprend. La cote du fond ne change pas. Utilisez cette simulation où les enquêtes ne montrent aucun changement mesurable de lit tandis que la part de sédiments fins dans le lit diffère d’une date d’échantillonnage à l’autre. Utilisez TELEMAC et GAIA où le lit se déplace.</p>
+<p>Avec OpenFOAM, aXqua simule <strong>sédiments fins sur un lit de la rivière qui reste en place</strong>. La simulation montre où le sable ou le limon transporté par l’écoulement se dépose sur le lit, et où l’écoulement reprend. La cote du fond ne change pas. Utilisez cette simulation où les campagnes de mesure ne montrent aucun changement mesurable de lit tandis que la part de sédiments fins dans le lit diffère d’une date d’échantillonnage à l’autre. Utilisez TELEMAC et GAIA où le lit se déplace.</p>
 <p>La simulation utilise le solveur <code class="docutils literal notranslate"><span class="pre">sediDriftFoam2</span></code> de Nils Reidar B. Olsen (<a class="reference external" href="https://www.pvv.ntnu.no/~nilsol/sediDriftFoam/">Documentation</a>). Le solveur calcule un débit stable en trois dimensions au-dessous d’une surface libre fixe, et la concentration d’une taille des grains dans ce débit. Les grains voyagent avec l’eau, coulent avec leur vitesse de décantation et sont mélangés par la turbulence. Au lit, deux processus échangent des sédiments :</p>
 <ul class="simple">
 <li><p><strong>Traitement.</strong> Les grains atteignent le lit au taux <em>settling velocity × concentration in the cell at the bed</em>.</p></li>
@@ -615,7 +633,7 @@ axqua submit &lt;case-file&gt; --kind openfoam-sediment
 <p><span class="caption-text">Le sous-onglet <em>Morphodynamics</em> de l’onglet <em>Simulations</em> avec le programme de simulation <em>OpenFOAM</em>. (1) Le choix du programme de simulation. (2) Les options : l’échauffement pour la construction, et le plus grand nombre d’itérations pour la simulation. (3) <em>Build</em> crée le modèle. (4) <em>Submit</em> commence la simulation. (5) <em>Load results</em> ajoute le lit avec ses sédiments fins à la carte.</span><a class="headerlink" href="#id4" title="Lien vers cette image"></a></p>
 </figcaption>
 </figure>
-<p><strong>Résultats.</strong> <em>Load results</em> ajoute la couche <em>Fine sediment at the bed</em> à la carte. Il détient un polygone pour chaque colonne de cellules, avec les attributs énumérés ci-dessous, et est coloré par le changement de la part des amendes, ou par le taux net si le cas ne définit pas de période. Le fichier est <code class="docutils literal notranslate"><span class="pre">axqua-case/openfoam-sediment/fine-sediment-bed.gpkg</span></code>. Les champs tridimensionnels de vitesse et de concentration peuvent être ouverts dans ParaView via <code class="docutils literal notranslate"><span class="pre">case.foam</span></code> dans le même dossier.</p>
+<p><strong>Résultats.</strong> <em>Load results</em> ajoute la couche <em>Fine sediment at the bed</em> à la carte. Il détient un polygone pour chaque colonne de cellules, avec les attributs énumérés ci-dessous, et est coloré par le changement de la part des particules fines, ou par le taux net si le cas ne définit pas de période. Le fichier est <code class="docutils literal notranslate"><span class="pre">axqua-case/openfoam-sediment/fine-sediment-bed.gpkg</span></code>. Les champs tridimensionnels de vitesse et de concentration peuvent être ouverts dans ParaView via <code class="docutils literal notranslate"><span class="pre">case.foam</span></code> dans le même dossier.</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 22.0%" />
@@ -659,19 +677,19 @@ axqua submit &lt;case-file&gt; --kind openfoam-sediment
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fraction</span></code>, <code class="docutils literal notranslate"><span class="pre">change</span></code></p></td>
 <td><p>-</p></td>
-<td><p>Part des amendes dans la masse sèche du lit couche à la fin de la période, et son changement depuis le début.</p></td>
+<td><p>Part des particules fines dans la masse sèche du lit couche à la fin de la période, et son changement depuis le début.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">limit</span></code></p></td>
 <td><p>-</p></td>
-<td><p>-1 où le lit couche a donné toutes ses amendes, 1 où ses amendes ne s’intègrent plus dans ses pores.</p></td>
+<td><p>-1 où le lit couche a donné toutes ses particules fines, 1 où ses particules fines ne s’intègrent plus dans ses pores.</p></td>
 </tr>
 </tbody>
 </table>
-<p>Les quatre derniers attributs ne sont présents que si le cas définit un <code class="docutils literal notranslate"><span class="pre">period</span></code>. Ils découlent d’un bilan de masse du lit couche. La couche contient des grains grossiers d’une masse de 2650 kg/m3 × <code class="docutils literal notranslate"><span class="pre">layer_thickness</span></code> × (1 - <code class="docutils literal notranslate"><span class="pre">porosity</span></code>) par zone de lit, qui restent en place. Tous les sédiments fins que le lit prend est ajouté à la couche, et la couche ne peut pas donner plus d’amendes qu’il détient. La densité des grains est de 2650 kg/m3, car les formules du solveur contiennent cette valeur.</p>
+<p>Les quatre derniers attributs ne sont présents que si le cas définit un <code class="docutils literal notranslate"><span class="pre">period</span></code>. Ils découlent d’un bilan de masse du lit couche. La couche contient des grains grossiers d’une masse de 2650 kg/m3 × <code class="docutils literal notranslate"><span class="pre">layer_thickness</span></code> × (1 - <code class="docutils literal notranslate"><span class="pre">porosity</span></code>) par zone de lit, qui restent en place. Tous les sédiments fins que le lit prend est ajouté à la couche, et la couche ne peut pas donner plus d’particules fines qu’il détient. La densité des grains est de 2650 kg/m3, car les formules du solveur contiennent cette valeur.</p>
 <p>Avec la couche, aXqua écrit un budget sédimentaire (<code class="docutils literal notranslate"><span class="pre">fine-sediment-budget.json</span></code>) et l’imprime dans le log de la tâche : la masse de sédiments qui entre dans le modèle par seconde, la masse qui la quitte, et les masses qui s’installent et sont ramassées sur tout le lit. Dans une simulation convergente, ce qui entre équivaut à ce qui part plus ce que le lit prend. Si plus de 2 % restent inexpliqués, le résultat le dit, et <code class="docutils literal notranslate"><span class="pre">iterations</span></code> doit être augmenté.</p>
 <p><strong>Limites</strong> Les limites suivantes résultent du solveur et de la surface libre fixe. Ils font partie de chaque résultat :</p>
 <ul class="simple">
-<li><p><em>The water surface is fixed.</em> C’est la surface libre du résultat 2D et ne peut pas répondre au flux tridimensionnel. Là où il passe par plus que la hauteur d’eau locale dans deux cellules, comme à une truffe d’un tronçon peu profond, l’écoulement en dessous devient trop rapide, et la construction refuse le cas. Avec <code class="docutils literal notranslate"><span class="pre">openfoam.allow_stepped_lid:</span> <span class="pre">true</span></code>, le cas est néanmoins construit, et le résultat indique combien les étapes sont grandes et à quelle vitesse la cellule la plus rapide est. Lisez le lit près de ces étapes avec soin.</p></li>
+<li><p><em>The water surface is fixed.</em> C’est le surface libre du résultat 2D et ne peut pas répondre au flux tridimensionnel. Là où il passe par plus que le hauteur d’eau local dans deux cellules, comme à radier d’un tronçon peu profond, le flux en dessous devient trop rapide, et la construction refuse le cas. Avec <code class="docutils literal notranslate"><span class="pre">openfoam.allow_stepped_lid:</span> <span class="pre">true</span></code>, le cas est néanmoins construit, et le résultat indique combien les étapes sont grandes et à quelle vitesse la cellule la plus rapide est. Lisez le lit près de ces étapes avec soin.</p></li>
 <li><p><em>The bed does not move.</em> Le solveur peut aussi baisser et élever le lit. aXqua n’utilise pas cette fonction, parce que le solveur impose ensuite une hauteur d’eau minimale en abaissant le lit et traite les extrémités du modèle comme les extrémités d’un flume de laboratoire.</p></li>
 <li><p><em>One grain size and one roughness.</em> Les mélanges de sédiments et les zones de rugosité ne sont pas représentés.</p></li>
 <li><p><em>Steep bed.</em> Lorsque le lit s’élève fortement dans une cellule, le solveur calcule un contrainte de cisaillement au fond qui est trop élevé. La construction rapporte la part de ces cellules et refuse un maillage sur lequel le calcul échouerait. Les petites cellules réduisent la part.</p></li>

@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/de/engines/openfoam.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=b9b4f821"></script>
+      <script src="../_static/documentation_options.js?v=605b6ad3"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -119,14 +119,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydraulic-simulation">Hydraulische Simulation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydrology">Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#morphodynamic-simulation">Morphodynamische Simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#ecohydraulics">Ökohydraulik</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/preprocessing.html">Preprocessing</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#axqua-workflow">aXqua Workflow</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#meshing">Maschen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#meshing">Meshing</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#pre-processing-checkup">Überprüfung vor der Verarbeitung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#telemac-choices">TELEMAC-Entscheidungen</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#openfoam-choices">OpenFOAM-Auswahl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#telemac-choices">TELEMAC Entscheidungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#openfoam-choices">OpenFOAM Entscheidungen</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/hydraulic-simulations.html">Hydraulische Simulationen</a><ul>
@@ -139,7 +140,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/mesh-convergence.html">Netzkonvergenz</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#mesh-study-setup">Rechennetz-Studienaufbau</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#run-mesh-convergence-study">Lauf Netzkonvergenzstudie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#run-mesh-convergence-study">Ausführen von Netzkonvergenzstudie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#study-report">Studienbericht</a></li>
 </ul>
 </li>
@@ -157,7 +158,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#boundaries-and-outlet">Ränder und Auslass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#sediment-transport">Sedimenttransport</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#preprocessing">Preprocessing</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#run-and-results">Lauf und Ergebnisse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#run-and-results">Laufen und Ergebnisse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#mesh-resolution-calibration-and-limits">Netzauflösung, Kalibrierung und Limits</a></li>
 </ul>
 </li>
@@ -165,8 +166,17 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#introduction-to-bayesian-calibration">Einführung in die Bayessche Kalibrierung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#ground-truth-data-setup">Einrichtung von Referenzdaten</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#bayesian-calibration-validation-setup">Bayessche Kalibrierung und Validierung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#run-hydrobayescal">Lauf HydroBayesCal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#run-hydrobayescal">Starten Sie HydroBaysCal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#quality-analysis">Qualitätsanalyse</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/ecohydraulics.html">Ökohydraulik</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#series-of-discharges">Reihe von Abflüssen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#stranding">Stranden</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#passage">Durchgängigkeit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#restoration-measures">Renaturierungsmaßnahmen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#files">Dateien</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/postprocessing.html">Postprocessing</a><ul>
@@ -177,7 +187,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/batch-processing.html">Batch-processing (visuelle Automatisierung)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#a-sequence-of-steps">Eine Abfolge von Schritten</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: Jobs gehen ohne QGIS weiter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: Arbeitsplätze bleiben ohne QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequenzen mit dem QGIS Model Designer</a></li>
 </ul>
 </li>
@@ -185,7 +195,7 @@
 </li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Simulationsmaschinen</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="telemac.html">TELEMAC</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="telemac.html#finite-elements-and-finite-volumes">Finite Elemente und endliche Volumen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="telemac.html#finite-elements-and-finite-volumes">Finite Elemente und finite Volumen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="telemac.html#the-finite-volume-scheme">Das endliche Volumensystem</a></li>
 <li class="toctree-l3"><a class="reference internal" href="telemac.html#d-and-3d">2D und 3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="telemac.html#finite-volumes-fv-extensions">Finite Volumen (FV) Erweiterungen</a></li>
@@ -207,7 +217,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Workflow-Vorlagen</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Flusssimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Steady Hydraulik</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Wassertemperatur</a></li>
@@ -215,7 +225,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/structures.html">II. Flusssimulationen mit Wasserbauwerken</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-of-the-reach-with-telemac">Der Fluss des Flussabschnitts mit TELEMAC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-at-the-structure-with-openfoam">Der Fluss an der Struktur mit OpenFOAM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
@@ -223,8 +233,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#fine-sediment">Feinsediment</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Reservoir und Seesimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Stausee- und Seesimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#steady-flow-through-the-lake">Steady Fluss durch den See</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#floods-through-the-reservoir">Überflutungen durch das Reservoir</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#layers-of-different-temperature">Layer</a></li>
@@ -232,12 +242,20 @@
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Der Fluss an einer Einfahrt oder einer Einfahrt mit OpenFOAM</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Agro-hydrologische und Einzugssimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Ablauf und Sediment des gemessenen Sturms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Agrarhydrologische und Einzugsgebietssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Ablauf und Sediment des gemessenen Regens</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#a-river-through-the-catchment">Ein Fluss durch das Einzugsgebiet</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Mehrere Stürme, Wind und Verdunstung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Mehrere Regenereignisse, Wind und Verdunstung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Designstürme und andere Landnutzung</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/ecohydraulics.html">V. Ökohydraulik</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-model-and-its-discharges">Das Modell und seine Abflüsse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#habitat-of-fish">Habitat der Fische</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#stranding-during-hydropeaking">Stranden bei Schwall und Sunk</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-way-upstream">Der Weg flussaufwärts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#restoration-measures">Renaturierungsmaßnahmen</a></li>
 </ul>
 </li>
 </ul>
@@ -250,7 +268,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#scripts-in-the-case-folder">Skripte im Fall Ordner</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (Kopflos)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (kopflos)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#jobs">Arbeitsplätze</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#monitor-and-control-jobs">Überwachungs- und Kontrollaufgaben</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#sequences-of-jobs">Sequenzen von Arbeitsplätzen</a></li>
@@ -294,8 +312,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.pipeline">Aufbausequenz</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.mesh">Rechennetz und Rechennetz Qualität</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.boundary">Randbedingungen</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.steering">Akten über Lenkung und Reibung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.sortie">Bewertung von Läufen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.steering">Lenk- und Reibdateien</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.sortie">Auswertung der Auflagen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.threed">TELEMAC-3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.unsteady">Unterschiedlicher Abfluss</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.gainlose">Austausch mit einem porösen Körper</a></li>
@@ -306,11 +324,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.polymesh">Rechennetz</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.hotstart">Ausgangszustand aus einem TELEMAC-Ergebnis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.dicts">Wörterbücher und Fall Assembly</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Lauf und Bewertung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Läufe und Auswertung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Kalibrierung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Einphasige freie Oberfläche</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Wassertemperatur</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Feinsediment über einem Festbett</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Feinsediment über ein Festbett</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend Adapter</a></li>
 </ul>
 </li>
@@ -328,11 +346,11 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../code/jobs.html">Jobsystem</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.model">Stellenbeschreibung und Speicherung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.procs">Prozesse und Staatenabstimmung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.procs">Prozesse und Staatsversöhnung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.profiles">SolverProfile</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.events">Fortschrittsereignisse und Protokolle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.submit">Einreichung und Ausführung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.launcher">Abgestellte Trägerraketen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.launcher">Entschlossene Starter</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../code/install.html">Installation der Simulationssoftware</a><ul>
@@ -344,9 +362,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../code/postprocessing.html">Postprocessing</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.dataset">Beschreibung des Ergebnisses</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.scenes">Zahlen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.scenes">Abbildungen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.visit">VisIt</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.selafin_vtk">Export von TELEMAC-Ergebnissen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.selafin_vtk">Export von TELEMAC Ergebnissen</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../code/cli.html">Kommandozeile</a><ul>
@@ -354,7 +372,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.jobcli">Auftragsbefehle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.profilecli">Profilbefehle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.installcli">Installation Befehle</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.exportcli">Ausfuhrbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.exportcli">Exportbefehle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.casecli">Falldatei-Befehle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.examplecli">Beispiel Fallbefehle</a></li>
 </ul>
@@ -380,7 +398,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#preprocessing">Preprocessing</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#simulations">Simulationen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#check-of-a-case">Kontrolle eines Falls</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#hydrology-checkup">Hydrologieprüfung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#hydrology-checkup">Überprüfung der Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#profile-of-this-computer">Profil dieses Computers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#installation-of-the-simulation-software">Installation der Simulationssoftware</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#simulation-software">Simulationssoftware</a></li>
@@ -390,7 +408,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#installation">Installation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#installation-of-the-simulation-software">Installation der Simulationssoftware</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#check-of-a-case">Kontrolle eines Falls</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#hydrology-checkup">Hydrologieprüfung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#hydrology-checkup">Überprüfung der Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#profile-of-this-computer">Profil dieses Computers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#case-file">Falldatei</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#preprocessing-and-simulations">Preprocessing und Simulationen</a></li>
@@ -438,7 +456,7 @@
 <p>Das OpenFOAM-Modell von aXqua ist ein dreidimensionales Modell des Wassers und der Luft darüber (<code class="docutils literal notranslate"><span class="pre">interFoam</span></code>, Volumen des Fluids), das aus den gleichen Geodaten wie das TELEMAC-Modell aufgebaut und aus seinem stetigen Ergebnis gestartet wurde (<a class="reference internal" href="../usage/hydraulic-simulations.html#warm-up-concept"><span class="std std-ref">aXqua Warm-up Konzept</span></a>, <a class="reference internal" href="../usage/hydraulic-simulations.html#help-hydraulics-openfoam"><span class="std std-ref">OpenFOAM</span></a>). Zwei Softwarestücke, die nicht Teil von OpenFOAM sind, vervollständigen es: der Ausflussrand mit Abflusskurve des Deutschen Bundeswasser- und Forschungsinstituts (BAW) und der Sedimenttransport Solver von Nils Reidar B. Olsen (NTNU). Diese Seite erklärt das Modell, wie aXqua beide Stücke integriert und mit welchen Versionen von OpenFOAM sie arbeiten.</p>
 <section id="a-mesh-that-follows-the-riverbed">
 <span id="engines-openfoam-mesh"></span><h2>Ein Rechennetz, das der Flusssohle folgt<a class="headerlink" href="#a-mesh-that-follows-the-riverbed" title="Link to this heading"></a></h2>
-<p>Eine Flusssohle ist eine Oberfläche mit einer Höhe an jedem Punkt im Plan. aXqua schreibt daher die OpenFOAM Rechennetz selbst, anstatt sie aus einem Block mit SnappyHexMesh zu schneiden: Spalten von hexahedralen Zellen stehen auf einem regelmäßigen Raster im Plan, gedreht auf die Achse des Flussabschnitt, und ihre Layer folgen dem Bett und dem Wasserspiegel des TELEMAC-Ergebnisses. Das untere Gesicht der niedrigsten Zelle ist die Gelände, keine Treppe, und benachbarte Spalten teilen ihre Ecken genau. Die Spitze der Rechennetz (der Deckel) liegt über der 2D Wasserspiegel, so dass die meisten Luft über dem Fluss nie gekämmt wird.</p>
+<p>Eine Flusssohle ist eine Oberfläche mit einer Höhe an jedem Punkt im Plan. aXqua schreibt daher die OpenFOAM Rechennetz selbst, anstatt sie aus einem Block mit SnappyHexMesh zu schneiden: Spalten von hexahedralen Zellen stehen auf einem regelmäßigen Raster im Plan, gedreht auf die Achse des Flussabschnitt, und ihre Layer folgen dem Bett und dem Wasserspiegel des TELEMAC-Ergebnisses. Die untere Fläche der niedrigsten Zelle ist die Gelände, keine Treppe, und benachbarte Spalten teilen ihre Ecken genau. Die Spitze der Rechennetz (der Deckel) liegt über der 2D Wasserspiegel, so dass die meisten Luft über dem Fluss nie gekämmt wird.</p>
 </section>
 <section id="inflow-and-outflow-boundaries">
 <span id="engines-openfoam-boundaries"></span><h2>Zufluss und Ausflussränder<a class="headerlink" href="#inflow-and-outflow-boundaries" title="Link to this heading"></a></h2>
@@ -447,13 +465,13 @@
 <li><p><strong>Zufluss.</strong> Der Abfluss tritt als Massenstrom von Wasser (<code class="docutils literal notranslate"><span class="pre">flowRateInletVelocity</span></code>) ein, und die Wasserhöhe am Zufluss (<code class="docutils literal notranslate"><span class="pre">variableHeightFlowRate</span></code>) ist ein Ergebnis des Laufs, kein zweiter vorgegebener Wert, weil ein Abfluss und eine Tiefe gemeinsam den Zufluss über bestimmen. Die Randbegrenzung kopiert den Wasseranteil der Zellen hinter dem Zufluss. Wenn eine Zelle mehr als 90 % voll ist, tritt reines Wasser ein und beträgt weniger als 10 % volle, reine Luft. Ansonsten würde ein Luftstreifen unter dem Wasserspiegel immer wieder eingelassen werden, und in einem tiefen Zufluss würde es wachsen, bis der Wasserstand unruhig wurde. Die frühere Randbedingung <code class="docutils literal notranslate"><span class="pre">variableHeightFlowRateInletVelocity</span></code> lässt weniger Wasser als vorgeschrieben, wo der Zufluss-Bereich nur teilweise nass war.</p></li>
 <li><p><strong>Ausfluss at a Wasserstand</strong> (<code class="docutils literal notranslate"><span class="pre">openfoam.outflow_boundary:</span> <span class="pre">level</span></code>, the default). Der nachgeschaltete Wasserstand des Falls wird zu einem hydrostatischen Druckprofil unterhalb dieses Niveaus und der darüberliegenden Luft, dem Analoga einer vorgegebenen Höhe in TELEMAC. Oberhalb dieses Niveaus plus ein Rand (<code class="docutils literal notranslate"><span class="pre">openfoam.outlet_air_margin</span></code>, 0,25 m) sind die Ausflussflächen Wände: Ein Auslass, der über seine gesamte Höhe offen ist, lässt einen Luftstrom von mehreren Kubikmetern pro Sekunde Schleife durch das Modell.</p></li>
 <li><p><strong>Ausfluss auf einer Stufen-Entladungskurve</strong> (<code class="docutils literal notranslate"><span class="pre">openfoam.outflow_boundary:</span> <span class="pre">rating-curve</span></code>) mit der Randbedingung des BAW im Folgenden beschrieben.</p></li>
-<li><p><strong>Hydrograph.</strong> Im Modell einer Flutwelle (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-openfoam-unsteady"><span class="std std-ref">seine Verwendung</span></a>) ist der Massenstrom jedes Zufluss-Patches eine Tabelle über die Zeit und der Solver interpoliert linear zwischen seinen Zeilen. Der Ausfluss ist die nachfolgend beschriebene Etappen-Entladungskurve, wenn der Fall die Höhe auf den Abfluss bezieht (<code class="docutils literal notranslate"><span class="pre">outflow_condition:</span> <span class="pre">stage_discharge</span></code>), was auch immer <code class="docutils literal notranslate"><span class="pre">openfoam.outflow_boundary</span></code> sagt, weil ein fest gehaltener Pegel die Flutwelle stört oder abzieht.</p></li>
+<li><p><strong>Hydrograph.</strong> Im Modell einer Hochwasserwelle (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-openfoam-unsteady"><span class="std std-ref">seine Verwendung</span></a>) ist der Massenstrom jedes Zufluss-Patches eine Tabelle über die Zeit und der Solver interpoliert linear zwischen seinen Zeilen. Der Ausfluss ist die nachfolgend beschriebene Etappen-Entladungskurve, wenn der Fall die Höhe auf den Abfluss bezieht (<code class="docutils literal notranslate"><span class="pre">outflow_condition:</span> <span class="pre">stage_discharge</span></code>), was auch immer <code class="docutils literal notranslate"><span class="pre">openfoam.outflow_boundary</span></code> sagt, weil ein fest gehaltener Pegel die Hochwasserwelle stört oder abzieht.</p></li>
 </ul>
 </section>
 <section id="baw-stage-discharge-outflow">
 <span id="engines-openfoam-baw"></span><h2>BAW Ausfluss mit Abflusskurve<a class="headerlink" href="#baw-stage-discharge-outflow" title="Link to this heading"></a></h2>
-<p>Ein fester Wasserstand am Ausfluss steht für einen stetigen Lauf am Abfluss, für den die Höhe gemessen wurde. Wenn sich der Abfluss im Modell von jenem Abfluss unterscheidet, zum Beispiel während der Flussabschnitt, während einer Flutwelle oder in einer Kalibrierung, die die Rauheit verändert, sollte die Ebene dem Abfluss folgen, wie es im Fluss tut. OpenFOAM hat dafür keine Randbedingung. Die BAW veröffentlichte eine als Open Source in ihrer Sammlung <code class="docutils literal notranslate"><span class="pre">HydBCsForOF</span></code> (<a class="reference external" href="https://github.com/baw-de/HydBCsForOF">github.com/baw-de/HydBCsForOF</a>, Thorenz 2024): <code class="docutils literal notranslate"><span class="pre">waterLevel_alpha_prgh</span></code> setzt den Wasserstand an einem Auslass von <code class="docutils literal notranslate"><span class="pre">interFoam</span></code> aus dem Abfluss, der ihn durchlässt.</p>
-<p><strong>Wie es funktioniert.</strong> In jedem Zeitschritt summiert die Randbedingung den Ausfluss durch seinen Patch und interpoliert den Wasserstand aus einer Tabelle von Abflüsse und Levels (Mode <code class="docutils literal notranslate"><span class="pre">ratingCurveTable</span></code>). Unterhalb dieser Ebene wird der hydrostatische Druck (<code class="docutils literal notranslate"><span class="pre">p_rgh</span></code>) und Wasser (<code class="docutils literal notranslate"><span class="pre">alpha.water</span></code>) angegeben, in dem Wasser eintritt; wo Wasser ausgeht, lässt er die Felder passieren (Nullgradient). Das Niveau steigt und fällt mit dem Ausfluss, und der Flussabschnitt stromaufwärts passt sich ihm an. Der Tisch ist nicht extrapoliert: ein Abfluss außerhalb seines Bereichs stoppt den Lauf.</p>
+<p>Ein fester Wasserstand am Ausfluss steht für einen stetigen Lauf am Abfluss, für den die Höhe gemessen wurde. Wenn sich der Abfluss im Modell von jenem Abfluss unterscheidet, zum Beispiel während der Flussabschnitt, während einer Hochwasserwelle oder in einer Kalibrierung, die die Rauheit verändert, sollte die Ebene dem Abfluss folgen, wie es im Fluss tut. OpenFOAM hat dafür keine Randbedingung. Die BAW veröffentlichte eine als Open Source in ihrer Sammlung <code class="docutils literal notranslate"><span class="pre">HydBCsForOF</span></code> (<a class="reference external" href="https://github.com/baw-de/HydBCsForOF">github.com/baw-de/HydBCsForOF</a>, Thorenz 2024): <code class="docutils literal notranslate"><span class="pre">waterLevel_alpha_prgh</span></code> setzt den Wasserstand an einem Auslass von <code class="docutils literal notranslate"><span class="pre">interFoam</span></code> aus dem Abfluss, der ihn durchlässt.</p>
+<p><strong>Wie es funktioniert.</strong> In jedem Zeitschritt summiert die Randbedingung den Ausfluss durch seinen Patch und interpoliert den Wasserstand aus einer Tabelle von Abflüsse und Levels (Mode <code class="docutils literal notranslate"><span class="pre">ratingCurveTable</span></code>). Unterhalb dieser Ebene wird der hydrostatische Druck (<code class="docutils literal notranslate"><span class="pre">p_rgh</span></code>) und Wasser (<code class="docutils literal notranslate"><span class="pre">alpha.water</span></code>) angegeben, in dem Wasser eintritt; wo Wasser ausgeht, lässt er die Felder passieren (Nullgradient). Das Niveau steigt und fällt mit dem Ausfluss, und der Flussabschnitt stromaufwärts passt sich ihm an. Die Tabelle ist nicht extrapoliert: ein Abfluss außerhalb seines Bereichs stoppt den Lauf.</p>
 <p><strong>Was aXqua schreibt.</strong> Mit <code class="docutils literal notranslate"><span class="pre">openfoam.outflow_boundary:</span> <span class="pre">rating-curve</span></code>, aXqua:</p>
 <ol class="arabic simple">
 <li><p>nimmt die Wasserstand-Abfluss-Beziehung des Falls: <code class="docutils literal notranslate"><span class="pre">boundaries.stage_discharge</span></code> wenn diese Datei mindestens zwei Abflüsse hat, andernfalls eine Kurve aus dem Gelände Querprofil am Ausfluss, nach der Methode <code class="docutils literal notranslate"><span class="pre">boundaries.rating_method</span></code>, bei 0,1, 0,25, 0,5, 0,75, 1, 1, 1, 1,25, 1,5, 2 und 3 mal der Abfluss des Falls (schriftlich <code class="docutils literal notranslate"><span class="pre">rating-curve-openfoam.csv</span></code> im Fallordner). Der Bereich von 0,1 bis 3 mal deckt das ab, was der Ausfluss während des Laufs erledigt, weil die Randbedingung nicht extrapoliert;</p></li>
@@ -471,24 +489,24 @@
 </section>
 <section id="olsen-s-sediment-solvers">
 <span id="engines-openfoam-sediment"></span><h2>Olsens Sediment Solver<a class="headerlink" href="#olsen-s-sediment-solvers" title="Link to this heading"></a></h2>
-<p>Nils Reidar B. Olsen (Norwegian University of Science and Technology, NTNU) entwickelte Sedimenttransport Solver for OpenFOAM und veröffentlicht ihren Quellcode auf seiner Website (<a class="reference external" href="https://www.pvv.ntnu.no/~nilsol/sediDriftFoam/">sediDriftFoam</a>,`sediDriftFoam2 &lt;<a class="reference external" href="https://www.pvv.ntnu.no/~nilsol/sediDriftFoam2/">https://www.pvv.ntnu.no/~nilsol/sediDriftFoam2/</a>&gt;`_). Cite seine Papiere, wenn Sie sie verwenden: Olsen et al. (2023) für <code class="docutils literal notranslate"><span class="pre">sediDriftFoam</span></code> und Olsen (2025) für <code class="docutils literal notranslate"><span class="pre">sediDriftFoam2</span></code>.</p>
+<p>Nils Reidar B. Olsen (Norwegian University of Science and Technology, NTNU) entwickelte Sedimenttransport Solver for OpenFOAM und veröffentlicht ihren Quellcode auf seiner Website (<a class="reference external" href="https://www.pvv.ntnu.no/~nilsol/sediDriftFoam/">sediDriftFoam</a>, <a class="reference external" href="https://www.pvv.ntnu.no/~nilsol/sediDriftFoam2/">sediDriftFoam2</a>). Zitieren Sie seine Artikel, wenn Sie sie verwenden: Olsen et al. (2023) für <code class="docutils literal notranslate"><span class="pre">sediDriftFoam</span></code> und Olsen (2025) für <code class="docutils literal notranslate"><span class="pre">sediDriftFoam2</span></code>.</p>
 <p><strong>Der Solver.</strong> Der OpenFOAM Installation von aXqua kompiliert drei Solver:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">sediDriftFoam</span></code> (Olsen et al. 2023): Schwebeteilchen im Wasserstrom, berechnet mit dem stetigen Fluss von <code class="docutils literal notranslate"><span class="pre">simpleFoam</span></code> und einer weiteren Gleichung für die Konzentration eines Korngröße, der durch den Fluss transportiert wird und sich mit seiner Fallgeschwindigkeit absetzt.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">sediDriftFoam2</span></code> (Olsen 2025): derselbe Fluss und die Konzentration mit dem Kornaustausch zwischen Wasser und Bett, und ein adaptives Gitter, dessen Bett und Wasserspiegel bewegen, zur Berechnung des lokalen Geruchs. aXqua nutzt diese Solver, wobei das Bett und die Oberfläche an Ort und Stelle gehalten werden.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sediDriftFoam2</span></code> (Olsen 2025): derselbe Fluss und die Konzentration mit dem Kornaustausch zwischen Wasser und Bett, und ein adaptives Gitter, dessen Bett und Wasserspiegel bewegen, zur Berechnung des lokalen Kolks. aXqua nutzt diese Solver, wobei das Bett und die Oberfläche an Ort und Stelle gehalten werden.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">sediDriftFoam2Rating</span></code>: eine für das Installationsprogramm geschriebene Variante von <code class="docutils literal notranslate"><span class="pre">sediDriftFoam2</span></code>, die den Wasserstand am Ausfluss aus einer Bühnendischarge-Tabelle setzt. Es ist experimentell, läuft nur auf einem Prozess und wird installiert, aber nicht von aXqua verwendet (siehe unten).</p></li>
 </ul>
 <p><strong>Wie die Quellen den Computer erreichen.</strong> Olsens Website ist der einzige Ort, an dem die Quellen veröffentlicht werden, ohne Versionen, und es beantwortet jede Anfrage mit dem Fehler HTTP 502 für Wochen im Oktober 2026, die jede Installation von OpenFOAM unter diesem Schritt gestoppt. aXqua sendet daher die 20 Quelldateien wie veröffentlicht (der Ordner <code class="docutils literal notranslate"><span class="pre">olsen-sources</span></code> des OpenFOAM Installationsprogramms im aXqua Paket, Snapshot von 2026-10-05, unter der GPL-3.0-oder-later Lizenz des Solver). Jede Datei wird durch ihre SHA-256 Prüfsumme gepinnt, und das Installationsprogramm prüft es, bevor es die Datei kopiert; es lädt eine Datei von Olsens Website nur dann herunter, wenn die Datei aus dem Paket fehlt. Am 2026-12-14 war die Website wieder erreichbar und ihre Dateien waren identisch mit den versendeten. Die Installation des Solver funktioniert daher ohne Zugriff auf seine Website.</p>
 <p><strong>Der eine wechselt zu Olsens Code.</strong> OpenFOAM v2406 und spätere Veröffentlichungen haben einen Anruf der SIMPLE-Schleife geändert (<code class="docutils literal notranslate"><span class="pre">simple.loop(runTime)</span></code> wurde <code class="docutils literal notranslate"><span class="pre">simple.loop()</span></code>). Das Installationsprogramm wendet diese Änderung auf alle drei Solver an, bevor es sie kompiliert, und lehnt eine Quelldatei ab, deren Prüfsumme es nicht weiß, anstatt zu erraten, wo die Änderung geht.</p>
-<p><strong>Wie aXqua sediDriftFoam2 verwendet: Feinsediment über ein Bett, das im Platz bleibt.</strong> aXqua berechnet den Transport eines feinen Korngröße (silber oder feiner Sand) über ein Bett, das weder ansteigt noch fällt, und die Wasserspiegel bleibt dort, wo das 2D-Ergebnis es setzt (<em>Simulations &gt; Morphodynamics</em> mit dem Simulationsprogramm <em>OpenFOAM</em>,:ref:<cite>help-morphodynamics-openfoam</cite>). Die Solvers eigene Bewegung Rechennetz ist auf einem natürlichen Flussabschnitt nicht nutzbar, denn sie senkt einen Bettpunkt, bis das Wasser zehn untere Zellen tief ist, breitet die Punkte jeder Vertikalen gleichmäßig nach jedem Bettwechsel aus und behandelt die Enden des Modells wie die eines Labors. aXqua setzt daher die Anzahl der Iterationen vor dem ersten Bettwechsel (<code class="docutils literal notranslate"><span class="pre">initialIterations</span></code>) über das Ende des Laufs hinaus. Das Ergebnis ist das Sedimentbudget des Bettes: die Konzentration am Bett, die Rate, mit der sich die Körner aufsetzen, die Rate, mit der der Fluss sie aufnimmt, und ihre Differenz pro Bettbereich.</p>
+<p><strong>Wie aXqua sediDriftFoam2 verwendet: Feinsediment über ein Bett, das im Platz bleibt.</strong> aXqua berechnet den Transport eines feinen Korngröße (silber oder feiner Sand) über ein Bett, das weder ansteigt noch fällt, und die Wasserspiegel bleibt dort, wo das 2D-Ergebnis es setzt (<em>Simulations &gt; Morphodynamics</em> mit dem Simulationsprogramm <em>OpenFOAM</em>, <a class="reference internal" href="../usage/morphodynamic-simulations.html#help-morphodynamics-openfoam"><span class="std std-ref">OpenFOAM Setup</span></a>). Die Solvers eigene Bewegung Rechennetz ist auf einem natürlichen Flussabschnitt nicht nutzbar, denn sie senkt einen Bettpunkt, bis das Wasser zehn untere Zellen tief ist, breitet die Punkte jeder Vertikalen gleichmäßig nach jeder Sohländerung aus und behandelt die Enden des Modells wie die eines Labors. aXqua setzt daher die Anzahl der Iterationen vor der ersten Sohländerung (<code class="docutils literal notranslate"><span class="pre">initialIterations</span></code>) über das Ende des Laufs hinaus. Das Ergebnis ist das Sedimentbudget des Bettes: die Konzentration am Bett, die Rate, mit der sich die Körner aufsetzen, die Rate, mit der der Fluss sie aufnimmt, und ihre Differenz pro Bettbereich.</p>
 <p>Was aXqua schreibt und prüft die Solver:</p>
 <ul class="simple">
 <li><p><strong>Das starre Rechennetz, das gegen die Annahmen von Solver geprüft wird.</strong> Die Solver prüft nichts selbst. aXqua verifiziert die Patches des Bettes und der Oberfläche (<code class="docutils literal notranslate"><span class="pre">bedWall</span></code> und <code class="docutils literal notranslate"><span class="pre">freeSurface</span></code>), die Säulen von Hexahedra und die Nachbarn jedes Bettgesichts vor dem Lauf.</p></li>
-<li><p><strong>Ein erstes Zellzentrum über jedem Bettgesicht.</strong> Die Solver nimmt den Logarithmus der Höhe des ersten Zellzentrums über dem Bettgesicht. Auf einer schrägen oder verdrehten Bettfläche kann diese Höhe Null oder negativ sein, und der Lauf endet dann mit einem Floating-Point-Fehler ohne Nachricht (54 von 2721 Bettflächen des Isar-Beispiels). aXqua gibt den unteren Layer überall eine Dicke und macht es so dick wie das schlechteste Bett Gesicht braucht.</p></li>
-<li><p><strong>Das Sediment</strong> (<code class="docutils literal notranslate"><span class="pre">constant/sedimentProperties</span></code>): die Korngröße (<code class="docutils literal notranslate"><span class="pre">fine_sediment.grain_size</span></code>), die Fallgeschwindigkeit (gegeben oder berechnet nach Ferguson und Kirche 2004 für natürliche Körner), eine Rauheit für das Bett und die Sedimentaufnahme Formel (<code class="docutils literal notranslate"><span class="pre">sedimentFormula</span></code>: 0 die Referenzkonzentration von van Rijn, 1 seine Geschiebe Formel, 2 keine). Mit der Rauheit jeder Zone sinken die Reststoffe; mit einem Wert, gleich wie bei der Scherbelastung der Körner, konvergiert der Lauf in etwa 400 Iterationen.</p></li>
+<li><p><strong>Ein erstes Zellzentrum über jeder Sohlfläche.</strong> Die Solver nimmt den Logarithmus der Höhe des ersten Zellzentrums über der Sohlfläche. Auf einer schrägen oder verdrehten Bettfläche kann diese Höhe Null oder negativ sein, und der Lauf endet dann mit einem Floating-Point-Fehler ohne Nachricht (54 von 2721 Bettflächen des Isar-Beispiels). aXqua gibt den unteren Layer überall eine Dicke und macht es so dick wie das schlechteste Bett Fläche braucht.</p></li>
+<li><p><strong>Das Sediment</strong> (<code class="docutils literal notranslate"><span class="pre">constant/sedimentProperties</span></code>): die Korngröße (<code class="docutils literal notranslate"><span class="pre">fine_sediment.grain_size</span></code>), die Fallgeschwindigkeit (gegeben oder berechnet nach Ferguson und Kirche 2004 für natürliche Körner), eine Rauheit für das Bett und die Sedimentaufnahme Formel (<code class="docutils literal notranslate"><span class="pre">sedimentFormula</span></code>: 0 die Referenzkonzentration von van Rijn, 1 seine Geschiebe Formel, 2 keine). Mit der Rauheit jeder Zone sinken die Reststoffe; mit einem Wert, gleich wie bei der Schubspannung der Körner, konvergiert der Lauf in etwa 400 Iterationen.</p></li>
 <li><p><strong>Eine stetige Konzentration.</strong> Die Konzentrationsgleichung wird in jeder Iteration als stetige Gleichung gelöst, anstatt in kleinen Zeitschritte marchiert zu werden, die ein bewegtes Bett braucht und eine feste nicht.</p></li>
 <li><p><strong>Ein Sedimentbudget, das schließt.</strong> aXqua Bücher Settling und Sedimentaufnahme genau wie die Solver tut und schließt das Budget von Zufluss, Ausfluss, Settling und Sedimentaufnahme auf 0,01 bis 0,35 % am Beispiel.</p></li>
-<li><p><strong>Sedimentaufnahme als Wahl</strong> (<code class="docutils literal notranslate"><span class="pre">fine_sediment.pick_up</span></code>): <code class="docutils literal notranslate"><span class="pre">off</span></code> behandelt das Bett als Spüle für Feinschmecker über Kies;``suspended`` und <code class="docutils literal notranslate"><span class="pre">bedload</span></code> nehmen ein Bett aus dem Feinsediment selbst an.</p></li>
+<li><p><strong>Sedimentaufnahme als Wahl</strong> (<code class="docutils literal notranslate"><span class="pre">fine_sediment.pick_up</span></code>): <code class="docutils literal notranslate"><span class="pre">off</span></code> behandelt das Bett als Senke für Feinteile über Kies; <code class="docutils literal notranslate"><span class="pre">suspended</span></code> und <code class="docutils literal notranslate"><span class="pre">bedload</span></code> nehmen ein Bett aus dem Feinsediment selbst an.</p></li>
 <li><p><strong>Ein Prozess.</strong> Olsens Solver geht durch die Punkte des Rechennetzs in der Reihenfolge ihrer Zahlen, die ein Rechennetz unter Prozessen geteilt nicht hält, so aXqua führt sie auf einem Prozess.</p></li>
 </ul>
 <p><strong>Warum nicht sediDriftFoam2Rating.</strong> Diese Variante bewegt den Wasserspiegel am Ausfluss in Richtung der Ebene eines Bühnen-Entladungstischs, während das Bett sich auch bewegen kann. Es ist eine Forschungserweiterung: Es läuft auf einem Prozess, benötigt Olsens Rechennetz-Topologie (vertikale Spalten, der Ausfluss, der den stromabwärtigen Rand der Oberfläche teilt), und wurde nicht validiert. Das Installationsprogramm dokumentiert die ersten Prüfungen (<code class="docutils literal notranslate"><span class="pre">docs/RATING_CURVE.md</span></code> des Installationsprogramms). Da aXqua das Bett und die Oberfläche einer Sedimentsimulation an Ort und Stelle hält, baut es diese Solver nicht ein. Für einen Ausfluss, der einer Phasenentlastungskurve im freien Oberflächenmodell folgt, verwendet aXqua die Randbedingung des BAW (<a class="reference internal" href="#engines-openfoam-baw"><span class="std std-ref">BAW Ausfluss mit Abflusskurve</span></a>).</p>
@@ -535,7 +553,7 @@
 <section id="interfoam-on-gpus">
 <span id="engines-openfoam-gpu"></span><h2>interFoam auf GPUs<a class="headerlink" href="#interfoam-on-gpus" title="Link to this heading"></a></h2>
 <p>Die GPU-Niederlassung von OpenFOAM kann auf einer NVIDIA GPU (<code class="docutils literal notranslate"><span class="pre">openfoam.device:</span> <span class="pre">gpu</span></code>, Installation <code class="docutils literal notranslate"><span class="pre">openfoam_gpu</span></code> im Profil) <code class="docutils literal notranslate"><span class="pre">interFoam</span></code> laufen, wobei die Bibliothek des BAW und Olsens Solver dafür kompiliert ist (<a class="reference internal" href="../installation/simulation-software.html#install-openfoam-gpu"><span class="std std-ref">OpenFOAM für die Grafikkarte</span></a>). Dies ist noch nicht als getestetes Feature verfügbar: es wurde noch nicht auf einer GPU ausgeführt.</p>
-<p class="rubric">Referenzen</p>
+<p class="rubric">Literatur</p>
 <ul class="simple">
 <li><p>Ferguson, R. I. and Church, M. (2004). A simple universal equation for grain settling velocity. Journal of Sedimentary Research, 74(6), 933-937.</p></li>
 <li><p>Olsen, N. R. B. (2025). Adaptive grid algorithms for computing local scour with OpenFOAM. Journal of Hydroinformatics, 27(11), 1771-1783. <a class="reference external" href="https://doi.org/10.2166/hydro.2025.059">https://doi.org/10.2166/hydro.2025.059</a></p></li>

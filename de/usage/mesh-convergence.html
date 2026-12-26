@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/de/usage/mesh-convergence.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=b9b4f821"></script>
+      <script src="../_static/documentation_options.js?v=605b6ad3"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -119,14 +119,15 @@
 <li class="toctree-l3"><a class="reference internal" href="case-setup.html#hydraulic-simulation">Hydraulische Simulation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="case-setup.html#hydrology">Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="case-setup.html#morphodynamic-simulation">Morphodynamische Simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="case-setup.html#ecohydraulics">Ökohydraulik</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="preprocessing.html">Preprocessing</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="preprocessing.html#axqua-workflow">aXqua Workflow</a></li>
-<li class="toctree-l3"><a class="reference internal" href="preprocessing.html#meshing">Maschen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="preprocessing.html#meshing">Meshing</a></li>
 <li class="toctree-l3"><a class="reference internal" href="preprocessing.html#pre-processing-checkup">Überprüfung vor der Verarbeitung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="preprocessing.html#telemac-choices">TELEMAC-Entscheidungen</a></li>
-<li class="toctree-l3"><a class="reference internal" href="preprocessing.html#openfoam-choices">OpenFOAM-Auswahl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="preprocessing.html#telemac-choices">TELEMAC Entscheidungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="preprocessing.html#openfoam-choices">OpenFOAM Entscheidungen</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="hydraulic-simulations.html">Hydraulische Simulationen</a><ul>
@@ -139,7 +140,7 @@
 </li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Netzkonvergenz</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#mesh-study-setup">Rechennetz-Studienaufbau</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#run-mesh-convergence-study">Lauf Netzkonvergenzstudie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#run-mesh-convergence-study">Ausführen von Netzkonvergenzstudie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#study-report">Studienbericht</a></li>
 </ul>
 </li>
@@ -157,7 +158,7 @@
 <li class="toctree-l3"><a class="reference internal" href="hydrology-simulations.html#boundaries-and-outlet">Ränder und Auslass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hydrology-simulations.html#sediment-transport">Sedimenttransport</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hydrology-simulations.html#preprocessing">Preprocessing</a></li>
-<li class="toctree-l3"><a class="reference internal" href="hydrology-simulations.html#run-and-results">Lauf und Ergebnisse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="hydrology-simulations.html#run-and-results">Laufen und Ergebnisse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hydrology-simulations.html#mesh-resolution-calibration-and-limits">Netzauflösung, Kalibrierung und Limits</a></li>
 </ul>
 </li>
@@ -165,8 +166,17 @@
 <li class="toctree-l3"><a class="reference internal" href="calibration-validation.html#introduction-to-bayesian-calibration">Einführung in die Bayessche Kalibrierung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="calibration-validation.html#ground-truth-data-setup">Einrichtung von Referenzdaten</a></li>
 <li class="toctree-l3"><a class="reference internal" href="calibration-validation.html#bayesian-calibration-validation-setup">Bayessche Kalibrierung und Validierung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="calibration-validation.html#run-hydrobayescal">Lauf HydroBayesCal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="calibration-validation.html#run-hydrobayescal">Starten Sie HydroBaysCal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="calibration-validation.html#quality-analysis">Qualitätsanalyse</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="ecohydraulics.html">Ökohydraulik</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#series-of-discharges">Reihe von Abflüssen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#stranding">Stranden</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#passage">Durchgängigkeit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#restoration-measures">Renaturierungsmaßnahmen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#files">Dateien</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="postprocessing.html">Postprocessing</a><ul>
@@ -177,7 +187,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="batch-processing.html">Batch-processing (visuelle Automatisierung)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="batch-processing.html#a-sequence-of-steps">Eine Abfolge von Schritten</a></li>
-<li class="toctree-l3"><a class="reference internal" href="batch-processing.html#detach-jobs-continue-without-qgis">Detach: Jobs gehen ohne QGIS weiter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="batch-processing.html#detach-jobs-continue-without-qgis">Detach: Arbeitsplätze bleiben ohne QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="batch-processing.html#sequences-with-the-qgis-model-designer">Sequenzen mit dem QGIS Model Designer</a></li>
 </ul>
 </li>
@@ -185,7 +195,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../engines/index.html">Simulationsmaschinen</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite Elemente und endliche Volumen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite Elemente und finite Volumen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">Das endliche Volumensystem</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D und 3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-fv-extensions">Finite Volumen (FV) Erweiterungen</a></li>
@@ -207,7 +217,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Workflow-Vorlagen</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Flusssimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Steady Hydraulik</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Wassertemperatur</a></li>
@@ -215,7 +225,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../workflows/structures.html">II. Flusssimulationen mit Wasserbauwerken</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-of-the-reach-with-telemac">Der Fluss des Flussabschnitts mit TELEMAC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-at-the-structure-with-openfoam">Der Fluss an der Struktur mit OpenFOAM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
@@ -223,8 +233,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#fine-sediment">Feinsediment</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Reservoir und Seesimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Stausee- und Seesimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#steady-flow-through-the-lake">Steady Fluss durch den See</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#floods-through-the-reservoir">Überflutungen durch das Reservoir</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#layers-of-different-temperature">Layer</a></li>
@@ -232,12 +242,20 @@
 <li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Der Fluss an einer Einfahrt oder einer Einfahrt mit OpenFOAM</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Agro-hydrologische und Einzugssimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Ablauf und Sediment des gemessenen Sturms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Agrarhydrologische und Einzugsgebietssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">Von der Karte zur Messkampagne</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Ablauf und Sediment des gemessenen Regens</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#a-river-through-the-catchment">Ein Fluss durch das Einzugsgebiet</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Mehrere Stürme, Wind und Verdunstung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Mehrere Regenereignisse, Wind und Verdunstung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Designstürme und andere Landnutzung</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/ecohydraulics.html">V. Ökohydraulik</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-model-and-its-discharges">Das Modell und seine Abflüsse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#habitat-of-fish">Habitat der Fische</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#stranding-during-hydropeaking">Stranden bei Schwall und Sunk</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-way-upstream">Der Weg flussaufwärts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#restoration-measures">Renaturierungsmaßnahmen</a></li>
 </ul>
 </li>
 </ul>
@@ -250,7 +268,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#scripts-in-the-case-folder">Skripte im Fall Ordner</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (Kopflos)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (kopflos)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#jobs">Arbeitsplätze</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#monitor-and-control-jobs">Überwachungs- und Kontrollaufgaben</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#sequences-of-jobs">Sequenzen von Arbeitsplätzen</a></li>
@@ -294,8 +312,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.pipeline">Aufbausequenz</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.mesh">Rechennetz und Rechennetz Qualität</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.boundary">Randbedingungen</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.steering">Akten über Lenkung und Reibung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.sortie">Bewertung von Läufen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.steering">Lenk- und Reibdateien</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.sortie">Auswertung der Auflagen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.threed">TELEMAC-3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.unsteady">Unterschiedlicher Abfluss</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.gainlose">Austausch mit einem porösen Körper</a></li>
@@ -306,11 +324,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.polymesh">Rechennetz</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.hotstart">Ausgangszustand aus einem TELEMAC-Ergebnis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.dicts">Wörterbücher und Fall Assembly</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Lauf und Bewertung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Läufe und Auswertung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Kalibrierung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Einphasige freie Oberfläche</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Wassertemperatur</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Feinsediment über einem Festbett</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Feinsediment über ein Festbett</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend Adapter</a></li>
 </ul>
 </li>
@@ -328,11 +346,11 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../code/jobs.html">Jobsystem</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.model">Stellenbeschreibung und Speicherung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.procs">Prozesse und Staatenabstimmung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.procs">Prozesse und Staatsversöhnung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.profiles">SolverProfile</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.events">Fortschrittsereignisse und Protokolle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.submit">Einreichung und Ausführung</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.launcher">Abgestellte Trägerraketen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.launcher">Entschlossene Starter</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../code/install.html">Installation der Simulationssoftware</a><ul>
@@ -344,9 +362,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../code/postprocessing.html">Postprocessing</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.dataset">Beschreibung des Ergebnisses</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.scenes">Zahlen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.scenes">Abbildungen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.visit">VisIt</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.selafin_vtk">Export von TELEMAC-Ergebnissen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.selafin_vtk">Export von TELEMAC Ergebnissen</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../code/cli.html">Kommandozeile</a><ul>
@@ -354,7 +372,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.jobcli">Auftragsbefehle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.profilecli">Profilbefehle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.installcli">Installation Befehle</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.exportcli">Ausfuhrbefehle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.exportcli">Exportbefehle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.casecli">Falldatei-Befehle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.examplecli">Beispiel Fallbefehle</a></li>
 </ul>
@@ -380,7 +398,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#preprocessing">Preprocessing</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#simulations">Simulationen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#check-of-a-case">Kontrolle eines Falls</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#hydrology-checkup">Hydrologieprüfung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#hydrology-checkup">Überprüfung der Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#profile-of-this-computer">Profil dieses Computers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#installation-of-the-simulation-software">Installation der Simulationssoftware</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#simulation-software">Simulationssoftware</a></li>
@@ -390,7 +408,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#installation">Installation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#installation-of-the-simulation-software">Installation der Simulationssoftware</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#check-of-a-case">Kontrolle eines Falls</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#hydrology-checkup">Hydrologieprüfung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#hydrology-checkup">Überprüfung der Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#profile-of-this-computer">Profil dieses Computers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#case-file">Falldatei</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#preprocessing-and-simulations">Preprocessing und Simulationen</a></li>
@@ -449,10 +467,10 @@
   </iframe>
 </div><p><a class="reference external" href="https://youtu.be/5v8pTF9U4uM">Öffnen Sie das Tutorial auf YouTube</a>.</p>
 </div>
-<p>Führen Sie die Studie aus, nachdem der erste TELEMAC-Trockenlauf gezeigt hat, dass das Modell funktioniert (<a class="reference internal" href="hydraulic-simulations.html#hydraulics-dry-runs"><span class="std std-ref">TELEMAC Trockenläufe 2D/3D</span></a>), und vor der Kalibrierung.</p>
+<p>Die Studie nach dem ersten TELEMAC Trockenlauf hat gezeigt, dass das Modell funktioniert (<a class="reference internal" href="hydraulic-simulations.html#hydraulics-dry-runs"><span class="std std-ref">TELEMAC Trockenläufe 2D/3D</span></a>), und vor der Kalibrierung.</p>
 <section id="mesh-study-setup">
 <span id="id1"></span><h2>Rechennetz-Studienaufbau<a class="headerlink" href="#mesh-study-setup" title="Link to this heading"></a></h2>
-<p>Die Studie folgt dem Verfahren von Celik et al. (2008). Es verwendet eine Sequenz von vier Rechennetzen. Zwischen zwei aufeinanderfolgenden Rechennetzen unterscheiden sich alle Kantenlängen durch das <strong>Raffinationsverhältnis</strong> von 1,3, das das kleinste Verhältnis ist, das Celik et al. (2008) empfehlen. Kleinere Verhältnisse erzeugen Rechennetze, die so ähnlich sind, dass ihre Unterschiede im numerischen Rauschen verschwinden.</p>
+<p>Die Studie folgt dem Verfahren von Celik et al. (2008). Es verwendet eine Sequenz von vier Rechennetze. Zwischen zwei aufeinanderfolgenden Rechennetze unterscheiden sich alle Kantenlängen durch die <strong>Vergrößerungsverhältnis</strong> von 1,3, was das kleinste Verhältnis ist, das Celik et al. (2008) empfehlen. Kleinere Verhältnisse erzeugen Rechennetze, die so ähnlich sind, dass ihre Unterschiede im numerischen Rauschen verschwinden.</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 30.0%" />
@@ -521,10 +539,10 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Turbulenzmodell.</strong> Die automatische Auswahl des Turbulenzmodells hängt von der Zellgröße (<a class="reference internal" href="preprocessing.html#preprocessing-telemac-choices"><span class="std std-ref">TELEMAC-Entscheidungen</span></a>) ab. Um die Rechennetze vergleichbar zu halten, nutzt die Studie das Turbulenzmodell der Baseline Rechennetz für alle Rechennetze. Beim k-epsilon-Modell, das aXqua auswählt, wo die Zellen größer sind als die Wassertiefe, hängt die Wirbelviskosität nicht von der Zellgröße ab, so dass die Unterschiede zwischen den Rechennetzen allein aus dem Rechennetz stammen. Der Bericht gibt für jedes Rechennetz an, ob seine Zellen für das Smagorinsky-Modell der großen Wirbelsimulation, die aXqua dort auswählen würde, in Ordnung sind. Seine Wirbelviskosität skaliert mit der Zellgröße, so dass sich seine Ergebnisse mit jeder Verfeinerung durch Design ändern. Wenn das empfohlene Rechennetz in einen anderen Bereich als die Baseline fällt, setzen Sie <code class="docutils literal notranslate"><span class="pre">hydrodynamics.turbulence_model</span></code> auf das im Bericht genannte Modell und wiederholen Sie die Studie.</p>
-<p><strong>Untere Grenze der Zellgröße.</strong> Ein Rechennetz kann nicht ohne Limit verfeinert werden. Wenn die Zellen kleiner werden als die Rauheit-Länge <span class="math notranslate nohighlight">\(k_s\)</span> des Bettes, beginnt das Rechennetz, einzelne Rauheit-Elemente aufzulösen, deren Wirkung bereits im Rauheit-Koeffizienten enthalten ist. Der Bericht kennzeichnet solche Rechennetze.</p>
-<p id="mesh-study-catchment"><strong>Ein Einzug im Hydralogie-Modus.</strong> Ein Sturm hat keine Stationärer Zustand, so dass ein Fall in der <a class="reference internal" href="hydrology-simulations.html#help-hydrology"><span class="std std-ref">Hydraulischer Modus</span></a> seine Hydralogie auf jedem Rechennetz statt läuft: der gleiche Regen, Erde und Lauflänge, ohne Vorwischen. Die Rechennetze werden auf drei Mengen verglichen: das Ablaufvolumen durch jede Ausfluss-Linie des Offeners Rand Layer über den gesamten Lauf, der Peak Abfluss durch jede Ausfluss-Linie bei den Auflistungsausdrucken (jede Minute simulierter Zeit auf jedem Rechennetz) und die höchste Wassertiefe über alle Ausdrucke bei 20 Punkten auf den Ablaufwegen der Fall’s eigenen Hydralogielauf (Knoten, wo das Wasser mindestens 2 cm war). Die Studie braucht daher den Hydratologielauf des Falls zuerst. TELEMAC nennt seinen Ränder aus dem südwestlichsten Knoten des Umrisses, der auf einer anderen Strecke desselben auf einem anderen Rechennetz liegen kann, so dass jeder Rand eines Rechennetzs für die Ausfluss-Linie der Layer, die ihm am nächsten liegt. Das Arbeitsbuch listet den Ablauf jeder Zeile auf dem Blatt <em>values at the lines</em>. Ein Fall mit <a class="reference internal" href="hydrology-simulations.html#hydrology-sediment"><span class="std std-ref">Sedimenttransport</span></a> hält es in jedem Lauf der Studie, und die Rechennetze werden dann auf zwei weitere Mengen verglichen: die Bodenerosion, die die Masse über den Lauf in Suspension erodiert, und die Sedimentausbeute, die die Masse, die das Einfangen in Suspension und als Geschiebe verlassen. Erosion hängt von der Sohlschubspannung und damit stärker vom Rechennetz ab als der Start, so entscheidet es oft, welche Zellgröße benötigt wird. Das Turbulenzmodell, die Rauheitslänge und der Wasseranteil, der den Flussabschnitt noch ausfüllt, spielen keine Rolle für ein Einfangen. Das Rechennetz des Hydrologie-Modus ist isotrop, und die Studie skaliert alle seine Kantenlängen, einschließlich der <code class="docutils literal notranslate"><span class="pre">Max</span> <span class="pre">Edge</span> <span class="pre">Length</span> <span class="pre">(m)</span></code> der Rechennetz-Zonen, durch das Verfeinerungsverhältnis.</p>
-<p>Die Studie des Beispielfeldes (5,6 ha, ein Sturm von 42 mm in 7 Stunden, <a class="reference internal" href="case-setup.html#help-example-case"><span class="std std-ref">Beispiel Fälle</span></a>) zeigt, warum beide verglichen werden müssen:</p>
+<p><strong>Turbulenzmodell.</strong> Die automatische Auswahl des Turbulenzmodells hängt von der Zellgröße (<a class="reference internal" href="preprocessing.html#preprocessing-telemac-choices"><span class="std std-ref">TELEMAC Entscheidungen</span></a>) ab. Um die Rechennetze vergleichbar zu halten, nutzt die Studie das Turbulenzmodell der Basislinie Rechennetz auf allen Rechennetze. Mit dem k-epsilon Modell, das aXqua wählt, wo die Zellen größer sind als die Wassertiefe, hängt die Wirbelviskosität nicht von der Zellgröße ab, so dass die Unterschiede zwischen den Rechennetzen allein aus dem Rechennetz stammen. Der Bericht gibt für jedes Rechennetz an, ob seine Zellen für das Smagorinsky-Modell der großen Wirbelsimulation fein genug sind, die aXqua dort auswählen würde. Seine eddy Viskosität skaliert mit der Zellgröße, so dass sich ihre Ergebnisse mit jeder Verfeinerung durch Design ändern. Wenn das empfohlene Rechennetz in einen anderen Bereich fällt als die Basislinie, setzen Sie <code class="docutils literal notranslate"><span class="pre">hydrodynamics.turbulence_model</span></code> auf das in dem Bericht genannte Modell und wiederholen Sie die Studie.</p>
+<p><strong>Untere Grenze der Zellgröße.</strong> Ein Rechennetz kann nicht ohne Limit verfeinert werden. Wenn die Zellen kleiner werden als die Rauheitslänge <span class="math notranslate nohighlight">\(k_s\)</span> des Bettes, beginnt das Rechennetz einzelne Rauheit-Elemente zu lösen, deren Wirkung bereits im Rauheitskoeffizienten enthalten ist. Der Bericht markiert solche Rechennetze.</p>
+<p id="mesh-study-catchment"><strong>Ein Einzug im Hydrologie-Modus.</strong> Ein Regen hat keine Stationärer Zustand, so dass ein Fall in der <a class="reference internal" href="hydrology-simulations.html#help-hydrology"><span class="std std-ref">Hydraulischer Modus</span></a> seine Hydrologie auf jedem Rechennetz statt läuft: der gleiche Regen, Erde und Lauflänge, ohne Vorbenetzen. Die Rechennetze werden auf drei Mengen verglichen: das Ablaufvolumen durch jede Ausfluss-Linie des Layers der offenen Ränder über den gesamten Lauf, der Peak Abfluss durch jede Ausfluss-Linie bei den Auflistungsausdrucken (jede Minute simulierter Zeit auf jedem Rechennetz) und die höchste Wassertiefe über alle Ausdrucke bei 20 Punkten auf den Ablaufwegen der Fall’s eigenen Hydralogielauf (Knoten, wo das Wasser mindestens 2 cm war). Die Studie braucht daher den Hydratologielauf des Falls zuerst. TELEMAC nennt seinen Ränder aus dem südwestlichsten Knoten des Umrisses, der auf einer anderen Strecke desselben auf einem anderen Rechennetz liegen kann, so dass jeder Rand eines Rechennetzs für die Ausfluss-Linie der Layer, die ihm am nächsten liegt. Das Arbeitsbuch listet den Ablauf jeder Zeile auf dem Blatt <em>values at the lines</em>. Ein Fall mit <a class="reference internal" href="hydrology-simulations.html#hydrology-sediment"><span class="std std-ref">Sedimenttransport</span></a> hält es in jedem Lauf der Studie, und die Rechennetze werden dann auf zwei weitere Mengen verglichen: die Bodenerosion, die die Masse über den Lauf in Suspension erodiert, und die Sedimentausbeute, die die Masse, die das Einzugsgebiet in Suspension und als Geschiebe verlassen. Erosion hängt von der Sohlschubspannung und damit stärker vom Rechennetz ab als der Start, so entscheidet es oft, welche Zellgröße benötigt wird. Das Turbulenzmodell, die Rauheitslänge und der Wasseranteil, der den Flussabschnitt noch ausfüllt, spielen keine Rolle für ein Einzugsgebiet. Das Rechennetz des Hydrologie-Modus ist isotrop, und die Studie skaliert alle seine Kantenlängen, einschließlich der <code class="docutils literal notranslate"><span class="pre">Max</span> <span class="pre">Edge</span> <span class="pre">Length</span> <span class="pre">(m)</span></code> der Rechennetz-Zonen, durch das Verfeinerungsverhältnis.</p>
+<p>Die Studie des Beispielfeldes (5,6 ha, ein Regen von 42 mm in 7 Stunden, <a class="reference internal" href="case-setup.html#help-example-case"><span class="std std-ref">Beispiel Fälle</span></a>) zeigt, warum beide verglichen werden müssen:</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 40.0%" />
@@ -580,10 +598,10 @@
 </tr>
 </tbody>
 </table>
-<p>Für den Start würde die grobste Rechennetz: das Volumen durch eine einzelne Ausfluss-Linie um 4 % von einer Rechennetz auf die nächste ändern. Die Sedimentausbeute ist auf keiner der Rechennetze angesiedelt und ändert sich nicht einmal in einer Richtung. Der Grund ist der Boden des Beispiels, der kaum erodiert: Der auf die Körner wirkende Teil der Scherspannung überschreitet die kritische Scherbelastung auf weniger als 1 % des Feldes, wo sich das Wasser in wenigen Strömungswegen und an den Rändern sammelt. Auf jeder Rechennetz nimmt das Wasser einen etwas anderen Weg durch die Furchen, und das entscheidet, ob ein Pfad erodiert. Ein feiner Rechennetz tut dies nicht Abhilfe, denn das GeländeModell mit seinen Zellen von 1 m zeigt die Furchen nicht genauer. Ein solches Ergebnis sagt, dass das Modell lokalisieren kann, wo Boden erode, aber dass seine Sedimentmasse um einen Faktor zwei unsicher ist, was auch immer die Rechennetz. Dann die Sedimentausbeute messen und mit ihr den Boden kalibrieren (<a class="reference internal" href="hydrology-simulations.html#hydrology-calibration-sediment"><span class="std std-ref">Kalibrierung des Sediments</span></a>).</p>
+<p>Für den Start würde die grobste Rechennetz: das Volumen durch eine einzelne Ausfluss-Linie um 4 % von einer Rechennetz auf die nächste ändern. Die Sedimentausbeute ist auf keiner der Rechennetze angesiedelt und ändert sich nicht einmal in einer Richtung. Der Grund ist der Boden des Beispiels, der kaum erodiert: Der auf die Körner wirkende Teil der Schubspannung überschreitet die kritische Schubspannung auf weniger als 1 % des Feldes, wo sich das Wasser in wenigen Strömungswegen und an den Rändern sammelt. Auf jeder Rechennetz nimmt das Wasser einen etwas anderen Weg durch die Furchen, und das entscheidet, ob ein Pfad erodiert. Ein feiner Rechennetz tut dies nicht Abhilfe, denn das GeländeModell mit seinen Zellen von 1 m zeigt die Furchen nicht genauer. Ein solches Ergebnis sagt, dass das Modell lokalisieren kann, wo Boden erode, aber dass seine Sedimentmasse um einen Faktor zwei unsicher ist, was auch immer die Rechennetz. Dann die Sedimentausbeute messen und mit ihr den Boden kalibrieren (<a class="reference internal" href="hydrology-simulations.html#hydrology-calibration-sediment"><span class="std std-ref">Kalibrierung des Sediments</span></a>).</p>
 </section>
 <section id="run-mesh-convergence-study">
-<span id="mesh-study-run"></span><h2>Lauf Netzkonvergenzstudie<a class="headerlink" href="#run-mesh-convergence-study" title="Link to this heading"></a></h2>
+<span id="mesh-study-run"></span><h2>Ausführen von Netzkonvergenzstudie<a class="headerlink" href="#run-mesh-convergence-study" title="Link to this heading"></a></h2>
 <p>Gehen Sie im Plugin zur Registerkarte <em>Simulations</em>, Unterregisterkarte <em>Mesh convergence</em>, wählen Sie das Simulationsprogramm (<em>TELEMAC</em> oder <em>OpenFOAM</em>), legen Sie die Optionen fest und klicken Sie auf <em>Submit</em>. In einem Terminal:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>axqua submit &lt;case-file&gt; --kind mesh-convergence
 axqua submit &lt;case-file&gt; --kind mesh-convergence --option tolerance=0.05 --option auto_extend=true
@@ -599,25 +617,25 @@ axqua submit &lt;case-file&gt; --kind openfoam-mesh-convergence
 </figure>
 <p>Planen Sie ausreichend Zeit und Speicherplatz:</p>
 <ul class="simple">
-<li><p><strong>Zeit.</strong> Jedes Rechennetz benötigt ein eigenes Preprocessing und eine eigene Simulation. Mit jedem Verfeinerungsschritt wächst die Anzahl der Zellen und der Zeitschritt schrumpft, so dass sich die Rechenzeit von einem Rechennetz zum nächsten etwa verdoppelt. Das feinste Rechennetz dominiert die Gesamtzeit. Eine Studie dauert typischerweise mehrmals so lange wie der Trockenlauf des Falls.</p></li>
+<li><p><strong>Zeit.</strong> Jeder Rechennetz verlangt seine eigene Preprocessing und seine eigene Simulation. Mit jedem Verfeinerungsschritt wächst die Anzahl der Zellen und die Zeitschrittschrumpft, so dass sich die Rechenzeit von einem Rechennetz auf den nächsten feineren verdoppelt. Das beste Rechennetz dominiert die Gesamtzeit. Eine Studie dauert typischerweise mehrmals, solange der Trockenlauf der Fall.</p></li>
 <li><p><strong>Speicherplatz.</strong> Jedes Rechennetz hat seinen eigenen Ordner mit seinem Modell und seinen Ergebnissen. Bei feinen Rechennetzen kann eine einzelne Ergebnisdatei mehrere hundert Megabyte erreichen.</p></li>
 </ul>
 <p><strong>Mit OpenFOAM.</strong> Die Studie des OpenFOAM-Modells verfeinert den Planabstand seines Gitters (<code class="docutils literal notranslate"><span class="pre">openfoam.cell_size</span></code>, oder den Abstand, den <code class="docutils literal notranslate"><span class="pre">openfoam.cell_size_factor</span></code> von der TELEMAC Rechennetz ableitet, mit dem gleichen Verfeinerungsverhältnis von 1,3, ein gröber und zwei feiner als die Basislinie und hält die Anzahl der vertikalen Layer. Jedes Rechennetz wird aus dem gleichen stetigen 2D TELEMAC-Ergebnis (der Aufwärmung, <a class="reference internal" href="hydraulic-simulations.html#warm-up-concept"><span class="std std-ref">aXqua Warm-up Konzept</span></a>) aufgebaut und an <code class="docutils literal notranslate"><span class="pre">openfoam.end_time</span></code> laufen. Die Wassertiefe und die Tiefendurchschnittsgeschwindigkeit jeder Spalte werden an den gleichen Stellen wie in der TELEMAC-Studie verglichen, so dass der Netzkonvergenzindex beider Modelle gleich ist. Wenn das Modell Teil der Flussabschnitt ist, liegen die Punkte in diesem Teil (<a class="reference internal" href="preprocessing.html#preprocessing-openfoam-part"><span class="std std-ref">Teil der Flussabschnitt</span></a>). Die Kontrollen der TELEMAC Turbulenzmodell und des Bettes Rauheit gelten nicht für die OpenFOAMRechennetze und werden nicht vorgenommen. Jedes Rechennetz eines dreidimensionalen Modells ist teuer: das Feinste der vier Rechennetze hat etwa 2,9 mal so viele Spalten wie die Basislinie, und seine Zeitschritt ist etwa 1,7 mal kürzer. Die Studie schreibt an <code class="docutils literal notranslate"><span class="pre">axqua-case/postprocessing/openfoam-mesh-convergence/</span></code>.</p>
-<p><strong>Vertikale Konvergenz mit TELEMAC-3D.</strong> Ein 3D-Modell verwendet die horizontale Rechennetz des 2D-Modells, es sei denn, Fall setzt <code class="docutils literal notranslate"><span class="pre">mesh.size_scale_3d</span></code> (<em>Factor on all edge lengths in 3D</em> auf der Seite <em>Mesh configuration</em> Falleinstellungen). Ein 3D-Lauf kostet viel mehr pro horizontaler Zelle als ein 2D-Lauf, wegen der vertikalen Dimension und einem Zeitschritt, dass die Layer Dicke begrenzt, so dass das 3D-Modell oft einen gröberen Rechennetz als das 2D-Modell erhält, zum Beispiel das zweitfeinste Rechennetz der Studie, wo das 2D-Modell das Beste verwendet. aXqua baut dann dieses Rechennetz in <code class="docutils literal notranslate"><span class="pre">axqua-case/simulation-3d/</span></code> auf und interpoliert das stetige 2D-Ergebnis von Fall darauf, von dem aus die 3D-Läufe beginnen; der Build, die Läufe und das Studium des 3D-Modells verwenden es alle. Die Box <em>Vertical convergence</em> des gleichen Unterregisterkarte (<code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">submit</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--kind</span> <span class="pre">vertical-convergence</span></code>) untersucht die Anzahl der vertikalen Ebenen auf diesem Rechennetz. Es benötigt das stetige 2D-Ergebnis, von dessen mittlerer benetzter Tiefe es das Layer maß und führt das nicht-hydrostatische 3D-Modell mit drei oder vier verschiedenen Anzahlen von Ebenen aus, jeweils von einer einheitlichen Tiefe, bis der Flussabschnitt zum stetigen Fluss abgelassen hat. Der 3D-Fluss wird in der Nähe von Balken und nassen Kanten nicht vollständig stabil, daher vergleicht aXqua den Mittelwert über die zweite Hälfte jedes Laufs und meldet, wie stark die Werte an den Punkten zeitlich schwanken. Ein Wechsel zwischen zwei Zahlen von Ebenen, der nicht größer als diese Fluktuation ist, kann nicht durch mehr Ebenen ausgeglichen werden. TELEMAC-3D berechnet die Bettreibung aus der Geschwindigkeit in der niedrigsten Layer, so dass jede Verfeinerung auch die Bettreibung ändert, und Layer dünner als die Rauheit Höhe <span class="math notranslate nohighlight">\(k_s\)</span> liegen innerhalb der Rauheit. Die Studie schreibt in <code class="docutils literal notranslate"><span class="pre">axqua-case/postprocessing/vertical-convergence/</span></code>, mit der gleichen Arbeitsmappe, Figur und Textbericht wie die horizontale Studie. Es ist teuer: Der Zeitschritt schrumpft mit der Layer Dicke, und auf einem 0,9 m tiefen Flussabschnitt mit 47.000 Knoten dauerte der Lauf mit sieben Ebenen 9 Stunden auf 16 Kernen.</p>
+<p><strong>Vertical Konvergenz with TELEMAC-3D.</strong> Ein 3D-Modell verwendet das horizontale Rechennetz des 2D-Modells, es sei denn, der Fall setzt <code class="docutils literal notranslate"><span class="pre">mesh.size_scale_3d</span></code> (<em>Factor on all edge lengths in 3D</em> auf der Seite <em>Mesh configuration</em> der Falleinstellungen). Ein 3D-Lauf kostet viel mehr pro horizontaler Zelle als ein 2D-Laufwerk, wegen der vertikalen Dimension und eines Zeitschritts, dass die Layer Dickengrenzen, so erhält das 3D-Modell oft ein gröberes Rechennetz als das 2D-Modell, zum Beispiel das zweitletzte Rechennetz der obigen Studie, wo das 2D-Modell das Feinste verwendet. aXqua baut dann dieses Rechennetz in <code class="docutils literal notranslate"><span class="pre">axqua-case/simulation-3d/</span></code> und interpoliert das stetige 2D-Ergebnis des Falls, von dem die 3D abläuft; der Aufbau, die Abläufe und die Studie des 3D-Modells verwenden es. Das Feld <em>Vertical convergence</em> der gleichen Unterregisterkarte (<code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">submit</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--kind</span> <span class="pre">vertical-convergence</span></code>) untersucht die Anzahl der vertikalen Ebenen auf diesem Rechennetz. Es braucht das stetige 2D-Ergebnis, von dessen mittlerer benetzter Tiefe es die Schicht größen, und führt das nicht-hydrostatische 3D-Modell mit drei oder vier verschiedenen Ebenen, jeweils von einer gleichmäßigen Tiefe bis zum Abfließen des Flussabschnitts in den stetigen Fluss. Der 3D-Fluss wird nicht vollständig in der Nähe von Balken und nassen Kanten, so aXqua vergleicht den Mittelwert über die zweite Hälfte jedes Laufs und berichtet, wie viel die Werte an den Punkten zeitlich schwanken. Eine Veränderung zwischen zwei Ebenen, die nicht größer als diese Schwankungen sind, kann nicht durch mehr Ebenen ausgeglichen werden. TELEMAC-3D berechnet die Bettreibung aus der Geschwindigkeit in der niedrigsten Layer, so dass jede Verfeinerung auch die Bettreibung ändert, und Layer dünner als die Rauheit Höhe <span class="math notranslate nohighlight">\(k_s\)</span> liegt in der Rauheit. Die Studie schreibt in <code class="docutils literal notranslate"><span class="pre">axqua-case/postprocessing/vertical-convergence/</span></code>, mit dem gleichen Arbeitsbuch, Abbildung und Textbericht wie die horizontale Studie. Es ist teuer: der Zeitschritt schrumpft mit der Layerdicke, und auf einem 0,9 m tiefen Flussabschnitt mit 47.000 Knoten dauerte der Lauf mit sieben Ebenen 9 Stunden auf 16 Kernen.</p>
 <p>Die Studie kann unterbrochen werden. Beim erneuten Start werden die bereits abgeschlossenen Rechennetze wiederverwendet. Dies gilt nur für ein Rechennetz, das mit den gleichen Inputs wie jetzt der Fall betrieben wurde, wie der Abfluss, das Gelände und die Rauheit, oder der Regen und der Boden eines Einzugs. Die anderen Rechennetze werden wieder ausgeführt, und die Lognamen die Eingänge, die sich geändert haben. Eine Studie von vor aXqua 1.9.0 hat ihre Inputs nicht aufgezeichnet. Seine Rechennetze werden mit einer Warnung wiederverwendet: Wenn sich eine Eingabe seitdem geändert hat, löschen Sie die Ordner dieser Rechennetze. Wenn ein verfeinertes Rechennetz nicht erstellt werden kann oder seine Simulation ausfällt, endet die Studie und meldet die abgeschlossenen Rechennetze. Dies markiert die praktische Grenze der Verfeinerung für den Fall. Wenn dies mit dem Rechennetz geschieht, das gröber ist als das des Falles, geht die Studie ohne sie weiter. Der Bericht nennt jedes Rechennetz, das ausgelassen wurde und der Grund, und es braucht mindestens drei abgeschlossene Rechennetze.</p>
 </section>
 <section id="study-report">
 <span id="mesh-study-report"></span><h2>Studienbericht<a class="headerlink" href="#study-report" title="Link to this heading"></a></h2>
-<p>Die Studie schreibt ihre Ergebnisse in den Ordner <code class="docutils literal notranslate"><span class="pre">axqua-case/postprocessing/mesh-convergence/</span></code>. Die zentrale Datei ist die Arbeitsmappe <code class="docutils literal notranslate"><span class="pre">mesh-convergence.xlsx</span></code>, und <code class="docutils literal notranslate"><span class="pre">mesh-convergence.txt</span></code> enthält den gleichen Bericht wie Text. Das Blatt <em>values at the points</em> der Arbeitsmappe listet die Wassertiefe und die Fließgeschwindigkeit an jedem Messpunkt in jedem Rechennetz auf, und die Zahl <code class="docutils literal notranslate"><span class="pre">mesh-convergence.png</span></code> zeichnet sie: den Wert an jedem Punkt, den Mittelwert über alle Punkte gegen die Zellgröße und den Wechsel von einem Rechennetz zum nächsten gegen die Toleranz. Der Mittelwert kann sich wenig ändern, während sich einzelne Punkte stark ändern, also schauen Sie sich beide an. Das Skript <code class="docutils literal notranslate"><span class="pre">mesh_convergence_study.py</span></code> eines Fallordners führt die gleiche Studie aus und schreibt stattdessen in <code class="docutils literal notranslate"><span class="pre">axqua-case/mesh-convergence/</span></code>. Die Datei <code class="docutils literal notranslate"><span class="pre">README.md</span></code> im gleichen Ordner erklärt alle anderen Dateien.</p>
+<p>Die Studie schreibt ihre Ergebnisse in den Ordner <code class="docutils literal notranslate"><span class="pre">axqua-case/postprocessing/mesh-convergence/</span></code>. Die zentrale Datei ist das Arbeitsbuch <code class="docutils literal notranslate"><span class="pre">mesh-convergence.xlsx</span></code>, und <code class="docutils literal notranslate"><span class="pre">mesh-convergence.txt</span></code> enthält den gleichen Bericht wie Text. Das Blatt <em>values at the points</em> des Arbeitsbuchs listet die Wassertiefe und die Fließgeschwindigkeit an jedem Messpunkt auf jedem Rechennetz auf, und die Abbildung <code class="docutils literal notranslate"><span class="pre">mesh-convergence.png</span></code> zeichnet sie aus: der Wert an jedem Punkt, der Mittelwert an allen Punkten gegen die Zellgröße und der Wechsel von einem Rechennetz zum nächsten gegen die Toleranz. Der Mittelwert kann wenig ändern, während einzelne Punkte viel ändern, also betrachten Sie beide. Das Skript <code class="docutils literal notranslate"><span class="pre">mesh_convergence_study.py</span></code> eines Fall-Ordners führt die gleiche Studie durch und schreibt stattdessen an <code class="docutils literal notranslate"><span class="pre">axqua-case/mesh-convergence/</span></code>. Die Datei <code class="docutils literal notranslate"><span class="pre">README.md</span></code> im gleichen Ordner erklärt alle anderen Dateien.</p>
 <p>Die Arbeitsmappe listet für jedes Rechennetz die Anzahl der Zellen, die Rechenzeit und die folgenden Größen auf:</p>
 <ul class="simple">
 <li><p>die <strong>relative Veränderung</strong> von Wassertiefe und Fließgeschwindigkeit im Vergleich zum nächstgröberen Rechennetz;</p></li>
 <li><p>den <strong>grid convergence index</strong> (GCI) der drei feinsten Rechennetze. Der GCI schätzt in Prozent, wie weit das Ergebnis eines Rechennetzes vom Ergebnis eines unendlich feinen Rechennetzes entfernt ist. Es ist das Maß für die Unsicherheit, die aus dem Rechennetz stammt;</p></li>
 <li><p>die oben beschriebenen Prüfungen des Turbulenzmodells und der unteren Grenze der Zellgröße.</p></li>
 </ul>
-<p>Die Studie wird bestanden, wenn der GCI der feinsten Rechennetze unter der Toleranz liegt. Die Standardtoleranz von 5 % entspricht der üblichen technischen Genauigkeit (Celik et al. 2008). Der GCI ist nur dann sinnvoll, wenn sich die Ergebnisse regelmäßig mit Verfeinerung einem Limit nähern. aXqua überprüft diese Bedingung. Wenn es nicht erfüllt ist, wird stattdessen die relative Veränderung zwischen den beiden feinsten Rechennetzen als Kriterium verwendet, und das sagt der Bericht.</p>
+<p>Die Studie wird weitergegeben, wenn die GCI des feinsten Rechennetzes unter der Toleranz liegt. Die Standardtoleranz von 5 % entspricht der gängigen technischen Genauigkeit (Celik et al. 2008). Die GCI ist nur dann sinnvoll, wenn die Ergebnisse regelmäßig mit Raffinesse an eine Grenze herankommen. aXqua überprüft diese Bedingung. Wenn sie nicht erfüllt ist, wird die relative Veränderung zwischen den beiden feinsten Rechennetzen stattdessen als Kriterium verwendet, und der Bericht sagt das.</p>
 <p><strong>Empfohlene Zellgröße.</strong> Der Bericht empfiehlt das gröbste Rechennetz, dessen Ergebnisse innerhalb der Toleranz liegen, und gibt an, wie viel schneller dieses Rechennetz ist als das feinste. Um es zu übernehmen, setzen Sie <code class="docutils literal notranslate"><span class="pre">mesh.size_scale</span></code> im Falldatei auf das Verhältnis der empfohlenen und der Basislinie Kantenlänge, die die Kantenlängen aller Rechennetz-Zonen skaliert, und wiederholen Sie Preprocessing.</p>
-<p><strong>Interpretation.</strong> Ziel der Studie ist es nicht, ein Rechennetz zu finden, an dem sich die Ergebnisse nicht mehr ändern. Eine solche Rechennetz-Unabhängigkeit ist für ein Modell eines natürlichen Wasserkörpers praktisch nicht erreichbar. Jede Verfeinerung löst mehr Details des Geländes auf, verschiebt den Rand des Wassers und verändert die Bedingungen, unter denen das Turbulenzmodell gültig ist, so dass sich die Ergebnisse leicht ändern. Ziel ist es, ein Rechennetz auszuwählen, dessen verbleibende Unsicherheit im Vergleich zur Unsicherheit der Feldmessungen bekannt und gering ist, zu einer Rechenzeit, die die anschließende Kalibrierung mit ihren vielen Simulationen leisten kann.</p>
+<p><strong>Interpretation.</strong> Ziel der Studie ist es nicht, ein Rechennetz zu finden, auf dem sich die Ergebnisse nicht mehr ändern. Eine solche Rechennetzunabhängigkeit ist für ein Modell eines natürlichen Wasserkörpers praktisch nicht erreichbar. Jede Verfeinerung löst mehr Detail des Geländes, verschiebt den Rand des Wassers und verändert die Bedingungen, unter denen das Turbulenzmodell gültig ist, so dass sich die Ergebnisse leicht ändern. Ziel ist es, ein Rechennetz auszuwählen, dessen verbleibende Unsicherheit im Vergleich zur Ungewissheit der Feldmessungen bekannt und klein ist, zu einem Rechenzeitpunkt, dass sich die nachfolgende Kalibrierung mit seinen vielen Simulationen leisten kann.</p>
 <p>Behalten Sie das ausgewählte Rechennetz für alle folgenden Schritte. Die Kalibrierung kompensiert einen Teil des Rechennetzfehlers durch die kalibrierten Parameter. Parameter, die auf einem Rechennetz kalibriert wurden, sind daher auf einem anderen nicht gültig.</p>
 <section id="reference">
 <h3>Referenznummer<a class="headerlink" href="#reference" title="Link to this heading"></a></h3>

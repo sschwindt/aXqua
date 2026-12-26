@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/usage/index.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=c4cb232b"></script>
+      <script src="../_static/documentation_options.js?v=1d24b1d9"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -117,6 +117,7 @@
 <li class="toctree-l3"><a class="reference internal" href="case-setup.html#hydraulic-simulation">Hydraulic simulation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="case-setup.html#hydrology">Hydrology</a></li>
 <li class="toctree-l3"><a class="reference internal" href="case-setup.html#morphodynamic-simulation">Morphodynamic simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="case-setup.html#ecohydraulics">Ecohydraulics</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="preprocessing.html">Preprocessing</a><ul>
@@ -165,6 +166,15 @@
 <li class="toctree-l3"><a class="reference internal" href="calibration-validation.html#bayesian-calibration-validation-setup">Bayesian calibration &amp; validation setup</a></li>
 <li class="toctree-l3"><a class="reference internal" href="calibration-validation.html#run-hydrobayescal">Run HydroBayesCal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="calibration-validation.html#quality-analysis">Quality analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="ecohydraulics.html">Ecohydraulics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#series-of-discharges">Series of discharges</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#stranding">Stranding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#passage">Passage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#restoration-measures">Restoration measures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#files">Files</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="postprocessing.html">Postprocessing</a><ul>
@@ -236,6 +246,14 @@
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#a-river-through-the-catchment">A river through the catchment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Several storms, wind and evaporation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Design storms and other land use</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/ecohydraulics.html">V. Ecohydraulics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-model-and-its-discharges">The model and its discharges</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#habitat-of-fish">Habitat of fish</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#stranding-during-hydropeaking">Stranding during hydropeaking</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#the-way-upstream">The way upstream</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/ecohydraulics.html#restoration-measures">Restoration measures</a></li>
 </ul>
 </li>
 </ul>
@@ -454,6 +472,7 @@
 <li><p><a class="reference internal" href="morphodynamic-simulations.html"><span class="doc">Morphodynamic simulations</span></a> adds sediment transport and riverbed change.</p></li>
 <li><p><a class="reference internal" href="hydrology-simulations.html"><span class="doc">Hydrology</span></a> computes the runoff of rain over a catchment or a field, with infiltration, wind and evaporation. It can be read on its own and takes up what a hydrology case needs from the preceding subsections.</p></li>
 <li><p><a class="reference internal" href="calibration-validation.html"><span class="doc">Calibration &amp; validation</span></a> adjusts uncertain parameters to field measurements and quantifies the remaining uncertainty.</p></li>
+<li><p><a class="reference internal" href="ecohydraulics.html"><span class="doc">Ecohydraulics</span></a> evaluates habitat, stranding and the way upstream for fish, and compares restoration measures.</p></li>
 <li><p><a class="reference internal" href="postprocessing.html"><span class="doc">Postprocessing</span></a> turns the results into maps and figures.</p></li>
 <li><p><a class="reference internal" href="batch-processing.html"><span class="doc">Batch-processing (visual automation)</span></a> runs several of these steps in sequence without supervision.</p></li>
 </ol>
@@ -470,6 +489,7 @@
 <li class="toctree-l2"><a class="reference internal" href="case-setup.html#hydraulic-simulation">Hydraulic simulation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="case-setup.html#hydrology">Hydrology</a></li>
 <li class="toctree-l2"><a class="reference internal" href="case-setup.html#morphodynamic-simulation">Morphodynamic simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="case-setup.html#ecohydraulics">Ecohydraulics</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="preprocessing.html">Preprocessing</a><ul>
@@ -518,6 +538,15 @@
 <li class="toctree-l2"><a class="reference internal" href="calibration-validation.html#bayesian-calibration-validation-setup">Bayesian calibration &amp; validation setup</a></li>
 <li class="toctree-l2"><a class="reference internal" href="calibration-validation.html#run-hydrobayescal">Run HydroBayesCal</a></li>
 <li class="toctree-l2"><a class="reference internal" href="calibration-validation.html#quality-analysis">Quality analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="ecohydraulics.html">Ecohydraulics</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="ecohydraulics.html#series-of-discharges">Series of discharges</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ecohydraulics.html#stranding">Stranding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ecohydraulics.html#passage">Passage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ecohydraulics.html#restoration-measures">Restoration measures</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ecohydraulics.html#files">Files</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="postprocessing.html">Postprocessing</a><ul>

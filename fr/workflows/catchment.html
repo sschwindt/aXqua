@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IV. Simulations agro-hydrologiques et de captage &mdash; aXqua</title>
+  <title>IV. Simulations agro-hydrologiques et de bassins versants &mdash; aXqua</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/workflows/catchment.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=4c47cf29"></script>
+      <script src="../_static/documentation_options.js?v=95a85ddb"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -33,8 +33,8 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Recherche" href="../search.html" />
-    <link rel="next" title="Automatisation &amp; Terminal Utilisation" href="../automation/index.html" />
-    <link rel="prev" title="III. Simulations de réservoir et de lac" href="reservoir.html" /> 
+    <link rel="next" title="V. Écohydraulique" href="ecohydraulics.html" />
+    <link rel="prev" title="III. Simulations de réservoirs et de lacs" href="reservoir.html" /> 
 <!-- axqua-i18n --><link rel="alternate" hreflang="en" href="https://axqua.eu/workflows/catchment.html"><link rel="alternate" hreflang="de" href="https://axqua.eu/de/workflows/catchment.html"><link rel="alternate" hreflang="fr" href="https://axqua.eu/fr/workflows/catchment.html"><link rel="alternate" hreflang="x-default" href="https://axqua.eu/workflows/catchment.html"><link rel="stylesheet" href="../../_i18n/lang.css"><script src="../../_i18n/lang.js" data-lang="fr" data-root="../../" data-page="workflows/catchment.html"></script></head>
 
 <body class="wy-body-for-nav"><details class="axqua-lang"><summary title="Language / Sprache / Langue" aria-label="Language / Sprache / Langue"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/></svg><span>FR</span></summary><ul role="menu"><li><a href="../../workflows/catchment.html" hreflang="en" lang="en" data-axqua-lang="en">English</a></li><li><a href="../../de/workflows/catchment.html" hreflang="de" lang="de" data-axqua-lang="de">Deutsch</a></li><li><strong aria-current="true" lang="fr">Français</strong></li></ul></details> 
@@ -119,6 +119,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydraulic-simulation">Simulation hydraulique</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydrology">Hydrologie</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#morphodynamic-simulation">Simulation morphodynamique</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#ecohydraulics">Écohydraulique</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/preprocessing.html">Prétraitement</a><ul>
@@ -169,6 +170,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#quality-analysis">Analyse de la qualité</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/ecohydraulics.html">Écohydraulique</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#series-of-discharges">Série de débits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#habitat">Habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#stranding">Échouage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#passage">Franchissement</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#restoration-measures">Mesures de restauration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/ecohydraulics.html#files">Fichiers</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../usage/postprocessing.html">Post-traitement</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#qgis-map-generation">Génération de cartes QGIS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#paraview">ParaView</a></li>
@@ -207,24 +217,24 @@
 </li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Modèles de flux de travail</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="river.html">I. Simulations fluviales</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="river.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="river.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="river.html#steady-hydraulics">Hydraulique stationnaire</a></li>
-<li class="toctree-l3"><a class="reference internal" href="river.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="river.html#unsteady-hydraulics-and-floods">Hydraulique instable et crues</a></li>
 <li class="toctree-l3"><a class="reference internal" href="river.html#water-temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="river.html#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="structures.html">II. Simulations fluviales avec des ouvrages hydrauliques</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="structures.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="structures.html#the-flow-of-the-reach-with-telemac">Le flux du tronçon avec TELEMAC</a></li>
 <li class="toctree-l3"><a class="reference internal" href="structures.html#the-flow-at-the-structure-with-openfoam">Le débit à la structure avec OpenFOAM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et crues</a></li>
 <li class="toctree-l3"><a class="reference internal" href="structures.html#water-temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="structures.html#fine-sediment">Sédiments fins</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="reservoir.html">III. Simulations de réservoir et de lac</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="reservoir.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reservoir.html">III. Simulations de réservoirs et de lacs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="reservoir.html#steady-flow-through-the-lake">Courroie à travers le lac</a></li>
 <li class="toctree-l3"><a class="reference internal" href="reservoir.html#floods-through-the-reservoir">Inondations dans le réservoir</a></li>
 <li class="toctree-l3"><a class="reference internal" href="reservoir.html#layers-of-different-temperature">Couches de température différente</a></li>
@@ -232,12 +242,20 @@
 <li class="toctree-l3"><a class="reference internal" href="reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Le débit à une prise ou un déversoir avec OpenFOAM</a></li>
 </ul>
 </li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">IV. Simulations agro-hydrologiques et de captage</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la tempête mesurée</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">IV. Simulations agro-hydrologiques et de bassins versants</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#from-the-map-to-the-survey">De la carte à la campagne de mesure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la pluie mesurée</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#a-river-through-the-catchment">Une rivière à travers le bassin versant</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#several-storms-wind-and-evaporation">Plusieurs tempêtes, vent et évaporation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#design-storms-and-other-land-use">Concevoir des tempêtes et autres utilisations des terres</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#several-storms-wind-and-evaporation">Plusieurs pluies, vent et évaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#design-storms-and-other-land-use">Concevoir des pluies et autres utilisations des terres</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="ecohydraulics.html">V. Écohydraulique</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#the-model-and-its-discharges">Le modèle et ses débits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#habitat-of-fish">Habitat des poissons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#stranding-during-hydropeaking">Échouage pendant les éclusées</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#the-way-upstream">Le chemin vers l’amont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecohydraulics.html#restoration-measures">Mesures de restauration</a></li>
 </ul>
 </li>
 </ul>
@@ -250,7 +268,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#scripts-in-the-case-folder">Scripts dans le dossier cas</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (sans tête)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (sans fenêtre)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#jobs">Tâches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#monitor-and-control-jobs">Surveiller et contrôler les tâches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#sequences-of-jobs">Séquences des tâches</a></li>
@@ -423,7 +441,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="index.html">Modèles de flux de travail</a></li>
-      <li class="breadcrumb-item active">IV. Simulations agro-hydrologiques et de captage</li>
+      <li class="breadcrumb-item active">IV. Simulations agro-hydrologiques et de bassins versants</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/workflows/catchment.rst.txt" rel="nofollow"> Afficher la source de la page</a>
       </li>
@@ -434,14 +452,14 @@
            <div itemprop="articleBody"><div class="axqua-mt-note" role="note"><button type="button" aria-label="Fermer la remarque" title="Fermer la remarque">&times;</button>Cette page a été traduite automatiquement de l’anglais et peut contenir des erreurs. <a href="../../workflows/catchment.html" hreflang="en" lang="en" data-axqua-lang="en">Original en anglais</a></div>
              
   <section id="iv-agro-hydrologic-and-catchment-simulations">
-<span id="help-workflow-catchment"></span><h1>IV. Simulations agro-hydrologiques et de captage<a class="headerlink" href="#iv-agro-hydrologic-and-catchment-simulations" title="Lien vers cette rubrique"></a></h1>
-<p>Ce flux de travail conduit à un modèle de champ ou de bassin sous une tempête. TELEMAC-2D calcule la quantité de pluie infiltrée, la façon dont le reste s’écoule, et avec GAIA, la quantité de sol qu’il transporte. Un premier modèle brut montre où les mesures valent leur peine, car personne ne peut mesurer le sol de plusieurs kilomètres carrés.</p>
+<span id="help-workflow-catchment"></span><h1>IV. Simulations agro-hydrologiques et de bassins versants<a class="headerlink" href="#iv-agro-hydrologic-and-catchment-simulations" title="Lien vers cette rubrique"></a></h1>
+<p>Ce flux de travail conduit à un modèle de champ ou de bassin sous une pluie. TELEMAC-2D calcule la quantité de pluie infiltrée, la façon dont le reste s’écoule, et avec GAIA, la quantité de sol qu’il transporte. Un premier modèle brut montre où les mesures valent leur peine, car personne ne peut mesurer le sol de plusieurs kilomètres carrés.</p>
 <div class="info admonition">
-<p class="admonition-title">Quand utiliser ce workflow</p>
-<p>Le flux de travail s’adapte aux zones dont le ruissellement provient de la pluie qui leur tombe : un champ, une pente, un petit bassin versant. Il simule des tempêtes simples, avec infiltration après Green et Ampt. Il ne simule pas les eaux souterraines, l’écoulement dans le sol ou la neige, de sorte qu’il ne convient pas au bilan hydrique d’une saison. Pour une rivière dont le débit est connu, utilisez le flux de travail I (<a class="reference internal" href="river.html"><span class="doc">I. Simulations fluviales</span></a>).</p>
+<p class="admonition-title">Quand utiliser ce flux de travail</p>
+<p>Le flux de travail s’adapte aux zones dont le ruissellement provient de la pluie qui leur tombe : un champ, une pente, un petit bassin versant. Il simule des pluies simples, avec infiltration après Green et Ampt. Il ne simule pas les eaux souterraines, l’écoulement dans le sol ou la neige, de sorte qu’il ne convient pas au bilan hydrique d’une saison. Pour une rivière dont le débit est connu, utilisez le flux de travail I (<a class="reference internal" href="river.html"><span class="doc">I. Simulations fluviales</span></a>).</p>
 </div>
-<p><strong>Que peut-on attendre du modèle.</strong> Le volume de ruissellement provient de la pluie, de la conductivité hydraulique du sol et de sa teneur en eau avant la tempête. Le temps du pic suit de la rugosité et du terrain. Tous peuvent être mesurés ou limités avec un effort raisonnable. La masse érodée dépend en outre de la contrainte critique de cisaillement du sol, qui diffère par ordre de grandeur entre les sols et n’est dépassée que dans quelques voies d’écoulement. Par conséquent, faites confiance au ruissellement d’un modèle non étalonné plus que ses sédiments, et aux endroits où il érode plus que la masse.</p>
-<p><strong>Étapes que les mesures remplacent.</strong> Lorsque le sol, la pluie et le ruissellement d’une tempête ont déjà été mesurés, cochez <em>Measurements are available already</em> dans la fenêtre <em>Workflow</em>. Les estimations du sol et de la pluie, la simulation rugueuse et le relevé ne sont donc pas nécessaires. Les couches et la couverture terrestre restent, car chaque modèle de la zone est basé sur eux. Pour une zone où rien n’a été mesuré et rien ne peut être, cochez <em>Nothing can be measured</em>. Les résultats sont alors des estimations et doivent être déclarés comme tels.</p>
+<p><strong>Que peut-on attendre du modèle.</strong> Le volume de ruissellement provient de la pluie, de la conductivité hydraulique du sol et de sa teneur en eau avant la pluie. Le temps du pic suit de la rugosité et du terrain. Tous peuvent être mesurés ou limités avec un effort raisonnable. La masse érodée dépend en outre de la contrainte critique de cisaillement du sol, qui diffère par ordre de grandeur entre les sols et n’est dépassée que dans quelques voies d’écoulement. Par conséquent, faites confiance au ruissellement d’un modèle non étalonné plus que ses sédiments, et aux endroits où il érode plus que la masse.</p>
+<p><strong>Étapes que les mesures remplacent.</strong> Lorsque le sol, la pluie et le ruissellement d’une pluie ont déjà été mesurés, cochez <em>Measurements are available already</em> dans la fenêtre <em>Workflow</em>. Les estimations du sol et de la pluie, la simulation rugueuse et le relevé ne sont donc pas nécessaires. Les couches et la couverture terrestre restent, car chaque modèle de la zone est basé sur eux. Pour une zone où rien n’a été mesuré et rien ne peut être, cochez <em>Nothing can be measured</em>. Les résultats sont alors des estimations et doivent être déclarés comme tels.</p>
 <figure class="align-default" id="id1">
 <img alt="La fenêtre Flux de travail pour un champ avec l'étape qui fixe la rugosité de la couverture terrestre" src="../_images/gui-workflow-catchment.png" />
 <figcaption>
@@ -449,8 +467,8 @@
 </figcaption>
 </figure>
 <section id="from-the-map-to-the-survey">
-<h2>De la carte à l’enquête<a class="headerlink" href="#from-the-map-to-the-survey" title="Lien vers cette rubrique"></a></h2>
-<p>Un modèle brut avec des valeurs estimées suffit pour planifier l’enquête. Il montre où le ruissellement recueille et à travers quels tronçons du contour il laisse.</p>
+<h2>De la carte à la campagne de mesure<a class="headerlink" href="#from-the-map-to-the-survey" title="Lien vers cette rubrique"></a></h2>
+<p>Un modèle brut avec des valeurs estimées suffit pour planifier la campagne de mesure. Il montre où le ruissellement recueille et à travers quels tronçons du contour il laisse.</p>
 <section id="draw-the-geodata-layers">
 <span id="workflow-catchment-geodata"></span><h3>Dessiner les données géographiques couches<a class="headerlink" href="#draw-the-geodata-layers" title="Lien vers cette rubrique"></a></h3>
 <p>Le modèle a besoin d’un modèle de terrain, des contours du bassin versant et des lignes de sortie de l’eau (<a class="reference internal" href="../usage/case-setup.html#case-geodata"><span class="std std-ref">Géodonnées</span></a>). Cochez <em>Hydrology mode</em> sur la page <em>Mesh configuration</em> des paramètres cas (<a class="reference internal" href="../usage/case-setup.html#case-mesh"><span class="std std-ref">Maillage configuration</span></a>). Trois choses décident si le résultat est juste :</p>
@@ -471,21 +489,21 @@
 </section>
 <section id="estimate-the-soil">
 <span id="workflow-catchment-soil"></span><h3>Estimation du sol<a class="headerlink" href="#estimate-the-soil" title="Lien vers cette rubrique"></a></h3>
-<p>Le sol décide de la quantité de pluie qui s’écoule. Avant l’enquête, une classe de texture pour l’ensemble du bassin versant est suffisante, ou les textures de la carte globale SoilGrids, toutes deux sur l’onglet <em>Soil</em> de la <em>Data wizard…</em> (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-data-setup"><span class="std std-ref">Configuration des données</span></a>). Saisissez une estimation du contenu en eau avant la tempête sur l’onglet <em>Initial moisture</em>. Ces valeurs ne doivent produire qu’un ruissellement plausible, car l’enquête les remplace.</p>
+<p>Le sol décide de la quantité de pluie qui s’écoule. Avant la campagne de mesure, une classe de texture pour l’ensemble du bassin versant est suffisante, ou les textures de la carte globale SoilGrids, toutes deux sur l’onglet <em>Soil</em> de la <em>Data wizard…</em> (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-data-setup"><span class="std std-ref">Configuration des données</span></a>). Saisissez une estimation du contenu en eau avant la pluie sur l’onglet <em>Initial moisture</em>. Ces valeurs ne doivent produire qu’un ruissellement plausible, car la campagne de mesure les remplace.</p>
 </section>
 <section id="choose-a-rain-event">
 <span id="workflow-catchment-rain"></span><h3>Choisir un événement de pluie<a class="headerlink" href="#choose-a-rain-event" title="Lien vers cette rubrique"></a></h3>
-<p>Choisissez une tempête sur l’onglet <em>Rain</em> de la <em>Data wizard…</em>: une tempête de conception à partir de la table de l’agence météorologique nationale, un record de pluie station hydrométrique, ou une tempête passée à partir d’un téléchargement. Il doit produire le ruissellement, donc préférer une tempête courte et lourde à une tempête longue et faible. Les données de réanalyse sous-estiment considérablement les pluies courtes et abondantes.</p>
+<p>Choisissez une pluie sur l’onglet <em>Rain</em> de la <em>Data wizard…</em>: une pluie de conception à partir de la table de l’agence météorologique nationale, un record de pluie station hydrométrique, ou une pluie passée à partir d’un téléchargement. Il doit produire le ruissellement, donc préférer une pluie courte et lourde à une pluie longue et faible. Les données de réanalyse sous-estiment considérablement les pluies courtes et abondantes.</p>
 </section>
 <section id="build-the-model">
 <span id="workflow-catchment-build"></span><h3>Construire le modèle<a class="headerlink" href="#build-the-model" title="Lien vers cette rubrique"></a></h3>
 <p>Construisez le modèle sur l’onglet <em>Preprocessing</em> (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-preprocessing"><span class="std std-ref">Prétraitement</span></a>). Le check-up désigne les endroits où le terrain tombe à travers le contour. L’eau y quitterait le bassin en réalité, mais pas dans le modèle : déplacer le contour vers le fossé ou tracer une ligne de sortie.</p>
 </section>
 <section id="run-a-basic-simulation-of-the-storm">
-<span id="workflow-catchment-basic-run"></span><h3>Lancer une simulation de base de la tempête<a class="headerlink" href="#run-a-basic-simulation-of-the-storm" title="Lien vers cette rubrique"></a></h3>
+<span id="workflow-catchment-basic-run"></span><h3>Lancer une simulation de base de la pluie<a class="headerlink" href="#run-a-basic-simulation-of-the-storm" title="Lien vers cette rubrique"></a></h3>
 <p>Soumettre la case <em>Hydrology</em> (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-run"><span class="std std-ref">Exécution et résultats</span></a>). La marque d’eau élevée et la vitesse la plus élevée indiquent les voies d’écoulement, et la table <code class="docutils literal notranslate"><span class="pre">boundary-volumes.csv</span></code> indique quelle ligne d’écoulement prend la quantité de ruissellement. Les volumes eux-mêmes ne doivent pas encore être interprétés.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../_images/gui-map-runoff.png"><img alt="Carte d'un champ avec la hauteur d'eau pendant une tempête et trois lignes de sortie" src="../_images/gui-map-runoff.png" style="width: 80%;" />
+<a class="reference internal image-reference" href="../_images/gui-map-runoff.png"><img alt="Carte d'un champ avec la hauteur d'eau pendant une pluie et trois lignes de sortie" src="../_images/gui-map-runoff.png" style="width: 80%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">La hauteur d’eau sur le terrain de l’exemple cas <code class="docutils literal notranslate"><span class="pre">example-agrohydrology</span></code> quand le flux est le plus rapide, sur le relief du terrain. L’échelle de couleur se termine à 6 mm (bleu foncé) ; le sol avec moins de 1 mm d’eau est gris. Les lignes de sortie (orange) sont (1) le bord ouest, (2) le bord sud-est et (3) le bord nord. La majeure partie de l’eau s’accumule dans les sillons et les feuilles sur le bord nord.</span><a class="headerlink" href="#id2" title="Lien vers cette image"></a></p>
@@ -493,78 +511,78 @@
 </figure>
 </section>
 <section id="plan-the-survey">
-<span id="workflow-catchment-survey-plan"></span><h3>Planifier l’enquête<a class="headerlink" href="#plan-the-survey" title="Lien vers cette rubrique"></a></h3>
-<p>Sélectionnez <em>Soil, rain and runoff</em> dans le <a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">Planificateur d’enquête</span></a>. Il divise le bassin versant en parties avec le même sol et le même couvert terrestre et calcule pour chaque partie le nombre de mesures qui déterminent sa moyenne, au lieu de répartir des points sur toute la zone (<a class="reference internal" href="../usage/calibration-validation.html#survey-soil"><span class="std std-ref">sol, pluie et ruissellement d’un bassin versant</span></a>) :</p>
+<span id="workflow-catchment-survey-plan"></span><h3>Planifier la campagne de mesure<a class="headerlink" href="#plan-the-survey" title="Lien vers cette rubrique"></a></h3>
+<p>Sélectionnez <em>Soil, rain and runoff</em> dans le <a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">Planificateur de campagne de mesure</span></a>. Il divise le bassin versant en parties avec le même sol et le même couvert terrestre et calcule pour chaque partie le nombre de mesures qui déterminent sa moyenne, au lieu de répartir des points sur toute la zone (<a class="reference internal" href="../usage/calibration-validation.html#survey-soil"><span class="std std-ref">sol, pluie et ruissellement d’un bassin versant</span></a>) :</p>
 <ul class="simple">
-<li><p>lectures du <strong>humidité du sol</strong>, l’état du sol avant la tempête ;</p></li>
+<li><p>lectures du <strong>humidité du sol</strong>, l’état du sol avant la pluie ;</p></li>
 <li><p><strong>les carottes de sol</strong> pour la porosité, c’est-à-dire la compacité du sol et sa texture ;</p></li>
 <li><p><strong>essais d’infiltration</strong> pour la conductivité hydraulique, la moins certaine de toutes les valeurs ;</p></li>
 <li><p>a <strong>pluie station hydrométrique</strong>, et un <strong>station d’écoulement</strong> à chaque ligne de sortie qui prend une part considérable du ruissellement ;</p></li>
-<li><p>avec transport de sédiments, <strong>points de contrôle</strong> pour une comparaison du terrain avant et après une tempête.</p></li>
+<li><p>avec transport de sédiments, <strong>points de contrôle</strong> pour une comparaison du terrain avant et après une pluie.</p></li>
 </ul>
 <figure class="align-default" id="id3">
 <img alt="Carte d'un champ avec des tests d'infiltration, des carottes de sol, une pluie station hydrométrique et une station de ruissellement" src="../_images/example-survey-map-soil.png" />
 <figcaption>
-<p><span class="caption-text">La carte que le planificateur dessine pour le même champ : douze endroits pour l’humidité du sol (P), sept d’entre eux avec un test d’infiltration, une pluie station hydrométrique (R1), une station de ruissellement (Q1), et des points de contrôle pour une comparaison du terrain avant et après une tempête (K).</span><a class="headerlink" href="#id3" title="Lien vers cette image"></a></p>
+<p><span class="caption-text">La carte que le planificateur dessine pour le même champ : douze endroits pour l’humidité du sol (P), sept d’entre eux avec un test d’infiltration, une pluie station hydrométrique (R1), une station de ruissellement (Q1), et des points de contrôle pour une comparaison du terrain avant et après une pluie (K).</span><a class="headerlink" href="#id3" title="Lien vers cette image"></a></p>
 </figcaption>
 </figure>
 </section>
 <section id="run-the-survey">
-<span id="workflow-catchment-survey"></span><h3>Effectuer l’enquête<a class="headerlink" href="#run-the-survey" title="Lien vers cette rubrique"></a></h3>
-<p>Le sol est mesuré pendant un ou deux jours secs. Les tempêtes n’attendent pas un relevé, alors mettez en place la pluie station hydrométrique, les stations de ruissellement et les enregistreurs d’humidité avant la saison et laissez-les là. A calage a besoin d’une tempête mesurée, et une validation d’une seconde. Pour les sédiments, prélever des échantillons d’eau à la station de ruissellement plusieurs fois pendant la tempête, aussi pendant que le ruissellement augmente, quand il a souvent la plus forte concentration.</p>
+<span id="workflow-catchment-survey"></span><h3>Effectuer la campagne de mesure<a class="headerlink" href="#run-the-survey" title="Lien vers cette rubrique"></a></h3>
+<p>Le sol est mesuré pendant un ou deux jours secs. Les pluies n’attendent pas un relevé, alors mettez en place la pluie station hydrométrique, les stations de ruissellement et les enregistreurs d’humidité avant la saison et laissez-les là. A calage a besoin d’une pluie mesurée, et une validation d’une seconde. Pour les sédiments, prélever des échantillons d’eau à la station de ruissellement plusieurs fois pendant la pluie, aussi pendant que le ruissellement augmente, quand il a souvent la plus forte concentration.</p>
 </section>
 <section id="enter-the-measurements">
 <span id="workflow-catchment-measurements"></span><h3>Saisissez les mesures<a class="headerlink" href="#enter-the-measurements" title="Lien vers cette rubrique"></a></h3>
 <ul class="simple">
 <li><p><strong>Le sol :</strong> conductivité hydraulique, succion, porosité et teneur en eau par zone du sol dans la table du sol (tab <em>Soil</em> de la <em>Data wizard…</em>). Les colonnes <code class="docutils literal notranslate"><span class="pre">ks_min</span></code> et <code class="docutils literal notranslate"><span class="pre">ks_max</span></code> prennent la gamme que les tests d’infiltration laissent ouverte.</p></li>
-<li><p><strong>La pluie</strong> de la tempête mesurée et la teneur en eau avant elle (tabs <em>Rain</em> et <em>Initial moisture</em>).</p></li>
+<li><p><strong>La pluie</strong> de la pluie mesurée et la teneur en eau avant elle (tabs <em>Rain</em> et <em>Initial moisture</em>).</p></li>
 <li><p><strong>Le ruissellement et le sédiment :</strong> l’hydrographe ou le volume de ruissellement de chaque ligne d’écoulement mesurée, et le rendement des sédiments ou les concentrations des échantillons (tab <em>Measured runoff</em>, <a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-calibration"><span class="std std-ref">Calage sur le ruissellement mesuré</span></a>).</p></li>
 </ul>
 <p>Si le ruissellement n’a pas été mesuré, sautez cette étape dans la fenêtre <em>Workflow</em>. Le modèle a alors un sol mesuré, ce qui est beaucoup mieux qu’une estimation, mais rien à comparer avec son ruissellement.</p>
 </section>
 </section>
 <section id="runoff-and-sediment-of-the-measured-storm">
-<h2>Fuite et sédiments de la tempête mesurée<a class="headerlink" href="#runoff-and-sediment-of-the-measured-storm" title="Lien vers cette rubrique"></a></h2>
+<h2>Fuite et sédiments de la pluie mesurée<a class="headerlink" href="#runoff-and-sediment-of-the-measured-storm" title="Lien vers cette rubrique"></a></h2>
 <p>Avec le sol et la pluie mesurés, la simulation peut être comparée au ruissellement mesuré.</p>
 <section id="set-up-the-sediment-transport">
 <span id="workflow-catchment-sediment"></span><h3>Mettre en place le transport des sédiments<a class="headerlink" href="#set-up-the-sediment-transport" title="Lien vers cette rubrique"></a></h3>
 <p>Le <em>Sediment transport wizard…</em> sur le sous-tab <em>Hydrology</em> suggère les classes de grains et les formules pour le sol du cas (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-sediment"><span class="std std-ref">Transport des sédiments</span></a>). Lisez trois choses dans sa recommandation : les parts d’argile, de limon et de sable, la contrainte critique de cisaillement et l’épaisseur du sol qui peut s’éroder. La contrainte critique de cisaillement détermine si le sol s’érode du tout, et aucune classe de texture ne lui donne, de sorte que les premières masses sont une estimation jusqu’à ce qu’un rendement sédimentaire ait été mesuré. Les sols de différents types obtiennent leurs propres valeurs dans la table des sols (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-soil-sediment"><span class="std std-ref">zones de sol</span></a>).</p>
-<p>La simulation avec les sédiments prend plusieurs fois aussi longtemps que celle de l’eau seule. Si seulement l’eau est intéressante, éteindre le transport des sédiments dans l’assistant. Le ruissellement ne change guère, car une tempête déplace des millimètres de sol.</p>
+<p>La simulation avec les sédiments prend plusieurs fois aussi longtemps que celle de l’eau seule. Si seulement l’eau est intéressante, éteindre le transport des sédiments dans l’assistant. Le ruissellement ne change guère, car une pluie déplace des millimètres de sol.</p>
 </section>
 <section id="build-the-model-of-the-measured-storm">
-<span id="workflow-catchment-model"></span><h3>Construire le modèle de la tempête mesurée<a class="headerlink" href="#build-the-model-of-the-measured-storm" title="Lien vers cette rubrique"></a></h3>
+<span id="workflow-catchment-model"></span><h3>Construire le modèle de la pluie mesurée<a class="headerlink" href="#build-the-model-of-the-measured-storm" title="Lien vers cette rubrique"></a></h3>
 <p>Construisez de nouveau le modèle, afin qu’il ait le sol mesuré, la pluie mesurée et les sédiments. Le bilan indique les zones de sol sans valeurs, les lacunes dans la pluie et un sol qui ne correspond pas aux classes de grains.</p>
 </section>
 <section id="simulate-the-measured-storm">
-<span id="workflow-catchment-storm-run"></span><h3>Simuler la tempête mesurée<a class="headerlink" href="#simulate-the-measured-storm" title="Lien vers cette rubrique"></a></h3>
-<p>Envoyez à nouveau la boîte <em>Hydrology</em>. Le rapport compare la simulation au ruissellement mesuré (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-validation"><span class="std std-ref">validation avec une autre tempête</span></a> décrit ses chiffres). Lisez-le dans cet ordre :</p>
+<span id="workflow-catchment-storm-run"></span><h3>Simuler la pluie mesurée<a class="headerlink" href="#simulate-the-measured-storm" title="Lien vers cette rubrique"></a></h3>
+<p>Envoyez à nouveau la boîte <em>Hydrology</em>. Le rapport compare la simulation au ruissellement mesuré (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-validation"><span class="std std-ref">validation avec une autre pluie</span></a> décrit ses chiffres). Lisez-le dans cet ordre :</p>
 <ol class="arabic simple">
 <li><p><strong>Le bilan hydrique</strong> doit être fermé. Une erreur de plus de 1 % de points sur les impressions trop éloignées.</p></li>
-<li><p><strong>Le volume de ruissellement.</strong> Si elle est trop grande, le sol du modèle s’infiltre trop peu ou trop humide avant la tempête. Si elle est trop petite, vérifiez d’abord si la pluie station hydrométrique a manqué une partie de la tempête.</p></li>
+<li><p><strong>Le volume de ruissellement.</strong> Si elle est trop grande, le sol du modèle s’infiltre trop peu ou trop humide avant la pluie. Si elle est trop petite, vérifiez d’abord si la pluie station hydrométrique a manqué une partie de la pluie.</p></li>
 <li><p><strong>L’heure du pic.</strong> Un pic qui arrive trop tôt indique une rugosité trop basse.</p></li>
 <li><p><strong>Le sédiment</strong> dernier, parce que le ruissellement le déplace. Un mauvais ruissellement ne peut donner le bon sédiment.</p></li>
 </ol>
 </section>
 <section id="study-the-mesh-convergence">
 <span id="workflow-catchment-mesh-convergence"></span><h3>Etude de convergence en maillage<a class="headerlink" href="#study-the-mesh-convergence" title="Lien vers cette rubrique"></a></h3>
-<p>L’étude répète la tempête sur quatre maillages et compare le ruissellement, la plus haute hauteur d’eau et les sédiments (<a class="reference internal" href="../usage/mesh-convergence.html#mesh-study-catchment"><span class="std std-ref">un bassin hydrographique</span></a>). Sur le champ d’exemple, le ruissellement était le même sur tous les maillages, tandis que le rendement des sédiments différait par un facteur de deux sans tendance. Dans un tel cas, choisissez le maillage pour le ruissellement et signalez les sédiments comme une plage. Choisissez le maillage avant le calage, car les valeurs calibrées appartiennent au maillage sur lequel elles ont été calibrées.</p>
+<p>L’étude répète la pluie sur quatre maillages et compare le ruissellement, la plus haute hauteur d’eau et les sédiments (<a class="reference internal" href="../usage/mesh-convergence.html#mesh-study-catchment"><span class="std std-ref">un bassin hydrographique</span></a>). Sur le champ d’exemple, le ruissellement était le même sur tous les maillages, tandis que le rendement des sédiments différait par un facteur de deux sans tendance. Dans un tel cas, choisissez le maillage pour le ruissellement et signalez les sédiments comme une plage. Choisissez le maillage avant le calage, car les valeurs calibrées appartiennent au maillage sur lequel elles ont été calibrées.</p>
 </section>
 <section id="calibrate-the-model">
 <span id="workflow-catchment-calibration"></span><h3>Étalonner le modèle<a class="headerlink" href="#calibrate-the-model" title="Lien vers cette rubrique"></a></h3>
-<p>Cette étape est facultative et n’est utile qu’avec une tempête mesurée. Le calage bayésien ajuste la conductivité hydraulique et la rugosité au ruissellement mesuré et indique comment certaines valeurs sont (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-calibration"><span class="std std-ref">Calage sur le ruissellement mesuré</span></a>). Un hydrographe détermine au plus trois valeurs et un volume de ruissellement un seul, et aXqua refuse plus. Le rapport contient une table de sol et une table de rugosité avec les valeurs calibrées : sélectionnez-les dans les paramètres cas et construisez le modèle à nouveau.</p>
+<p>Cette étape est facultative et n’est utile qu’avec une pluie mesurée. Le calage bayésien ajuste la conductivité hydraulique et la rugosité au ruissellement mesuré et indique comment certaines valeurs sont (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-calibration"><span class="std std-ref">Calage sur le ruissellement mesuré</span></a>). Un hydrographe détermine au plus trois valeurs et un volume de ruissellement un seul, et aXqua refuse plus. Le rapport contient une table de sol et une table de rugosité avec les valeurs calibrées : sélectionnez-les dans les paramètres cas et construisez le modèle à nouveau.</p>
 </section>
 <section id="calibrate-the-sediment">
 <span id="workflow-catchment-sediment-calibration"></span><h3>Étalonner les sédiments<a class="headerlink" href="#calibrate-the-sediment" title="Lien vers cette rubrique"></a></h3>
-<p>Avec un rendement en sédiments mesuré, un second calage ajuste la contrainte critique de cisaillement du sol (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-calibration-sediment"><span class="std std-ref">Calage des sédiments</span></a>). Faites-le après le ruissellement et avec le ruissellement étalonné dans le cas.</p>
+<p>Avec un rendement en sédiments mesuré, un second calage ajuste la contrainte critique de cisaillement du sol (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-calibration-sediment"><span class="std std-ref">Calage des sédiments</span></a>). Faites-le après le ruissellement et avec le ruissellement calé dans le cas.</p>
 </section>
 <section id="validate-with-another-storm">
-<span id="workflow-catchment-validation"></span><h3>Valider avec une autre tempête<a class="headerlink" href="#validate-with-another-storm" title="Lien vers cette rubrique"></a></h3>
-<p>Une seconde tempête mesurée montre si les valeurs étalonnées sont maintenues (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-validation"><span class="std std-ref">validation avec une autre tempête</span></a>). Donnez-lui un nom dans la boîte <em>Validation with another storm</em> de l’onglet <em>Calibration &amp; validation</em>. aXqua écrit un second cas avec le sol calibré et la rugosité, dans lequel vous entrez dans la pluie, la teneur en eau et le ruissellement de cette tempête. Si le volume de la seconde tempête est mauvais alors que son pic arrive au bon moment, regardez la teneur en eau avant la tempête en premier. Sans un second orage, le modèle est étalonné mais non validé : dites-le quand vous rapportez ses résultats.</p>
+<span id="workflow-catchment-validation"></span><h3>Valider avec une autre pluie<a class="headerlink" href="#validate-with-another-storm" title="Lien vers cette rubrique"></a></h3>
+<p>Une seconde pluie mesurée montre si les valeurs calées sont maintenues (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-validation"><span class="std std-ref">validation avec une autre pluie</span></a>). Donnez-lui un nom dans la boîte <em>Validation with another storm</em> de l’onglet <em>Calibration &amp; validation</em>. aXqua écrit un second cas avec le sol calibré et la rugosité, dans lequel vous entrez dans la pluie, la teneur en eau et le ruissellement de cette pluie. Si le volume de la seconde pluie est mauvais alors que son pic arrive au bon moment, regardez la teneur en eau avant la pluie en premier. Sans un second orage, le modèle est calé mais non validé : dites-le quand vous rapportez ses résultats.</p>
 <figure class="align-default" id="id4">
-<a class="reference internal image-reference" href="../_images/gui-storm.png"><img alt="La boîte Validation avec une autre tempête avec la comparaison de la dernière course" src="../_images/gui-storm.png" style="width: 80%;" />
+<a class="reference internal image-reference" href="../_images/gui-storm.png"><img alt="La boîte Validation avec une autre pluie avec la comparaison de la dernière simulation" src="../_images/gui-storm.png" style="width: 80%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">La boîte <em>Validation with another storm</em> sur l’onglet <em>Calibration &amp; validation</em>. (1) Le nom de la tempête. (2) Le bouton qui écrit le cas de cette tempête. (3) La comparaison de la dernière course d’hydrologie avec le ruissellement mesuré, ici avant le calage d’un bassin hydrographique composé.</span><a class="headerlink" href="#id4" title="Lien vers cette image"></a></p>
+<p><span class="caption-text">La boîte <em>Validation with another storm</em> sur l’onglet <em>Calibration &amp; validation</em>. (1) Le nom de la pluie. (2) Le bouton qui écrit le cas de cette pluie. (3) La comparaison de la dernière simulation d’hydrologie avec le ruissellement mesuré, ici avant le calage d’un bassin hydrographique composé.</span><a class="headerlink" href="#id4" title="Lien vers cette image"></a></p>
 </figcaption>
 </figure>
 </section>
@@ -574,36 +592,36 @@
 <p>Cette partie appartient au workflow si vous sélectionnez le but <em>A river through the catchment</em>. La rivière a déjà un débit où elle entre dans le modèle, et la question est de savoir combien d’eau et de sédiments les pentes lui ajoutent.</p>
 <section id="draw-the-river-and-give-it-its-discharge">
 <span id="workflow-catchment-river-lines"></span><h3>Dessiner la rivière et lui donner son débit<a class="headerlink" href="#draw-the-river-and-give-it-its-discharge" title="Lien vers cette rubrique"></a></h3>
-<p>Dessinez une ligne d’entrée où la rivière entre dans le bassin versant et une ligne d” sortie où elle part, et donnez-leur leur débit et leur sortie sur l’onglet <em>River</em> de la <em>Data wizard…</em> (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-river"><span class="std std-ref">rivière à travers le bassin versant</span></a>). Donnez au lit de la rivière un sol sans infiltration, ou la rivière perd de l’eau en elle pendant toute la tempête.</p>
+<p>Dessinez une ligne d’entrée où la rivière entre dans le bassin versant et une ligne d” sortie où elle part, et donnez-leur leur débit et leur sortie sur l’onglet <em>River</em> de la <em>Data wizard…</em> (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-river"><span class="std std-ref">rivière à travers le bassin versant</span></a>). Donnez au lit de la rivière un sol sans infiltration, ou la rivière perd de l’eau en elle pendant toute la pluie.</p>
 </section>
 <section id="run-the-storm-with-the-river">
-<span id="workflow-catchment-river-run"></span><h3>Courez la tempête avec la rivière<a class="headerlink" href="#run-the-storm-with-the-river" title="Lien vers cette rubrique"></a></h3>
+<span id="workflow-catchment-river-run"></span><h3>Courez la pluie avec la rivière<a class="headerlink" href="#run-the-storm-with-the-river" title="Lien vers cette rubrique"></a></h3>
 <p>Construisez à nouveau le modèle et envoyez la boîte <em>Hydrology</em>. Dans <code class="docutils literal notranslate"><span class="pre">boundary-volumes.csv</span></code>, le volume qui passe par la ligne de sortie de la rivière moins le volume qui entre est ce que le bassin versant fournit.</p>
 </section>
 </section>
 <section id="several-storms-wind-and-evaporation">
-<h2>Plusieurs tempêtes, vent et évaporation<a class="headerlink" href="#several-storms-wind-and-evaporation" title="Lien vers cette rubrique"></a></h2>
+<h2>Plusieurs pluies, vent et évaporation<a class="headerlink" href="#several-storms-wind-and-evaporation" title="Lien vers cette rubrique"></a></h2>
 <p>Cette partie appartient au workflow si vous sélectionnez le but <em>Several storms, wind and evaporation</em>.</p>
 <section id="enter-the-weather">
 <span id="workflow-catchment-weather-data"></span><h3>Entrez le temps<a class="headerlink" href="#enter-the-weather" title="Lien vers cette rubrique"></a></h3>
-<p>Sélectionnez ou téléchargez les séries météorologiques sur l’onglet <em>Wind and sun</em> de la <em>Data wizard…</em> (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-weather"><span class="std std-ref">Vent et évaporation</span></a>). Choisissez là si le vent agit sur l’eau, et comment l’évaporation est calculée : avec l’équation de Penman et Monteith à partir du rayonnement, de la température, de l’humidité et du vent, ou à partir d’une série de valeurs mesurées. Pendant une tempête de quelques heures, l’évaporation est beaucoup plus petite que la pluie. C’est important là où l’eau se trouve dans les dépressions pendant un jour ou plus. Seule l’eau de surface s’évapore dans le modèle.</p>
+<p>Sélectionnez ou téléchargez les séries météorologiques sur l’onglet <em>Wind and sun</em> de la <em>Data wizard…</em> (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-weather"><span class="std std-ref">Vent et évaporation</span></a>). Choisissez là si le vent agit sur l’eau, et comment l’évaporation est calculée : avec l’équation de Penman et Monteith à partir du rayonnement, de la température, de l’humidité et du vent, ou à partir d’une série de valeurs mesurées. Pendant une pluie de quelques heures, l’évaporation est beaucoup plus petite que la pluie. C’est important là où l’eau se trouve dans les dépressions pendant un jour ou plus. Seule l’eau de surface s’évapore dans le modèle.</p>
 </section>
 <section id="simulate-several-storms">
-<span id="workflow-catchment-storm-series"></span><h3>Simuler plusieurs tempêtes<a class="headerlink" href="#simulate-several-storms" title="Lien vers cette rubrique"></a></h3>
-<p>Les tempêtes qui sont à quelques heures d’intervalle appartiennent à une seule série de pluies. Entrez-le sur l’onglet <em>Rain</em>, construisez à nouveau le modèle et envoyez la boîte <em>Hydrology</em>. Le sol ne sèche pas dans le modèle : l’eau qui s’est infiltrée reste là où elle est, donc la prochaine tempête rencontre un sol qui prend moins. Pendant quelques heures, c’est réaliste. Là où se trouvent les jours entre deux tempêtes, le sol s’écoule et sèche en réalité, et une série surestimerait le ruissellement de la seconde tempête. Simuler chaque tempête avec son propre contenu en eau, alors, dans un cas propre (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-validation"><span class="std std-ref">validation avec une autre tempête</span></a>).</p>
+<span id="workflow-catchment-storm-series"></span><h3>Simuler plusieurs pluies<a class="headerlink" href="#simulate-several-storms" title="Lien vers cette rubrique"></a></h3>
+<p>Les pluies qui sont à quelques heures d’intervalle appartiennent à une seule série de pluies. Entrez-le sur l’onglet <em>Rain</em>, construisez à nouveau le modèle et envoyez la boîte <em>Hydrology</em>. Le sol ne sèche pas dans le modèle : l’eau qui s’est infiltrée reste là où elle est, donc la prochaine pluie rencontre un sol qui prend moins. Pendant quelques heures, c’est réaliste. Là où se trouvent les jours entre deux pluies, le sol s’écoule et sèche en réalité, et une série surestimerait le ruissellement de la seconde pluie. Simuler chaque pluie avec son propre contenu en eau, alors, dans un cas propre (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-validation"><span class="std std-ref">validation avec une autre pluie</span></a>).</p>
 </section>
 </section>
 <section id="design-storms-and-other-land-use">
-<h2>Concevoir des tempêtes et autres utilisations des terres<a class="headerlink" href="#design-storms-and-other-land-use" title="Lien vers cette rubrique"></a></h2>
-<p>Cette partie appartient au workflow si vous sélectionnez le but <em>Design storms and other land use</em>. Un modèle testé répond à ce qu’une tempête d’une période de retour donnée, un sol plus humide ou une autre utilisation de la terre ferait.</p>
+<h2>Concevoir des pluies et autres utilisations des terres<a class="headerlink" href="#design-storms-and-other-land-use" title="Lien vers cette rubrique"></a></h2>
+<p>Cette partie appartient au workflow si vous sélectionnez le but <em>Design storms and other land use</em>. Un modèle testé répond à ce qu’une pluie d’une période de retour donnée, un sol plus humide ou une autre utilisation de la terre ferait.</p>
 <section id="write-the-case-of-the-scenario">
 <span id="workflow-catchment-scenario-case"></span><h3>Ecrivez le cas du scénario<a class="headerlink" href="#write-the-case-of-the-scenario" title="Lien vers cette rubrique"></a></h3>
-<p>Un scénario est un cas propre, de sorte que les résultats de la tempête mesurée restent. D’un cas étalonné, la boîte <em>Validation with another storm</em> l’écrit, avec le sol étalonné et la rugosité et une pluie ouverte. Sans calage, copiez le fichier de cas et donnez-lui un autre dossier pour ses résultats (<code class="docutils literal notranslate"><span class="pre">project.sim_dir</span></code>). Ensuite, entrez la tempête de conception sur l’onglet <em>Rain</em>, changez la teneur en eau avant la tempête, ou donnez aux champs une autre couverture, par exemple résidus au lieu de terre nue.</p>
+<p>Un scénario est un cas propre, de sorte que les résultats de la pluie mesurée restent. D’un cas calé, la boîte <em>Validation with another storm</em> l’écrit, avec le sol calé et la rugosité et une pluie ouverte. Sans calage, copiez le fichier de cas et donnez-lui un autre dossier pour ses résultats (<code class="docutils literal notranslate"><span class="pre">project.sim_dir</span></code>). Ensuite, entrez la pluie de conception sur l’onglet <em>Rain</em>, changez la teneur en eau avant la pluie, ou donnez aux champs une autre couverture, par exemple résidus au lieu de terre nue.</p>
 </section>
 <section id="run-and-compare-the-scenarios">
 <span id="workflow-catchment-scenario-run"></span><h3>Exécuter et comparer les scénarios<a class="headerlink" href="#run-and-compare-the-scenarios" title="Lien vers cette rubrique"></a></h3>
-<p>Construire et faire fonctionner le cas du scénario et comparer son bilan hydrique et son budget sédimentaire avec celui de la tempête mesurée. Changer une chose à la fois, ou il reste ouvert quel changement a eu quel effet. Les valeurs étalonnées se situent dans la plage de la tempête avec laquelle elles ont été étalonnées. Plus un scénario vient de lui, moins son résultat est certain.</p>
-<p>La simulation elle-même, ses équations et tous les paramètres sont décrits dans <a class="reference internal" href="../usage/hydrology-simulations.html"><span class="doc">Hydrologie</span></a>. L’exemple cas <code class="docutils literal notranslate"><span class="pre">example-agrohydrology</span></code> (<a class="reference internal" href="../usage/case-setup.html#help-example-case"><span class="std std-ref">exemple cas</span></a>), un champ en Basse-Bavière, a tout ce qu’il faut pour essayer la simulation d’une tempête.</p>
+<p>Construire et faire fonctionner le cas du scénario et comparer son bilan hydrique et son budget sédimentaire avec celui de la pluie mesurée. Changer une chose à la fois, ou il reste ouvert quel changement a eu quel effet. Les valeurs calées se situent dans la plage de la pluie avec laquelle elles ont été calées. Plus un scénario vient de lui, moins son résultat est certain.</p>
+<p>La simulation elle-même, ses équations et tous les paramètres sont décrits dans <a class="reference internal" href="../usage/hydrology-simulations.html"><span class="doc">Hydrologie</span></a>. L’exemple cas <code class="docutils literal notranslate"><span class="pre">example-agrohydrology</span></code> (<a class="reference internal" href="../usage/case-setup.html#help-example-case"><span class="std std-ref">exemple cas</span></a>), un champ en Basse-Bavière, a tout ce qu’il faut pour essayer la simulation d’une pluie.</p>
 </section>
 </section>
 </section>
@@ -612,8 +630,8 @@
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Pied de page">
-        <a href="reservoir.html" class="btn btn-neutral float-left" title="III. Simulations de réservoir et de lac" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Précédent</a>
-        <a href="../automation/index.html" class="btn btn-neutral float-right" title="Automatisation &amp; Terminal Utilisation" accesskey="n" rel="next">Suivant <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="reservoir.html" class="btn btn-neutral float-left" title="III. Simulations de réservoirs et de lacs" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Précédent</a>
+        <a href="ecohydraulics.html" class="btn btn-neutral float-right" title="V. Écohydraulique" accesskey="n" rel="next">Suivant <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
