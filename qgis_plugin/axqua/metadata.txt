@@ -4,7 +4,7 @@ qgisMinimumVersion=3.44
 qgisMaximumVersion=4.99
 description=Guides you through the entire modeling of rivers, lakes, reservoirs, hydraulic structures and catchments with TELEMAC and OpenFOAM, from the geodata to the calibrated, validated and post-processed model, with jobs that keep running after QGIS is closed.
 about=aXqua walks hydraulic engineers through the entire modeling procedure. It prepares and organizes the geodata and the field measurements, plans field surveys, and pre-processes the model, from the terrain and the meshing to the boundary conditions and the steering files. It runs mesh convergence studies, calibrates hydrodynamic and morphodynamic models with Bayesian inference assisted by supervised learning (HydroBayesCal: a Gaussian-process surrogate model trained by Bayesian active learning), and validates the calibrated model in another flow situation. The models are TELEMAC-2D and TELEMAC-3D with the sediment transport module GAIA, and OpenFOAM free-surface flow, including fine sediment over a fixed bed. On top of TELEMAC as released, aXqua installs its own changes: finite volumes of TELEMAC-2D with every turbulence model and with wall friction (the default of new cases, in parallel on the processor cores), which can also compute on an NVIDIA graphics card (GPU; the build for AMD cards is not yet tested). On top of OpenFOAM (v2406 or v2606), aXqua installs Olsen's sediment solvers and the stage-discharge outflow boundary of the German Federal Waterways Engineering and Research Institute (BAW); a build of both for NVIDIA graphics cards is prepared but not yet tested. A hydrology mode simulates rainfall-runoff in catchments together with their rivers and lakes in one physics-based model (TELEMAC with Green-Ampt infiltration, wind and evaporation). Post-processing draws maps in QGIS, exports results to ParaView and VisIt, and renders movies. Simulations run as detached system jobs, so they survive closing QGIS, and are found again with their live state when QGIS reopens. The plugin drives the aXqua command-line tool, installed separately with 'pip install axqua', and needs a working TELEMAC and/or OpenFOAM installation.
-version=1.9.0
+version=1.9.1
 author=Sebastian Schwindt
 email=schwindt.water@gmail.com
 
@@ -25,7 +25,19 @@ deprecated=False
 server=False
 hasProcessingProvider=yes
 
-changelog=1.9.0
+changelog=1.9.1
+    - Fix: the window Calibration parameters called a roughness zone
+      fixed when its range stood in the case file and not in the
+      roughness table, although the calibration varies it. It now shows
+      the range and where it comes from, and it no longer shows values
+      of Manning's n in centimeters.
+    - Fix: the table of the measurement files cut off long paths at the
+      end. It now shows the name of the file.
+    - Fix: the survey plan of a field or a catchment with soil erosion
+      asked for a survey of the riverbed.
+    - Docs: 20 new screenshots and 6 figures of results show each step
+      of the workflows, the calibration and the hydrology.
+    1.9.0
     - New: the menu Workflows leads step by step through a project, from
       the data to the finished model: (I) rivers, (II) rivers with
       hydraulic structures, (III) reservoirs and lakes, and (IV)
