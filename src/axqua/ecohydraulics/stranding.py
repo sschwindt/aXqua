@@ -1,6 +1,6 @@
 """Where fish are trapped when the water falls.
 
-Two dangers are told apart. **Pools** lose their connection to the main channel while they still hold water: the main channel is the largest body of water at the lowest discharge, and a body of water without a connection to it, deep enough for the fish, is a trap. This is the method of River Architect (Larrieu et al. 2021, doi 10.1002/eco.2268), on the mesh of the model instead of on rasters, with its step that keeps water in the hollows when the discharge falls (:func:`with_hollows`; section 4.2 of the paper, which the ``stranding.py`` of River Architect 2.10.0 leaves out). The swimming speed, the second criterion of the paper, is not used here: water that is too fast to swim against is not a trap that falls dry, and :mod:`axqua.ecohydraulics.routes` judges it. **Bars that fall dry** strand fish that do not follow the water fast enough: what counts is how fast the level falls there and how far the way to the water is. The evaluation follows the report on hydropeaking measures for the Swiss Federal Office for the Environment (Tonolla, Ed., 2023, chapter 4), its grades the Swiss guideline (BAFU 2017) as printed in Moreira et al. (2019, doi 10.1016/j.scitotenv.2018.12.107; Table 5.3 of the reprint).
+Two dangers are told apart. **Pools** lose their connection to the main channel while they still hold water: the main channel is the largest body of water at the lowest discharge, and a body of water without a connection to it, deep enough for the fish, is a trap. This is the method of River Architect (Larrieu et al. 2021, doi 10.1002/eco.2268), on the mesh of the model instead of on rasters, with its step that keeps water in the hollows when the discharge falls (:func:`with_hollows`; section 4.2 of the paper, which the ``stranding.py`` of River Architect 2.10.0 leaves out). Water that is too fast for the fish cuts a place off as well. River Architect 2.10.0 compares the flow against the direction of a step with the swimming speed, and the program of 2021 tests the edges of an octant only, which closes the way of a current in the middle of it; aXqua follows the text of the paper. **Bars that fall dry** strand fish that do not follow the water fast enough: what counts is how fast the level falls there and how far the way to the water is. The evaluation follows the report on hydropeaking measures for the Swiss Federal Office for the Environment (Tonolla, Ed., 2023, chapter 4), its grades the Swiss guideline (BAFU 2017) as printed in Moreira et al. (2019, doi 10.1016/j.scitotenv.2018.12.107; Table 5.3 of the reprint).
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ SMALLEST_POOL = 1.0
 
 @dataclass(frozen=True)
 class Pool:
-    """A body of water without a connection to the main channel."""
+    """A place from which the fish does not reach the main channel: a body of water without a connection to it, or one behind water that is too *fast* for the fish."""
 
     discharge: float
     area: float
@@ -42,6 +42,7 @@ class Pool:
     x: float
     y: float
     nodes: np.ndarray = field(repr=False)
+    fast: bool = False
 
 
 @dataclass
@@ -52,13 +53,15 @@ class Traps:
     wetted: np.ndarray
     cut_off: np.ndarray
     pools: list[Pool]
-    #: Per node: the highest discharge at which it belongs to a pool; NaN where it never does.
+    #: Per node: the highest discharge at which it is cut off; NaN where it never is.
     first: np.ndarray = field(repr=False)
     main: np.ndarray = field(repr=False)
+    #: The part of *cut_off* [m2] that is deep enough all the way to the main channel, and lies behind water that is too fast.
+    behind: np.ndarray = field(repr=False)
 
     @property
     def worst(self) -> float:
-        """The discharge with the largest area of pools; NaN where there is none."""
+        """The discharge with the largest area that is cut off; NaN where there is none."""
         return float(self.discharge[int(np.argmax(self.cut_off))]) if self.cut_off.max() > 0 else float("nan")
 
 
@@ -101,39 +104,103 @@ def with_hollows(flows: dict[float, FlowField], min_depth: float) -> dict[float,
             away, near = cKDTree(points).query(np.column_stack([flow.x[hollow], flow.y[hollow]]), k=np.arange(1, min(WATER_NODES, len(level)) + 1))
             weight = 1.0 / np.maximum(away, 1e-6) ** 2
             depth[hollow] = np.maximum(depth[hollow], (level[near] * weight).sum(axis=1) / weight.sum(axis=1) - flow.bed[hollow])
-        out[q] = replace(flow, depth=depth, _cache={"adjacency": flow.neighbors()})
+        still = depth <= flow.depth                     # what was added stands still
+        out[q] = replace(flow, depth=depth, u=flow.u * still, v=flow.v * still, _cache={"adjacency": flow.neighbors()})
     return out
 
 
-def traps(flows: dict[float, FlowField], min_depth: float, inside: np.ndarray | None = None) -> Traps:
-    """The pools that are cut off from the main channel at each discharge (``discharge -> flow``), with the water that stays in hollows (:func:`with_hollows`). *min_depth* [m] is the depth the fish needs to swim: it decides more than anything else. *inside* limits the answer to a part of the nodes: a pool counts when more than half of its nodes are there. Whether it is cut off is still seen in the whole model."""
+def _sectors(flow: FlowField) -> tuple[np.ndarray, ...]:
+    """Every edge of the mesh once per direction: its nodes from *a* to *b*, its direction [rad], and half the angles to the edges of *a* on both sides of it. Water that flows into this sector takes a fish from *a* to *b*, as the eight octants around a raster cell do in the paper."""
+    from axqua.ecohydraulics.routes import _edges
+
+    a, b = _edges(flow)
+    angle = np.arctan2(flow.y[b] - flow.y[a], flow.x[b] - flow.x[a])
+    order = np.lexsort((angle, a))
+    a, b, angle = a[order], b[order], angle[order]
+    begin = np.flatnonzero(np.concatenate([[True], a[1:] != a[:-1]]))
+    end = np.append(begin[1:], len(a)) - 1
+    after = np.diff(angle, append=0.0)
+    after[end] = angle[begin] + 2.0 * np.pi - angle[end]
+    before = np.roll(after, 1)
+    before[begin] = after[end]
+    return a, b, angle, 0.5 * before, 0.5 * after
+
+
+def _passable(flow: FlowField, sectors: tuple[np.ndarray, ...], speed: float) -> np.ndarray:
+    """Whether a fish that swims at most at *speed* [m/s] can take each edge of the *sectors*. In water that is not faster it can go anywhere. Faster water takes it along, and by swimming it can only turn away from the direction of the flow by asin(speed / velocity)."""
+    a, _, angle, before, after = sectors
+    current = flow.speed[a]
+    cone = np.arcsin(np.minimum(speed / np.maximum(current, 1e-12), 1.0))
+    aside = (np.arctan2(flow.v[a], flow.u[a]) - angle + np.pi) % (2.0 * np.pi) - np.pi
+    meets = np.zeros(len(a), dtype=bool)
+    for turn in (-2.0 * np.pi, 0.0, 2.0 * np.pi):
+        meets |= (aside + turn - cone <= after) & (aside + turn + cone >= -before)
+    return (current <= speed) | meets
+
+
+def _reaching(flow: FlowField, deep: np.ndarray, safe: np.ndarray, sectors: tuple[np.ndarray, ...], speed: float) -> np.ndarray:
+    """The nodes from which the fish reaches one of the *safe* nodes through *deep* water."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import breadth_first_order
+
+    a, b = sectors[:2]
+    usable = deep[a] & deep[b] & _passable(flow, sectors, speed)
+    n, goals = len(deep), np.flatnonzero(safe & deep)
+    # from the goals back along the edges, all goals at once from an additional node
+    rows, columns = np.concatenate([b[usable], np.full(len(goals), n)]), np.concatenate([a[usable], goals])
+    graph = coo_matrix((np.ones(len(rows), dtype=np.int8), (rows, columns)), shape=(n + 1, n + 1)).tocsr()
+    out = np.zeros(n + 1, dtype=bool)
+    out[breadth_first_order(graph, n, directed=True, return_predecessors=False)] = True
+    return out[:n]
+
+
+def _outflow(flow: FlowField) -> np.ndarray:
+    """The nodes at the outflows of the model: a fish that drifts out there with the river is not trapped."""
+    out = np.zeros(len(flow.x), dtype=bool)
+    for section in flow.open_sections():
+        if section["discharge"] < 0:
+            out[section["nodes"]] = True
+    return out
+
+
+def traps(flows: dict[float, FlowField], min_depth: float, inside: np.ndarray | None = None, speed: float | None = None) -> Traps:
+    """The places from which the fish does not reach the main channel at each discharge (``discharge -> flow``), with the water that stays in hollows (:func:`with_hollows`).
+
+    *min_depth* [m] is the depth the fish needs to swim: it decides more than anything else. *speed* [m/s] is the highest speed at which it swims. With it, a place also counts where the water is deep enough all the way, but so fast that it takes the fish elsewhere (:func:`_passable`; section 4.3 of the paper). *inside* limits the answer to a part of the nodes. Whether a place is cut off is still seen in the whole model.
+    """
     order = sorted(flows, reverse=True)
     if len(order) < 2:
         raise ConfigError("the search for pools needs at least two discharges", subject="ecohydraulics.discharges")
     main = main_channel(flows[order[-1]], min_depth)
     flows = with_hollows(flows, min_depth)
-    area = node_areas(flows[order[0]])
-    wetted, cut, pools = [], [], []
+    area, sectors = node_areas(flows[order[0]]), _sectors(flows[order[0]]) if speed else None
+    wetted, cut, behind, pools = [], [], [], []
     first = np.full(len(area), np.nan)
     for q in order:
         flow = flows[q]
-        body = bodies(flow, flow.depth > min_depth)
-        connected = np.unique(body[main & (body >= 0)])
-        total = 0.0
-        for number in range(body.max() + 1):
-            if number in connected:
-                continue
-            nodes = np.flatnonzero(body == number)
+        deep = flow.depth > min_depth
+        body = bodies(flow, deep)
+        connected = deep & np.isin(body, np.unique(body[main & deep]))
+        caught = deep & ~connected
+        if sectors is not None:
+            caught |= connected & ~_reaching(flow, deep, main | (_outflow(flow) & connected), sectors, float(speed))
+        part = bodies(flow, caught)
+        found = np.flatnonzero(caught if inside is None else caught & inside)
+        found = found[np.argsort(part[found], kind="stable")]
+        total = fast = 0.0
+        for nodes in np.split(found, np.flatnonzero(np.diff(part[found])) + 1):
             size = float(area[nodes].sum())
-            if size < SMALLEST_POOL or (inside is not None and inside[nodes].mean() <= 0.5):
+            if not len(nodes) or size < SMALLEST_POOL:
                 continue
             weight = area[nodes] / size
-            pools.append(Pool(q, size, float(flow.depth[nodes].max()), float((flow.x[nodes] * weight).sum()), float((flow.y[nodes] * weight).sum()), nodes))
+            pools.append(Pool(q, size, float(flow.depth[nodes].max()), float((flow.x[nodes] * weight).sum()), float((flow.y[nodes] * weight).sum()), nodes, bool(connected[nodes[0]])))
             total += size
+            fast += size * bool(connected[nodes[0]])
             first[nodes] = np.where(np.isnan(first[nodes]), q, first[nodes])
-        wetted.append(float(area[body >= 0].sum() if inside is None else area[(body >= 0) & inside].sum()))
+        wetted.append(float(area[deep if inside is None else deep & inside].sum()))
         cut.append(total)
-    return Traps(np.array(order, dtype=float), np.array(wetted), np.array(cut), pools, first, main)
+        behind.append(fast)
+    return Traps(np.array(order, dtype=float), np.array(wetted), np.array(cut), pools, first, main, np.array(behind))
 
 
 @dataclass

@@ -575,7 +575,7 @@ Yochum, S. E., Comiti, F., Wohl, E., David, G. C. L., Mao, L., 2014. Photographi
 Ecohydraulics
 -------------
 
-The page *Ecohydraulics* of the case settings holds what the evaluation for fish needs (:doc:`ecohydraulics`): the discharges to simulate, the lifestages and their habitat values, the depth that the fish needs to leave a pool, and the fish that has to pass. The window *Ecohydraulics* writes the most important entries for you. In the case file, they are the block ``ecohydraulics``:
+The page *Ecohydraulics* of the case settings holds what the evaluation for fish needs (:doc:`ecohydraulics`): the discharges to simulate, the lifestages and their habitat values, the depth that the fish needs to leave a pool and the speed at which it can swim, and the fish that has to pass. The window *Ecohydraulics* writes the most important entries for you. In the case file, they are the block ``ecohydraulics``:
 
 .. code-block:: yaml
 
@@ -585,6 +585,7 @@ The page *Ecohydraulics* of the case settings holds what the evaluation for fish
      reference_regime: [3.5, 25]                    # natural regime, low and high discharge
      present_regime: [5, 45]                        # present or planned regime
      stranding_depth: 0.06                          # [m]
+     stranding_speed: 0.58                          # [m/s]
      fish: grayling
      fish_length: 0.35                              # [m]
      fish_region: grayling region

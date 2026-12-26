@@ -24,7 +24,7 @@ TABS = ("Discharges", "Habitat", "Stranding", "Passage", "Restoration")
 INTRO = {
     "Discharges": "Habitat, pools and the way upstream change with the discharge. aXqua simulates each of these discharges until it is steady, starting from the steady result of the case. Choose at least five, from low flow to the highest discharge of interest.",
     "Habitat": "Choose the lifestages. A place is suitable where depth and velocity suit the fish. The two flow regimes are optional: they show what a power plant or a diversion takes away.",
-    "Stranding": "The first part finds pools that are cut off when the discharge falls, in the simulated discharges. The falling rate needs the unsteady simulation of an event.",
+    "Stranding": "The first part finds pools that are cut off when the discharge falls, and places that the fish can only leave through water that is too fast for it. The falling rate needs the unsteady simulation of an event.",
     "Passage": "aXqua looks for the way upstream that takes the least strength, for the mean flow and for fish that keep to the bed. Without lines, the way leads from the outflow to the inflow of the model.",
     "Restoration": "Draw a measure as a polygon and enter by how much it raises (+) or lowers (-) the bed, or the level of the new bed. aXqua writes a case of its own for the changed river. Build it, simulate it with the same discharges, and compare.",
 }
@@ -161,6 +161,10 @@ class EcoDialog(QDialog):
         page, layout, form = self._page("Stranding")
         self.stranding_depth = _spin(0.005, 2.0, 0.01, 3, "m")
         form.addRow("Depth the fish needs to leave", self.stranding_depth)
+        self.stranding_speed = _spin(0.0, 10.0, 0.05, 2, "m/s")
+        self.stranding_speed.setSpecialValueText("the flow is not considered")
+        self.stranding_speed.setToolTip("Water that is faster takes the fish along. 0.58 m/s is for young Chinook salmon (Larrieu and Pasternack 2021). At 0, only the depth decides.")
+        form.addRow("Speed the fish can swim", self.stranding_speed)
         self.base, self.peak = _spin(0.0, 1e5, 1.0, 2, "m3/s"), _spin(0.0, 1e5, 1.0, 2, "m3/s")
         self.rise, self.hold, self.fall = (_spin(1.0, 1e4, 5.0, 0, "min") for _ in range(3))
         for box, value in ((self.rise, 15), (self.hold, 120), (self.fall, 15)):
@@ -258,6 +262,8 @@ class EcoDialog(QDialog):
         self.present.setText(eco.shown(block.get("present_regime")))
         self.grain_zones.setText(str(block.get("grain_zones") or ""))
         self.stranding_depth.setValue(float(block.get("stranding_depth") or 0.06))
+        speed = block.get("stranding_speed")
+        self.stranding_speed.setValue(0.58 if speed is None else float(speed))
         if self.peak.value() == 0:                      # a first proposal for the event: the present regime, else the range of the discharges
             known = [v for v in map(eco.number, eco.entries(block.get("present_regime")) or eco.entries(block.get("discharges"))) if v is not None] or [0.0]
             self.base.setValue(min(known))
@@ -290,7 +296,7 @@ class EcoDialog(QDialog):
         """What the entries show, whether it can be read or not."""
         checked = enum_value(Qt, "CheckState.Checked", "Checked")
         texts = [entry.text().strip() for entry in (self.discharges, self.levels, self.grain_zones, self.natural, self.present, self.route_lines)]
-        return texts + [self.stages.item(i).checkState() == checked for i in range(self.stages.count())] + [self.stranding_depth.value(), self.fish.currentData(), self.fish_length.value(), self.share.currentData(), self.region.currentData()]
+        return texts + [self.stages.item(i).checkState() == checked for i in range(self.stages.count())] + [self.stranding_depth.value(), self.stranding_speed.value(), self.fish.currentData(), self.fish_length.value(), self.share.currentData(), self.region.currentData()]
 
     def unsaved(self) -> bool:
         """Whether the entries were changed since the case was read or saved."""
@@ -334,7 +340,7 @@ class EcoDialog(QDialog):
             "grain_zones": self.grain_zones.text().strip(),
             "reference_regime": eco.numbers(self.natural.text(), "Natural regime", count=2),
             "present_regime": eco.numbers(self.present.text(), "Present regime", count=2),
-            "stranding_depth": round(self.stranding_depth.value(), 3),
+            "stranding_depth": round(self.stranding_depth.value(), 3), "stranding_speed": round(self.stranding_speed.value(), 2),
             "fish": self.fish.currentData(), "fish_length": round(self.fish_length.value(), 3), "fish_share": self.share.currentData(), "fish_region": self.region.currentData(),
             "route_lines": self.route_lines.text().strip(),
         }

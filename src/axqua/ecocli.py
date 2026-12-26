@@ -117,7 +117,8 @@ def _lines(action: str, data: dict) -> list[str]:
                   + (f". Suitable all the time at the same place: {c['lasting_reference']:.0f} m2 and {c['lasting_present']:.0f} m2" if c["lasting_reference"] == c["lasting_reference"] and c["lasting_present"] == c["lasting_present"] else "") for c in data["regimes"]]
         lines += [f"{s['stage']}: {s['mean']:.0f} m2 on average over {s['days']} days of the season" for s in data["seasons"]]
     elif action == "stranding":
-        lines = [f"{r['discharge [m3/s]']:g} m3/s: {r['pools']} pool(s), {r['area cut off [m2]']:.0f} m2 cut off" for r in (data["pools"] or {}).get("rows", [])]
+        lines = [f"{r['discharge [m3/s]']:g} m3/s: {r['pools']} pool(s), {r['area cut off [m2]'] - r['of it behind fast water [m2]']:.0f} m2 cut off"
+                 + (f", and {r['of it behind fast water [m2]']:.0f} m2 behind water faster than {data['pools']['speed']:g} m/s" if r["of it behind fast water [m2]"] >= 0.5 else "") for r in (data["pools"] or {}).get("rows", [])]
         if data["fall"]:
             fall = data["fall"]
             lines += [f"{fall['dry_share']:.0f} % of the wetted area falls dry ({fall['dry_grade']}), at {fall['rate']:.2f} cm/min (" + ", ".join(f"{k}: {v}" for k, v in fall["rate_grades"].items()) + ")"]
@@ -126,7 +127,7 @@ def _lines(action: str, data: dict) -> list[str]:
         for stage in dict.fromkeys(r["lifestage"] for r in data["rows"]):
             lines.append(f"{stage}: " + ", ".join(f"{r['change [m2]']:+.0f} m2 at {r['discharge [m3/s]']:g} m3/s" for r in data["rows"] if r["lifestage"] == stage))
         if data["pools"]:
-            lines += [f"Largest area of pools that are cut off: {data['pools']['before']['largest']:.0f} m2 before, {data['pools']['after']['largest']:.0f} m2 after"]
+            lines += [f"Largest area that is cut off: {data['pools']['before']['largest']:.0f} m2 before, {data['pools']['after']['largest']:.0f} m2 after"]
     else:
         lines = [("" if r["discharge [m3/s]"] != r["discharge [m3/s]"] else f"{r['discharge [m3/s]']:g} m3/s, ") + f"{r['fish swims in the']}: " + (f"passable, {r['strength needed [%]']:.0f} % of the strength" if r["passable"] == "yes" else f"not passable: {r['reason']}") for r in data["rows"]]
         if data["region"]:

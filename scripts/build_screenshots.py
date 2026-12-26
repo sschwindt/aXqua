@@ -946,7 +946,7 @@ def take_screenshots() -> None:
                          ("eco workflow", workflow_of("ecohydraulics", "gui-workflow-ecohydraulics", "habitat-area")),
                          ("eco discharges", eco("Discharges", "gui-eco-discharges", lambda w: [w.tabs.tabBar(), w.discharges, w.levels, w.states, w.simulate_button], size=(860, 450))),
                          ("eco habitat", eco("Habitat", "gui-eco-habitat", lambda w: [w.stages, [w.natural, w.present], w.answer, w.figure, [w.map_button, w.folder_button]], "habitat")),
-                         ("eco stranding", eco("Stranding", "gui-eco-stranding", lambda w: [w.stranding_depth, [w.base, w.fall], w.event_button, w.answer], "stranding", (900, 1040))),
+                         ("eco stranding", eco("Stranding", "gui-eco-stranding", lambda w: [[w.stranding_depth, w.stranding_speed], [w.base, w.fall], w.event_button, w.answer], "stranding", (900, 1040))),
                          ("eco passage", eco("Passage", "gui-eco-passage", lambda w: [[w.fish, w.share], w.region, w.route_lines, w.result, w.answer], "passage")),
                          ("eco restoration", eco("Restoration", "gui-eco-restoration", lambda w: [w.measures, w.variant_button, w.compare_button, w.answer], "compare")),
                          ("surface velocity", surface_velocity),
@@ -982,6 +982,24 @@ def take_screenshots() -> None:
 # ============================================================ the part that starts QGIS
 
 
+def with_palette(image, colors: int = 128, rare: int = 16):
+    """*image* with a palette of *colors*, of which up to *rare* are kept for colors that cover few pixels and mean something, such as the symbols of a map. The usual choice of a palette (median cut) replaces them by the next color that covers many."""
+    import numpy as np
+    from PIL import Image
+
+    image = image.convert("RGB")
+    first = image.quantize(colors=colors - rare, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    pixels = np.asarray(image)
+    lost = np.abs(pixels.astype(int) - np.asarray(first.convert("RGB"))).sum(axis=-1) > 60
+    if not lost.any():
+        return first
+    strip = Image.fromarray(pixels[lost][None, :, :])
+    more = strip.quantize(colors=rare, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE)
+    palette = Image.new("P", (1, 1))
+    palette.putpalette((first.getpalette()[:3 * (colors - rare)] + more.getpalette()[:3 * rare])[:768])
+    return image.quantize(palette=palette, dither=Image.Dither.NONE)
+
+
 def reduce_colors(folder: Path, names: list[str]) -> None:
     """Store the figures with a palette of colors: a window has few of them."""
     try:
@@ -994,12 +1012,7 @@ def reduce_colors(folder: Path, names: list[str]) -> None:
         if not path.is_file():
             continue
         before = path.stat().st_size
-        image = Image.open(path).convert("RGB")
-        # a map has colors that cover few pixels and mean something (a line, a symbol), which the
-        # usual choice of a palette (median cut) replaces by the next color that covers many
-        method = Image.Quantize.MAXCOVERAGE if name.startswith("gui-map") else Image.Quantize.MEDIANCUT
-        colors = 255 if name.startswith("gui-map") or name == "gui-qgis-window" else 128
-        image.quantize(colors=colors, method=method, dither=Image.Dither.NONE).save(path, optimize=True)
+        with_palette(Image.open(path), 256 if name.startswith("gui-map") or name == "gui-qgis-window" else 128).save(path, optimize=True)
         print(f"  {name}.png  {before // 1024} -> {path.stat().st_size // 1024} KiB")
 
 

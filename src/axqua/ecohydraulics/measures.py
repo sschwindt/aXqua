@@ -359,7 +359,7 @@ def compare(cfg) -> dict:
         raise ConfigError(f"the case before the measures, {eco.variant_of}, is not beside this one", subject="ecohydraulics.variant_of")
     before = load_config(original)
     # both rivers are judged by the same fish, limits and area
-    for name in ("species", "fish_table", "combine", "threshold", "area", "stranding_depth", "fish", "fish_length", "fish_share", "passage_depth", "fish_region", "route_lines"):
+    for name in ("species", "fish_table", "combine", "threshold", "area", "stranding_depth", "stranding_speed", "fish", "fish_length", "fish_share", "passage_depth", "fish_region", "route_lines"):
         setattr(before.ecohydraulics, name, getattr(eco, name))
     flows = {"before": evaluation.series(before), "after": evaluation.series(cfg)}
     # discharge after the measures -> the simulated discharge before them that is the same within 0.1 %
@@ -376,7 +376,7 @@ def compare(cfg) -> dict:
     pools = {}
     if len(shared) > 1:
         for name, there in flows.items():
-            found = stranding.traps({q: there[same[q] if name == "before" else q] for q in shared}, eco.stranding_depth, evaluation.inside_area(cfg, next(iter(there.values()))))
+            found = stranding.traps({q: there[same[q] if name == "before" else q] for q in shared}, eco.stranding_depth, evaluation.inside_area(cfg, next(iter(there.values()))), eco.stranding_speed or None)
             pools[name] = {"discharges": list(map(float, found.discharge)), "cut_off": list(map(float, found.cut_off)), "largest": float(found.cut_off.max())}
     out = evaluation.folder(cfg)
     layer = Path(cfg.config_dir) / "user-sources" / "restoration" / Path(cfg.geodata.dem_initial).parent.name / "measures.gpkg"

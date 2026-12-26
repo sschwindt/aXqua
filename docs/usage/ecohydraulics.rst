@@ -153,7 +153,30 @@ When the discharge falls quickly, for example below a power plant that produces 
 
 When the river falls, water stays in the hollows of the bars. A steady simulation does not know this, because it does not know the higher discharge before it. aXqua therefore extends the water level beside a hollow into it, wherever the highest simulated discharge had water, as in the method of Larrieu et al. (2021). So include the high discharge of the event in the series. The level in a hollow follows that of the river, as in permeable gravel. On a tight bed, a pool keeps its water longer.
 
-The method was compared with an unsteady simulation of a real gravel-cobble reach (the sample data of River Architect), in which the discharge fell from 56.6 to 14.2 m³/s within six hours. The simulated fall cut off 71 m², and aXqua found 73 m², of which 66 m² were at the same places. The method of the paper has a second criterion that aXqua does not use here: whether the fish can swim to the main channel against the flow. For this question, evaluate the :ref:`way upstream <eco-passage>`.
+The method was compared with an unsteady simulation of a real gravel-cobble reach (the sample data of River Architect), in which the discharge fell from 56.6 to 14.2 m³/s within six hours. The simulated fall cut off 71 m², and aXqua found 73 m², of which 66 m² were at the same places.
+
+**Places behind fast water.** A place can be connected to the river by water that is deep enough and still have no way out, because this water is too fast for the fish (*Speed the fish can swim*). Slower water is no obstacle in any direction. Faster water takes the fish along, and by swimming it can only turn aside from the direction of the flow. The faster the water, the less it can turn. aXqua counts such a place as cut off as well, and names its area separately. The rule is that of Larrieu et al. (2021), and the default of 0.58 m/s is the value of Larrieu and Pasternack (2021) for juvenile Chinook salmon. With 0, only the depth decides. For young brown trout, the swimming equations of the section :ref:`Passage <eco-passage>` give these speeds:
+
+.. list-table:: Speed that 75 % of the brown trout hold [m/s]
+   :header-rows: 1
+
+   * - Body length
+     - for 10 seconds
+     - for 1 minute
+   * - 3 cm
+     - 0.40
+     - 0.26
+   * - 5 cm
+     - 0.55
+     - 0.35
+   * - 10 cm
+     - 0.85
+     - 0.55
+   * - 15 cm
+     - 1.10
+     - 0.70
+
+The model knows a connection only as wide as its cells. Before you rely on a large place that is cut off by a single narrow gate, look at the gate in the field, or refine the mesh there.
 
 **Bars that fall dry.** Fish on a flat bar have to follow the water. How many of them strand depends on how fast the level falls and how far the way to the water is. This needs the unsteady simulation of an event (:ref:`help-hydraulics-telemac`). *Enter the event in the case* writes its hydrograph: a rise from the low to the high discharge, a time at the high discharge, and the fall. aXqua evaluates the result between the largest wetted area and the smallest one after it:
 
@@ -168,7 +191,7 @@ The method was compared with an unsteady simulation of a real gravel-cobble reac
 .. figure:: ../img/gui-eco-stranding.png
    :alt: The tab Stranding with the event of a power plant, the pools in the side channel and the falling rate on the bars
 
-   The tab *Stranding* with an invented event. (1) The depth the fish needs to leave. (2) The event of the power plant. (3) The button that starts its unsteady simulation. (4) The result with the grades.
+   The tab *Stranding* with an invented event. (1) The depth the fish needs to leave, and the speed it can swim. (2) The event of the power plant. (3) The button that starts its unsteady simulation. (4) The result with the grades.
 
 .. list-table:: Grades of the Swiss guideline of 2017 (printed in Moreira et al. 2019)
    :header-rows: 1
@@ -329,7 +352,7 @@ The evaluations write to ``postprocessing/ecohydraulics`` of the case. *Add to t
    * - ``habitat-regimes.csv``, ``habitat-season.csv``
      - Comparison of two flow regimes, and the habitat of a season
    * - ``stranding-pools.gpkg``, ``stranding-pools.csv``
-     - The pools with their area, their depth and the discharge at which they are cut off
+     - The places that are cut off with their area, their depth, the discharge, and whether shallow or fast water cuts them off
    * - ``stranding.slf``, ``falling-water.slf``
      - Maps of the highest discharge at which a place is cut off, of the falling rate, and of the way to the water
    * - ``falling-water.csv``, ``stranding.png``
@@ -345,6 +368,8 @@ References
 BMLRT (2021). *Leitfaden zum Bau von Fischaufstiegshilfen 2021*. Bundesministerium für Landwirtschaft, Regionen und Tourismus, Vienna.
 
 Katopodis, C., and Gervais, R. (2016). *Fish swimming performance database and analyses*. DFO Canadian Science Advisory Secretariat, Research Document 2016/002.
+
+Larrieu, K. G., and Pasternack, G. B. (2021). "Automated analysis of lateral river connectivity and fish stranding risks. Part 2: Juvenile Chinook salmon stranding at a river rehabilitation site." *Ecohydrology*, 14(6), e2303. `doi:10.1002/eco.2303 <https://doi.org/10.1002/eco.2303>`_
 
 Larrieu, K. G., Pasternack, G. B., and Schwindt, S. (2021). "Automated analysis of lateral river connectivity and fish stranding risks. Part 1: Review, theory and algorithm." *Ecohydrology*, 14, e2268. `doi:10.1002/eco.2268 <https://doi.org/10.1002/eco.2268>`_
 

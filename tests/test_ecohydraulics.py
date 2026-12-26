@@ -204,6 +204,48 @@ def test_a_hollow_keeps_its_water_when_the_discharge_falls():
     assert not stranding.traps({10.0: never, 5.0: middle, 2.0: low}, min_depth=0.15).pools
 
 
+def _behind_a_jet(jet: float, crest: float = 0.5, level: float = 0.95) -> FlowField:
+    """A river (y up to 4), a bay beside it (y from 7 on) that falls dry at a *level* below 0.45 m, and between them water that flows in the direction of x with the velocity *jet*. Behind x = 55, bay and jet are only *crest* deep at the high level."""
+    def bed(x, y):
+        return np.where(y < 4.1, 0.0, np.where(x > 55, 0.95 - crest, 0.45))
+
+    flow = _flow(lambda x, y: np.maximum(level - bed(x, y), 0.0), lambda x, y: np.where((y > 4.1) & (y < 6.9), jet, 0.1))
+    flow.bed = bed(flow.x, flow.y)
+    flow.hops = np.minimum(np.rint(flow.x / 0.5), np.rint((60 - flow.x) / 0.5)).astype(int)
+    return flow
+
+
+def test_water_that_is_too_fast_cuts_a_place_off():
+    """Larrieu et al. (2021), section 4.3: a fish of 0.58 m/s swims through 0.5 m/s in any direction. 2 m/s take it along, and it turns aside by 17 degrees at most."""
+    def cut(jet, crest=0.5, speed=0.58):
+        return stranding.traps({5.0: _behind_a_jet(jet, crest), 2.0: _behind_a_jet(0.1, crest, 0.4)}, 0.1, speed=speed)
+
+    assert not cut(0.5, crest=0.05).pools and not cut(2.0, crest=0.05, speed=None).pools
+    caught = cut(2.0, crest=0.05)                                            # the current leads into water that is too shallow
+    assert [(p.discharge, p.fast) for p in caught.pools] == [(5.0, True)] and caught.behind == pytest.approx(caught.cut_off)
+    assert caught.cut_off[0] == pytest.approx(55.25 * 5.75, rel=0.05)        # the bay and the jet itself
+    assert not cut(2.0).pools                                                # here it takes the fish out of the model with the river
+    assert not cut(0.7, crest=0.05).pools                                    # 0.7 m/s: 56 degrees, enough to cross
+
+
+def test_the_way_out_does_not_depend_on_the_direction_of_the_edges():
+    """Every direction belongs to exactly one edge of a node, so a current never ends at a node because no edge points exactly into it."""
+    rng = np.random.default_rng(1)
+    from scipy.spatial import Delaunay
+
+    points = rng.random((400, 2)) * 20
+    triangles = Delaunay(points).simplices
+    flow = FlowField(points[:, 0], points[:, 1], triangles, np.ones(400), np.zeros(400), np.zeros(400), np.zeros(400))
+    sectors = stranding._sectors(flow)
+    assert np.bincount(sectors[0], weights=sectors[3] + sectors[4]) == pytest.approx(2 * np.pi)
+    for bearing in rng.random(20) * 2 * np.pi:
+        flow.u[:], flow.v[:] = 3 * np.cos(bearing), 3 * np.sin(bearing)
+        ways = np.bincount(sectors[0], weights=stranding._passable(flow, sectors, 1e-6))
+        assert ways.min() == ways.max() == 1
+        assert np.bincount(sectors[0], weights=stranding._passable(flow, sectors, 1.5)).min() >= 1
+    assert stranding._passable(flow, sectors, 3.0).all()
+
+
 def test_the_time_at_the_highest_level_is_no_part_of_the_fall():
     """A bar with 15 cm of water at the peak, which holds for two hours with a small wave, and falls dry within ten minutes: 1.4 cm/min and not a tenth of it."""
     flow = _flow(0.5, 0.0)

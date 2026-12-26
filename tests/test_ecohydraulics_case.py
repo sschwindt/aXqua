@@ -433,6 +433,33 @@ def test_the_pools_are_a_layer_with_their_discharge(river):
     assert data["pools"]["worst"] == 5.0 and data["fall"] is None and "unsteady simulation" in data["notes"][-1]
 
 
+def test_a_place_behind_fast_water_is_named_separately(river, monkeypatch, capsys):
+    from test_ecohydraulics import _behind_a_jet
+
+    flows = {5.0: _behind_a_jet(2.0, 0.05), 2.0: _behind_a_jet(0.1, 0.05, 0.4)}
+    monkeypatch.setattr(evaluation, "series", lambda cfg: flows)
+    data = evaluation.evaluate_stranding(river)
+    row = data["pools"]["rows"][0]
+    assert row["pools"] == 0 and row["of it behind fast water [m2]"] == row["area cut off [m2]"] > 250              # without the ends of the model
+    assert "0 pool(s), 0 m2 cut off, and" in ecocli._lines("stranding", data)[0] and "faster than 0.58 m/s" in ecocli._lines("stranding", data)[0]
+    layer = gpd.read_file(Path(river.postprocessing_dir) / "ecohydraulics" / "stranding-pools.gpkg")
+    assert set(layer["Cut off by"]) == {"fast water"}
+    river.ecohydraulics.stranding_speed = 0.0                                # the flow is not considered
+    assert evaluation.evaluate_stranding(river)["pools"]["count"] == 0
+    river.ecohydraulics.stranding_speed = -1.0
+    with pytest.raises(ValueError, match="stranding_speed is a speed"):
+        river.ecohydraulics.validate()
+
+
+def test_the_speeds_of_young_trout_in_the_documentation():
+    from axqua.ecohydraulics import fish
+
+    text = (Path(__file__).parents[1] / "docs" / "usage" / "ecohydraulics.rst").read_text(encoding="utf-8")
+    for length in (3, 5, 10, 15):
+        swimmer = fish.Swimmer(fish.SWIMMERS["brown trout"][0], length / 100, 75)
+        assert f"   * - {length} cm\n     - {swimmer.speed(10):.2f}\n     - {swimmer.speed(60):.2f}\n" in text
+
+
 def test_the_way_upstream_at_every_discharge(river):
     river.ecohydraulics.fish_length, river.ecohydraulics.fish_region = 0.25, "grayling region"
     data = evaluation.evaluate_passage(river)

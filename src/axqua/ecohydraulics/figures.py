@@ -134,7 +134,7 @@ def _oranges():
 
 
 def stranding_figure(flow: FlowField, flows: dict[float, FlowField], found, fall, path: Path) -> Path:
-    """Left: the pools that are cut off, on the water at the lowest discharge. Right: how fast the water falls on the bars."""
+    """Left: the places that are cut off, on the water at the lowest discharge. Right: how fast the water falls on the bars."""
     plt = _style()
     panels = [p for p in (found, fall) if p is not None]
     fig, axes = plt.subplots(1, len(panels), figsize=(7.0 * len(panels), 5.0), squeeze=False, layout="constrained")
@@ -143,13 +143,18 @@ def stranding_figure(flow: FlowField, flows: dict[float, FlowField], found, fall
         ax, lowest, highest = axes.pop(0), flows[min(flows)], flows[max(flows)]
         _shade(ax, highest, highest.wet, "#eceae4")
         _shade(ax, lowest, lowest.wet, WATER)
-        cut = np.isfinite(found.first)
-        for pool in found.pools:
-            ax.plot(pool.x, pool.y, "o", ms=5 + min(math.sqrt(pool.area), 14), mfc="none", mec=COLORS[1], mew=1.6)
-        if cut.any():
-            _shade(ax, flow, cut, COLORS[1])
+        # a place that is a pool at one discharge and behind fast water at another one is shown as a pool
+        pools, behind = [p for p in found.pools if not p.fast], [p for p in found.pools if p.fast]
+        for places, color in ((behind, COLORS[6]), (pools, COLORS[1])):
+            nodes = np.zeros(len(flow.x), dtype=bool)
+            for place in places:
+                nodes[place.nodes] = True
+                ax.plot(place.x, place.y, "o", ms=5 + min(math.sqrt(place.area), 14), mfc="none", mec=color, mew=1.6)
+            if nodes.any():
+                _shade(ax, flow, nodes, color)
         _map(ax, highest, highest.wet)
-        ax.set_title(f"Pools cut off between {max(flows):g} and {min(flows):g} m³/s: {len({(round(p.x), round(p.y)) for p in found.pools})} places (orange)\nblue: water at {min(flows):g} m³/s, gray: only at {max(flows):g} m³/s", loc="left", fontsize=10, color=INK)
+        spots = lambda places: len({(round(p.x), round(p.y)) for p in places})  # noqa: E731
+        ax.set_title(f"Cut off between {max(flows):g} and {min(flows):g} m³/s: {spots(pools)} pools (orange)" + (f", {spots(behind)} places behind fast water (violet)" if behind else "") + f"\nblue: water at {min(flows):g} m³/s, gray: only at {max(flows):g} m³/s", loc="left", fontsize=10, color=INK)
     if fall is not None:
         ax = axes.pop(0)
         zone = np.isfinite(fall.rates)

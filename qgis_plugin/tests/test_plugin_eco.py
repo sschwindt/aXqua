@@ -206,6 +206,17 @@ def test_the_new_variant_is_opened(window):
     assert dialog.case.name == "reach-bank.axq-case"
 
 
+def test_the_flow_can_be_left_out_of_the_stranding(window):
+    dialog, client = window.dialog, window.client
+    assert dialog.stranding_speed.value() == 0.58 and not dialog.unsaved()                  # that of the paper, where the case names none
+    dialog.stranding_speed.setValue(0.0)
+    assert dialog.stranding_speed.text() == "the flow is not considered"
+    dialog.evaluate("Habitat", "habitat")
+    assert client.case["ecohydraulics"]["stranding_speed"] == 0.0
+    dialog.refresh()
+    assert dialog.stranding_speed.value() == 0.0
+
+
 def test_what_was_typed_is_saved_before_the_event_and_the_variant(window):
     dialog, client = window.dialog, window.client
     dialog.levels.setText("100.1, 100.4")

@@ -97,7 +97,7 @@ Stranding during hydropeaking
 Find the pools that are cut off
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Enter the depth that the fish needs to leave on the tab *Stranding* and click *Evaluate the stranding*. The map shows every pool and the discharge at which it loses its connection to the river (:ref:`eco-stranding`). Look at the largest ones first, and check them in the field: a terrain model often misses the small channel that drains a pool.
+Enter the depth that the fish needs to leave and the speed at which it can swim on the tab *Stranding*, and click *Evaluate the stranding*. The map shows every pool and the discharge at which it loses its connection to the river (:ref:`eco-stranding`). Places from which the fish cannot leave because the water on the way is too fast are named separately. Look at the largest ones first, and check them in the field: a terrain model often misses the small channel that drains a pool.
 
 .. _workflow-ecohydraulics-event:
 

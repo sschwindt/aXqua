@@ -444,7 +444,7 @@ ECO_STRANDING = Phase(
     "stranding", "Stranding during hydropeaking",
     "Where fish are trapped when a power plant reduces its discharge: in pools that are cut off, and on bars that fall dry too fast.",
     (Step("pools", "Find the pools that are cut off",
-          "Enter the depth the fish needs to leave on the tab *Stranding* and click *Evaluate the stranding*. This depth decides more than anything else how many pools are found, so name it with every result. The map layer shows each pool with the discharge at which it is cut off.",
+          "Enter the depth the fish needs to leave and the speed it can swim on the tab *Stranding*, and click *Evaluate the stranding*. The depth decides more than anything else how many pools are found, so name it with every result. The map layer shows each pool with the discharge at which it is cut off.",
           Action("window", "ecohydraulics:Stranding", "Open Ecohydraulics..."), done="eco-pools", needs=("series",)),
      Step("event", "Enter an event of the power plant",
           "Enter the low and the high discharge and how fast the discharge rises and falls, and click *Enter the event in the case*. aXqua writes the hydrograph as the inflow series of the case. A measured hydrograph of a gauge near the reach is better, because the wave of a power plant flattens on its way.",

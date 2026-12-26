@@ -2166,6 +2166,9 @@ class Ecohydraulics:
     # ---- stranding ----
     # Depth [m] the fish needs to leave a place. 0.06 m is what River Architect takes for salmon fry (0.2 ft).
     stranding_depth: float = 0.06
+    # Speed [m/s] it swims at most to leave it; faster water takes it along. 0.58 m/s is what Larrieu and
+    # Pasternack (2021) take for juvenile Chinook salmon (1.9 ft/s). 0: the flow is not considered.
+    stranding_speed: float = 0.58
     # The falling rate is evaluated below this depth [m] (0.2 in the Swiss guideline, less for larvae).
     rate_depth: float = 0.20
     # ---- swimming routes ----
@@ -2224,6 +2227,8 @@ class Ecohydraulics:
             value = getattr(self, name)
             if value is not None and not 0.0 < float(value) <= 2.0:
                 raise ValueError(f"ecohydraulics.{name} is a depth in meters, got {value!r}")
+        if not 0.0 <= float(self.stranding_speed) <= 10.0:
+            raise ValueError(f"ecohydraulics.stranding_speed is a speed in m/s, or 0 to leave the flow out, got {self.stranding_speed!r}")
         if any(not float(q) > 0.0 for q in self.discharges):
             raise ValueError("ecohydraulics.discharges have to be larger than 0 m3/s")
         if self.outflow_levels and len(self.outflow_levels) != len(self.discharges):

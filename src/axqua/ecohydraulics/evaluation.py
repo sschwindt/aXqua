@@ -426,7 +426,7 @@ def _pool_shapes(flow: FlowField, found: stranding.Traps):
 
 
 def evaluate_stranding(cfg, *, result: str = "") -> dict:
-    """The pools of the series of discharges, and the fall of the water in the unsteady result where the case has one (*result* names another file)."""
+    """The places of the series of discharges that are cut off from the main channel, and the fall of the water in the unsteady result where the case has one (*result* names another file)."""
     import geopandas as gpd
 
     eco, out = cfg.ecohydraulics, folder(cfg)
@@ -436,17 +436,17 @@ def evaluate_stranding(cfg, *, result: str = "") -> dict:
     inside = inside_area(cfg, flow)
     notes += _boundary_note(flow)
     if len(flows) > 1:
-        found = stranding.traps(flows, eco.stranding_depth, inside)
-        rows = [{"discharge [m3/s]": float(q), "area deep enough [m2]": float(w), "area cut off [m2]": float(c), "pools": sum(p.discharge == q for p in found.pools)} for q, w, c in zip(found.discharge, found.wetted, found.cut_off)]
+        found = stranding.traps(flows, eco.stranding_depth, inside, eco.stranding_speed or None)
+        rows = [{"discharge [m3/s]": float(q), "area deep enough [m2]": float(w), "area cut off [m2]": float(c), "of it behind fast water [m2]": float(b), "pools": sum(p.discharge == q and not p.fast for p in found.pools)} for q, w, c, b in zip(found.discharge, found.wetted, found.cut_off, found.behind)]
         files.append(_table(out / "stranding-pools.csv", rows))
         path = _remove(out / "stranding-pools.gpkg")
         if found.pools:
-            gpd.GeoDataFrame({"Discharge (m3/s)": [p.discharge for p in found.pools], "Area (m2)": [round(p.area, 1) for p in found.pools], "Largest depth (m)": [round(p.depth, 2) for p in found.pools]}, geometry=_pool_shapes(flow, found), crs=int(cfg.crs_epsg)).to_file(path, layer="pools", driver="GPKG")
+            gpd.GeoDataFrame({"Discharge (m3/s)": [p.discharge for p in found.pools], "Area (m2)": [round(p.area, 1) for p in found.pools], "Largest depth (m)": [round(p.depth, 2) for p in found.pools], "Cut off by": ["fast water" if p.fast else "shallow water" for p in found.pools]}, geometry=_pool_shapes(flow, found), crs=int(cfg.crs_epsg)).to_file(path, layer="pools", driver="GPKG")
             files.append(path)
         files.append(_map(out / "stranding.slf", flow, [("CUT OFF AT", "M3/S", found.first)]))
-        data["pools"] = {"min_depth": eco.stranding_depth, "rows": rows, "worst": found.worst, "count": len(found.pools)}
+        data["pools"] = {"min_depth": eco.stranding_depth, "speed": eco.stranding_speed, "rows": rows, "worst": found.worst, "count": len(found.pools)}
         if not found.pools:
-            notes.append(f"No pool is cut off at the simulated discharges, for fish that need {100 * eco.stranding_depth:.0f} cm of water.")
+            notes.append(f"No place is cut off at the simulated discharges, for fish that need {100 * eco.stranding_depth:.0f} cm of water" + (f" and swim {eco.stranding_speed:g} m/s." if eco.stranding_speed else "."))
     else:
         found = None
         notes.append("The search for pools needs the series of discharges with at least two of them.")

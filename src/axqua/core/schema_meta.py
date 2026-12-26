@@ -845,6 +845,9 @@ CURATED: dict[str, dict[str, Any]] = {
     "ecohydraulics.stranding_depth": _c(
         "Depth the fish needs to leave", "number", "m",
         help="It decides more than any other value how many pools are found."),
+    "ecohydraulics.stranding_speed": _c(
+        "Speed the fish can swim", "number", "m/s",
+        help="Faster water takes the fish along. 0: the flow is not considered."),
     "ecohydraulics.rate_depth": _c(
         "Falling rate below a depth of", "number", "m",
         help="Swiss guideline: 0.2 m, and less for larvae."),
