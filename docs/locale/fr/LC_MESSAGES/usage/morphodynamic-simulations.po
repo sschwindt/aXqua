@@ -55,9 +55,9 @@ msgstr "**Début de la motion.** Un grain commence à se déplacer lorsque la co
 msgid "**Bed change.** The bed elevation changes wherever the sediment transport rate changes along the flow path. If more sediment enters a location than leaves it, sediment deposits and the bed rises. In the opposite case, the bed erodes. This sediment mass balance is called the Exner equation (Exner 1925)."
 msgstr "**Modification de l ' état civil** La cote du fond change partout où le taux de transport des sédiments change le long de la voie d'écoulement. Si plus de sédiments entrent dans un endroit qu'ils ne le laissent, les dépôts de sédiments et le lit s'élèvent. Dans le cas opposé, le lit s'érode. Ce bilan massique de sédiments est appelé l'équation Exner (Exner 1925)."
 
-# machine translation: argos e05fd040be5a
+# machine translation: argos 0b249f2c2234
 msgid "**Active layer.** Only the uppermost layer of the riverbed takes part in sediment transport at a given moment. This layer is called the active layer. It supplies the sediment that is eroded and receives the sediment that is deposited. Its thickness is a multiple of the characteristic grain diameter. The layers below form the substratum, which is only reached when the active layer is eroded. The distinction matters in rivers with an armored bed, where a coarse surface layer protects finer sediment underneath (Hirano 1971): as long as the armor layer is intact, little sediment moves, and once it breaks, the finer substratum is rapidly eroded."
-msgstr "**Couche active** Seul la couche supérieur du lit de la rivière participe au transport des sédiments à un moment donné. Cette couche est appelé la couche actif. Il fournit les sédiments qui sont érodés et reçoit les sédiments qui sont déposés. Son épaisseur est un multiple du diamètre caractéristique du grain. Les couches ci-dessous forment le substrat, qui n'est atteint que lorsque la couche actif est érodé. La distinction est importante dans les rivières avec un lit blindé, où une surface grossière couche protège les sédiments plus fins en dessous (Hirano 1971) : tant que l'armure couche est intacte, peu de sédiments se déplace, et une fois qu'il se brise, le substrat plus fin est rapidement érodé."
+msgstr "**Couche active** Seul la couche supérieur du lit de la rivière participe au transport des sédiments à un moment donné. Cette couche est appelé la couche actif. Il fournit les sédiments qui sont érodés et reçoit les sédiments qui sont déposés. Son épaisseur est un multiple du diamètre caractéristique du grain. Les couches ci-dessous forment le substrat, qui n'est atteint que lorsque la couche actif est érodé. La distinction est importante dans les rivières avec un lit pavé, où une surface grossière couche protège les sédiments plus fins en dessous (Hirano 1971) : tant que la couche de pavage est intacte, peu de sédiments se déplace, et une fois qu'il se brise, le substrat plus fin est rapidement érodé."
 
 # machine translation: argos 57870aa73424
 msgid "Active layer at the surface of the riverbed and substratum layers below"
@@ -67,13 +67,13 @@ msgstr "Couche active à la surface du lit de la rivière et du substrat couches
 msgid "The active layer at the surface of the riverbed is in contact with the flow. The substratum layers below can have different grain size compositions. Figure by Schwindt (`hydro-informatics.com <https://hydro-informatics.com>`_, CC BY-NC-ND), conceptually after du Boys (1879) and Church and Haschenburger (2017)."
 msgstr "La couche actif à la surface du lit de la rivière est en contact avec le flux. Les couches substratum ci-dessous peuvent avoir différentes compositions taille des grains. Figure par Schwindt (`hydro-informatique.com <https://hydro-informatics.com>`_, CC BY-NC-ND), conceptuellement après du Boys (1879) et Church and Haschenburger (2017)."
 
-# machine translation: argos c58e60b3d296
+# machine translation: argos 9c464de59765
 msgid "**Fine sediment in a stable bed.** Between floods, the gravel of a riverbed does not move, and two terrain surveys show no bed change. The bed nevertheless changes: sand and silt transported by the flow settle onto it and into its pores, and faster flow removes them again. The quantity that describes this change is the share of fine sediment in the bed material, not the bed elevation."
-msgstr "**Sédiments fins dans un lit stable.** Entre les inondations, le gravier d'un lit de la rivière ne bouge pas, et deux relevés de terrain ne montrent aucun changement de lit. Le lit change néanmoins : le sable et le limon transportés par l'écoulement s'installent sur lui et dans ses pores, et l'écoulement plus rapide les enlève à nouveau. La quantité qui décrit ce changement est la part des sédiments fins dans le matériau du lit, et non la cote du fond."
+msgstr "**Sédiments fins dans un lit stable.** Entre les crues, le gravier d'un lit de la rivière ne bouge pas, et deux relevés de terrain ne montrent aucun changement de lit. Le lit change néanmoins : le sable et le limon transportés par l'écoulement s'installent sur lui et dans ses pores, et l'écoulement plus rapide les enlève à nouveau. La quantité qui décrit ce changement est la part des sédiments fins dans le matériau du lit, et non la cote du fond."
 
-# machine translation: argos 8663605ad204
+# machine translation: argos 36e0d1b03fe4
 msgid "**Reference data.** A model of a moving bed is assessed against measured bed changes, which are obtained as the difference of two terrain surveys (:ref:`case-morphodynamics`). A model of fine sediment over a stable bed is assessed against the share of fines in bed samples that were taken at two dates."
-msgstr "**Données de référence.** Un modèle de lit mobile est évalué par rapport aux changements de lit mesurés, qui sont obtenus comme la différence de deux relevés de terrain (:ref:`case-morphodynamics`). Un modèle de sédiments fins sur un lit stable est évalué en fonction de la part des amendes dans les échantillons prélevés à deux dates."
+msgstr "**Données de référence.** Un modèle de lit mobile est évalué par rapport aux changements de lit mesurés, qui sont obtenus comme la différence de deux relevés de terrain (:ref:`case-morphodynamics`). Un modèle de sédiments fins sur un lit stable est évalué en fonction de la part des particules fines dans les échantillons prélevés à deux dates."
 
 # machine translation: argos 1bfaf6fe0a29
 msgid "TELEMAC-GAIA Setup"
@@ -147,23 +147,23 @@ msgstr "La couche érodée du lit et l'érosion d'un lit cohésif. Le mode *Sedi
 msgid "A class of ``sediment_classes`` may have its own ``type`` (``CO`` cohesive or ``NCO`` non-cohesive) and ``fraction``. A cohesive class may also have its own ``settling_velocity`` [m/s], for flocs of clay and silt that settle faster than single grains (GAIA otherwise computes the settling velocity from the diameter), and ``deposition_shear`` [N/m²], the bed shear stress below which it settles (GAIA's default of 1000 lets it settle everywhere). Both matter for turbid water in a lake or a reservoir (:ref:`turbid water in a lake <hydraulics-turbid-water>`). GAIA computes the transport at every time step of the flow; the setting ``coupling_period`` of earlier versions of aXqua is ignored, because TELEMAC v9.1.1 has no such keyword and stopped at it."
 msgstr "Une classe de ``sediment_classes`` peut avoir sa propre ``type`` (``CO`` cohésion ou ``NCO`` non cohésive) et ``fraction``. Une classe cohésive peut aussi avoir son propre ``settling_velocity`` [m/s], pour les flocs d'argile et de limon qui se déposent plus vite que les grains simples (GAIA autrement calcule la vitesse de sédimentation à partir du diamètre), et ``deposition_shear`` [N/m2], la contrainte de cisaillement au fond au-dessous duquel il s'installe (GAIA par défaut de 1000 le laisse s'installer partout). Les deux matières sont l'eau trouble dans un lac ou un réservoir (:ref:`eau trouble dans un lac <hydraulics-turbid-water>`). GAIA calcule le transport à chaque pas de temps du flux ; le réglage ``coupling_period`` des versions antérieures de aXqua est ignoré, car TELEMAC v9.1.1 n'a pas de tel mot clé et s'est arrêté à lui."
 
-# machine translation: argos 49dd162e1b06
+# machine translation: argos 6010cedd7721
 msgid "**In the hydrology mode**, GAIA is coupled into the hydrology run, and the *Sediment transport wizard...* on the sub-tab *Simulations > Hydrology* recommends the classes and formulas for the soil and the slope of the catchment (:ref:`hydrology-sediment`)."
-msgstr "**En mode hydrologie**, le GAIA est couplé à la course hydrologique, et le *Sediment transport wizard...* sur le sous-tab *Simulations > Hydrology* recommande les classes et les formules pour le sol et la pente du bassin versant (:ref:`hydrology-sediment`)."
+msgstr "**En mode hydrologie**, le GAIA est couplé à la simulation hydrologique, et le *Sediment transport wizard...* sur le sous-tab *Simulations > Hydrology* recommande les classes et les formules pour le sol et la pente du bassin versant (:ref:`hydrology-sediment`)."
 
-# machine translation: argos a9302037495e
+# machine translation: argos deef58bd71f1
 msgid "Significant bed changes occur during floods. A morphodynamic simulation is therefore usually run with a discharge time series. Define the time series under ``boundaries.inflow``, enable ``morphodynamics``, repeat the preprocessing and start the unsteady run (:ref:`hydraulics-hotstarts`):"
-msgstr "Des changements importants se produisent lors des inondations. Une simulation morphodynamique est donc généralement effectuée avec une série chronologique débit. Définir les séries chronologiques sous ``boundaries.inflow``, activer ``morphodynamics``, répéter le prétraitement et commencer la course instable (:ref:`hydraulics-hotstarts`) :"
+msgstr "Des changements importants se produisent lors des crues. Une simulation morphodynamique est donc généralement effectuée avec une série chronologique débit. Définir les séries chronologiques sous ``boundaries.inflow``, activer ``morphodynamics``, répéter le prétraitement et commencer la simulation instable (:ref:`hydraulics-hotstarts`) :"
 
 # machine translation: argos 36bdfeaf5ecd
 msgid "The GAIA results are written next to the hydraulic results. The variable for the bed change is the cumulated bed evolution."
 msgstr "Les résultats GAIA sont écrits à côté des résultats hydrauliques. La variable pour le changement de lit est l'évolution cumulée du lit."
 
-# machine translation: argos 5fdf34e2f5e8
+# machine translation: argos adea7c979e42
 msgid "**Suspended sediment at the inflow.** Where GAIA transports a class in suspension (a cohesive class, or a non-cohesive one with ``suspended_load``), the time series may give the concentration of the inflowing water in a column ``SSC`` whose name holds its unit: ``SSC [g/m3]``, ``SSC [mg/l]``, ``SSC [kg/m3]`` or ``SSC [g/l]``, for example the record of a gauge upstream moved by the travel time to the reach. aXqua converts it to the kg/m³ of GAIA and prescribes it at every inflow line, or with ``SSC <name of the line>`` per line, and the water of the reach holds the first value at the start of the run. A column without a unit is refused, because the two units of gauge records and of GAIA differ by a factor of 1000. Without the column, GAIA takes the inflow concentration from its own keywords. The concentration in the reach is written to the results file of TELEMAC-2D, one variable per suspended class (``COH SEDIMENT1`` for the first cohesive class), because GAIA computes the suspended classes as tracers of TELEMAC-2D. One column for several suspended classes is not yet available in this version."
-msgstr "**Sédiments en suspension à l'entrée.** Lorsque le GAIA transporte une classe en suspension (une classe cohésive, ou une classe non cohésive avec ``suspended_load``), les séries chronologiques peuvent donner la concentration de l'eau entrante dans une colonne ``SSC`` dont le nom tient son unité : ``SSC [g/m3]``, ``SSC [mg/l]``, ``SSC [kg/m3]`` ou ``SSC [g/l]``, par exemple, l'enregistrement d'une station hydrométrique déplacée en amont par le temps de voyage vers le tronçon. aXqua le convertit en kg/m3 de GAIA et le prescrit à chaque ligne d'entrée, ou avec ``SSC <name of the line>`` par ligne, et l'eau du tronçon détient la première valeur au début de la course. Une colonne sans unité est refusée, car les deux unités des enregistrements de station hydrométrique et de GAIA diffèrent par un facteur de 1000. Sans la colonne, GAIA prend la concentration d'entrée de ses propres mots clés. La concentration dans le tronçon est écrite au fichier des résultats de TELEMAC-2D, une variable par classe suspendue (``COH SEDIMENT1`` pour la première classe cohésive), car GAI calcule les classes suspendues comme traceurs de TELEMAC-2D. Une colonne pour plusieurs classes suspendues n'est pas encore disponible dans cette version."
+msgstr "**Sédiments en suspension à l'entrée.** Lorsque le GAIA transporte une classe en suspension (une classe cohésive, ou une classe non cohésive avec ``suspended_load``), les séries chronologiques peuvent donner la concentration de l'eau entrante dans une colonne ``SSC`` dont le nom tient son unité : ``SSC [g/m3]``, ``SSC [mg/l]``, ``SSC [kg/m3]`` ou ``SSC [g/l]``, par exemple, l'enregistrement d'une station hydrométrique déplacée en amont par le temps de voyage vers le tronçon. aXqua le convertit en kg/m3 de GAIA et le prescrit à chaque ligne d'entrée, ou avec ``SSC <name of the line>`` par ligne, et l'eau du tronçon détient la première valeur au début de la simulation. Une colonne sans unité est refusée, car les deux unités des enregistrements de station hydrométrique et de GAIA diffèrent par un facteur de 1000. Sans la colonne, GAIA prend la concentration d'entrée de ses propres mots clés. La concentration dans le tronçon est écrite au fichier des résultats de TELEMAC-2D, une variable par classe suspendue (``COH SEDIMENT1`` pour la première classe cohésive), car GAI calcule les classes suspendues comme traceurs de TELEMAC-2D. Une colonne pour plusieurs classes suspendues n'est pas encore disponible dans cette version."
 
-# machine translation: argos 4cc038818337
+# machine translation: argos d7a363cb16e9
 msgid "A measured bed change (``geodata.dem_target`` or ``geodata.dem_of_difference``, :ref:`case-morphodynamics`) is the reference that a computed bed change is compared with. A simulation runs without it, and the log says that its bed change has no reference."
 msgstr "Un changement de lit mesuré (``geodata.dem_target`` ou ``geodata.dem_of_difference``, :ref:`case-morphodynamics`) est la référence à laquelle un changement de lit calculé est comparé. Une simulation fonctionne sans elle, et le journal indique que son changement de lit n'a aucune référence."
 
@@ -175,11 +175,11 @@ msgstr "Les classes taille des grains sont entrées à la main. La dérivation a
 msgid "OpenFOAM Setup"
 msgstr "Configuration OpenFOAM"
 
-# machine translation: argos a84b2d1b8ec4
+# machine translation: argos feeede9c52f8
 msgid "With OpenFOAM, aXqua simulates **fine sediment over a riverbed that stays in place**. The simulation shows where sand or silt transported by the flow settles onto the bed, and where the flow picks it up again. The bed elevation does not change. Use this simulation where surveys show no measurable bed change while the share of fine sediment in the bed differs from one sampling date to the next. Use TELEMAC and GAIA where the bed moves."
-msgstr "Avec OpenFOAM, aXqua simule **sédiments fins sur un lit de la rivière qui reste en place**. La simulation montre où le sable ou le limon transporté par l'écoulement se dépose sur le lit, et où l'écoulement reprend. La cote du fond ne change pas. Utilisez cette simulation où les enquêtes ne montrent aucun changement mesurable de lit tandis que la part de sédiments fins dans le lit diffère d'une date d'échantillonnage à l'autre. Utilisez TELEMAC et GAIA où le lit se déplace."
+msgstr "Avec OpenFOAM, aXqua simule **sédiments fins sur un lit de la rivière qui reste en place**. La simulation montre où le sable ou le limon transporté par l'écoulement se dépose sur le lit, et où l'écoulement reprend. La cote du fond ne change pas. Utilisez cette simulation où les campagnes de mesure ne montrent aucun changement mesurable de lit tandis que la part de sédiments fins dans le lit diffère d'une date d'échantillonnage à l'autre. Utilisez TELEMAC et GAIA où le lit se déplace."
 
-# machine translation: argos 11b31c3fe1e8
+# machine translation: argos a01f11126941
 msgid "The simulation uses the solver ``sediDriftFoam2`` of Nils Reidar B. Olsen (`documentation <https://www.pvv.ntnu.no/~nilsol/sediDriftFoam/>`_). The solver computes a steady, three-dimensional flow below a fixed water surface, and the concentration of one grain size in that flow. The grains travel with the water, sink with their settling velocity and are mixed by turbulence. At the bed, two processes exchange sediment:"
 msgstr "La simulation utilise le solveur ``sediDriftFoam2`` de Nils Reidar B. Olsen (`Documentation <https://www.pvv.ntnu.no/~nilsol/sediDriftFoam/>`_). Le solveur calcule un débit stable en trois dimensions au-dessous d'une surface libre fixe, et la concentration d'une taille des grains dans ce débit. Les grains voyagent avec l'eau, coulent avec leur vitesse de décantation et sont mélangés par la turbulence. Au lit, deux processus échangent des sédiments :"
 
@@ -191,11 +191,11 @@ msgstr "**Traitement.** Les grains atteignent le lit au taux *settling velocity 
 msgid "**Pick-up.** The flow removes grains at a rate that follows from the bed shear stress, with the formulas of van Rijn (1984a, 1984b). The critical shear stress, at which grains start to move, is corrected for the slope of the bed (Dey 2003)."
 msgstr "**Entraînement.** Le débit élimine les grains à une vitesse qui suit celle de la contrainte de cisaillement au fond, avec les formules de van Rijn (1984a, 1984b). La contrainte critique de cisaillement, à laquelle les grains commencent à se déplacer, est corrigée pour la pente du lit (Dey, 2003)."
 
-# machine translation: argos 9fce4c764c8b
+# machine translation: argos 4476bd339299
 msgid "The solver is not part of OpenFOAM. It is built by the OpenFOAM installation of aXqua (:ref:`install-openfoam`), and it runs in one process."
 msgstr "Le solveur ne fait pas partie d'OpenFOAM. Il est construit par l'installation OpenFOAM de aXqua (:ref:`install-openfoam`), et il fonctionne en un seul processus."
 
-# machine translation: argos dbb1406d55fe
+# machine translation: argos c45c2004846e
 msgid "**Requirements.** The simulation needs the steady 2D result of the case (:ref:`hydraulics-dry-runs`), because the water surface of that result is the upper limit of the three-dimensional mesh. The mesh itself is the mesh of the OpenFOAM model in the mode ``rigid-lid`` (:ref:`preprocessing-openfoam-choices`), whatever mode the hydraulic OpenFOAM simulation of the case uses. Its cell size (``openfoam.cell_size`` or ``openfoam.cell_size_factor``) decides how long the simulation takes."
 msgstr "**Exigences** La simulation nécessite le résultat 2D stable du cas (:ref:`hydraulics-dry-runs`), car la surface libre de ce résultat est la limite supérieure du maillage tridimensionnel. Le maillage lui-même est le maillage du modèle OpenFOAM en mode ``rigid-lid`` (:ref:`preprocessing-openfoam-choices`), quel que soit le mode utilisé par la simulation hydraulique OpenFOAM du cas. Sa taille de maille (``openfoam.cell_size`` ou ``openfoam.cell_size_factor``) décide combien de temps la simulation prend."
 
@@ -215,7 +215,7 @@ msgstr "Diamètre des grains [m]. La simulation calcule une taille des grains, j
 msgid "Settling velocity of the grains in still water [m/s]. If empty, it is computed from the grain size (Ferguson and Church 2004)."
 msgstr "Réglage de la vitesse des grains dans l'eau calme [m/s]. Si elle est vide, elle est calculée à partir de la taille des grains (Ferguson et Church 2004)."
 
-# machine translation: argos 4256a0539feb
+# machine translation: argos 4d938d6da966
 msgid "Sediment concentration of the water that enters the model [kg/m³]. One number applies to all inflow lines. To give each line its own value, name the lines, for example ``{inlet-1: 0.02, inlet-2: 0}``. The build lists the names of the inflow lines with their discharges in its log."
 msgstr "Concentration de sédiments dans l'eau entrant dans le modèle [kg/m3]. Un numéro s'applique à toutes les lignes d'entrée. Pour donner à chaque ligne sa propre valeur, nommer les lignes, par exemple ``{inlet-1: 0.02, inlet-2: 0}``. La compilation énumère les noms des lignes d'entrée avec leurs débits dans son journal."
 
@@ -239,7 +239,7 @@ msgstr "Le plus grand nombre d'itérations. La simulation se termine plus tôt q
 msgid "Time over which the computed rates act [s]. If empty, the result contains rates only."
 msgstr "Temps pendant lequel les taux calculés agissent [s]. Si vide, le résultat ne contient que des taux."
 
-# machine translation: argos 7414009ab8b8
+# machine translation: argos 1996f4dfb857
 msgid "The bed layer for which the share of fines is reported: its thickness [m], the share of pores between its coarse grains, and the share of fines in its dry mass at the beginning of the period."
 msgstr "Le lit couche pour lequel la part des fines est déclarée : son épaisseur [m], la part des pores entre ses grains grossiers, et la part des fines dans sa masse sèche au début de la période."
 
@@ -267,9 +267,9 @@ msgstr "Le sous-tab Morphodynamique de l'onglet Simulations"
 msgid "The sub-tab *Morphodynamics* of the tab *Simulations* with the simulation program *OpenFOAM*. (1) The choice of the simulation program. (2) The options: the warm-up for the build, and the largest number of iterations for the simulation. (3) *Build* creates the model. (4) *Submit* starts the simulation. (5) *Load results* adds the bed with its fine sediment to the map."
 msgstr "Le sous-onglet *Morphodynamics* de l'onglet *Simulations* avec le programme de simulation *OpenFOAM*. (1) Le choix du programme de simulation. (2) Les options : l'échauffement pour la construction, et le plus grand nombre d'itérations pour la simulation. (3) *Build* crée le modèle. (4) *Submit* commence la simulation. (5) *Load results* ajoute le lit avec ses sédiments fins à la carte."
 
-# machine translation: argos 8723a3ca95fb
+# machine translation: argos 6abb6638d69a
 msgid "**Results.** *Load results* adds the layer *Fine sediment at the bed* to the map. It holds one polygon for every column of cells, with the attributes listed below, and is colored by the change of the share of fines, or by the net rate if the case defines no period. The file is ``axqua-case/openfoam-sediment/fine-sediment-bed.gpkg``. The three-dimensional fields of velocity and concentration can be opened in ParaView through ``case.foam`` in the same folder."
-msgstr "**Résultats.** *Load results* ajoute la couche *Fine sediment at the bed* à la carte. Il détient un polygone pour chaque colonne de cellules, avec les attributs énumérés ci-dessous, et est coloré par le changement de la part des amendes, ou par le taux net si le cas ne définit pas de période. Le fichier est ``axqua-case/openfoam-sediment/fine-sediment-bed.gpkg``. Les champs tridimensionnels de vitesse et de concentration peuvent être ouverts dans ParaView via ``case.foam`` dans le même dossier."
+msgstr "**Résultats.** *Load results* ajoute la couche *Fine sediment at the bed* à la carte. Il détient un polygone pour chaque colonne de cellules, avec les attributs énumérés ci-dessous, et est coloré par le changement de la part des particules fines, ou par le taux net si le cas ne définit pas de période. Le fichier est ``axqua-case/openfoam-sediment/fine-sediment-bed.gpkg``. Les champs tridimensionnels de vitesse et de concentration peuvent être ouverts dans ParaView via ``case.foam`` dans le même dossier."
 
 # machine translation: argos cdeb3cd7b2b6
 msgid "Attribute"
@@ -319,19 +319,19 @@ msgstr "kg/m2"
 msgid "Mass of fine sediment that the bed takes up during the period."
 msgstr "Mass of sédiments fins que le lit prend pendant la période."
 
-# machine translation: argos eda44b218598
+# machine translation: argos d2a02b155dd8
 msgid "Share of fines in the dry mass of the bed layer at the end of the period, and its change since the beginning."
-msgstr "Part des amendes dans la masse sèche du lit couche à la fin de la période, et son changement depuis le début."
+msgstr "Part des particules fines dans la masse sèche du lit couche à la fin de la période, et son changement depuis le début."
 
-# machine translation: argos 1f890faa154d
+# machine translation: argos 70bb010d88e8
 msgid "-1 where the bed layer has given off all its fines, 1 where its fines no longer fit into its pores."
-msgstr "-1 où le lit couche a donné toutes ses amendes, 1 où ses amendes ne s'intègrent plus dans ses pores."
+msgstr "-1 où le lit couche a donné toutes ses particules fines, 1 où ses particules fines ne s'intègrent plus dans ses pores."
 
-# machine translation: argos b304d955d264
+# machine translation: argos 740173d295c9
 msgid "The last four attributes are only present if the case defines a ``period``. They follow from a mass balance of the bed layer. The layer holds coarse grains with a mass of 2650 kg/m³ × ``layer_thickness`` × (1 − ``porosity``) per bed area, which stay in place. All fine sediment that the bed takes up is added to the layer, and the layer cannot give off more fines than it holds. The density of the grains is 2650 kg/m³ throughout, because the formulas of the solver contain this value."
-msgstr "Les quatre derniers attributs ne sont présents que si le cas définit un ``period``. Ils découlent d'un bilan de masse du lit couche. La couche contient des grains grossiers d'une masse de 2650 kg/m3 × ``layer_thickness`` × (1 - ``porosity``) par zone de lit, qui restent en place. Tous les sédiments fins que le lit prend est ajouté à la couche, et la couche ne peut pas donner plus d'amendes qu'il détient. La densité des grains est de 2650 kg/m3, car les formules du solveur contiennent cette valeur."
+msgstr "Les quatre derniers attributs ne sont présents que si le cas définit un ``period``. Ils découlent d'un bilan de masse du lit couche. La couche contient des grains grossiers d'une masse de 2650 kg/m3 × ``layer_thickness`` × (1 - ``porosity``) par zone de lit, qui restent en place. Tous les sédiments fins que le lit prend est ajouté à la couche, et la couche ne peut pas donner plus d'particules fines qu'il détient. La densité des grains est de 2650 kg/m3, car les formules du solveur contiennent cette valeur."
 
-# machine translation: argos 27f0b410df6b
+# machine translation: argos 2915e1b8c3ba
 msgid "Together with the layer, aXqua writes a sediment budget (``fine-sediment-budget.json``) and prints it in the log of the job: the mass of sediment that enters the model per second, the mass that leaves it, and the masses that settle and are picked up over the whole bed. In a converged simulation, what enters equals what leaves plus what the bed takes up. If more than 2 % remain unexplained, the result says so, and ``iterations`` has to be increased."
 msgstr "Avec la couche, aXqua écrit un budget sédimentaire (``fine-sediment-budget.json``) et l'imprime dans le log de la tâche : la masse de sédiments qui entre dans le modèle par seconde, la masse qui la quitte, et les masses qui s'installent et sont ramassées sur tout le lit. Dans une simulation convergente, ce qui entre équivaut à ce qui part plus ce que le lit prend. Si plus de 2 % restent inexpliqués, le résultat le dit, et ``iterations`` doit être augmenté."
 
@@ -339,9 +339,9 @@ msgstr "Avec la couche, aXqua écrit un budget sédimentaire (``fine-sediment-bu
 msgid "**Limits.** The following limits result from the solver and from the fixed water surface. They are part of every result:"
 msgstr "**Limites** Les limites suivantes résultent du solveur et de la surface libre fixe. Ils font partie de chaque résultat :"
 
-# machine translation: argos 0bb6606d441f
+# machine translation: argos b4b7034f3b97
 msgid "*The water surface is fixed.* It is the water surface of the 2D result and cannot respond to the three-dimensional flow. Where it steps by more than the local water depth within two cells, as at a riffle of a shallow reach, the flow below it becomes too fast, and the build refuses the case. With ``openfoam.allow_stepped_lid: true``, the case is built nevertheless, and the result states how large the steps are and how fast the fastest cell is. Read the bed near such steps with care."
-msgstr "*The water surface is fixed.* C'est la surface libre du résultat 2D et ne peut pas répondre au flux tridimensionnel. Là où il passe par plus que la hauteur d'eau locale dans deux cellules, comme à une truffe d'un tronçon peu profond, l'écoulement en dessous devient trop rapide, et la construction refuse le cas. Avec ``openfoam.allow_stepped_lid: true``, le cas est néanmoins construit, et le résultat indique combien les étapes sont grandes et à quelle vitesse la cellule la plus rapide est. Lisez le lit près de ces étapes avec soin."
+msgstr "*The water surface is fixed.* C'est le surface libre du résultat 2D et ne peut pas répondre au flux tridimensionnel. Là où il passe par plus que le hauteur d'eau local dans deux cellules, comme à radier d'un tronçon peu profond, le flux en dessous devient trop rapide, et la construction refuse le cas. Avec ``openfoam.allow_stepped_lid: true``, le cas est néanmoins construit, et le résultat indique combien les étapes sont grandes et à quelle vitesse la cellule la plus rapide est. Lisez le lit près de ces étapes avec soin."
 
 # machine translation: argos a05f4e8e263b
 msgid "*The bed does not move.* The solver can also lower and raise the bed. aXqua does not use this function, because the solver then enforces a minimum water depth by lowering the bed and treats the ends of the model as the ends of a laboratory flume."
@@ -355,7 +355,7 @@ msgstr "*One grain size and one roughness.* Les mélanges de sédiments et les z
 msgid "*Steep bed.* Where the bed rises steeply within one cell, the solver computes a bed shear stress that is too high. The build reports the share of such cells and refuses a mesh on which the computation would fail. Smaller cells reduce the share."
 msgstr "*Steep bed.* Lorsque le lit s'élève fortement dans une cellule, le solveur calcule un contrainte de cisaillement au fond qui est trop élevé. La construction rapporte la part de ces cellules et refuse un maillage sur lequel le calcul échouerait. Les petites cellules réduisent la part."
 
-# machine translation: argos 0b823ae5c8bf
+# machine translation: argos 3d33b9853014
 msgid "*Steady flow in one process.* A discharge time series cannot be simulated, and the simulation does not run in parallel."
 msgstr "*Steady flow in one process.* Une série chronologique débit ne peut pas être simulée, et la simulation ne se déroule pas en parallèle."
 

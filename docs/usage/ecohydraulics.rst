@@ -151,7 +151,7 @@ When the discharge falls quickly, for example below a power plant that produces 
 
 **Pools that are cut off.** A pool in a hollow or a side channel loses its connection to the river while it still holds water. aXqua takes the largest connected body of water at the lowest discharge as the main channel. At every other discharge, a body of water without a connection to it is a pool. Only water that is deep enough for the fish to leave counts (*Depth the fish needs to leave*). This depth decides more than any other value how many pools are found, so state it with every result. The default of 0.06 m is the value of River Architect for salmon fry. Pools smaller than 1 m² are left out.
 
-When the river falls, water stays in the hollows of the bars. A steady simulation does not know this, because it does not know the higher discharge before it. aXqua therefore extends the water level beside a hollow into it, wherever the highest simulated discharge had water, as in the method of Larrieu et al. (2021). So include the high discharge of the event in the series. The level in a hollow follows that of the river, as in permeable gravel. On a tight bed, a pool keeps its water longer.
+When the river falls, water stays in the hollows of the gravel bars. A steady simulation does not know this, because it does not know the higher discharge before it. aXqua therefore extends the water level beside a hollow into it, wherever the highest simulated discharge had water, as in the method of Larrieu et al. (2021). So include the high discharge of the event in the series. The level in a hollow follows that of the river, as in permeable gravel. On a tight bed, a pool keeps its water longer.
 
 The method was compared with an unsteady simulation of a real gravel-cobble reach (the sample data of River Architect), in which the discharge fell from 56.6 to 14.2 m³/s within six hours. The simulated fall cut off 71 m², and aXqua found 73 m², of which 66 m² were at the same places.
 
@@ -178,7 +178,7 @@ The method was compared with an unsteady simulation of a real gravel-cobble reac
 
 The model knows a connection only as wide as its cells. Before you rely on a large place that is cut off by a single narrow gate, look at the gate in the field, or refine the mesh there.
 
-**Bars that fall dry.** Fish on a flat bar have to follow the water. How many of them strand depends on how fast the level falls and how far the way to the water is. This needs the unsteady simulation of an event (:ref:`help-hydraulics-telemac`). *Enter the event in the case* writes its hydrograph: a rise from the low to the high discharge, a time at the high discharge, and the fall. aXqua evaluates the result between the largest wetted area and the smallest one after it:
+**Gravel bars that fall dry.** Fish on a flat gravel bar have to follow the water. How many of them strand depends on how fast the level falls and how far the way to the water is. This needs the unsteady simulation of an event (:ref:`help-hydraulics-telemac`). *Enter the event in the case* writes its hydrograph: a rise from the low to the high discharge, a time at the high discharge, and the fall. aXqua evaluates the result between the largest wetted area and the smallest one after it:
 
 * the share of the wetted area that falls dry,
 * the falling rate at every place that falls dry, as a mean from a depth of 0.2 m until it is dry. In deeper water, the fish have time to leave. A place that was never that deep counts from the moment when its water begins to fall, not from the hours at the high discharge. The rate of the reach is the 80 % quantile, because steps of the terrain cause single rates that do not occur in nature,
@@ -189,7 +189,7 @@ The model knows a connection only as wide as its cells. Before you rely on a lar
 **The outflow level during the event.** Where the outflow has a rating curve, its level follows the discharge. A prescribed level stays constant, which is right behind a weir or in front of a lake. In a river that goes on freely, the falling rate near the outflow is then wrong. Enter an outflow level for each discharge of the series, and the unsteady simulation follows them too.
 
 .. figure:: ../img/gui-eco-stranding.png
-   :alt: The tab Stranding with the event of a power plant, the pools in the side channel and the falling rate on the bars
+   :alt: The tab Stranding with the event of a power plant, the pools in the side channel and the falling rate on the gravel bars
 
    The tab *Stranding* with an invented event. (1) The depth the fish needs to leave, and the speed it can swim. (2) The event of the power plant. (3) The button that starts its unsteady simulation. (4) The result with the grades.
 
@@ -228,7 +228,7 @@ The model knows a connection only as wide as its cells. Before you rely on a lar
      - 4.5 to 6
      - > 6
 
-The grades apply to daylight. At night and on bars with hollows, more fish strand. In experiments with larvae of brown trout, only rates below 0.1 cm/min reduced the stranding substantially (Tonolla 2023). Let the unsteady simulation write a result every minute or two (``hydrodynamics.graphic_printout_period``, counted in time steps), because the falling rate of a place cannot be more precise than the time between two results.
+The grades apply to daylight. At night and on gravel bars with hollows, more fish strand. In experiments with larvae of brown trout, only rates below 0.1 cm/min reduced the stranding substantially (Tonolla 2023). Let the unsteady simulation write a result every minute or two (``hydrodynamics.graphic_printout_period``, counted in time steps), because the falling rate of a place cannot be more precise than the time between two results.
 
 .. code-block:: text
 

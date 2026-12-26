@@ -15,15 +15,15 @@ msgstr ""
 msgid "II. River simulations with hydraulic structures"
 msgstr "II. Flusssimulationen mit Wasserbauwerken"
 
-# machine translation: argos e363f42d8f1c
+# machine translation: argos 925f2c1b8036
 msgid "This workflow leads to a three-dimensional model of the flow at a hydraulic structure, such as a weir, a fishway, a bridge or a culvert. TELEMAC computes the reach in which the structure stands, and OpenFOAM resolves the flow at the structure itself. A flood wave, layers of warm and cold water, and fine sediment can be added afterwards."
-msgstr "Dieser Workflow führt zu einem dreidimensionalen Modell des Flusses an einer Wasserbauwerk, wie einem Wehr, einem Fischaufstiegsanlage, einer Brücke oder einem Tulvert. TELEMAC berechnet die Flussabschnitt, in der die Struktur steht, und OpenFOAM löst den Fluss an der Struktur selbst. Eine Flutwelle, Layer, warmes und kaltes Wasser, und Feinsediment kann danach hinzugefügt werden."
+msgstr "Dieser Workflow führt zu einem dreidimensionalen Modell des Flusses an einer Wasserbauwerk, wie einem Wehr, einem Fischaufstiegsanlage, einer Brücke oder einem Durchlass. TELEMAC berechnet die Flussabschnitt, in der die Struktur steht, und OpenFOAM löst den Fluss an der Struktur selbst. Eine Hochwasserwelle, Layer, warmes und kaltes Wasser, und Feinsediment kann danach hinzugefügt werden."
 
-# machine translation: argos b9db068c4e21
+# translated by Claude Code on 2026-12-26, not yet read by a person
 msgid "When to use this workflow"
-msgstr "Wann verwenden Sie diesen Workflow"
+msgstr "Wann dieser Workflow passt"
 
-# machine translation: argos 6afde613d553
+# machine translation: argos 95800dbbc191
 msgid "**Length and width decide.** An OpenFOAM model of a long reach has too many cells. For a stretch that is longer than 10 km, or more than ten times as long as wide, use the bridge and culvert routine of TELEMAC and follow workflow I. When the workflow is opened, aXqua estimates the length and the width from the model outline and shows a note if the stretch is too long. A structure in a long reach can still be resolved: TELEMAC computes the whole reach, and OpenFOAM only a short part around the structure (:ref:`step Choose the OpenFOAM model <workflow-structures-openfoam-settings>`)."
 msgstr "**Länge und Breite entscheiden.** Ein OpenFOAM-Modell eines langen Flussabschnitts hat zu viele Zellen. Für eine Strecke, die länger als 10 km ist, oder mehr als zehnmal so lang wie breit, verwenden Sie die Brücke und culvert Routine von TELEMAC und folgen Sie dem Workflow I. Wenn der Workflow geöffnet wird, schätzt aXqua die Länge und die Breite aus der Modellgrenze und zeigt einen Hinweis, ob die Strecke zu lang ist. Eine Struktur in einem langen Flussabschnitt lässt sich noch lösen: TELEMAC berechnet den gesamten Flussabschnitt und OpenFOAM nur einen kurzen Teil um die Struktur (:ref:`Wählen Sie das OpenFOAM Modell <workflow-structures-openfoam-settings>`)."
 
@@ -35,7 +35,7 @@ msgstr "**Was jedes Programm beiträgt.**"
 msgid "Velocity around a bridge pier, computed with TELEMAC-2D and with OpenFOAM"
 msgstr "Velocity um eine Brücke Pier, berechnet mit TELEMAC-2D und mit OpenFOAM"
 
-# machine translation: argos 9197318ffdb8
+# machine translation: argos 9acf201288bd
 msgid "The same made-up bridge pier (1 m in diameter) in a shallow river at 2.4 m³/s. TELEMAC-2D replaces the pier by a resistance, so the flow loses energy there but has no wake. OpenFOAM resolves the pier: the water is fastest beside it, and a slow wake extends for more than 5 m behind it. Steps in the colors are the cells of the mesh (0.5 m in plan)."
 msgstr "Dieselbe gebaute Brücke Pier (1 m Durchmesser) in einem flachen Fluss bei 2,4 m3/s. TELEMAC-2D ersetzt den Pier durch einen Widerstand, so dass der Fluss dort Energie verliert, aber keine Weck. OpenFOAM löst den Pier: Das Wasser ist am schnellsten neben ihm, und ein langsames Aufwachen erstreckt sich über 5 m dahinter. Schritte in den Farben sind die Zellen des Rechennetzs (0,5 m im Plan)."
 
@@ -51,9 +51,9 @@ msgstr "OpenFOAM"
 msgid "Purpose"
 msgstr "Zweck"
 
-# machine translation: argos 417701d54f3d
+# machine translation: argos 930bc592486a
 msgid "Survey plan, water levels of the reach, start of the OpenFOAM run"
-msgstr "Umfrageplan, Wasserstände des Flussabschnitt, Start des OpenFOAM-Laufs"
+msgstr "Messkampagnenplan, Wasserstände des Flussabschnitt, Start des OpenFOAM-Laufs"
 
 # machine translation: argos 5315d1f4ee36
 msgid "Flow at the structure"
@@ -63,9 +63,9 @@ msgstr "Fluss an der Struktur"
 msgid "Structures"
 msgstr "Strukturen"
 
-# machine translation: argos 5084b575a989
+# machine translation: argos 250e57e166e9
 msgid "Coefficients for piers, decks and culverts"
-msgstr "Koeffizienten für Piers, Decks und Tulverts"
+msgstr "Koeffizienten für Piers, Decks und Durchlässe"
 
 # machine translation: argos 32a9aa3a1e01
 msgid "Resolved by the mesh, without coefficients"
@@ -95,11 +95,11 @@ msgstr "Optional"
 msgid "If measurements are available"
 msgstr "Wenn Messungen verfügbar sind"
 
-# machine translation: argos 23382f739e01
+# machine translation: argos a951408cdd51
 msgid "**Planned structures.** Nothing can be measured at a structure that is not built yet. Tick *Nothing can be measured* in the window *Workflow*, and the survey, the calibration and the validation are no longer part of the workflow. This is not possible in a case whose settings name measurement files. The results then rest on the estimated roughness, so report them with the range that follows from its lowest and highest plausible value."
-msgstr "**Geplante Strukturen.** Nichts kann an einer Struktur gemessen werden, die noch nicht gebaut ist. Tick *Nothing can be measured* im Fenster *Workflow*, und die Umfrage, die Kalibrierung und die Validierung sind nicht mehr Teil des Workflows. Dies ist in einem Fall nicht möglich, dessen Einstellungen Namensmessdateien. Die Ergebnisse liegen dann auf der geschätzten Rauheit, so melden Sie sie mit dem Bereich, der von seinem niedrigsten und höchsten plausiblen Wert folgt."
+msgstr "**Geplante Strukturen.** Nichts kann an einer Struktur gemessen werden, die noch nicht gebaut ist. Tick *Nothing can be measured* im Fenster *Workflow*, und die Messkampagne, die Kalibrierung und die Validierung sind nicht mehr Teil des Workflows. Dies ist in einem Fall nicht möglich, dessen Einstellungen Namensmessdateien. Die Ergebnisse liegen dann auf der geschätzten Rauheit, so melden Sie sie mit dem Bereich, der von seinem niedrigsten und höchsten plausiblen Wert folgt."
 
-# machine translation: argos 200f00c2135b
+# machine translation: argos 2e91101f1158
 msgid "The window Workflow for a river with a bridge, up to the choice of the OpenFOAM model"
 msgstr "Das Fenster Workflow für einen Fluss mit einer Brücke, bis zur Auswahl des OpenFOAM-Modells"
 
@@ -107,11 +107,11 @@ msgstr "Das Fenster Workflow für einen Fluss mit einer Brücke, bis zur Auswahl
 msgid "The window *Workflow* for a case with a bridge. (1) The steps with their states. (2) The explanation of the selected step. (3) The button that opens the place in aXqua where the step is done."
 msgstr "Das Fenster *Workflow* für eine Fall mit einer Brücke. (1) Die Schritte mit ihren Zuständen. (2) Die Erklärung des gewählten Schritts. (3) Die Schaltfläche, die den Platz in aXqua öffnet, wo der Schritt getan wird."
 
-# machine translation: argos 4df007426e90
+# machine translation: argos 84a33df3322c
 msgid "From the map to the survey"
-msgstr "Von der Karte zur Umfrage"
+msgstr "Von der Karte zur Messkampagne"
 
-# machine translation: argos f42204c2984c
+# machine translation: argos 6e1fe78bbe92
 msgid "The survey needs a rough model, as in workflow I. The steps are the same, so this section only names what a structure changes. Where measurements exist already, tick *Measurements are available already*."
 msgstr "Die Erhebung benötigt ein grobes Modell, wie im Workflow I. Die Schritte sind die gleichen, so dass dieser Abschnitt nur bezeichnet, was eine Struktur ändert. Wo bereits Messungen vorliegen, tick *Measurements are available already*."
 
@@ -127,35 +127,35 @@ msgstr "Es gibt zwei Möglichkeiten, den Flussabschnitt zu beschreiben:"
 msgid "**Layers drawn in QGIS.** The terrain model, the model outline and the liquid boundaries are required, as described in :ref:`workflow I <workflow-river-geodata>`. The terrain model must show the riverbed and not the structure: remove a bridge or a weir from it before drawing it as a structure."
 msgstr "**Layer in QGIS gezogen.** Das Geländemodell, die Modellgrenze und der offene Ränder sind erforderlich, wie unter :ref:`Arbeitsablauf I <workflow-river-geodata>` beschrieben. Das Geländemodell muss die Flusssohle zeigen und nicht die Struktur: eine Brücke oder ein Wehr davon entfernen, bevor es als Struktur gezeichnet wird."
 
-# machine translation: argos e9ab8926b439
+# machine translation: argos d9d691e459b6
 msgid "**A model drawn in Blender.** A laboratory flume, a planned channel or a fishway often exists as a three-dimensional drawing only. aXqua reads its objects as the bed, the structures, and the inflow and outflow (:ref:`geometry from Blender <case-blender>`). Both programs use this geometry. A geometry that TELEMAC cannot represent is computed with OpenFOAM alone: skip the steps of TELEMAC, and the run starts with still water at the level of the outflow."
-msgstr "**Ein Modell in Blender gezogen.** Als dreidimensionale Zeichnung existiert oft eine Laborflöhe, eine geplante Gerinne oder eine Fischaufstiegsanlage. aXqua liest seine Objekte als Bett, die Strukturen und den Zufluss und Ausfluss (:ref:`Geometrie von Blender <case-blender>`). Beide Programme verwenden diese Geometrie. Eine Geometrie, die TELEMAC nicht darstellen kann, wird allein mit OpenFOAM berechnet: Überspringen Sie die Schritte von TELEMAC, und der Lauf beginnt mit stillem Wasser auf der Ebene des Ausflusses."
+msgstr "**Ein Modell in Blender gezogen.** Als dreidimensionale Zeichnung existiert oft eine Laborrinne, eine geplante Gerinne oder eine Fischaufstiegsanlage. aXqua liest seine Objekte als Bett, die Strukturen und den Zufluss und Ausfluss (:ref:`Geometrie von Blender <case-blender>`). Beide Programme verwenden diese Geometrie. Eine Geometrie, die TELEMAC nicht darstellen kann, wird allein mit OpenFOAM berechnet: Überspringen Sie die Schritte von TELEMAC, und der Lauf beginnt mit stillem Wasser auf der Ebene des Ausflusses."
 
 # machine translation: argos 86dacbb03e02
 msgid "Draw the structures"
 msgstr "Strukturen zeichnen"
 
-# machine translation: argos cc72ca0d49b9
+# machine translation: argos 68c4ac863d23
 msgid "Draw every part of the structure as one feature with its type and its elevations: weirs and walls, piers, abutments and bridge decks (:ref:`bridges and culverts <case-bridges>`). Both programs read the same layer. The elevations decide the result more than any other input: an error of 5 cm in the crest of a weir changes the water level above it by 5 cm. Take them from construction drawings or from a survey with a total station, and convert them to the height system of the terrain model."
-msgstr "Zeichnen Sie jeden Teil der Struktur als ein Merkmal mit seiner Art und seinen Erhebungen: Wehr und Wände, Piers, Widerlager und Brückendecks (:ref:`Brücken und Tulverts <case-bridges>`). Beide Programme lesen das gleiche Layer. Die Erhebungen bestimmen das Ergebnis mehr als jeder andere Eingang: ein Fehler von 5 cm im Wappen eines Wehrs ändert den Wasserstand über ihm um 5 cm. Nehmen Sie sie aus Bauzeichnungen oder aus einer Umfrage mit einer Gesamtstation und wandeln sie in das Höhensystem des Geländemodells um."
+msgstr "Zeichnen Sie jeden Teil der Struktur als ein Merkmal mit seiner Art und seinen Erhebungen: Wehr und Wände, Piers, Widerlager und Brückendecks (:ref:`Brücken und Durchlässe <case-bridges>`). Beide Programme lesen das gleiche Layer. Die Erhebungen bestimmen das Ergebnis mehr als jeder andere Eingang: ein Fehler von 5 cm in der Krone eines Wehrs ändert den Wasserstand über ihm um 5 cm. Nehmen Sie sie aus Bauzeichnungen oder aus einer Messkampagne mit einer Totalstation und wandeln sie in das Höhensystem des Geländemodells um."
 
-# machine translation: argos 7f156d8059d8
+# machine translation: argos 2ed07021420a
 msgid "A culvert that is drawn as a line exists only in TELEMAC. Draw it as two walls and a roof if OpenFOAM is to resolve it."
-msgstr "Ein als Linie gezeichneter Tulvert existiert nur in TELEMAC. Ziehen Sie es als zwei Wände und ein Dach, wenn OpenFOAM es zu lösen ist."
+msgstr "Ein als Linie gezeichneter Durchlass existiert nur in TELEMAC. Ziehen Sie es als zwei Wände und ein Dach, wenn OpenFOAM es zu lösen ist."
 
 # machine translation: argos 48dcff79cb7d
 msgid "Map of a bridge with its deck, pier and abutments, and the outline of the OpenFOAM model around it"
 msgstr "Karte einer Brücke mit Deck, Pier und Widerlager, und der Umriss des OpenFOAM-Modells um sie herum"
 
-# machine translation: argos 419ad9b7425a
+# machine translation: argos b15f9d7a22a4
 msgid "A made-up bridge over the river of the example case ``example-isar``, drawn as four polygons of the layer ``structures``, on the water depth of the steady simulation. (1) The deck. (2) The pier. (3) One of the two abutments. (4) The outline of the OpenFOAM model (dashed), which *Around structures* draws later."
-msgstr "Eine Baubrücke über dem Fluss des Beispiels Fall ``example-isar``, gezogen als vier Polygone der Layer ``structures``, auf der Wassertiefe der Stationäre Simulation. (1) Das Deck. (2) Der Pier. (3) Eines der beiden Widerlager. (4) Der Umriss des OpenFOAM-Modells, das *Around structures* später zeichnet."
+msgstr "Eine erfundene Brücke über dem Fluss des Beispiels Fall ``example-isar``, gezogen als vier Polygone der Layer ``structures``, auf der Wassertiefe der Stationäre Simulation. (1) Das Deck. (2) Der Pier. (3) Eines der beiden Widerlager. (4) Der Umriss des OpenFOAM-Modells, das *Around structures* später zeichnet."
 
-# machine translation: argos 4637ee1187fe
+# machine translation: argos 74c4c4b69464
 msgid "Estimate the bed roughness"
 msgstr "Geschätzt das Bett Rauheit"
 
-# machine translation: argos 8ab947615730
+# machine translation: argos 16aa11154911
 msgid "Enter a representative **grain size in millimeters** in the window *Bed roughness* (:ref:`roughness estimate <help-roughness-estimate>`). Concrete is much smoother than a riverbed: give it a roughness zone of its own, with a :math:`k_s` of approximately 1 to 3 mm. For a planned structure, this estimate is final. Simulate its range as well."
 msgstr "Geben Sie im Fenster einen Vertreter **Korngröße in Millimetern** *Bed roughness* (:ref:`RauheitSchätzung <help-roughness-estimate>`) ein. Concrete ist viel glatter als ein Flusssohle: geben Sie ihm eine Rauheitszone von sich, mit einer :math:`k_s` von etwa 1 bis 3 mm. Für eine geplante Struktur ist diese Schätzung endgültig. Simuliere auch seine Reichweite."
 
@@ -163,41 +163,41 @@ msgstr "Geben Sie im Fenster einen Vertreter **Korngröße in Millimetern** *Bed
 msgid "Set the baseflow discharge"
 msgstr "Setzen Sie den Basisfluss Abfluss"
 
-# machine translation: argos d2abd7ac3aab
+# machine translation: argos 84394996ab1d
 msgid "Enter the discharge expected on the survey day (:ref:`workflow I <workflow-river-baseflow>`)."
-msgstr "Geben Sie den am Umfragetag erwarteten Abfluss ein (:ref:`Arbeitsablauf I <workflow-river-baseflow>`)."
+msgstr "Geben Sie den am Messtag erwarteten Abfluss ein (:ref:`Arbeitsablauf I <workflow-river-baseflow>`)."
 
 # machine translation: argos 3e3a6a6d13c3
 msgid "Build the model"
 msgstr "Modellbau"
 
-# machine translation: argos acddf86995a6
+# machine translation: argos bf57ca6c60c0
 msgid "Build the TELEMAC model on the tab *Preprocessing* (:ref:`preprocessing-workflow`). A coarse mesh is sufficient to plan a survey."
-msgstr "Bauen Sie das TELEMAC-Modell auf der Registerkarte *Preprocessing* (:ref:`preprocessing-workflow`). Ein grobes Rechennetz reicht aus, um eine Umfrage zu planen."
+msgstr "Bauen Sie das TELEMAC-Modell auf der Registerkarte *Preprocessing* (:ref:`preprocessing-workflow`). Ein grobes Rechennetz reicht aus, um eine Messkampagne zu planen."
 
-# machine translation: argos 62d9e380e249
+# machine translation: argos b46d354620f3
 msgid "Run a basic steady simulation"
 msgstr "Starten Sie eine grundlegende Stationäre Simulation"
 
-# machine translation: argos 6b6add9b4144
+# machine translation: argos c0c0ffb6496a
 msgid "Submit the box *Steady 2D* on the tab *Simulations > Baseline (Telemac)* (:ref:`hydraulics-dry-runs`)."
 msgstr "Senden Sie das Feld *Steady 2D* an die Registerkarte *Simulations > Baseline (Telemac)* (:ref:`hydraulics-dry-runs`) ein."
 
-# machine translation: argos 653811d9a320
+# machine translation: argos b9967ff7e24c
 msgid "Plan the survey"
-msgstr "Planen Sie die Umfrage"
+msgstr "Planen Sie die Messkampagne"
 
-# machine translation: argos 6c83c155b37b
+# machine translation: argos eacc4946bf5a
 msgid "Use the :ref:`Survey planner <help-survey-planner>`. The calibration of the OpenFOAM model compares velocities near the structure, so measure in the approach flow and in the flow below the structure. Plan verticals with several depths: the change of the velocity over the depth is what distinguishes the 3D model from the 2D model."
-msgstr "Verwenden Sie die :ref:`Umfrageplaner <help-survey-planner>`. Die Kalibrierung des OpenFOAM-Modells vergleicht Geschwindigkeiten in der Nähe der Struktur, also messen im Ansatzstrom und im Fluss unterhalb der Struktur. Planen Sie Vertikalen mit mehreren Tiefen: die Änderung der Geschwindigkeit über die Tiefe ist, was das 3D-Modell vom 2D-Modell unterscheidet."
+msgstr "Verwenden Sie die :ref:`Messkampagnenplaner <help-survey-planner>`. Die Kalibrierung des OpenFOAM-Modells vergleicht Geschwindigkeiten in der Nähe der Struktur, also messen in der Anströmung und im Fluss unterhalb der Struktur. Planen Sie Vertikalen mit mehreren Tiefen: die Änderung der Geschwindigkeit über die Tiefe ist, was das 3D-Modell vom 2D-Modell unterscheidet."
 
-# machine translation: argos c0cd605f3a7f
+# machine translation: argos 843689d3b0e9
 msgid "The water directly above and below a weir is dangerous. The roller below a weir holds swimmers back even at a low discharge. Do not wade there. Use a probe on a pole from the bank or from a bridge, or film the water surface from a drone."
-msgstr "Das Wasser direkt über und unter einem Wehr ist gefährlich. Die Rolle unter einem Wehr hält Schwimmer auch bei einem niedrigen Abfluss zurück. Geh da nicht auf. Verwenden Sie eine Sonde auf einem Pol von der Bank oder von einer Brücke oder filmen Sie den Wasserspiegel von einer Drohne."
+msgstr "Das Wasser direkt über und unter einem Wehr ist gefährlich. Die Rolle unter einem Wehr hält Schwimmer auch bei einem niedrigen Abfluss zurück. Geh da nicht auf. Verwenden Sie eine Sonde an einer Stange von der Uferseite oder von einer Brücke oder filmen Sie den Wasserspiegel von einer Drohne."
 
-# machine translation: argos ea01a2cf6b8e
+# machine translation: argos 1c8526139072
 msgid "Run the survey"
-msgstr "Führen Sie die Umfrage aus"
+msgstr "Führen Sie die Messkampagne aus"
 
 # machine translation: argos 8f3d62be52dc
 msgid "Measure the water levels above and below the structure in addition to the velocities. Their difference is the first value with which the model is compared, and it is quick to measure. Note the discharge of the gauging station, and the position of gates and flaps if the structure has any."
@@ -223,17 +223,17 @@ msgstr "Das TELEMAC-Ergebnis bestimmt, wie hoch das OpenFOAM Rechennetz ist, wo 
 msgid "Set the discharge to simulate"
 msgstr "Den Abfluss simulieren"
 
-# machine translation: argos 18cbd0ee0c02
+# machine translation: argos 5856b828d262
 msgid "Enter the discharge of the survey day, or the design discharge of a planned structure, and the water level at the outflow line that belongs to it. Where several discharges matter, begin with the highest one. The OpenFOAM mesh ends shortly above the water surface of TELEMAC, so a mesh that was built for a low discharge has no space for a higher one."
-msgstr "Betreten Sie den Abfluss des Umfragetages oder das Design Abfluss einer geplanten Struktur und den Wasserstand an der Ausfluss-Linie, die zu ihr gehört. Wo mehrere Abflüsse Materie, beginnen mit der höchsten. Das OpenFOAM Rechennetz endet kurz oberhalb des Wasserspiegels von TELEMAC, so dass ein Rechennetz, das für einen niedrigen Abfluss gebaut wurde, keinen Platz für einen höheren hat."
+msgstr "Betreten Sie den Abfluss des Messtages oder das Design Abfluss einer geplanten Struktur und den Wasserstand an der Ausfluss-Linie, die zu ihr gehört. Wo mehrere Abflüsse Materie, beginnen mit der höchsten. Das OpenFOAM Rechennetz endet kurz oberhalb des Wasserspiegels von TELEMAC, so dass ein Rechennetz, das für einen niedrigen Abfluss gebaut wurde, keinen Platz für einen höheren hat."
 
 # machine translation: argos 707ef03cc860
 msgid "Build the TELEMAC model"
 msgstr "Bauen Sie das TELEMAC Modell"
 
-# machine translation: argos 970e6a35b99a
+# machine translation: argos 3082a061cc59
 msgid "Build the model again if it prepared a survey. Give every opening between piers and walls at least five cells across the flow, with a refinement zone if necessary; the build warns where an opening has fewer."
-msgstr "Bauen Sie das Modell wieder, wenn es eine Umfrage erstellt. Geben Sie jede Öffnung zwischen Piers und Wänden mindestens fünf Zellen über den Fluss, mit einer Verfeinerung Zone, falls erforderlich; der Bau warnt, wo eine Öffnung weniger hat."
+msgstr "Bauen Sie das Modell wieder, wenn es eine Messkampagne erstellt. Geben Sie jede Öffnung zwischen Piers und Wänden mindestens fünf Zellen über den Fluss, mit einer Verfeinerung Zone, falls erforderlich; der Bau warnt, wo eine Öffnung weniger hat."
 
 # machine translation: argos eb5d0593528e
 msgid "Simulate the reach"
@@ -247,9 +247,9 @@ msgstr "Senden Sie *Steady 2D*. Das Protokoll enthält einen Bericht für jedes 
 msgid "Add a 3D simulation"
 msgstr "3D-Simulation hinzufügen"
 
-# machine translation: argos 505e64593a25
+# machine translation: argos f53dba947504
 msgid "This step is optional. A bend or a confluence above the structure turns the flow near the bed in another direction than at the surface. TELEMAC-3D computes this approach flow, and the OpenFOAM model can start from its velocity profile (``openfoam.pre_run.dimension: 3d``, :ref:`preprocessing-openfoam-choices`)."
-msgstr "Dieser Schritt ist optional. Eine Biegung oder eine Konfluenz über der Struktur dreht die Strömung nahe dem Bett in eine andere Richtung als an der Oberfläche. TELEMAC-3D berechnet diesen Ansatzfluss und das OpenFOAM-Modell kann aus seinem Geschwindigkeitsprofil starten (``openfoam.pre_run.dimension: 3d``,:ref:`preprocessing-openfoam-choices`)."
+msgstr "Dieser Schritt ist optional. Eine Biegung oder eine Konfluenz über der Struktur dreht die Strömung nahe dem Bett in eine andere Richtung als an der Oberfläche. TELEMAC-3D berechnet diese Anströmung und das OpenFOAM-Modell kann aus seinem Geschwindigkeitsprofil starten (``openfoam.pre_run.dimension: 3d``, :ref:`preprocessing-openfoam-choices`)."
 
 # machine translation: argos d7d199707c99
 msgid "The flow at the structure with OpenFOAM"
@@ -259,11 +259,11 @@ msgstr "Der Fluss an der Struktur mit OpenFOAM"
 msgid "Choose the OpenFOAM model"
 msgstr "Wählen Sie das OpenFOAM Modell"
 
-# machine translation: argos 83eec2065e0e
+# machine translation: argos 11bb3ddf7dbb
 msgid "Tick *Simulate with OpenFOAM* at the top of the page *OpenFOAM* of the case settings; its settings are locked until then. Three choices decide what the model can show and how long it computes (:ref:`preprocessing-openfoam-choices`):"
 msgstr "Tick *Simulate with OpenFOAM* an der Spitze der Seite *OpenFOAM* der Falleinstellungen; ihre Einstellungen sind bis dahin gesperrt. Drei Entscheidungen entscheiden, was das Modell zeigen kann und wie lange es berechnet (:ref:`preprocessing-openfoam-choices`):"
 
-# machine translation: argos 0e37c7eb1e02
+# machine translation: argos 989497155f27
 msgid "**The water surface** (page *OpenFOAM*). With *vof*, the water surface is a result. This is the choice for weirs, for water over a deck, and for every structure at which the water level drops. With *rigid-lid*, the water surface is that of TELEMAC and cannot move. Such a run takes minutes and is suited for testing the mesh and the boundaries."
 msgstr "**Der Wasserspiegel** (Seite *OpenFOAM*). Mit *vof* ist der Wasserspiegel ein Ergebnis. Dies ist die Wahl für Wehr, für Wasser über einem Deck und für jede Struktur, an der der Wasserstand sinkt. Mit *rigid-lid* ist der Wasserspiegel der von TELEMAC und kann sich nicht bewegen. Ein solcher Lauf dauert Minuten und eignet sich zum Testen von Rechennetz und Ränder."
 
@@ -283,11 +283,11 @@ msgstr "Die Seite OpenFOAM der Falleinstellungen nach dem Umriss wurde um die Br
 msgid "The page *OpenFOAM* of the case settings for the bridge above. (1) The page. (2) The file with the outline of the model. (3) *Around structures* draws it. (4) What aXqua found: how far the outline reaches, the number of cells, and where the water of the steady 2D result enters and leaves the model."
 msgstr "Die Seite *OpenFOAM* der Falleinstellungen für die Brücke oben. (1) Die Seite. (2) Die Datei mit dem Umriss des Modells. (3) *Around structures* zeichnet es aus. (4) Was aXqua gefunden hat: wie weit der Umriss Flussabschnitte, die Anzahl der Zellen, und wo das Wasser des stetigen 2D-Ergebnisses eintritt und das Modell verlässt."
 
-# machine translation: argos db5e75739fcc
+# machine translation: argos 7c7e596e134f
 msgid "Build and run the OpenFOAM model"
 msgstr "OpenFOAM-Modell aufbauen und ausführen"
 
-# machine translation: argos 7b046ee97da3
+# machine translation: argos d814d9168eed
 msgid "Click *Build* and then *Submit* in the box *Free surface (VOF)* (:ref:`help-hydraulics-openfoam`). The build states the number of cells and time steps before anything is computed. After the run, compare three values: the outflow with the inflow, the water level above the structure at the last two saved times, and this water level with that of TELEMAC. The two programs may differ by some centimeters at a structure, because TELEMAC uses coefficients there. A difference of decimeters needs an explanation before the model is used."
 msgstr "Klicken Sie auf *Build* und dann *Submit* in der Box *Free surface (VOF)* (:ref:`help-hydraulics-openfoam`). Der Build nennt die Anzahl der Zellen und Zeitschritte, bevor alles berechnet wird. Nach dem Start vergleichen Sie drei Werte: der Ausfluss mit dem Zufluss, der Wasserstand über der Struktur in den letzten zwei gespeicherten Zeiten, und dieser Wasserstand mit dem von TELEMAC. Die beiden Programme können sich bei einer Struktur um einige Zentimeter unterscheiden, da TELEMAC dort Koeffizienten verwendet. Ein Unterschied von Deziimetern braucht eine Erklärung, bevor das Modell verwendet wird."
 
@@ -295,7 +295,7 @@ msgstr "Klicken Sie auf *Build* und dann *Submit* in der Box *Free surface (VOF)
 msgid "Study the mesh convergence"
 msgstr "Studium der Netzkonvergenz"
 
-# machine translation: argos e88f8ceebdda
+# machine translation: argos b8552e275bec
 msgid "Select *OpenFOAM* on the sub-tab *Mesh convergence* (:ref:`mesh-study-run`). The study varies the cell size in plan and keeps the number of layers, so repeat the run with more layers as well if the flow below a deck matters. The finest mesh dominates the computing time. If the report says that the runs were too short, the step stays open: set a longer ``openfoam.end_time`` and submit the study again. A study of the TELEMAC mesh is not needed in this workflow, because the OpenFOAM run only starts from its result."
 msgstr "Wählen Sie *OpenFOAM* an derUnterregisterkarte *Mesh convergence* (:ref:`mesh-study-run`). Die Studie variiert die Zellgröße in Plan und hält die Anzahl der Layer, so wiederholen Sie den Lauf mit mehr Layer, wenn der Fluss unter einem Deck zählt. Die beste Rechennetz dominiert die Rechenzeit. Wenn der Bericht sagt, dass die Laufzeiten zu kurz waren, bleibt der Schritt offen: eine längere ``openfoam.end_time`` gesetzt und die Studie erneut einreichen. Eine Studie des TELEMAC Rechennetz ist in diesem Workflow nicht erforderlich, da der OpenFOAM nur von seinem Ergebnis aus abläuft."
 
@@ -303,7 +303,7 @@ msgstr "Wählen Sie *OpenFOAM* an derUnterregisterkarte *Mesh convergence* (:ref
 msgid "Calibrate the model"
 msgstr "Modellkalibrieren"
 
-# machine translation: argos e32967624552
+# machine translation: argos 0447c1cfa301
 msgid "The box *Calibration of the OpenFOAM model (BAL)* adjusts one roughness of the bed, and the coefficients of the turbulence model on request, to the measured velocities (:ref:`calibration-run`). Its many runs use a coarse mesh below the water surface of TELEMAC, so a calibration of the TELEMAC model before this step improves that water surface. At a structure, the shape of the opening usually governs the flow and not the roughness. A roughness that the measurements cannot determine is a common result: report it as such, and keep the estimated value."
 msgstr "Die Box *Calibration of the OpenFOAM model (BAL)* passt eine Rauheit des Bettes und die Koeffizienten des Turbulenzmodells auf Anfrage an die gemessenen Geschwindigkeiten (:ref:`calibration-run`). Seine vielen Läufe nutzen ein grobes Rechennetz unterhalb des Wasserspiegels von TELEMAC, so dass eine Kalibrierung des TELEMAC Modells vor diesem Schritt das Wasserspiegel verbessert. Bei einer Struktur bestimmt die Form der Öffnung in der Regel die Strömung und nicht die Rauheit. Eine Rauheit, die die Messungen nicht bestimmen können, ist ein gemeinsames Ergebnis: sie als solche melden und den geschätzten Wert behalten."
 
@@ -315,43 +315,43 @@ msgstr "Validierung des Modells"
 msgid "The validation computes another flow situation with the calibrated values and the water surface as a result, and compares it with the measurements of that situation (:ref:`validation <validation-setup>`)."
 msgstr "Die Validierung berechnet eine weitere Abflusssituation mit den kalibrierten Werten und dem Wasserspiegel und vergleicht sie mit den Messungen dieser Situation (:ref:`Validierung <validation-setup>`)."
 
-# machine translation: argos 177042f4af80
+# machine translation: argos b62a57a84da5
 msgid "Unsteady hydraulics and floods"
 msgstr "Unsichere Hydraulik und Überschwemmungen"
 
-# machine translation: argos ff1b053133a4
+# machine translation: argos 48bc1a837194
 msgid "Many questions about a flood need no unsteady run: the highest water level at a weir follows from a steady run at the peak discharge. An unsteady run is required where the speed of the change matters, for example how fast the water rises in a fishway, or when a deck begins to be submerged."
-msgstr "Viele Fragen über eine Flut brauchen keinen unruhigen Lauf: der höchste Wasserstand bei einem Wehr folgt aus einem stetigen Lauf am Gipfel Abfluss. Ein unruhiger Lauf ist erforderlich, wenn es um die Geschwindigkeit der Änderung geht, zum Beispiel, wie schnell das Wasser in einer Fischaufstiegsanlage ansteigt, oder wenn ein Deck anfängt, untertaucht zu werden."
+msgstr "Viele Fragen über eine Hochwasserwelle brauchen keinen unruhigen Lauf: der höchste Wasserstand bei einem Wehr folgt aus einem stetigen Lauf am Scheitel Abfluss. Ein unruhiger Lauf ist erforderlich, wenn es um die Geschwindigkeit der Änderung geht, zum Beispiel, wie schnell das Wasser in einer Fischaufstiegsanlage ansteigt, oder wenn ein Deck anfängt, untertaucht zu werden."
 
 # machine translation: argos f3af3c1cfb2a
 msgid "Enter the hydrograph"
 msgstr "Betreten Sie die Hydrographie"
 
-# machine translation: argos e2656d86963b
+# machine translation: argos b6c3e501b432
 msgid "Select a table with the time and the discharge of every inflow line as *Inflow* on the page *Liquid boundaries*, use a stage-discharge relation at the outflow line, and build the TELEMAC model again (:ref:`case-boundaries`)."
 msgstr "Wählen Sie eine Tabelle mit der Zeit und dem Abfluss jeder Zufluss-Linie als *Inflow* auf der Seite *Liquid boundaries*, verwenden Sie eine Wasserstand-Abfluss-Beziehung an der Ausfluss-Linie und bauen Sie das TELEMAC-Modell wieder (:ref:`case-boundaries`)."
 
-# machine translation: argos 17fd9e135e73
+# machine translation: argos 9a0fd37e1206
 msgid "Run the flood with TELEMAC"
-msgstr "Laufen Sie die Flut mit TELEMAC"
+msgstr "Laufen Sie die Hochwasserwelle mit TELEMAC"
 
-# machine translation: argos 75a7a0c50092
+# machine translation: argos e01c075dfc7b
 msgid "Submit the box *Unsteady 2D* (:ref:`hydraulics-hotstarts`). It computes the whole flood, usually within minutes to hours."
-msgstr "Senden Sie das Feld *Unsteady 2D* (:ref:`hydraulics-hotstarts`). Es berechnet die gesamte Flut, in der Regel innerhalb von Minuten zu Stunden."
+msgstr "Senden Sie das Feld *Unsteady 2D* (:ref:`hydraulics-hotstarts`). Es berechnet die gesamte Hochwasserwelle, in der Regel innerhalb von Minuten zu Stunden."
 
-# machine translation: argos a931d4f524f4
+# machine translation: argos 34de1b4015b6
 msgid "Run the flood with OpenFOAM"
-msgstr "Laufen Sie die Flut mit OpenFOAM"
+msgstr "Laufen Sie die Hochwasserwelle mit OpenFOAM"
 
-# machine translation: argos 11c09986234a
+# machine translation: argos 1b58c1b46a93
 msgid "Choose the part of the flood that matters, for example the minutes around the peak, on the page *OpenFOAM*, frame *Unsteady simulation (hydrograph)*. Then build and submit the box *Unsteady (hydrograph)* (:ref:`flood wave in OpenFOAM <hydraulics-openfoam-unsteady>`). The run starts from the state that TELEMAC computed for the beginning of this part, and its mesh reaches above the highest water level."
-msgstr "Wählen Sie den Teil der Flut, der z.B. die Minuten rund um den Gipfel zählt, auf der Seite *OpenFOAM*, Frame *Unsteady simulation (hydrograph)*. Dann erstellen und senden Sie das Feld *Unsteady (hydrograph)* (:ref:`Flutwelle in OpenFOAM <hydraulics-openfoam-unsteady>`). Der Lauf beginnt aus dem Zustand, den TELEMAC für den Anfang dieses Teils berechnete, und dessen Rechennetz Flussabschnitte über dem höchsten Wasserstand."
+msgstr "Wählen Sie den Teil der Hochwasserwelle, der z.B. die Minuten rund um den Scheitel zählt, auf der Seite *OpenFOAM*, Frame *Unsteady simulation (hydrograph)*. Dann erstellen und senden Sie das Feld *Unsteady (hydrograph)* (:ref:`Hochwasserwelle in OpenFOAM <hydraulics-openfoam-unsteady>`). Der Lauf beginnt aus dem Zustand, den TELEMAC für den Anfang dieses Teils berechnete, und dessen Rechennetz Flussabschnitte über dem höchsten Wasserstand."
 
 # machine translation: argos ecfcde48718d
 msgid "Water temperature"
 msgstr "Wassertemperatur"
 
-# machine translation: argos 76793c032445
+# machine translation: argos 9de76e704612
 msgid "In a shallow, turbulent river, the water has the same temperature from the bed to the surface, and the 2D simulation of workflow I is the right one (:ref:`workflow-river-temperature`). Structures create the exception: in the slow and deep water above a weir, warm water can lie above cold water. OpenFOAM computes these layers."
 msgstr "In einem flachen, turbulenten Fluss hat das Wasser die gleiche Temperatur vom Bett bis zur Oberfläche, und die 2D-Simulation des Workflows I ist die richtige (:ref:`workflow-river-temperature`). Strukturen schaffen die Ausnahme: im langsamen und tiefen Wasser über einem Wehr kann warmes Wasser über kaltem Wasser liegen. OpenFOAM berechnet diese Layer."
 
@@ -359,15 +359,15 @@ msgstr "In einem flachen, turbulenten Fluss hat das Wasser die gleiche Temperatu
 msgid "Enter weather and temperatures"
 msgstr "Wetter und Temperaturen eingeben"
 
-# machine translation: argos 352ea76d4549
+# machine translation: argos 05e8ef9d941b
 msgid "Select the weather series and, where trees or walls cast shadows, the surface model on the page *Hydraulic simulation*, frame *Water temperature*. The inflow table needs dates and a temperature column for every inflow line. Enter how fast the light fades in the water, which a Secchi disk measures within minutes. For a comparison, place loggers at two depths in the deepest part: a single logger cannot show a layer."
 msgstr "Wählen Sie die Wetterserie und, wo Bäume oder Wände Schatten werfen, das Oberflächenmodell auf der Seite *Hydraulic simulation*, Frame *Water temperature*. Die Zufluss-Tabelle benötigt Daten und eine Temperaturspalte für jede Zufluss-Linie. Betreten Sie, wie schnell das Licht in das Wasser fällt, die eine Secchi-Disk innerhalb von Minuten misst. Für einen Vergleich stellen Sie Logger in zwei Tiefen im tiefsten Teil: Ein einzelner Logger kann einen Layer nicht anzeigen."
 
-# machine translation: argos f5e4018b9f0a
+# machine translation: argos 47e21f01868d
 msgid "Run the temperature simulation"
 msgstr "Führen Sie die Temperatursimulation aus"
 
-# machine translation: argos dec8a1b3bfc2
+# machine translation: argos 69d6c87a361a
 msgid "Build and submit the box *Water temperature in three dimensions* (:ref:`water temperature in three dimensions <hydraulics-openfoam-temperature>`). Check the heat balance in the log, then look at the difference between the surface and the bed. Where it stays below the accuracy of the loggers, the water is mixed, and the faster 2D simulation is sufficient."
 msgstr "Erstellen und einreichen Sie das Feld *Water temperature in three dimensions* (:ref:`Wassertemperatur in drei Dimensionen <hydraulics-openfoam-temperature>`). Überprüfen Sie die Wärmebilanz im Log, dann schauen Sie sich die Differenz zwischen der Oberfläche und dem Bett. Bleibt sie unter der Genauigkeit der Logger, wird das Wasser gemischt, und die schnellere 2D-Simulation ist ausreichend."
 
@@ -375,7 +375,7 @@ msgstr "Erstellen und einreichen Sie das Feld *Water temperature in three dimens
 msgid "Fine sediment"
 msgstr "Feinsediment"
 
-# machine translation: argos ec52cea88ac2
+# machine translation: argos 1ec4cb233d9e
 msgid "Fine sediment settles in the slow water above a weir and in the pools of a fishway. The solver of Nils Reidar Olsen computes how the flow transports it and where it settles, over a bed whose elevation does not change (:ref:`engines-openfoam-sediment`). The erosion and the rise of a gravel bed are questions for GAIA in workflow I (:ref:`workflow-river-morphodynamics`)."
 msgstr "Feinsediment setzt sich im langsamen Wasser über einem Wehr und in den Pools einer Fischaufstiegsanlage nieder. Die Solver von Nils Reidar Olsen berechnet, wie der Fluss ihn transportiert und dort beruhigt, über ein Bett, dessen Höhe sich nicht ändert (:ref:`engines-openfoam-sediment`). Die Erosion und der Aufstieg eines Kiesbettes sind Fragen für GAIA im Workflow I (:ref:`workflow-river-morphodynamics`)."
 
@@ -383,14 +383,14 @@ msgstr "Feinsediment setzt sich im langsamen Wasser über einem Wehr und in den 
 msgid "Enter the fine sediment"
 msgstr "Betreten Sie das Feinsediment"
 
-# machine translation: argos 1d63b5d85a5b
+# machine translation: argos 1fac6e4d8225
 msgid "Tick *Simulate the fine sediment* on the page *Morphodynamic simulation*, and enter the grain size and the concentration at the inflow (:ref:`help-morphodynamics-openfoam`). A water sample from a flood provides both. The concentration rises strongly with the discharge, so a sample taken at low flow underestimates what a flood transports."
-msgstr "Tick *Simulate the fine sediment* auf der Seite *Morphodynamic simulation* und geben Sie die Korngröße und die Konzentration an Zufluss (:ref:`help-morphodynamics-openfoam`) ein. Eine Wasserprobe aus einer Flut liefert beides. Die Konzentration steigt mit der Abfluss stark an, so dass eine Probe, die bei niedrigem Fluss entnommen wird, unterschätzt, was eine Flut transportiert."
+msgstr "Tick *Simulate the fine sediment* auf der Seite *Morphodynamic simulation* und geben Sie die Korngröße und die Konzentration an Zufluss (:ref:`help-morphodynamics-openfoam`) ein. Eine Wasserprobe aus einer Hochwasserwelle liefert beides. Die Konzentration steigt mit der Abfluss stark an, so dass eine Probe, die bei niedrigem Fluss entnommen wird, unterschätzt, was eine Hochwasserwelle transportiert."
 
-# machine translation: argos 2f75f38b4976
+# machine translation: argos 1abcb0024073
 msgid "Run with fine sediment"
 msgstr "Laufen mit Feinsediment"
 
-# machine translation: argos 4cbf48f3f7c7
+# machine translation: argos 0f608e8b0a74
 msgid "Select *OpenFOAM* on the sub-tab *Morphodynamics*, then build and submit the box *Fine sediment over a fixed bed*. The simulation needs a water surface without steps and columns of water without gaps, so it is not yet available where the water touches a deck. It computes the water above a weir or below it, not the fall between them."
 msgstr "Wählen Sie *OpenFOAM* auf der Unterregisterkarte *Morphodynamics*, bauen und senden Sie das Feld *Fine sediment over a fixed bed*. Die Simulation benötigt eine Wasserspiegel ohne Stufen und Spalten von Wasser ohne Lücken, so dass es noch nicht verfügbar ist, wo das Wasser ein Deck berührt. Es berechnet das Wasser über einem Wehr oder darunter, nicht den Fall zwischen ihnen."

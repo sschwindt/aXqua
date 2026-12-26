@@ -15,9 +15,9 @@ msgstr ""
 msgid "Hydraulic simulations"
 msgstr "Hydraulische Simulationen"
 
-# machine translation: argos 9aede8d3e537
+# machine translation: argos 0a983be46f2b
 msgid "A hydraulic simulation computes water depths and flow velocities for the discharge of the case. aXqua runs hydraulic simulations in a fixed order, from the fastest model to the most detailed one, and each model starts from the result of the previous one."
-msgstr "Eine hydraulische Simulation berechnet Wassertiefen und Fließgeschwindigkeiten für den Abfluss des Falls. aXqua führt hydraulische Simulationen in einer festen Reihenfolge durch, vom schnellsten bis zum detailliertesten Modell, und jedes Modell beginnt mit dem Ergebnis des vorherigen."
+msgstr "Eine hydraulische Simulation berechnet Wassertiefen und Fließgeschwindigkeiten für die Abfluss der Fall. aXqua betreibt hydraulische Simulationen in fester Reihenfolge, vom schnellsten Modell bis zum Detail, und jedes Modell beginnt vom Ergebnis der vorherigen."
 
 # machine translation: argos fec4e2f54b90
 msgid "aXqua warm-up concept"
@@ -31,23 +31,23 @@ msgstr "Zu Beginn einer Simulation ist nichts über die Strömung bekannt: Die F
 msgid "aXqua therefore lets the cheapest model do this work. The sequence is:"
 msgstr "aXqua lässt also das billigste Modell diese Arbeit machen. Die Sequenz lautet:"
 
-# machine translation: argos 01554a04e610
+# machine translation: argos e5eeb23df210
 msgid "**TELEMAC-2D dry run.** The depth-averaged model starts on the dry riverbed and runs until the flow is steady. It typically takes minutes to a few hours."
-msgstr "**TELEMAC-2D Trockenlauf.** Das Tiefenmittelmodell startet auf der trockenen Flusssohle und läuft, bis der Fluss stabil ist. Es dauert normalerweise Minuten bis einige Stunden."
+msgstr "**TELEMAC-2D Trockenlauf.** Das tiefengemittelte Modell beginnt auf der trockenen Flusssohle und läuft bis der Fluss stabil ist. Es dauert in der Regel Minuten bis ein paar Stunden."
 
 # machine translation: argos 42ffeff7c2b1
 msgid "**TELEMAC-3D (optional).** The 3D model starts from the 2D result. The reach is already filled, and only the vertical distribution of the velocity has to develop."
 msgstr "**TELEMAC-3D (optional).** Das 3D-Modell beginnt mit dem 2D-Ergebnis. Der Flussabschnitt ist bereits gefüllt, und nur die vertikale Verteilung der Geschwindigkeit muss sich entwickeln."
 
-# machine translation: argos d5efc7b8ef2b
+# machine translation: argos 80cba4fc6186
 msgid "**OpenFOAM (optional).** The OpenFOAM model starts from the TELEMAC result. The position of the water surface, the wetted area and the velocities are taken from it."
-msgstr "**OpenFOAM (optional).** Das OpenFOAM-Modell beginnt mit dem TELEMAC-Ergebnis. Die Position des Wasserspiegels, der benetzte Bereich und die Geschwindigkeiten werden ihm entnommen."
+msgstr "**OpenFOAM (optional).** Das OpenFOAM-Modell startet vom TELEMAC-Ergebnis. Die Position des Wasserspiegels, der benetzten Fläche und der Geschwindigkeiten werden davon genommen."
 
-# machine translation: argos ead98b4fc80f
+# machine translation: argos 1900c0742b26
 msgid "The TELEMAC run that precedes an OpenFOAM simulation is called the **warm-up**. It has three effects on the OpenFOAM model: the cells below the water surface start filled with moving water, the top of the mesh is placed shortly above the water surface so that few cells contain only air, and the mesh is limited to the wetted part of the reach. If the case has no steady 2D result yet, aXqua runs a coarse TELEMAC simulation on its own for this purpose, which takes about one minute for a small reach."
-msgstr "Der TELEMAC-Lauf, der einer OpenFOAM-Simulation vorausgeht, wird als **warm-up** bezeichnet. Es hat drei Auswirkungen auf das OpenFOAM-Modell: Die Zellen unterhalb des Wasserspiegels beginnen mit fließendem Wasser gefüllt, die Oberseite des Rechennetzes wird kurz über dem Wasserspiegel platziert, so dass nur wenige Zellen Luft enthalten, und das Rechennetz ist auf den benetzten Teil des Flussabschnitts beschränkt. Wenn der Fall noch kein stetiges 2D-Ergebnis hat, führt aXqua zu diesem Zweck eine grobe TELEMAC-Simulation aus, die für einen kleinen Flussabschnitt etwa eine Minute dauert."
+msgstr "Der TELEMAC-Lauf, der einer OpenFOAM-Simulation vorausgeht, wird als **warm-up** bezeichnet. Es hat drei Effekte auf das OpenFOAM-Modell: die Zellen unterhalb des Wasserspiegel-Starts mit bewegtem Wasser, die Oberseite des Rechennetzs kurz über dem Wasserspiegel platziert, so dass wenige Zellen nur Luft enthalten, und das Rechennetz ist auf den benetzten Teil des Flussabschnittes begrenzt. Hat der Fall noch kein stetiges 2D-Ergebnis, läuft aXqua eine grobe TELEMAC-Simulation zu diesem Zweck, die etwa eine Minute für einen kleinen Flussabschnitt dauert."
 
-# machine translation: argos eb355d9a3af2
+# machine translation: argos 27c66c119945
 msgid "Watch the TELEMAC-2D dry run setup on YouTube"
 msgstr "Beobachten Sie das TELEMAC-2D Trockenlauf-Setup auf YouTube"
 
@@ -58,20 +58,20 @@ msgstr "`Tutorial auf YouTube öffnen <https://youtu.be/2qWOA7l5xeg>`_."
 msgid "The warm-up is active by default and should not be disabled. Without it, OpenFOAM starts with a flat lid high above the terrain and with still water at the level of the outflow. The mesh then contains many times more air cells, and the filling of the rest of the reach has to be computed by the most expensive model. In the plugin, the warm-up is the check box *Use TELEMAC warm-up* on the sub-tab *OpenFOAM* of the tab *Simulations* (:ref:`help-hydraulics-openfoam`). In the case file, it is the setting ``openfoam.pre_run.enabled``, which is enabled by default."
 msgstr "Die Aufwärmung ist standardmäßig aktiv und sollte nicht deaktiviert werden. Ohne sie beginnt OpenFOAM mit einem flachen Deckel hoch über dem Gelände und mit stillem Wasser auf der Ebene des Ausflusses. Das Rechennetz enthält dann viel mehr Luftzellen und die Füllung des restlichen Flussabschnitts muss durch das teuerste Modell berechnet werden. Im Plugin ist die Aufwärmung die Kontrollkästchen *Use TELEMAC warm-up* auf der Unterregisterkarte *OpenFOAM* der Registerkarte *Simulations* (:ref:`help-hydraulics-openfoam`). In der Falldatei ist es die Einstellung ``openfoam.pre_run.enabled``, die standardmäßig aktiviert ist."
 
-# machine translation: argos 697f03f64f38
+# machine translation: argos 002258fc7527
 msgid "TELEMAC dry runs 2D/3D"
 msgstr "TELEMAC Trockenläufe 2D/3D"
 
 msgid "Watch this Tutorial on YouTube"
 msgstr "Dieses Tutorial auf YouTube ansehen"
 
-# machine translation: argos d2a3c03e1648
+# machine translation: argos 09343bdae8dc
 msgid "A **dry run** is a simulation that starts from a dry riverbed (:ref:`case-initialization`)."
-msgstr "Ein **trockener Lauf** ist eine Simulation, die von einem trockenen Flusssohle (:ref:`case-initialization`) ausgeht."
+msgstr "Ein **Trockenlauf** ist eine Simulation, die von einer trockenen Flusssohle (:ref:`case-initialization`) ausgeht."
 
-# machine translation: argos ce5fa17f23fb
+# machine translation: argos 1bd52a3d6dc0
 msgid "**2D.** After preprocessing, click *Submit* in the box *Steady 2D* on the tab *Simulations > Baseline (Telemac)* of the plugin. The run appears in the job list below the tabs with its progress. In a terminal, the command is:"
-msgstr "**2D.** Klicken Sie nach Preprocessing auf *Submit* in der Box *Steady 2D* auf der Registerkarte *Simulations > Baseline (Telemac)* des Plugins. Der Lauf erscheint in der Jobliste unterhalb der Registerkarten mit seinem Fortschritt. In einem Terminal lautet der Befehl:"
+msgstr "**2D.** Nach Preprocessingklicken Sie auf *Submit* in der Box *Steady 2D* an der Registerkarte *Simulations > Baseline (Telemac)* des Plugins. Der Lauf erscheint in der Jobliste unterhalb der Registerkarten mit seinem Fortschritt. In einem Terminal ist der Befehl:"
 
 # machine translation: argos c7bfa85c838a
 msgid "The sub-tab Baseline (Telemac) of the tab Simulations"
@@ -81,15 +81,15 @@ msgstr "Die Unterregisterkarte Baseline (Telemac) der Registerkarte Simulationen
 msgid "The tab *Simulations*, sub-tab *Baseline (Telemac)*. (1) The sub-tabs of the tab *Simulations*. (2) The box *Steady 2D* with its state. (3) *Submit* starts the simulation. (4) *Load results* adds the result to the map. (5) The job list with the state and the progress of every job."
 msgstr "Die Registerkarte *Simulations*, Unterregisterkarte *Baseline (Telemac)*. (1) Die Unterregisterkarten der Registerkarte *Simulations*. (2) Die Box *Steady 2D* mit ihrem Status. (3) *Submit* startet die Simulation. (4) *Load results* fügt das Ergebnis zur Karte hinzu. (5) Die Jobliste mit dem Status und dem Fortschritt jedes Jobs."
 
-# machine translation: argos e6c91efd6d1c
+# machine translation: argos df60caae61e4
 msgid "When the run has finished, aXqua evaluates whether the flow is steady. It reads the discharge through every open boundary from the output of TELEMAC and writes the following files into ``axqua-case/simulation/``:"
-msgstr "Wenn der Lauf beendet ist, bewertet aXqua, ob der Fluss stetig ist. Es liest den Abfluss durch jeden offenen Rand aus der Ausgabe von TELEMAC und schreibt die folgenden Dateien in ``axqua-case/simulation/``:"
+msgstr "Wenn der Lauf abgeschlossen ist, wertet aXqua aus, ob die Strömung stabil ist. Es liest den Abfluss durch jeden offenen Rand aus der Ausgabe von TELEMAC und schreibt die folgenden Dateien in ``axqua-case/simulation/``:"
 
-# machine translation: argos 87d616a4ba25
+# translated by Claude Code on 2026-12-26, not yet read by a person
 msgid "File"
 msgstr "Datei"
 
-# machine translation: argos 494ee59b268b
+# translated by Claude Code on 2026-12-26, not yet read by a person
 msgid "Content"
 msgstr "Inhalt"
 
@@ -101,9 +101,9 @@ msgstr "Abfluss durch jeden offenen Rand über die simulierte Zeit."
 msgid "Relative difference between inflow and outflow over the simulated time."
 msgstr "Relativer Unterschied zwischen Zufluss und Ausfluss über die simulierte Zeit."
 
-# machine translation: argos d6f23a4183e1
+# machine translation: argos e61a6062c3ca
 msgid "Wetted area, divided into flowing water, stagnant thin water films and isolated puddles."
-msgstr "Benetzter Bereich, unterteilt in fließendes Wasser, stehende dünne Wasserfilme und isolierte Pfützen."
+msgstr "Benetzte Fläche, unterteilt in fließendes Wasser, stagnierende dünne Wasserfilme und isolierte Pfützen."
 
 # machine translation: argos ef7ee1521869
 msgid "Water surface near the outflow boundary, with a note whether the prescribed water level dams up the flow or draws it down."
@@ -113,63 +113,63 @@ msgstr "Wasserspiegel in der Nähe des Ausflussrandes, mit einem Hinweis, ob der
 msgid "How far upstream a change of the water level at the outflow boundary reaches, and how much of it remains at the measurement points (:ref:`backwater reach <calibration-backwater>`)."
 msgstr "Wie weit stromaufwärts eine Änderung der Wasserstand an derAusflussrandFlussabschnitte, und wie viel davon bleibt an den Messpunkten (:ref:`Zurückwasser Flussabschnitt <calibration-backwater>`)."
 
-# machine translation: argos f8cfd059c28c
+# machine translation: argos fc4ccd3c7510
 msgid "Only for cases with a bridge deck: the water level at each bridge (95 % of the discharge stays below it), its distance to the underside of the deck, the depth above the deck, the discharge and the head loss."
-msgstr "Nur für Fälle mit Brückendeck: der Wasserstand an jeder Brücke (95 % des Abflusses bleibt darunter), seine Entfernung zur Unterseite des Decks, die Tiefe über dem Deck, den Abfluss und den Kopfverlust."
+msgstr "Nur für Fälle mit Brückendeck: der Wasserstand an jeder Brücke (95 % des Abflusses bleibt darunter), seine Entfernung zur Unterseite des Decks, die Tiefe über dem Deck, den Abfluss und den Fallhöhenverlust."
 
-# machine translation: argos 6576bfc39264
+# machine translation: argos 3672054b59af
 msgid "Only for cases with a culvert drawn as a line: the water levels at both ends, the discharge and the kind of flow."
-msgstr "Nur für Fälle mit einem als Linie gezeichneten Tulvert: das Wasserstände an beiden Enden, der Abfluss und die Art der Strömung."
+msgstr "Nur für Fälle mit einem als Linie gezeichneten Durchlass: das Wasserstände an beiden Enden, der Abfluss und die Art der Strömung."
 
-# machine translation: argos e50ad147f502
+# machine translation: argos fd71f4f5c3a8
 msgid "The run is steady when the relative difference between inflow and outflow stays below ``hydrodynamics.flux_tolerance``. If this is not the case at the end of the run, increase ``hydrodynamics.duration`` and repeat the run. In a lake or a reservoir that starts from a level water surface (:ref:`case-initialization`), this balance closes long before the flow is steady, because the level at the outflow holds the volume while the large eddies still develop. For such a case, aXqua additionally compares the mean flow of the last two quarters of the run and states by how much a run of twice the length would change the flow. It warns when this exceeds 5 % of the flow velocity. The wetting report complements this criterion: a simulation can have balanced discharges and still show water in places where the real reach is dry. Large areas of stagnant film usually indicate a start with too much water or a downstream water level that is too high. The backwater reach answers a question of the calibration: whether the measurement points lie where the water level at the outflow boundary, which is an assumption of the model, still acts on the flow."
-msgstr "Der Lauf ist stabil, wenn der relative Unterschied zwischen Zufluss und Ausfluss unter ``hydrodynamics.flux_tolerance`` bleibt. Wenn dies nicht der Fall am Ende des Laufs ist, erhöhen Sie ``hydrodynamics.duration`` und wiederholen Sie den Lauf. In einem See oder einem Reservoir, der von einem Niveau Wasserspiegel (:ref:`case-initialization`) ausgeht, schließt sich dieses Gleichgewicht lange, bevor der Fluss stabil ist, weil der Niveau am Ausfluss das Volumen hält, während die großen Wirbel noch entwickeln. Für einen solchen Fall vergleicht aXqua zusätzlich den mittleren Fluss der letzten zwei Viertel des Laufs und gibt an, wie viel ein Lauf der doppelten Länge den Fluss verändern würde. Sie warnt, wenn dies 5 % der Fließgeschwindigkeit übersteigt. Der Netzbericht ergänzt dieses Kriterium: Eine Simulation kann Abflüsse ausgleichen und noch Wasser an Orten zeigen, an denen der reale Flussabschnitt trocken ist. Großflächige Stagnantfilme weisen in der Regel einen zu viel Wasser oder einen nachgeschalteten Wasserstand auf, der zu hoch ist. Der Backwater Flussabschnitt beantwortet eine Frage der Kalibrierung: ob die Messpunkte liegen, wo der Wasserstand am Ausflussrand, der eine Annahme des Modells ist, noch auf den Fluss wirkt."
+msgstr "Der Lauf ist stabil, wenn der relative Unterschied zwischen Zufluss und Ausfluss unter ``hydrodynamics.flux_tolerance`` bleibt. Wenn dies nicht der Fall am Ende des Laufs ist, erhöhen Sie ``hydrodynamics.duration`` und wiederholen Sie den Lauf. In einem See oder einem Reservoir, der von einem Niveau Wasserspiegel (:ref:`case-initialization`) ausgeht, schließt sich dieses Gleichgewicht lange, bevor der Fluss stabil ist, weil der Niveau am Ausfluss das Volumen hält, während die großen Wirbel noch entwickeln. Für einen solchen Fall vergleicht aXqua zusätzlich den mittleren Fluss der letzten zwei Viertel des Laufs und gibt an, wie viel ein Lauf der doppelten Länge den Fluss verändern würde. Sie warnt, wenn dies 5 % der Fließgeschwindigkeit übersteigt. Der Netzbericht ergänzt dieses Kriterium: Eine Simulation kann Abflüsse ausgleichen und noch Wasser an Orten zeigen, an denen der reale Flussabschnitt trocken ist. Großflächige stehende Wasserfilme weisen in der Regel einen zu viel Wasser oder einen nachgeschalteten Wasserstand auf, der zu hoch ist. Der Backwater Flussabschnitt beantwortet eine Frage der Kalibrierung: ob die Messpunkte liegen, wo der Wasserstand am Ausflussrand, der eine Annahme des Modells ist, noch auf den Fluss wirkt."
 
 # machine translation: argos 10e4f5e16470
 msgid "*Load results* adds the result (``r2d.slf``) to the QGIS project as water depth and flow velocity layers."
 msgstr "*Load results* fügt das Ergebnis (``r2d.slf``) dem QGIS-Projekt als Wassertiefe und Fließgeschwindigkeit Layer hinzu."
 
-# machine translation: argos 1779e2190205
+# machine translation: argos 05918cc0f3e7
 msgid "**3D.** A TELEMAC-3D simulation requires the steady 2D result. In the box *Steady 3D* on the same tab, *Build* writes the 3D steering files and *Submit* starts the run. aXqua determines the number of vertical layers from the water depth and the cell size. The build provides two variants. The **hydrostatic** variant is faster and is run first, to verify that inflow and outflow balance in 3D as well. The **non-hydrostatic** variant (``hydrodyn``) additionally resolves vertical accelerations, which matter at steep changes of the bed. The option *Variant* of the box selects which of the two *Submit* starts, and *Load results* adds the depth-averaged result to the map. In a terminal:"
-msgstr "**3D.** Eine TELEMAC-3D-Simulation erfordert das stetige 2D-Ergebnis. In der Box *Steady 3D* auf dem gleichen Registerkarte schreibt *Build* die 3D Steuerdateien und *Submit* startet den Lauf. aXqua bestimmt die Anzahl der vertikalen Layer von Wassertiefe und Zellgröße. Der Build bietet zwei Varianten. Die **hydrostatisch**-Variante ist schneller und wird zuerst ausgeführt, um zu überprüfen, ob Zufluss und Ausfluss auch in 3D ausgeglichen sind. Die **nicht hydrostatisch**-Variante (``hydrodyn``) löst zusätzlich vertikale Beschleunigungen auf, die bei steilen Veränderungen des Bettes von Bedeutung sind. Die Option *Variant* der Box wählt aus, welcher der beiden *Submit* beginnt, und *Load results* fügt das tiefschwellige Ergebnis der Karte hinzu. In einem Terminal:"
+msgstr "**3D.** Eine TELEMAC-3D-Simulation erfordert das stetige 2D-Ergebnis. In der Box *Steady 3D* an der gleichen Registerkarte schreibt *Build* die 3D Steuerdateien und *Submit*. aXqua bestimmt die Anzahl der vertikalen Layer von derWassertiefe und der Zellgröße. Der Build bietet zwei Varianten. Die **hydrostatisch**-Variante ist schneller und wird zuerst ausgeführt, um zu überprüfen, dass auch Zufluss und Ausfluss Balance in 3D. Die **nicht hydrostatisch**-Variante (``hydrodyn``) löst zusätzlich vertikale Beschleunigungen, die bei steilen Veränderungen des Bettes ausfallen. Die Option *Variant* des Feldes wählt aus, welche der beiden *Submit* beginnt, und *Load results* fügt das tiefe Durchschnittsergebnis der Karte hinzu. In einem Terminal:"
 
-# machine translation: argos 6a99ebc53fff
+# machine translation: argos 588e55abd4e3
 msgid "The number of vertical layers is a choice of its own, which is examined with a separate study (*Vertical convergence* tab). In a shallow reach with a fine mesh, only few layers fit over the water depth, and a 3D TELEMAC simulation then adds little information to the 2D result."
-msgstr "Die Anzahl der vertikalen Layer ist eine eigene Wahl, die mit einer separaten Studie (*Vertical convergence* Registerkarte) untersucht wird. In einem flachen Flussabschnitt mit einem feinen Rechennetz passen nur wenige Layer über den Wassertiefe und eine 3D-TELEMAC-Simulation fügt dann dem 2D-Ergebnis wenig Informationen hinzu."
+msgstr "Die Anzahl der vertikalen Ebenen ist eine eigene Wahl, die mit einer separaten Studie untersucht wird (*Vertical convergence* Registerkarte). In einem flachen Flussabschnitt mit einem feinen Rechennetz passen nur wenige Layer über die Wassertiefe und eine 3D TELEMAC-Simulation fügt dann dem 2D-Ergebnis wenig Informationen hinzu."
 
 # machine translation: argos d2c51a582267
 msgid "TELEMAC hotstarts"
 msgstr "TELEMAC-Hotstarts"
 
-# machine translation: argos 1c1f8e9eea75
+# machine translation: argos 5bd3ee1b450a
 msgid "A **hotstart** is a simulation that continues from the final state of a previous simulation instead of starting dry. The reach is then already filled, which saves the filling time in every subsequent run."
-msgstr "Ein **Hotstart** ist eine Simulation, die vom Endzustand einer vorherigen Simulation ausgeht, anstatt trocken zu beginnen. Der Flussabschnitt ist dann bereits gefüllt, was die Füllzeit bei jedem nachfolgenden Durchlauf spart."
+msgstr "Ein **hotstart*** ist eine Simulation, die vom letzten Zustand einer vorherigen Simulation statt trocken geht. Der Flussabschnitt ist dann bereits gefüllt, was die Abfüllzeit in jedem Folgelauf spart."
 
-# machine translation: argos b473a0c2ed8b
+# machine translation: argos 4d365c0a9178
 msgid "**Steady hotstart.** When the dry run has reached a steady state, aXqua writes the steering file ``hotstart2d.cas`` next to the model. It continues from the result of the dry run with unchanged boundary conditions. The calibration uses this file: each of its many runs changes a parameter slightly and starts from the steady state (:doc:`calibration-validation`)."
-msgstr "**Steady Hotstart.** Wenn der Trockenlauf einen stationären Zustand erreicht hat, schreibt aXqua das Steuerdatei ``hotstart2d.cas`` neben das Modell. Es setzt sich vom Ergebnis des Trockenlaufs mit unveränderten Randbedingungen fort. Die Kalibrierung verwendet diese Datei: Jeder ihrer vielen Durchläufe ändert einen Parameter leicht und beginnt mit dem stationären Zustand (:doc:`calibration-validation`)."
+msgstr "**Steady hotstart.** Wenn der Trockenlauf einen Stationärer Zustand erreicht hat, schreibt aXqua neben dem Modell die Steuerdatei ``hotstart2d.cas``. Sie setzt sich aus dem Ergebnis des Trockenlaufs mit unveränderten Randbedingungen fort. Die Kalibrierung verwendet diese Datei: Jeder seiner vielen Läufe ändert einen Parameter leicht und beginnt von der Stationärer Zustand (:doc:`calibration-validation`)."
 
-# machine translation: argos 325e60830ad8
+# machine translation: argos 239307026a0c
 msgid "**Unsteady hotstart (varying discharge).** To simulate a flood wave, enter a discharge time series under ``boundaries.inflow`` (:ref:`case-boundaries`) and repeat the preprocessing. aXqua then additionally writes the steering file ``unsteady2d.cas``. The unsteady run starts from the steady result, so that the reach is filled when the flood wave arrives, and writes its own result ``r2d-unsteady.slf``. Submitting the run writes ``unsteady2d.cas`` again from the case file: a time series that was changed later needs no new mesh, and changes made in the steering file by hand are replaced. Run the steady simulation first; aXqua refuses a steady result that is missing, belongs to an earlier mesh or was overwritten by an unsteady run. The steady discharge of the case (``boundaries.prescribed_flowrate``) should therefore equal the first value of the time series. Start the run with *Submit* in the box *Unsteady 2D* or, for the 3D model, in the box *Unsteady 3D*, or in a terminal:"
-msgstr "**Unsteady hotstart (varying Abfluss).** Um eine Flutwelle zu simulieren, geben Sie eine Abfluss-Zeitreihe unter ``boundaries.inflow`` (:ref:`case-boundaries`) ein und wiederholen Sie die Preprocessing. aXqua und schreibt dann zusätzlich die Steuerdatei ``unsteady2d.cas``. Der unruhige Lauf beginnt mit dem stetigen Ergebnis, so dass der Flussabschnitt beim Eintreffen der Flutwelle gefüllt ist und sein eigenes Ergebnis ``r2d-unsteady.slf`` schreibt. Die Eingabe des Laufs schreibt ``unsteady2d.cas`` erneut aus der Falldatei: Eine später geänderte Zeitreihe braucht kein neues Rechennetz und Änderungen in der Steuerdatei durch Hand werden ersetzt. Starten Sie die Stationäre Simulation zuerst; aXqua lehnt ein stetiges Ergebnis ab, das fehlt, gehört zu einem früheren Rechennetz oder wurde von einem unruhigen Lauf überschrieben. Der stetige Abfluss des Falls (``boundaries.prescribed_flowrate``) sollte daher dem ersten Wert der Zeitreihe entsprechen. Starten Sie den Lauf mit *Submit* in der Box *Unsteady 2D* oder, für das 3D-Modell, in der Box *Unsteady 3D* oder in einer Terminal:"
+msgstr "**Unsteady hotstart (varying Abfluss).** Um eine Hochwasserwelle zu simulieren, geben Sie eine Abfluss-Zeitreihe unter ``boundaries.inflow`` (:ref:`case-boundaries`) ein und wiederholen Sie die Preprocessing. aXqua und schreibt dann zusätzlich die Steuerdatei ``unsteady2d.cas``. Der unruhige Lauf beginnt mit dem stetigen Ergebnis, so dass der Flussabschnitt beim Eintreffen der Hochwasserwelle gefüllt ist und sein eigenes Ergebnis ``r2d-unsteady.slf`` schreibt. Die Eingabe des Laufs schreibt ``unsteady2d.cas`` erneut aus der Falldatei: Eine später geänderte Zeitreihe braucht kein neues Rechennetz und Änderungen in der Steuerdatei durch Hand werden ersetzt. Starten Sie die Stationäre Simulation zuerst; aXqua lehnt ein stetiges Ergebnis ab, das fehlt, gehört zu einem früheren Rechennetz oder wurde von einem unruhigen Lauf überschrieben. Der stetige Abfluss des Falls (``boundaries.prescribed_flowrate``) sollte daher dem ersten Wert der Zeitreihe entsprechen. Starten Sie den Lauf mit *Submit* in der Box *Unsteady 2D* oder, für das 3D-Modell, in der Box *Unsteady 3D* oder in einer Terminal:"
 
-# machine translation: argos 6d6a7887fb92
+# machine translation: argos 424f39c6a36e
 msgid "The duration of the unsteady run follows from the time series. With the outflow condition ``stage_discharge``, the downstream water level follows the rating curve during the flood wave. Without a rating curve of its own, the case gets one that covers the discharges of the time series (``rating-curve-unsteady.csv``). The operation of turbines and gates at a dam comes from columns of the same table (:ref:`outlets of a dam <case-discharge-outlets>`)."
-msgstr "Die Dauer des unruhigen Laufs folgt aus der Zeitreihe. Mit der Ausflussbedingung ``stage_discharge`` folgt die nachgeschaltete Wasserstand während der Flutwelle dem Abflusskurve. Die Fall erhält ohne eigene Abflusskurve eine, die die Abflüsse der Zeitreihe (``rating-curve-unsteady.csv``) abdeckt. Der Betrieb von Turbinen und Toren an einem Damm stammt aus Spalten derselben Tabelle (:ref:`Auslässe <case-discharge-outlets>`)."
+msgstr "Die Dauer des unruhigen Laufs folgt aus der Zeitreihe. Mit der Ausflussbedingung ``stage_discharge`` folgt die nachgeschaltete Wasserstand während der Hochwasserwelle dem Abflusskurve. Die Fall erhält ohne eigene Abflusskurve eine, die die Abflüsse der Zeitreihe (``rating-curve-unsteady.csv``) abdeckt. Der Betrieb von Turbinen und Toren an einem Damm stammt aus Spalten derselben Tabelle (:ref:`Auslässe <case-discharge-outlets>`)."
 
 # machine translation: argos fbad2dae2c21
 msgid "Temperature dynamics"
 msgstr "Temperaturdynamik"
 
-# machine translation: argos d7d3335dcebf
+# machine translation: argos 25c0b89fcf1c
 msgid "The water temperature of a river varies over the day and along the reach. It depends on the temperature of the inflow, on the sun, the air and the bed, and on groundwater that returns to the river. aXqua computes it together with the unsteady run of TELEMAC-2D, with the thermal process of WAQTEL, the water quality module of TELEMAC."
 msgstr "Die Wassertemperatur eines Flusses variiert über den Tag und entlang des Flussabschnitts. Es hängt von der Temperatur des Zuflusses, von der Sonne, der Luft und dem Bett und vom Grundwasser ab, das zum Fluss zurückkehrt. aXqua berechnet es zusammen mit dem unruhigen Lauf von TELEMAC-2D, mit dem thermischen Prozess von WAQTEL, dem Wasserqualitätsmodul von TELEMAC."
 
-# machine translation: argos 423586511b3f
+# machine translation: argos 1ce7a670c729
 msgid "**What is computed.** The temperature is a tracer, which is a quantity that the flow transports. Three processes change it at a point of the river. The flow transports it (advection). Turbulence mixes it with the surrounding water (diffusion; the model uses the turbulent viscosity for this). And heat enters or leaves the water through its surface and through the bed:"
 msgstr "**Was berechnet wird.** Die Temperatur ist ein Tracer, der eine Menge ist, die der Fluss transportiert. Drei Prozesse ändern es an einem Punkt des Flusses. Die Strömung transportiert sie (Advektion). Turbulenz vermischt es mit dem umgebenden Wasser (Diffusion; dafür verwendet das Modell die turbulente Viskosität). Und Wärme tritt oder verlässt das Wasser durch seine Oberfläche und durch das Bett:"
 
-# machine translation: argos 31ad92731d39
+# machine translation: argos 4049b829c17b
 msgid "Only the heat fluxes are specific to the temperature. The transport and the mixing are the same for every substance that is dissolved in the water."
 msgstr "Nur die Wärmeflüsse sind auf die Temperatur spezifisch. Der Transport und die Vermischung sind für jede im Wasser gelöste Substanz gleich."
 
@@ -177,7 +177,7 @@ msgstr "Nur die Wärmeflüsse sind auf die Temperatur spezifisch. Der Transport 
 msgid "Other tracers, such as salt or a dye, are not yet available."
 msgstr "Andere Tracer, wie Salz oder Farbstoff, sind noch nicht verfügbar."
 
-# machine translation: argos c9016f4149b6
+# machine translation: argos 0fc556b67520
 msgid "**The data.** Open the case settings, page *Hydraulic simulation*, frames *Water temperature*. Tick *Simulate the water temperature in the unsteady run* first: until then, the other settings of the temperature are grayed out. Settings that most cases leave at their default, such as the albedo of the water or the number of directions of the horizon, are offered under *Add setting...* of their frame. The frames hold:"
 msgstr "**Die Daten.** Öffnen Sie die Falleinstellungen, Seite *Hydraulic simulation*, Frames *Water temperature*. Tick *Simulate the water temperature in the unsteady run* zuerst: Bis dahin werden die anderen Einstellungen der Temperatur ausgegraut. Einstellungen, die die meisten Fälle an ihrem Standard hinterlassen, wie zum Beispiel der Albedo des Wassers oder die Anzahl der Richtungen des Horizonts, werden unter *Add setting...* des Rahmens angeboten. Die Rahmen halten:"
 
@@ -185,31 +185,31 @@ msgstr "**Die Daten.** Öffnen Sie die Falleinstellungen, Seite *Hydraulic simul
 msgid "**Inflow.** The time series under ``boundaries.inflow`` needs dates, and a discharge and a temperature column for every inflow line, for example ``Q LB`` and ``T LB`` for the inflow line with the name *LB*."
 msgstr "**Zufluss.** Die Zeitreihe unter ``boundaries.inflow`` braucht Termine, und ein Abfluss und eine Temperaturspalte für jede Zufluss-Linie, z.B. ``Q LB`` und ``T LB`` für die Zufluss-Linie mit dem Namen *LB*."
 
-# machine translation: argos f17bc4ad9c22
+# machine translation: argos de8526170cff
 msgid "**Weather.** A table with the time, the air temperature, the humidity and the global radiation of a station near the reach. Wind, air pressure and cloud cover are used where the table has them. The tables of MeteoSwiss and of the German weather service DWD are recognized."
-msgstr "**Wetter.** Ein Tisch mit der Zeit, der Lufttemperatur, der Feuchtigkeit und der globalen Strahlung einer Station in der Nähe des Flussabschnitts. Wind, Luftdruck und Wolkenabdeckung werden dort verwendet, wo die Tabelle sie hat. Die Tische von MeteoSwiss und des deutschen Wetterdienstes DWD werden erkannt."
+msgstr "**Wetter.** Eine Tabelle mit der Zeit, der Lufttemperatur, der Feuchtigkeit und der globalen Strahlung einer Station in der Nähe des Flussabschnitts. Wind, Luftdruck und Wolkenabdeckung werden dort verwendet, wo die Tabelle sie hat. Die Tische von MeteoSwiss und des deutschen Wetterdienstes DWD werden erkannt."
 
 # machine translation: argos 9a4df040a1d2
 msgid "**Shade.** A surface model with trees and buildings. aXqua computes for every point of the mesh when the sun is hidden and how much of the sky is visible."
 msgstr "**Angeben.** Ein Oberflächenmodell mit Bäumen und Gebäuden. aXqua berechnet für jeden Punkt des Rechennetzs, wenn die Sonne verborgen ist und wie viel der Himmel sichtbar ist."
 
-# machine translation: argos 69d62772cc33
+# machine translation: argos 247f8ebf0c38
 msgid "**Bed and groundwater.** The bed is a layer of sediment that takes up heat by day and returns it at night. Where the case has an exchange with a porous body (:ref:`case-boundaries`), the water that returns from it has the temperature ``heat.groundwater_temperature``. With ``heat.groundwater_from_river``, it has instead the mean inflow temperature of the last ``heat.groundwater_window`` hours (24 by default), weighted by the discharge of the inflow lines. Until a whole window has passed, it takes the mean of the first window. Use this when the runs cover more than one season: on the Isar, a constant temperature calibrated in March made the side arms 3 °C too warm in February. It needs the exchange in its ``fortran`` implementation."
-msgstr "**Bed und Grundwasser.** Das Bett ist ein Layer des Sediments, das täglich Wärme aufnimmt und nachts zurückkehrt. Wenn der Fall einen Austausch mit einem porösen Körper hat (:ref:`case-boundaries`), hat das Wasser, das von ihm zurückgeht die Temperatur ``heat.groundwater_temperature``. Mit ``heat.groundwater_from_river`` hat es statt dessen die mittlere Zufluss-Temperatur der letzten ``heat.groundwater_window`` Stunden (24 standardmäßig), gewichtet vom Abfluss der Zufluss-Linien. Bis ein ganzes Fenster vorbei ist, braucht es den Mittelwert des ersten Fensters. Verwenden Sie dies, wenn die Pisten decken mehr als eine Saison: auf der Isar, eine konstante Temperatur kalibriert im März machte die Seitenarme 3 °C zu warm im Februar. Er braucht den Austausch in seiner ``fortran``-Umsetzung."
+msgstr "**Bed und Grundwasser.** Das Bett ist ein Layer des Sediments, das täglich Wärme aufnimmt und nachts zurückkehrt. Wenn der Fall einen Austausch mit einem porösen Körper hat (:ref:`case-boundaries`), hat das Wasser, das von ihm zurückgeht die Temperatur ``heat.groundwater_temperature``. Mit ``heat.groundwater_from_river`` hat es statt dessen die mittlere Zufluss-Temperatur der letzten ``heat.groundwater_window`` Stunden (24 standardmäßig), gewichtet vom Abfluss der Zufluss-Linien. Bis ein ganzes Fenster vorbei ist, braucht es den Mittelwert des ersten Fensters. Verwenden Sie dies, wenn die Läufe decken mehr als eine Saison: auf der Isar, eine konstante Temperatur kalibriert im März machte die Seitenarme 3 °C zu warm im Februar. Er braucht den Austausch in seiner ``fortran``-Umsetzung."
 
-# machine translation: argos e1436a8e1ef8
+# machine translation: argos 6ac7b69fa4f4
 msgid "Enter the offset of every clock from UTC (Coordinated Universal Time), for example 1 for Central European Time. A time stamp with a zone of its own, such as ``2025-03-18T12:00+01:00``, is read with that zone, and the offset counts only for stamps without one. A wrong offset shifts the sun against the water and shows as a wrong time of the highest temperature."
-msgstr "Betreten Sie den Offset jeder Uhr von UTC (Coordinated Universal Time), zum Beispiel 1 für Central European Time. Ein Zeitstempel mit einer eigenen Zone, wie ``2025-03-18T12:00+01:00``, wird mit dieser Zone gelesen und der Offset zählt nur für Briefmarken ohne einen. Ein falscher Versatz verschiebt die Sonne gegen das Wasser und zeigt als falsche Zeit der höchsten Temperatur."
+msgstr "Betreten Sie den Offset jeder Uhr von UTC (Coordinated Universal Time), zum Beispiel 1 für Central European Time. Ein Zeitstempel mit einer eigenen Zone, wie ``2025-03-18T12:00+01:00``, wird mit dieser Zone gelesen und der Offset zählt nur für Zeitstempel ohne eigene Zone. Ein falscher Versatz verschiebt die Sonne gegen das Wasser und zeigt als falsche Zeit der höchsten Temperatur."
 
-# machine translation: argos 47cd93572d3e
+# machine translation: argos dc7b801b2b73
 msgid "**The run.** Run the steady simulation first and then the unsteady one, as for a flood wave (:ref:`hydraulics-hotstarts`). The result ``r2d-unsteady.slf`` contains the water temperature, the temperature of the bed, and the mean, the highest and the lowest water temperature of every point after the hour ``heat.statistics_from``. *Load results* adds them to the map. The water of the start has one temperature everywhere, so choose the window of the statistics late enough for this water to have left the reach."
-msgstr "**Der Lauf.** Führen Sie die Stationäre Simulation zuerst und dann die unruhige, wie für eine Flutwelle (:ref:`hydraulics-hotstarts`). Das Ergebnis ``r2d-unsteady.slf`` enthält die Wassertemperatur, die Temperatur des Bettes und die mittlere, die höchste und die niedrigste Wassertemperatur jedes Punktes nach der Stunde ``heat.statistics_from``.*Load results* fügt sie zur Karte hinzu. Das Wasser des Starts hat überall eine Temperatur, so wählen Sie das Fenster der Statistiken spät genug, damit dieses Wasser den Flussabschnitt verlassen hat."
+msgstr "**Der Lauf.** Führen Sie die Stationäre Simulation zuerst und dann die unruhige, wie für eine Hochwasserwelle (:ref:`hydraulics-hotstarts`). Das Ergebnis ``r2d-unsteady.slf`` enthält die Wassertemperatur, die Temperatur des Bettes und die mittlere, die höchste und die niedrigste Wassertemperatur jedes Punktes nach der Stunde ``heat.statistics_from``. *Load results* fügt sie zur Karte hinzu. Das Wasser des Starts hat überall eine Temperatur, so wählen Sie das Fenster der Statistiken spät genug, damit dieses Wasser den Flussabschnitt verlassen hat."
 
-# machine translation: argos 76580db9f366
+# machine translation: argos e9b44c1aa84f
 msgid "**Comparison with measurements.** When the case names the temperatures of loggers (``heat.observations``) and their positions (``heat.observation_points``), the run ends with a comparison in ``axqua-case/postprocessing/water-temperature/``:"
 msgstr "**Vergleich mit Messungen.** Wenn der Fall die Temperaturen von Loggern (``heat.observations``) und deren Positionen (``heat.observation_points``) nennt, endet der Lauf mit einem Vergleich in ``axqua-case/postprocessing/water-temperature/``:"
 
-# machine translation: argos b6d16a4709b0
+# machine translation: argos 0c83be8f8a06
 msgid "For every logger: the mean error (bias), the mean absolute error (MAE) and the root mean square error (RMSE), with the measured and the simulated range."
 msgstr "Für jeden Logger: der mittlere Fehler (Bias), der mittlere absolute Fehler (MAE) und der Wurzelmittel-Quadratfehler (RMSE), mit dem gemessenen und simulierten Bereich."
 
@@ -225,11 +225,11 @@ msgstr "Gemessene und simulierte Temperaturen über die Zeit."
 msgid "Check the loggers before using them. A sensor that the sun or the air reaches reads too high by day. On the Isar, two sensors of one logger differed by up to 3.5 °C."
 msgstr "Überprüfen Sie die Logger, bevor Sie sie verwenden. Ein Sensor, der die Sonne oder die Luft Flussabschnitte tagsüber zu hoch liest. Auf der Isar waren zwei Sensoren eines Loggers um bis zu 3,5 °C unterschiedlich."
 
-# machine translation: argos 232e8b4cf2a8
+# machine translation: argos 5522aafc1652
 msgid "**Calibration.** The flow is calibrated first (:doc:`calibration-validation`). The calibration of the temperature keeps it and varies the parameters under ``heat.calibrate``: a factor on the wind function, the thermal diffusivity of the bed and the temperature of returning groundwater (unless it follows the river). The targets are the mean, the highest and the lowest temperature of every logger. In the box of the calibration, tick *Calibrate the water temperature instead of the flow*, or use the terminal:"
 msgstr "**Calibration.** Der Fluss wird zuerst kalibriert (:doc:`calibration-validation`). Die Kalibrierung der Temperatur hält sie und variiert die Parameter unter ``heat.calibrate``: ein Faktor für die Windfunktion, die thermische Diffusivität des Bettes und die Temperatur des Rücklaufs von Grundwasser (sofern sie nicht dem Fluss folgt). Die Ziele sind die mittlere, die höchste und die niedrigste Temperatur jedes Loggers. Im Feld der Kalibrierung, tick *Calibrate the water temperature instead of the flow* oder nutzen Sie die Terminal:"
 
-# machine translation: argos d28128e01fb1
+# machine translation: argos bc840a26a6d9
 msgid "The error of every target combines two standard deviations in °C: ``heat.observation_error``, the error of the loggers, and ``heat.model_error``, what the model cannot reproduce with any parameter set (0 by default). Unlike for water depths and velocities, no share of the measured value is added, because a temperature in °C has no natural zero: 10 % would make a logger at 15 °C five times as uncertain as one at 3 °C. After the initial design, the log states by how much its best set misses the targets and which ``heat.model_error`` would make that the expected misfit. On the Isar, the best of 32 sets missed by 0.43 K, which with loggers of 0.3 K gives a model error of 0.31 K. Without a model error, the error assumes that the model could fit the loggers better than any of its runs does, and the posterior comes out narrower than the data support."
 msgstr "Der Fehler jedes Ziels kombiniert zwei Standardabweichungen in °C: ``heat.observation_error``, der Fehler der Logger und ``heat.model_error``, was das Modell nicht mit jedem Parametersatz (0 standardmäßig) reproduzieren kann. Anders als bei Wassertiefen und Geschwindigkeiten wird kein Anteil des Messwertes hinzugefügt, da eine Temperatur in °C keine natürliche Null hat: 10 % würden einen Logger bei 15 °C fünfmal so unsicher wie eine bei 3 °C machen. Nach dem ersten Entwurf gibt der Log an, wie sehr sein bester Satz die Ziele verfehlt und welche ``heat.model_error`` das erwartete Fehlverhalten bewirken würde. Auf der Isar, die besten von 32 Sätze verpasst um 0,43 K, die mit Loggern von 0,3 K gibt einen Modellfehler von 0,31 K. Ohne einen Modellfehler geht der Fehler davon aus, dass das Modell den Loggern besser passen könnte als jeder seiner Läufe, und die A-posteriori-Verteilung kommt enger als die Datenunterstützung."
 
@@ -237,15 +237,15 @@ msgstr "Der Fehler jedes Ziels kombiniert zwei Standardabweichungen in °C: ``he
 msgid "The posterior is the accepted part of a random sample of the prior ranges, ``heat.prior_samples`` parameter sets (50,000 by default). The surrogate evaluates them in seconds. A small error accepts few of them: on the Isar, 63 of 5,000 at 0.3 K."
 msgstr "Die A-posteriori-Verteilung ist der akzeptierte Teil einer zufälligen Probe der A-priori-Verteilung-Bereiche, ``heat.prior_samples`` Parametersätze (50.000 standardmäßig). Das Surrogat bewertet sie in Sekunden. Ein kleiner Fehler akzeptiert einige von ihnen: auf dem Isar 63 von 5.000 bei 0,3 K."
 
-# machine translation: argos 3f69f3b5c452
+# machine translation: argos 317763fa3e67
 msgid "Start with the **sensitivity**. It is one run that shows how far both ends of the range of every parameter move the temperatures (``sensitivity.csv`` in ``calibration-validation/heat/``). A parameter whose whole range moves them by less than the error of the loggers cannot be calibrated with these measurements. Leave it out, or choose a longer period."
 msgstr "Beginnen Sie mit der **sensitivity**. Es ist ein Lauf, der zeigt, wie weit beide Enden der Reichweite jedes Parameters die Temperaturen bewegen (``sensitivity.csv`` in ``calibration-validation/heat/``). Ein Parameter, dessen gesamte Reichweite sie um weniger als der Fehler der Logger bewegt, kann mit diesen Messungen nicht kalibriert werden. Lassen Sie es aus, oder wählen Sie eine längere Zeit."
 
-# machine translation: argos bc196cd496d1
+# machine translation: argos ea3286534d55
 msgid "The temperature does not act on the flow in this model. One run can therefore compute many parameter sets, each as a temperature of its own in the same flow. On the Isar (26,553 points), a run with 32 sets took 3.6 times as long as a run with one. The initial simulations of the calibration use this; the setting ``heat.sets_per_run`` is the number of sets in one run. The simulations of the active learning still run one set at a time."
 msgstr "Die Temperatur wirkt nicht auf die Strömung in diesem Modell. Ein Durchlauf kann daher viele Parametersätze berechnen, jeweils als eigene Temperatur im gleichen Fluss. Auf der Isar (26,553 Punkte) dauerte ein Lauf mit 32 Sätzen 3,6 mal, solange ein Lauf mit einem. Die anfänglichen Simulationen der Kalibrierung verwenden dies; die Einstellung ``heat.sets_per_run`` ist die Anzahl der Sätze in einem Lauf. Die Simulationen des aktiven Lernens laufen zu einer Zeit noch einen Satz."
 
-# machine translation: argos 46afad662337
+# machine translation: argos bc43a4e76e10
 msgid "**After the calibration.** On the tab of the unsteady simulation, tick *Use the calibrated values of the water temperature* (``--option calibrated_heat=true`` in the terminal). The run takes the calibrated values of the temperature without changing the case file and ends with the comparison with the loggers described above."
 msgstr "**Nach der Kalibrierung.** Auf der Registerkarte der instationären Simulation, tick *Use the calibrated values of the water temperature* (``--option calibrated_heat=true`` in der Terminal). Der Ablauf nimmt die kalibrierten Werte der Temperatur ohne Änderung der Falldatei und endet mit dem Vergleich mit den oben beschriebenen Loggern."
 
@@ -253,7 +253,7 @@ msgstr "**Nach der Kalibrierung.** Auf der Registerkarte der instationären Simu
 msgid "The validation of a calibrated temperature in a second period is not yet available in the plugin."
 msgstr "Die Validierung einer kalibrierten Temperatur in einer zweiten Periode ist noch nicht im Plugin verfügbar."
 
-# machine translation: argos a9ce98d0b09c
+# machine translation: argos 8503bef6a356
 msgid "**Layers of different temperature in a lake or a reservoir.** In summer, the sun heats the upper meters of a lake. Warm water is lighter than cold water and stays above it, and the wind mixes it only down to a certain depth. This layering decides where an inflow goes and what an outlet releases: cold river water sinks below the warm water and flows along the bed, the intake of a turbine releases warm or cold water depending on its height, and the water at the bed stays without contact to the air for weeks. A 2D model has one temperature over the depth and cannot show any of it. The unsteady TELEMAC-3D simulation can, when ``stratification.enabled`` is switched on. The temperature then acts on the flow through the density of the water."
 msgstr "**Layer unterschiedlicher Temperatur in einem See oder einem Reservoir.** Im Sommer erwärmt die Sonne die oberen Meter eines Sees. Warmes Wasser ist leichter als kaltes Wasser und bleibt darüber, und der Wind vermischt es nur bis zu einer bestimmten Tiefe. Diese Schichtung entscheidet, wo ein Zufluss geht und was ein Auslass freigibt: kaltes Flusswasser sinkt unter dem warmen Wasser und fließt entlang des Bettes, die Aufnahme einer Turbine gibt warmes oder kaltes Wasser in Abhängigkeit von seiner Höhe, und das Wasser am Bett bleibt ohne Kontakt zur Luft für Wochen. Ein 2D-Modell hat eine Temperatur über die Tiefe und kann keines davon zeigen. Die unruhige TELEMAC-3D-Simulation kann, wenn ``stratification.enabled`` eingeschaltet wird. Die Temperatur wirkt dann auf die Strömung durch die Dichte des Wassers."
 
@@ -261,11 +261,11 @@ msgstr "**Layer unterschiedlicher Temperatur in einem See oder einem Reservoir.*
 msgid "The steps are:"
 msgstr "Die Schritte sind:"
 
-# machine translation: argos f3c3bcba4f30
+# machine translation: argos d90d514c2a49
 msgid "Set up the lake with a level water surface at the start (:ref:`case-initialization`) and run the steady 2D simulation."
 msgstr "Starten Sie den See mit einem Level Wasserspiegel (:ref:`case-initialization`) und führen Sie die stetige 2D-Simulation durch."
 
-# machine translation: argos 9c5af6b962ae
+# machine translation: argos 0b3741959389
 msgid "Give the inflow table (``boundaries.inflow``) dates, the discharge and the temperature of every inflow line. A constant discharge is sufficient."
 msgstr "Geben Sie die Zufluss-Tabelle (``boundaries.inflow``) Daten, den Abfluss und die Temperatur jeder Zufluss-Linie an. Ein konstanter Abfluss reicht aus."
 
@@ -273,35 +273,35 @@ msgstr "Geben Sie die Zufluss-Tabelle (``boundaries.inflow``) Daten, den Abfluss
 msgid "Open the case settings, page *Hydraulic simulation*, frame *Layers of different temperature (TELEMAC-3D)*, and tick *Simulate layers of different temperature in 3D*."
 msgstr "Öffnen Sie die Falleinstellungen, Seite *Hydraulic simulation*, Frame *Layers of different temperature (TELEMAC-3D)* und tick *Simulate layers of different temperature in 3D*."
 
-# machine translation: argos 49537ebfb0ed
+# machine translation: argos 9cde3e7ab6da
 msgid "Select the weather series in the frame *Water temperature*. It is the same table as for a river (air temperature, humidity and global radiation) and needs the wind speed and the wind direction as well, because the wind drives the currents of a lake. The direction is the one the wind comes from, in degrees clockwise from north, as weather services give it. The switch of the 2D simulation of the temperature (``heat.enabled``) can stay off."
-msgstr "Wählen Sie die Wetterserie im Rahmen *Water temperature*. Es ist derselbe Tisch wie für einen Fluss (Lufttemperatur, Feuchtigkeit und globale Strahlung) und braucht auch die Windgeschwindigkeit und die Windrichtung, weil der Wind die Ströme eines Sees antreibt. Die Richtung ist diejenige, von der der Wind kommt, in Grad im Uhrzeigersinn von Norden, wie Wetterdienste geben es. Der Schalter der 2D-Simulation der Temperatur (``heat.enabled``) kann abgestellt werden."
+msgstr "Wählen Sie die Wetterserie im Rahmen *Water temperature*. Es ist dieselbe Tabelle wie für einen Fluss (Lufttemperatur, Feuchtigkeit und globale Strahlung) und braucht auch die Windgeschwindigkeit und die Windrichtung, weil der Wind die Ströme eines Sees antreibt. Die Richtung ist diejenige, von der der Wind kommt, in Grad im Uhrzeigersinn von Norden, wie Wetterdienste geben es. Der Schalter der 2D-Simulation der Temperatur (``heat.enabled``) kann abgestellt werden."
 
 # machine translation: argos bcf3b3a2ac95
 msgid "In the frame *Water temperature: in three dimensions*, enter how fast the light fades in the water (``heat.light_extinction``): approximately 0.2 per meter in a clear lake, and 3 and more in turbid water. If you have measured the Secchi depth, divide 1.7 by it."
 msgstr "Im Rahmen *Water temperature: in three dimensions* geben Sie ein, wie schnell das Licht im Wasser fades (``heat.light_extinction``): ca. 0,2 pro Meter in einem klaren See und 3 und mehr in trübem Wasser. Wenn Sie die Secchi-Tiefe gemessen haben, teilen Sie 1.7 durch sie."
 
-# machine translation: argos f8324a1d2498
+# machine translation: argos d05aaa2947e8
 msgid "In the same frame, enter the temperatures at the start (``heat.start_profile``): a table with the columns ``elevation`` (m above sea level) and ``temperature`` (°C), one row per reading. A chain of loggers or a probe that is let down from a boat at the deepest place measures them. Without this table, the water starts with one temperature, and the layers of a season do not form within a run of a few days."
-msgstr "Im gleichen Rahmen geben Sie die Temperaturen am Anfang ein (``heat.start_profile``): eine Tabelle mit den Spalten ``elevation`` (m über dem Meeresspiegel) und ``temperature``(°C), eine Zeile pro Lesung. Eine Kette von Loggern oder einer Sonde, die von einem Boot am tiefsten Ort abgelassen wird, misst sie. Ohne diese Tabelle beginnt das Wasser mit einer Temperatur, und die Layer einer Saison bilden sich nicht innerhalb von wenigen Tagen."
+msgstr "Im gleichen Rahmen geben Sie die Temperaturen am Anfang ein (``heat.start_profile``): eine Tabelle mit den Spalten ``elevation`` (m über dem Meeresspiegel) und ``temperature``\\ (°C), eine Zeile pro Ablesung. Eine Kette von Loggern oder einer Sonde, die von einem Boot am tiefsten Ort abgelassen wird, misst sie. Ohne diese Tabelle beginnt das Wasser mit einer Temperatur, und die Layer einer Saison bilden sich nicht innerhalb von wenigen Tagen."
 
 # machine translation: argos f6d6093ffd34
 msgid "Where an outlet draws its water from a certain height, enter the height of its opening in the layer of the liquid boundaries (:ref:`outlets of a dam <case-discharge-outlets>`)."
 msgstr "Wenn ein Auslass sein Wasser aus einer bestimmten Höhe zieht, geben Sie die Höhe seiner Öffnung in der Layer des offenen Ränders (:ref:`Auslässe der Mutter <case-discharge-outlets>`) ein."
 
-# machine translation: argos 80bd753dc888
+# machine translation: argos ada936dbda9f
 msgid "Click *Submit* in the box *Unsteady 3D*, or run in a terminal:"
 msgstr "Klicken Sie auf *Submit* in der Box *Unsteady 3D* oder führen Sie eine Terminal:"
 
-# machine translation: argos 6073c8540313
+# machine translation: argos d30e6f233a62
 msgid "The job writes the steering file ``unsteady3d.cas`` from the case settings and runs it. The 3D result ``r3d-unsteady.slf`` contains the temperature and the velocity on every plane at every saved time (``stratification.write_interval``). The folder ``axqua-case/postprocessing/temperature-layers/`` contains the evaluation:"
 msgstr "Der Job schreibt die Steuerdatei ``unsteady3d.cas`` aus der Falleinstellungen und führt sie aus. Das 3D-Ergebnis ``r3d-unsteady.slf`` enthält die Temperatur und die Geschwindigkeit in jedem Flugzeug zu jeder Zeit (``stratification.write_interval``). Der Ordner ``axqua-case/postprocessing/temperature-layers/`` enthält die Bewertung:"
 
-# machine translation: argos af21160623e8
+# machine translation: argos 1cc2e9ebd561
 msgid "The temperature over height and time at the deepest place, and the temperatures of the surface, of the bed and of the water at every outlet over time."
 msgstr "Die Temperatur über Höhe und Zeit an der tiefsten Stelle und die Temperaturen der Oberfläche, des Bettes und des Wassers an jedem Auslass über die Zeit."
 
-# machine translation: argos 1978d7c7a697
+# machine translation: argos 65e84571bcb9
 msgid "The same numbers as tables, with the height of the boundary between the warm and the cold water and the mean temperature of the whole lake."
 msgstr "Die gleichen Zahlen wie Tische, mit der Höhe des Randes zwischen dem warmen und dem kalten Wasser und der mittleren Temperatur des ganzen Sees."
 
@@ -313,11 +313,11 @@ msgstr "Abfluss und Temperatur des Wassers an jeder Zufluss- und Ausfluss-Linie.
 msgid "The energy that came through the water surface since the start, from the sun, the longwave radiation, the evaporation and the air."
 msgstr "Die Energie, die seit dem Start durch den Wasserspiegel kam, von der Sonne, der langwelligen Strahlung, der Verdampfung und der Luft."
 
-# machine translation: argos 88824731ed11
+# machine translation: argos d08bdd9dbb58
 msgid "**Comparison with thermistor chains.** When the case names measured temperatures (``heat.observations``) and the positions of the chains (``heat.observation_points``, the same settings as for loggers in a river), the run ends with a comparison in the same folder. Give the table of the readings a column ``height`` with the height of every sensor above the bed in meters, as the survey planner lists them (:ref:`the temperature of a lake <survey-lake-temperature>`), and one row per sensor and time. A reading without a height is compared with the mean over the depth, for example that of a logger in a river where it flows into the lake. The model is read at the node nearest to each chain and between its planes. A chain farther from the water of the model than two mesh edges is named in the log and left out, and a sensor above the water surface of the model is compared with the surface."
-msgstr "**Vergleich mit Thermistorketten.** Wenn die Fall-Namen Temperaturen (``heat.observations``) und die Positionen der Ketten (``heat.observation_points``, die gleichen Einstellungen wie für Logger in einem Fluss) gemessen haben, endet der Lauf mit einem Vergleich im gleichen Ordner. Geben Sie der Tabelle der Messwerte eine Spalte ``height`` mit der Höhe jedes Sensors über dem Bett in Metern, wie der Umfrageplaner sie auflistet (:ref:`die Temperatur eines Sees <survey-lake-temperature>`), und eine Zeile pro Sensor und Zeit. Eine Lesung ohne Höhe wird mit dem Mittel über die Tiefe verglichen, zum Beispiel mit dem eines Loggers in einem Fluss, wo es in den See fließt. Das Modell wird an der Knoten neben jeder Kette und zwischen ihren Ebenen gelesen. Eine Kette weiter vom Wasser des Modells als zwei Rechennetzkanten wird im Log genannt und ausgelassen und ein Sensor oberhalb des Wasserspiegels des Modells mit der Oberfläche verglichen."
+msgstr "**Vergleich mit Thermistorketten.** Wenn die Fall-Namen Temperaturen (``heat.observations``) und die Positionen der Ketten (``heat.observation_points``, die gleichen Einstellungen wie für Logger in einem Fluss) gemessen haben, endet der Lauf mit einem Vergleich im gleichen Ordner. Geben Sie der Tabelle der Messwerte eine Spalte ``height`` mit der Höhe jedes Sensors über dem Bett in Metern, wie der Messkampagnenplaner sie auflistet (:ref:`die Temperatur eines Sees <survey-lake-temperature>`), und eine Zeile pro Sensor und Zeit. Eine Ablesung ohne Höhe wird mit dem Mittel über die Tiefe verglichen, zum Beispiel mit dem eines Loggers in einem Fluss, wo es in den See fließt. Das Modell wird an der Knoten neben jeder Kette und zwischen ihren Ebenen gelesen. Eine Kette weiter vom Wasser des Modells als zwei Rechennetzkanten wird im Log genannt und ausgelassen und ein Sensor oberhalb des Wasserspiegels des Modells mit der Oberfläche verglichen."
 
-# machine translation: argos c5e71a056c2a
+# machine translation: argos 3cc9676cb11b
 msgid "For every sensor: its chain, its height, the mean error (bias), the mean absolute error (MAE) and the root mean square error (RMSE) over the run, with the measured and the simulated range."
 msgstr "Für jeden Sensor: seine Kette, seine Höhe, der mittlere Fehler (Bias), der mittlere absolute Fehler (MAE) und der Wurzelmittel-Quadratfehler (RMSE) über dem Lauf, mit dem gemessenen und dem simulierten Bereich."
 
@@ -325,47 +325,47 @@ msgstr "Für jeden Sensor: seine Kette, seine Höhe, der mittlere Fehler (Bias),
 msgid "The simulated temperature of every sensor at every saved time."
 msgstr "Die simulierte Temperatur jedes Sensors zu jeder gespeicherten Zeit."
 
-# machine translation: argos d1ddf2aaf1ba
+# machine translation: argos be0577f1803b
 msgid "For every chain, the temperature over the height at four times of the run: the model as lines, the measurements as points."
 msgstr "Für jede Kette, die Temperatur über der Höhe zu vier Zeiten des Laufs: das Modell als Linien, die Messungen als Punkte."
 
-# machine translation: argos a79964f66d06
+# machine translation: argos 6ce06d578db9
 msgid "The exchange with a porous body and the exchange of heat with the bed are not yet available together with the layers. The calibration of the layers with the thermistor chains is not yet available."
 msgstr "Der Austausch mit einem porösen Körper und der Wärmeaustausch mit dem Bett stehen noch nicht zusammen mit der Layer zur Verfügung. Die Kalibrierung der Layer mit den Thermistorketten ist noch nicht verfügbar."
 
-# machine translation: argos ef8b113616d1
+# machine translation: argos 0be8cdc5d415
 msgid "**Turbid water in a lake or a reservoir.** During a flood, a river brings fine sediment into a lake. Turbid water is heavier than clear water of the same temperature: 5 kg/m³ of silt make it about 3 kg/m³ heavier, as much as a difference of 20 °C in temperature. Where the lake becomes deep enough, the turbid water dives below the clear water (the plunge point) and flows along the bed toward the dam as a turbidity current. There it settles, or leaves through an outlet. The simulation of the layers computes this when the case also has sediment transport with GAIA (:ref:`help-morphodynamics-telemac`). The steps add to those above:"
-msgstr "**Trübungswasser in einem See oder einem Reservoir.** Während einer Flut bringt ein Fluss Feinsediment in einen See. Trübungswasser ist schwerer als klares Wasser der gleichen Temperatur: 5 kg/m3 Silt machen es etwa 3 kg/m3 schwerer, so viel wie ein Unterschied von 20 °C in der Temperatur. Wenn der See tief genug wird, taucht das trübe Wasser unter das klare Wasser (der Tauchpunkt) und fließt entlang des Bettes zum Staudamm als Trübungsstrom. Dort beruhigt sie sich oder geht über eine Auslass. Die Simulation der Layer berechnet dies, wenn die Fall auch Sedimenttransporte mit GAIA (:ref:`help-morphodynamics-telemac`) hat. Die Schritte ergänzen die obigen Schritte:"
+msgstr "**Trübungswasser in einem See oder einem Reservoir.** Während einer Hochwasserwelle bringt ein Fluss Feinsediment in einen See. Trübungswasser ist schwerer als klares Wasser der gleichen Temperatur: 5 kg/m3 Silt machen es etwa 3 kg/m3 schwerer, so viel wie ein Unterschied von 20 °C in der Temperatur. Wenn der See tief genug wird, taucht das trübe Wasser unter das klare Wasser (der Tauchpunkt) und fließt entlang des Bettes zum Staudamm als Trübungsstrom. Dort beruhigt sie sich oder geht über eine Auslass. Die Simulation der Layer berechnet dies, wenn die Fall auch Sedimenttransporte mit GAIA (:ref:`help-morphodynamics-telemac`) hat. Die Schritte ergänzen die obigen Schritte:"
 
 # machine translation: argos b2834a4936c1
 msgid "On the page *Morphodynamic simulation* of the case settings, switch on sediment transport (``morphodynamics.enabled``) with one cohesive class for the fine sediment (``type: CO``). ``bedload`` and ``suspended_load`` are for sand and stay off."
 msgstr "Auf der Seite *Morphodynamic simulation* der Falleinstellungen wechseln Sie den Sedimenttransport (``morphodynamics.enabled``) mit einer Kohäsivklasse für das Feinsediment (``type: CO``). ``bedload`` und ``suspended_load`` sind für Sand und bleiben aus."
 
-# machine translation: argos 1198a89b76f0
+# machine translation: argos f39ffa3f743e
 msgid "Give the class its settling velocity (``settling_velocity``), for example from a settling column, and the bed shear stress below which it settles (``deposition_shear``, for example 0.1 N/m²). A bed without fine sediment at the start has ``layer_thickness: 0``."
 msgstr "Geben Sie der Klasse ihre Absetzgeschwindigkeit (``settling_velocity``), z.B. aus einer Absetzspalte, und die darunter liegende Sohlschubspannung (``deposition_shear``, z.B. 0,1 N/m2). Ein Bett ohne Feinsediment am Anfang hat ``layer_thickness: 0``."
 
-# machine translation: argos 2269f8ba085e
+# machine translation: argos 808d92923272
 msgid "Add the concentration of the inflow to the inflow table, in a column whose name holds its unit, for example ``SSC [kg/m3]`` (:ref:`help-morphodynamics-telemac`)."
 msgstr "Fügen Sie die Konzentration des Zuflusses zur Zufluss-Tabelle hinzu, in einer Spalte, deren Name seine Einheit hält, z.B. ``SSC [kg/m3]`` (:ref:`help-morphodynamics-telemac`)."
 
-# machine translation: argos f6dbfa2b01b0
+# machine translation: argos 4c189237b97e
 msgid "The lake starts with clear water. TELEMAC-3D computes the turbulence with the k-epsilon model in this case, and the time step accounts for the speed of the turbid water along the bed, which is larger than that of the waves between layers of different temperature. The 3D result contains the concentration (``COH SEDIMENT1``) and the density of the water relative to clear water on every plane, and the result of GAIA the mass of fine sediment on the bed per square meter (``LAY1MASS MUD1``). The folder ``axqua-case/postprocessing/turbid-water/`` contains the evaluation:"
 msgstr "Der See beginnt mit klarem Wasser. TELEMAC-3D berechnet die Turbulenz mit dem k-epsilon-Modell in diesem Fall, und die Zeitschrittkonditioniert die Geschwindigkeit des trüben Wassers entlang des Bettes, das größer ist als die der Wellen zwischen Layer verschiedener Temperatur. Das 3D-Ergebnis enthält die Konzentration (``COH SEDIMENT1``) und die Dichte des Wassers relativ zu klarem Wasser auf jeder Ebene, und das Ergebnis von GAIA die Masse von Feinsediment auf dem Bett pro Quadratmeter (``LAY1MASS MUD1``). Der Ordner ``axqua-case/postprocessing/turbid-water/`` enthält die Bewertung:"
 
-# machine translation: argos 1bb5b919c5b2
+# machine translation: argos 3022cbe6c1f2
 msgid "The concentration of the water at every inflow and outflow line over time, and below it the sediment in the water and on the bed of the lake."
 msgstr "Die Konzentration des Wassers an jeder Zufluss- und Ausfluss-Linie im Laufe der Zeit, und darunter das Sediment im Wasser und auf dem Bett des Sees."
 
-# machine translation: argos 8a5f467bd2d7
+# machine translation: argos 4259870a3dac
 msgid "For every saved time: the sediment in the water and on the bed [kg], the area where the water at the bed is turbid (at least half of the highest concentration of the inflow), the area where this turbid water flows below clearer water, and the smallest depth in which it does so, which is the depth at the plunge point."
 msgstr "Für jede eingesparte Zeit: das Sediment im Wasser und auf dem Bett [kg], der Bereich, in dem das Wasser am Bett trübe ist (mindestens die Hälfte der höchsten Konzentration des Zuflusses), der Bereich, in dem dieses trübe Wasser unter klareres Wasser fließt, und die kleinste Tiefe, in der es dies tut, die Tiefe am Tauchpunkt ist."
 
-# machine translation: argos 11cc8aa191d1
+# machine translation: argos 560270316b40
 msgid "Discharge, concentration and sediment flux of the water at every inflow and outflow line."
 msgstr "Abfluss, Konzentration und Sedimentfluss des Wassers in jeder Zufluss- und Ausfluss-Linie."
 
-# machine translation: argos ffa19f6c5ad3
+# machine translation: argos ce7480e52e6e
 msgid "The log of the job states how much sediment entered the lake, how much left through each outlet, settled and stayed in the water, how well these four numbers add up, and when the turbid water reached each outlet. The choice of the turbulence model and its check are described in :ref:`the page of the engine <engines-telemac-turbid-water>`."
 msgstr "Das Protokoll der Arbeit gibt an, wie viel Sediment in den See eintrat, wie viel durch jeden Auslass übrig blieb, sich niederließ und im Wasser blieb, wie gut diese vier Zahlen addieren sich, und wenn das trübe Wasser jeden Auslass erreichte. Die Wahl des Turbulenzmodells und dessen Prüfung sind unter :ref:`die Seite des Motors <engines-telemac-turbid-water>` beschrieben."
 
@@ -373,19 +373,19 @@ msgstr "Das Protokoll der Arbeit gibt an, wie viel Sediment in den See eintrat, 
 msgid "OpenFOAM"
 msgstr "OpenFOAM"
 
-# machine translation: argos 9b89282a82bf
+# machine translation: argos b0a7e786218e
 msgid "An OpenFOAM simulation resolves the flow in three dimensions together with the water surface. It is required where the vertical structure of the flow matters, for example at structures or in a fishway. The settings are described in :ref:`preprocessing-openfoam-choices`."
 msgstr "Eine OpenFOAM-Simulation löst den Fluss in drei Dimensionen zusammen mit dem Wasserspiegel. Es ist erforderlich, wenn die vertikale Struktur der Strömung, beispielsweise an Strukturen oder in einer Fischaufstiegsanlage, ankommt. Die Einstellungen sind unter :ref:`preprocessing-openfoam-choices` beschrieben."
 
-# machine translation: argos d31b3a227c9d
+# machine translation: argos 3169ea64a010
 msgid "**Build.** Go to the tab *Simulations*, sub-tab *OpenFOAM*. The box *Free surface (VOF)* contains the check box *Use TELEMAC warm-up*. As long as the check box is not changed, the case file decides, in which the warm-up is enabled by default. Leave it unchanged or ticked (:ref:`warm-up-concept`) and click *Build*. aXqua runs the warm-up if the case has no steady 2D result yet, creates the mesh and writes the OpenFOAM case into ``axqua-case/openfoam/``. With the box cleared, the model is built without a TELEMAC result, and OpenFOAM has to fill the dry riverbed itself."
-msgstr "**Gebaut.** Gehen Sie zur Registerkarte *Simulations*, Unterregisterkarte *OpenFOAM*. Die Box *Free surface (VOF)* enthält das Kontrollkästchen *Use TELEMAC warm-up*. Solange das Kontrollkästchen nicht gewechselt wird, entscheidet das Falldatei, bei dem das Warm-Up standardmäßig aktiviert ist. Lassen Sie es unverändert oder angekreuzt (:ref:`warm-up-concept`) und klicken Sie auf *Build*. aXqua führt das Aufwärmen aus, wenn der Fall noch kein stetiges 2D-Ergebnis hat, erstellt das Rechennetz und schreibt den OpenFOAM Fall in ``axqua-case/openfoam/``. Bei geräumter Box wird das Modell ohne TELEMAC-Ergebnis gebaut und OpenFOAM muss die trockene Flusssohle selbst füllen."
+msgstr "**Build.** Gehen Sie zur Registerkarte *Simulations*, Unterregisterkarte *OpenFOAM*. Die Box *Free surface (VOF)* enthält die Kontrollkästchen *Use TELEMAC warm-up*. Solange die Kontrollkästchen nicht geändert wird, entscheidet die Falldatei, in der die Erwärmung standardmäßig aktiviert ist. Lassen Sie es unverändert oder kreuzen (:ref:`warm-up-concept`) und klicken Sie auf *Build*. aXqua leitet die Aufwärmung, wenn der Fall noch kein stetiges 2D-Ergebnis hat, erstellt das Rechennetz und schreibt den OpenFOAM Fall in ``axqua-case/openfoam/``. Mit der freigelegten Box wird das Modell ohne TELEMAC-Ergebnis gebaut und OpenFOAM muss die trockene Flusssohle selbst füllen."
 
-# machine translation: argos 1a42d38275e1
+# machine translation: argos 265b7a3d7144
 msgid "**Run.** Click *Submit*. The run has two stages: a short first stage with a small time step, in which the water surface settles, and the main stage. The progress display shows the Courant number (``Co``) and the time step (``dt``). In a healthy run, the time step stays near a constant value. A time step that falls by orders of magnitude indicates a problem, typically air that is accelerated to unrealistic velocities."
-msgstr "**Run.** Klicken Sie *Submit*. Der Lauf hat zwei Etappen: eine kurze erste Etappe mit einem kleinen Zeitschritt, in dem sich der Wasserspiegel niederlässt, und die Hauptbühne. Die Fortschrittsanzeige zeigt die Courant-Nummer (``Co``) und den Zeitschritt (``dt``). In einem gesunden Lauf bleibt der Zeitschritt in der Nähe eines konstanten Wertes. Ein Zeitschritt, der um Größenordnungen fällt, zeigt ein Problem an, typischerweise Luft, die auf unrealistische Geschwindigkeiten beschleunigt wird."
+msgstr "**Run.** Klicken Sie auf *Submit*. Der Lauf hat zwei Etappen: eine kurze erste Etappe mit einem kleinen Zeitschritt, in dem sich der Wasserspiegel niederschlägt, und die Hauptphase. Die Fortschrittsanzeige zeigt die Courant-Nummer (``Co``) und den Zeitschritt (``dt``). In einem gesunden Lauf bleibt der Zeitschritt in der Nähe eines konstanten Wertes. Ein Zeitschritt, der nach Größenordnungen fällt, zeigt ein Problem an, typischerweise Luft, die auf unrealistische Geschwindigkeiten beschleunigt wird."
 
-# machine translation: argos 2b97b76d34e6
+# machine translation: argos 88c36e804957
 msgid "**Evaluate.** After the run, aXqua reports the discharge of water at the inflow and the outflow and compares their relative difference with ``hydrodynamics.flux_tolerance``, which is the same criterion as for TELEMAC. Water that leaves the model through its top is part of this balance and is reported as a share of the discharge. aXqua also reports whether water reached the lid or the lateral limits of the mesh. In that case, the mesh has constrained the flow, and ``openfoam.freeboard`` or ``openfoam.wet_margin`` has to be increased. Water can also leave through the top while the water surface stays well below it, as traces of water that the air transports away from a smeared surface (:ref:`preprocessing-openfoam-choices`)."
 msgstr "**Auswertung.** Nach Ablauf meldet aXqua den Abfluss des Wassers am Zufluss und am Ausfluss und vergleicht ihren relativen Unterschied mit ``hydrodynamics.flux_tolerance``, das gleiche Kriterium wie bei TELEMAC ist. Wasser, das das Modell durch seine Spitze verlässt, ist Teil dieses Gleichgewichts und wird als Teil des Abflusses berichtet. aXqua berichtet auch, ob Wasser den Deckel oder die seitlichen Grenzen des Rechennetzs erreicht hat. In diesem Fall hat das Rechennetz den Fluss eingeschränkt, und ``openfoam.freeboard`` oder ``openfoam.wet_margin`` ist zu erhöhen. Wasser kann auch durch die Spitze gehen, während der Wasserspiegel gut darunter bleibt, als Spuren von Wasser, die die Luft von einer verschmierten Oberfläche wegtransportiert (:ref:`preprocessing-openfoam-choices`)."
 
@@ -401,43 +401,43 @@ msgstr "Die Registerkarte *Simulations*, Unterregisterkarte *OpenFOAM*. (1) Die 
 msgid "In a terminal, the commands are:"
 msgstr "In einem Terminal sind die Befehle:"
 
-# machine translation: argos 6a8340f39e39
+# machine translation: argos cba5c7cad541
 msgid "Before the first ``vof`` run of a new case, run the model once in the mode ``rigid-lid`` with a coarse mesh (``cell_size_factor`` of 3 to 5). This run takes minutes and reveals most setup errors."
-msgstr "Führen Sie das Modell vor dem ersten ``vof`` Lauf eines neuen Falls einmal im Modus ``rigid-lid`` mit einem groben Rechennetz (``cell_size_factor`` 3 bis 5) aus. Dieser Lauf dauert Minuten und zeigt die meisten Setup-Fehler."
+msgstr "Vor dem ersten ``vof``\\ Laufwerk eines neuen Fall laufen Sie das Modell einmal im Modus ``rigid-lid`` mit einem groben Rechennetz (``cell_size_factor`` von 3 bis 5). Dieser Lauf dauert Minuten und zeigt die meisten Setup-Fehler."
 
-# machine translation: argos 4aa5cf3b898c
+# machine translation: argos dcc115d79751
 msgid "**A new run or a new build replaces the earlier results.** A run starts from the initial state. Before it starts, aXqua therefore moves the results of the earlier run into the folder ``previous-run/`` in the folder of the OpenFOAM model: the time folders, the processor folders of a parallel run, ``postProcessing/`` with the discharge records, ``VTK/``, ``depth-averaged.slf`` and the reports. A new build does the same, because a result cannot be continued on another mesh. Only one earlier run is kept, and the next run or build replaces the folder, so copy a result that is to be kept to another place first. A parallel run that was not reconstructed keeps its result in the processor folders. The predefined figures read it from there, and ParaView reads it with the case type *Decomposed Case*."
-msgstr "**Ein neuer Run oder ein neuer Build ersetzt die früheren Ergebnisse.** Ein Run beginnt vom Anfangszustand. Bevor es startet, verschiebt aXqua daher die Ergebnisse des früheren Laufs in den Ordner ``previous-run/`` im Ordner des OpenFOAM-Modells: die Zeitordner, die Prozessorordner eines parallelen Laufs, ``postProcessing/`` mit den Abfluss-Records, ``VTK/``, ``depth-averaged.slf`` und die Berichte. Ein neuer Build tut dasselbe, weil ein Ergebnis nicht auf einem anderen Rechennetz fortgesetzt werden kann. Nur ein früherer Durchlauf wird beibehalten, und der nächste Durchlauf oder Build ersetzt den Ordner, also kopieren Sie ein Ergebnis, das zuerst an einem anderen Ort aufbewahrt werden soll. Ein Parallellauf, der nicht rekonstruiert wurde, behält sein Ergebnis in den Prozessorordnern. Die vordefinierten Zahlen lesen es von dort, und ParaView liest es mit dem Fall-Typ *Decomposed Case*."
+msgstr "**Ein neuer Lauf oder ein neuer Build ersetzt die früheren Ergebnisse.** Ein Ablauf beginnt aus dem Ausgangszustand. Bevor es beginnt, bewegt aXqua daher die Ergebnisse des früheren Laufs in den Ordner ``previous-run/`` im Ordner des OpenFOAM-Modells: die Zeitordner, die Prozessorordner eines Parallellaufs, ``postProcessing/`` mit den Abfluss-Datensätzen, ``VTK/``, ``depth-averaged.slf`` und die Berichte. Ein neuer Aufbau ist gleich, denn ein Ergebnis kann nicht auf einem anderen Rechennetz fortgesetzt werden. Es wird nur ein früherer Lauf gehalten, und der nächste Lauf oder Bau ersetzt den Ordner, so kopieren Sie ein Ergebnis, das zuerst an einen anderen Ort gehalten werden soll. Ein nicht rekonstruierter Parallellauf hält sein Ergebnis in den Prozessorordnern. Die vordefinierten Zahlen lesen es von dort und ParaView liest es mit dem Fall-Typ *Decomposed Case*."
 
-# machine translation: argos 54152f4fc039
+# machine translation: argos 6e9171a88b7e
 msgid "**The result seen from above.** After a run, aXqua sums the water of each column of the mesh and writes the water depth and the depth-averaged velocity of the last time step into the file ``depth-averaged.slf`` in the folder of the OpenFOAM model. The file has the same variables as a TELEMAC result. *Load results* on the sub-tab *OpenFOAM* adds it to the map with the same styles as a 2D result, so that the two models can be compared directly. The complete three-dimensional result is opened in ParaView with the file ``case.foam`` in the same folder."
-msgstr "**Das Ergebnis von oben gesehen.** Nach einem Lauf summiert aXqua das Wasser jeder Spalte des Rechennetzes und schreibt die Wassertiefe und die Tiefe-gemittelte Geschwindigkeit des letzten Zeitschritts in die Datei ``depth-averaged.slf`` im Ordner des OpenFOAM-Modells. Die Datei hat die gleichen Variablen wie ein TELEMAC-Ergebnis. *Load results* auf der Unterregisterkarte *OpenFOAM* fügt es der Karte mit den gleichen Stilen wie ein 2D-Ergebnis hinzu, so dass die beiden Modelle direkt verglichen werden können. Das vollständige dreidimensionale Ergebnis wird in ParaView mit der Datei ``case.foam`` im selben Ordner geöffnet."
+msgstr "**Das Ergebnis von oben.** Nach einem Lauf fasst aXqua das Wasser jeder Spalte des Rechennetzs zusammen und schreibt die Wassertiefe und die tiefe Durchschnittsgeschwindigkeit des letzten Zeitschritts in die Datei ``depth-averaged.slf`` im Ordner des OpenFOAM-Modells. Die Datei hat die gleichen Variablen wie ein TELEMAC-Ergebnis. *Load results* auf der Unterregisterkarte *OpenFOAM* fügt sie mit den gleichen Stilen wie ein 2D-Ergebnis auf die Karte hinzu, damit die beiden Modelle direkt verglichen werden können. Das komplette dreidimensionale Ergebnis wird in ParaView mit der Datei ``case.foam`` im gleichen Ordner geöffnet."
 
 # machine translation: argos 825313886582
 msgid "**Starting a fine model from a coarse one.** A three-dimensional model often has a lower or higher resistance than the 2D model it starts from, so that the water level of the whole reach has to adjust. That takes thousands of seconds of simulated time, and on a fine mesh, this costs days. It is faster to let a coarse model reach the steady state first and to start the fine model from its result:"
 msgstr "**Starten eines feinen Modells von einem groben.** Ein dreidimensionales Modell hat oft einen geringeren oder höheren Widerstand als das 2D-Modell, von dem es ausgeht, so dass sich der Wasserstand des gesamten Flussabschnitts anpassen muss. Das dauert Tausende von Sekunden simulierter Zeit, und bei einem feinen Rechennetz kostet das Tage. Es ist schneller, ein grobes Modell zuerst den stationären Zustand erreichen zu lassen und das feine Modell aus seinem Ergebnis zu starten:"
 
-# machine translation: argos 51a16511b188
+# machine translation: argos 09b1723593b1
 msgid "Build and run the model with a large ``cell_size``, for example 2 m with 8 layers, and a long ``end_time``. Check in the report that inflow and outflow agree."
-msgstr "Erstellen und Ausführen des Modells mit einem großen ``cell_size``, zum Beispiel 2 m mit 8 Layer und einem langen ``end_time``. Überprüfen Sie im Bericht, dass Zufluss und Ausfluss zustimmen."
+msgstr "Bauen und führen Sie das Modell mit einem großen ``cell_size``, z.B. 2 m mit 8 Layer und einem langen ``end_time``. Überprüfen Sie in dem Bericht, dass Zufluss und Ausfluss zustimmen."
 
-# machine translation: argos b9cd8849b679
+# machine translation: argos 72598b2f6d4d
 msgid "Build the fine model with the option ``hotstart`` set to the file ``depth-averaged.slf`` of the coarse model, and run it. In a terminal:"
-msgstr "Erstellen Sie das feine Modell mit der Option ``hotstart``, die auf die Datei ``depth-averaged.slf`` des groben Modells gesetzt ist, und führen Sie es aus. In einem Terminal:"
+msgstr "Bauen Sie das Feinmodell mit der Option ``hotstart`` in die Datei ``depth-averaged.slf`` des Grobmodells und führen Sie es aus. In einem Terminal:"
 
-# machine translation: argos 207452cd310d
+# machine translation: argos 3f232d59a981
 msgid "The coarse and the fine model need different folders. The entry ``project.openfoam_dir`` in the case file of the coarse model gives it its own folder, while both case files share the TELEMAC model."
-msgstr "Das grobe und das feine Modell benötigen unterschiedliche Ordner. Der Eintrag ``project.openfoam_dir`` im Falldatei des groben Modells gibt ihm einen eigenen Ordner, während sich beide Falldateien das TELEMAC-Modell teilen."
+msgstr "Das grobe und das feine Modell benötigen verschiedene Ordner. Der Eintrag ``project.openfoam_dir`` in der Falldatei des groben Modells gibt ihm einen eigenen Ordner, während beide Falldateien das TELEMAC-Modell teilen."
 
 # machine translation: argos 02a926bf97c4
 msgid "On the Isar example, the model with 2 m cells and 8 layers (56,000 cells) computed 3000 s of simulated time in 2.3 hours on 8 processor cores. The model with 1 m cells and 14 layers (290,000 cells) started from its result computed 1500 s in 9.1 hours on 16 cores; its outflow stayed within 1 % of the inflow after 500 s. Both ran while another simulation used the other half of the computer."
 msgstr "Am Beispiel Isar berechnete das Modell mit 2 m Zellen und 8 Layer (56.000 Zellen) 3000 s simulierte Zeit in 2,3 Stunden auf 8 Prozessorkernen. Das Modell mit 1 m Zellen und 14 Schicht (290.000 Zellen) begann mit einem Ergebnis von 1500 s in 9,1 Stunden auf 16 Kernen; sein Ausfluss blieb nach 500 s innerhalb von 1 % des Zuflusses. Beide liefen, während eine andere Simulation die andere Hälfte des Computers verwendete."
 
-# machine translation: argos 7d29c69026cd
+# machine translation: argos 5b8ac122bd78
 msgid "**A flood wave in OpenFOAM.** The box *Unsteady (hydrograph)* on the same sub-tab computes a part of the discharge time series of the case (``boundaries.inflow``, :ref:`case-boundaries`). It is for questions that a sequence of steady discharges does not answer, such as how fast the water rises at a structure. The unsteady 2D simulation of TELEMAC comes first, because OpenFOAM takes three things from its result: the state from which the run starts, the area that gets wet, and the highest water level at each place. The mesh is built for this level, since its top does not move."
-msgstr "**Eine Flutwelle in OpenFOAM.** Die Box *Unsteady (hydrograph)* auf der gleichen Unterregisterkarte berechnet einen Teil der Abfluss-Zeitreihe der Fall (``boundaries.inflow``,:ref:`case-boundaries`). Für Fragen ist es, dass eine Sequenz von stetig Abflüsse nicht beantwortet wird, wie schnell das Wasser an einer Struktur steigt. Die unruhige 2D-Simulation von TELEMAC kommt zuerst, weil OpenFOAM drei Dinge aus seinem Ergebnis nimmt: der Zustand, aus dem der Lauf beginnt, der Bereich, der nass wird, und der höchste Wasserstand an jedem Ort. Die Rechennetz ist für diese Ebene gebaut, da ihr Top sich nicht bewegt."
+msgstr "**Eine Hochwasserwelle in OpenFOAM.** Die Box *Unsteady (hydrograph)* auf der gleichen Unterregisterkarte berechnet einen Teil der Abfluss-Zeitreihe der Fall (``boundaries.inflow``, :ref:`case-boundaries`). Für Fragen ist es, dass eine Sequenz von stetig Abflüsse nicht beantwortet wird, wie schnell das Wasser an einer Struktur steigt. Die unruhige 2D-Simulation von TELEMAC kommt zuerst, weil OpenFOAM drei Dinge aus seinem Ergebnis nimmt: der Zustand, aus dem der Lauf beginnt, der Bereich, der nass wird, und der höchste Wasserstand an jedem Ort. Die Rechennetz ist für diese Ebene gebaut, da ihr Top sich nicht bewegt."
 
-# machine translation: argos f982c3df3134
+# machine translation: argos fd960237d9e9
 msgid "Run the unsteady simulation in TELEMAC (:ref:`hydraulics-hotstarts`)."
 msgstr "Führen Sie die instationäre Simulation in TELEMAC aus (:ref:`hydraulics-hotstarts`)."
 
@@ -445,17 +445,17 @@ msgstr "Führen Sie die instationäre Simulation in TELEMAC aus (:ref:`hydraulic
 msgid "Open the case settings, page *OpenFOAM*, frame *Unsteady simulation (hydrograph)*. Tick *Simulate a hydrograph with OpenFOAM* (``openfoam.hydrograph``) and enter the beginning and the end of the part to be computed (``hydrograph_start`` and ``hydrograph_end``, in seconds from the first row of the time series). Empty entries select the whole series."
 msgstr "Öffnen Sie die Falleinstellungen, Seite *OpenFOAM*, Frame *Unsteady simulation (hydrograph)*. Tick *Simulate a hydrograph with OpenFOAM* (``openfoam.hydrograph``) und geben Sie den Anfang und das Ende des zu berechnenden Teils ein (``hydrograph_start`` und ``hydrograph_end``, in Sekunden aus der ersten Zeile der Zeitreihe). Leere Einträge wählen Sie die ganze Serie aus."
 
-# machine translation: argos 8c7feb2b809b
+# machine translation: argos 61f0ef919dd3
 msgid "Click *Build* in the box *Unsteady (hydrograph)*. The build states the number of time steps. OpenFOAM computes every second of the flood wave with time steps of a few hundredths of a second, so a whole flood of several hours is usually out of reach, while the minutes around the peak are not."
-msgstr "Klicken Sie auf *Build* in der Box *Unsteady (hydrograph)*. Der Bau nennt die Anzahl der Zeitschritte. OpenFOAM berechnet jede Sekunde der Flutwelle mit Zeitschritte von einigen hundertstel Sekunden, so dass eine ganze Flut von mehreren Stunden in der Regel aus Flussabschnitt ist, während die Minuten um den Gipfel nicht sind."
+msgstr "Klicken Sie auf *Build* in der Box *Unsteady (hydrograph)*. Der Bau nennt die Anzahl der Zeitschritte. OpenFOAM berechnet jede Sekunde der Hochwasserwelle mit Zeitschritte von einigen hundertstel Sekunden, so dass eine ganze Hochwasserwelle von mehreren Stunden in der Regel aus Flussabschnitt ist, während die Minuten um den Scheitel nicht sind."
 
-# machine translation: argos 2e2989de7ec9
+# machine translation: argos e24bebec0253
 msgid "Click *Submit*. The first stage of the run (``spinup_time``) holds the inflow at the first discharge, so that the vertical structure of the flow develops before the discharge changes."
 msgstr "Klicken Sie auf *Submit*. Die erste Phase des Laufs (``spinup_time``) hält den Zufluss am ersten Abfluss, so dass sich die vertikale Struktur des Flusses vor dem Abfluss ändert."
 
-# machine translation: argos 7b5f7411fc38
+# machine translation: argos 569ed8db48f5
 msgid "Each inflow line follows its own column of the table (``Q <name of the line>``) where the table has such columns. One column for the whole reach is divided among the lines in the proportions of their own discharges. With the outflow condition ``stage_discharge``, the water level at the outflow follows the discharge that leaves the model (:ref:`engines-openfoam-baw`), so the flood wave can pass the outflow later and lower than it entered. With a fixed water level (``elevation``), the level stays constant, which is right only where a weir, a lake or the sea holds it."
-msgstr "Jede Zufluss-Linie folgt einer eigenen Spalte der Tabelle (``Q <name of the line>``), in der die Tabelle solche Spalten aufweist. Eine Spalte für den gesamten Flussabschnitt ist in den Anteilen ihrer eigenen Abflüsse unter die Linien aufgeteilt. Mit dem Ausfluss-Zustand ``stage_discharge`` folgt der Wasserstand am Ausfluss dem Abfluss, der das Modell verlässt (:ref:`engines-openfoam-baw`), so dass die Flutwelle den Ausfluss später und tiefer passieren kann als es eingegeben wurde. Mit einem festen Wasserstand (``elevation``) bleibt das Niveau konstant, das ist genau dort, wo ein Wehr, ein See oder das Meer ihn hält."
+msgstr "Jede Zufluss-Linie folgt einer eigenen Spalte der Tabelle (``Q <name of the line>``), in der die Tabelle solche Spalten aufweist. Eine Spalte für den gesamten Flussabschnitt ist in den Anteilen ihrer eigenen Abflüsse unter die Linien aufgeteilt. Mit dem Ausfluss-Zustand ``stage_discharge`` folgt der Wasserstand am Ausfluss dem Abfluss, der das Modell verlässt (:ref:`engines-openfoam-baw`), so dass die Hochwasserwelle den Ausfluss später und tiefer passieren kann als es eingegeben wurde. Mit einem festen Wasserstand (``elevation``) bleibt das Niveau konstant, das ist genau dort, wo ein Wehr, ein See oder das Meer ihn hält."
 
 # machine translation: argos 85cae36514e4
 msgid "The model and its results are in the folder ``axqua-case/openfoam-unsteady/``, so the steady OpenFOAM result stays as it is:"
@@ -469,39 +469,39 @@ msgstr "``depth-averaged-unsteady.slf`` enthält die Wassertiefe, den Wasserstan
 msgid "``maximum.slf`` contains the highest water level and the highest velocity at each place, at whatever time they occurred."
 msgstr "``maximum.slf`` enthält den höchsten Wasserstand und die höchste Geschwindigkeit an jedem Ort, zu welchem Zeitpunkt sie aufgetreten sind."
 
-# machine translation: argos e2b02c306c68
+# machine translation: argos e7d225a868b5
 msgid "``unsteady-discharge.csv`` and ``unsteady-discharge.png`` show the prescribed inflow, the inflow and the outflow of the model. The log of the job states both peaks with their times and a water balance: the water that entered, the water that left and the change of the water stored in the reach."
 msgstr "``unsteady-discharge.csv`` und ``unsteady-discharge.png`` zeigen den vorgeschriebenen Zufluss, den Zufluss und den Ausfluss des Modells. Das Protokoll der Arbeit gibt sowohl Peaks mit ihrer Zeit als auch eine Wasserbilanz an: das Wasser, das eingetreten ist, das Wasser, das verlassen hat und die Veränderung des im Flussabschnitt gespeicherten Wassers."
 
-# machine translation: argos 6b15a13fbaef
+# machine translation: argos d6cfa99f517f
 msgid "**The water temperature in three dimensions.** The 2D simulation (:ref:`hydraulics-temperature`) has one temperature over the depth. That is right for a river whose turbulence mixes the water from the bed to the surface. In a deep pool, above a weir, or where a cold tributary or groundwater enters slowly flowing water, warm water can lie above cold water, and fish find cold water at the bed that a 2D model does not show. The box *Water temperature in three dimensions* on the same sub-tab computes these layers with OpenFOAM (:ref:`engines-openfoam-temperature`)."
 msgstr "**Die Wassertemperatur in drei Dimensionen.** Die 2D-Simulation (:ref:`hydraulics-temperature`) hat eine Temperatur über die Tiefe. Das ist richtig für einen Fluss, dessen Turbulenz das Wasser vom Bett auf die Oberfläche vermischt. In einem tiefen Pool, oberhalb eines Wehrs, oder wo ein kaltes Neben- oder Grundwasser langsam fließendes Wasser eintritt, kann warmes Wasser über kaltem Wasser liegen, und Fische finden kaltes Wasser am Bett, dass ein 2D-Modell nicht zeigt. Die Box *Water temperature in three dimensions* auf der gleichen Unterregisterkarte berechnet diese Layer mit OpenFOAM (:ref:`engines-openfoam-temperature`)."
 
-# machine translation: argos 0e333fd41dd4
+# machine translation: argos 2078845aeb0e
 msgid "The flow is the steady one of the case, below the water surface of the steady 2D result. The temperatures of the inflow and the weather change over time. The model therefore suits hours to a few days in which the discharge hardly changes. The steps are:"
 msgstr "Die Strömung ist die stetige der Fall, unterhalb des Wasserspiegels des stetigen 2D-Ergebnisses. Die Temperaturen des Zuflusses und das Wetter ändern sich im Laufe der Zeit. Das Modell passt daher zu einigen Tagen, in denen sich der Abfluss kaum verändert. Die Schritte sind:"
 
-# machine translation: argos da295943b2cf
+# machine translation: argos 92c9a20b46f0
 msgid "Run the steady 2D simulation at the discharge of the period."
 msgstr "Führen Sie die stetige 2D-Simulation am Abfluss der Periode aus."
 
-# machine translation: argos 20c12d59a130
+# machine translation: argos 36f6bbf747e5
 msgid "Give the inflow table (``boundaries.inflow``) dates and a temperature column, and enter the weather table and, where trees or buildings matter, the surface model, as for the 2D simulation. The switch of the 2D simulation itself (``heat.enabled``) can stay off."
-msgstr "Geben Sie die Zufluss-Tabelle (``boundaries.inflow``) Daten und eine Temperaturspalte an und geben Sie den Wettertisch und, wo Bäume oder Gebäude wichtig sind, das Oberflächenmodell, wie für die 2D-Simulation. Der Schalter der 2D-Simulation selbst (``heat.enabled``) kann abgestellt werden."
+msgstr "Geben Sie die Zufluss-Tabelle (``boundaries.inflow``) Daten und eine Temperaturspalte an und geben Sie die Wettertabelle und, wo Bäume oder Gebäude wichtig sind, das Oberflächenmodell, wie für die 2D-Simulation. Der Schalter der 2D-Simulation selbst (``heat.enabled``) kann abgestellt werden."
 
 # machine translation: argos 248d53e0514a
 msgid "Enter how fast the light fades in the water (``heat.light_extinction``, frame *Water temperature: in three dimensions*): approximately 0.2 per meter in a clear lake, 1 in a river, and 3 and more in turbid water. If you have measured the Secchi depth, which is the depth at which a white disk disappears from sight, divide 1.7 by it. This value decides how deep the sun heats the water."
 msgstr "Geben Sie ein, wie schnell das Licht im Wasser fades (``heat.light_extinction``, Frame *Water temperature: in three dimensions*): ca. 0,2 pro Meter in einem klaren See, 1 in einem Fluss und 3 und mehr in trübem Wasser. Wenn Sie die Secchi-Tiefe gemessen haben, die die Tiefe ist, in der eine weiße Scheibe aus Sicht verschwindet, teilen Sie 1.7 durch sie. Dieser Wert entscheidet, wie tief die Sonne das Wasser erwärmt."
 
-# machine translation: argos ec33846e644d
+# machine translation: argos 999455a20a21
 msgid "In a lake or a reservoir, two more settings of the same frame matter. The wind drives the water when the weather table has the wind speed and the direction it comes from (``heat.wind_currents``), where the water is deeper than 1 m (``heat.wind_min_depth``). A table of the temperatures over the depth (``heat.start_profile``, columns ``elevation`` and ``temperature``) gives the layers at the start. The run then begins at once, without the time for the flow to develop, because that flow would wash the layers away."
-msgstr "In einem See oder einem Reservoir, zwei weitere Einstellungen der gleichen Rahmen Materie. Der Wind treibt das Wasser an, wenn der Wettertisch die Windgeschwindigkeit und die Richtung aus (``heat.wind_currents``) hat, wo das Wasser tiefer als 1 m ist (``heat.wind_min_depth``). Eine Tabelle der Temperaturen über die Tiefe (``heat.start_profile``, Spalten ``elevation`` und ``temperature``) gibt die Layer zu Beginn. Der Ablauf beginnt dann sofort, ohne die Zeit für die Entwicklung des Flusses, weil dieser Fluss die Layer wegwaschen würde."
+msgstr "In einem See oder einem Reservoir, zwei weitere Einstellungen der gleichen Rahmen Materie. Der Wind treibt das Wasser an, wenn die Wettertabelle die Windgeschwindigkeit und die Richtung aus (``heat.wind_currents``) hat, wo das Wasser tiefer als 1 m ist (``heat.wind_min_depth``). Eine Tabelle der Temperaturen über die Tiefe (``heat.start_profile``, Spalten ``elevation`` und ``temperature``) gibt die Layer zu Beginn. Der Ablauf beginnt dann sofort, ohne die Zeit für die Entwicklung des Flusses, weil dieser Fluss die Layer wegwaschen würde."
 
-# machine translation: argos 37c0e48e48f3
+# machine translation: argos 7c2927f1a973
 msgid "Open the page *OpenFOAM*, frame *Water temperature in three dimensions*, and tick *Simulate the water temperature with OpenFOAM* (``openfoam.temperature``). Enter the beginning and the end of the period (``temperature_start`` and ``temperature_end``, in seconds from the first row of the table). Empty entries select the whole table."
 msgstr "Öffnen Sie die Seite *OpenFOAM*, Frame *Water temperature in three dimensions* und tick *Simulate the water temperature with OpenFOAM* (``openfoam.temperature``). Geben Sie den Anfang und das Ende der Periode ein (``temperature_start`` und ``temperature_end``, in Sekunden aus der ersten Zeile der Tabelle). Leere Einträge wählen Sie die ganze Tabelle aus."
 
-# machine translation: argos 2bb6a6dbb128
+# machine translation: argos 47c795cff031
 msgid "Click *Build* and then *Submit*. The run starts with the weather and the temperatures of the beginning and lets the flow develop for the time the water needs to pass through the model, or for ``temperature_spinup``. Where the water is slow, the time step is limited by the layers, which the log of the build states (:ref:`engines-openfoam-temperature`)."
 msgstr "Klicken Sie auf *Build* und dann *Submit*. Der Lauf beginnt mit dem Wetter und den Temperaturen des Anfangs und lässt den Fluss für die Zeit entwickeln, die das Wasser durch das Modell oder für ``temperature_spinup`` durchlaufen muss. Wenn das Wasser langsam ist, wird die Zeitschritt durch die Layer, die das Protokoll der Build-Zustände (:ref:`engines-openfoam-temperature`) begrenzt."
 
@@ -509,7 +509,7 @@ msgstr "Klicken Sie auf *Build* und dann *Submit*. Der Lauf beginnt mit dem Wett
 msgid "The result is in the folder ``axqua-case/openfoam-temperature/``:"
 msgstr "Das Ergebnis im Ordner ``axqua-case/openfoam-temperature/``:"
 
-# machine translation: argos 3e50d2a71ef7
+# machine translation: argos 111af1c1fb02
 msgid "``water-temperature.slf`` contains, at every saved time, the temperature averaged over the depth, at the surface and at the bed, and the difference between surface and bed, together with the water depth and the velocity. *Load results* adds them to the map."
 msgstr "``water-temperature.slf`` enthält zu jeder eingesparten Zeit die über die Tiefe gemittelte Temperatur, an der Oberfläche und am Bett und die Differenz zwischen Oberfläche und Bett zusammen mit der Wassertiefe und der Geschwindigkeit. *Load results* fügt sie zur Karte hinzu."
 
@@ -517,10 +517,10 @@ msgstr "``water-temperature.slf`` enthält zu jeder eingesparten Zeit die über 
 msgid "``water-temperature.csv`` and ``water-temperature.png`` show the temperature of the inflow, the outflow and the water surface over time, and the heat that the water takes up through its surface. The log of the job states the heat balance: what came from the sun and the air, what the flow brought, and what is stored in the water."
 msgstr "``water-temperature.csv`` und ``water-temperature.png`` zeigen die Temperatur des Zuflusses, des Ausflusses und des Wasserspiegels im Laufe der Zeit und die Wärme, die das Wasser durch seine Oberfläche aufnimmt. Das Protokoll der Arbeit gibt die Wärmebilanz an: was von der Sonne und der Luft kam, was die Strömung brachte und was im Wasser gespeichert ist."
 
-# machine translation: argos a23e335f3474
+# machine translation: argos 3bcea09c023d
 msgid "Where the case names loggers (``heat.observations`` and ``heat.observation_points``), the log states how far the temperatures at the bed are from theirs, and the folder ``axqua-case/postprocessing/water-temperature-openfoam/`` contains the table and the figure."
-msgstr "Wenn die Fall-Namen-Rekorder (``heat.observations`` und ``heat.observation_points``) genannt werden, sagt das Protokoll, wie weit die Temperaturen am Bett von ihrem sind, und der Ordner ``axqua-case/postprocessing/water-temperature-openfoam/`` enthält die Tabelle und die Figur."
+msgstr "Wenn die Fall-Namen-Rekorder (``heat.observations`` und ``heat.observation_points``) genannt werden, sagt das Protokoll, wie weit die Temperaturen am Bett von ihrem sind, und der Ordner ``axqua-case/postprocessing/water-temperature-openfoam/`` enthält die Tabelle und die Abbildung."
 
-# machine translation: argos 73e6c086503c
+# machine translation: argos 1f4f62514494
 msgid "The heat exchange with the sediment (``heat.bed_exchange``) and the calibration of the temperature are not yet available for this simulation."
 msgstr "Der Wärmeaustausch mit dem Sediment (``heat.bed_exchange``) und die Temperaturkalibrierung sind für diese Simulation noch nicht verfügbar."

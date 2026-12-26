@@ -15,7 +15,7 @@ msgstr ""
 msgid "Warning messages"
 msgstr "Messages d'avertissement"
 
-# machine translation: argos 35b2364e3f66
+# machine translation: argos 5ea99c55b2c1
 msgid "A warning means that aXqua completed a step but found something that may affect the result. Warnings appear in the log files with the level ``WARNING`` (:doc:`tips-logfiles`). This page lists the most frequent warnings with their meaning and their remedy. The messages are quoted as they appear in the log, with ``...`` in place of the values of a particular case."
 msgstr "Un avertissement signifie que aXqua a accompli une étape mais a trouvé quelque chose qui peut affecter le résultat. Les avertissements apparaissent dans les fichiers journaux avec le niveau ``WARNING`` (:doc:`tips-logfiles`). Cette page énumère les avertissements les plus fréquents avec leur signification et leur remède. Les messages sont cités comme ils apparaissent dans le journal, avec ``...`` à la place des valeurs d'un cas particulier."
 
@@ -27,7 +27,7 @@ msgstr "Les codes uniques pour tous les avertissements, qui lient chaque message
 msgid "Case file"
 msgstr "Fichier de cas"
 
-# machine translation: argos 943427a9a6ce
+# machine translation: argos 8ec34bc16210
 msgid "The case file uses entries of an older aXqua version. The case is read correctly. Run ``axqua migrate <case-file> --to-case`` to write a case file of the current type next to it."
 msgstr "Le fichier de cas utilise des entrées d'une ancienne version aXqua. Le cas est lu correctement. Exécutez ``axqua migrate <case-file> --to-case`` pour écrire un fichier de cas du type actuel à côté."
 
@@ -35,9 +35,9 @@ msgstr "Le fichier de cas utilise des entrées d'une ancienne version aXqua. Le 
 msgid "The case was built with an earlier version, in which the output folder had another name. aXqua continues to use the existing folder. Rename the folder to ``axqua-case`` when no job of this case is running."
 msgstr "Le cas a été construit avec une version antérieure, dans laquelle la sortie dossier avait un autre nom. aXqua continue d'utiliser le dossier existant. Renommer le dossier à ``axqua-case`` quand aucune tâche de ce cas ne fonctionne."
 
-# machine translation: argos 5e711a5c1c01
+# machine translation: argos 7b434103cd2d
 msgid "The case couples GAIA, and no measured bed change is given to compare the computed one with. The simulation runs; its bed change cannot be checked against a survey. Enter a second terrain model or a DEM of difference where the reach has a reliable one (:ref:`case-morphodynamics`). A reach whose surveyed bed change is a measurement artifact needs none."
-msgstr "Le cas couples GAIA, et aucun changement de lit mesuré est donné pour comparer celui calculé avec. La simulation tourne ; son changement de lit ne peut pas être vérifié par une enquête. Entrez un modèle de deuxième terrain ou un MNT de différence où le tronçon a un modèle fiable (:ref:`case-morphodynamics`). Un tronçon dont le changement de lit est un artefact de mesure n'a pas besoin."
+msgstr "Le cas couples GAIA, et aucun changement de lit mesuré est donné pour comparer celui calculé avec. La simulation tourne ; son changement de lit ne peut pas être vérifié par une campagne de mesure. Entrez un modèle de deuxième terrain ou un MNT de différence où le tronçon a un modèle fiable (:ref:`case-morphodynamics`). Un tronçon dont le changement de lit est un artefact de mesure n'a pas besoin."
 
 # machine translation: argos a72d0dc9965e
 msgid "Preprocessing"
@@ -63,7 +63,7 @@ msgstr "Le champ couche de lignes n'a pas d'attribut qui identifie les entrées 
 msgid "The model was built, but the measurement tables for the calibration were not written, because the field measurements could not be read or do not match their point layer. The reason follows in the same message. Correct the measurement files and repeat the preprocessing before starting a calibration."
 msgstr "Le modèle a été construit, mais les tables de mesure du calage n'ont pas été écrites, car les mesures de terrain ne pouvaient pas être lues ou ne correspondaient pas à leur couche de points. La raison suit dans le même message. Corriger les fichiers de mesure et répéter le prétraitement avant de commencer un calage."
 
-# machine translation: argos dfed66a95eab
+# machine translation: argos 3d43a5c40a20
 msgid "The finite volume method was selected together with another turbulence model, and the TELEMAC of the case was installed without aXqua's changes, whose finite volumes run every turbulence model. aXqua uses the constant viscosity model instead. Install TELEMAC again with the installer of aXqua, which applies the changes by default (:ref:`simulation-engines`), or select finite elements (:ref:`preprocessing-telemac-choices`)."
 msgstr "La méthode du volume fini a été sélectionnée avec un autre modèle de turbulence, et le TELEMAC du cas a été installé sans les changements d'aXqua, dont les volumes finis exécutent chaque modèle de turbulence. aXqua utilise plutôt le modèle de viscosité constante. Installez à nouveau TELEMAC avec l'installateur d'aXqua, qui applique les modifications par défaut (:ref:`simulation-engines`), ou sélectionnez des éléments finis (:ref:`preprocessing-telemac-choices`)."
 
@@ -75,23 +75,23 @@ msgstr "La simulation morphodynamique ne transporterait aucun sédiment : aucun
 msgid "Simulations"
 msgstr "Simulations"
 
-# machine translation: argos 31c4c6250a35
+# machine translation: argos ee3b3952cf0b
 msgid "Inflow and outflow still differed at the end of the run, so that the flow is not steady. Increase ``hydrodynamics.duration`` and repeat the run. If the difference no longer decreases, verify the downstream water level and the wetting report (:ref:`hydraulics-dry-runs`)."
-msgstr "L'écoulement et l'écoulement diffèrent toujours à la fin de la course, de sorte que l'écoulement n'est pas stable. Augmenter ``hydrodynamics.duration`` et répéter la course. Si la différence ne diminue plus, vérifiez le niveau d'eau en aval et le rapport de mouillage (:ref:`hydraulics-dry-runs`)."
+msgstr "L'écoulement et l'écoulement diffèrent toujours à la fin de la simulation, de sorte que l'écoulement n'est pas stable. Augmenter ``hydrodynamics.duration`` et répéter la simulation. Si la différence ne diminue plus, vérifiez le niveau d'eau en aval et le rapport de mouillage (:ref:`hydraulics-dry-runs`)."
 
-# machine translation: argos 38329c5a0fcb
+# machine translation: argos 2d01bc1de4ed
 msgid "In a lake or a reservoir, the water level at the outflow line holds the volume, so that inflow and outflow agree soon after the start. The large horizontal eddies need hours to develop, until the friction at the bed balances what the inflow drives. The message states by how much a run of twice the length would change the flow, as a share of its speed. Increase ``hydrodynamics.duration`` until this share is below 5 %."
-msgstr "Dans un lac ou un réservoir, le niveau d'eau à la ligne d'écoulement retient le volume, de sorte que l'écoulement et l'écoulement conviennent peu après le départ. Les grands tourbillons horizontaux ont besoin d'heures pour se développer, jusqu'à ce que la friction au lit équilibre ce que l'entrée conduit. Le message indique par combien une course de deux fois la longueur changerait le flux, en part de sa vitesse. Augmentez ``hydrodynamics.duration`` jusqu'à ce que cette part soit inférieure à 5 %."
+msgstr "Dans un lac ou un réservoir, le niveau d'eau à la ligne d'écoulement retient le volume, de sorte que l'écoulement et l'écoulement conviennent peu après le départ. Les grands tourbillons horizontaux ont besoin d'heures pour se développer, jusqu'à ce que la friction au lit équilibre ce que l'entrée conduit. Le message indique par combien une simulation de deux fois la longueur changerait le flux, en part de sa vitesse. Augmentez ``hydrodynamics.duration`` jusqu'à ce que cette part soit inférieure à 5 %."
 
 # machine translation: argos f3f75cc667f9
 msgid "``The lake does not reach a steady state`` or ``the water level rises ... and the flow does not become steady``"
 msgstr "``The lake does not reach a steady state`` ou ``the water level rises ... and the flow does not become steady``"
 
-# machine translation: argos d3cee9997ca5
+# machine translation: argos cd0794f03eff
 msgid "Every outflow line takes a given discharge, and their sum differs from the discharge of the inflow lines. No line holds the water level, so it rises or falls during the whole run, and a longer run does not change this. For a steady flow, correct the column ``Target flow`` of the lines, or let one line hold the water level (:ref:`outlets of a dam <case-discharge-outlets>`). The filling or emptying of a lake is an unsteady process: its result is the water level over time, not the state at the end. When the level falls so far that the inflow line becomes shallow, the finite element method can become unstable there. Use the finite volume method for such a run (:ref:`preprocessing-telemac-choices`)."
-msgstr "Chaque ligne de sortie prend un débit donné, et leur somme diffère du débit des lignes d'entrée. Aucune ligne ne tient le niveau d'eau, de sorte qu'il s'élève ou tombe pendant toute la course, et une course plus longue ne change rien. Pour un flux constant, corrigez la colonne ``Target flow`` des lignes, ou laissez une ligne tenir le niveau d'eau (:ref:`sorties d'un barrage <case-discharge-outlets>`). Le remplissage ou la vidange d'un lac est un processus instable : son résultat est le niveau d'eau au fil du temps, et non l'état à la fin. Lorsque le niveau tombe jusqu'à ce que la ligne d'entrée devient peu profonde, la méthode des éléments finis peut devenir instable là. Utilisez la méthode du volume fini pour une telle course (:ref:`preprocessing-telemac-choices`)."
+msgstr "Chaque ligne de sortie prend un débit donné, et leur somme diffère du débit des lignes d'entrée. Aucune ligne ne tient le niveau d'eau, de sorte qu'il s'élève ou tombe pendant toute la simulation, et une simulation plus longue ne change rien. Pour un flux constant, corrigez la colonne ``Target flow`` des lignes, ou laissez une ligne tenir le niveau d'eau (:ref:`sorties d'un barrage <case-discharge-outlets>`). Le remplissage ou la vidange d'un lac est un processus instable : son résultat est le niveau d'eau au fil du temps, et non l'état à la fin. Lorsque le niveau tombe jusqu'à ce que la ligne d'entrée devient peu profonde, la méthode des éléments finis peut devenir instable là. Utilisez la méthode du volume fini pour une telle simulation (:ref:`preprocessing-telemac-choices`)."
 
-# machine translation: argos e24b7af4820a
+# machine translation: argos de6e5218c846
 msgid "The difference between inflow and outflow did not remain small for long enough. The hotstart file, which the calibration requires, was therefore not written. Increase ``hydrodynamics.duration``."
 msgstr "La différence entre les entrées et les sorties n'est pas restée assez longue. Le fichier hotstart, dont le calage a besoin, n'a donc pas été écrit. Augmenter ``hydrodynamics.duration``."
 
@@ -99,27 +99,27 @@ msgstr "La différence entre les entrées et les sorties n'est pas restée assez
 msgid "``GRACJG: EXCEEDING MAXIMUM ITERATIONS`` (in the TELEMAC listing)"
 msgstr "``GRACJG: EXCEEDING MAXIMUM ITERATIONS`` (dans la liste TELEMAC)"
 
-# machine translation: argos 152add32041e
+# machine translation: argos b5b7bc93bd50
 msgid "A linear solver of TELEMAC did not reach its accuracy within the allowed number of iterations. During the filling of a dry reach, this message is common and harmless, provided that it disappears once the reach is filled. If it persists until the end of the run, the result should not be used."
-msgstr "Un solveur linéaire de TELEMAC n'a pas atteint sa précision dans le nombre autorisé d'itérations. Lors du remplissage d'un tronçon sec, ce message est commun et inoffensif, à condition qu'il disparaisse une fois le tronçon rempli. Si elle persiste jusqu'à la fin de la course, le résultat ne doit pas être utilisé."
+msgstr "Un solveur linéaire de TELEMAC n'a pas atteint sa précision dans le nombre autorisé d'itérations. Lors du remplissage d'un tronçon sec, ce message est commun et inoffensif, à condition qu'il disparaisse une fois le tronçon rempli. Si elle persiste jusqu'à la fin de la simulation, le résultat ne doit pas être utilisé."
 
-# machine translation: argos 6b09efb6e994
+# machine translation: argos 3f8ecbe7666a
 msgid "The case was built without GAIA's suspended classes or the water temperature, which were switched on afterwards for the unsteady run. Its boundary file declared the inflow a wall for tracers, so that no suspended sediment or heat could have entered the model. aXqua changes the tracer code of the inflow and outflow rows in ``boundaries.cli`` and keeps everything else of the file. No action is required."
-msgstr "Le cas a été construit sans les classes suspendues de GAIA ou la température de l'eau, qui ont été activés par la suite pour la course instable. Son fichier frontière a déclaré l'entrée un mur pour traceurs, de sorte qu'aucun sédiment ou chaleur en suspension n'aurait pu entrer dans le modèle. aXqua modifie le code de traceur des lignes d'entrée et de sortie dans ``boundaries.cli`` et conserve tout le reste du fichier. Aucune mesure n'est nécessaire."
+msgstr "Le cas a été construit sans les classes suspendues de GAIA ou la température de l'eau, qui ont été activés par la suite pour la simulation instable. Son fichier frontière a déclaré l'entrée un mur pour traceurs, de sorte qu'aucun sédiment ou chaleur en suspension n'aurait pu entrer dans le modèle. aXqua modifie le code de traceur des lignes d'entrée et de sortie dans ``boundaries.cli`` et conserve tout le reste du fichier. Aucune mesure n'est nécessaire."
 
-# machine translation: argos a4fd76818dad
+# machine translation: argos eccf51e44e8a
 msgid "The OpenFOAM model is built without a TELEMAC warm-up, which increases its computing time considerably. Run the steady TELEMAC simulation first (:ref:`warm-up-concept`)."
 msgstr "Le modèle OpenFOAM est construit sans échauffement TELEMAC, ce qui augmente considérablement son temps de calcul. Lancez d'abord la simulation TELEMAC stable (:ref:`warm-up-concept`)."
 
-# machine translation: argos 588d590d924e
+# machine translation: argos fcb40b5d2f84
 msgid "The mesh check of OpenFOAM found a small number of cells of low quality, typically at steps in the terrain. The simulation can be run. If it becomes unstable, increase the cell size or smooth the terrain at the reported locations."
 msgstr "Le contrôle maillage d'OpenFOAM a trouvé un petit nombre de cellules de mauvaise qualité, généralement à des pas sur le terrain. La simulation peut être exécutée. Si elle devient instable, augmentez la taille de maille ou lissez le terrain aux endroits signalés."
 
-# machine translation: argos b9aedf6c8667
+# machine translation: argos e2ff17a02af3
 msgid "Check of a case"
 msgstr "Vérification d'un cas"
 
-# machine translation: argos 86fe8ea756dd
+# machine translation: argos 2189c6fb3254
 msgid "The check of a case (*Check* on the *Case Setup* tab, *Save* in the case settings, or ``axqua check <case-file>``) reports the following warnings. The plugin shows each of them as an orange triangle next to the setting concerned."
 msgstr "La vérification d'un cas (*Check* sur l'onglet *Case Setup*, *Save* dans les paramètres cas, ou ``axqua check <case-file>``) indique les avertissements suivants. L'extension montre chacun d'eux comme un triangle orange à côté du cadre concerné."
 
@@ -147,31 +147,31 @@ msgstr "Le contrôle hydrologique d'un cas en mode hydrologie signale les averti
 msgid "More than 150 mm/h is held by a cloudburst for minutes only. The usual cause is a series of depths per interval that is read as intensities: set ``hydrology.rainfall_units`` to ``mm``."
 msgstr "Plus de 150 mm/h sont maintenus par un nuage pendant quelques minutes seulement. La cause habituelle est une série de profondeurs par intervalle qui est lue comme intensités : set ``hydrology.rainfall_units`` à ``mm``."
 
-# machine translation: argos 857abc30e619
+# machine translation: argos 59f9fbe7f650
 msgid "Rows of the rain series are empty, or hold -999, which is how the DWD marks a missing measurement. aXqua keeps their intervals and takes them as dry, so that no rain is invented, but rain that fell in a gap is missing from the simulation. Fill the gaps from a neighboring gauge or a radar product, or make sure the event lies outside them."
 msgstr "Les rangées de la série de pluie sont vides, ou tiennent -999, ce qui fait que le DWD marque une mesure manquante. aXqua garde leurs intervalles et les prend comme secs, de sorte qu'aucune pluie n'est inventée, mais la pluie qui est tombée dans un trou est absente de la simulation. Remplir les trous d'un voisin station hydrométrique ou d'un produit radar, ou s'assurer que l'événement se trouve en dehors d'eux."
 
-# machine translation: argos 054992150fd1
+# machine translation: argos d4464486ccd1
 msgid "The rain was downloaded from Open-Meteo. A reanalysis spreads a storm over cells of 10 to 30 km and an hour and underestimates short intensities. Use gauge or radar data of the national meteorological agency where they exist, or a design storm."
-msgstr "La pluie a été téléchargée depuis Open-Meteo. Une réanalyse répand une tempête sur des cellules de 10 à 30 km et d'une heure et sous-estime de courtes intensités. Utilisez la station hydrométrique ou les données radar de l'agence météorologique nationale où elles existent, ou une tempête de conception."
+msgstr "La pluie a été téléchargée depuis Open-Meteo. Une réanalyse répand une pluie sur des cellules de 10 à 30 km et d'une heure et sous-estime de courtes intensités. Utilisez la station hydrométrique ou les données radar de l'agence météorologique nationale où elles existent, ou une pluie de conception."
 
-# machine translation: argos b020431cd62e
+# machine translation: argos dcd45696afcf
 msgid "A design storm, or a rain table in seconds, has no calendar time, while the weather series has dates, for example from an event the data wizard downloaded before. The weather is then applied from the start of the rain, with its wind and the evaporation of its own days. Set ``hydrology.rainfall_start`` to the date and time the rain is meant to start in the weather series, or remove the weather series when it belongs to another event."
-msgstr "Une tempête de conception, ou une table de pluie en quelques secondes, n'a pas d'heure de calendrier, tandis que les séries météorologiques ont des dates, par exemple d'un événement que l'assistant de données a téléchargé avant. Le temps est ensuite appliqué dès le début de la pluie, avec son vent et l'évaporation de ses propres jours. Définissez ``hydrology.rainfall_start`` à la date et à l'heure où la pluie est censée commencer dans la série météorologique, ou retirez la série météorologique quand elle appartient à un autre événement."
+msgstr "Une pluie de conception, ou une table de pluie en quelques secondes, n'a pas d'heure de calendrier, tandis que les séries météorologiques ont des dates, par exemple d'un événement que l'assistant de données a téléchargé avant. Le temps est ensuite appliqué dès le début de la pluie, avec son vent et l'évaporation de ses propres jours. Définissez ``hydrology.rainfall_start`` à la date et à l'heure où la pluie est censée commencer dans la série météorologique, ou retirez la série météorologique quand elle appartient à un autre événement."
 
 # machine translation: argos 85329cdba79b
 msgid "Cells of the weather series are empty, or hold -999, which is how the DWD marks a missing measurement. aXqua interpolates each of them in time between the readings before and after it, and the wind direction as an angle, because wind, radiation, temperature and humidity change gradually, and a value of -999 would otherwise enter the wind and the evaporation as if it had been measured. Over a gap of a few hours the interpolation misses the course of the day: fill longer gaps from a neighboring station, or make sure the event lies outside them."
 msgstr "Les cellules de la série météo sont vides, ou tiennent -999, ce qui indique que le DWD marque une mesure manquante. aXqua interpole chacun d'eux dans le temps entre les lectures avant et après, et la direction du vent comme un angle, parce que le vent, le rayonnement, la température et l'humidité changent progressivement, et une valeur de -999 entrerait autrement dans le vent et l'évaporation comme si elle avait été mesurée. Pendant quelques heures, l'interpolation manque le cours de la journée : combler de plus longues lacunes d'une station voisine, ou s'assurer que l'événement se trouve en dehors d'eux."
 
-# machine translation: argos 132908a50b2d
+# machine translation: argos 3b093afb38f1
 msgid "After the end of the weather series there is no wind and no evaporation. Extend the series to the end of the run."
-msgstr "Après la fin de la série météo, il n'y a ni vent ni évaporation. Étendre la série jusqu'à la fin de la course."
+msgstr "Après la fin de la série météo, il n'y a ni vent ni évaporation. Étendre la série jusqu'à la fin de la simulation."
 
-# machine translation: argos 6b7c2bde7306
+# machine translation: argos 4aa999384084
 msgid "Above 40 m/s, check the unit: m/s, not km/h."
 msgstr "Au-dessus de 40 m/s, vérifier l'unité : m/s, pas km/h."
 
-# machine translation: argos f07314969002
+# machine translation: argos 8ed545250f45
 msgid "Open water rarely evaporates more than 1.5 mm in an hour. Check the unit of ``et0`` or ``evaporation``: mm/h, not mm/day."
 msgstr "L'eau libre s'évapore rarement plus de 1,5 mm en une heure. Vérifiez l'unité ``et0`` ou ``evaporation``: mm/h, pas mm/jour."
 
@@ -179,9 +179,9 @@ msgstr "L'eau libre s'évapore rarement plus de 1,5 mm en une heure. Vérifiez l
 msgid "The conductivity of a zone differs by more than a factor of ten from the mean of its texture class. That can be right for a measured soil; often it is a unit: Ks is in mm/h, and 1 cm/h is 10 mm/h, 1e-6 m/s is 3.6 mm/h."
 msgstr "La conductivité d'une zone diffère de plus d'un facteur de dix de la moyenne de sa classe de texture. Cela peut être juste pour un sol mesuré ; souvent c'est une unité : Ks est en mm/h, et 1 cm/h est 10 mm/h, 1e-6 m/s est 3,6 mm/h."
 
-# machine translation: argos 67fd27a43d62
+# machine translation: argos c83c3295c193
 msgid "The soil starts at an effective saturation of ``initial_saturation`` (0.3). The runoff of a storm depends strongly on the water content at the start: give a measured value, the ERA5-Land value of the event (data wizard), or ``theta_i`` per zone."
-msgstr "Le sol commence par une saturation efficace de ``initial_saturation`` (0.3). Le ruissellement d'une tempête dépend fortement du contenu en eau au début : donner une valeur mesurée, la valeur ERA5-Land de l'événement (assistant de données), ou ``theta_i`` par zone."
+msgstr "Le sol commence par une saturation efficace de ``initial_saturation`` (0.3). Le ruissellement d'une pluie dépend fortement du contenu en eau au début : donner une valeur mesurée, la valeur ERA5-Land de l'événement (assistant de données), ou ``theta_i`` par zone."
 
 # machine translation: argos 8776212b74df
 msgid "Right for a closed depression; otherwise draw an outflow line on the outline across the outlet of the catchment (page *Liquid boundaries* of the case settings)."
@@ -195,7 +195,7 @@ msgstr "Une prise libre ne prescrit rien. À une sortie plus lente, l'eau se rem
 msgid "The case has a river that flows through the catchment: an inflow line brings a discharge into the model. A free outflow line or an overfall holds no level, so the river leaves the model as over a brink, and its water level drops toward the outflow line far more than in nature. Give the outflow line of the river its own outlet in the column ``Outlet`` of the liquid boundaries: ``normal_depth``, or ``elevation`` where the river flows into a lake or a larger river. The other outflow lines, for example the edges of a field, keep the outlet of the case (:ref:`hydrology-outlet`)."
 msgstr "Le cas a une rivière qui coule à travers le bassin versant : une ligne d'entrée apporte un débit dans le modèle. Une ligne d'écoulement libre ou une chute ne tient pas de niveau, de sorte que la rivière quitte le modèle comme au-dessus d'un bord, et son niveau d'eau descend vers la ligne d'écoulement bien plus que dans la nature. Donnez à la ligne de sortie de la rivière sa sortie dans la colonne ``Outlet`` des frontières liquides : ``normal_depth``, ou ``elevation`` où la rivière coule dans un lac ou une rivière plus grande. Les autres lignes de sortie, par exemple les bords d'un champ, gardent la sortie du cas (:ref:`hydrology-outlet`)."
 
-# machine translation: argos 14e1a973994f
+# machine translation: argos 57233fa7987f
 msgid "The case in hydrology mode has no block ``morphodynamics``, so the hydrology run computes water only. The runoff of a catchment transports soil, and how much of it reaches the outlet or a river is often the question of the study, so aXqua strongly recommends sediment transport in the hydrology mode. Open the *Sediment transport wizard...* on the sub-tab *Simulations > Hydrology*, which recommends a setup for the soil and the slope of the catchment (:ref:`hydrology-sediment`). To keep the case hydraulic only, untick *Transport sediment* in the wizard and save: the case then says ``enabled: false`` and the checkup no longer asks."
 msgstr "Le cas en mode hydrologie n'a pas de bloc ``morphodynamics``, de sorte que l'hydrologie fonctionne calcule l'eau seulement. Le ruissellement d'un bassin versant transporte le sol, et combien de celui-ci atteint l'orifice ou une rivière est souvent la question de l'étude, aXqua recommande donc fortement le transport des sédiments en mode hydrologie. Ouvrir le *Sediment transport wizard...* sur le sous-tab *Simulations > Hydrology*, qui recommande une configuration pour le sol et la pente du bassin versant (:ref:`hydrology-sediment`). Pour garder l'hydraulique cas seulement, détachez *Transport sediment* dans l'assistant et enregistrez : le cas dit alors ``enabled: false`` et le checkup ne demande plus."
 
@@ -219,9 +219,9 @@ msgstr "Les colonnes de la table des sols qui décrivent ce qu'une zone peut per
 msgid "TELEMAC validates rainfall-runoff with its finite-volume kernel and the hydrostatic reconstruction of Chen and Noelle (``hydrology.kernel: finite-volumes``)."
 msgstr "TELEMAC valide le ruissellement des précipitations avec son noyau à volume fini et la reconstruction hydrostatique de Chen et Noelle (``hydrology.kernel: finite-volumes``)."
 
-# machine translation: argos 6ab758f750be
+# machine translation: argos 3cfc78a374e3
 msgid "Water from the far end of the catchment does not reach the outlet before the end of the run, so the recession of the hydrograph is cut off. Raise ``hydrology.drain_time``."
-msgstr "L'eau de l'extrémité du bassin versant n'atteint pas la sortie avant la fin de la course, de sorte que la récession de l'hydrographe est coupée. Élever ``hydrology.drain_time``."
+msgstr "L'eau de l'extrémité du bassin versant n'atteint pas la sortie avant la fin de la simulation, de sorte que la récession de l'hydrographe est coupée. Élever ``hydrology.drain_time``."
 
 # machine translation: argos 564ebc55537b
 msgid "More than two million triangles take long to compute. Raise ``mesh.default_size`` or the edge lengths of the mesh zones, and refine where it matters."
@@ -243,7 +243,7 @@ msgstr "L'analyse du terrain a échoué, généralement parce que le modèle de 
 msgid "Profile of this computer"
 msgstr "Profil de cet ordinateur"
 
-# machine translation: argos 3c4f14a9f10c
+# machine translation: argos a848f511cf50
 msgid "The check of the profile (*Check* on the *Configuration* tab, or ``axqua profile check``) and the check of an existing installation in the *Setup Wizard* (``axqua profile inspect``) report the following warnings. The plugin shows each of them as an orange triangle next to the entry concerned. A click on the triangle opens the message. A warning does not prevent saving the profile."
 msgstr "La vérification du profil (*Check* sur l'onglet *Configuration* ou ``axqua profile check``) et la vérification d'une installation existante dans le *Setup Wizard* (``axqua profile inspect``) indiquent les avertissements suivants. L'extension montre chacun d'eux comme un triangle orange à côté de l'entrée concernée. Un clic sur le triangle ouvre le message. Un avertissement n'empêche pas de sauvegarder le profil."
 
@@ -279,7 +279,7 @@ msgstr "Le profil contient une entrée que la version installée d'aXqua ne conn
 msgid "The terminal or QGIS session already contained the settings of the simulation program before aXqua loaded the environment script, typically because a system-wide startup file loads them. A job does not inherit these settings. Verify that the environment script of the profile alone sets up the installation, in particular if several versions of the program are installed."
 msgstr "La session terminal ou QGIS contenait déjà les paramètres du programme de simulation avant qu'aXqua charge le script d'environnement, généralement parce qu'un fichier de démarrage à l'échelle du système les charge. Une tâche n'hérite pas de ces paramètres. Vérifiez que le script environnement du profil unique configure l'installation, en particulier si plusieurs versions du programme sont installées."
 
-# machine translation: argos d7afe782eac7
+# machine translation: argos 509174dcc940
 msgid "More processes than processor cores slow a simulation down. Reduce the number of processor cores in the profile."
 msgstr "Plus de processus que les cœurs du processeur ralentissent une simulation. Réduire le nombre de cœurs de processeur dans le profil."
 
@@ -291,7 +291,7 @@ msgstr "Le script environnement appartient à une autre version OpenFOAM. aXqua 
 msgid "The installation works, but a part of it that one aXqua module needs is missing, for example GAIA or TELEMAC-3D in a TELEMAC build, or Olsen's sediDriftFoam2 or the stage-discharge outflow boundary of the BAW in an OpenFOAM installation. Every other module works. The message names the module that does not. If it is needed, build TELEMAC with the missing module, or install OpenFOAM with the *Setup Wizard* (*Install OpenFOAM*), which compiles the sediment solvers and the outflow boundary and enters its ``shell-rc.sh`` in the profile (:ref:`install-openfoam`)."
 msgstr "L'installation fonctionne, mais une partie de celle-ci que l'on a besoin d'un module aXqua est manquante, par exemple GAIA ou TELEMAC-3D dans une construction TELEMAC, ou la sediDriftFoam2 d'Olsen ou la mise à disposition d'étapes frontière de sortie de la BAW dans une installation OpenFOAM. Tous les autres modules fonctionnent. Le message nomme le module qui ne le fait pas. Si nécessaire, construire TELEMAC avec le module manquant, ou installer OpenFOAM avec le *Setup Wizard* (*Install OpenFOAM*), qui compile le sédiment solveurs et le frontière de sortie et entre son ``shell-rc.sh`` dans le profil (:ref:`install-openfoam`)."
 
-# machine translation: argos 6c7024e74f17
+# machine translation: argos 7f9c4b0ba5f5
 msgid "The profile names an OpenFOAM that was compiled for the graphics card (its ``WM_COMPILER`` is ``Nvidia-gpu`` or ``Amd-gpu``) as the installation for runs on the processor cores. The build for GPUs belongs in the entry ``openfoam_gpu`` of the profile and runs one process only, so a run on several cores, the calibration and the validation need an OpenFOAM v2406 or v2606 under ``openfoam``. Runs on GPUs are not yet available as a tested feature."
 msgstr "Le profil donne le nom d'OpenFOAM qui a été compilé pour la carte graphique (son ``WM_COMPILER`` est ``Nvidia-gpu`` ou ``Amd-gpu``) comme installation pour les opérations sur les cœurs du processeur. La construction pour GPUs appartient à l'entrée ``openfoam_gpu`` du profil et n'exécute qu'un seul processus, de sorte qu'une exécution sur plusieurs cœurs, le calage et la validation nécessitent un OpenFOAM v2406 ou v2606 sous ``openfoam``. Les opérations sur GPU ne sont pas encore disponibles en tant que fonction testée."
 
@@ -303,19 +303,19 @@ msgstr "Le fichier sélectionné n'a pas le nom d'un script d'environnement : `
 msgid "Installation of the simulation software"
 msgstr "Installation du logiciel de simulation"
 
-# machine translation: argos 8306be1441e0
+# machine translation: argos 0bdbb7e19db6
 msgid "The *Check* tab of an installation wizard, the *Installation* tab of a finished installation, and ``axqua install plan`` report the following warnings. An installation can be started with a warning."
 msgstr "L'onglet *Check* d'un assistant d'installation, l'onglet *Installation* d'une installation terminée, et ``axqua install plan`` rapportent les avertissements suivants. Une installation peut être lancée avec un avertissement."
 
-# machine translation: argos 0521e189fdad
+# machine translation: argos 03441db8f8e6
 msgid "The installation requires packages of the operating system that are missing. The message lists only the missing ones and gives the one ``apt-get`` command that installs them, which requires administrator rights. Click *Run fixes* in the wizard, or *Copy the command* and run it in a terminal or send it to an administrator, then click *Check again* (:ref:`User rights <install-user-rights>`). The complete package lists are in :ref:`install-system-packages`."
 msgstr "L'installation nécessite des paquets du système d'exploitation manquant. Le message ne énumère que ceux manquants et donne la commande ``apt-get`` qui les installe, ce qui nécessite des droits d'administrateur. Cliquez sur *Run fixes* dans l'assistant, ou *Copy the command* et lancez-le dans un terminal ou envoyez-le à un administrateur, puis cliquez sur *Check again* (:ref:`Droits des utilisateurs <install-user-rights>`). Les listes complètes sont à :ref:`install-system-packages`."
 
-# machine translation: argos b3286eedb576
+# machine translation: argos 222df4cacea5
 msgid "With an OpenFOAM that is installed already (v2406 or v2606), the listed packages are the ones for compiling OpenFOAM itself, which this installation does not do. It compiles only Olsen's solvers and the library of the BAW, which need the commands ``git``, ``gcc``, ``g++``, ``make``, ``flex``, ``bison``, ``cmake`` and ``mpirun`` (the packages ``build-essential``, ``flex``, ``bison``, ``cmake``, ``git``, ``openmpi-bin`` and ``libopenmpi-dev``). The installer checks these commands before it builds anything and stops with ``Missing ...`` if one is absent, so the installation can be started with this warning."
 msgstr "Avec un OpenFOAM déjà installé (v2406 ou v2606), les paquets listés sont ceux pour compiler OpenFOAM lui-même, ce que cette installation ne fait pas. Il ne compile que les solveurs d'Olsen et la bibliothèque du BAW, qui ont besoin des commandes ``git``, ``gcc``, ``g++``, ``make``, ``flex``, ``bison``, ``cmake`` et ``mpirun`` (les paquets ``build-essential``, ``flex``, ``bison``, ``cmake``, ``git``, ``openmpi-bin`` et ``libopenmpi-dev``). L'installateur vérifie ces commandes avant de construire quoi que ce soit et s'arrête avec ``Missing ...`` si on est absent, de sorte que l'installation peut être commencée avec cet avertissement."
 
-# machine translation: argos 6b3804ac3ddd
+# machine translation: argos 17f796345ae0
 msgid "The operating system is a newer release of Debian, Ubuntu or Linux Mint than the installer scripts were written for, for example Debian 14, Ubuntu 26.04 or Linux Mint 23. aXqua then uses the installer of the newest release of the same family: the one of Debian 13 for Debian and Linux Mint Debian Edition, and the one of Ubuntu 24.04 for Ubuntu and Linux Mint. The installer scripts check no release themselves, and the package lists of the scripts were compared with Ubuntu 26.04 (December 2026): the only package these releases no longer offer and the TELEMAC installation names is ParMETIS, which TELEMAC does not use, so the *Check* tab mentions it in a note. On Ubuntu 26.04 and Debian testing, VisIt's build lacks the library ``libxml2.so.2``, which aXqua adds to VisIt's own folder during the installation, without changing the system. It takes the library from the latest security update of Ubuntu 24.04 or Debian 12. The installations themselves were not tested on these releases. If one stops with an error, *Report issue* on the *Installation* tab sends the end of its log."
 msgstr "Le système d'exploitation est une version plus récente de Debian, Ubuntu ou Linux Mint que les scripts d'installation ont été écrits pour, par exemple, Debian 14, Ubuntu 26.04 ou Linux Mint 23. aXqua utilise ensuite l'installateur de la nouvelle version de la même famille : celle de Debian 13 pour Debian et Linux Mint Debian Edition, et celle d'Ubuntu 24.04 pour Ubuntu et Linux Mint. Les scripts d'installation ne vérifient pas eux-mêmes la version, et les listes de paquets des scripts ont été comparées avec Ubuntu 26.04 (décembre 2026) : le seul paquet que ces versions n'offrent plus et les noms d'installation de TELEMAC sont ParMETIS, que TELEMAC n'utilise pas, de sorte que l'onglet *Check* le mentionne dans une note. Sur Ubuntu 26.04 et les tests Debian, VisIt construit manque de la bibliothèque ``libxml2.so.2``, qui aXqua ajoute à VisIt propre dossier pendant l'installation, sans changer le système. Il prend la bibliothèque de la dernière mise à jour de sécurité de Ubuntu 24.04 ou Debian 12. Les installations elles-mêmes n'ont pas été testées sur ces rejets. Si une erreur s'arrête, *Report issue* sur l'onglet *Installation* envoie la fin de son journal."
 
@@ -331,7 +331,7 @@ msgstr "aXqua lit la liste des paquets requis à partir du script d'installation
 msgid "The drive of the installation folder may be too small. Select a folder on a drive with more free space on the *Settings* tab of the wizard."
 msgstr "Le lecteur de l'installation dossier peut être trop petit. Sélectionnez un dossier sur un disque avec plus d'espace libre sur l'onglet *Settings* de l'assistant."
 
-# machine translation: argos b6c0b2331789
+# machine translation: argos 75323dc98cca
 msgid "An installation for all users was given a folder inside your home folder. Other user accounts usually have no access to a home folder, so they could not run the programs. Select a folder outside of it, such as ``/opt/openfoam-sediment-v2406``."
 msgstr "Une installation pour tous les utilisateurs a été donnée un dossier dans votre dossier d'origine. D'autres comptes utilisateurs n'ont généralement pas accès à un dossier d'origine, donc ils ne peuvent pas exécuter les programmes. Sélectionnez un dossier en dehors de celui-ci, comme ``/opt/openfoam-sediment-v2406``."
 
@@ -347,7 +347,7 @@ msgstr "L'installation dossier contient une installation antérieure. L'installa
 msgid "No OpenFOAM of the selected release (v2406 or v2606) was found. Compiling OpenFOAM takes several hours and about 20 GB. If that release is installed, select its file ``etc/bashrc`` on the *Settings* tab of the wizard. A packaged OpenFOAM of OpenCFD (``openfoam2406-default`` or ``openfoam2606-default``), which an administrator installs in a few minutes, avoids the compilation (:ref:`install-openfoam`)."
 msgstr "Aucun OpenFOAM de la version sélectionnée (v2406 ou v2606) n'a été trouvé. Compiler OpenFOAM prend plusieurs heures et environ 20 Go. Si cette version est installée, sélectionnez son fichier ``etc/bashrc`` sur l'onglet *Settings* de l'assistant. Un OpenFOAM emballé d'OpenCFD (``openfoam2406-default`` ou ``openfoam2606-default``), qu'un administrateur installe en quelques minutes, évite la compilation (:ref:`install-openfoam`)."
 
-# machine translation: argos 9ff2c8d524d7
+# machine translation: argos da018d3cdbff
 msgid "The wizards use the ParaView package of the operating system, and it is not installed. VisIt is installed all the same. Install the system packages listed on the *Check* tab, or enter another ParaView in the profile editor (:ref:`install-paraview`)."
 msgstr "Les assistants utilisent le paquet ParaView du système d'exploitation, et il n'est pas installé. VisIt est installé tout de même. Installez les paquets système listés sur l'onglet *Check*, ou entrez un autre ParaView dans l'éditeur de profil (:ref:`install-paraview`)."
 
@@ -355,7 +355,7 @@ msgstr "Les assistants utilisent le paquet ParaView du système d'exploitation, 
 msgid "OpenFOAM and the sediment solvers are installed and entered in the profile, but the installer did not leave VisIt where aXqua expects it. The simulation software works without VisIt. Install VisIt alone with the wizard for ParaView and VisIt on the *Configuration* tab, or with ``axqua install start postprocessors`` (:ref:`install-visit`)."
 msgstr "OpenFOAM et le sédiment solveurs sont installés et entrés dans le profil, mais l'installateur n'a pas quitté VisIt où aXqua s'y attend. Le logiciel de simulation fonctionne sans VisIt. Installez VisIt seul avec le assistant pour ParaView et VisIt sur l'onglet *Configuration*, ou avec ``axqua install start postprocessors`` (:ref:`install-visit`)."
 
-# machine translation: argos de2ca84b8396
+# machine translation: argos 82929ee1051c
 msgid "TELEMAC is installed and works, but the input files of its example cases were not downloaded completely. The message quotes the last lines of the installation log. The usual cause is the download server of TELEMAC, which refuses further requests for a while after many downloads from one network (``Rate limit exceeded``, ``error: 429``). Repeat the download later with the command that the message names, ``axqua install telemac-examples <folder>``. It fetches only the files that are still missing."
 msgstr "TELEMAC est installé et fonctionne, mais les fichiers d'entrée de son exemple cas n'ont pas été téléchargés complètement. Le message cite les dernières lignes du journal d'installation. La cause habituelle est le serveur de téléchargement de TELEMAC, qui refuse d'autres demandes pour un certain temps après de nombreux téléchargements depuis un seul réseau (``Rate limit exceeded``, ``error: 429``). Répétez le téléchargement plus tard avec la commande que le nom du message, ``axqua install telemac-examples <folder>``. Il ne récupère que les fichiers manquants."
 

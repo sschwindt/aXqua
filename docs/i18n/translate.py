@@ -663,6 +663,21 @@ def apply_termfix(source: str, text: str, rules: list[TermFix]) -> str:
     return text
 
 
+def markup_may_start(before: str) -> bool:
+    """True where reStructuredText recognizes inline markup after the character *before*.
+
+    A comma, a full stop and a closing bracket do not count: a link right behind one of them is printed as it is written.
+    """
+    return (not before or before.isspace() or before in "-:/'\"<([{"
+            or (not before.isascii() and unicodedata.category(before) in ("Ps", "Pi", "Pf", "Pd", "Po")))
+
+
+def markup_may_end(after: str) -> bool:
+    """True where inline markup may end in front of the character *after*."""
+    return (not after or after.isspace() or after in "'\")]}>-/\\:.,;!?"
+            or (not after.isascii() and unicodedata.category(after) in ("Pe", "Pi", "Pf", "Pd", "Po")))
+
+
 def assemble(prepared: Prepared, results: dict[str, str], rules: list[TermFix], *,
              strict: bool = True) -> str | None:
     """The translation of a message, or None when the engine lost or doubled a masked part.
@@ -737,12 +752,11 @@ def assemble(prepared: Prepared, results: dict[str, str], rules: list[TermFix], 
                 value += " "
         if not span.markup:
             return value
-        # inline markup is recognized only after a space or punctuation and before one
         before = m.string[m.start() - 1:m.start()]
         after = m.string[m.end():m.end() + 1]
-        if before and re.match(r"\w", before):
+        if not markup_may_start(before) and before != "@":
             value = " " + value
-        if after and re.match(r"\w", after):
+        if not markup_may_end(after) and after != "@":
             value += "\\ "
         return value
 

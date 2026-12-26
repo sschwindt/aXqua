@@ -15,9 +15,9 @@ msgstr ""
 msgid "General structure & UML"
 msgstr "Allgemeine Struktur & UML"
 
-# machine translation: argos 27710d18e640
+# machine translation: argos 08ccd096d255
 msgid "aXqua consists of three parts that can be used independently of each other: a **library** that builds and evaluates models, a **job system** that runs simulations as independent processes, and the **QGIS plugin** as the user interface."
-msgstr "aXqua besteht aus drei Teilen, die unabhängig voneinander verwendet werden können: eine **Bibliothek**, die Modelle erstellt und auswertet, ein **Job-System**, das Simulationen als eigenständige Prozesse ausführt, und das **QGIS-Plugin** als Benutzeroberfläche."
+msgstr "aXqua besteht aus drei Teilen, die unabhängig voneinander verwendet werden können: eine **Bibliothek**, die Modelle baut und bewertet, eine **Job-System**, die Simulationen als unabhängige Prozesse durchführt, und die **QGIS Plugin** als Benutzeroberfläche."
 
 # machine translation: argos 148a7eadc6f1
 msgid "UML package diagram of aXqua"
@@ -51,9 +51,9 @@ msgstr "die Simulationscodes hinter einer Schnittstelle und ihre Fähigkeiten (:
 msgid "a job, from its submission to its result (:ref:`uml-jobs`)."
 msgstr "ein Job, von seiner Einreichung bis zu seinem Ergebnis (:ref:`uml-jobs`)."
 
-# machine translation: argos 38d39788d5a9
+# machine translation: argos 492d40b36e4e
 msgid "The class diagrams use three types of connections. An arrow with a hollow triangle points from a specialized class to the general class from which it is derived. A line with a filled diamond connects a class with its components, with the diamond at the class that contains them. A dashed arrow with a hollow triangle points from a class to an interface that the class fulfills. The label above a class name, for example ``«dataclass»`` or ``«enumeration»``, states the type of the class."
-msgstr "Die Klassendiagramme verwenden drei Arten von Verbindungen. Ein Pfeil mit einem hohlen Dreieck zeigt von einer spezialisierten Klasse zu der allgemeinen Klasse, von der es abgeleitet ist. Eine Linie mit einem gefüllten Diamanten verbindet eine Klasse mit ihren Komponenten, mit dem Diamanten an der Klasse, die sie enthält. Ein gestrichelter Pfeil mit einem hohlen Dreieck zeigt von einer Klasse zu einer Schnittstelle, die die Klasse erfüllt. Das Label über einem Klassennamen, zum Beispiel ``«dataclass»`` oder ``«enumeration»``, gibt den Typ der Klasse an."
+msgstr "Die Klassendiagramme verwenden drei Arten von Verbindungen. Ein Pfeil mit einer Mulde-Dreieck zeigt von einer spezialisierten Klasse auf die allgemeine Klasse, aus der es abgeleitet wird. Eine Linie mit einem gefüllten Diamant verbindet eine Klasse mit seinen Komponenten, mit dem Diamanten in der Klasse, die sie enthält. Ein gestrichelter Pfeil mit einer Mulde-Dreieck zeigt von einer Klasse zu einer Schnittstelle, die die Klasse erfüllt. Das Etikett über einem Klassennamen, z.B. ``«dataclass»`` oder ``«enumeration»``, gibt den Typ der Klasse an."
 
 # machine translation: argos 3bdc4147a669
 msgid "Design rules"
@@ -71,9 +71,9 @@ msgstr "**Der Kern hängt nicht von einem Simulationscode ab.** ``axqua.core`` b
 msgid "**The backends do not depend on each other.** The TELEMAC backend and the OpenFOAM backend do not import each other. Steps that involve both codes, such as the TELEMAC warm-up of an OpenFOAM model, are coordinated one level above (``axqua.prerun``, ``axqua.workflow``)."
 msgstr "**Die Backends sind nicht voneinander abhängig.** Die TELEMAC Backend und die OpenFOAM Backend importieren sich nicht gegenseitig. Schritte, die beide Codes beinhalten, wie das TELEMAC-Warm-up eines OpenFOAM-Modells, werden eine Ebene oben koordiniert (``axqua.prerun``, ``axqua.workflow``)."
 
-# machine translation: argos dd6fb62e5b42
+# machine translation: argos 4c11cb432d3d
 msgid "**The plugin does not import the library.** QGIS has its own Python installation, whereas the library requires several geospatial packages and the environment of a simulation code. The plugin therefore calls the program ``axqua`` as a separate process and exchanges only small pieces of information with it: a job ID, a state, a file path. Result data never passes through the plugin. QGIS opens the result files itself."
-msgstr "**Das Plugin importiert die Bibliothek nicht.** QGIS hat ein eigenes Python Installation, während die Bibliothek mehrere Geodatenpakete und die Umgebung eines Simulationscodes benötigt. Das Plugin nennt daher das Programm ``axqua`` als separaten Prozess und tauscht nur kleine Informationen mit ihm aus: eine Job-ID, einen Zustand, einen Dateipfad. Ergebnisdaten gehen nie durch das Plugin. QGIS öffnet die Ergebnisdateien selbst."
+msgstr "**Das Plugin importiert die Bibliothek nicht.** QGIS verfügt über einen eigenen PythonInstallation, während die Bibliothek mehrere geospatiale Pakete und die Umgebung eines Simulationscodes benötigt. Das Plugin ruft daher das Programm ``axqua`` als separater Prozess an und tauscht nur kleine Informationen mit ihm aus: eine Job-ID, einen Zustand, einen Dateipfad. Ergebnisdaten passieren nie das Plugin. QGIS öffnet die Ergebnisdateien selbst."
 
 # machine translation: argos fce98a3a0448
 msgid "A consequence of the third rule is that a simulation does not depend on QGIS being open. The plugin submits a job and displays its state, but the job belongs to the operating system."
@@ -87,25 +87,25 @@ msgstr "Packungen"
 msgid "Package"
 msgstr "Paket"
 
-# machine translation: argos 494ee59b268b
+# translated by Claude Code on 2026-12-26, not yet read by a person
 msgid "Content"
 msgstr "Inhalt"
 
-# machine translation: argos b5bd49052da6
+# machine translation: argos 07243d267796
 msgid "The case description as Python data classes, with reading and writing of the case file (:doc:`configuration`)."
-msgstr "Die Fallbeschreibung als Python-Datenklassen, mit Lesen und Schreiben der Falldatei (:doc:`configuration`)."
+msgstr "Die Fallbeschreibung als Python-Datenklassen mit dem Lesen und Schreiben der Falldatei (:doc:`configuration`)."
 
 # machine translation: argos 281b6b864d63
 msgid "Geodata, rasters, boundaries, structures, the SELAFIN file format, capabilities, the registry of backends, error types and the environments of the simulation codes (:doc:`core`)."
 msgstr "Geodaten, Raster, Ränder, Strukturen, das SELAFIN-Dateiformat, Fähigkeiten, die Registrierung von Backends, Fehlertypen und die Umgebungen der Simulationscodes (:doc:`core`)."
 
-# machine translation: argos 990108373862
+# machine translation: argos 3031e58e98f1
 msgid "Mesh generation, boundary conditions, steering files, runs and evaluation for TELEMAC (:doc:`telemac`)."
-msgstr "Rechennetz Generation, Randbedingungen, Steuerdateien, läuft und Auswertung für TELEMAC (:doc:`telemac`)."
+msgstr "Rechennetz-Generation, Randbedingungen, Steuerdateien, läuft und Auswertung für TELEMAC (:doc:`telemac`)."
 
-# machine translation: argos 2a196a383448
+# machine translation: argos b1e7fb782a23
 msgid "Mesh generation, initial fields, dictionaries, runs and evaluation for OpenFOAM (:doc:`openfoam`)."
-msgstr "Rechennetz-Generierung, Anfangsfelder, Wörterbücher, Runs und Auswertung für OpenFOAM (:doc:`openfoam`)."
+msgstr "Rechennetz-Generation, Ausgangsfelder, Wörterbücher, Laufzeiten und Auswertung für OpenFOAM (:doc:`openfoam`)."
 
 # machine translation: argos a3c643595659
 msgid "``axqua`` (top level)"
@@ -119,7 +119,7 @@ msgstr "Schritte, die unabhängig vom Simulationscode sind oder beide Codes bein
 msgid "Identity, storage, execution and detaching of jobs (:doc:`jobs`)."
 msgstr "Identität, Speicherung, Ausführung und Ablösung von Jobs (:doc:`jobs`)."
 
-# machine translation: argos a769d717d2c2
+# machine translation: argos 23e73940f255
 msgid "Figures from results (:doc:`postprocessing`)."
 msgstr "Zahlen aus den Ergebnissen (:doc:`postprocessing`)."
 
@@ -147,13 +147,13 @@ msgstr "``implemented``: Backend unterstützt die Fähigkeit (``yes``, ``no`` od
 msgid "``configured``: the case file requests it;"
 msgstr "``configured``: der Falldatei es verlangt;"
 
-# machine translation: argos 1adb8ef6525e
+# machine translation: argos c4f99c71b7c9
 msgid "``built`` and ``run``: the input files and the result files exist."
 msgstr "``built`` und ``run``: die Eingabedateien und die Ergebnisdateien existieren."
 
-# machine translation: argos df4898d2f43d
+# machine translation: argos c5feb868e0f3
 msgid "The command ``axqua case-status <case-file> --json`` returns this information. The plugin uses it to decide which functions it offers for a case."
-msgstr "Der Befehl ``axqua case-status <case-file> --json`` gibt diese Informationen zurück. Das Plugin verwendet es, um zu entscheiden, welche Funktionen es für einen Fall anbietet."
+msgstr "Der Befehl ``axqua case-status <case-file> --json`` gibt diese Informationen zurück. Das Plugin verwendet es, um zu entscheiden, welche Funktionen es für einen Fall bietet."
 
 # machine translation: argos 4f729f80d99d
 msgid "Licenses"

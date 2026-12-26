@@ -15,7 +15,7 @@ msgstr ""
 msgid "General structure & UML"
 msgstr "Structure générale et UML"
 
-# machine translation: argos 73ad5445e54e
+# machine translation: argos 49342c1b9d0e
 msgid "aXqua consists of three parts that can be used independently of each other: a **library** that builds and evaluates models, a **job system** that runs simulations as independent processes, and the **QGIS plugin** as the user interface."
 msgstr "aXqua se compose de trois parties qui peuvent être utilisées indépendamment l'une de l'autre : une **bibliothèque** qui construit et évalue des modèles, un système **tâche** qui exécute des simulations comme processus indépendants, et l'extension **QGIS** comme interface utilisateur."
 
@@ -27,9 +27,9 @@ msgstr "Schéma de paquet UML de aXqua"
 msgid "Packages of aXqua in the notation of the Unified Modeling Language (UML). A dashed arrow points from a package to a package that it uses. The plugin is connected by a solid arrow, because it does not use the library as program code: it starts the program ``axqua`` and reads the files that the program writes."
 msgstr "Les paquets d'aXqua dans la notation du langage de modélisation unifié (UML). Une flèche pointée d'un paquet à un paquet qu'il utilise. L'extension est connectée par une flèche solide, car elle n'utilise pas la bibliothèque comme code de programme : elle démarre le programme ``axqua`` et lit les fichiers que le programme écrit."
 
-# machine translation: argos 14b2de85e0a7
+# machine translation: argos 610190d5b408
 msgid "The diagram shows the three design rules that are stated below: no arrow leads from the core to a backend, none connects the two backends, and the plugin reaches the library through the command line only. The diagrams of this section are generated from the source code with the script ``scripts/build_uml.py`` and therefore show the code as it is."
-msgstr "Le diagramme montre les trois règles de conception qui sont indiquées ci-dessous : aucune flèche ne mène du noyau vers un moteur, aucune ne relie les deux moteurs, et l'extension atteint la bibliothèque par la ligne de commande seulement. Les diagrammes de cette section sont générés à partir du code source avec le script ``scripts/build_uml.py`` et montrent donc le code tel qu'il est."
+msgstr "Le diagramme montre les trois règles de conception qui sont indiquées ci-dessous : aucune flèche ne mène du cœur vers un moteur, aucune ne relie les deux moteurs, et l'extension atteint la bibliothèque par la ligne de commande seulement. Les diagrammes de cette section sont générés à partir du code source avec le script ``scripts/build_uml.py`` et montrent donc le code tel qu'il est."
 
 # machine translation: argos be2a0580e0c6
 msgid "Class diagrams of the central data structures are part of the pages that document them:"
@@ -39,7 +39,7 @@ msgstr "Les diagrammes de classe des structures centrales de données font parti
 msgid "the case description, with one class per block of a case file (:ref:`uml-case`);"
 msgstr "la description du cas, avec une classe par bloc d'un fichier de cas (:ref:`uml-case`) ;"
 
-# machine translation: argos 393f0930932e
+# machine translation: argos 043a11e623a2
 msgid "the profile of the computer and the messages of the checks (:ref:`uml-computer`);"
 msgstr "le profil de l'ordinateur et les messages des vérifications (:ref:`uml-computer`) ;"
 
@@ -51,9 +51,9 @@ msgstr "les codes de simulation derrière une interface et leurs capacités (:re
 msgid "a job, from its submission to its result (:ref:`uml-jobs`)."
 msgstr "a tâche, de sa soumission à son résultat (:ref:`uml-jobs`)."
 
-# machine translation: argos 481545258591
+# machine translation: argos 6d522a58e67b
 msgid "The class diagrams use three types of connections. An arrow with a hollow triangle points from a specialized class to the general class from which it is derived. A line with a filled diamond connects a class with its components, with the diamond at the class that contains them. A dashed arrow with a hollow triangle points from a class to an interface that the class fulfills. The label above a class name, for example ``«dataclass»`` or ``«enumeration»``, states the type of the class."
-msgstr "Les diagrammes de classe utilisent trois types de connexions. Une flèche avec un triangle creux pointe d'une classe spécialisée à la classe générale dont elle est dérivée. Une ligne avec un diamant rempli relie une classe avec ses composants, avec le diamant dans la classe qui les contient. Une flèche en tirets avec un triangle creux pointant d'une classe à une interface que la classe remplit. L'étiquette au-dessus d'un nom de classe, par exemple ``«dataclass»`` ou ``«enumeration»``, indique le type de classe."
+msgstr "Les diagrammes de classe utilisent trois types de connexions. Une flèche avec un triangle cuvette pointe d'une classe spécialisée à la classe générale dont elle est dérivée. Une ligne avec un diamant rempli relie une classe avec ses composants, avec le diamant dans la classe qui les contient. Une flèche pointée avec un triangle cuvette pointe d'une classe à une interface que la classe remplit. L'étiquette au-dessus d'un nom de classe, par exemple ``«dataclass»`` ou ``«enumeration»``, indique le type de classe."
 
 # machine translation: argos 3bdc4147a669
 msgid "Design rules"
@@ -63,9 +63,9 @@ msgstr "Règles de conception"
 msgid "Three rules determine the structure. Each of them is enforced by an automated test that reads the source code."
 msgstr "Trois règles déterminent la structure. Chacun d'eux est mis en œuvre par un test automatisé qui lit le code source."
 
-# machine translation: argos a2f4048e7dca
+# machine translation: argos 6a8917c276c5
 msgid "**The core does not depend on a simulation code.** ``axqua.core`` describes the free-surface water body and the modeling task. The backends in ``axqua.solvers`` depend on the core, never the reverse. A further simulation code can therefore be added without changing the core."
-msgstr "**Le noyau ne dépend pas d'un code de simulation.** ``axqua.core`` décrit le plan d'eau surface libre et la tâche de modélisation. Les moteurs dans ``axqua.solvers`` dépendent du cœur, jamais de l'inverse. Un nouveau code de simulation peut donc être ajouté sans changer le noyau."
+msgstr "**Le cœur ne dépend pas d'un code de simulation.** ``axqua.core`` décrit le plan d'eau surface libre et la tâche de modélisation. Les moteurs dans ``axqua.solvers`` dépendent du cœur, jamais de l'inverse. Un nouveau code de simulation peut donc être ajouté sans changer le cœur."
 
 # machine translation: argos 466d9c95f343
 msgid "**The backends do not depend on each other.** The TELEMAC backend and the OpenFOAM backend do not import each other. Steps that involve both codes, such as the TELEMAC warm-up of an OpenFOAM model, are coordinated one level above (``axqua.prerun``, ``axqua.workflow``)."
@@ -87,7 +87,7 @@ msgstr "Emballages"
 msgid "Package"
 msgstr "Paquet"
 
-# machine translation: argos 494ee59b268b
+# translated by Claude Code on 2026-12-26, not yet read by a person
 msgid "Content"
 msgstr "Contenu"
 
@@ -95,15 +95,15 @@ msgstr "Contenu"
 msgid "The case description as Python data classes, with reading and writing of the case file (:doc:`configuration`)."
 msgstr "La description du cas en tant que classes de données Python, avec lecture et rédaction du fichier de cas (:doc:`configuration`)."
 
-# machine translation: argos 41bba2980259
+# machine translation: argos b1444e8f3deb
 msgid "Geodata, rasters, boundaries, structures, the SELAFIN file format, capabilities, the registry of backends, error types and the environments of the simulation codes (:doc:`core`)."
 msgstr "Geodata, rasters, frontières, structures, format de fichier SELAFIN, capacités, registre des moteurs, types d'erreurs et environnements des codes de simulation (:doc:`core`)."
 
-# machine translation: argos e1940d76592b
+# machine translation: argos 755d28be58f2
 msgid "Mesh generation, boundary conditions, steering files, runs and evaluation for TELEMAC (:doc:`telemac`)."
 msgstr "Maillage génération, conditions aux limites, fichiers de paramètres, cours et évaluation pour TELEMAC (:doc:`telemac`)."
 
-# machine translation: argos 85ee9e06e2a3
+# machine translation: argos cc3ba9b402c7
 msgid "Mesh generation, initial fields, dictionaries, runs and evaluation for OpenFOAM (:doc:`openfoam`)."
 msgstr "Maillage génération, champs initiaux, dictionnaires, parcours et évaluation pour OpenFOAM (:doc:`openfoam`)."
 
@@ -147,7 +147,7 @@ msgstr "``implemented``: le moteur prend en charge la capacité (``yes``, ``no``
 msgid "``configured``: the case file requests it;"
 msgstr "``configured``: le fichier de cas le demande ;"
 
-# machine translation: argos 1adb8ef6525e
+# machine translation: argos 6247aa52a26c
 msgid "``built`` and ``run``: the input files and the result files exist."
 msgstr "``built`` et ``run``: les fichiers d'entrée et les fichiers de résultat existent."
 

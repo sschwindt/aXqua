@@ -41,7 +41,7 @@ Choose the discharges
 Open the window *Ecohydraulics* and enter the discharges on the tab *Discharges*. These rules help:
 
 * Begin at the lowest discharge of the season of interest and end at the highest one that the fish live with. For the stability of added gravel, include a flood.
-* Take at least five, and place them closer together where the wetted area grows quickly, because bars and side channels are flooded there.
+* Take at least five, and place them closer together where the wetted area grows quickly, because gravel bars and side channels are flooded there.
 * For hydropeaking, include the low and the high discharge of the power plant. For a comparison with the natural regime, include its discharges as well.
 
 .. _workflow-ecohydraulics-series:
@@ -121,7 +121,7 @@ Evaluate the falling water
 Click *Evaluate the stranding* again. The result now contains the share of the wetted area that falls dry, the falling rate there, and the way to the water, with the grades of the Swiss guideline.
 
 .. figure:: ../img/example-eco-stranding.png
-   :alt: Map of pools in a side channel that are cut off, and map of the falling rate on the bars of the river
+   :alt: Map of pools in a side channel that are cut off, and map of the falling rate on the gravel bars of the river
 
    Stranding in the example reach at the Isar in an invented operation of a power plant. Left: the pools that are cut off between 15 and 1.2 m³/s, most of them in the side channel. Right: how fast the water falls where the bed falls dry, when the discharge drops from 15 to 2.4 m³/s within 15 minutes.
 

@@ -86,6 +86,30 @@ def test_markup_the_engine_glued_to_a_word_gets_its_space_back():
         "Öffnen Sie die Datei ``geometry.slf``\\ s und die ``boundaries.cli``"
 
 
+def test_a_link_right_behind_a_comma_or_a_full_stop_gets_its_space_back():
+    prepared = tr.prepare("Units are meters (``a.b``, :ref:`case-mesh`). See :ref:`x`.", EMPTY, [])
+    answer = {prepared.text: "Einheit ist Meter (@@0@@,@@1@@).Siehe @@2@@."}
+    assert tr.assemble(prepared, answer, []) == \
+        "Einheit ist Meter (``a.b``, :ref:`case-mesh`).Siehe :ref:`x`."
+    answer = {prepared.text: "Meter (@@0@@, @@1@@).@@2@@"}
+    assert tr.assemble(prepared, answer, []) == "Meter (``a.b``, :ref:`case-mesh`). :ref:`x`"
+
+
+@pytest.mark.parametrize("lang", ["de", "fr"])
+def test_the_markup_of_the_catalogs_is_recognized(lang):
+    """Markup glued to the word or the comma before it is printed with its backquotes on the page."""
+    markup = re.compile(r"``.+?``(?!`)|:[a-z]+:`[^`]+`|`[^`<]+<[^>]+>`__?")
+    lost = []
+    for path in sorted((I18N.parent / "locale" / lang / "LC_MESSAGES").rglob("*.po")):
+        for entry in tr.read_catalog(path):
+            text = entry.msgstr
+            for m in markup.finditer(text):
+                before, after = text[:m.start()][-1:], text[m.end():][:1]
+                if not (tr.markup_may_start(before) and tr.markup_may_end(after)) and "*" not in (before, after):
+                    lost.append(f"{path.stem}: ...{text[max(0, m.start() - 30):m.end() + 5]}")
+    assert not lost, "\n".join(lost)
+
+
 def test_bold_markers_the_engine_spaced_out_are_tidied():
     prepared = tr.prepare("**Calibration** adjusts the parameters.", EMPTY, [])
     assert tr.assemble(prepared, {prepared.text: "** Die Kalibrierung ** passt die Parameter an."},

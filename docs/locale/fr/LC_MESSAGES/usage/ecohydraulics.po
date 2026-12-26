@@ -1,0 +1,643 @@
+# French translation of the aXqua documentation, page usage/ecohydraulics.
+# Written by docs/i18n/translate.py. An entry with the comment "machine translation" is
+# translated again when its English text changes. Delete that comment after reviewing an
+# entry, and the translation is kept as long as the English text stays the same.
+msgid ""
+msgstr ""
+"Project-Id-Version: aXqua\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Ecohydraulics"
+msgstr "Écohydraulique"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "aXqua evaluates for fish what the hydraulic model computes: where they find suitable habitat, where they are trapped when the water falls, and whether they find a way upstream. It can also change the riverbed by restoration measures and compare the river before and after. The evaluation needs a finished steady simulation (:doc:`hydraulic-simulations`), and it is as good as the depths and velocities of that model. The methods for habitat, pools and routes follow the program River Architect (Schwindt et al. 2020; Larrieu et al. 2021), on the mesh of the model instead of on rasters."
+msgstr "aXqua évalue pour les poissons ce que calcule le modèle hydraulique : où ils trouvent un habitat approprié, où ils sont piégés quand l'eau baisse, et s'ils trouvent un chemin vers l'amont. Il peut aussi modifier le lit de la rivière par des mesures de restauration et comparer la rivière avant et après. L'évaluation demande une simulation en régime permanent terminée (:doc:`hydraulic-simulations`), et elle vaut ce que valent les hauteurs d'eau et les vitesses de ce modèle. Les méthodes pour l'habitat, les flaques isolées et les trajets suivent le programme River Architect (Schwindt et al. 2020 ; Larrieu et al. 2021), mais sur le maillage du modèle au lieu de rasters."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Suitable is not the same as inhabited"
+msgstr "Approprié ne veut pas dire habité"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The evaluation knows the depth, the velocity and, where you enter it, the grain size of the bed. It does not know the water temperature, the oxygen, the food, the shelter under banks and roots, or the obstacles outside of the model. It says where fish could live and pass, not how many do. Discuss the choice of the species, their habitat values and the results with a fish biologist who knows the river."
+msgstr "L'évaluation connaît la hauteur d'eau, la vitesse et, là où vous l'indiquez, la taille des grains du lit. Elle ne connaît ni la température de l'eau, ni l'oxygène, ni la nourriture, ni les abris sous les berges et les racines, ni les obstacles en dehors du modèle. Elle dit où des poissons pourraient vivre et passer, pas combien le font. Discutez le choix des espèces, leurs valeurs d'habitat et les résultats avec une ou un biologiste des poissons qui connaît la rivière."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Everything is in the window *Ecohydraulics*, which the steps of the workflow open (:doc:`../workflows/ecohydraulics`). The window saves its entries in the case, on the page *Ecohydraulics* of the case settings (:ref:`case-ecohydraulics`), before every evaluation and simulation, and it asks when you close it with entries that are not saved. In a terminal, the same evaluations are the actions of ``axqua eco``."
+msgstr "Tout se trouve dans la fenêtre *Ecohydraulics*, qu'ouvrent les étapes du flux de travail (:doc:`../workflows/ecohydraulics`). La fenêtre enregistre ses entrées dans le cas, à la page *Ecohydraulics* des paramètres du cas (:ref:`case-ecohydraulics`), avant chaque évaluation et chaque simulation, et elle pose la question si vous la fermez avec des entrées non enregistrées. Dans un terminal, les mêmes évaluations sont les actions de ``axqua eco``."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**The ends of the model are left out.** The flow at an inflow or an outflow is that of the boundary condition, not that of the river. Therefore, aXqua does not evaluate the 15 rows of mesh nodes next to them, the same distance as for measurement points. The answer says how many meters that are. Make the model longer than the reach you are interested in."
+msgstr "**Les extrémités du modèle sont laissées de côté.** L'écoulement à une entrée ou à une sortie est celui de la condition aux limites, pas celui de la rivière. C'est pourquoi aXqua n'évalue pas les 15 rangées de nœuds du maillage qui les bordent, la même distance que pour les points de mesure. La réponse dit combien de mètres cela fait. Faites un modèle plus long que le tronçon qui vous intéresse."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Series of discharges"
+msgstr "Série de débits"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Habitat, pools and routes change with the discharge. The job *Series of discharges* simulates the model at every discharge of the case until the flow is steady:"
+msgstr "L'habitat, les flaques et les trajets changent avec le débit. La tâche *Series of discharges* simule le modèle à chaque débit du cas jusqu'à ce que l'écoulement soit permanent :"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Each run starts from the finished result with the nearest discharge, which takes much less time than a start from a dry bed."
+msgstr "Chaque calcul part du résultat terminé dont le débit est le plus proche, ce qui prend beaucoup moins de temps qu'un démarrage à sec."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "It is repeated from its own end, up to four times, until the volume of water in the reach changes by less than the tolerance of the steady simulation (``hydrodynamics.flux_tolerance``). A discharge that does not become steady is named with the rate at which the reach still fills or drains."
+msgstr "Il est poursuivi à partir de sa propre fin, jusqu'à quatre fois, jusqu'à ce que le volume d'eau du tronçon varie de moins que la tolérance de la simulation en régime permanent (``hydrodynamics.flux_tolerance``). Un débit qui n'atteint pas le régime permanent est signalé avec le taux auquel le tronçon se remplit ou se vide encore."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "A calibrated case uses its calibrated values."
+msgstr "Un cas calé utilise ses valeurs calées."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The water level at the outflow follows from the rating curve of the case. Where the case prescribes a level instead, that level belongs to the discharge of the case. aXqua then shifts it along the rating curve that it derives from the outflow section, unless you enter a level for each discharge (*Outflow levels*). Enter measured levels where you have them: on the sample reach of River Architect, the derived level was 0.26 m too low at seven times the discharge of the case."
+msgstr "Le niveau d'eau à la sortie suit la courbe de tarage du cas. Si le cas prescrit plutôt un niveau, ce niveau appartient au débit du cas. aXqua le décale alors le long de la courbe de tarage qu'il déduit de la section de sortie, sauf si vous entrez un niveau pour chaque débit (*Outflow levels*). Entrez des niveaux mesurés là où vous en avez : sur le tronçon d'exemple de River Architect, le niveau déduit était trop bas de 0,26 m pour un débit sept fois plus grand que celui du cas."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "In a case with sediment transport, each run has its own sediment files and starts on the bed as it was built. The bed keeps moving during the run, so it is repeated only once."
+msgstr "Dans un cas avec transport de sédiments, chaque calcul a ses propres fichiers de sédiments et commence sur le lit tel qu'il a été construit. Le lit continue de bouger pendant le calcul, qui n'est donc répété qu'une fois."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The tab Discharges of the window Ecohydraulics with five simulated discharges"
+msgstr "L'onglet Discharges de la fenêtre Ecohydraulics avec cinq débits simulés"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The window *Ecohydraulics*. (1) The tabs, one for each evaluation. (2) The discharges to simulate. (3) The outflow levels, for a case that prescribes its level. (4) What has been simulated already. (5) The button that starts the job."
+msgstr "La fenêtre *Ecohydraulics*. (1) Les onglets, un par évaluation. (2) Les débits à simuler. (3) Les niveaux d'eau à la sortie, pour un cas qui prescrit son niveau. (4) Ce qui est déjà simulé. (5) Le bouton qui lance la tâche."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "A discharge with a valid result is not simulated again. After a new build, a change of the roughness or the outflow level, or a new calibration, the results are out of date. The evaluations then leave them out and say so, and the job repeats them. Calibrate the model before you simulate the discharges."
+msgstr "Un débit qui a un résultat valable n'est pas simulé une seconde fois. Après une nouvelle construction du modèle, un changement de la rugosité ou du niveau à la sortie, ou un nouveau calage, les résultats sont périmés. Les évaluations les laissent alors de côté et le disent, et la tâche les recalcule. Calez le modèle avant de simuler les débits."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Choose at least five discharges, from low flow to the highest discharge of interest. Between two simulated discharges, aXqua interpolates linearly. It does not extrapolate."
+msgstr "Choisissez au moins cinq débits, de l'étiage au plus grand débit qui vous intéresse. Entre deux débits simulés, aXqua interpole linéairement. Il n'extrapole pas."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Habitat"
+msgstr "Habitat"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Every lifestage of a fish prefers certain depths, velocities and grains of the bed. A suitability curve gives each value of such a quantity an index between 0 (unsuitable) and 1 (optimal). At every node of the mesh, aXqua reads the index of the depth, of the depth-averaged velocity and, where it is known, of the grain size, and combines them, by default with the geometric mean:"
+msgstr "Chaque stade de vie d'un poisson préfère certaines hauteurs d'eau, vitesses et tailles de grains du lit. Une courbe de préférence donne à chaque valeur d'une telle grandeur un indice entre 0 (inapproprié) et 1 (optimal). À chaque nœud du maillage, aXqua lit l'indice de la hauteur d'eau, de la vitesse moyenne sur la verticale et, là où elle est connue, de la taille des grains, et les combine, par défaut avec la moyenne géométrique :"
+
+# machine translation: argos cc715e1e1983
+msgid "S = \\left( S_h \\cdot S_v \\cdot S_d \\right)^{1/3}"
+msgstr "S = \\left( S h \\cdot S v \\cdot S d \\right)^{1/3}"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "On the sample reach of River Architect (60 discharges, 14 lifestages), this gives the same suitability at every place as River Architect itself."
+msgstr "Sur le tronçon d'exemple de River Architect (60 débits, 14 stades de vie), cela donne en chaque point la même aptitude que River Architect lui-même."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Two areas follow from the index :math:`S` and the area :math:`A` that each node represents:"
+msgstr "De l'indice :math:`S` et de la surface :math:`A` que représente chaque nœud découlent deux surfaces :"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "the **weighted usable area** :math:`\\sum S A`, which counts a place with an index of 0.5 by half,"
+msgstr "la **surface pondérée utile** :math:`\\sum S A`, qui compte pour moitié un endroit dont l'indice est 0,5,"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "the **suitable area**, the area of all places with an index of at least 0.5 (*Suitable from* in the case settings)."
+msgstr "la **surface appropriée**, la surface de tous les endroits dont l'indice est d'au moins 0,5 (*Suitable from* dans les paramètres du cas)."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The tab Habitat with the lifestages, two flow regimes, the result as text and the suitable area over the discharge"
+msgstr "L'onglet Habitat avec les stades de vie, deux régimes hydrologiques, le résultat en texte et la surface appropriée en fonction du débit"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The tab *Habitat* for the example reach at the Isar. (1) The lifestages to evaluate. (2) Two flow regimes, which are invented here. (3) The result in words. (4) The suitable area over the discharge. (5) The buttons that load the maps in QGIS and open the figure and the folder."
+msgstr "L'onglet *Habitat* pour le tronçon d'exemple sur l'Isar. (1) Les stades de vie à évaluer. (2) Deux régimes hydrologiques, inventés ici. (3) Le résultat en mots. (4) La surface appropriée en fonction du débit. (5) Les boutons qui chargent les cartes dans QGIS et ouvrent la figure et le dossier."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "aXqua knows these lifestages:"
+msgstr "aXqua connaît ces stades de vie :"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Species"
+msgstr "Espèce"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Lifestages"
+msgstr "Stades de vie"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Source of the values"
+msgstr "Source des valeurs"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Brown trout"
+msgstr "Truite fario"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "spawning, fry, juvenile, adult"
+msgstr "frai, alevin, juvénile, adulte"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Suitability curves of the U.S. Fish and Wildlife Service (Raleigh et al. 1986)"
+msgstr "Courbes de préférence de l'U.S. Fish and Wildlife Service (Raleigh et al. 1986)"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Brown trout (Swiss ranges)"
+msgstr "Truite fario (plages de valeurs suisses)"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "larval, juvenile, adult"
+msgstr "larvaire, juvénile, adulte"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Ranges of a case example in a report on hydropeaking for the Swiss Federal Office for the Environment (Tonolla 2023)"
+msgstr "Plages de valeurs d'un exemple dans un rapport sur les éclusées pour l'Office fédéral de l'environnement, Suisse (Tonolla 2023)"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Grayling"
+msgstr "Ombre commun"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "spawning, larval, 0+, 1+, adult"
+msgstr "frai, larvaire, 0+, 1+, adulte"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Optimal ranges in rivers in Finland (Nykänen and Huusko 2002, 2003) and in France (Mallet et al. 2000)"
+msgstr "Plages optimales dans des rivières de Finlande (Nykänen et Huusko 2002, 2003) et de France (Mallet et al. 2000)"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Nase"
+msgstr "Hotu (nase)"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "spawning, larval"
+msgstr "frai, larvaire"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Ranges of a literature review (Ovidio and Nzau Matondo 2024)"
+msgstr "Plages d'une revue de la littérature (Ovidio et Nzau Matondo 2024)"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "A **curve** changes gradually. A **range** counts everything inside as suitable and everything outside as unsuitable. For grayling, the ranges are the optimal ones, and fish live outside of them as well, so the areas are a lower limit. Habitat values differ between rivers and between seasons. If values were measured in your river or in a similar one, enter them as a table (*Own habitat values*) with one row per point of a curve:"
+msgstr "Une **courbe** varie progressivement. Une **plage** compte tout ce qui est dedans comme approprié et tout ce qui est dehors comme inapproprié. Pour l'ombre commun, ce sont les plages optimales, et des poissons vivent aussi en dehors : les surfaces sont donc une limite inférieure. Les valeurs d'habitat diffèrent d'une rivière et d'une saison à l'autre. Si des valeurs ont été mesurées dans votre rivière ou dans une rivière semblable, entrez-les sous forme de tableau (*Own habitat values*), avec une ligne par point d'une courbe :"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The quantities are ``depth`` in m, ``velocity`` in m/s and ``grain`` in mm. The numbers of this example are invented. The workbook ``Fish.xlsx`` of River Architect works as well; its values in feet are converted to meters."
+msgstr "Les grandeurs sont ``depth`` en m, ``velocity`` en m/s et ``grain`` en mm. Les nombres de cet exemple sont inventés. Le classeur ``Fish.xlsx`` de River Architect convient aussi ; ses valeurs en pieds sont converties en mètres."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**Spawning grounds** need gravel of the right size. Draw polygons with the median grain size of the bed (button *Draw* beside *Grain size of the bed*). Where the grain size is unknown, the depth and the velocity decide alone, and the spawning area is too large."
+msgstr "**Les frayères** demandent du gravier de la bonne taille. Dessinez des polygones avec la taille médiane des grains du lit (bouton *Draw* à côté de *Grain size of the bed*). Là où la taille des grains est inconnue, la hauteur d'eau et la vitesse décident seules, et la surface de frai est trop grande."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**Two flow regimes.** A power plant or a diversion changes the discharges that the fish live with. Enter the low and the high discharge of the natural regime and of the present or planned one, for example the 20 % and 80 % percentiles of the daily minima and maxima in the season of the lifestage. For each regime, the smaller of the two suitable areas counts, because the fish have to live through both. The loss gets a grade that was proposed in Switzerland for brown trout:"
+msgstr "**Deux régimes hydrologiques.** Une centrale hydroélectrique ou une dérivation change les débits avec lesquels vivent les poissons. Entrez le débit bas et le débit haut du régime naturel et du régime actuel ou prévu, par exemple les percentiles 20 % et 80 % des minima et des maxima journaliers pendant la saison du stade de vie. Pour chaque régime, la plus petite des deux surfaces appropriées compte, car les poissons doivent supporter les deux situations. La perte reçoit une note qui a été proposée en Suisse pour la truite fario :"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The comparison looks at these two discharges only. Two more numbers show when it can be too favorable:"
+msgstr "La comparaison ne regarde que ces deux débits. Deux autres nombres montrent quand elle peut être trop favorable :"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**The area in between.** On the way from the low to the high discharge, the suitable area can become smaller than at both ends, for example when the channel is already too fast and the floodplain still dry. aXqua then says at which discharge, and the grade counts for the two ends alone. How serious this is depends on the lifestage and on how long the river stays at these discharges."
+msgstr "**La surface entre les deux.** En passant du débit bas au débit haut, la surface appropriée peut devenir plus petite qu'aux deux extrémités, par exemple quand le chenal est déjà trop rapide et le lit majeur encore sec. aXqua indique alors à quel débit, et la note ne vaut que pour les deux extrémités. La gravité dépend du stade de vie et du temps que la rivière passe à ces débits."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**The area that is suitable all the time at the same place**, at every simulated discharge from the low to the high one. Eggs and fry cannot follow the water when their place moves from the channel to the floodplain and back within an hour. This number is an addition of aXqua without a grade. It can be close to zero although the grade says *very good*. For a lifestage that makes few demands on the depth and the velocity, or that can swim to its new place, the grade can still be right. For one with narrow limits that cannot move away, trust this number more than the grade."
+msgstr "**La surface appropriée tout le temps au même endroit**, à chaque débit simulé entre le bas et le haut. Les œufs et les alevins ne peuvent pas suivre l'eau quand leur place passe du chenal au lit majeur et revient en moins d'une heure. Ce nombre est un ajout d'aXqua, sans note. Il peut être proche de zéro alors que la note dit *very good* (très bien). Pour un stade de vie peu exigeant en hauteur d'eau et en vitesse, ou capable de nager jusqu'à sa nouvelle place, la note peut quand même être juste. Pour un stade aux limites étroites qui ne peut pas se déplacer, fiez-vous à ce nombre plus qu'à la note."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Loss of suitable area [%] and its grade (Tonolla 2023, Table 4)"
+msgstr "Perte de surface appropriée [%] et sa note (Tonolla 2023, tableau 4)"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Lifestage"
+msgstr "Stade de vie"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "very good"
+msgstr "très bien"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "good"
+msgstr "bien"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "moderate"
+msgstr "moyen"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "unsatisfactory"
+msgstr "insatisfaisant"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "bad"
+msgstr "mauvais"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "larval"
+msgstr "larvaire"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "20 to 40"
+msgstr "20 à 40"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "40 to 60"
+msgstr "40 à 60"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "60 to 70"
+msgstr "60 à 70"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "juvenile"
+msgstr "juvénile"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "40 to 50"
+msgstr "40 à 50"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "50 to 60"
+msgstr "50 à 60"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "adult"
+msgstr "adulte"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "10 to 20"
+msgstr "10 à 20"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "20 to 30"
+msgstr "20 à 30"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "30 to 50"
+msgstr "30 à 50"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**A season.** With a table of daily discharges (*Daily discharges*) and the first and the last day of the season, aXqua computes the usable area of every day and reports its mean and its spread. This mean is the seasonal habitat area of River Architect."
+msgstr "**Une saison.** Avec un tableau des débits journaliers (*Daily discharges*) et le premier et le dernier jour de la saison, aXqua calcule la surface utile de chaque jour et en donne la moyenne et la dispersion. Cette moyenne est la surface d'habitat saisonnière de River Architect."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Stranding"
+msgstr "Échouage"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "When the discharge falls quickly, for example below a power plant that produces peak electricity, fish are trapped in two ways."
+msgstr "Quand le débit baisse vite, par exemple à l'aval d'une centrale qui produit de l'électricité de pointe, les poissons sont piégés de deux façons."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**Pools that are cut off.** A pool in a hollow or a side channel loses its connection to the river while it still holds water. aXqua takes the largest connected body of water at the lowest discharge as the main channel. At every other discharge, a body of water without a connection to it is a pool. Only water that is deep enough for the fish to leave counts (*Depth the fish needs to leave*). This depth decides more than any other value how many pools are found, so state it with every result. The default of 0.06 m is the value of River Architect for salmon fry. Pools smaller than 1 m² are left out."
+msgstr "**Flaques isolées.** Une flaque dans une cuvette ou un chenal secondaire perd sa liaison avec la rivière alors qu'elle contient encore de l'eau. aXqua prend comme chenal principal la plus grande étendue d'eau d'un seul tenant au débit le plus bas. À tout autre débit, une étendue d'eau sans liaison avec lui est une flaque. Seule compte l'eau assez profonde pour que le poisson puisse partir (*Depth the fish needs to leave*). Cette profondeur décide plus que toute autre valeur du nombre de flaques trouvées : indiquez-la donc avec chaque résultat. La valeur par défaut de 0,06 m est celle de River Architect pour les alevins de saumon. Les flaques de moins de 1 m² sont laissées de côté."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "When the river falls, water stays in the hollows of the gravel bars. A steady simulation does not know this, because it does not know the higher discharge before it. aXqua therefore extends the water level beside a hollow into it, wherever the highest simulated discharge had water, as in the method of Larrieu et al. (2021). So include the high discharge of the event in the series. The level in a hollow follows that of the river, as in permeable gravel. On a tight bed, a pool keeps its water longer."
+msgstr "Quand la rivière baisse, de l'eau reste dans les cuvettes des bancs de gravier. Une simulation en régime permanent l'ignore, car elle ne connaît pas le débit plus élevé qui a précédé. aXqua prolonge donc le niveau d'eau voisin dans la cuvette, partout où il y avait de l'eau au plus grand débit simulé, comme dans la méthode de Larrieu et al. (2021). Incluez donc le débit haut de l'événement dans la série. Le niveau dans une cuvette suit celui de la rivière, comme dans du gravier perméable. Sur un lit étanche, une flaque garde son eau plus longtemps."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The method was compared with an unsteady simulation of a real gravel-cobble reach (the sample data of River Architect), in which the discharge fell from 56.6 to 14.2 m³/s within six hours. The simulated fall cut off 71 m², and aXqua found 73 m², of which 66 m² were at the same places."
+msgstr "La méthode a été comparée à une simulation en régime transitoire d'un tronçon réel de graviers et de galets (les données d'exemple de River Architect), où le débit baissait de 56,6 à 14,2 m³/s en six heures. La baisse simulée a isolé 71 m², et aXqua en a trouvé 73 m², dont 66 m² aux mêmes endroits."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**Places behind fast water.** A place can be connected to the river by water that is deep enough and still have no way out, because this water is too fast for the fish (*Speed the fish can swim*). Slower water is no obstacle in any direction. Faster water takes the fish along, and by swimming it can only turn aside from the direction of the flow. The faster the water, the less it can turn. aXqua counts such a place as cut off as well, and names its area separately. The rule is that of Larrieu et al. (2021), and the default of 0.58 m/s is the value of Larrieu and Pasternack (2021) for juvenile Chinook salmon. With 0, only the depth decides. For young brown trout, the swimming equations of the section :ref:`Passage <eco-passage>` give these speeds:"
+msgstr "**Endroits derrière de l'eau rapide.** Un endroit peut être relié à la rivière par de l'eau assez profonde et n'avoir pourtant aucune issue, parce que cette eau est trop rapide pour le poisson (*Speed the fish can swim*). L'eau plus lente n'est un obstacle dans aucune direction. L'eau plus rapide emporte le poisson, et en nageant il ne peut que s'écarter de la direction de l'écoulement, d'autant moins que l'eau est rapide. aXqua compte aussi un tel endroit comme isolé et indique sa surface à part. La règle est celle de Larrieu et al. (2021), et la valeur par défaut de 0,58 m/s est celle de Larrieu et Pasternack (2021) pour les saumons chinook juvéniles. Avec 0, seule la profondeur décide. Pour les jeunes truites fario, les équations de nage de la section :ref:`Franchissement <eco-passage>` donnent ces vitesses :"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Speed that 75 % of the brown trout hold [m/s]"
+msgstr "Vitesse que tiennent 75 % des truites fario [m/s]"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Body length"
+msgstr "Longueur du corps"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "for 10 seconds"
+msgstr "pendant 10 secondes"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "for 1 minute"
+msgstr "pendant 1 minute"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "3 cm"
+msgstr "3 cm"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "5 cm"
+msgstr "5 cm"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "10 cm"
+msgstr "10 cm"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "15 cm"
+msgstr "15 cm"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The model knows a connection only as wide as its cells. Before you rely on a large place that is cut off by a single narrow gate, look at the gate in the field, or refine the mesh there."
+msgstr "Le modèle ne connaît une liaison qu'à la largeur de ses mailles. Avant de vous fier à un grand endroit qu'isole un seul passage étroit, regardez ce passage sur le terrain ou affinez-y le maillage."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**Gravel bars that fall dry.** Fish on a flat gravel bar have to follow the water. How many of them strand depends on how fast the level falls and how far the way to the water is. This needs the unsteady simulation of an event (:ref:`help-hydraulics-telemac`). *Enter the event in the case* writes its hydrograph: a rise from the low to the high discharge, a time at the high discharge, and the fall. aXqua evaluates the result between the largest wetted area and the smallest one after it:"
+msgstr "**Bancs de gravier qui s'assèchent.** Les poissons d'un banc de gravier plat doivent suivre l'eau. Le nombre de ceux qui s'échouent dépend de la vitesse à laquelle le niveau baisse et de la distance jusqu'à l'eau. Il faut pour cela la simulation en régime transitoire d'un événement (:ref:`help-hydraulics-telemac`). *Enter the event in the case* écrit son hydrogramme : une montée du débit bas au débit haut, un temps au débit haut, puis la baisse. aXqua évalue le résultat entre la plus grande surface mouillée et la plus petite qui la suit :"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "the share of the wetted area that falls dry,"
+msgstr "la part de la surface mouillée qui s'assèche,"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "the falling rate at every place that falls dry, as a mean from a depth of 0.2 m until it is dry. In deeper water, the fish have time to leave. A place that was never that deep counts from the moment when its water begins to fall, not from the hours at the high discharge. The rate of the reach is the 80 % quantile, because steps of the terrain cause single rates that do not occur in nature,"
+msgstr "la vitesse de baisse en chaque endroit qui s'assèche, en moyenne depuis une profondeur de 0,2 m jusqu'à l'assèchement. Dans l'eau plus profonde, les poissons ont le temps de partir. Un endroit qui n'a jamais été aussi profond compte à partir du moment où son eau commence à baisser, et non à partir des heures au débit haut. La vitesse du tronçon est le quantile 80 %, car les marches du terrain causent des valeurs isolées qui n'existent pas dans la nature,"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "the way from the edge of the high water to the water that remains, measured along the mesh."
+msgstr "le chemin du bord des hautes eaux jusqu'à l'eau qui reste, mesuré le long du maillage."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**The simulation of the event.** *Simulate the event* starts it as a part of the series of discharges: a calibrated case uses its calibrated roughness and outflow level, and the run starts from the result of the series at the low discharge of the event. Include this discharge in the series and simulate it first. The box *Unsteady 2D* on the tab *Simulations* and the batch start the same simulation with the values of the case file, and the evaluation says so where the case is calibrated."
+msgstr "**La simulation de l'événement.** *Simulate the event* la lance comme une partie de la série de débits : un cas calé utilise sa rugosité et son niveau de sortie calés, et le calcul part du résultat de la série au débit bas de l'événement. Incluez ce débit dans la série et simulez-le d'abord. Le cadre *Unsteady 2D* de l'onglet *Simulations* et le traitement par lots lancent la même simulation avec les valeurs du fichier de cas, et l'évaluation le signale si le cas est calé."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**The outflow level during the event.** Where the outflow has a rating curve, its level follows the discharge. A prescribed level stays constant, which is right behind a weir or in front of a lake. In a river that goes on freely, the falling rate near the outflow is then wrong. Enter an outflow level for each discharge of the series, and the unsteady simulation follows them too."
+msgstr "**Le niveau d'eau à la sortie pendant l'événement.** Là où la sortie a une courbe de tarage, son niveau suit le débit. Un niveau prescrit reste constant, ce qui est correct derrière un seuil ou devant un lac. Dans une rivière qui continue librement, la vitesse de baisse près de la sortie est alors fausse. Entrez un niveau de sortie pour chaque débit de la série, et la simulation en régime transitoire les suivra aussi."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The tab Stranding with the event of a power plant, the pools in the side channel and the falling rate on the gravel bars"
+msgstr "L'onglet Stranding avec l'événement d'une centrale hydroélectrique, les flaques du chenal secondaire et la vitesse de baisse sur les bancs de gravier"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The tab *Stranding* with an invented event. (1) The depth the fish needs to leave, and the speed it can swim. (2) The event of the power plant. (3) The button that starts its unsteady simulation. (4) The result with the grades."
+msgstr "L'onglet *Stranding* avec un événement inventé. (1) La profondeur dont le poisson a besoin pour partir, et la vitesse à laquelle il peut nager. (2) L'événement de la centrale. (3) Le bouton qui lance sa simulation en régime transitoire. (4) Le résultat avec les notes."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Grades of the Swiss guideline of 2017 (printed in Moreira et al. 2019)"
+msgstr "Notes de l'aide à l'exécution suisse de 2017 (imprimées dans Moreira et al. 2019)"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Quantity"
+msgstr "Grandeur"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Share that falls dry [%]"
+msgstr "Part qui s'assèche [%]"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "10 to 30"
+msgstr "10 à 30"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "30 to 40"
+msgstr "30 à 40"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Falling rate, larvae of trout and grayling [cm/min]"
+msgstr "Vitesse de baisse, larves de truite et d'ombre [cm/min]"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "0.2 to 0.3"
+msgstr "0.2 à 0.3"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "0.3 to 0.4"
+msgstr "0.3 à 0.4"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "0.4 to 0.5"
+msgstr "0.4 à 0.5"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Falling rate, juvenile grayling [cm/min]"
+msgstr "Vitesse de baisse, ombre juvénile [cm/min]"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "1 to 1.2"
+msgstr "1 à 1.2"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "1.2 to 2"
+msgstr "1.2 à 2"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "2 to 3"
+msgstr "2 à 3"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Falling rate, juvenile brown trout [cm/min]"
+msgstr "Vitesse de baisse, truite fario juvénile [cm/min]"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "1.5 to 3"
+msgstr "1.5 à 3"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "3 to 4.5"
+msgstr "3 à 4.5"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "4.5 to 6"
+msgstr "4.5 à 6"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The grades apply to daylight. At night and on gravel bars with hollows, more fish strand. In experiments with larvae of brown trout, only rates below 0.1 cm/min reduced the stranding substantially (Tonolla 2023). Let the unsteady simulation write a result every minute or two (``hydrodynamics.graphic_printout_period``, counted in time steps), because the falling rate of a place cannot be more precise than the time between two results."
+msgstr "Les notes valent à la lumière du jour. La nuit et sur les bancs de gravier avec des cuvettes, plus de poissons s'échouent. Dans des expériences avec des larves de truite fario, seules des vitesses inférieures à 0,1 cm/min ont nettement réduit l'échouage (Tonolla 2023). Faites écrire à la simulation en régime transitoire un résultat toutes les une à deux minutes (``hydrodynamics.graphic_printout_period``, compté en pas de temps), car la vitesse de baisse d'un endroit ne peut pas être plus précise que le temps entre deux résultats."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Passage"
+msgstr "Franchissement"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "To swim upstream, a fish needs water that is deep enough, and it has to hold a speed that is higher than the velocity of the water. It can hold a high speed for seconds and a low speed for hours. Katopodis and Gervais (2016) evaluated the swimming tests of 132 species and give the relation for groups of similar swimmers. For a fish with the length :math:`l`, the speed :math:`U` that it holds for the time :math:`t` is"
+msgstr "Pour remonter une rivière, un poisson a besoin d'eau assez profonde, et il doit tenir une vitesse supérieure à celle de l'eau. Il tient une vitesse élevée quelques secondes et une vitesse faible pendant des heures. Katopodis et Gervais (2016) ont évalué les essais de nage de 132 espèces et donnent la relation pour des groupes de nageurs semblables. Pour un poisson de longueur :math:`l`, la vitesse :math:`U` qu'il tient pendant le temps :math:`t` est"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "For the group of trout, grayling, barbel, nase, chub and bream, :math:`b` is -0.25, and :math:`k` is 4.0 for the average fish, 2.7 for the speed that 75 % of the fish reach, and 2.1 for the speed that 95 % reach. Of trout with a length of 25 cm, 75 % swim 5.5 m against a velocity of 1 m/s before they are exhausted, and 95 % swim 1.9 m."
+msgstr "Pour le groupe de la truite, de l'ombre, du barbeau, du hotu, du chevesne et de la brème, :math:`b` vaut -0,25, et :math:`k` vaut 4,0 pour le poisson moyen, 2,7 pour la vitesse qu'atteignent 75 % des poissons et 2,1 pour celle qu'atteignent 95 % d'entre eux. Parmi les truites de 25 cm, 75 % nagent 5,5 m contre une vitesse de 1 m/s avant d'être épuisées, et 95 % nagent 1,9 m."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "aXqua moves the fish along the edges of the mesh, where the water is deep enough. Each stretch takes a share of its strength: the time it needs for the stretch, divided by the time it could hold this speed. The fish swims at the speed that brings it farthest, but not faster than the speed it holds for 3 seconds, the shortest time in the tests. Drifting with the flow costs nothing. In slow water it recovers, and the next stretch starts with full strength. The route that aXqua reports is the one whose hardest stretch takes the least strength. **Below 100 %, the fish gets through.**"
+msgstr "aXqua déplace le poisson le long des arêtes du maillage, là où l'eau est assez profonde. Chaque étape prend une part de ses forces : le temps nécessaire pour l'étape, divisé par le temps pendant lequel il pourrait tenir cette vitesse. Le poisson nage à la vitesse qui le mène le plus loin, mais pas plus vite que celle qu'il tient pendant 3 secondes, le temps le plus court des essais. Se laisser porter par le courant ne coûte rien. Dans l'eau lente il récupère, et l'étape suivante commence avec toutes ses forces. Le trajet qu'indique aXqua est celui dont l'étape la plus dure prend le moins de forces. **En dessous de 100 %, le poisson passe.**"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The evaluation is made twice:"
+msgstr "L'évaluation se fait deux fois :"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**mean flow:** the fish swims in the velocity averaged over the depth. This is on the safe side."
+msgstr "**mean flow :** le poisson nage dans la vitesse moyenne sur la verticale. C'est du côté de la sécurité."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**near the bed:** the fish keeps to the bed, where the water is slower. The velocity at half the body height above the bed follows from the logarithmic velocity profile and the roughness of the bed, in a calibrated case the calibrated one. This needs a friction law with a roughness height (Nikuradse, Strickler or Manning)."
+msgstr "**near the bed :** le poisson reste près du lit, où l'eau est plus lente. La vitesse à mi-hauteur du corps au-dessus du lit découle du profil logarithmique des vitesses et de la rugosité du lit, celle du calage dans un cas calé. Il faut pour cela une loi de frottement avec une hauteur de rugosité (Nikuradse, Strickler ou Manning)."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "If a place is passable near the bed only, the passage depends on a rough bed without gaps and on a fish that uses it."
+msgstr "Si un endroit n'est franchissable que près du lit, le passage dépend d'un lit rugueux sans lacunes et d'un poisson qui l'utilise."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The tab Passage with the entries for a brown trout and the way upstream at five discharges"
+msgstr "L'onglet Passage avec les entrées pour une truite fario et le chemin vers l'amont à cinq débits"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The tab *Passage* for a brown trout of 30 cm. (1) The fish, and the share of the fish that have to pass. (2) The fish region whose limits are compared. (3) A layer with start and target, empty for the whole reach. (4) The results to evaluate. (5) The answer for every discharge, with the reason where the fish does not get through."
+msgstr "L'onglet *Passage* pour une truite fario de 30 cm. (1) Le poisson, et la part des poissons qui doivent passer. (2) La zone piscicole dont les limites sont comparées. (3) Une couche avec le départ et le but, vide pour tout le tronçon. (4) Les résultats à évaluer. (5) La réponse pour chaque débit, avec la raison quand le poisson ne passe pas."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**The entries.** *Fish* and *Body length* decide about the strength and the depth. Take the weakest swimmer that has to pass. Without an entry of your own, the fish needs 2.5 times its body height and at least 0.20 m of water, the rule of the Austrian guideline for fishways (BMLRT 2021). The routes lead from the outflow to the inflow of the model, and of several inflows to the one with the largest discharge. They begin and end 15 to 30 mesh nodes inside of the model, because the velocities near a boundary are those of its condition, so the ends of the reach are not judged. The answer says how many meters that are. For a single structure, draw one line below and one line above it (button *Draw* beside *Start and target*) and give them the roles *start* and *target*."
+msgstr "**Les entrées.** *Fish* et *Body length* décident des forces et de la profondeur. Prenez le nageur le plus faible qui doit passer. Sans entrée de votre part, le poisson a besoin de 2,5 fois la hauteur de son corps et d'au moins 0,20 m d'eau, la règle du guide autrichien pour les passes à poissons (BMLRT 2021). Les trajets mènent de la sortie à l'entrée du modèle et, s'il y a plusieurs entrées, à celle dont le débit est le plus grand. Ils commencent et finissent de 15 à 30 nœuds à l'intérieur du modèle, car les vitesses près d'une frontière sont celles de sa condition : les extrémités du tronçon ne sont donc pas jugées. La réponse dit combien de mètres cela fait. Pour un seul ouvrage, dessinez une ligne en aval et une en amont (bouton *Draw* à côté de *Start and target*) et donnez-leur les rôles *start* et *target*."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**Limits of the fish region.** German practice gives a minimum depth and a maximum velocity that depends on the length of the passage. With a fish region, aXqua says whether some way in the mean flow keeps these values, and if not, why. The length is that of the part that is faster than the limit for long passages, with a velocity that changes linearly between two nodes of the mesh. aXqua tries every way, so a fast channel beside a suitable one does no harm:"
+msgstr "**Limites de la zone piscicole.** La pratique allemande donne une profondeur minimale et une vitesse maximale qui dépend de la longueur du passage. Avec une zone piscicole, aXqua dit si un chemin quelconque dans l'écoulement moyen respecte ces valeurs, et sinon pourquoi. La longueur est celle de la partie plus rapide que la limite des longs passages, avec une vitesse qui varie linéairement entre deux nœuds du maillage. aXqua essaie tous les chemins : un chenal rapide à côté d'un chenal approprié ne gêne donc pas :"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Limits for passages with a fixed bed (LfULG 2014, after DWA-M 509)"
+msgstr "Limites pour les passages à lit fixe (LfULG 2014, d'après DWA-M 509)"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Fish region"
+msgstr "Zone piscicole"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Minimum depth [m]"
+msgstr "Profondeur minimale [m]"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Velocity [m/s], shorter than 5 m"
+msgstr "Vitesse [m/s], moins de 5 m"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "5 to 10 m"
+msgstr "de 5 à 10 m"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "longer than 10 m"
+msgstr "plus de 10 m"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "upper trout region"
+msgstr "zone à truite supérieure"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "lower trout region"
+msgstr "zone à truite inférieure"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "grayling region"
+msgstr "zone à ombre"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "barbel region"
+msgstr "zone à barbeau"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**A weir, a ramp or a fishway.** Where the flow at a structure is three-dimensional, evaluate the result of the OpenFOAM model (entry *Result*). aXqua reads its view from above, with velocities averaged over the depth. Fast layers near the surface and the turbulence in the pools are not part of the evaluation. Compare the power density of the pools with the guideline separately."
+msgstr "**Un seuil, une rampe ou une passe à poissons.** Là où l'écoulement à un ouvrage est tridimensionnel, évaluez le résultat du modèle OpenFOAM (entrée *Result*). aXqua lit sa vue de dessus, avec des vitesses moyennes sur la verticale. Les couches rapides près de la surface et la turbulence dans les bassins ne font pas partie de l'évaluation. Comparez séparément la puissance dissipée volumique des bassins avec les recommandations."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**What to keep in mind.** The swimming tests ended after 30 minutes, so how a fish recovers is an assumption of aXqua: it recovers where the water is slower than half the speed that it holds for 30 minutes. In a natural river, stones that the mesh does not resolve offer more resting places, so a natural riffle can be passable although the evaluation says no. Use the result to find the hardest place and to compare discharges or variants, not as proof that a place is impassable. In still water, below 0.3 m/s, many fish lose the direction of the flow."
+msgstr "**À garder à l'esprit.** Les essais de nage s'arrêtaient après 30 minutes. La façon dont un poisson récupère est donc une hypothèse d'aXqua : il récupère là où l'eau est plus lente que la moitié de la vitesse qu'il tient pendant 30 minutes. Dans une rivière naturelle, des pierres que le maillage ne représente pas offrent d'autres places de repos. Un radier naturel peut donc être franchissable alors que l'évaluation dit non. Utilisez le résultat pour trouver l'endroit le plus dur et pour comparer des débits ou des variantes, pas comme preuve qu'un endroit est infranchissable. Dans l'eau calme, en dessous de 0,3 m/s, beaucoup de poissons perdent la direction du courant."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Restoration measures"
+msgstr "Mesures de restauration"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "A gravel bank, a side channel or a removed embankment changes the bed, and with it the depths and velocities at every discharge. aXqua changes the terrain model and simulates the new river:"
+msgstr "Un banc de gravier, un chenal secondaire ou une digue supprimée change le lit, et avec lui les hauteurs d'eau et les vitesses à chaque débit. aXqua modifie le modèle de terrain et simule la nouvelle rivière :"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**Draw the measures.** Each is a polygon with *Change (m)*, positive to raise the bed and negative to lower it, or with *Level (m)*, the elevation of the new bed. Around the polygon, the terrain runs out at the slope *Slope 1:n*, 1:3 if you enter none. Overlapping measures are applied in the order of the layer. *Grain size (mm)* is for gravel that is added."
+msgstr "**Dessinez les mesures.** Chacune est un polygone avec *Change (m)*, positif pour relever le lit et négatif pour l'abaisser, ou avec *Level (m)*, la cote du nouveau lit. Autour du polygone, le terrain se raccorde avec la pente *Slope 1:n*, 1:3 si vous n'en entrez pas. Les mesures qui se recouvrent sont appliquées dans l'ordre de la couche. *Grain size (mm)* sert au gravier ajouté."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**Write the new case.** *New case with the measures* writes the changed terrain, a case file with the settings, the calibrated roughness and the calibrated outflow level of the original, and the volumes of fill and excavation. The original case stays as it is. The measurements do not belong to the changed river, so the new case has none. If the measure changes the roughness, for example by vegetation, change the roughness zones of the new case."
+msgstr "**Écrivez le nouveau cas.** *New case with the measures* écrit le terrain modifié, un fichier de cas avec les paramètres, la rugosité calée et le niveau de sortie calé du cas d'origine, ainsi que les volumes de remblai et de déblai. Le cas d'origine reste tel quel. Les données mesurées n'appartiennent pas à la rivière modifiée, le nouveau cas n'en a donc pas. Si la mesure change la rugosité, par exemple par la végétation, changez les zones de rugosité du nouveau cas."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**Build and simulate** the new case, with the same discharges as the original. Look at the mesh: a side channel needs at least three to five cells across its width."
+msgstr "**Construisez et simulez** le nouveau cas, avec les mêmes débits que celui d'origine. Regardez le maillage : un chenal secondaire demande au moins trois à cinq mailles sur sa largeur."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "**Compare.** The comparison shows the suitable area before and after at every discharge and the pools that are cut off. A measure can improve the habitat at low flow and create a trap when the water falls."
+msgstr "**Comparez.** La comparaison montre la surface appropriée avant et après à chaque débit, et les flaques isolées. Une mesure peut améliorer l'habitat à l'étiage et créer un piège quand l'eau baisse."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The tab Restoration with the comparison of the habitat before and after a side channel was connected"
+msgstr "L'onglet Restoration avec la comparaison de l'habitat avant et après le raccordement d'un chenal secondaire"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The tab *Restoration* of the case with an invented side channel. (1) The layer with the measures. (2) The button that writes the new case, which is active in the original case only. (3) The button that compares the new case with the river before. (4) The result."
+msgstr "L'onglet *Restoration* du cas avec un chenal secondaire inventé. (1) La couche avec les mesures. (2) Le bouton qui écrit le nouveau cas, actif seulement dans le cas d'origine. (3) Le bouton qui compare le nouveau cas avec la rivière d'avant. (4) Le résultat."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "For added gravel, the comparison names the simulated discharge at which it begins to move: where the bed shear stress exceeds the critical value :math:`\\tau_c = 0.047\\,(\\rho_s - \\rho)\\,g\\,d` on more than 10 % of its area. Include a flood in the discharges to use this. Gravel that moves is not a failure, because rivers move their gravel, but it has to be added again."
+msgstr "Pour le gravier ajouté, la comparaison indique le débit simulé à partir duquel il se met en mouvement : là où la contrainte de cisaillement au fond dépasse la valeur critique :math:`\\tau_c = 0.047\\,(\\rho_s - \\rho)\\,g\\,d` sur plus de 10 % de sa surface. Incluez pour cela une crue dans les débits. Du gravier qui bouge n'est pas un échec, car les rivières déplacent leur gravier, mais il faut en rajouter."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Files"
+msgstr "Fichiers"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The evaluations write to ``postprocessing/ecohydraulics`` of the case. *Add to the map* loads the map layers in QGIS."
+msgstr "Les évaluations écrivent dans le dossier ``postprocessing/ecohydraulics`` du cas. *Add to the map* charge les couches dans QGIS."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "File"
+msgstr "Fichier"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Content"
+msgstr "Contenu"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The simulated discharges with their result files, and whether they became steady"
+msgstr "Les débits simulés avec leurs fichiers de résultats, et s'ils ont atteint le régime permanent"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Wetted, usable and suitable area of every lifestage at every discharge"
+msgstr "Surface mouillée, utile et appropriée de chaque stade de vie à chaque débit"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Map of the suitability, one layer group per discharge"
+msgstr "Carte de l'aptitude, un groupe de couches par débit"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Comparison of two flow regimes, and the habitat of a season"
+msgstr "Comparaison de deux régimes hydrologiques, et habitat d'une saison"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The places that are cut off with their area, their depth, the discharge, and whether shallow or fast water cuts them off"
+msgstr "Les endroits isolés avec leur surface, leur profondeur et le débit, et si c'est l'eau peu profonde ou l'eau rapide qui les isole"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Maps of the highest discharge at which a place is cut off, of the falling rate, and of the way to the water"
+msgstr "Cartes du plus grand débit auquel un endroit est isolé, de la vitesse de baisse et du chemin jusqu'à l'eau"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Share that falls dry, falling rate and way to the water with their grades"
+msgstr "Part qui s'assèche, vitesse de baisse et chemin jusqu'à l'eau avec leurs notes"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "The routes, and the stretches that take more than 10 % of the strength with length, velocity and depth"
+msgstr "Les trajets, et les étapes qui prennent plus de 10 % des forces, avec longueur, vitesse et profondeur"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "Habitat before and after the measures (in the folder of the variant)"
+msgstr "Habitat avant et après les mesures (dans le dossier de la variante)"
+
+msgid "References"
+msgstr "Références"
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "BMLRT (2021). *Leitfaden zum Bau von Fischaufstiegshilfen 2021*. Bundesministerium für Landwirtschaft, Regionen und Tourismus, Vienna."
+msgstr "BMLRT (2021). *Leitfaden zum Bau von Fischaufstiegshilfen 2021*. Bundesministerium für Landwirtschaft, Regionen und Tourismus, Vienne."
+
+# translated by Claude Code on 2026-12-26, not yet read by a person
+msgid "LfULG (2014). *Richtwerte zur Gewährleistung eines ichthyologisch wirksamen Wanderkorridores innerhalb befestigter und strukturloser Sohlabschnitte*. Sächsisches Landesamt für Umwelt, Landwirtschaft und Geologie, Referat Fischerei."
+msgstr "LfULG (2014). *Richtwerte zur Gewährleistung eines ichthyologisch wirksamen Wanderkorridores innerhalb befestigter und strukturloser Sohlabschnitte*. Sächsisches Landesamt für Umwelt, Landwirtschaft und Geologie, Referat Fischerei."

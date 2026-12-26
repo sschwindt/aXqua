@@ -35,9 +35,9 @@ msgstr "Génération de cartes QGIS"
 msgid "**Load results.** In the job list below the tabs, select a completed job and click *Load results*. The result layers are added to the QGIS project in a group that is named after the job. aXqua does not copy any files. The layers refer to the result files at their location in ``axqua-case/``. The map shows the last time step of the result, which for a steady simulation is the steady state. The *Temporal Controller* panel of QGIS selects another time step, for example of a simulation with a varying discharge."
 msgstr "**Résultats de la charge.** Dans la liste tâche ci-dessous les onglets, sélectionnez une tâche complétée et cliquez sur *Load results*. Le résultat Coups sont ajoutés au projet QGIS dans un groupe nommé d'après la tâche. aXqua ne copie aucun fichier. Les couches renvoient aux fichiers de résultats à leur emplacement à ``axqua-case/``. La carte montre le dernier pas de temps du résultat, qui pour une simulation en régime permanent est le régime permanent. Le panneau *Temporal Controller* de QGIS sélectionne un autre pas de temps, par exemple une simulation avec un débit variable."
 
-# machine translation: argos b57a9f7a2bf7
+# machine translation: argos b20b86ff1584
 msgid "**Results of the case.** The box *Results of the case* lists the TELEMAC results in the folder of the active case, also when no job produced them, as for a case imported from a TELEMAC steering file (:ref:`importing a TELEMAC case <help-import-case>`). Select a result and click *Load the selected result*: the layers of water depth and velocity are added as *Load results* adds them, in a group named after the case. *Refresh* reads the folder again, for example after a run with TELEMAC outside aXqua."
-msgstr "**Résultats de la cas.** La boîte *Results of the case* liste les résultats de TELEMAC dans le dossier de l'actif cas, aussi quand no tâche les a produits, comme pour un cas importé d'un TELEMAC fichier de paramètres (:ref:`Importation d'un TELEMAC cas <help-import-case>`). Sélectionnez un résultat et cliquez sur *Load the selected result*: le couches de hauteur d'eau et la vitesse sont ajoutés comme *Load results* les ajoute, dans un groupe nommé d'après le cas. *Refresh* lit à nouveau dossier, par exemple après une course avec TELEMAC à l'extérieur aXqua."
+msgstr "**Résultats de la cas.** La boîte *Results of the case* liste les résultats de TELEMAC dans le dossier de l'actif cas, aussi quand no tâche les a produits, comme pour un cas importé d'un TELEMAC fichier de paramètres (:ref:`Importation d'un TELEMAC cas <help-import-case>`). Sélectionnez un résultat et cliquez sur *Load the selected result*: le couches de hauteur d'eau et la vitesse sont ajoutés comme *Load results* les ajoute, dans un groupe nommé d'après le cas. *Refresh* lit à nouveau dossier, par exemple après une simulation avec TELEMAC à l'extérieur aXqua."
 
 # machine translation: argos b7e6b83a4b94
 msgid "The sub-tab QGIS of the tab Postprocessing"
@@ -67,7 +67,7 @@ msgstr "**Styles de carte prédéfinis.** L'onglet *Postprocessing*, sous-tab *Q
 msgid "Map style"
 msgstr "Style de carte"
 
-# machine translation: argos 494ee59b268b
+# translated by Claude Code on 2026-12-26, not yet read by a person
 msgid "Content"
 msgstr "Contenu"
 
@@ -131,9 +131,9 @@ msgstr "**Movies.** Pour une simulation avec un débit variable, *aXqua > Export
 msgid "**Export.** The result layers are ordinary QGIS layers. They are exported to other formats with the export functions of QGIS, for example to a raster of water depths."
 msgstr "**Exportation** Les couches de résultat sont des couches QGIS ordinaires. Ils sont exportés vers d'autres formats avec les fonctions d'exportation de QGIS, par exemple vers un raster de hauteurs d'eau."
 
-# machine translation: argos a2e99968c643
+# machine translation: argos 2d494201d75f
 msgid "**Tables.** The evaluations of a run, such as the discharges at the boundaries and the wetted area, are stored as CSV files next to the results (:ref:`hydraulics-dry-runs`). With ``geodata.control_sections``, aXqua additionally computes the discharge through each cross section of that layer from the result. The cross sections can be moved in QGIS and evaluated again without repeating the simulation."
-msgstr "**Tableaux.** Les évaluations d'une course, comme les débits aux frontières et la zone mouillée, sont stockées en fichiers CSV à côté des résultats (:ref:`hydraulics-dry-runs`). Avec ``geodata.control_sections``, aXqua calcule en outre le débit à travers chaque profil en travers de cette couche à partir du résultat. Les profils en travers peuvent être déplacés dans QGIS et évalués à nouveau sans répéter la simulation."
+msgstr "**Tableaux.** Les évaluations d'une simulation, comme les débits aux frontières et la surface mouillée, sont stockées en fichiers CSV à côté des résultats (:ref:`hydraulics-dry-runs`). Avec ``geodata.control_sections``, aXqua calcule en outre le débit à travers chaque profil en travers de cette couche à partir du résultat. Les profils en travers peuvent être déplacés dans QGIS et évalués à nouveau sans répéter la simulation."
 
 # machine translation: argos 95c1044d91d6
 msgid "ParaView"
@@ -143,7 +143,7 @@ msgstr "ParaView"
 msgid "ParaView is suited for the interactive inspection of results in three dimensions. It opens an OpenFOAM model directly and a TELEMAC result after an export."
 msgstr "ParaView convient pour l'inspection interactive des résultats en trois dimensions. Il ouvre un modèle OpenFOAM directement et un résultat TELEMAC après une exportation."
 
-# machine translation: argos b97ec96347d5
+# machine translation: argos e4354d939daa
 msgid "**Export of TELEMAC results.** ParaView and VisIt do not read the result format of TELEMAC (SELAFIN). aXqua therefore converts a result once into the VTK format, which both programs read. On the tab *Postprocessing > ParaView*, the table lists the TELEMAC results of the selected case with their number of time steps. Select one or several results, choose between all time steps and the last time step only, and click *Export*. Without a selection, all results are exported. The conversion of one time step takes about one second for a mesh of 230,000 nodes. The same export serves ParaView and VisIt, and is repeated after a simulation was run again: the column *Exported* states whether the exported files are older than the result."
 msgstr "**Exportation des résultats de TELEMAC.** ParaView et VisIl ne lit pas le format de résultat de TELEMAC (SELAFIN). aXqua convertit donc un résultat une fois dans le format VTK, que les deux programmes lisent. Sur l'onglet *Postprocessing > ParaView*, la table liste les résultats TELEMAC du cas sélectionnée avec leur numéro de pas de temps. Sélectionnez un ou plusieurs résultats, choisissez entre tous les pas de temps et le dernier pas de temps seulement, et cliquez sur *Export*. Sans sélection, tous les résultats sont exportés. La conversion d'un pas de temps prend environ une seconde pour un maillage de 230 000 nœuds. La même exportation sert ParaView et VisIt, et est répétée après qu'une simulation a été exécutée à nouveau : la colonne *Exported* indique si les fichiers exportés sont plus anciens que le résultat."
 
@@ -187,7 +187,7 @@ msgstr "**Ouvrir un résultat TELEMAC.** Cliquez sur *Open in ParaView*, ou comm
 msgid "Select the field to display in the toolbar, for example ``WATER DEPTH``. The time step is selected with the animation controls."
 msgstr "Sélectionnez le champ à afficher dans la barre d'outils, par exemple ``WATER DEPTH``. Le pas de temps est sélectionné avec les commandes d'animation."
 
-# machine translation: argos 2142b42dbf8e
+# machine translation: argos ded156f300fa
 msgid "To display the water only, apply the filter *Threshold* to ``WATER DEPTH`` with a lower limit of 0.01 m. This is the minimum water depth that aXqua uses in its own evaluations (:ref:`hydraulics-dry-runs`)."
 msgstr "Pour afficher l'eau seulement, appliquer le filtre *Threshold* à ``WATER DEPTH`` avec une limite inférieure de 0,01 m. Il s'agit de la hauteur d'eau minimale utilisée par aXqua dans ses propres évaluations (:ref:`hydraulics-dry-runs`)."
 
@@ -195,13 +195,13 @@ msgstr "Pour afficher l'eau seulement, appliquer le filtre *Threshold* à ``WATE
 msgid "To display the relief of a 2D result, apply the filter *Warp By Scalar* with ``BOTTOM`` for the terrain or with ``FREE SURFACE`` for the water surface. The mesh is flat by default for a reason: an area or a volume that the filter *Integrate Variables* computes over the flat mesh is the area or the volume of the model, whereas the same integral over a mesh on the sloping bed is larger."
 msgstr "Pour afficher le relief d'un résultat 2D, appliquez le filtre *Warp By Scalar* avec ``BOTTOM`` pour le terrain ou ``FREE SURFACE`` pour la surface libre. Le maillage est plat par défaut pour une raison : une zone ou un volume que le filtre *Integrate Variables* calcule sur le plan maillage est la zone ou le volume du modèle, alors que la même intégrale sur un maillage sur le lit en pente est plus grande."
 
-# machine translation: argos 3e35e3fff57c
+# machine translation: argos db41c55240d1
 msgid "For streamlines, apply the filter *Stream Tracer* with the vector ``VELOCITY`` and a line across the channel as seed."
-msgstr "Pour simplifier, appliquer le filtre *Stream Tracer* avec le vecteur ``VELOCITY`` et une ligne à travers le chenal comme graine."
+msgstr "Pour simplifier, appliquer le filtre *Stream Tracer* avec le vecteur ``VELOCITY`` et une ligne à travers le chenal comme point de départ."
 
-# machine translation: argos 138794e09d0c
+# machine translation: argos 1e127f223ac8
 msgid "**Open an OpenFOAM model.** An OpenFOAM model of aXqua needs no export. The box *OpenFOAM cases of the selected case* on the sub-tabs *ParaView* and *VisIt* lists the OpenFOAM models of the active case (the free-surface model and the fine sediment model), and *Open the OpenFOAM case in ParaView* (or *in VisIt*) starts the program with it. What an OpenFOAM model offers is set in the case settings, page *Post-processing*, with ``postproc.openfoam_outputs``: ``paraview`` (the file ``case.foam``), ``visit`` (the file ``system/controlDict``, through which VisIt opens an OpenFOAM case), and ``vtk``, a conversion with ``foamToVTK`` after every run, which can double the size of a case. ParaView and VisIt are offered by default. In ParaView, the model can also be opened with *File > Open* and the file ``case.foam`` in the folder ``axqua-case/openfoam/``. The mesh regions and the result fields can then be selected in the properties panel. To display the water only, apply the filter *Threshold* or *Clip* to the field ``alpha.water``, which is 1 in water and 0 in air."
-msgstr "**Ouvrir un modèle OpenFOAM.** Un modèle OpenFOAM d'aXqua n'a pas besoin d'exportation. La boîte *OpenFOAM cases of the selected case* sur les sous-tabs *ParaView* et *VisIt* liste les modèles OpenFOAM du cas actif (le modèle surface libre et le modèle sédiments fins), et *Open the OpenFOAM case in ParaView* (ou *in VisIt*) commence le programme avec elle. Ce qu'offre un modèle OpenFOAM est défini dans les paramètres cas, page *Post-processing*, avec ``postproc.openfoam_outputs``: ``paraview`` (le fichier ``case.foam``), ``visit`` (le fichier ``system/controlDict``, à travers lequel VisIt ouvre un cas OpenFOAM), et ``vtk``, une conversion avec ``foamToVTK`` après chaque course, qui peut doubler la taille d'un cas. ParaView et VisIt sont offerts par défaut. Dans ParaView, le modèle peut également être ouvert avec *File > Open* et le fichier ``case.foam`` dans le dossier ``axqua-case/openfoam/``. Les régions de maillage et les champs de résultat peuvent ensuite être sélectionnés dans le panneau de propriétés. Pour afficher l'eau uniquement, appliquez le filtre *Threshold* ou *Clip* au champ ``alpha.water``, qui est 1 dans l'eau et 0 dans l'air."
+msgstr "**Ouvrir un modèle OpenFOAM.** Un modèle OpenFOAM d'aXqua n'a pas besoin d'exportation. La boîte *OpenFOAM cases of the selected case* sur les sous-tabs *ParaView* et *VisIt* liste les modèles OpenFOAM du cas actif (le modèle surface libre et le modèle sédiments fins), et *Open the OpenFOAM case in ParaView* (ou *in VisIt*) commence le programme avec elle. Ce qu'offre un modèle OpenFOAM est défini dans les paramètres cas, page *Post-processing*, avec ``postproc.openfoam_outputs``: ``paraview`` (le fichier ``case.foam``), ``visit`` (le fichier ``system/controlDict``, à travers lequel VisIt ouvre un cas OpenFOAM), et ``vtk``, une conversion avec ``foamToVTK`` après chaque simulation, qui peut doubler la taille d'un cas. ParaView et VisIt sont offerts par défaut. Dans ParaView, le modèle peut également être ouvert avec *File > Open* et le fichier ``case.foam`` dans le dossier ``axqua-case/openfoam/``. Les régions de maillage et les champs de résultat peuvent ensuite être sélectionnés dans le panneau de propriétés. Pour afficher l'eau uniquement, appliquez le filtre *Threshold* ou *Clip* au champ ``alpha.water``, qui est 1 dans l'eau et 0 dans l'air."
 
 # machine translation: argos 93cb9e215dc7
 msgid "VisIt"

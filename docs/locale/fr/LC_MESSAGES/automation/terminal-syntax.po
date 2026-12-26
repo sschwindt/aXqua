@@ -19,9 +19,9 @@ msgstr "Syntaxe Terminal"
 msgid "The QGIS plugin and the terminal use the same program. A simulation that is started from a terminal therefore produces the same files as one that is started from the plugin, and both appear in the job list of the other."
 msgstr "L'extension QGIS et le terminal utilisent le même programme. Une simulation qui est lancée à partir d'un terminal produit donc les mêmes fichiers que l'un qui est lancé à partir de l'extension, et les deux apparaissent dans la liste tâche de l'autre."
 
-# machine translation: argos ce374c0dc6c1
+# machine translation: argos dd3a96e96e71
 msgid "A terminal shows neither the input layers nor the results. Open the geodata in QGIS before the first run to verify that the layers fit together (:ref:`case-geodata`), and inspect the results of each step on a map before the next step is started. A model can run without any error message and still be wrong, for example because an inflow line lies at the wrong place."
-msgstr "A terminal ne montre ni les couches d'entrée ni les résultats. Ouvrez les géodonnées de QGIS avant la première course pour vérifier que les couches s'alignent ensemble (:ref:`case-geodata`), et vérifiez les résultats de chaque étape sur une carte avant de commencer la prochaine étape. Un modèle peut fonctionner sans message d'erreur et se tromper encore, par exemple parce qu'une ligne d'entrée se trouve au mauvais endroit."
+msgstr "A terminal ne montre ni les couches d'entrée ni les résultats. Ouvrez les géodonnées de QGIS avant la première simulation pour vérifier que les couches s'alignent ensemble (:ref:`case-geodata`), et vérifiez les résultats de chaque étape sur une carte avant de commencer la prochaine étape. Un modèle peut fonctionner sans message d'erreur et se tromper encore, par exemple parce qu'une ligne d'entrée se trouve au mauvais endroit."
 
 # machine translation: argos 39ddb30dd87b
 msgid "Open a terminal"
@@ -87,7 +87,7 @@ msgstr "Afficher ce que l'installation ferait, quels paquets système manquent, 
 msgid "Start the installation as a process of its own and enter the result in the profile. Add ``--foreground`` to follow the installation in the terminal. ``--folder`` selects the installation folder. For ``openfoam`` and ``postprocessors``, ``--no-visit`` leaves VisIt out. For ``openfoam``, ``--openfoam-version v2606`` selects the release of OpenFOAM (v2406 by default, :ref:`engines-openfoam-releases`). ``--reinstall replace`` removes an earlier installation in the folder first; with ``--replaces <folder>`` it removes the earlier installation in that folder instead, for example an OpenFOAM of another release."
 msgstr "Commencez l'installation comme un processus propre et entrez le résultat dans le profil. Ajouter ``--foreground`` pour suivre l'installation dans le dossier terminal. ``--folder`` sélectionne l'installation. Pour ``openfoam`` et ``postprocessors``, ``--no-visit`` quitte VisIt. Pour ``openfoam``, ``--openfoam-version v2606`` sélectionne la sortie d'OpenFOAM (v2406 par défaut, :ref:`engines-openfoam-releases`). ``--reinstall replace`` supprime une installation antérieure dans le dossier d'abord ; avec ``--replaces <folder>`` il supprime l'installation antérieure dans ce dossier plutôt, par exemple un OpenFOAM d'une autre version."
 
-# machine translation: argos 122da5262d47
+# machine translation: argos a68ee2f67f92
 msgid "Show the state of the installation and the last lines of its log."
 msgstr "Affiche l'état de l'installation et les dernières lignes de son journal."
 
@@ -107,7 +107,7 @@ msgstr "Préparation et vérification d'un cas :"
 msgid "Report everything in the case file that is not in order: missing files, unknown or impossible settings, and settings that are still empty. The command lists all problems at once."
 msgstr "Signalez tout dans le fichier de cas qui n'est pas dans l'ordre : les fichiers manquants, les paramètres inconnus ou impossibles, et les paramètres qui sont toujours vides. La commande énumère tous les problèmes à la fois."
 
-# machine translation: argos c5506bfbce81
+# machine translation: argos e13ec915ea53
 msgid "Check the case file, the input files and the simulation software, and stop at the first problem."
 msgstr "Vérifiez le fichier de cas, les fichiers d'entrée et le logiciel de simulation, et arrêtez au premier problème."
 
@@ -123,11 +123,11 @@ msgstr "Énumérez l'exemple cas avec sa taille (:ref:`Exemple cas <help-example
 msgid "Download the example case ``<name>`` into ``<folder>``: the case file, the input data and a guide. The name may be left out while there is only one example."
 msgstr "Téléchargez l'exemple cas ``<name>`` vers ``<folder>``: le fichier de cas, les données d'entrée et un guide. Le nom peut être omis alors qu'il n'y a qu'un seul exemple."
 
-# machine translation: argos 29b8102d11f2
+# machine translation: argos 25b6378d2361
 msgid "Run the preprocessing and write the TELEMAC model."
 msgstr "Exécutez le prétraitement et écrivez le modèle TELEMAC."
 
-# machine translation: argos a9963ccf642a
+# machine translation: argos 12bddb1876c5
 msgid "Run the preprocessing and start TELEMAC once, to verify that it accepts the model."
 msgstr "Lancez le prétraitement et lancez TELEMAC une fois, pour vérifier qu'il accepte le modèle."
 
@@ -135,7 +135,7 @@ msgstr "Lancez le prétraitement et lancez TELEMAC une fois, pour vérifier qu'i
 msgid "Convert CAD files into the terrain and the layers of a case."
 msgstr "Convertissez les fichiers CAO dans le terrain et couches d'un cas."
 
-# machine translation: argos 3e5f6ea67478
+# machine translation: argos 53453011a1da
 msgid "Show which simulations are configured, built and run."
 msgstr "Afficher quelles simulations sont configurées, construites et exécutées."
 
@@ -147,19 +147,23 @@ msgstr "Afficher le nombre de cellules de l'OpenFOAM maillage sans le construire
 msgid "Create the workbook for field measurements."
 msgstr "Créez le cahier pour mesures de terrain."
 
-# machine translation: argos f2fb7cc5b7ab
+# machine translation: argos 4ae30ab88a11
 msgid "Plan a field survey in the flow field of the steady run and write the folder ``survey-plan`` with the layers, maps and factsheets (:ref:`survey planner <help-survey-planner>`). ``--kinds ground,airborne,kayak,boat,temperature,sediment`` selects the kinds of survey, ``--date`` and ``--start`` set the survey day and the start time, and ``--offline`` plans without looking up weather and network coverage. ``axqua survey init`` creates the layer of the access points, ``axqua survey info`` shows the settings and what the plan would use, and ``axqua survey conditions`` shows daylight, weather and network coverage."
-msgstr "Planifiez une enquête sur le terrain dans le champ de flux de la course régulière et écrivez le dossier ``survey-plan`` avec les couches, cartes et fiches d'information (:ref:`planificateur d'enquête <help-survey-planner>`). ``--kinds ground,airborne,kayak,boat,temperature,sediment`` sélectionne les types de sondage, ``--date`` et ``--start`` définir le jour de sondage et l'heure de début, et ``--offline`` plans sans regarder la météo et la couverture du réseau. ``axqua survey init`` crée la couche des points d'accès, ``axqua survey info`` montre les paramètres et ce que le plan utiliserait, et ``axqua survey conditions`` montre le jour, la météo et la couverture réseau."
+msgstr "Planifiez une campagne de mesure sur le terrain dans le champ de flux de la simulation régulière et écrivez le dossier ``survey-plan`` avec les couches, cartes et fiches d'information (:ref:`planificateur de campagnes <help-survey-planner>`). ``--kinds ground,airborne,kayak,boat,temperature,sediment`` sélectionne les types de sondage, ``--date`` et ``--start`` définir le jour de sondage et l'heure de début, et ``--offline`` plans sans regarder la météo et la couverture du réseau. ``axqua survey init`` crée la couche des points d'accès, ``axqua survey info`` montre les paramètres et ce que le plan utiliserait, et ``axqua survey conditions`` montre le jour, la météo et la couverture réseau."
 
-# machine translation: argos 81d2400dc44b
+# machine translation: argos cda9a13c652c
 msgid "Convert the surface velocities of a drone or kayak survey into calibration points at 0.6 of the water depth (:ref:`surface velocity <help-surface-velocity>`). ``--verticals`` names a file with velocity profiles measured in the water, ``--points`` the largest number of points."
 msgstr "Convertissez les vitesses de surface d'un drone ou d'un kayak en points calage à 0,6 de la hauteur d'eau (:ref:`vitesse de surface <help-surface-velocity>`). ``--verticals`` nomme un fichier avec des profils de vitesse mesurés dans l'eau, ``--points`` le plus grand nombre de points."
 
-# machine translation: argos 3cf7dff22274
+# machine translation: argos f95e1056efa6
 msgid "Estimate the bed roughness from a grain size, with an allowance for ripples, dunes or steps (:ref:`roughness estimate <help-roughness-estimate>`). ``--apply`` enters the value for all roughness zones. Without a case file, the command only computes."
 msgstr "Estimer le lit rugosité d'une taille des grains, avec une allocation pour les ondulations, dunes ou pas (:ref:`Rugosité estimée <help-roughness-estimate>`). ``--apply`` entre la valeur de toutes les zones de rugosité. Sans un fichier de cas, la commande ne calcule que."
 
-# machine translation: argos ec898ee0a2db
+# machine translation: argos ae526e370f7e
+msgid "Evaluate the habitat of fish over the simulated discharges (:doc:`../usage/ecohydraulics`). ``axqua eco stranding`` finds pools that are cut off and evaluates an event, ``axqua eco passage`` looks for the way upstream (``--result`` names a single result, for example of OpenFOAM), ``axqua eco event`` writes the hydrograph of a hydropeaking event (``--base``, ``--peak``, ``--rise``, ``--hold``, ``--fall``), ``axqua eco variant`` writes the case of a restored river (``--name``, ``--measures``), and ``axqua eco compare`` compares it with the river before. ``axqua eco layer`` creates an empty layer to draw in, and ``axqua eco info`` lists the lifestages, the fish and the simulated discharges."
+msgstr "Évaluer le habitat du poisson sur les débits simulés (:doc:`../usage/ecohydraulics`). ``axqua eco stranding`` trouve des bassins qui sont coupés et évalue un événement, ``axqua eco passage`` cherche la voie en amont (``--result`` nomme un seul résultat, par exemple d'OpenFOAM), ``axqua eco event`` écrit l'hydrographie d'un événement de fonctionnement par éclusées (``--base``, ``--peak``, ``--rise``, ``--hold``, ``--fall``), ``axqua eco variant`` écrit le cas d'une rivière restaurée (``--name``, ``--measures``), et ``axqua eco compare`` compare avec la rivière avant. ``axqua eco layer`` crée une couche vide à dessiner, et ``axqua eco info`` liste les stades de vie, le poisson et les débits simulés."
+
+# machine translation: argos 7fde676d8ffb
 msgid "Show the steps of the guided workflow of a case, which are done, and which one is next (:ref:`workflow templates <help-workflows>`). ``axqua workflow list`` lists the workflows, ``axqua workflow start <case-file> --workflow river`` chooses one, and ``axqua workflow set <case-file>`` changes the goals and skips steps. ``--data-at-hand yes`` removes the steps that prepare a survey, and ``--no-data yes`` the survey, the calibration and the validation of a structure that is only planned."
 msgstr "Afficher les étapes du workflow guidé d'un cas, qui sont faites, et lequel est le suivant (:ref:`Modèles de flux de travail <help-workflows>`). ``axqua workflow list`` liste les workflows, ``axqua workflow start <case-file> --workflow river`` choisit un, et ``axqua workflow set <case-file>`` change les objectifs et saute les étapes. ``--data-at-hand yes`` supprime les étapes qui préparent un sondage, et ``--no-data yes`` le sondage, le calage et la validation d'une structure qui est seulement prévue."
 
@@ -231,7 +235,7 @@ msgstr "Lire un modèle Blender et écrire ses objets comme la géométrie du ca
 msgid "Name the copy of this documentation built on this computer, which *Help* in the plugin opens, and the published address."
 msgstr "Nommez la copie de cette documentation construite sur cet ordinateur, qui *Help* dans l'extension s'ouvre, et l'adresse publiée."
 
-# machine translation: argos 34bc7ab2faff
+# machine translation: argos ac9ff9cd4016
 msgid "Running simulations as jobs (:doc:`batch-headless`):"
 msgstr "Simulations en mode tâches (:doc:`batch-headless`) :"
 
@@ -239,9 +243,13 @@ msgstr "Simulations en mode tâches (:doc:`batch-headless`) :"
 msgid "Start a simulation as a job and print its ID."
 msgstr "Commencez une simulation en tâche et imprimez son ID."
 
-# machine translation: argos 3a3cbc9c1648
+# machine translation: argos 990e8b3b06b4
+msgid "Simulate the discharges of the block ``ecohydraulics`` until each is steady (:ref:`eco-discharges`). ``--option discharges=[2,5,10]`` names others."
+msgstr "Simuler les débits du bloc ``ecohydraulics`` jusqu'à ce que chacun soit stable (:ref:`eco-discharges`). ``--option discharges=[2,5,10]`` désigne les autres."
+
+# machine translation: argos a249c4919011
 msgid "Run the calibrated model for the validation situation of the case and compare it with the validation data (:ref:`validation run <validation-run>`). ``axqua validation <case-file>`` lists the validation situations, the inflows of the model and the results of earlier validations."
-msgstr "Lancer le modèle étalonné pour la situation de validation du cas et le comparer avec les données de validation (:ref:`exécution de validation <validation-run>`). ``axqua validation <case-file>`` liste les situations de validation, les entrées du modèle et les résultats des validations antérieures."
+msgstr "Lancer le modèle calé pour la situation de validation du cas et le comparer avec les données de validation (:ref:`exécution de validation <validation-run>`). ``axqua validation <case-file>`` liste les situations de validation, les entrées du modèle et les résultats des validations antérieures."
 
 # machine translation: argos 1b9799f83e75
 msgid "List all jobs."
@@ -251,7 +259,7 @@ msgstr "Liste toutes les tâches."
 msgid "Show the state and the progress of a job."
 msgstr "Montrez l'état et le progrès d'une tâche."
 
-# machine translation: argos d19429430742
+# machine translation: argos b994eeb5e951
 msgid "Show the log of a job while it runs."
 msgstr "Afficher le journal d'une tâche pendant son fonctionnement."
 
@@ -315,6 +323,6 @@ msgstr "Annulé par l'utilisateur"
 msgid "Scripts in the case folder"
 msgstr "Scripts dans le dossier cas"
 
-# machine translation: argos c4af731cb445
+# machine translation: argos cbb7312ff6a8
 msgid "The template folder `cases/case-template/ <https://github.com/sschwindt/aXqua/tree/main/cases/case-template>`_ of the repository contains one Python script per working step, for example ``preprocessing.py``, ``initial_run.py`` and ``mesh_convergence_study.py``. They perform the same steps as the commands above and run in the foreground, so that the output of the simulation code appears directly in the terminal. Settings that apply to one step only are listed at the top of each script. The scripts are part of a copy of the repository (:ref:`install-from-source`), not of the installed program."
 msgstr "Le modèle dossier `cases/case-template/ <https://github.com/sschwindt/aXqua/tree/main/cases/case-template>`_ du dépôt contient un script Python par étape de travail, par exemple ``preprocessing.py``, ``initial_run.py`` et ``mesh_convergence_study.py``. Ils effectuent les mêmes étapes que les commandes ci-dessus et courent au premier plan, de sorte que la sortie du code de simulation apparaît directement dans le terminal. Les paramètres qui s'appliquent à une seule étape sont listés en haut de chaque script. Les scripts font partie d'une copie du dépôt (:ref:`install-from-source`), pas du programme installé."
