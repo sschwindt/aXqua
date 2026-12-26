@@ -126,6 +126,14 @@ msgstr "les **frontières liquides**, une ligne où l'eau entre et une où elle 
 msgid "If a flood is among the goals, draw the outline around the floodplain from the beginning. Three more layers improve the model: **mesh zones** for the edge lengths of the triangles, a **channel centerline** along which the triangles are stretched, and **roughness zones**, which become the calibration parameters. Draw one roughness zone for each kind of surface that looks different in the field or in an aerial image, such as the gravel bed, riprap, or vegetated banks. All layers need the coordinate reference system of the project, with meters as the unit. See :ref:`case-geodata`, :ref:`case-boundaries` and :ref:`case-mesh`."
 msgstr "Si une inondation est parmi les objectifs, dessinez le contour autour de lit majeur dès le début. Trois autres couches améliorer le modèle : **zones de maillage** pour les longueurs de bord des triangles, un **chenal axe du chenal** le long de laquelle les triangles sont tendus, et **zones de rugosité**, qui deviennent le paramètres de calage. Dessinez un zone de rugosité pour chaque type de surface qui semble différent dans le champ ou dans une image aérienne, comme le lit de gravier, l'enrochement ou les berges végétalisées. Tous couches ont besoin du système de coordonnées de référence du projet, avec les compteurs comme unité. Voir :ref:`case-geodata`, :ref:`case-boundaries` et :ref:`case-mesh`."
 
+# machine translation: argos b2f3f5adf01e
+msgid "Map of a river reach with the outline of the model, the inflow and outflow lines, the channel centerline and the mesh zones over the terrain"
+msgstr "Carte d'une rivière tronçon avec les contours du modèle, les lignes d'entrée et de sortie, le chenal axe du chenal et les zones de maillage sur le terrain"
+
+# machine translation: argos 568211fbe4d8
+msgid "The layers of the example case ``example-isar``, a reach with two channels, over the relief of its terrain model. (1) The outline of the model. (2) One of the two inflow lines. (3) The outflow line. (4) The channel centerline. (5) A mesh zone of the floodplain (green), with longer edges than the zones of the channel (blue)."
+msgstr "Le couches de l'exemple cas ``example-isar``, un tronçon avec deux chenaux, au-dessus du relief de son modèle de terrain. (1) Le schéma du modèle. (2) Une des deux lignes d'entrée. (3) La ligne de sortie. (4) Le chenal axe du chenal. (5) A zone de maillage du lit majeur (vert), avec des bords plus longs que les zones du chenal (bleu)."
+
 # machine translation: argos c2c21f02cb41
 msgid "Estimate the bed roughness"
 msgstr "Estimer le lit rugosité"
@@ -137,6 +145,14 @@ msgstr "Entrez un représentant **taille des grains en millimètres** dans la fe
 # machine translation: argos ec4cd614545a
 msgid "The survey plan is not sensitive to this estimate: an error of the roughness shifts the water depths of the whole reach by a similar amount, while the pattern of shallow and deep, slow and fast water remains."
 msgstr "Le plan d'arpentage n'est pas sensible à cette estimation : une erreur de la rugosité déplace les hauteurs d'eau de l'ensemble de tronçon d'une quantité similaire, tandis que le schéma d'eau peu profonde et profonde, lente et rapide reste."
+
+# machine translation: argos 58f4596a8287
+msgid "The window Bed roughness with a grain size of 64 mm and the estimated roughness"
+msgstr "La fenêtre Lit rugosité avec une taille des grains de 64 mm et la rugosité estimée"
+
+# machine translation: argos 626b9ca246e4
+msgid "The window *Bed roughness*. (1) The grain size, the only required entry. (2) What the size stands for, and the state of the bed. (3) The estimated roughness and its range for the calibration. (4) The button that enters both for all roughness zones of the case."
+msgstr "La fenêtre *Bed roughness*. (1) La taille des grains, la seule entrée requise. (2) Ce que représente la taille, et l'état du lit. (3) La rugosité estimée et son aire de répartition pour le calage. (4) Le bouton qui entre dans les deux pour toutes les zones de rugosité du cas."
 
 # machine translation: argos 24546251a263
 msgid "Set the baseflow discharge"
@@ -238,6 +254,14 @@ msgstr "Si la rivière est trop profonde ou trop rapide pour être traversée à
 msgid "A drone and a kayak measure the velocity of the water surface, whereas the calibration compares velocities at 0.6 of the water depth above the riverbed. aXqua converts them with a logarithmic velocity profile (:ref:`surface velocity <help-surface-velocity>`). Whether this profile holds in the reach can only be seen in measurements at several depths, so plan a ground-based survey together with the drone or the kayaks: the planner then places at least five verticals with two or more depths in the filmed water."
 msgstr "Un drone et un kayak mesurent la vitesse de la surface libre, tandis que le calage compare les vitesses à 0,6 de la hauteur d'eau au-dessus du lit de la rivière. aXqua les convertit avec un profil de vitesse logarithmique (:ref:`vitesse de surface <help-surface-velocity>`). Que ce profil soit conservé dans le tronçon ne peut être vu que dans des mesures à plusieurs profondeurs, alors planifiez un levé au sol avec le drone ou les kayaks : le planificateur place alors au moins cinq verticales avec deux profondeurs ou plus dans l'eau filmée."
 
+# machine translation: argos 0d4b4136ebf4
+msgid "Survey map with twelve numbered places to measure and the walking route along the river"
+msgstr "Carte d'arpentage avec douze endroits numérotés à mesurer et le parcours le long de la rivière"
+
+# machine translation: argos 77f7028b1aec
+msgid "The map that the planner draws for a ground-based survey of the example case ``example-isar``. The symbol of each place says at how many depths to measure, and the line is the way of the surveyors from the access point and back."
+msgstr "La carte que le planificateur dessine pour une étude au sol de l'exemple cas ``example-isar``. Le symbole de chaque endroit indique à combien de profondeurs mesurer, et la ligne est le chemin des arpenteurs du point d'accès et du dos."
+
 # machine translation: argos ea01a2cf6b8e
 msgid "Run the survey"
 msgstr "Effectuer l'enquête"
@@ -257,6 +281,14 @@ msgstr "Saisissez les mesures"
 # machine translation: argos 141515fe5fb3
 msgid "Select the files with the measured values and the layer with their positions on the page *Calibration and validation* of the case settings, in the table *Measurement files* (:ref:`calibration-ground-truth`). Set *Use for* to *Calibration* for the survey of the discharge to calibrate, and to *Validation* for a survey at another discharge. aXqua reads the files of the SonTek FlowTracker2 directly; other measurements are entered as a point layer or with the workbook of ``axqua targets``. Velocities from a drone or a kayak are measured at the water surface: convert them first with the window *Surface velocity* (:ref:`surface velocity <help-surface-velocity>`), and enter the point layer that it writes."
 msgstr "Sélectionnez les fichiers avec les valeurs mesurées et la couche avec leurs positions sur la page *Calibration and validation* des paramètres cas, dans le tableau *Measurement files* (:ref:`calibration-ground-truth`). Définissez *Use for* à *Calibration* pour le sondage du débit à étalonner, et *Validation* pour un sondage à un autre débit. aXqua lit les fichiers de SonTek FlowTracker2 directement ; d'autres mesures sont entrées en tant que couche de points ou avec le cahier de travail de ``axqua targets``. Les vitesses d'un drone ou d'un kayak sont mesurées à la surface libre : convertissez-les d'abord avec la fenêtre *Surface velocity* (:ref:`vitesse de surface <help-surface-velocity>`), et entrez la couche de points qu'il écrit."
+
+# machine translation: argos 711926c3c139
+msgid "The page Calibration and validation of the case settings with two measurement files"
+msgstr "La page calage et validation des paramètres cas avec deux fichiers de mesure"
+
+# machine translation: argos 4d6992c76e5d
+msgid "The page *Calibration and validation* of the example case. (1) The table *Measurement files*: the first survey is used for the calibration, the second one, at another discharge, for the validation. (2) *Add file...* adds a survey. (3) *Save* writes the case file."
+msgstr "La page *Calibration and validation* de l'exemple cas. (1) Le tableau *Measurement files*: le premier sondage est utilisé pour le calage, le second, à un autre débit, pour la validation. (2) *Add file...* ajoute un sondage. (3) *Save* écrit le fichier de cas."
 
 # machine translation: argos 610c3397b0db
 msgid "Steady hydraulics"
@@ -317,6 +349,14 @@ msgstr "Valider le modèle"
 # machine translation: argos 2b955e738c02
 msgid "The validation computes another flow situation with the calibrated values and compares it with the measurements of that situation (:ref:`validation <validation-setup>`). It answers whether the roughness describes the river or only the day of the survey. Measurements held back from the calibration survey cannot answer this question, because they stem from the same flow field."
 msgstr "La validation calcule une autre situation d'écoulement avec les valeurs étalonnées et la compare avec les mesures de cette situation (:ref:`validation <validation-setup>`). Il répond si le rugosité décrit la rivière ou seulement le jour de l'enquête. Les mesures retenues par le sondage calage ne peuvent pas répondre à cette question, car elles proviennent du même champ de flux."
+
+# machine translation: argos 3913012b7f32
+msgid "Modeled against measured velocity and water depth of the validation survey"
+msgstr "Modélisé par rapport à la vitesse mesurée et hauteur d'eau de l'enquête de validation"
+
+# machine translation: argos 4adfedd1b98a
+msgid "The validation of the example case ``example-isar``. Each point is a measured vertical, and a point on the line is reproduced exactly. The water depths are 4 % too large on average, while the velocities are 27 % too low. The calibration had moved both roughness values close to the limits of their ranges, so this deviation does not come from the roughness. Only measurements that the calibration has not seen can show this."
+msgstr "La validation de l'exemple cas ``example-isar``. Chaque point est une verticale mesurée, et un point sur la ligne est reproduit exactement. Les hauteurs d'eau sont 4 % trop grands en moyenne, tandis que les vitesses sont 27 % trop faibles. Le calage avait déplacé les deux valeurs de rugosité près des limites de leurs fourchettes, donc cette déviation ne vient pas de la rugosité. Seules les mesures que le calage n'a pas vues peuvent le montrer."
 
 # machine translation: argos 177042f4af80
 msgid "Unsteady hydraulics and floods"
