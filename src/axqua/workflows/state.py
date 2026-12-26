@@ -138,6 +138,51 @@ def _study(cfg, name: str) -> bool:
     return _any(folder, f"{name}.*") and not (_is_file(summary) and TOO_SHORT in summary.read_text(encoding="utf-8", errors="replace"))
 
 
+# -- the ecohydraulics: the files of axqua.ecohydraulics.evaluation and of the series of discharges
+
+
+def _eco(folder, name: str) -> Path:
+    return Path(folder) / "ecohydraulics" / name
+
+
+def _json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8")) if _is_file(path) else {}
+
+
+def _series_in(postprocessing, model, discharges=()) -> bool:
+    """Every one of the *discharges* (at least one run without them) has a result that is newer than the mesh."""
+    runs = {float(run["discharge"]): Path(model) / run["result"] for run in _json(_eco(postprocessing, "discharge-series.json")).get("runs", [])}
+    wanted = [float(q) for q in discharges] or list(runs)
+    return bool(wanted) and all(q in runs and _newer(runs[q], [Path(model) / "geometry.slf"]) for q in wanted)
+
+
+def _series(cfg) -> bool:
+    return len(cfg.ecohydraulics.discharges) > 0 and _series_in(cfg.postprocessing_dir, cfg.model_dir, cfg.ecohydraulics.discharges)
+
+
+def _evaluated(cfg, name: str, key: str = "") -> bool:
+    """An evaluation that is newer than the series of discharges, with something under *key*."""
+    path = _eco(cfg.postprocessing_dir, name)
+    series = _eco(cfg.postprocessing_dir, "discharge-series.json")
+    return _newer(path, [series] if _is_file(series) else []) and (not key or bool(_json(path).get(key)))
+
+
+def _variants(cfg) -> list[Path]:
+    """The folders of the results of the variants of the case; its own where it is one."""
+    if cfg.ecohydraulics.variant_of:
+        return [Path(cfg.model_dir).parent]
+    folder, mine = Path(cfg.config_dir), Path(cfg.model_dir).parent.resolve()
+    out = []
+    for path in folder.glob("*.axq-case"):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        source = _entry(text, "variant_of")
+        if source and _is_file(folder / source):
+            original = _entry((folder / source).read_text(encoding="utf-8", errors="replace"), "sim_dir") or "axqua-case"
+            if (folder / original).resolve() == mine:
+                out.append(folder / _entry(text, "sim_dir"))
+    return out
+
+
 #: Test name (``Step.done``) -> whether the files of the case show the finished step.
 TESTS: dict[str, Callable] = {
     "geodata": _geodata,
@@ -191,6 +236,21 @@ TESTS: dict[str, Callable] = {
     "storm-validation": _storm_validation,
     "river-lines": lambda cfg: cfg.boundaries.prescribed_flowrate is not None or _is_file(cfg.boundaries.inflow) or _has_inflow(cfg),
     "river-run": _river_run,
+    # fish
+    "eco-model": lambda cfg: _is_file(_result(cfg, cfg.results_slf)) or _is_file(Path(cfg.openfoam_case_dir) / "depth-averaged.slf"),
+    "eco-discharges": lambda cfg: len(cfg.ecohydraulics.discharges) >= 2,
+    "eco-series": _series,
+    "eco-fish": lambda cfg: bool(cfg.ecohydraulics.species),
+    "eco-grain": lambda cfg: _is_file(cfg.ecohydraulics.grain_zones),
+    "eco-habitat": lambda cfg: _evaluated(cfg, "habitat.json", "stages"),
+    "eco-regimes": lambda cfg: _evaluated(cfg, "habitat.json", "regimes"),
+    "eco-pools": lambda cfg: _evaluated(cfg, "stranding.json", "pools"),
+    "eco-event-run": lambda cfg: _newer(_result(cfg, cfg.results_unsteady_slf), [Path(cfg.boundaries.inflow)]),
+    "eco-fall": lambda cfg: _evaluated(cfg, "stranding.json", "fall") and _newer(_eco(cfg.postprocessing_dir, "stranding.json"), [_result(cfg, cfg.results_unsteady_slf)]),
+    "eco-passage": lambda cfg: _any(_eco(cfg.postprocessing_dir, "."), "passage*.json"),
+    "eco-variant": lambda cfg: bool(_variants(cfg)),
+    "eco-variant-run": lambda cfg: any(_series_in(folder / "postprocessing", folder / "simulation") for folder in _variants(cfg)),
+    "eco-restoration": lambda cfg: any(_is_file(_eco(folder / "postprocessing", "restoration.json")) for folder in _variants(cfg)),
     "fine-sediment-data": lambda cfg: bool(cfg.fine_sediment.enabled),
     "fine-sediment-run": lambda cfg: cfg.fine_sediment.enabled and _is_file(Path(cfg.fine_sediment_case_dir) / "fine-sediment-bed.gpkg"),
 }

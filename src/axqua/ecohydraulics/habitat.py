@@ -1,6 +1,6 @@
 """How much habitat a river offers at a discharge, and how that changes with the discharge.
 
-The suitability of the depth, the velocity and, where the case knows it, the grain of the bed is combined at every node of the mesh; the areas the nodes stand for add up to the habitat of the reach. The method is that of River Architect 2.10.0 (``sharc.py``, BSD-3-Clause; Schwindt et al. 2020, doi 10.1016/j.softx.2020.100438), on the mesh of the model instead of on rasters. The comparison of two flow regimes and its grades follow the Swiss guideline on hydropeaking (Tonolla et al., BAFU 2023, chapter 6).
+The suitability of the depth, the velocity and, where the case knows it, the grain of the bed is combined at every node of the mesh; the areas the nodes stand for add up to the habitat of the reach. The method is that of River Architect 2.10.0 (``sharc.py``, BSD-3-Clause; Schwindt et al. 2020, doi 10.1016/j.softx.2020.100438), on the mesh of the model instead of on rasters. The comparison of two flow regimes and its grades follow the report on hydropeaking measures for the Swiss Federal Office for the Environment (Tonolla, Ed., 2023, chapter 6).
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from axqua.survey.sediment import node_areas
 COMBINATIONS = ("geometric mean", "product", "minimum")
 
 GRADES = ("very good", "good", "moderate", "unsatisfactory", "bad")
-#: Loss of suitable area [%] at which the next grade begins (Swiss guideline, Table 4; brown trout).
+#: Loss of suitable area [%] at which the next grade begins (Tonolla 2023, Table 4, for brown trout: a proposal, and for adults the values of the Swiss guideline of 2017).
 LOSS_LIMITS = {"larval": (20.0, 40.0, 60.0, 70.0), "juvenile": (20.0, 40.0, 50.0, 60.0), "adult": (10.0, 20.0, 30.0, 50.0)}
 
 
@@ -88,7 +88,7 @@ def curve(stage: Stage, flows: dict[float, FlowField], *, grain: np.ndarray | No
 
 @dataclass(frozen=True)
 class RegimeChange:
-    """The habitat under the present flow regime against a reference (Swiss guideline, steps 5 to 9): compared is the smaller of the areas at the low and at the high discharge of each. *loss* is in percent, negative for a gain."""
+    """The habitat under the present flow regime against a reference (Tonolla 2023, chapter 6, steps 5 to 9): compared is the smaller of the areas at the low and at the high discharge of each. *loss* is in percent, negative for a gain."""
 
     stage: str
     reference: float

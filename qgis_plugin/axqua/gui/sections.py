@@ -111,11 +111,13 @@ WINDOWS: dict[str, tuple[str, str]] = {
     "calibration-parameters": ("usage/calibration-validation",
                                "help-calibration-parameters"),
     "roughness-estimate": ("usage/case-setup", "help-roughness-estimate"),
+    "ecohydraulics": ("usage/ecohydraulics", "help-ecohydraulics"),
     "workflows": ("workflows/index", "help-workflows"),
     "workflow-river": ("workflows/river", "help-workflow-river"),
     "workflow-structures": ("workflows/structures", "help-workflow-structures"),
     "workflow-reservoir": ("workflows/reservoir", "help-workflow-reservoir"),
     "workflow-catchment": ("workflows/catchment", "help-workflow-catchment"),
+    "workflow-ecohydraulics": ("workflows/ecohydraulics", "help-workflow-ecohydraulics"),
 }
 
 #: Where a capability nobody has placed is shown: with the simulations of its solver.

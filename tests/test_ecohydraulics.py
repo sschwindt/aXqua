@@ -120,7 +120,7 @@ def test_an_unknown_grain_is_left_out():
 
 
 def test_two_regimes_are_compared_by_their_smaller_areas():
-    """The example of the Swiss guideline, Table 7: larval 17283 and 21809 m2 before, 16178 and 24308 m2 now, a loss of 6 %."""
+    """The example of Tonolla (2023), Table 7: larval 17283 and 21809 m2 before, 16178 and 24308 m2 now, a loss of 6 %."""
     stage = fish.choose(["brown trout (Swiss ranges)/larval"])[0]
     curve = habitat.HabitatCurve(stage, np.array([3.5, 5.0, 25.0, 45.0]), np.ones(4), np.ones(4), np.array([17283.0, 16178.0, 21809.0, 24308.0]))
     change = habitat.compare_regimes(curve, (3.5, 25.0), (45.0, 5.0))

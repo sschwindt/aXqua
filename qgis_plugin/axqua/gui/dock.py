@@ -401,6 +401,9 @@ class AxquaDock(QDockWidget):
         if key == "roughness-estimate":
             self.open_roughness()
             return
+        if key.partition(":")[0] == "ecohydraulics":
+            self.open_ecohydraulics(key.partition(":")[2])
+            return
         if key == "storm":
             self.show_section("calibration")
             return
@@ -426,6 +429,18 @@ class AxquaDock(QDockWidget):
         self._roughness_dialog = RoughnessDialog(self.ctx, case, parent=self)     # kept, or the window is collected at once
         self._roughness_dialog.show()
         return self._roughness_dialog
+
+    def open_ecohydraulics(self, tab: str = ""):
+        """The window *Ecohydraulics* of the active case, at one of its tabs; returns it (for a test)."""
+        from .eco_dialog import EcoDialog
+
+        case = self.ctx.active_case_or_warn()
+        if case is None:
+            return None
+        self._eco_dialog = EcoDialog(self.ctx, case, parent=self)     # kept, or the window is collected at once
+        self._eco_dialog.show_tab(tab)
+        self._eco_dialog.show()
+        return self._eco_dialog
 
     # -- the list of cases --------------------------------------------------------
     def _remember_cases(self) -> None:

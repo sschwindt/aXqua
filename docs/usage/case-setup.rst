@@ -569,3 +569,22 @@ van Rijn, L. C., 1982. Equivalent roughness of alluvial bed. Journal of the Hydr
 van Rijn, L. C., 2007. Unified view of sediment transport by currents and waves. I: Initiation of motion, bed roughness, and bed-load transport. Journal of Hydraulic Engineering 133(6), 649–667.
 
 Yochum, S. E., Comiti, F., Wohl, E., David, G. C. L., Mao, L., 2014. Photographic guidance for selecting flow resistance coefficients in high-gradient channels. General Technical Report RMRS-GTR-323, USDA Forest Service, Fort Collins.
+
+.. _case-ecohydraulics:
+
+Ecohydraulics
+-------------
+
+The page *Ecohydraulics* of the case settings holds what the evaluation for fish needs (:doc:`ecohydraulics`): the discharges to simulate, the life stages and their habitat values, the depth that the fish needs to leave a pool, and the fish that has to pass. The window *Ecohydraulics* writes the most important entries for you. In the case file, they are the block ``ecohydraulics``:
+
+.. code-block:: yaml
+
+   ecohydraulics:
+     discharges: [2, 5, 10, 25, 50]                 # [m3/s]
+     species: [brown trout/juvenile, brown trout/adult]
+     reference_regime: [3.5, 25]                    # natural regime, low and high discharge
+     present_regime: [5, 45]                        # present or planned regime
+     stranding_depth: 0.06                          # [m]
+     fish: grayling
+     fish_length: 0.35                              # [m]
+     fish_region: grayling region

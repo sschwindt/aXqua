@@ -27,8 +27,8 @@ Choose the workflow that fits the water body:
      - :doc:`catchment`
      - Fields, slopes and catchments whose runoff comes from the rain that falls on them: infiltration, runoff and soil erosion of single storms.
    * - V
-     - Ecohydraulics
-     - Habitat, fish passability, stranding risk and habitat restoration, based on the results of the other workflows. Not yet available.
+     - :doc:`ecohydraulics`
+     - Rivers, structures and reservoirs that were simulated with workflow I, II or III: habitat of fish, stranding during hydropeaking, the way upstream, and restoration measures.
 
 .. _workflow-window:
 
@@ -82,3 +82,4 @@ The choices at the top of the window adapt the workflow to the project. *Measure
    structures
    reservoir
    catchment
+   ecohydraulics

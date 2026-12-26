@@ -1,6 +1,6 @@
 """Where fish are trapped when the water falls.
 
-Two dangers are told apart. **Pools** lose their connection to the main channel while they still hold water: the main channel is the largest body of water at the lowest discharge, and a body of water without a connection to it, deep enough for the fish, is a trap. This is the rule of River Architect 2.10.0 (``stranding.py``, BSD-3-Clause; Larrieu et al. 2021, doi 10.1002/eco.2268), on the mesh of the model instead of on rasters. **Bars that fall dry** strand fish that do not follow the water fast enough: what counts is how fast the level falls there and how far the way to the water is. The evaluation and its grades follow the Swiss guideline on hydropeaking (Tonolla et al., BAFU 2023, chapter 4; grades of BAFU 2017 as printed in Moreira et al. 2019, doi 10.1016/j.scitotenv.2018.12.107, Table 5.3 of the reprint).
+Two dangers are told apart. **Pools** lose their connection to the main channel while they still hold water: the main channel is the largest body of water at the lowest discharge, and a body of water without a connection to it, deep enough for the fish, is a trap. This is the rule of River Architect 2.10.0 (``stranding.py``, BSD-3-Clause; Larrieu et al. 2021, doi 10.1002/eco.2268), on the mesh of the model instead of on rasters. **Bars that fall dry** strand fish that do not follow the water fast enough: what counts is how fast the level falls there and how far the way to the water is. The evaluation follows the report on hydropeaking measures for the Swiss Federal Office for the Environment (Tonolla, Ed., 2023, chapter 4), its grades the Swiss guideline (BAFU 2017) as printed in Moreira et al. (2019, doi 10.1016/j.scitotenv.2018.12.107; Table 5.3 of the reprint).
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from axqua.survey.sediment import node_areas
 DRY_LIMITS = (10.0, 30.0, 40.0, 50.0)
 #: Falling rate [cm/min] at which the next grade begins, by day. Larvae: brown trout and grayling.
 RATE_LIMITS = {"larval": (0.2, 0.3, 0.4, 0.5), "juvenile grayling": (1.0, 1.2, 2.0, 3.0), "juvenile brown trout": (1.5, 3.0, 4.5, 6.0)}
-#: Only shallow water counts for the falling rate: in deeper water the fish have time to leave (Swiss guideline: 0.2 m, less for larvae).
+#: Only shallow water counts for the falling rate: in deeper water the fish have time to leave (0.2 m in the Swiss guideline, and less for larvae).
 RATE_DEPTH = 0.20
 #: The rate of the reach is this quantile of the rates at the nodes, because steps of the terrain give single rates that do not occur in nature.
 RATE_QUANTILE = 0.80
@@ -144,23 +144,25 @@ def _way_to_water(flow: FlowField, high: np.ndarray, low: np.ndarray) -> np.ndar
 
 
 def falling_water(times, depths, flow: FlowField, *, rate_depth: float = RATE_DEPTH) -> FallingWater:
-    """Evaluate the fall of the water from the depths at the nodes (one row per time [s]) of an unsteady run.
+    """Evaluate the fall of the water from the depths at the nodes (one row per time [s]) of an unsteady run. *depths* is an array, or a function that returns the row of a number, so that a long result need not be in memory at once.
 
     The fall begins with the frame of the largest wetted area and ends with the frame of the smallest one after it. *flow* gives the mesh and the depth that counts as dry. The rate of a node is its mean one from the depth *rate_depth* until it falls dry.
     """
-    times, depths = np.asarray(times, dtype=float), np.asarray(depths, dtype=float)
+    times = np.asarray(times, dtype=float)
+    row = depths if callable(depths) else np.asarray(depths, dtype=float).__getitem__
     area, dry_depth = node_areas(flow), flow.wet_depth
-    wetted = ((depths > dry_depth) * area).sum(axis=1)
+    wetted = np.array([area[row(i) > dry_depth].sum() for i in range(len(times))])
     top = int(np.argmax(wetted))
     bottom = top + int(np.argmin(wetted[top:]))
     if bottom <= top:
         raise ConfigError("the water does not fall in this result: its largest wetted area is at the end", subject="boundaries.inflow", remedy="Simulate the event until the discharge is low again.")
-    t, h = times[top:bottom + 1], depths[top:bottom + 1]
-    high, low = h[0] > dry_depth, h[-1] > dry_depth
+    high, low = row(top) > dry_depth, row(bottom) > dry_depth
     zone = high & ~low
     rates = np.full(len(area), np.nan)
-    for node in np.flatnonzero(zone):
-        rates[node] = _rate(t, h[:, node], dry_depth, rate_depth)
+    dry_nodes = np.flatnonzero(zone)
+    fall = np.array([row(i)[dry_nodes] for i in range(top, bottom + 1)], dtype=float)
+    for number, node in enumerate(dry_nodes):
+        rates[node] = _rate(times[top:bottom + 1], fall[:, number], dry_depth, rate_depth)
     known = np.isfinite(rates)
     rate = _weighted_quantile(rates[known], area[known], RATE_QUANTILE) if known.any() else 0.0
     ways = np.full(len(area), np.nan)

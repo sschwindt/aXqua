@@ -11,6 +11,8 @@ from axqua.calibration_report import COLORS, GRID, INK, INK2, MUTED, SURFACE, _s
 from axqua.survey.field import FlowField
 
 WATER = "#d6e6f7"
+#: The two ways of swimming, in the diagram and on the blue map alike.
+MODE_COLORS = (COLORS[1], COLORS[3])
 
 
 def _axes(ax, xlabel: str, ylabel: str, title: str) -> None:
@@ -171,7 +173,7 @@ def passage_figure(flows: dict[float, FlowField], found: dict, path: Path) -> Pa
         ax.axhline(100, color=INK2, lw=1)
         ax.annotate("passable below 100 %", (discharges[0], 100), xytext=(0, -12), textcoords="offset points", color=INK2, fontsize=8)
         labels = []
-        for color, mode in zip(COLORS, modes):
+        for color, mode in zip(MODE_COLORS, modes):
             y = np.where(np.isfinite(effort[mode]), effort[mode], np.nan)
             ax.plot(discharges, y, color=color, lw=2, marker="o", ms=6, mec=SURFACE, mew=1, zorder=3)
             none = [q for q, e in zip(discharges, effort[mode]) if not np.isfinite(e)]
@@ -179,14 +181,15 @@ def passage_figure(flows: dict[float, FlowField], found: dict, path: Path) -> Pa
             labels.append((mode, color, y[-1] if np.isfinite(y[-1]) else 0.97 * top))
         for (mode, color, _), y in zip(labels, _spread([y for *_, y in labels], 0.06 * top)):
             ax.annotate(mode, (discharges[-1], y), xytext=(9, 0), textcoords="offset points", va="center", color=INK2, fontsize=9, annotation_clip=False)
-        if any(not np.isfinite(e).all() for e in effort.values()):
-            ax.annotate("× no way at all", (0.02, 0.95), xycoords="axes fraction", color=INK2, fontsize=8)
+        blocked = [q for i, q in enumerate(discharges) if any(not np.isfinite(e[i]) for e in effort.values())]
+        if blocked:
+            ax.annotate("no way", (blocked[-1], 0.97 * top), xytext=(8, 0), textcoords="offset points", va="center", color=INK2, fontsize=8)
         ax.set_ylim(0, top)
     ax = axes.pop(0)
     shown = next((q for q in discharges for mode in modes[:1] if len(found[(q, mode)].nodes)), next((q for q in discharges if any(len(found[(q, m)].nodes) for m in modes)), discharges[0]))
     flow = flows[shown]
     _values(ax, flow, flow.wet, np.where(flow.wet, flow.speed, np.nan), _blues(), max(float(np.quantile(flow.speed[flow.wet], 0.98)), 0.1), "velocity [m/s]")
-    for color, mode in zip((COLORS[1], COLORS[3]), modes):
+    for color, mode in zip(MODE_COLORS, modes):
         route = found[(shown, mode)]
         if not len(route.nodes):
             continue

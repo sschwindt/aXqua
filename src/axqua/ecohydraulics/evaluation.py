@@ -176,7 +176,9 @@ def ends(cfg, flow: FlowField) -> tuple[np.ndarray, np.ndarray, str]:
     inlets = [s["nodes"] for s in sections if s["discharge"] > 0]
     if flow.hops is None or not outlets or not inlets:
         raise ConfigError("the result has no inflow and outflow between which the fish could swim", subject="ecohydraulics.route_lines", remedy="Draw two lines with a column Role (start, target) and select them in the case settings.")
-    band = np.flatnonzero((flow.hops == min(MIN_BOUNDARY_NODES, int(flow.hops[flow.wet].max()) // 3)) & flow.wet)
+    # a strip of several rows of nodes: a single row can lie on a shallow place that the fish does not have to cross
+    row = min(MIN_BOUNDARY_NODES, int(flow.hops[flow.wet].max()) // 4)
+    band = np.flatnonzero((flow.hops >= row) & (flow.hops <= 2 * row) & flow.wet)
     apart = [np.hypot(flow.x[band][:, None] - flow.x[np.concatenate(part)], flow.y[band][:, None] - flow.y[np.concatenate(part)]).min(axis=1) for part in (outlets, inlets)]
     return band[apart[0] < apart[1]], band[apart[0] >= apart[1]], "from the outflow to the inflow of the model"
 
@@ -273,7 +275,7 @@ def evaluate_habitat(cfg) -> dict:
         _table(out / "habitat-regimes.csv", [{"life stage": c["stage"], "natural regime [m2]": c["reference"], "present regime [m2]": c["present"], "loss [%]": c["loss"], "grade": c["grade"], "limiting discharge": c["limiting"]} for c in changes])
         files.append(out / "habitat-regimes.csv")
         if any(c["grade"] for c in changes):
-            notes.append("The grades of the Swiss guideline were made for brown trout.")
+            notes.append("The grades were proposed in Switzerland for brown trout (Tonolla 2023).")
     seasons = []
     if eco.flow_record is not None:
         dates, discharge = read_flow_record(eco.flow_record)
@@ -372,9 +374,7 @@ def evaluate_stranding(cfg, *, result: str = "") -> dict:
     unsteady = Path(cfg.model_path(result or cfg.results_unsteady_slf))
     fall = None
     if unsteady.is_file():
-        times, depths = _depths_over_time(unsteady, len(flow.x))
-        if inside is not None:
-            depths = np.where(inside, depths, 0.0)
+        times, depths = _depths_over_time(unsteady, len(flow.x), inside)
         fall = stranding.falling_water(times, depths, flow, rate_depth=eco.rate_depth)
         files.append(_map(out / "falling-water.slf", flow, [("FALLING RATE", "CM/MIN", fall.rates), ("WAY TO WATER", "M", fall.ways)]))
         data["fall"] = {"result": unsteady.name, "wetted_area": fall.wetted, "dry_area": fall.dry, "dry_share": fall.dry_share, "dry_grade": fall.dry_grade, "rate": fall.rate, "rate_grades": fall.rate_grades, "rate_depth": eco.rate_depth, "way": fall.way, "longest_way": fall.longest_way}
@@ -396,14 +396,20 @@ def evaluate_stranding(cfg, *, result: str = "") -> dict:
     return data
 
 
-def _depths_over_time(path: Path, n: int) -> tuple[np.ndarray, np.ndarray]:
+def _depths_over_time(path: Path, n: int, inside: np.ndarray | None = None):
+    """The times of an unsteady result, and a function that reads the depths of one of them, zero outside of *inside*."""
     from axqua.core.selafin import SelafinFile
 
     slf = SelafinFile(path)
     if slf.npoin != n or slf.n_frames < 3:
         raise ConfigError(f"{path.name} does not belong to the built mesh, or has fewer than three printouts", subject=str(path), remedy="Run the unsteady simulation again after the last build.")
     name = next(v for v in slf.var_names if v.upper() == "WATER DEPTH")
-    return np.asarray(slf.times, dtype=float), np.array([np.maximum(np.nan_to_num(slf.frame(i, [name])[name]), 0.0) for i in range(slf.n_frames)], dtype=np.float32)
+
+    def row(i: int) -> np.ndarray:
+        depth = np.maximum(np.nan_to_num(np.asarray(slf.frame(i, [name])[name], dtype=float)), 0.0)
+        return depth if inside is None else np.where(inside, depth, 0.0)
+
+    return np.asarray(slf.times, dtype=float), row
 
 
 # --------------------------------------------------------------------------- #

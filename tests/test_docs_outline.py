@@ -47,7 +47,7 @@ OUTLINE: list[tuple[str, str, list[tuple[str, str, list[str] | None]]]] = [
         ("aXqua case setup", "case-setup",
          ["Project settings", "Geodata", "Liquid boundaries", "Initial conditions",
           "Mesh configuration", "Wall roughness", "Hydraulic simulation",
-          "Hydrology", "Morphodynamic simulation"]),
+          "Hydrology", "Morphodynamic simulation", "Ecohydraulics"]),
         ("Preprocessing", "preprocessing",
          ["aXqua workflow", "Meshing", "Pre-processing checkup", "TELEMAC choices",
           "OpenFOAM choices"]),
@@ -70,6 +70,9 @@ OUTLINE: list[tuple[str, str, list[tuple[str, str, list[str] | None]]]] = [
          ["Introduction to Bayesian calibration", "Ground truth data setup",
           "Bayesian calibration & validation setup", "Run HydroBayesCal",
           "Quality analysis"]),
+        # with workflow V (2026-12-26)
+        ("Ecohydraulics", "ecohydraulics",
+         ["Series of discharges", "Habitat", "Stranding", "Passage", "Restoration measures", "Files"]),
         ("Postprocessing", "postprocessing", ["QGIS map generation", "ParaView", "VisIt"]),
         ("Batch-processing (visual automation)", "batch-processing", None),
     ]),
@@ -105,6 +108,9 @@ OUTLINE: list[tuple[str, str, list[tuple[str, str, list[str] | None]]]] = [
          ["From the map to the survey", "Runoff and sediment of the measured storm",
           "A river through the catchment", "Several storms, wind and evaporation",
           "Design storms and other land use"]),
+        ("V. Ecohydraulics", "ecohydraulics",
+         ["The model and its discharges", "Habitat of fish", "Stranding during hydropeaking",
+          "The way upstream", "Restoration measures"]),
     ]),
     ("Automation & Terminal Usage", "automation/index", [
         ("Terminal syntax", "terminal-syntax", None),
@@ -132,6 +138,7 @@ HELP_LABELS = [
     "help-sediment-wizard",
     "help-workflows", "help-workflow-river", "help-workflow-structures",
     "help-workflow-reservoir", "help-workflow-catchment",
+    "help-workflow-ecohydraulics", "help-ecohydraulics",
     "help-survey-planner",        # the survey planner, the user's order of 2026-11-14
 ]
 

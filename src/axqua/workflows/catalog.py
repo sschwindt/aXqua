@@ -407,14 +407,100 @@ CATCHMENT = Workflow(
     fits="For a field, a slope or a catchment whose runoff comes from rain that falls on it. The model simulates the surface runoff of single storms with infiltration after Green and Ampt. It does not simulate groundwater, flow through the soil or snow, so it does not fit the water balance of a season. For a river whose discharge is known, choose workflow I.",
     phases=(CATCHMENT_PREPARE, CATCHMENT_FLOW, CATCHMENT_RIVER, CATCHMENT_WEATHER, CATCHMENT_SCENARIOS), plannable=True)
 
+# -- V. Ecohydraulics ----------------------------------------------------------------------
+# The user's design of 2026-12-11: on the results of workflow I (habitat, stranding, restoration) or II and III (passability, swimming routes), with the routines of River Architect.
+
+ECO_MODEL = Phase(
+    "model", "The model and its discharges",
+    "Fish need certain depths and velocities, and both change with the discharge. So the evaluation starts with a model you trust and simulates it at several discharges.",
+    (Step("river-model", "Finish the model",
+          "Open the case of workflow I for habitat, stranding or restoration in a river, or the case of workflow II or III for the way through a weir, a ramp, a fishway or a reservoir. Its steady simulation is the start of everything here. Depth and velocity decide about the habitat, so calibrate and validate the model first where you can. With a model that is not calibrated, compare two states of the river, and do not quote the areas themselves.",
+          Action("tab", "hydraulics-telemac", "Go to the simulations"), done="eco-model", jobs=("steady", "openfoam-run")),
+     Step("discharges", "Choose the discharges",
+          "Enter at least five discharges on the tab *Discharges* of the window *Ecohydraulics*, from low flow to the highest discharge of interest, and closer together where bars and side channels begin to be flooded. For hydropeaking, include the low and the high discharge of the power plant.",
+          Action("window", "ecohydraulics:Discharges", "Open Ecohydraulics..."), done="eco-discharges"),
+     Step("series", "Simulate the discharges",
+          "Click *Simulate the discharges*. The job starts each run from the nearest result and repeats it until the reach neither fills nor drains. A calibrated case uses its calibrated values. If a run does not become steady, look at its flow before you use it.",
+          Action("window", "ecohydraulics:Discharges", "Open Ecohydraulics..."), done="eco-series", jobs=("discharge-series",), needs=("river-model", "discharges"))))
+
+ECO_HABITAT = Phase(
+    "habitat", "Habitat of fish",
+    "How much suitable habitat the river offers to the life stages of a fish, over the discharge, over a season, and under two flow regimes.",
+    (Step("fish", "Choose the life stages",
+          "Tick the life stages on the tab *Habitat*. aXqua knows brown trout, grayling and nase from publications. Their values come from other rivers, so ask a fish biologist whether they fit yours, and enter your own values as a table (*Own habitat values* in the case settings) where they do not.",
+          Action("window", "ecohydraulics:Habitat", "Open Ecohydraulics..."), done="eco-fish"),
+     Step("grain", "Draw the grain size of the bed",
+          "Only for spawning grounds, which need gravel of the right size. Click *Draw* beside *Grain size of the bed*, draw polygons over the parts of the bed and enter the median grain size of each in millimeters. Without them, the spawning grounds are judged by depth and velocity alone, and are too large.",
+          Action("window", "ecohydraulics:Habitat", "Open Ecohydraulics..."), done="eco-grain", optional=True),
+     Step("habitat-area", "Evaluate the habitat",
+          "Click *Evaluate the habitat*. The figure shows the suitable area over the discharge, and the map layers show where it is. Look at the map first: suitable places that are small and scattered, or far from the main channel, are worth less than their area says. aXqua does not know the shelter under banks, roots and stones, so judge that in the field.",
+          Action("window", "ecohydraulics:Habitat", "Open Ecohydraulics..."), done="eco-habitat", needs=("series", "fish")),
+     Step("regimes", "Compare two flow regimes",
+          "Enter the low and the high discharge of the natural regime and those of the present or planned one, and evaluate again. For each regime the smaller of the two areas counts, because the fish have to live through both discharges. The grades were proposed in Switzerland for brown trout.",
+          Action("window", "ecohydraulics:Habitat", "Open Ecohydraulics..."), done="eco-regimes", needs=("series", "fish"), optional=True)),
+    goal=True)
+
+ECO_STRANDING = Phase(
+    "stranding", "Stranding during hydropeaking",
+    "Where fish are trapped when a power plant reduces its discharge: in pools that are cut off, and on bars that fall dry too fast.",
+    (Step("pools", "Find the pools that are cut off",
+          "Enter the depth the fish needs to leave on the tab *Stranding* and click *Evaluate the stranding*. This depth decides more than anything else how many pools are found, so name it with every result. The map layer shows each pool with the discharge at which it is cut off.",
+          Action("window", "ecohydraulics:Stranding", "Open Ecohydraulics..."), done="eco-pools", needs=("series",)),
+     Step("event", "Enter an event of the power plant",
+          "Enter the low and the high discharge and how fast the discharge rises and falls, and click *Enter the event in the case*. aXqua writes the hydrograph as the inflow series of the case. A measured hydrograph of a gauge near the reach is better, because the wave of a power plant flattens on its way.",
+          Action("window", "ecohydraulics:Stranding", "Open Ecohydraulics..."), done="hydrograph"),
+     Step("event-run", "Simulate the event",
+          "Submit the box *Unsteady 2D*. The falling rate needs a result every minute or two; the evaluation says so if they are farther apart. The first discharge of the event should equal that of the steady run.",
+          Action("tab", "hydraulics-telemac", "Go to the simulations"), done="eco-event-run", jobs=("unsteady",), needs=("river-model", "event")),
+     Step("falling-water", "Evaluate the falling water",
+          "Click *Evaluate the stranding* again. It now tells how much of the wetted area falls dry, how fast the level falls there, and how far the way to the water is. Larvae strand already at a few millimeters per minute. The most effective changes are a slower fall and a higher low discharge: enter another event and compare.",
+          Action("window", "ecohydraulics:Stranding", "Open Ecohydraulics..."), done="eco-fall", needs=("event-run",))),
+    goal=True)
+
+ECO_PASSAGE = Phase(
+    "passage", "The way upstream",
+    "Whether fish find a way up the river, over a ramp, past a weir or through a fishway, and which place is the hardest.",
+    (Step("route", "Choose the fish and its way",
+          "Enter the fish, its body length and the fish region on the tab *Passage*. Take the weakest swimmer that has to pass, not the strongest. For a structure, click *Draw* beside *Start and target* and draw one line below it and one above it. Mark this step as done when the entries are right.",
+          Action("window", "ecohydraulics:Passage", "Open Ecohydraulics...")),
+     Step("structure-result", "Use the OpenFOAM result of a structure",
+          "The jet of a weir and the pools of a fishway need the three-dimensional simulation of workflow II. Select its result under *Result*. The evaluation uses the velocity averaged over the depth, which hides fast layers near the surface.",
+          Action("tab", "hydraulics-openfoam", "Go to OpenFOAM"), done="openfoam-run", jobs=("openfoam-run",), optional=True),
+     Step("way", "Look for the way",
+          "Click *Look for the way*. aXqua finds the route that takes the least strength, and names its hardest stretch with length, velocity and depth. Where it is passable near the bed only, the passage depends on a rough bed without gaps. In a natural river with large stones, fish rest in places that the model does not resolve, so the result is on the safe side.",
+          Action("window", "ecohydraulics:Passage", "Open Ecohydraulics..."), done="eco-passage", needs=("river-model", "route"))),
+    goal=True)
+
+ECO_RESTORATION = Phase(
+    "restoration", "Restoration measures",
+    "What a gravel bank, a side channel or a removed embankment does for the fish, before it is built.",
+    (Step("measures", "Draw the measures",
+          "Click *Draw* beside *Measures* on the tab *Restoration*. Draw a polygon for each measure and enter by how much it raises or lowers the bed, or the level of the new bed. For gravel that is added, enter its grain size: the comparison says at which discharge it begins to move. Save the edits, and mark this step as done.",
+          Action("window", "ecohydraulics:Restoration", "Open Ecohydraulics...")),
+     Step("variant", "Write the case of the changed river",
+          "Enter a name and click *New case with the measures*. aXqua changes the terrain, computes the volumes of fill and excavation, and writes a case with the settings and the calibrated roughness of the original, which stays as it is. New gravel or vegetation has another roughness: change it in the new case.",
+          Action("window", "ecohydraulics:Restoration", "Open Ecohydraulics..."), done="eco-variant", needs=("measures",)),
+     Step("variant-run", "Simulate the changed river",
+          "Open the new case, build it, run its steady simulation and then the same discharges as before. Look at the mesh first: a side channel needs several cells across its width.",
+          Action("window", "ecohydraulics:Discharges", "Open Ecohydraulics..."), done="eco-variant-run", jobs=("preprocessing", "steady", "discharge-series"), needs=("variant",)),
+     Step("effect", "Compare before and after",
+          "Click *Compare with the river before* in the new case. It shows the habitat of both states over the discharge and the pools that are cut off. A measure that adds habitat at one discharge can take it away at another, and it can create traps. Change the measures and repeat until both fit.",
+          Action("window", "ecohydraulics:Restoration", "Open Ecohydraulics..."), done="eco-restoration", needs=("variant-run",))),
+    goal=True)
+
+ECOHYDRAULICS = Workflow(
+    "ecohydraulics", "V", "Ecohydraulics",
+    "Habitat, stranding risk during hydropeaking, the way upstream and restoration measures, evaluated for fish on the results of the other workflows.",
+    fits="For questions about fish in a river, at a structure or in a reservoir that you have simulated with workflow I, II or III. The evaluation rests on the depth and the velocity of that model. It does not know the water temperature, the food, the shelter or the number of the fish: it says where fish could live and pass, not how many do.",
+    phases=(ECO_MODEL, ECO_HABITAT, ECO_STRANDING, ECO_PASSAGE, ECO_RESTORATION))
+
 #: The workflows in the order of the menu. One without phases is announced only.
 WORKFLOWS: tuple[Workflow, ...] = (
     RIVER,
     STRUCTURES,
     RESERVOIR,
     CATCHMENT,
-    Workflow("ecohydraulics", "V", "Ecohydraulics",
-             "Habitat, fish passability, stranding risk and habitat restoration, based on the results of the other workflows."),
+    ECOHYDRAULICS,
 )
 
 

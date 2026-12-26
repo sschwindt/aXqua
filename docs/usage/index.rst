@@ -28,6 +28,7 @@ This section follows the order in which a model is built and used. Each subsecti
 #. :doc:`morphodynamic-simulations` adds sediment transport and riverbed change.
 #. :doc:`hydrology-simulations` computes the runoff of rain over a catchment or a field, with infiltration, wind and evaporation. It can be read on its own and takes up what a hydrology case needs from the preceding subsections.
 #. :doc:`calibration-validation` adjusts uncertain parameters to field measurements and quantifies the remaining uncertainty.
+#. :doc:`ecohydraulics` evaluates habitat, stranding and the way upstream for fish, and compares restoration measures.
 #. :doc:`postprocessing` turns the results into maps and figures.
 #. :doc:`batch-processing` runs several of these steps in sequence without supervision.
 
@@ -43,5 +44,6 @@ What aXqua adds to TELEMAC and OpenFOAM, and the numerical methods it selects in
    morphodynamic-simulations
    hydrology-simulations
    calibration-validation
+   ecohydraulics
    postprocessing
    batch-processing

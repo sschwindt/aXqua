@@ -845,6 +845,14 @@ class RunnerClient:
                 args += [f"--{name}", str(value)]
         return self._newer_call(args + (["--apply"] if apply else []), 120, "The window Bed roughness", WORKFLOW_SINCE)
 
+    def eco(self, action: str, case: str | os.PathLike, options: dict | None = None) -> dict:
+        """The answer of ``axqua eco <action>``: ``info`` (life stages, fish, simulated discharges), the evaluations ``habitat``, ``stranding``, ``passage`` and ``compare`` (``lines``, ``notes``, ``files``), and ``event``, ``layer`` and ``variant``, which write a file. *options* are its options without the dashes; empty ones are left out."""
+        args = ["eco", action, str(case)]
+        for name, value in (options or {}).items():
+            if value not in (None, ""):
+                args += [f"--{name}", str(value)]
+        return self._newer_call(args, 1800, "The window Ecohydraulics", ECO_SINCE)
+
     def structure_layers(self, case: str | os.PathLike, out: str = "") -> dict:
         """``{path, created, layers, type_field, types}``: the GeoPackage of the structures with its two layers, created as far as they are missing."""
         return self._newer_call(["structures", str(case)] + (["--out", out] if out else []), 120,
@@ -961,6 +969,8 @@ ONE_CORE_SINCE = (1, 3, 5)
 SURVEY_SINCE = "1.4.0"
 #: The first aXqua with ``axqua workflow`` (the menu Workflows).
 WORKFLOW_SINCE = "1.9.0"
+#: The first aXqua with ``axqua eco``.
+ECO_SINCE = "1.10.0"
 #: The first aXqua with ``axqua calibration --parameters``, ``axqua case import`` and the
 #: map layers of a case's own results in ``axqua export --list``.
 FEATURES_SINCE = "1.5.0"

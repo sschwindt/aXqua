@@ -8,7 +8,10 @@ from __future__ import annotations
 import os
 
 #: What the layers are called in the map.
-TITLES = {"structures": "Structures (polygons)", "structure_lines": "Structures (lines: culverts, walls)"}
+TITLES = {"structures": "Structures (polygons)", "structure_lines": "Structures (lines: culverts, walls)",
+          # drawn for the window Ecohydraulics (axqua eco layer)
+          "route-lines": "Start and target of the fish (lines)", "measures": "Restoration measures (polygons)",
+          "grain-zones": "Grain size of the bed (polygons)", "area": "Area of the evaluation (polygon)"}
 
 
 def _open(path: str, name: str):

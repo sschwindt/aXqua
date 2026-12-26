@@ -20,7 +20,7 @@ FOOT = 0.3048
 GRAVITY = 9.81
 #: What a suitability curve can be about, with its unit.
 QUANTITIES = {"depth": "m", "velocity": "m/s", "grain": "mm"}
-#: The life stages for which the Swiss guideline grades a loss of habitat and the falling rate of the water.
+#: The life stages for which the Swiss methods grade a loss of habitat and the falling rate of the water.
 CLASSES = ("larval", "juvenile", "adult")
 
 
@@ -49,7 +49,7 @@ class Range:
 
 @dataclass(frozen=True)
 class Stage:
-    """A life stage of a species with what it needs. *grade* names the class of :data:`CLASSES` whose grades of the Swiss guideline apply."""
+    """A life stage of a species with what it needs. *grade* names the class of :data:`CLASSES` whose Swiss grades apply."""
 
     species: str
     name: str
@@ -87,7 +87,7 @@ def _curve(scale: float, *points: tuple[float, float]) -> Curve:
 
 
 _FWS = "Raleigh, Zuckerman and Nelson (1986), U.S. Fish and Wildlife Service, Biological Report 82(10.124), Figures 2 to 5, mean velocity of the water column"
-_BAFU = "Swiss guideline on hydropeaking (Tonolla et al., BAFU 2023), Table 5"
+_BAFU = "Tonolla (Ed., 2023), report on hydropeaking measures for the Swiss Federal Office for the Environment, Table 5"
 _AIN = "Mallet et al. (2000), doi 10.1111/j.1095-8649.2000.tb02145.x, optimal ranges in the Ain"
 _NASE = "Ovidio and Nzau Matondo (2024), doi 10.3390/su16146007, Table 2"
 _INCH = 25.4

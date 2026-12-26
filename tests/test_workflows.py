@@ -66,7 +66,7 @@ def test_every_step_can_be_followed(workflow):
         assert not step.done or step.done in state.TESTS, step.done
         assert all(key in keys[:index] for key in step.needs), f"{step.key} builds on a later step"
         # what is done on a tab of the simulations is a job, and the plugin shows the step as running by its kind
-        assert bool(step.jobs) == (step.action.kind == "tab"), step.key
+        assert bool(step.jobs) == (step.action.kind == "tab" or step.action.target == "ecohydraulics:Discharges" and step.key != "discharges"), step.key
         assert set(step.jobs) <= {kind.value for kind in JobKind}
 
 
@@ -312,7 +312,8 @@ def test_the_command_starts_a_workflow_and_names_the_next_step(case, capsys):
     assert main(["workflow", "start", str(case), "--workflow", "II", "--no-data", "yes"]) == 0
     assert "not needed, nothing can be measured" in capsys.readouterr().out
     assert main(["workflow", "list"]) == 0
-    assert "not yet available" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert all(w.title in out for w in WORKFLOWS) and ("not yet available" in out) == (len(AVAILABLE) < len(WORKFLOWS))
     assert main(["workflow", "status", "--json"]) != 0
     assert json.loads(capsys.readouterr().out)["error"]["subject"] == "case"
 
