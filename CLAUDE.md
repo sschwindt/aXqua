@@ -107,6 +107,10 @@ Documented in `src/axqua/core/CLAUDE.md` (registry, capabilities and `MODEL=` ma
 
 Documented in `src/axqua/hydrology/CLAUDE.md` (Green-Ampt kernels, outlets, wind and evaporation, the checkup, the data wizard, river lines, GAIA sediment in the mode, and the `cases/example-agrohydrology/` example). Read `Config.hydrology_mode`, `cfg.outflow_condition` and `Config.wet_depth`, never the raw fields; compare outlet kinds via `core.boundaries.OUTLET_LEVELS`, never condition names. Never `git add` `cases/agrohydrology/` (its PNGs and `.cas` are not ignored).
 
+## Ecohydraulics (`axqua/ecohydraulics/`, `axqua eco`)
+
+Documented in `src/axqua/ecohydraulics/CLAUDE.md` (habitat, stranding, swimming routes, restoration variants, the job `discharge-series`). Every habitat value, grade and swimming curve names the source it was read in; never add one from memory.
+
 ## Coordinate system - non-negotiable
 
 **Everything is EPSG:25832 (ETRS89 / UTM Zone 32N), units in meters.** This was verified for the DEMs, all shapefiles, and the gauge metadata. Any new raster, mesh, or shapefile must use the same CRS, or downstream alignment (DEM interpolation onto the mesh, breakline snapping) will silently break.

@@ -1,0 +1,13 @@
+# Ecohydraulics (`axqua/ecohydraulics/`, `axqua eco`, job `discharge-series`)
+
+Workflow V of the user's design of 2026-12-11 (habitat, swimming routes, stranding during hydropeaking, restoration), implemented on 2026-12-26 on their order. The methods are River Architect's (their program, BSD-3-Clause; `NOTICE`), written anew on the nodes of the mesh. Nothing here imports a solver at module level; the TELEMAC series is `solvers/telemac/discharge_series.py`.
+
+- **Every value was read in its source** (named beside it in `fish.py`, and in the page `docs/usage/ecohydraulics.rst`); do not add a curve or a limit from memory. No open values for the habitat of the barbel were found on 2026-12-26: the user of the program enters own ones. The 2023 text of Tonolla is a *report* commissioned by the Swiss BAFU, not the guideline; the guideline is that of 2017.
+- **River Architect 2.10 applies `Fish.xlsx` (feet, cell C1) to rasters in meters without converting it**, its default unit is SI. `read_workbook` converts by C1.
+- `fish.Swimmer`: U* = k t*^b of Katopodis and Gervais (2016). `advance` is the closed form of the speed that brings the fish farthest, also with a component across the flow (checked against a numerical optimum in the tests); without that component a zigzag would cost nothing. **Recovery is an assumption of aXqua** (`REST_SHARE`: slower than half the speed held for 30 minutes), said so in every answer.
+- `routes.find_route`: no stretch between two resting places may take more than the strength (1.0). `_search` runs one Dijkstra per hop between resting places; the least limit with which the fish arrives is found by bisection. `DETOUR` keeps the route from wandering where drifting is free. The Isar example (26,000 nodes) takes a second per discharge.
+- Start and target without lines are a strip of nodes `MIN_BOUNDARY_NODES` and more from the liquid boundaries: a single row of nodes can lie on a shallow place.
+- `evaluation.series` takes the runs of the series only while their signature (mesh, steering file, friction table, calibrated values) is that of the case.
+- A restored river is **a case of its own** (`measures.new_variant`, like another storm of a catchment): same settings, calibrated roughness written into its table, no measurements. `compare` judges both with the fish and limits of the variant.
+- Bed elevation changes of the Isar are never a result (root notes). The variant is a planned change of the terrain, which is something else.
+- Trials: a finite-element copy of the Isar example with 1.2 to 15 m3/s, an event of 2.4 to 15 m3/s, and an invented side channel.

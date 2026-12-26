@@ -61,6 +61,7 @@ def test_the_window_shows_the_case(window):
     assert dialog.discharges.text() == "2, 5" and dialog.present.text() == "2, 5" and dialog.natural.text() == ""
     assert "2 m3/s: simulated" in dialog.states.text() and "5 m3/s: not simulated yet" in dialog.states.text()
     assert dialog.settings()["species"] == ["brown trout/adult"] and dialog.fish.currentText() == "brown trout"
+    assert (dialog.base.value(), dialog.peak.value()) == (2.0, 5.0)              # the event starts from the present regime
     assert dialog.result.count() == 2 and not dialog.compare_button.isEnabled() and dialog.variant_button.isEnabled()
 
 

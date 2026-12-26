@@ -288,6 +288,8 @@ SCREENSHOTS = {
     "workflows/structures": ["gui-workflow-structures", "gui-map-structures",
                              "gui-case-editor-openfoam"],
     "workflows/reservoir": ["gui-workflow-reservoir", "gui-case-editor-layers"],
+    "usage/ecohydraulics": ["gui-eco-discharges", "gui-eco-habitat", "gui-eco-stranding", "gui-eco-passage", "gui-eco-restoration"],
+    "workflows/ecohydraulics": ["gui-workflow-ecohydraulics"],
     "workflows/catchment": ["gui-workflow-catchment", "gui-map-runoff", "gui-storm"],
     "troubleshooting/errors": ["gui-findings"],
     "troubleshooting/tips-logfiles": ["gui-logs"],

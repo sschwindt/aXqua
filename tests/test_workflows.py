@@ -174,6 +174,43 @@ def structure_states(case, **changes) -> dict[str, str]:
     return state.evaluate(load_config(case), state.change(state.Choices(), workflow="structures", **changes))
 
 
+def test_the_steps_of_the_ecohydraulics_are_read_from_their_files(case):
+    """The series counts when every discharge has a result of this mesh, an evaluation when it is newer than the series, and the changed river is a case beside this one."""
+    def found():
+        return state.evaluate(load_config(case), state.change(state.Choices(), workflow="ecohydraulics"))
+
+    def runs(folder, discharges, when):
+        for q in discharges:
+            touch(folder / "simulation" / f"r2d-flow-{q}.slf", when)
+        record = folder / "postprocessing/ecohydraulics/discharge-series.json"
+        touch(record)
+        record.write_text(json.dumps({"runs": [{"discharge": q, "result": f"r2d-flow-{q}.slf"} for q in discharges]}))
+        os.utime(record, (when, when))
+
+    case.write_text(CASE + "ecohydraulics:\n  discharges: [2, 5]\n  species: [grayling]\n")
+    mine, other = case.parent / "axqua-case", case.parent / "axqua-case-bank"
+    assert found()["discharges"] == found()["fish"] == "done" and found()["river-model"] == "open" and found()["series"] == "waiting"
+    touch(mine / "simulation/geometry.slf", 1000.0)
+    touch(mine / "simulation/r2d.slf", 1100.0)
+    runs(mine, [2], 1200.0)
+    assert found()["river-model"] == "done" and found()["series"] == "open"
+    runs(mine, [2, 5], 1200.0)
+    habitat = touch(mine / "postprocessing/ecohydraulics/habitat.json", 1100.0)
+    habitat.write_text('{"stages": [1], "regimes": []}')
+    os.utime(habitat, (1100.0, 1100.0))
+    assert found()["series"] == "done" and found()["habitat-area"] == "open"          # evaluated before the last discharges
+    os.utime(habitat, (1300.0, 1300.0))
+    assert found()["habitat-area"] == "done" and found()["regimes"] == "open"
+    assert found()["variant"] == "waiting"
+    (case.parent / "reach-bank.axq-case").write_text(f"project:\n  name: reach, bank\n  sim_dir: axqua-case-bank\necohydraulics:\n  variant_of: {case.name}\n")
+    touch(other / "simulation/geometry.slf", 1000.0)
+    runs(other, [2], 1200.0)
+    assert found()["variant"] == "done" and found()["variant-run"] == "open"
+    runs(other, [2, 5], 1200.0)
+    touch(other / "postprocessing/ecohydraulics/restoration.json")
+    assert found()["variant-run"] == found()["effect"] == "done"
+
+
 def test_without_anything_to_measure_the_survey_and_the_calibration_are_not_needed(case):
     """The estimated roughness stays a step: without measurements it is the roughness of the model."""
     found = structure_states(case, no_data=True)

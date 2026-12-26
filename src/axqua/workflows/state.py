@@ -149,10 +149,10 @@ def _json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8")) if _is_file(path) else {}
 
 
-def _series_in(postprocessing, model, discharges=()) -> bool:
-    """Every one of the *discharges* (at least one run without them) has a result that is newer than the mesh."""
+def _series_in(postprocessing, model, discharges) -> bool:
+    """Every one of the *discharges* has a result that is newer than the mesh."""
     runs = {float(run["discharge"]): Path(model) / run["result"] for run in _json(_eco(postprocessing, "discharge-series.json")).get("runs", [])}
-    wanted = [float(q) for q in discharges] or list(runs)
+    wanted = [float(q) for q in discharges]
     return bool(wanted) and all(q in runs and _newer(runs[q], [Path(model) / "geometry.slf"]) for q in wanted)
 
 
@@ -249,7 +249,7 @@ TESTS: dict[str, Callable] = {
     "eco-fall": lambda cfg: _evaluated(cfg, "stranding.json", "fall") and _newer(_eco(cfg.postprocessing_dir, "stranding.json"), [_result(cfg, cfg.results_unsteady_slf)]),
     "eco-passage": lambda cfg: _any(_eco(cfg.postprocessing_dir, "."), "passage*.json"),
     "eco-variant": lambda cfg: bool(_variants(cfg)),
-    "eco-variant-run": lambda cfg: any(_series_in(folder / "postprocessing", folder / "simulation") for folder in _variants(cfg)),
+    "eco-variant-run": lambda cfg: any(_series_in(folder / "postprocessing", folder / "simulation", cfg.ecohydraulics.discharges) for folder in _variants(cfg)),
     "eco-restoration": lambda cfg: any(_is_file(_eco(folder / "postprocessing", "restoration.json")) for folder in _variants(cfg)),
     "fine-sediment-data": lambda cfg: bool(cfg.fine_sediment.enabled),
     "fine-sediment-run": lambda cfg: cfg.fine_sediment.enabled and _is_file(Path(cfg.fine_sediment_case_dir) / "fine-sediment-bed.gpkg"),

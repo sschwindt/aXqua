@@ -91,6 +91,17 @@ def read_measures(path: Path, epsg: int) -> list[Measure]:
 
 def apply_measures(dem: Path, measures: list[Measure], epsg: int, out: Path) -> list[dict]:
     """Write *dem* with the *measures* applied in their order as *out*. Returns the volumes of fill and excavation [m3] and the area [m2] of each."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    part = out.with_name(out.stem + ".part.tif")
+    try:
+        done = _change_terrain(dem, measures, epsg, part)
+        part.replace(out)
+    finally:
+        part.unlink(missing_ok=True)                    # left only where a measure was refused
+    return done
+
+
+def _change_terrain(dem: Path, measures: list[Measure], epsg: int, part: Path) -> list[dict]:
     import rasterio
     import shapely
     from rasterio.features import rasterize
@@ -99,15 +110,23 @@ def apply_measures(dem: Path, measures: list[Measure], epsg: int, out: Path) -> 
     from scipy.ndimage import distance_transform_edt
 
     done = []
-    with rasterio.open(dem) as source:
+    with rasterio.open(dem) as source:                  # block by block: a terrain model can be larger than the memory
         if source.crs is None:
             raise ConfigError(f"{Path(dem).name} has no coordinate reference system", subject=str(dem))
-        profile = source.profile
-        whole = Window(0, 0, source.width, source.height)
-        size = (abs(source.transform.a), abs(source.transform.e))
-        ground = source.read(1, masked=True).astype("float64")
-    ground = ground.filled(np.nan)
+        nodata = -9999.0 if source.nodata is None or not np.isfinite(source.nodata) else float(source.nodata)
+        profile = {"driver": "GTiff", "width": source.width, "height": source.height, "count": 1, "dtype": "float32", "crs": source.crs, "transform": source.transform, "nodata": nodata, "tiled": True, "blockxsize": 512, "blockysize": 512, "compress": "deflate", "predictor": 3, "BIGTIFF": "IF_SAFER"}
+        with rasterio.open(part, "w", **profile) as target:
+            for _, block in target.block_windows(1):
+                cells = source.read(1, window=block, masked=True).astype("float32").filled(np.nan)
+                target.write(np.where(np.isfinite(cells), cells, nodata).astype("float32"), 1, window=block)
+    whole = Window(0, 0, profile["width"], profile["height"])
     transform = profile["transform"]
+    size = (abs(transform.a), abs(transform.e))
+
+    def read(window) -> np.ndarray:
+        with rasterio.open(part) as ground:
+            return ground.read(1, window=window, masked=True).astype("float64").filled(np.nan)
+
     for measure in measures:
         shape = shapely.geometry.shape(transform_geom(f"EPSG:{int(epsg)}", profile["crs"], shapely.geometry.mapping(measure.shape)))
         # as far as the slope can reach: the height of the change times n, and for a level the largest difference inside
@@ -119,8 +138,7 @@ def apply_measures(dem: Path, measures: list[Measure], epsg: int, out: Path) -> 
                 window = intersection(window, whole)
             except rasterio.errors.WindowError:
                 raise ConfigError(f"{measure.name} lies outside of the terrain model", subject=str(dem)) from None
-            rows, columns = window.toslices()
-            old = ground[rows, columns]
+            old = read(window)
             inside = rasterize([shape], out_shape=old.shape, transform=rasterio.windows.transform(window, transform), dtype="uint8").astype(bool)
             if not (inside & np.isfinite(old)).any():
                 raise ConfigError(f"{measure.name} covers no cell of the terrain model", subject=str(dem), remedy="Draw it larger than a cell, inside of the terrain model.")
@@ -135,15 +153,9 @@ def apply_measures(dem: Path, measures: list[Measure], epsg: int, out: Path) -> 
         else:
             new = old + np.sign(measure.change) * np.maximum(abs(measure.change) - run_out, 0.0)
         difference = np.nan_to_num(new - old) * size[0] * size[1]
-        ground[rows, columns] = new
+        with rasterio.open(part, "r+") as ground:
+            ground.write(np.where(np.isfinite(new), new, nodata).astype("float32"), 1, window=window)
         done.append({"name": measure.name, "area": float(inside.sum() * size[0] * size[1]), "fill": float(difference[difference > 0].sum()), "excavation": float(-difference[difference < 0].sum()), "grain": measure.grain})
-    nodata = profile.get("nodata")
-    if nodata is None:
-        nodata = -9999.0
-    profile.update(dtype="float32", nodata=nodata, compress="deflate", predictor=3, count=1, driver="GTiff")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with rasterio.open(out, "w", **profile) as target:
-        target.write(np.where(np.isfinite(ground), ground, nodata).astype("float32"), 1)
     return done
 
 
@@ -263,7 +275,7 @@ def _moving_gravel(cfg, flows, layer: Path) -> list[dict]:
 
 
 def compare(cfg) -> dict:
-    """The variant *cfg* against the river before (``ecohydraulics.variant_of``): habitat at the discharges both were simulated for, pools, and the way upstream."""
+    """The variant *cfg* against the river before (``ecohydraulics.variant_of``): the habitat and the pools at the discharges that both were simulated for."""
     from axqua.config import load_config
     from axqua.ecohydraulics import evaluation, figures, habitat, stranding
 
@@ -296,6 +308,8 @@ def compare(cfg) -> dict:
     layer = Path(cfg.config_dir) / "user-sources" / "restoration" / Path(cfg.geodata.dem_initial).parent.name / "measures.gpkg"
     gravel = _moving_gravel(cfg, flows["after"], layer) if layer.is_file() else []
     notes = []
+    if gravel and before.ecohydraulics.grain_zones is None and any(c.stage.grain is not None for c in curves["after"]):
+        notes.append("The original case has no grain sizes of the bed, so its spawning grounds are judged by depth and velocity alone, and the gain of the new gravel is not visible. Draw the grain sizes in the original case and write the variant again.")
     for g in gravel:
         if not g["nodes"]:
             notes.append(f"{g['name']}: no node of the mesh lies in it. Refine the mesh there, or its effect is not simulated.")

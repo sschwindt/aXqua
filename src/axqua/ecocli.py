@@ -115,11 +115,16 @@ def _lines(action: str, data: dict) -> list[str]:
             fall = data["fall"]
             lines += [f"{fall['dry_share']:.0f} % of the wetted area falls dry ({fall['dry_grade']}), at {fall['rate']:.2f} cm/min (" + ", ".join(f"{k}: {v}" for k, v in fall["rate_grades"].items()) + ")"]
     elif action == "compare":
-        lines = [f"{r['life stage']}, {r['discharge [m3/s]']:g} m3/s: {r['suitable before [m2]']:.0f} m2 before, {r['suitable after [m2]']:.0f} m2 after ({r['change [m2]']:+.0f} m2)" for r in data["rows"]]
+        lines = ["Change of the suitable area by the measures:"]
+        for stage in dict.fromkeys(r["life stage"] for r in data["rows"]):
+            lines.append(f"{stage}: " + ", ".join(f"{r['change [m2]']:+.0f} m2 at {r['discharge [m3/s]']:g} m3/s" for r in data["rows"] if r["life stage"] == stage))
         if data["pools"]:
-            lines += [f"largest area of pools that are cut off: {data['pools']['before']['largest']:.0f} m2 before, {data['pools']['after']['largest']:.0f} m2 after"]
+            lines += [f"Largest area of pools that are cut off: {data['pools']['before']['largest']:.0f} m2 before, {data['pools']['after']['largest']:.0f} m2 after"]
     else:
         lines = [("" if r["discharge [m3/s]"] != r["discharge [m3/s]"] else f"{r['discharge [m3/s]']:g} m3/s, ") + f"{r['fish swims in the']}: " + (f"passable, {r['strength needed [%]']:.0f} % of the strength" if r["passable"] == "yes" else f"not passable: {r['reason']}") for r in data["rows"]]
+        if data["region"]:
+            key = f"within the limits of the {data['region']}"
+            lines += [("" if r["discharge [m3/s]"] != r["discharge [m3/s]"] else f"{r['discharge [m3/s]']:g} m3/s, ") + (f"{key}" if r[key] == "yes" else f"not {key}: {r['why not']}") for r in data["rows"] if r[key]]
     return lines + data["notes"]
 
 

@@ -126,6 +126,13 @@ def _blues():
     return LinearSegmentedColormap.from_list("axqua_blue", ["#e4eefa", "#2a78d6", "#0d2f5c"])
 
 
+def _oranges():
+    """For a quantity shown beside light blue water."""
+    from matplotlib.colors import LinearSegmentedColormap
+
+    return LinearSegmentedColormap.from_list("axqua_orange", ["#fbe0d2", "#eb6834", "#6e2409"])
+
+
 def stranding_figure(flow: FlowField, flows: dict[float, FlowField], found, fall, path: Path) -> Path:
     """Left: the pools that are cut off, on the water at the lowest discharge. Right: how fast the water falls on the bars."""
     plt = _style()
@@ -149,7 +156,7 @@ def stranding_figure(flow: FlowField, flows: dict[float, FlowField], found, fall
         remaining = flow.wet & ~zone
         _shade(ax, flow, remaining, WATER)
         limit = max(float(np.nanquantile(fall.rates, 0.95)), 1e-6) if zone.any() else 1.0
-        _values(ax, flow, zone, fall.rates, _blues(), limit, "falling rate [cm/min]")
+        _values(ax, flow, zone, fall.rates, _oranges(), limit, "falling rate [cm/min]")
         _map(ax, flow, flow.wet | zone)
         ax.set_title(f"{fall.dry_share:.0f} % of the wetted area falls dry, at {fall.rate:.2f} cm/min\nmean way to the water {fall.way:.1f} m, longest {fall.longest_way:.1f} m", loc="left", fontsize=10, color=INK)
     return _save(fig, path)
@@ -206,7 +213,7 @@ def passage_figure(flows: dict[float, FlowField], found: dict, path: Path) -> Pa
 def comparison_figure(stages: list[dict], discharges: list[float], path: Path) -> Path:
     """The suitable area before and after the measures over the discharge, one panel per life stage."""
     plt = _style()
-    columns = min(len(stages), 3)
+    columns = 2 if len(stages) == 4 else min(len(stages), 3)
     fig, axes = plt.subplots(math.ceil(len(stages) / columns), columns, figsize=(4.6 * columns, 3.2 * math.ceil(len(stages) / columns)), squeeze=False, layout="constrained")
     for ax in axes.ravel()[len(stages):]:
         ax.set_visible(False)

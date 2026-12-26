@@ -24,6 +24,11 @@ Habitat, pools and routes change with the discharge. The job *Series of discharg
 * A calibrated case uses its calibrated values.
 * The water level at the outflow follows from the rating curve of the case. Where the case prescribes a level instead, that level belongs to the discharge of the case. aXqua then shifts it along the rating curve that it derives from the outflow section, unless you enter a level for each discharge (``outflow_levels``).
 
+.. figure:: ../img/gui-eco-discharges.png
+   :alt: The tab Discharges of the window Ecohydraulics with five simulated discharges
+
+   The window *Ecohydraulics*. (1) The tabs, one for each evaluation. (2) The discharges to simulate. (3) What has been simulated already. (4) The button that starts the job.
+
 A discharge with a valid result is not simulated again. After a new build, a change of the roughness or a new calibration, the results are out of date and the job repeats them.
 
 Choose at least five discharges, from low flow to the highest discharge of interest. Between two simulated discharges, aXqua interpolates linearly. It does not extrapolate.
@@ -48,6 +53,11 @@ Two areas follow from the index :math:`S` and the area :math:`A` that each node 
 
 * the **weighted usable area** :math:`\sum S A`, which counts a place with an index of 0.5 by half,
 * the **suitable area**, the area of all places with an index of at least 0.5 (*Suitable from* in the case settings).
+
+.. figure:: ../img/gui-eco-habitat.png
+   :alt: The tab Habitat with the life stages, two flow regimes, the result as text and the suitable area over the discharge
+
+   The tab *Habitat* for the example reach at the Isar. (1) The life stages to evaluate. (2) Two flow regimes, which are invented here. (3) The result in words. (4) The suitable area over the discharge. (5) The buttons that load the maps in QGIS and open the figure and the folder.
 
 aXqua knows these life stages:
 
@@ -137,6 +147,11 @@ When the discharge falls quickly, for example below a power plant that produces 
 * the falling rate at every place that falls dry, as a mean from a depth of 0.2 m until it is dry. In deeper water, the fish have time to leave. The rate of the reach is the 80 % quantile, because steps of the terrain cause single rates that do not occur in nature,
 * the way from the edge of the high water to the water that remains, measured along the mesh.
 
+.. figure:: ../img/gui-eco-stranding.png
+   :alt: The tab Stranding with the event of a power plant, the pools in the side channel and the falling rate on the bars
+
+   The tab *Stranding* with an invented event. (1) The depth the fish needs to leave. (2) The event of the power plant. (3) The button that starts its unsteady simulation. (4) The result with the grades.
+
 .. list-table:: Grades of the Swiss guideline of 2017 (printed in Moreira et al. 2019)
    :header-rows: 1
    :widths: 36 13 13 13 13 12
@@ -202,9 +217,14 @@ The evaluation is made twice:
 
 If a place is passable near the bed only, the passage depends on a rough bed without gaps and on a fish that uses it.
 
+.. figure:: ../img/gui-eco-passage.png
+   :alt: The tab Passage with the entries for a brown trout and the way upstream at five discharges
+
+   The tab *Passage* for a brown trout of 30 cm. (1) The fish, and the share of the fish that have to pass. (2) The fish region whose limits are compared. (3) A layer with start and target, empty for the whole reach. (4) The results to evaluate. (5) The answer for every discharge, with the reason where the fish does not get through.
+
 **The entries.** *Fish* and *Body length* decide about the strength and the depth. Take the weakest swimmer that has to pass. Without an entry of your own, the fish needs 2.5 times its body height and at least 0.20 m of water, the rule of the Austrian guideline for fishways (BMLRT 2021). The routes lead from the outflow to the inflow of the model. For a single structure, draw one line below and one line above it (button *Draw* beside *Start and target*) and give them the roles *start* and *target*.
 
-**Limits of the fish region.** German practice gives a minimum depth and a maximum velocity that depends on the length of the passage. With a fish region, aXqua compares the route in the mean flow with these values:
+**Limits of the fish region.** German practice gives a minimum depth and a maximum velocity that depends on the length of the passage. With a fish region, aXqua says whether some way in the mean flow keeps these values, and if not, why. The length is that of the part that is faster than the limit for long passages:
 
 .. list-table:: Limits for passages with a fixed bed (LfULG 2014, after DWA-M 509)
    :header-rows: 1
@@ -242,7 +262,7 @@ If a place is passable near the bed only, the passage depends on a rough bed wit
 .. code-block:: text
 
    axqua eco passage <case-file>
-   axqua eco passage <case-file> --result axqua-case/simulation/openfoam/depth-averaged.slf
+   axqua eco passage <case-file> --result axqua-case/openfoam/depth-averaged.slf
 
 .. _eco-restoration:
 
@@ -255,6 +275,11 @@ A gravel bank, a side channel or a removed embankment changes the bed, and with 
 #. **Write the new case.** *New case with the measures* writes the changed terrain, a case file with the settings and the calibrated roughness of the original, and the volumes of fill and excavation. The original case stays as it is. The measurements do not belong to the changed river, so the new case has none. If the measure changes the roughness, for example by vegetation, change the roughness zones of the new case.
 #. **Build and simulate** the new case, with the same discharges as the original. Look at the mesh: a side channel needs at least three to five cells across its width.
 #. **Compare.** The comparison shows the suitable area before and after at every discharge and the pools that are cut off. A measure can improve the habitat at low flow and create a trap when the water falls.
+
+.. figure:: ../img/gui-eco-restoration.png
+   :alt: The tab Restoration with the comparison of the habitat before and after a side channel was connected
+
+   The tab *Restoration* of the case with an invented side channel. (1) The layer with the measures. (2) The button that writes the new case, which is active in the original case only. (3) The button that compares the new case with the river before. (4) The result.
 
 For added gravel, the comparison names the simulated discharge at which it begins to move: where the bed shear stress exceeds the critical value :math:`\tau_c = 0.047\,(\rho_s - \rho)\,g\,d` on more than 10 % of its area. Include a flood in the discharges to use this. Gravel that moves is not a failure, because rivers move their gravel, but it has to be added again.
 

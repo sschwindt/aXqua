@@ -687,6 +687,22 @@ def take_screenshots() -> None:
         shot(window, "gui-roughness", [window.grain, [window.size, window.bed], window.value, window.apply_button])
         window.close()
 
+    def eco(tab: str, name: str, marks, action: str = "", size=(900, 980)):
+        """The window *Ecohydraulics* at one of its tabs, with the answer of *action*."""
+        def take() -> None:
+            window = dock.open_ecohydraulics(tab)
+            window.resize(*size)
+            until(lambda: window.stages.count() > 0, 90)
+            if action:
+                window.evaluate(tab, action)
+                until(lambda: tab in window.answers, 180)
+            wait(500)
+            window._scale()
+            wait(200)
+            shot(window, name, marks(window))
+            window.close()
+        return take
+
     def survey_planner() -> None:
         from axqua.gui.survey_wizard import SurveyWizard
         window = SurveyWizard(dock.ctx, case)
@@ -927,6 +943,12 @@ def take_screenshots() -> None:
                          ("hydrology sediment wizard", sediment_wizard),
                          ("map geodata", map_geodata), ("map mesh", map_mesh),
                          ("roughness", roughness), ("survey planner", survey_planner),
+                         ("eco workflow", workflow_of("ecohydraulics", "gui-workflow-ecohydraulics", "habitat-area")),
+                         ("eco discharges", eco("Discharges", "gui-eco-discharges", lambda w: [w.tabs.tabBar(), w.discharges, w.states, w.simulate_button], size=(860, 420))),
+                         ("eco habitat", eco("Habitat", "gui-eco-habitat", lambda w: [w.stages, [w.natural, w.present], w.answer, w.figure, [w.map_button, w.folder_button]], "habitat")),
+                         ("eco stranding", eco("Stranding", "gui-eco-stranding", lambda w: [w.stranding_depth, [w.base, w.fall], w.event_button, w.answer], "stranding", (900, 1040))),
+                         ("eco passage", eco("Passage", "gui-eco-passage", lambda w: [[w.fish, w.share], w.region, w.route_lines, w.result, w.answer], "passage")),
+                         ("eco restoration", eco("Restoration", "gui-eco-restoration", lambda w: [w.measures, w.variant_button, w.compare_button, w.answer], "compare")),
                          ("surface velocity", surface_velocity),
                          ("measurements", measurements),
                          ("calibration parameters", calibration_parameters),
@@ -949,7 +971,7 @@ def take_screenshots() -> None:
                          ("hydrology storm", hydrology_storm), ("hydrology map", hydrology_map)):
         if only and not any(name == n or (n.endswith("*") and name.startswith(n[:-1])) for n in only):
             continue
-        if not only and name.split(" ")[0] in ("hydrology", "structures", "lake", "findings"):
+        if not only and name.split(" ")[0] in ("hydrology", "structures", "lake", "findings", "eco"):
             continue                      # they need a case of their own
         attempt(name, action)
     report["done"] = True

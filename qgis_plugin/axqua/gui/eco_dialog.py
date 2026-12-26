@@ -234,6 +234,10 @@ class EcoDialog(QDialog):
         self.present.setText(eco.shown(block.get("present_regime")))
         self.grain_zones.setText(str(block.get("grain_zones") or ""))
         self.stranding_depth.setValue(float(block.get("stranding_depth") or 0.06))
+        if self.peak.value() == 0:                      # a first proposal for the event: the present regime, else the range of the discharges
+            known = block.get("present_regime") or block.get("discharges") or [0]
+            self.base.setValue(float(min(known)))
+            self.peak.setValue(float(max(known)))
         self._fill(self.fish, [(name, name) for name in self.info.get("swimmers") or []], block.get("fish") or "brown trout")
         self.fish_length.setValue(float(block.get("fish_length") or 0.30))
         self.share.setCurrentIndex(max(self.share.findData(int(block.get("fish_share") or 75)), 0))

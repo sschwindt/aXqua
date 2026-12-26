@@ -433,22 +433,21 @@ def evaluate_passage(cfg, *, result: str = "") -> dict:
     else:
         flows = series(cfg)
     rows, shapes, marks, found = [], [], [], {}
-    limits = fish.REGIONS.get(eco.fish_region)
     where = ""
     for q, flow in flows.items():
         start, target, where = ends(cfg, flow)
         ks = roughness(cfg, flow)
         for mode in MODES:
             field = flow if mode == MODES[0] else routes.near_bed(flow, ks, 0.5 * height * swimmer.length)
-            route = routes.find_route(field, start, target, swimmer, depth, region=eco.fish_region)
+            route = routes.find_route(field, start, target, swimmer, depth)
             found[(q, mode)] = route
             hardest = route.hardest
             row = {"discharge [m3/s]": q, "fish swims in the": mode, "passable": "yes" if route.passable else "no", "strength needed [%]": 100 * route.effort if np.isfinite(route.effort) else float("nan"), "length of the route [m]": route.length,
                    "hardest stretch [m]": hardest.length if hardest else float("nan"), "its highest velocity [m/s]": hardest.velocity if hardest else float("nan"), "its smallest depth [m]": hardest.depth if hardest else float("nan"),
                    "depth of the deepest way [m]": route.limiting_depth, "reason": route.reason}
-            if limits:
-                fits = bool(len(route.nodes)) and mode == MODES[0] and flow.depth[route.nodes].min() >= limits[0] and all(s.velocity <= s.allowed for s in route.stretches)
-                row[f"within the limits of the {eco.fish_region}"] = ("yes" if fits else "no") if mode == MODES[0] else ""
+            if eco.fish_region:
+                fits, why = routes.within_limits(flow, start, target, eco.fish_region) if mode == MODES[0] else (None, "")
+                row |= {f"within the limits of the {eco.fish_region}": {True: "yes", False: "no", None: ""}[fits], "why not": why}
             rows.append(row)
             if len(route.nodes) > 1:
                 shapes.append({"Discharge (m3/s)": q, "Fish swims in the": mode, "Passable": route.passable, "Strength needed (%)": round(100 * route.effort, 1), "geometry": shapely.LineString(np.column_stack([flow.x[route.nodes], flow.y[route.nodes]]))})

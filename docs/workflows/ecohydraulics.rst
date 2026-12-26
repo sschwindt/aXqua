@@ -14,6 +14,11 @@ This workflow evaluates for fish what the other workflows compute. It answers fo
 
 **Goals.** The first phase is always needed. Tick the goals of your project in the window *Workflow*; each works without the others. The methods, their formulas and their sources are described in :doc:`../usage/ecohydraulics`.
 
+.. figure:: ../img/gui-workflow-ecohydraulics.png
+   :alt: The window Workflow with the steps of the ecohydraulics and the explanation of the habitat evaluation
+
+   The window *Workflow* for a reach of the Isar with all goals. (1) The steps with their states. (2) The explanation of the selected step. (3) The button that opens the place in aXqua where the step is done.
+
 The model and its discharges
 ----------------------------
 
@@ -111,7 +116,14 @@ Submit the box *Unsteady 2D* on the tab *Simulations*. The event should begin wi
 Evaluate the falling water
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Click *Evaluate the stranding* again. The result now contains the share of the wetted area that falls dry, the falling rate there, and the way to the water, with the grades of the Swiss guideline. Larvae strand already at a few millimeters per minute, but only during the weeks after they leave the gravel. A slower fall during these weeks can therefore help more than a small change during the whole year. Enter another event, for example with a longer fall or a higher low discharge, simulate it, and compare.
+Click *Evaluate the stranding* again. The result now contains the share of the wetted area that falls dry, the falling rate there, and the way to the water, with the grades of the Swiss guideline.
+
+.. figure:: ../img/example-eco-stranding.png
+   :alt: Map of pools in a side channel that are cut off, and map of the falling rate on the bars of the river
+
+   Stranding in the example reach at the Isar in an invented operation of a power plant. Left: the pools that are cut off between 15 and 1.2 m³/s, most of them in the side channel. Right: how fast the water falls where the bed falls dry, when the discharge drops from 15 to 2.4 m³/s within 15 minutes.
+
+Larvae strand already at a few millimeters per minute, but only during the weeks after they leave the gravel. A slower fall during these weeks can therefore help more than a small change during the whole year. Enter another event, for example with a longer fall or a higher low discharge, simulate it, and compare.
 
 The way upstream
 ----------------
@@ -135,7 +147,14 @@ A two-dimensional model does not resolve the jet over a weir or the flow through
 Look for the way
 ~~~~~~~~~~~~~~~~
 
-Click *Look for the way*. aXqua finds the route that takes the least strength at each discharge and names its hardest stretch (:ref:`eco-passage`). Three results are possible:
+Click *Look for the way*. aXqua finds the route that takes the least strength at each discharge and names its hardest stretch (:ref:`eco-passage`).
+
+.. figure:: ../img/example-eco-passage.png
+   :alt: Diagram of the strength a brown trout needs over the discharge, and map of its route upstream
+
+   The way of a brown trout of 30 cm through the example reach. Left: the strength that the hardest stretch takes. Right: the route at one discharge. It follows the slower water along the banks, and the circles mark the places that decide.
+
+Three results are possible:
 
 * **Passable in the mean flow.** The fish gets through without help from the bed.
 * **Passable near the bed only.** The passage depends on a rough bed without gaps. Do not smooth it, and check it after floods.
@@ -172,4 +191,11 @@ Build the new case, run its steady simulation, and simulate the same discharges 
 Compare before and after
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
-Click *Compare with the river before* in the new case. The figure shows the suitable area of both states over the discharge, and the text the pools that are cut off. A good measure improves the bottleneck at the discharges that occur often, and creates no new trap. If it does not, change the polygons in the original case and write another variant.
+Click *Compare with the river before* in the new case. The figure shows the suitable area of both states over the discharge, and the text the pools that are cut off.
+
+.. figure:: ../img/example-eco-restoration.png
+   :alt: Suitable area over the discharge before and after a side channel was connected to the river
+
+   The suitable area before and after an invented measure in the example reach: a trench that connects the side channel to the river.
+
+A good measure improves the bottleneck at the discharges that occur often, and creates no new trap. If it does not, change the polygons in the original case and write another variant.

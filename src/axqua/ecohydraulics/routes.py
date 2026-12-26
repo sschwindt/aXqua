@@ -11,7 +11,7 @@ from dataclasses import dataclass, field, replace
 
 import numpy as np
 
-from axqua.ecohydraulics.fish import Swimmer, allowed_velocity
+from axqua.ecohydraulics.fish import REGIONS, Swimmer, allowed_velocity
 from axqua.survey.field import FlowField
 
 #: Below this velocity [m/s] fish lose the direction of the flow (Austrian guideline, section 4.2.4.4).
@@ -33,8 +33,6 @@ class Stretch:
     effort: float
     x: float
     y: float
-    #: Highest velocity [m/s] the fish region allows in a passage of this length, where a region is given.
-    allowed: float | None = None
 
 
 @dataclass
@@ -168,7 +166,7 @@ def _limiting(flow: FlowField, values: np.ndarray, allowed: np.ndarray, starts, 
     return float(levels[low])
 
 
-def _stretches(flow: FlowField, nodes: np.ndarray, resting: np.ndarray, swimmer: Swimmer, region: str) -> tuple[float, list[Stretch]]:
+def _stretches(flow: FlowField, nodes: np.ndarray, resting: np.ndarray, swimmer: Swimmer) -> tuple[float, list[Stretch]]:
     """The length of the route, and its stretches between resting places."""
     a, b = nodes[:-1], nodes[1:]
     dx, dy = flow.x[b] - flow.x[a], flow.y[b] - flow.y[a]
@@ -188,12 +186,12 @@ def _stretches(flow: FlowField, nodes: np.ndarray, resting: np.ndarray, swimmer:
             on = nodes[begin:i + 1]
             fastest = on[int(np.argmax(flow.speed[on]))]
             size = float(length[part].sum())
-            out.append(Stretch(float(station[begin]), size, float(flow.speed[on].max()), float(flow.depth[on].min()), float(effort[part].sum()), float(flow.x[fastest]), float(flow.y[fastest]), allowed_velocity(region, size) if region else None))
+            out.append(Stretch(float(station[begin]), size, float(flow.speed[on].max()), float(flow.depth[on].min()), float(effort[part].sum()), float(flow.x[fastest]), float(flow.y[fastest])))
             begin = i if moving else None
     return float(station[-1]), out
 
 
-def find_route(flow: FlowField, starts, targets, swimmer: Swimmer, min_depth: float, *, region: str = "") -> Route:
+def find_route(flow: FlowField, starts, targets, swimmer: Swimmer, min_depth: float) -> Route:
     """The route from the nodes *starts* to the nodes *targets* whose hardest stretch takes the least strength, for a fish that needs *min_depth* [m]."""
     starts, targets = np.unique(np.asarray(starts, dtype=int)), np.unique(np.asarray(targets, dtype=int))
     deep = flow.depth >= min_depth
@@ -235,10 +233,44 @@ def find_route(flow: FlowField, starts, targets, swimmer: Swimmer, min_depth: fl
             best, high = search, middle
     target = int(targets[best.reached[targets]][int(np.argmin(best.first[targets[best.reached[targets]]]))])
     nodes = _trace(best, target)
-    length, stretches = _stretches(flow, nodes, resting, swimmer, region)
+    length, stretches = _stretches(flow, nodes, resting, swimmer)
     effort = max((s.effort for s in stretches), default=0.0)
     return Route(passable, effort, nodes, length, stretches, depth, speed, own.reached,
                  "" if passable else f"the hardest stretch takes {effort:.1f} times the strength of the fish")
 
 
-__all__ = ["HARDEST", "ORIENTATION", "Route", "Stretch", "find_route", "near_bed"]
+def within_limits(flow: FlowField, starts, targets, region: str) -> tuple[bool, str]:
+    """Whether a way keeps the depth and the velocities of the fish *region* (:data:`axqua.ecohydraulics.fish.REGIONS`), and where it does not, why. The strength of a certain fish plays no part.
+
+    A way whose velocity never exceeds that of a long passage keeps them. Otherwise the way that is deep enough and avoids fast water as far as possible is judged: every part of it that is faster than this may be as fast as its length allows.
+    """
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import dijkstra
+
+    depth, velocities = REGIONS[region]
+    slow = velocities[-1]
+    deep = flow.depth >= depth
+    starts, targets = np.unique(np.asarray(starts, dtype=int)), np.unique(np.asarray(targets, dtype=int))
+    if not _connected(flow, deep, starts, targets):
+        deepest = _limiting(flow, flow.depth, flow.wet, starts, targets, largest=True)
+        return False, f"the deepest way has {0.0 if np.isnan(deepest) else deepest:.2f} m of water, and {depth:.2f} m are needed"
+    a, b = _edges(flow)
+    keep = deep[a] & deep[b]
+    a, b = a[keep], b[keep]
+    speed = np.maximum(flow.speed[a], flow.speed[b])
+    cost = np.hypot(flow.x[a] - flow.x[b], flow.y[a] - flow.y[b]) * (1e-3 + np.maximum((speed / slow) ** 4 - 1.0, 0.0))
+    away, before, _ = dijkstra(coo_matrix((cost, (a, b)), shape=(len(flow.x),) * 2).tocsr(), directed=True, indices=starts[deep[starts]], min_only=True, return_predecessors=True)
+    way = [int(targets[np.argmin(np.where(deep[targets], away[targets], np.inf))])]
+    while before[way[-1]] >= 0:
+        way.append(int(before[way[-1]]))
+    on = np.array(way)
+    station = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(flow.x[on]), np.diff(flow.y[on])))])
+    fast = np.flatnonzero(np.diff(np.concatenate([[False], flow.speed[on] > slow, [False]]).astype(int)))
+    for begin, end in zip(fast[::2], fast[1::2]):
+        length, highest = float(station[end - 1] - station[begin]), float(flow.speed[on][begin:end].max())
+        if highest > allowed_velocity(region, length):
+            return False, f"{highest:.2f} m/s over {length:.0f} m, where {allowed_velocity(region, length):.2f} m/s are allowed"
+    return True, ""
+
+
+__all__ = ["HARDEST", "ORIENTATION", "Route", "Stretch", "find_route", "near_bed", "within_limits"]

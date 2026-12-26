@@ -202,6 +202,14 @@ def test_a_side_channel_is_dug_to_its_level(terrain, tmp_path):
     assert _read(terrain).min() == 100.0                                    # the original stays
 
 
+def test_a_measure_beside_the_terrain_is_refused_without_a_trace(terrain, tmp_path):
+    layer = tmp_path / "m.gpkg"
+    gpd.GeoDataFrame({"Change (m)": [1.0]}, geometry=[shapely.box(500, 500, 510, 510)], crs=25832).to_file(layer, driver="GPKG")
+    with pytest.raises(ConfigError, match="lies outside of the terrain model"):
+        measures.apply_measures(terrain, measures.read_measures(layer, 25832), 25832, tmp_path / "new" / "new.tif")
+    assert not list((tmp_path / "new").iterdir())
+
+
 @pytest.mark.parametrize("columns, message", [({"Name": "x"}, "either a change or a level"), ({"Change (m)": 1.0, "Level (m)": 99.0}, "either a change or a level"), ({"Change (m)": 1.0, "Slope 1:n": -1.0}, "slope of measure 1 is negative")])
 def test_a_measure_without_a_clear_height_is_refused(tmp_path, columns, message):
     with pytest.raises(ConfigError, match=message):

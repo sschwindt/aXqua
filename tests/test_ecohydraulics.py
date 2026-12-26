@@ -183,11 +183,10 @@ def test_the_event_of_a_power_plant():
 @pytest.mark.parametrize("length", [3, 5, 6, 10])
 def test_a_fast_section_is_passable_up_to_the_distance_of_the_fish(length):
     """Against 1 m/s three of four trout of 25 cm get 5.5 m far."""
-    route = _upstream(_flow(0.5, lambda x, y: np.where((x >= 20) & (x <= 20 + length), 1.0, 0.1)), region="grayling region")
+    route = _upstream(_flow(0.5, lambda x, y: np.where((x >= 20) & (x <= 20 + length), 1.0, 0.1)))
     assert route.passable == (length < TROUT.distance(1.0))
     assert route.effort == pytest.approx(length / TROUT.distance(1.0), abs=0.05)        # the edges beside the section have half its velocity
     assert len(route.stretches) == 1 and route.length == pytest.approx(60.0)
-    assert route.stretches[0].allowed == (1.8 if length == 3 else 1.5 if length < 10 else 1.0)
 
 
 def test_the_fish_takes_the_slow_way_and_recovers_in_between():
@@ -205,6 +204,22 @@ def test_a_sill_is_too_shallow_without_its_notch():
     flow = _flow(lambda x, y: np.where((x == 25) & (y != 5), 0.12, 0.5), 0.1)
     notch = _upstream(flow)
     assert notch.passable and flow.y[notch.nodes[flow.x[notch.nodes] == 25]] == pytest.approx([5.0])
+
+
+def test_the_limits_of_the_fish_region_are_those_of_some_way():
+    """In the grayling region 0.30 m deep, 1.8 m/s over less than 5 m, 1.5 m/s up to 10 m, 1.0 m/s beyond (LfULG 2014)."""
+    def judge(flow):
+        return routes.within_limits(flow, np.flatnonzero(flow.x == 60), np.flatnonzero(flow.x == 0), "grayling region")
+
+    def fast(speed, length, depth=0.5):
+        return _flow(depth, lambda x, y: np.where((x >= 20) & (x <= 20 + length), speed, 0.1))
+
+    assert judge(fast(1.0, 30)) == (True, "") and judge(fast(1.7, 4)) == (True, "") and judge(fast(1.4, 9)) == (True, "")
+    assert judge(fast(1.7, 7)) == (False, "1.70 m/s over 7 m, where 1.50 m/s are allowed")
+    assert judge(fast(1.2, 15))[1] == "1.20 m/s over 15 m, where 1.00 m/s are allowed"
+    assert "0.25 m of water, and 0.30 m are needed" in judge(fast(0.5, 5, 0.25))[1]
+    # the easiest way is too shallow, a deeper one beside it is not
+    assert judge(_flow(lambda x, y: np.where(y <= 5, 0.25, 0.5), lambda x, y: np.where(y <= 5, 0.1, 0.9))) == (True, "")
 
 
 def test_the_reasons_why_there_is_no_way():
