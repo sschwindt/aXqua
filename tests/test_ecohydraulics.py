@@ -47,7 +47,19 @@ def test_the_fish_swims_at_the_speed_that_brings_it_farthest(against, across):
 
 def test_drifting_is_free_and_too_fast_is_impossible():
     assert TROUT.effort(10.0, -1.0) == 0.0
-    assert np.isinf(TROUT.effort(1.0, 3.0))
+    assert np.isinf(TROUT.effort(1.0, 3.0)) and np.isinf(TROUT.effort(1.0, -0.5, 3.0))
+
+
+def test_a_fish_sprints_through_a_short_fast_place():
+    """Where the best speed is above that of 3 seconds, the fish swims at that one: 3 seconds long, and faster than the water."""
+    trout = fish.Swimmer("salmon and walleye", 0.30, 75)
+    ground, speed = trout.advance(1.8)
+    assert speed == pytest.approx(trout.fastest) and ground == pytest.approx(trout.fastest - 1.8)
+    assert trout.distance(1.8) == pytest.approx(3 * (trout.fastest - 1.8)) and trout.distance(1.8) > 1.4
+    around = trout.fastest * (1 + trout.exponent)       # there the best speed is that of 3 seconds: no step in the effort
+    assert trout.effort(1.0, around - 1e-6) == pytest.approx(trout.effort(1.0, around + 1e-6), rel=1e-4)
+    slot = _upstream(_flow(0.5, lambda x, y: np.where(x == 25, 1.8, 0.1)), trout)
+    assert slot.passable and slot.effort < 1.0
 
 
 def test_the_curves_of_the_trout_are_in_meters():
@@ -58,6 +70,12 @@ def test_the_curves_of_the_trout_are_in_meters():
     assert len(fish.choose(["grayling"])) == 5
     with pytest.raises(ConfigError, match="no habitat values for 'cod'"):
         fish.choose(["cod"])
+
+
+def test_a_table_saved_by_a_german_excel(tmp_path):
+    table = tmp_path / "fish.csv"
+    table.write_bytes("species;stage;quantity;value;suitability\r\nÄsche;adult;depth;0,3;0\r\nÄsche;adult;depth;1,0;1\r\n".encode("cp1252"))
+    assert fish.choose(["äsche/adult"], table)[0].species == "Äsche"
 
 
 def test_a_table_of_the_user_replaces_the_values_of_the_same_name(tmp_path):
@@ -170,6 +188,29 @@ def test_the_water_falls_on_a_bar():
         stranding.falling_water(times, depths[::-1], flow)
 
 
+def test_the_evaluated_area_limits_the_answer_and_not_the_water():
+    flows = {10.0: _side_pool(1.0), 5.0: _side_pool(0.7), 2.0: _side_pool(0.5)}
+    x = flows[2.0].x
+    away = stranding.traps(flows, min_depth=0.15, inside=x < 20)
+    assert not away.pools and away.cut_off.max() == 0 and np.isnan(away.first).all()
+    whole = stranding.traps(flows, min_depth=0.15)
+    assert away.wetted == pytest.approx((whole.wetted - whole.cut_off) * 19.75 / 60, rel=0.05)
+    assert len(stranding.traps(flows, min_depth=0.15, inside=x > 20).pools) == len(whole.pools)
+    # a bar whose water lies outside of the area
+    flow = _flow(0.5, 0.0)
+    times = np.arange(0, 41 * 60, 60.0)
+    depths = np.maximum((0.5 - 0.01 * times / 60)[:, None] - np.maximum(flow.y - 2, 0) / 20, 0)
+    bar = stranding.falling_water(times, depths, flow, inside=flow.y > 5)
+    assert bar.dry_share == pytest.approx(100) and bar.way == pytest.approx(6.2, abs=0.4) and bar.rate == pytest.approx(1.0)
+    assert np.isnan(bar.rates[flow.y < 5]).all()
+
+
+def test_a_depth_that_leaves_no_fall_to_measure_is_refused():
+    flow = _flow(0.5, 0.0)
+    with pytest.raises(ConfigError, match="between 1 cm of water and the 1 cm that count as dry"):
+        stranding.falling_water([0, 60], np.zeros((2, len(flow.x))), flow, rate_depth=0.01)
+
+
 def test_the_event_of_a_power_plant():
     times, flow = stranding.event(5.0, 45.0, rise=600, hold=3600, fall=900, before=300, after=1800)
     assert list(times) == [0, 300, 900, 4500, 5400, 7200] and list(flow) == [5, 5, 45, 45, 5, 5]
@@ -222,8 +263,29 @@ def test_the_limits_of_the_fish_region_are_those_of_some_way():
     assert judge(_flow(lambda x, y: np.where(y <= 5, 0.25, 0.5), lambda x, y: np.where(y <= 5, 0.1, 0.9))) == (True, "")
 
 
+def test_another_way_does_not_break_the_limits_of_the_fish_region():
+    """Beside a channel of 1.7 m/s over 4 m, which the grayling region allows, lies one of 1.2 m/s over 12 m, which it does not."""
+    def speed(x, y):
+        return np.where(y < 4.9, np.where((x >= 20) & (x <= 24), 1.7, 0.1), np.where(y > 5.1, np.where((x >= 20) & (x <= 32), 1.2, 0.1), 0.1))
+
+    def judge(depth):
+        flow = _flow(depth, speed)
+        return routes.within_limits(flow, np.flatnonzero(flow.x == 60), np.flatnonzero(flow.x == 0), "grayling region")
+
+    both = lambda x, y: np.where(abs(y - 5) < 0.1, 0.0, 0.5)  # noqa: E731
+    apart = lambda x, y: np.where((abs(y - 5) < 0.1) & (x > 15) & (x < 40), 0.0, 0.5)  # noqa: E731
+    assert judge(apart) == (True, "") and judge(both) == (True, "")
+    assert judge(lambda x, y: np.where((y < 5.1) & (x > 15) & (x < 40), 0.0, 0.5))[1] == "1.20 m/s over 12 m, where 1.00 m/s are allowed"
+
+
+def test_the_way_itself_costs_no_strength():
+    """A trout of 25 cm takes 98.8 % of its strength for 350 m against 0.25 m/s, whatever the search adds per meter of way."""
+    route = _upstream(_flow(0.5, 0.25, nx=351, ny=5, size=1.0), fish.Swimmer("salmon and walleye", 0.25, 75))
+    assert 0.9 < route.effort < 1.0 and route.passable and route.reason == "" and route.reached[route.nodes].all()
+
+
 def test_the_reasons_why_there_is_no_way():
-    assert "faster than the fish can swim" in _upstream(_flow(0.5, 4.0)).reason
+    assert "makes no headway" in _upstream(_flow(0.5, 4.0)).reason
     assert "no water connects" in _upstream(_flow(lambda x, y: np.where(x == 25, 0.0, 0.5), 0.1)).reason
     assert "nowhere 0.20 m deep" in _upstream(_flow(lambda x, y: np.where(x == 0, 0.1, 0.5), 0.1)).reason
 

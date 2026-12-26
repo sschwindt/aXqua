@@ -201,7 +201,13 @@ def test_the_steps_of_the_ecohydraulics_are_read_from_their_files(case):
     assert found()["series"] == "done" and found()["habitat-area"] == "open"          # evaluated before the last discharges
     os.utime(habitat, (1300.0, 1300.0))
     assert found()["habitat-area"] == "done" and found()["regimes"] == "open"
-    assert found()["variant"] == "waiting"
+    calibrated = touch(mine / "calibration-validation/auto-saved-results-HydroBayesCal/calibration-data/a/BAL_dictionary.pkl", 1250.0)
+    assert found()["series"] == "open"                                              # simulated with the roughness from before the calibration
+    os.utime(calibrated, (1150.0, 1150.0))
+    case.write_text(CASE + "ecohydraulics:\n  discharges: [2, 5]\n  outflow_levels: [100.0, 100.5]\n  species: [grayling]\n")
+    assert found()["series"] == "open"                                              # simulated with other outflow levels
+    case.write_text(CASE + "ecohydraulics:\n  discharges: [2, 5]\n  species: [grayling]\n")
+    assert found()["series"] == "done" and found()["variant"] == "waiting"
     (case.parent / "reach-bank.axq-case").write_text(f"project:\n  name: reach, bank\n  sim_dir: axqua-case-bank\necohydraulics:\n  variant_of: {case.name}\n")
     touch(other / "simulation/geometry.slf", 1000.0)
     runs(other, [2], 1200.0)

@@ -64,11 +64,13 @@ def _info(cfg) -> tuple[dict, list[str]]:
         from axqua.solvers.telemac import discharge_series
 
         runs = discharge_series.finished(cfg)
-        data |= {"case_discharge": bayescal.case_discharge(cfg), "runs": [run.__dict__ for run in runs],
+        data |= {"case_discharge": bayescal.case_discharge(cfg), "runs": [run.__dict__ for run in runs], "folder": str(Path(cfg.postprocessing_dir) / discharge_series.FOLDER), "out_of_date": discharge_series.out_of_date(cfg),
                  "open": [q for q in cfg.ecohydraulics.discharges if q not in {run.discharge for run in runs}],
                  "unsteady_result": Path(cfg.model_path(cfg.results_unsteady_slf)).is_file(),
                  "views": [str(path) for path in (Path(cfg.openfoam_case_dir) / "depth-averaged.slf",) if path.is_file()]}
         lines += [f"simulated discharges: {', '.join(f'{run.discharge:g}' for run in runs) or 'none'} m3/s"]
+        if data["out_of_date"]:
+            lines += [f"simulated before the last build, calibration or change of the outflow levels: {', '.join(f'{q:g}' for q in data['out_of_date'])} m3/s"]
         if data["open"]:
             lines += [f"not simulated yet: {', '.join(f'{q:g}' for q in data['open'])} m3/s (axqua submit <case> --kind discharge-series)"]
     return data, lines
@@ -107,7 +109,8 @@ def _layer(case: Path, cfg, args) -> tuple[dict, list[str]]:
 def _lines(action: str, data: dict) -> list[str]:
     if action == "habitat":
         lines = [f"{s['stage']}: {max(s['suitable']):.0f} m2 suitable at best, most weighted usable area at {s['best_discharge']:g} m3/s" for s in data["stages"]]
-        lines += [f"{c['stage']}: {c['reference']:.0f} m2 under the natural regime, {c['present']:.0f} m2 under the present one: {abs(c['loss']):.0f} % {'less' if c['loss'] > 0 else 'more'}" + (f" ({c['grade']})" if c["grade"] else "") for c in data["regimes"]]
+        lines += [f"{c['stage']}: {c['reference']:.0f} m2 under the natural regime, {c['present']:.0f} m2 under the present one: {abs(c['loss']):.0f} % {'less' if c['loss'] > 0 else 'more'}" + (f" ({c['grade']}{' by these two discharges alone' if c['between'] < 0.95 * c['present'] else ''})" if c["grade"] else "")
+                  + (f". Suitable all the time at the same place: {c['lasting_reference']:.0f} m2 and {c['lasting_present']:.0f} m2" if c["lasting_reference"] == c["lasting_reference"] and c["lasting_present"] == c["lasting_present"] else "") for c in data["regimes"]]
         lines += [f"{s['stage']}: {s['mean']:.0f} m2 on average over {s['days']} days of the season" for s in data["seasons"]]
     elif action == "stranding":
         lines = [f"{r['discharge [m3/s]']:g} m3/s: {r['pools']} pool(s), {r['area cut off [m2]']:.0f} m2 cut off" for r in (data["pools"] or {}).get("rows", [])]

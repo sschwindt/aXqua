@@ -454,8 +454,19 @@ def resolve_outflow_wse(cfg, inflow_q: float) -> float:
     return _rating(cfg)(inflow_q)
 
 
+def outflow_levels(cfg) -> dict[float, float]:
+    """``discharge -> outflow level`` of a case that prescribes its level: that of the case and those it names for other discharges (``ecohydraulics.outflow_levels``), by their discharge. Empty for every other outflow."""
+    from axqua.core.boundaries import outlet_level
+
+    eco, own = cfg.ecohydraulics, cfg.boundaries.prescribed_flowrate
+    if outlet_level(cfg.outflow_condition) != "fixed" or cfg.boundaries.prescribed_elevation is None:
+        return {}
+    known = {} if own is None else {float(own): float(cfg.boundaries.prescribed_elevation)}
+    return dict(sorted((known | dict(zip(map(float, eco.discharges), map(float, eco.outflow_levels)))).items()))
+
+
 def outflow_wse_fn(cfg, level: float | None = None):
-    """Callable Q -> level of the outflow lines for a liquid-boundaries file, or None where the file gives no level: a free outflow prescribes none, and a ``normal_depth`` outlet takes its level from TELEMAC's own Z(Q) curve as the discharge changes. A rating curve gives the level of each discharge, every other outlet one level: *level* where the caller has it already (the hydrology build, from its mesh), else :func:`resolve_outflow_wse`."""
+    """Callable Q -> level of the outflow lines for a liquid-boundaries file, or None where the file gives no level: a free outflow prescribes none, and a ``normal_depth`` outlet takes its level from TELEMAC's own Z(Q) curve as the discharge changes. A rating curve gives the level of each discharge, and so does a case that prescribes its level and names the levels of other discharges (:func:`outflow_levels`, linear between them). Every other outlet has one level: *level* where the caller has it already (the hydrology build, from its mesh), else :func:`resolve_outflow_wse`."""
     from axqua.core.boundaries import outlet_level
 
     kind = outlet_level(cfg.outflow_condition)
@@ -463,6 +474,9 @@ def outflow_wse_fn(cfg, level: float | None = None):
         return None
     if kind == "rating":
         return _rating(cfg)
+    known = outflow_levels(cfg) if level is None else {}
+    if len(known) > 1:
+        return lambda q: float(np.interp(q, list(known), list(known.values())))
     wse = float(level) if level is not None else resolve_outflow_wse(cfg, 0.0)
     return lambda _q: wse
 

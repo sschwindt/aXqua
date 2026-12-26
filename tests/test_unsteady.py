@@ -342,3 +342,21 @@ def test_a_hydrograph_that_starts_elsewhere_than_the_steady_run_is_reported(tmp_
     cfg.boundaries.prescribed_flowrate = 70.0
     unsteady.build_unsteady_case(cfg)
     assert "the hydrograph starts at 40.000 m3/s" in caplog.text
+
+
+def test_the_outflow_level_of_an_event(tmp_path, caplog):
+    """A prescribed level belongs to one discharge. Where the case names the levels of others, the event follows them; otherwise the run says that the level stays."""
+    cfg = _cfg(tmp_path)
+    _write_case_fixtures(cfg)
+    cfg.boundaries.outflow_condition, cfg.boundaries.prescribed_flowrate, cfg.boundaries.prescribed_elevation = "elevation", 40.0, 371.0
+
+    def levels():
+        rows = unsteady.build_unsteady_case(cfg).liquid_boundaries.read_text().splitlines()
+        assert rows[1].split()[-1] == "SL(2)"
+        return [float(row.split()[-1]) for row in rows[3:]]
+
+    assert set(levels()) == {371.0} and "the outflow level stays at 371.00 m while the discharge changes from 40 to 70" in caplog.text
+    caplog.clear()
+    cfg.ecohydraulics.discharges, cfg.ecohydraulics.outflow_levels = [20.0, 60.0], [370.0, 372.0]
+    assert levels() == pytest.approx([371.0, 371.0, 372.0, 371.5, 371.0])
+    assert "stays at" not in caplog.text and "beyond them the level stays that of the last one" in caplog.text

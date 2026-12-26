@@ -143,7 +143,11 @@ def _stage(species: str, name: str, source: str, rows: dict[str, list[tuple[floa
 def read_table(path: Path) -> list[Stage]:
     """The life stages of a CSV table with the columns :data:`COLUMNS`, one row per point of a curve: depth in m, velocity in m/s, grain in mm. A column ``source`` is taken over."""
     path = Path(path)
-    text = path.read_text(encoding="utf-8-sig")
+    raw = path.read_bytes()
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:                          # the plain CSV of Excel in Western Europe
+        text = raw.decode("cp1252", errors="replace")
     delimiter = ";" if text.split("\n", 1)[0].count(";") > text.split("\n", 1)[0].count(",") else ","
     lines = list(csv.DictReader(text.splitlines(), delimiter=delimiter))
     header = {str(name).strip().lower(): name for name in (lines[0] if lines else {}) if name}
@@ -278,10 +282,14 @@ REGIONS = {
 }
 
 
+#: Below the first length [m] a passage is a short one, above the second a long one.
+SHORT_PASSAGE, LONG_PASSAGE = 5.0, 10.0
+
+
 def allowed_velocity(region: str, length: float) -> float:
     """The highest velocity [m/s] of the *region* in a passage of this *length* [m]."""
     limits = REGIONS[region][1]
-    return limits[0] if length < 5.0 else limits[1] if length <= 10.0 else limits[2]
+    return limits[0] if length < SHORT_PASSAGE else limits[1] if length <= LONG_PASSAGE else limits[2]
 
 
 @dataclass(frozen=True)
@@ -331,21 +339,23 @@ class Swimmer:
     def advance(self, against, across=0.0) -> tuple[np.ndarray, np.ndarray]:
         """Best way over ground against the component *against* [m/s] of the water (negative with the water) and *across* it: the speed over ground and the speed through the water [m/s].
 
-        The fish chooses the speed that brings it farthest before it is exhausted, the maximum of ``g U**(1/b)`` with ``U**2 = (g + against)**2 + across**2``. Without a component across this is ``U = against / (1 + b)`` as in the report, a third faster than the water for the salmon group.
+        The fish chooses the speed that brings it farthest before it is exhausted, the maximum of ``g U**(1/b)`` with ``U**2 = (g + against)**2 + across**2``. Without a component across this is ``U = against / (1 + b)`` as in the report, a third faster than the water for the salmon group. It is never faster than :attr:`fastest`. A speed over ground of zero or less means that it is swept away.
         """
         v, w = np.broadcast_arrays(np.asarray(against, dtype=float), np.asarray(across, dtype=float))
         p = -1.0 / self.exponent
         along = (p * v + np.sqrt((p * v) ** 2 + 4.0 * (p - 1.0) * w ** 2)) / (2.0 * (p - 1.0))
         along = np.where((v <= 0.0) & (w == 0.0), 0.0, along)
-        return along - v, np.hypot(along, w)
+        # nobody tested a speed above that of 3 seconds: where the best one is higher, the fish sprints at that one, and gets less far
+        sprint = np.hypot(along, w) > self.fastest
+        along = np.where(sprint, np.sqrt(np.maximum(self.fastest ** 2 - w ** 2, 0.0)), along)
+        return along - v, np.where(sprint, np.maximum(self.fastest, w), np.hypot(along, w))
 
     def effort(self, length, against, across=0.0) -> np.ndarray:
-        """Share of its strength that the fish spends on a *length* [m]: the time it needs over the time until it is exhausted; infinite where it cannot hold the speed for 3 seconds."""
+        """Share of its strength that the fish spends on a *length* [m]: the time it needs over the time until it is exhausted; infinite where it makes no way against the water even at the speed it holds for 3 seconds."""
         ground, speed = self.advance(against, across)
         with np.errstate(divide="ignore", invalid="ignore"):
             share = np.asarray(length, dtype=float) / ground / self.endurance(speed)
-        share = np.where(speed <= 0.0, 0.0, share)
-        return np.where(speed > self.fastest, np.inf, share)
+        return np.where(speed <= 0.0, 0.0, np.where((ground > 1e-9) & (speed <= self.fastest), share, np.inf))
 
     def distance(self, velocity: float) -> float:
         """How far [m] the fish gets against a steady *velocity* [m/s] without a rest."""

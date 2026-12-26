@@ -22,14 +22,15 @@ Habitat, pools and routes change with the discharge. The job *Series of discharg
 * Each run starts from the finished result with the nearest discharge, which takes much less time than a start from a dry bed.
 * It is repeated from its own end, up to four times, until the volume of water in the reach changes by less than the tolerance of the steady simulation (``hydrodynamics.flux_tolerance``). A discharge that does not become steady is named with the rate at which the reach still fills or drains.
 * A calibrated case uses its calibrated values.
-* The water level at the outflow follows from the rating curve of the case. Where the case prescribes a level instead, that level belongs to the discharge of the case. aXqua then shifts it along the rating curve that it derives from the outflow section, unless you enter a level for each discharge (``outflow_levels``).
+* The water level at the outflow follows from the rating curve of the case. Where the case prescribes a level instead, that level belongs to the discharge of the case. aXqua then shifts it along the rating curve that it derives from the outflow section, unless you enter a level for each discharge (*Outflow levels*). Enter measured levels where you have them: on the sample reach of River Architect, the derived level was 0.26 m too low at seven times the discharge of the case.
+* In a case with sediment transport, each run has its own sediment files and starts on the bed as it was built. The bed keeps moving during the run, so it is repeated only once.
 
 .. figure:: ../img/gui-eco-discharges.png
    :alt: The tab Discharges of the window Ecohydraulics with five simulated discharges
 
-   The window *Ecohydraulics*. (1) The tabs, one for each evaluation. (2) The discharges to simulate. (3) What has been simulated already. (4) The button that starts the job.
+   The window *Ecohydraulics*. (1) The tabs, one for each evaluation. (2) The discharges to simulate. (3) The outflow levels, for a case that prescribes its level. (4) What has been simulated already. (5) The button that starts the job.
 
-A discharge with a valid result is not simulated again. After a new build, a change of the roughness or a new calibration, the results are out of date and the job repeats them.
+A discharge with a valid result is not simulated again. After a new build, a change of the roughness or the outflow level, or a new calibration, the results are out of date. The evaluations then leave them out and say so, and the job repeats them. Calibrate the model before you simulate the discharges.
 
 Choose at least five discharges, from low flow to the highest discharge of interest. Between two simulated discharges, aXqua interpolates linearly. It does not extrapolate.
 
@@ -48,6 +49,8 @@ Every life stage of a fish prefers certain depths, velocities and grains of the 
 .. math::
 
    S = \left( S_h \cdot S_v \cdot S_d \right)^{1/3}
+
+On the sample reach of River Architect (60 discharges, 14 life stages), this gives the same suitability at every place as River Architect itself.
 
 Two areas follow from the index :math:`S` and the area :math:`A` that each node represents:
 
@@ -98,6 +101,11 @@ The quantities are ``depth`` in m, ``velocity`` in m/s and ``grain`` in mm. The 
 
 **Two flow regimes.** A power plant or a diversion changes the discharges that the fish live with. Enter the low and the high discharge of the natural regime and of the present or planned one, for example the 20 % and 80 % percentiles of the daily minima and maxima in the season of the life stage. For each regime, the smaller of the two suitable areas counts, because the fish have to live through both. The loss gets a grade that was proposed in Switzerland for brown trout:
 
+The comparison looks at these two discharges only. Two more numbers show when it is too favorable:
+
+* **The area in between.** On the way from the low to the high discharge, the suitable area can become smaller than at both ends, for example when the channel is already too fast and the floodplain still dry. aXqua then says at which discharge, and the grade counts for the two ends alone.
+* **The area that is suitable all the time at the same place**, at every simulated discharge from the low to the high one. Eggs and fry cannot follow the water when their place moves from the channel to the floodplain and back within an hour. This number is an addition of aXqua without a grade. It can be close to zero although the grade says *very good*.
+
 .. list-table:: Loss of suitable area [%] and its grade (Tonolla 2023, Table 4)
    :header-rows: 1
 
@@ -146,6 +154,8 @@ When the discharge falls quickly, for example below a power plant that produces 
 * the share of the wetted area that falls dry,
 * the falling rate at every place that falls dry, as a mean from a depth of 0.2 m until it is dry. In deeper water, the fish have time to leave. The rate of the reach is the 80 % quantile, because steps of the terrain cause single rates that do not occur in nature,
 * the way from the edge of the high water to the water that remains, measured along the mesh.
+
+**The outflow level during the event.** Where the outflow has a rating curve, its level follows the discharge. A prescribed level stays constant, which is right behind a weir or in front of a lake. In a river that goes on freely, the falling rate near the outflow is then wrong. Enter an outflow level for each discharge of the series, and the unsteady simulation follows them too.
 
 .. figure:: ../img/gui-eco-stranding.png
    :alt: The tab Stranding with the event of a power plant, the pools in the side channel and the falling rate on the bars
@@ -208,7 +218,7 @@ To swim upstream, a fish needs water that is deep enough, and it has to hold a s
 
 For the group of trout, grayling, barbel, nase, chub and bream, :math:`b` is -0.25, and :math:`k` is 4.0 for the average fish, 2.7 for the speed that 75 % of the fish reach, and 2.1 for the speed that 95 % reach. Of trout with a length of 25 cm, 75 % swim 5.5 m against a velocity of 1 m/s before they are exhausted, and 95 % swim 1.9 m.
 
-aXqua moves the fish along the edges of the mesh, where the water is deep enough. Each stretch takes a share of its strength: the time it needs for the stretch, divided by the time it could hold this speed. The fish swims at the speed that brings it farthest, and drifting with the flow costs nothing. In slow water it recovers, and the next stretch starts with full strength. The route that aXqua reports is the one whose hardest stretch takes the least strength. **Below 100 %, the fish gets through.**
+aXqua moves the fish along the edges of the mesh, where the water is deep enough. Each stretch takes a share of its strength: the time it needs for the stretch, divided by the time it could hold this speed. The fish swims at the speed that brings it farthest, but not faster than the speed it holds for 3 seconds, the shortest time in the tests. Drifting with the flow costs nothing. In slow water it recovers, and the next stretch starts with full strength. The route that aXqua reports is the one whose hardest stretch takes the least strength. **Below 100 %, the fish gets through.**
 
 The evaluation is made twice:
 
@@ -222,9 +232,9 @@ If a place is passable near the bed only, the passage depends on a rough bed wit
 
    The tab *Passage* for a brown trout of 30 cm. (1) The fish, and the share of the fish that have to pass. (2) The fish region whose limits are compared. (3) A layer with start and target, empty for the whole reach. (4) The results to evaluate. (5) The answer for every discharge, with the reason where the fish does not get through.
 
-**The entries.** *Fish* and *Body length* decide about the strength and the depth. Take the weakest swimmer that has to pass. Without an entry of your own, the fish needs 2.5 times its body height and at least 0.20 m of water, the rule of the Austrian guideline for fishways (BMLRT 2021). The routes lead from the outflow to the inflow of the model. For a single structure, draw one line below and one line above it (button *Draw* beside *Start and target*) and give them the roles *start* and *target*.
+**The entries.** *Fish* and *Body length* decide about the strength and the depth. Take the weakest swimmer that has to pass. Without an entry of your own, the fish needs 2.5 times its body height and at least 0.20 m of water, the rule of the Austrian guideline for fishways (BMLRT 2021). The routes lead from the outflow to the inflow of the model, and of several inflows to the one with the largest discharge. They begin and end 15 to 30 mesh nodes inside of the model, because the velocities near a boundary are those of its condition, so the ends of the reach are not judged. The answer says how many meters that are. For a single structure, draw one line below and one line above it (button *Draw* beside *Start and target*) and give them the roles *start* and *target*.
 
-**Limits of the fish region.** German practice gives a minimum depth and a maximum velocity that depends on the length of the passage. With a fish region, aXqua says whether some way in the mean flow keeps these values, and if not, why. The length is that of the part that is faster than the limit for long passages:
+**Limits of the fish region.** German practice gives a minimum depth and a maximum velocity that depends on the length of the passage. With a fish region, aXqua says whether some way in the mean flow keeps these values, and if not, why. The length is that of the part that is faster than the limit for long passages. aXqua tries every way, so a fast channel beside a suitable one does no harm:
 
 .. list-table:: Limits for passages with a fixed bed (LfULG 2014, after DWA-M 509)
    :header-rows: 1

@@ -57,6 +57,15 @@ class HabitatCurve:
     suitable: np.ndarray
     threshold: float = 0.5
     maps: dict[float, np.ndarray] = field(default_factory=dict, repr=False)
+    #: The area [m2] of every node that is evaluated.
+    areas: np.ndarray | None = field(default=None, repr=False)
+
+    def lasting(self, low: float, high: float) -> float:
+        """The area [m2] that is suitable at every simulated discharge from *low* to *high* at the same place; NaN where fewer than two of them were simulated."""
+        within = [q for q in self.maps if low * (1 - 1e-6) <= q <= high * (1 + 1e-6)]
+        if self.areas is None or len(within) < 2:
+            return float("nan")
+        return float(self.areas[np.all([self.maps[q] >= max(self.threshold, 1e-9) for q in within], axis=0)].sum())
 
     def at(self, discharge, what: str = "suitable") -> np.ndarray:
         """The habitat at any *discharge* within the simulated range, linear between the simulated ones; NaN outside."""
@@ -83,12 +92,15 @@ def curve(stage: Stage, flows: dict[float, FlowField], *, grain: np.ndarray | No
         weighted.append((area * index).sum())
         suitable.append(area[index >= max(threshold, 1e-9)].sum())
         maps[q] = np.where(keep, index, 0.0)
-    return HabitatCurve(stage, np.array(discharges, dtype=float), np.array(wetted), np.array(weighted), np.array(suitable), threshold, maps)
+    return HabitatCurve(stage, np.array(discharges, dtype=float), np.array(wetted), np.array(weighted), np.array(suitable), threshold, maps, np.where(keep, node_areas(flows[discharges[0]]), 0.0))
 
 
 @dataclass(frozen=True)
 class RegimeChange:
-    """The habitat under the present flow regime against a reference (Tonolla 2023, chapter 6, steps 5 to 9): compared is the smaller of the areas at the low and at the high discharge of each. *loss* is in percent, negative for a gain."""
+    """The habitat under the present flow regime against a reference (Tonolla 2023, chapter 6, steps 5 to 9): compared is the smaller of the areas at the low and at the high discharge of each. *loss* is in percent, negative for a gain.
+
+    The method looks at the two ends only. *between* is the smallest area on the way from the low to the high discharge of the present regime, at the discharge *between_at*: where it is smaller than both ends, the comparison is too favorable. *lasting_reference* and *lasting_present* are the areas that stay suitable at the same place at all simulated discharges of the regime, which eggs and fry depend on (aXqua's own numbers, without a grade).
+    """
 
     stage: str
     reference: float
@@ -96,6 +108,15 @@ class RegimeChange:
     loss: float
     grade: str
     limiting: str
+    between: float = float("nan")
+    between_at: float = float("nan")
+    lasting_reference: float = float("nan")
+    lasting_present: float = float("nan")
+
+    @property
+    def dips(self) -> bool:
+        """Whether the area between the two discharges is clearly smaller than at both of them."""
+        return self.between < 0.95 * self.present
 
 
 def grade(value: float, limits) -> str:
@@ -120,7 +141,10 @@ def compare_regimes(habitat: HabitatCurve, reference: tuple[float, float], prese
     before, after = areas["reference"].min(), areas["present"].min()
     loss = loss_of(before, after)
     limits = LOSS_LIMITS.get(habitat.stage.grade)
-    return RegimeChange(habitat.stage.key, float(before), float(after), float(loss), grade(loss, limits) if limits and np.isfinite(loss) else "", "low" if areas["present"][0] <= areas["present"][1] else "high")
+    passed = (habitat.discharge >= min(present)) & (habitat.discharge <= max(present))
+    between, at = min(zip(habitat.suitable[passed], habitat.discharge[passed]), default=(float("nan"), float("nan")))
+    return RegimeChange(habitat.stage.key, float(before), float(after), float(loss), grade(loss, limits) if limits and np.isfinite(loss) else "", "low" if areas["present"][0] <= areas["present"][1] else "high",
+                        float(between), float(at), habitat.lasting(min(reference), max(reference)), habitat.lasting(min(present), max(present)))
 
 
 @dataclass(frozen=True)

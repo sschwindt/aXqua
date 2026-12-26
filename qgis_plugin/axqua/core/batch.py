@@ -29,7 +29,6 @@ class Step:
 STEPS: tuple[Step, ...] = (
     Step("preprocessing", "Build the TELEMAC model", "steady2d|hydrology", True),
     Step("steady", "Steady 2D simulation", "steady2d", True),
-    Step("discharge-series", "Series of discharges (ecohydraulics)", "steady2d"),
     Step("hydrology", "Hydrology simulation (rainfall-runoff)", "hydrology"),
     Step("mesh-convergence", "Mesh convergence study (TELEMAC)", "mesh_convergence",
          solver="telemac"),
@@ -51,6 +50,8 @@ STEPS: tuple[Step, ...] = (
     Step("openfoam-sediment", "Fine sediment simulation", "morphodynamics",
          solver="openfoam"),
     Step("calibration", "Bayesian calibration", "calibration"),
+    # after the calibration, whose values it uses: before it, all of its runs would be repeated
+    Step("discharge-series", "Series of discharges (ecohydraulics)", "steady2d"),
     Step("validation", "Validation with data of another flow situation", "calibration"),
 )
 

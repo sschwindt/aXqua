@@ -944,7 +944,7 @@ def take_screenshots() -> None:
                          ("map geodata", map_geodata), ("map mesh", map_mesh),
                          ("roughness", roughness), ("survey planner", survey_planner),
                          ("eco workflow", workflow_of("ecohydraulics", "gui-workflow-ecohydraulics", "habitat-area")),
-                         ("eco discharges", eco("Discharges", "gui-eco-discharges", lambda w: [w.tabs.tabBar(), w.discharges, w.states, w.simulate_button], size=(860, 420))),
+                         ("eco discharges", eco("Discharges", "gui-eco-discharges", lambda w: [w.tabs.tabBar(), w.discharges, w.levels, w.states, w.simulate_button], size=(860, 450))),
                          ("eco habitat", eco("Habitat", "gui-eco-habitat", lambda w: [w.stages, [w.natural, w.present], w.answer, w.figure, [w.map_button, w.folder_button]], "habitat")),
                          ("eco stranding", eco("Stranding", "gui-eco-stranding", lambda w: [w.stranding_depth, [w.base, w.fall], w.event_button, w.answer], "stranding", (900, 1040))),
                          ("eco passage", eco("Passage", "gui-eco-passage", lambda w: [[w.fish, w.share], w.region, w.route_lines, w.result, w.answer], "passage")),

@@ -51,7 +51,7 @@ def window(qgis_app, monkeypatch, tmp_path):
     monkeypatch.setattr(eco_dialog, "run_async", at_once)
     client, said = Client(), []
     context = SimpleNamespace(client=client, client_or_warn=lambda: client, submit=lambda kind, options=None: said.append(kind), add_case=lambda case: said.append(case.name), set_active_case=said.append,
-                              project=SimpleNamespace(store=lambda case: f"stored {case.name}"), iface=None)
+                              project=SimpleNamespace(store=lambda case: f"stored {case.name}", active_case_path=lambda: tmp_path / "reach.axq-case"), iface=None)
     dialog = eco_dialog.EcoDialog(context, tmp_path / "reach.axq-case")
     return SimpleNamespace(dialog=dialog, client=client, said=said)
 
@@ -76,6 +76,102 @@ def test_the_entries_are_saved_before_the_job_starts(window):
     dialog.discharges.setText("2, x")
     dialog.simulate()
     assert window.said == ["discharge-series"] and "'x' is not a number" in dialog.answer.toPlainText()
+
+
+def test_only_what_was_changed_is_written(window):
+    dialog, client = window.dialog, window.client
+    client.case["ecohydraulics"] |= {"stranding_depth": 0.0654, "species": ["Brown Trout"]}
+    dialog.refresh()
+    before = copy.deepcopy(client.case)
+    dialog.evaluate("Habitat", "habitat")
+    assert client.case == before                                                # no defaults, no rounding, no life stages in place of the species
+    dialog.fish_length.setValue(0.155)
+    dialog.evaluate("Habitat", "habitat")
+    assert client.case["ecohydraulics"] == before["ecohydraulics"] | {"fish_length": 0.155}
+
+
+def test_a_case_that_was_not_read_is_not_emptied(window, monkeypatch):
+    from axqua_plugin.gui import eco_dialog
+
+    before = copy.deepcopy(window.client.case)
+
+    def broken(action, case, options=None):
+        raise RuntimeError("ecohydraulics.route_lines not found")
+
+    monkeypatch.setattr(window.client, "eco", broken)
+    dialog = eco_dialog.EcoDialog(window.dialog.ctx, window.dialog.case)
+    dialog.discharges.setText("3")
+    dialog.simulate()
+    dialog.evaluate("Habitat", "habitat")
+    text = dialog.answer.toPlainText()
+    assert window.client.case == before and window.said == [] and "has not been read yet" in text and "route_lines not found" in text
+
+
+def test_a_simulation_is_only_started_for_the_active_case(window):
+    dialog = window.dialog
+    dialog.ctx.project.active_case_path = lambda: Path("/cases/other.axq-case")
+    dialog.simulate()
+    dialog.event_button.click()
+    assert window.said == [] and "Make reach.axq-case the active case" in dialog.answer.toPlainText()
+
+
+def test_an_outflow_level_stays_with_its_discharge(window):
+    dialog, client = window.dialog, window.client
+    client.case["ecohydraulics"]["outflow_levels"] = [100.25, 101.5]
+    dialog.refresh()
+    assert dialog.levels.text() == "100.25, 101.5"
+    dialog.discharges.setText("5, 25")
+    dialog.simulate()
+    assert dialog.levels.text() == "101.5, ?" and window.said == [] and "enter the level where ? stands" in dialog.answer.toPlainText()
+    dialog.levels.setText("101.5, 103")
+    dialog.simulate()
+    assert client.case["ecohydraulics"]["outflow_levels"] == [101.5, 103.0] and window.said == ["discharge-series"]
+    dialog.levels.setText("101.5")
+    dialog.simulate()
+    assert "1 levels for 2 discharges" in dialog.answer.toPlainText()
+    dialog.levels.setText("")
+    dialog.simulate()
+    assert "outflow_levels" not in client.case["ecohydraulics"]
+
+
+def test_an_evaluation_replaces_its_layers_on_the_map(window, tmp_path, monkeypatch):
+    from osgeo import ogr
+    from qgis.core import QgsProject
+
+    from axqua_plugin.core import eco
+
+    folder = tmp_path / "axqua-case/postprocessing/ecohydraulics"
+    folder.mkdir(parents=True)
+    path = folder / "stranding-pools.gpkg"
+
+    def write(pools):
+        path.unlink(missing_ok=True)
+        source = ogr.GetDriverByName("GPKG").CreateDataSource(str(path))
+        layer = source.CreateLayer("pools", geom_type=ogr.wkbPoint)
+        for x in range(pools):
+            feature = ogr.Feature(layer.GetLayerDefn())
+            feature.SetGeometry(ogr.CreateGeometryFromWkt(f"POINT ({x} 0)"))
+            layer.CreateFeature(feature)
+        layer = source = None
+
+    dialog = window.dialog
+    dialog.info["folder"] = str(folder)
+    on_map = lambda: [layer for layer in QgsProject.instance().mapLayers().values() if layer.source().startswith(str(path))]  # noqa: E731
+    monkeypatch.setattr(window.client, "eco", lambda action, case, options=None: (write(3), {"lines": [], "files": [str(path)]})[1])
+    try:
+        dialog.evaluate("Stranding", "stranding")
+        dialog.add_to_map()
+        dialog.add_to_map()
+        assert [layer.featureCount() for layer in on_map()] == [3]
+        on_map()[0].setOpacity(0.4)
+        seen = []
+        monkeypatch.setattr(window.client, "eco", lambda action, case, options=None: (seen.append(len(on_map())), write(1), {"lines": [], "files": [str(path)]})[2])
+        dialog.evaluate("Stranding", "stranding")
+        assert seen == [0] and [layer.featureCount() for layer in on_map()] == [1] and on_map()[0].opacity() == pytest.approx(0.4)
+    finally:
+        for layer in on_map():
+            QgsProject.instance().removeMapLayer(layer.id())
+    assert eco.moved_levels([2.0], "", [2.0, 5.0]) == ""
 
 
 def test_an_answer_stays_with_its_tab(window):
@@ -113,8 +209,9 @@ def test_the_new_variant_is_opened(window):
 def test_the_dock_opens_the_window_at_a_tab():
     source = (Path(__file__).parents[1] / "axqua/gui/dock.py").read_text(encoding="utf-8")
     assert 'key.partition(":")[0] == "ecohydraulics"' in source
-    from axqua_plugin.core import eco
+    from axqua_plugin.core import batch, eco
 
+    assert batch.ordered(["discharge-series", "calibration", "steady"]) == ["steady", "calibration", "discharge-series"]         # the series uses the calibrated values
     assert eco.numbers("", "x") == [] and eco.shown([2.0, 7.5]) == "2, 7.5"
     with pytest.raises(ValueError, match="enter 2 numbers"):
         eco.numbers("1, 2, 3", "Natural regime", count=2)

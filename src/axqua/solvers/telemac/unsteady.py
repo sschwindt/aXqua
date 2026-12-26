@@ -334,6 +334,24 @@ def _warn_about_the_first_discharge(cfg: Config, inflow) -> None:
                     first, steady)
 
 
+def _warn_about_the_level(cfg: Config, inflow) -> None:
+    """An outflow with one prescribed level keeps it, however the discharge changes. In a river that goes on freely the level would follow, and the water at the outlet falls and rises wrongly."""
+    import numpy as np
+
+    q = np.asarray(inflow.discharge, dtype=float)
+    if outlet_level(cfg.outflow_condition) != "fixed" or q.max() - q.min() <= 0.05 * q.max():
+        return
+    known = hydraulics.outflow_levels(cfg)
+    if len(known) < 2:
+        log.warning("the outflow level stays at %.2f m while the discharge changes from %.4g to %.4g m3/s; that is right where a weir or a lake holds the level, and wrong where the river goes on freely "
+                    "(name a level for each discharge in ecohydraulics.outflow_levels, or use a stage-discharge relation)", cfg.boundaries.prescribed_elevation, q.min(), q.max())
+        return
+    low, high = min(known), max(known)
+    log.info("  the outflow level follows the %d levels that the case names for %.4g to %.4g m3/s", len(known), low, high)
+    if q.min() < 0.99 * low or q.max() > 1.01 * high:
+        log.warning("the hydrograph has discharges from %.4g to %.4g m3/s, and the case names outflow levels from %.4g to %.4g m3/s; beyond them the level stays that of the last one", q.min(), q.max(), low, high)
+
+
 def _prepare_forcing(cfg: Config, *, require_steady: bool = True, n_tracers: int = 1):
     """Shared unsteady preamble: verify the hotstart source, load boundaries + the
     hydrograph, and write the liquid-boundaries (Q(t)/SL(t)) file. Returns
@@ -359,6 +377,7 @@ def _prepare_forcing(cfg: Config, *, require_steady: bool = True, n_tracers: int
                         cli.name, mended)
     _warn_about_the_first_discharge(cfg, inflow)
     _synthesize_rating(cfg, inflow)
+    _warn_about_the_level(cfg, inflow)
     wse_fn = _outflow_wse_fn(cfg)
     liq = steering.write_liquid_boundaries(cfg, liquids, inflow, wse_fn, n_tracers=n_tracers)
     import numpy as np

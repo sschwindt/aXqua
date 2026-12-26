@@ -11,7 +11,7 @@ from dataclasses import dataclass, field, replace
 
 import numpy as np
 
-from axqua.ecohydraulics.fish import REGIONS, Swimmer, allowed_velocity
+from axqua.ecohydraulics.fish import LONG_PASSAGE, REGIONS, SHORT_PASSAGE, Swimmer, allowed_velocity
 from axqua.survey.field import FlowField
 
 #: Below this velocity [m/s] fish lose the direction of the flow (Austrian guideline, section 4.2.4.4).
@@ -221,7 +221,7 @@ def find_route(flow: FlowField, starts, targets, swimmer: Swimmer, min_depth: fl
     best = own if passable else arrives(HARDEST)
     if best is None:
         none.reached = own.reached
-        none.reason = f"somewhere on every way the water is faster than the fish can swim for 3 seconds ({swimmer.fastest:.2f} m/s through the water)"
+        none.reason = f"somewhere on every way the fish makes no headway, even at the {swimmer.fastest:.2f} m/s that it holds for 3 seconds"
         return none
     low, high = (0.0, 1.0) if passable else (1.0, HARDEST)
     while high - low > 0.01 * high and high > 1e-3:     # the least strength with which the fish arrives
@@ -235,14 +235,16 @@ def find_route(flow: FlowField, starts, targets, swimmer: Swimmer, min_depth: fl
     nodes = _trace(best, target)
     length, stretches = _stretches(flow, nodes, resting, swimmer)
     effort = max((s.effort for s in stretches), default=0.0)
+    if not passable and effort <= 1.0:                  # only the small cost of the way itself (DETOUR) was too much
+        passable, own = True, best
     return Route(passable, effort, nodes, length, stretches, depth, speed, own.reached,
-                 "" if passable else f"the hardest stretch takes {effort:.1f} times the strength of the fish")
+                 "" if passable else f"the hardest stretch takes {effort:.{1 if effort >= 2 else 2}f} times the strength of the fish")
 
 
 def within_limits(flow: FlowField, starts, targets, region: str) -> tuple[bool, str]:
-    """Whether a way keeps the depth and the velocities of the fish *region* (:data:`axqua.ecohydraulics.fish.REGIONS`), and where it does not, why. The strength of a certain fish plays no part.
+    """Whether some way keeps the depth and the velocities of the fish *region* (:data:`axqua.ecohydraulics.fish.REGIONS`), and where none does, why. The strength of a certain fish plays no part.
 
-    A way whose velocity never exceeds that of a long passage keeps them. Otherwise the way that is deep enough and avoids fast water as far as possible is judged: every part of it that is faster than this may be as fast as its length allows.
+    Water that is not faster than the limit of a long passage may be crossed at any length. Every part of a way that is faster may be as fast as its length allows (:func:`_keeps`). Where no way keeps the limits, the reason is that of the way that avoids fast water as far as possible.
     """
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import dijkstra
@@ -257,6 +259,8 @@ def within_limits(flow: FlowField, starts, targets, region: str) -> tuple[bool, 
     a, b = _edges(flow)
     keep = deep[a] & deep[b]
     a, b = a[keep], b[keep]
+    if _keeps(flow, a, b, starts[deep[starts]], targets, velocities):
+        return True, ""
     speed = np.maximum(flow.speed[a], flow.speed[b])
     cost = np.hypot(flow.x[a] - flow.x[b], flow.y[a] - flow.y[b]) * (1e-3 + np.maximum((speed / slow) ** 4 - 1.0, 0.0))
     away, before, _ = dijkstra(coo_matrix((cost, (a, b)), shape=(len(flow.x),) * 2).tocsr(), directed=True, indices=starts[deep[starts]], min_only=True, return_predecessors=True)
@@ -269,8 +273,37 @@ def within_limits(flow: FlowField, starts, targets, region: str) -> tuple[bool, 
     for begin, end in zip(fast[::2], fast[1::2]):
         length, highest = float(station[end - 1] - station[begin]), float(flow.speed[on][begin:end].max())
         if highest > allowed_velocity(region, length):
-            return False, f"{highest:.2f} m/s over {length:.0f} m, where {allowed_velocity(region, length):.2f} m/s are allowed"
+            return False, f"{highest:.2f} m/s over {length:.3g} m, where {allowed_velocity(region, length):.2f} m/s are allowed"
     return True, ""
+
+
+def _keeps(flow: FlowField, a: np.ndarray, b: np.ndarray, starts: np.ndarray, targets: np.ndarray, velocities) -> bool:
+    """Whether a way along the edges *a* to *b* reaches a target with no part that is faster than its length allows. From the slow water reached so far, every fast part is tried with each limit: as fast as a short passage and shorter than that, or as fast as a medium one and no longer than that."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import dijkstra
+
+    n, speed = len(flow.x), flow.speed
+    slow = speed <= velocities[-1]
+    # the length counts between fast nodes only; scipy takes an explicit zero for a missing edge
+    length = np.where(slow[a] | slow[b], 1e-9, np.hypot(flow.x[a] - flow.x[b], flow.y[a] - flow.y[b]))
+    tries = []
+    for highest, longest in ((velocities[0], SHORT_PASSAGE - 1e-6), (velocities[1], LONG_PASSAGE + 1e-6)):
+        usable = (speed[a] <= highest) & (speed[b] <= highest)
+        tries.append((speed <= highest, coo_matrix((length[usable], (a[usable], b[usable])), shape=(n, n)).tocsr(), longest))
+    reached = np.zeros(n, dtype=bool)
+    sources = starts
+    while len(sources):
+        new = np.zeros(n, dtype=bool)
+        for allowed, matrix, longest in tries:
+            begin = sources[allowed[sources]]
+            if len(begin):
+                new |= np.isfinite(dijkstra(matrix, directed=True, indices=begin, min_only=True, limit=longest))
+        new &= ~reached
+        reached |= new
+        if reached[targets].any():
+            return True
+        sources = np.flatnonzero(new & slow)            # only slow water ends a fast part
+    return False
 
 
 __all__ = ["HARDEST", "ORIENTATION", "Route", "Stretch", "find_route", "near_bed", "within_limits"]

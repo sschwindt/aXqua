@@ -39,24 +39,33 @@ def slug(text: str) -> str:
 
 
 def series(cfg) -> dict[float, FlowField]:
-    """The simulated flows of the case by their discharge: the series of discharges, and the steady run of the case where its discharge is not in the series and the case has no calibrated values that the steady run does not know."""
+    """The simulated flows of the case by their discharge: the series of discharges, and the steady run of the case where its discharge is not in the series. The steady run has the roughness of the build, so it is left out once the case is calibrated."""
     from axqua import bayescal
     from axqua.solvers.telemac import discharge_series
 
-    runs = discharge_series.finished(cfg)
-    flows = {run.discharge: load_field(cfg, run.result) for run in runs}
-    own = bayescal.case_discharge(cfg)
-    calibrated = bool(discharge_series.read_record(cfg).get("parameters")) if runs else False
+    flows = {run.discharge: load_field(cfg, run.result) for run in discharge_series.finished(cfg)}
+    own, calibrated = bayescal.case_discharge(cfg), bool(discharge_series._parameters(cfg))
     if own and not calibrated and not any(abs(q - own) <= 0.005 * own for q in flows) and Path(cfg.model_path(cfg.results_slf)).is_file():
         flows[float(own)] = load_field(cfg)
     if not flows:
+        old = discharge_series.out_of_date(cfg)
+        if old or calibrated:
+            raise ConfigError("the simulated discharges are from before the last build, calibration or change of the outflow levels" if old else "the case is calibrated, and no discharge was simulated with the calibrated values", subject="ecohydraulics.discharges", remedy="Run the series of discharges (again).")
         raise ConfigError("the case has no result to evaluate", subject="ecohydraulics.discharges", remedy="Run the steady simulation, then the series of discharges.")
     return dict(sorted(flows.items()))
 
 
-def read_view(path: Path, wet_depth: float = 0.01) -> FlowField:
-    """The flow of a 2D result with a mesh of its own, such as the view from above that aXqua writes for an OpenFOAM model (``depth-averaged.slf``)."""
-    from axqua.core.selafin import SelafinFile
+def left_out(cfg) -> list[str]:
+    """A note on the simulated discharges that :func:`series` does not use, because the model has changed since."""
+    from axqua.solvers.telemac import discharge_series
+
+    old = discharge_series.out_of_date(cfg)
+    return [f"Not evaluated: {', '.join(f'{q:g}' for q in old)} m3/s. These discharges were simulated before the last build, calibration or change of the outflow levels. Run the series of discharges again."] if old else []
+
+
+def read_view(path: Path, wet_depth: float = 0.01, geometry: str = "geometry.slf") -> FlowField:
+    """The flow of a 2D result with a mesh of its own, such as the view from above that aXqua writes for an OpenFOAM model (``depth-averaged.slf``). A result of TELEMAC has its coordinates in single precision, half a meter apart in UTM: those of the file *geometry* beside it are taken where it has the same nodes."""
+    from axqua.core.selafin import SelafinFile, read_slf
 
     path = Path(path)
     if not path.is_file():
@@ -69,7 +78,18 @@ def read_view(path: Path, wet_depth: float = 0.01) -> FlowField:
     frame = slf.frame(-1)
     get = lambda name: np.nan_to_num(np.asarray(frame[names[name]], dtype=float))  # noqa: E731
     bed = get("BOTTOM") if "BOTTOM" in names else np.zeros(slf.npoin)
-    return FlowField(np.asarray(slf.x, dtype=float), np.asarray(slf.y, dtype=float), np.asarray(slf.ikle, dtype=int)[:, :3], np.maximum(get("WATER DEPTH"), 0.0), get("VELOCITY U"), get("VELOCITY V"), bed, wet_depth=wet_depth, source=str(path), time=float(slf.times[-1]))
+    x, y = np.asarray(slf.x, dtype=float), np.asarray(slf.y, dtype=float)
+    if not slf.double:
+        mesh = read_slf(path.with_name(geometry), frame=0) if path.with_name(geometry).is_file() else None
+        rounded = float(np.spacing(np.float32(max(np.abs(x).max(), np.abs(y).max()))))
+        if mesh is not None and len(mesh["x"]) == slf.npoin and np.abs(np.asarray(mesh["x"]) - x).max() <= rounded and np.abs(np.asarray(mesh["y"]) - y).max() <= rounded:
+            x, y = np.asarray(mesh["x"], dtype=float), np.asarray(mesh["y"], dtype=float)
+        else:
+            a, b = np.asarray(slf.ikle, dtype=int)[:, :2].T
+            edge = float(np.median(np.hypot(x[a] - x[b], y[a] - y[b])))
+            if rounded > 0.1 * edge:
+                raise ConfigError(f"the coordinates in {path.name} are rounded to {rounded:g} m, and its cells are only {edge:.2g} m large", subject=str(path), remedy=f"Put the file {geometry} of the same model beside it: it has the exact coordinates.")
+    return FlowField(x, y, np.asarray(slf.ikle, dtype=int)[:, :3], np.maximum(get("WATER DEPTH"), 0.0), get("VELOCITY U"), get("VELOCITY V"), bed, wet_depth=wet_depth, source=str(path), time=float(slf.times[-1]))
 
 
 def _layer(cfg, path: Path):
@@ -148,7 +168,7 @@ def roughness(cfg, flow: FlowField) -> np.ndarray:
 def ends(cfg, flow: FlowField) -> tuple[np.ndarray, np.ndarray, str]:
     """The nodes where the fish start and where they want to go, and where these lie in words.
 
-    The lines of ``ecohydraulics.route_lines``, else from the outflow to the inflow of the model, a few cells inside of it: the velocity right at a boundary is that of its condition.
+    The lines of ``ecohydraulics.route_lines``, else from the outflow to the inflow of the model, some cells inside of it: the velocity right at a boundary is that of its condition. Of several inflows and outflows, those with the largest discharge count, or a fish that turns into a tributary would have passed.
     """
     from axqua.bayescal import MIN_BOUNDARY_NODES
 
@@ -172,15 +192,20 @@ def ends(cfg, flow: FlowField) -> tuple[np.ndarray, np.ndarray, str]:
             found.append(nodes)
         return found[0], found[1], "between the lines of the layer"
     sections = flow.open_sections()
-    outlets = [s["nodes"] for s in sections if s["discharge"] < 0]
-    inlets = [s["nodes"] for s in sections if s["discharge"] > 0]
+    outlets = sorted((s for s in sections if s["discharge"] < 0), key=lambda s: s["discharge"])
+    inlets = sorted((s for s in sections if s["discharge"] > 0), key=lambda s: -s["discharge"])
     if flow.hops is None or not outlets or not inlets:
         raise ConfigError("the result has no inflow and outflow between which the fish could swim", subject="ecohydraulics.route_lines", remedy="Draw two lines with a column Role (start, target) and select them in the case settings.")
     # a strip of several rows of nodes: a single row can lie on a shallow place that the fish does not have to cross
     row = min(MIN_BOUNDARY_NODES, int(flow.hops[flow.wet].max()) // 4)
     band = np.flatnonzero((flow.hops >= row) & (flow.hops <= 2 * row) & flow.wet)
-    apart = [np.hypot(flow.x[band][:, None] - flow.x[np.concatenate(part)], flow.y[band][:, None] - flow.y[np.concatenate(part)]).min(axis=1) for part in (outlets, inlets)]
-    return band[apart[0] < apart[1]], band[apart[0] >= apart[1]], "from the outflow to the inflow of the model"
+    parts = [outlets[0], inlets[0], *outlets[1:], *inlets[1:]]
+    apart = np.array([np.hypot(flow.x[band][:, None] - flow.x[part["nodes"]], flow.y[band][:, None] - flow.y[part["nodes"]]).min(axis=1) for part in parts])
+    nearest = apart.argmin(axis=0)
+    names = ["the outflow" if len(outlets) == 1 else f"the main one of the {len(outlets)} outflows", "the inflow" if len(inlets) == 1 else f"the main one of the {len(inlets)} inflows ({100 * inlets[0]['discharge'] / sum(s['discharge'] for s in inlets):.0f} % of the water)"]
+    inset = max((float(apart[i][nearest == i].max()) for i in (0, 1) if (nearest == i).any()), default=0.0)
+    words = f"from {names[0]} to {names[1]} of the model. They begin and end up to {inset:.0f} m inside of it, because the velocities near a boundary are those of its condition"
+    return band[nearest == 0], band[nearest == 1], words
 
 
 # --------------------------------------------------------------------------- #
@@ -259,7 +284,7 @@ def evaluate_habitat(cfg) -> dict:
     flows = series(cfg)
     curves = habitat_curves(cfg, flows)
     length, first = reach_length(cfg), next(iter(flows.values()))
-    notes = []
+    notes = left_out(cfg)
     if any(c.stage.grain is not None for c in curves) and eco.grain_zones is None:
         notes.append("The spawning grounds are judged by depth and velocity only, because the case has no grain sizes of the bed.")
     if any(c.stage.kind == "range" for c in curves):
@@ -271,11 +296,15 @@ def evaluate_habitat(cfg) -> dict:
         files.append(_map(out / f"habitat-{slug(c.stage.key)}.slf", first, [(f"Q {q:g} M3/S", "", c.maps[q]) for q in c.discharge]))
     changes = []
     if eco.reference_regime and eco.present_regime:
-        changes = [habitat.compare_regimes(c, tuple(eco.reference_regime), tuple(eco.present_regime)).__dict__ for c in curves]
-        _table(out / "habitat-regimes.csv", [{"life stage": c["stage"], "natural regime [m2]": c["reference"], "present regime [m2]": c["present"], "loss [%]": c["loss"], "grade": c["grade"], "limiting discharge": c["limiting"]} for c in changes])
+        compared = [habitat.compare_regimes(c, tuple(eco.reference_regime), tuple(eco.present_regime)) for c in curves]
+        changes = [c.__dict__ for c in compared]
+        _table(out / "habitat-regimes.csv", [{"life stage": c["stage"], "natural regime [m2]": c["reference"], "present regime [m2]": c["present"], "loss [%]": c["loss"], "grade": c["grade"], "limiting discharge": c["limiting"], "smallest between the present discharges [m2]": c["between"], "suitable all the time, natural [m2]": c["lasting_reference"], "suitable all the time, present [m2]": c["lasting_present"]} for c in changes])
         files.append(out / "habitat-regimes.csv")
         if any(c["grade"] for c in changes):
             notes.append("The grades were proposed in Switzerland for brown trout (Tonolla 2023).")
+        dips = [c for c in compared if c.dips]
+        if dips:
+            notes.append("The comparison looks at the low and the high discharge only, and is too favorable here: between the two present discharges, less is suitable (" + ", ".join(f"{c.stage}: {c.between:.0f} m2 at {c.between_at:g} m3/s" for c in dips) + ").")
     seasons = []
     if eco.flow_record is not None:
         dates, discharge = read_flow_record(eco.flow_record)
@@ -294,25 +323,27 @@ def evaluate_habitat(cfg) -> dict:
 
 
 def read_flow_record(path: Path):
-    """Dates and discharges [m3/s] of a table: the first column that reads as dates and the first one after it that reads as numbers. Reads the exports of the Bavarian gauges (semicolons, decimal commas, lines above the header) too."""
+    """Dates and discharges [m3/s] of a table: the date in the first column, the discharge in the second. Reads the exports of the Bavarian gauges (semicolons, decimal commas, lines above the header) too. What stands behind the first date separates the columns, whatever the lines above it contain."""
     import pandas as pd
 
     path = Path(path)
+    day = r"(?:\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.\d{4})(?:[ T]\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?)?"
+    delimiter = ""
     if path.suffix.lower() in (".xlsx", ".xls"):
         rows = pd.read_excel(path, header=None, dtype=str).fillna("").values.tolist()
     else:
         text = path.read_text(encoding="utf-8-sig", errors="replace")
-        rows = [line.split(";" if text.count(";") > text.count(",") else ",") for line in text.splitlines()]
-    decimal_comma = path.suffix.lower() not in (".xlsx", ".xls") and any(len(r) > 1 and ";" not in ",".join(r) and re.fullmatch(r"-?\d+,\d+", r[1].strip().strip('"')) for r in rows)
+        first = re.search(rf'^\s*"?{day}"?\s*([;,\t])', text, flags=re.M)
+        delimiter = first[1] if first else ";"
+        rows = list(csv.reader(text.splitlines(), delimiter=delimiter))
     dates, values = [], []
     for row in rows:
         cells = [str(cell).strip().strip('"') for cell in row]
-        if len(cells) < 2 or not re.match(r"^\d{4}-\d{2}-\d{2}|^\d{1,2}\.\d{1,2}\.\d{4}", cells[0]):
+        if len(cells) < 2 or not re.fullmatch(day, cells[0]):
             continue
         date = pd.to_datetime(cells[0], errors="coerce", dayfirst="." in cells[0][:5])
-        number = cells[1].replace(",", ".") if decimal_comma else cells[1]
         try:
-            value = float(number)
+            value = _discharge(cells[1], thousands=delimiter == ",")
         except ValueError:
             continue
         if pd.notna(date) and value >= 0:
@@ -321,6 +352,15 @@ def read_flow_record(path: Path):
     if not dates:
         raise ConfigError(f"{path.name} has no rows of date and discharge", subject="ecohydraulics.flow_record", remedy="The first column is the date (2024-05-31 or 31.05.2024), the second the discharge in m3/s.")
     return pd.Series(dates), np.array(values)
+
+
+def _discharge(text: str, *, thousands: bool) -> float:
+    """A number with a decimal point or a decimal comma. Of a point and a comma, the first one separates the thousands; a comma alone does so with *thousands* (a table whose columns commas separate) where three digits follow."""
+    if "," in text and "." in text:
+        text = text.replace("," if text.index(",") < text.index(".") else ".", "")
+    elif thousands and re.fullmatch(r"\d{1,3}(,\d{3})+", text):
+        text = text.replace(",", "")
+    return float(text.replace(",", "."))
 
 
 # --------------------------------------------------------------------------- #
@@ -349,15 +389,12 @@ def evaluate_stranding(cfg, *, result: str = "") -> dict:
     import geopandas as gpd
 
     eco, out = cfg.ecohydraulics, folder(cfg)
-    notes, files, data = [], [], {"pools": None, "fall": None}
+    notes, files, data = left_out(cfg), [], {"pools": None, "fall": None}
     flows = series(cfg)
     flow = next(iter(flows.values()))
     inside = inside_area(cfg, flow)
     if len(flows) > 1:
-        found = stranding.traps(flows, eco.stranding_depth)
-        if inside is not None:
-            found.pools = [pool for pool in found.pools if inside[pool.nodes].mean() > 0.5]
-            found.cut_off = np.array([sum(p.area for p in found.pools if p.discharge == q) for q in found.discharge])
+        found = stranding.traps(flows, eco.stranding_depth, inside)
         rows = [{"discharge [m3/s]": float(q), "area deep enough [m2]": float(w), "area cut off [m2]": float(c), "pools": sum(p.discharge == q for p in found.pools)} for q, w, c in zip(found.discharge, found.wetted, found.cut_off)]
         files.append(_table(out / "stranding-pools.csv", rows))
         path = _remove(out / "stranding-pools.gpkg")
@@ -373,9 +410,15 @@ def evaluate_stranding(cfg, *, result: str = "") -> dict:
         notes.append("The search for pools needs the series of discharges with at least two of them.")
     unsteady = Path(cfg.model_path(result or cfg.results_unsteady_slf))
     fall = None
-    if unsteady.is_file():
-        times, depths = _depths_over_time(unsteady, len(flow.x), inside)
-        fall = stranding.falling_water(times, depths, flow, rate_depth=eco.rate_depth)
+    if unsteady.is_file() or result:
+        try:
+            times, depths = _depths_over_time(unsteady, len(flow.x))
+            fall = stranding.falling_water(times, depths, flow, rate_depth=eco.rate_depth, inside=inside)
+        except ConfigError as exc:                      # the pools do not depend on it
+            if result:
+                raise
+            notes.append(f"The falling rate was not evaluated: {exc.message}. {exc.remedy or ''}".strip())
+    if fall is not None:
         files.append(_map(out / "falling-water.slf", flow, [("FALLING RATE", "CM/MIN", fall.rates), ("WAY TO WATER", "M", fall.ways)]))
         data["fall"] = {"result": unsteady.name, "wetted_area": fall.wetted, "dry_area": fall.dry, "dry_share": fall.dry_share, "dry_grade": fall.dry_grade, "rate": fall.rate, "rate_grades": fall.rate_grades, "rate_depth": eco.rate_depth, "way": fall.way, "longest_way": fall.longest_way}
         _table(out / "falling-water.csv", [{"quantity": q, "value": v, "grade (Swiss guideline)": g} for q, v, g in (
@@ -385,7 +428,10 @@ def evaluate_stranding(cfg, *, result: str = "") -> dict:
         step = float(np.median(np.diff(times))) if len(times) > 1 else 0.0
         if step > 300:
             notes.append(f"The unsteady result has a printout every {step / 60:.0f} minutes. Falling rates of single places need one every few minutes.")
-    else:
+        held = None if result else _level_held(cfg)
+        if held is not None:
+            notes.append(f"The outflow level stayed at {held:.2f} m during the event. Where the river goes on freely there, the falling rate near the outflow is wrong: enter an outflow level for each discharge, and simulate the event again.")
+    elif not unsteady.is_file():
         notes.append("The falling rate needs the unsteady simulation of an event: enter its hydrograph as the inflow series of the case and run the unsteady simulation.")
     from axqua.ecohydraulics import figures
 
@@ -396,18 +442,33 @@ def evaluate_stranding(cfg, *, result: str = "") -> dict:
     return data
 
 
-def _depths_over_time(path: Path, n: int, inside: np.ndarray | None = None):
-    """The times of an unsteady result, and a function that reads the depths of one of them, zero outside of *inside*."""
+def _level_held(cfg) -> float | None:
+    """The outflow level [m] that the last unsteady run kept while its discharge changed, from its liquid-boundaries file; None where the level changed too, or the file does not say."""
+    path = Path(cfg.model_path(cfg.liquid_boundaries_file))
+    try:
+        names, _units, *lines = [line.split() for line in path.read_text(encoding="utf-8").splitlines() if line.strip() and not line.startswith("#")]
+        table = np.array(lines, dtype=float)
+        spread = {kind: [np.ptp(table[:, i]) / max(np.abs(table[:, i]).max(), 1e-9) for i, name in enumerate(names) if name.startswith(kind)] for kind in ("Q(", "SL(")}
+    except (OSError, ValueError, IndexError):
+        return None
+    if not spread["SL("] or max(spread["Q("], default=0.0) <= 0.05 or max(spread["SL("]) > 1e-6:
+        return None
+    return float(table[0, next(i for i, name in enumerate(names) if name.startswith("SL("))])
+
+
+def _depths_over_time(path: Path, n: int):
+    """The times of an unsteady result, and a function that reads the depths of one of them."""
     from axqua.core.selafin import SelafinFile
 
+    if not path.is_file():
+        raise ConfigError(f"there is no result {path}", subject=str(path))
     slf = SelafinFile(path)
     if slf.npoin != n or slf.n_frames < 3:
         raise ConfigError(f"{path.name} does not belong to the built mesh, or has fewer than three printouts", subject=str(path), remedy="Run the unsteady simulation again after the last build.")
     name = next(v for v in slf.var_names if v.upper() == "WATER DEPTH")
 
     def row(i: int) -> np.ndarray:
-        depth = np.maximum(np.nan_to_num(np.asarray(slf.frame(i, [name])[name], dtype=float)), 0.0)
-        return depth if inside is None else np.where(inside, depth, 0.0)
+        return np.maximum(np.nan_to_num(np.asarray(slf.frame(i, [name])[name], dtype=float)), 0.0)
 
     return np.asarray(slf.times, dtype=float), row
 
@@ -429,7 +490,7 @@ def evaluate_passage(cfg, *, result: str = "") -> dict:
     if result:
         path = Path(result).expanduser()
         path = path if path.is_absolute() else Path(cfg.config_dir or ".") / path
-        flows = {float("nan"): read_view(path, cfg.wet_depth)}
+        flows = {float("nan"): read_view(path, cfg.wet_depth, cfg.geometry_slf)}
     else:
         flows = series(cfg)
     rows, shapes, marks, found = [], [], [], {}
@@ -463,7 +524,7 @@ def evaluate_passage(cfg, *, result: str = "") -> dict:
     from axqua.ecohydraulics import figures
 
     files.append(figures.passage_figure(flows, found, out / f"{name}.png"))
-    notes = [f"The routes lead {where}.",
+    notes = [*([] if result else left_out(cfg)), f"The routes lead {where}.",
              f"{eco.fish_share} % of the fish of {100 * swimmer.length:.0f} cm hold at least {swimmer.fastest:.1f} m/s for 3 seconds and {swimmer.speed(fish.LONGEST):.2f} m/s for 30 minutes (Katopodis and Gervais 2016). They recover where the water is slower than {swimmer.resting:.2f} m/s, an assumption of aXqua."]
     data = {"fish": eco.fish, "length": swimmer.length, "share": swimmer.share, "min_depth": depth, "region": eco.fish_region, "rows": rows, "notes": notes, "files": [str(f) for f in files],
             "passable": {mode: [q for q in flows if found[(q, mode)].passable] for mode in MODES}}
@@ -471,4 +532,4 @@ def evaluate_passage(cfg, *, result: str = "") -> dict:
     return data
 
 
-__all__ = ["FOLDER", "ends", "evaluate_habitat", "evaluate_passage", "evaluate_stranding", "habitat_curves", "read_flow_record", "read_view", "series"]
+__all__ = ["FOLDER", "ends", "evaluate_habitat", "evaluate_passage", "evaluate_stranding", "habitat_curves", "left_out", "read_flow_record", "read_view", "series"]

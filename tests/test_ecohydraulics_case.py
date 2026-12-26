@@ -74,6 +74,80 @@ def test_a_run_is_continued_until_it_is_steady_and_not_repeated(series):
     assert discharge_series.finished(cfg) == []
 
 
+def test_a_corrected_outflow_level_repeats_its_discharge_only(series):
+    cfg, launch, runs, _ = series
+    eco = cfg.ecohydraulics
+    eco.discharges, eco.outflow_levels = [5.0, 10.0], [101.0, 102.0]
+    done = discharge_series.run_series(cfg, launch)
+    assert [r.level for r in done] == [101.0, 102.0] and all(r.given for r in done) and "101.0000" in runs[0][2]
+    runs.clear()
+    eco.outflow_levels = [103.0, 102.0]
+    assert [r.discharge for r in discharge_series.finished(cfg)] == [10.0] and discharge_series.out_of_date(cfg) == [5.0]
+    discharge_series.run_series(cfg, launch, discharges=[5.0])               # a job that names the discharge takes the level of the case too
+    assert [cas for cas, *_ in runs] == ["flow-5.cas"] and "103.0000" in runs[0][2]
+    eco.outflow_levels = []                                                  # without a level of the user, the derived one counts
+    assert discharge_series.finished(cfg) == []
+
+
+def test_the_steady_run_of_the_case_needs_its_level(series):
+    cfg, launch, runs, _ = series
+    own = float(cfg.boundaries.prescribed_elevation)
+    cfg.ecohydraulics.discharges, cfg.ecohydraulics.outflow_levels = [2.4], [own + 0.5]
+    assert discharge_series.run_series(cfg, launch)[0].result != cfg.results_slf and len(runs) == 1
+    cfg.ecohydraulics.outflow_levels = [own]
+    assert discharge_series.run_series(cfg, launch)[0].result == cfg.results_slf and len(runs) == 1
+
+
+def test_a_changed_rating_curve_makes_the_series_out_of_date(series, tmp_path):
+    cfg, launch, *_ = series
+    discharge_series.run_series(cfg, launch, discharges=[5.0])
+    cfg.boundaries.stage_discharge = tmp_path / "curve.csv"
+    cfg.boundaries.stage_discharge.write_text("Q,WSE\n1,100\n")
+    assert discharge_series.finished(cfg) == []
+
+
+def test_every_discharge_has_its_own_sediment_and_starts_on_the_built_bed(series):
+    """TELEMAC with GAIA takes the bed of the file it continues from, and GAIA would write every run into the result of the case."""
+    from axqua.core.selafin import read_slf, write_geometry, write_initial_state
+
+    cfg = series[0]
+    cfg.morphodynamics.enabled = True
+    x, y, triangles = np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0]), np.array([[0, 1, 2]])
+    write_geometry(cfg.model_path(cfg.geometry_slf), x, y, triangles, np.array([1, 2, 3]), np.array([10.0, 10.0, 11.5]))
+    source = Path(cfg.model_dir) / cfg.results_slf
+    write_initial_state(source, x, y, triangles + 1, np.array([1, 2, 3]), np.array([1.0, 0.5, 0.0]), velocity_u=np.array([0.3, 0.2, 0.0]), bottom=np.array([10.2, 9.9, 11.5]))
+    cfg.model_path(cfg.cas_file).write_text(cfg.model_path(cfg.cas_file).read_text() + f"COUPLING WITH : 'GAIA'\nGAIA STEERING FILE : {cfg.gaia_cas}\n")
+    cfg.model_path(cfg.gaia_cas).write_text("GEOMETRY FILE : geometry.slf\nRESULTS FILE : rgaia.slf\n")
+    seen = {}
+
+    def look(cas, duration):
+        text = cfg.model_path(cas).read_text()
+        start = next(line.split(":")[1].strip() for line in text.splitlines() if line.startswith("PREVIOUS COMPUTATION FILE"))
+        seen["start"] = read_slf(Path(cfg.model_dir) / start)["values"]
+        cfg.model_path("r2d-flow-5.slf").write_bytes(b"result")
+
+    discharge_series.run_series(cfg, look, discharges=[5.0])
+    assert seen["start"]["BOTTOM"] == pytest.approx([10.0, 10.0, 11.5]) and seen["start"]["WATER DEPTH"] == pytest.approx([1.2, 0.4, 0.0])       # the same water level
+    assert "GAIA STEERING FILE : gaia-flow-5.cas" in cfg.model_path("flow-5.cas").read_text()
+    assert "RESULTS FILE : rgaia-flow-5.slf" in cfg.model_path("gaia-flow-5.cas").read_text() and "rgaia.slf" in cfg.model_path(cfg.gaia_cas).read_text()
+
+
+def test_the_level_at_another_discharge_follows_the_section_of_the_terrain(built, monkeypatch):  # noqa: F811
+    from axqua import hydraulics, workflow
+
+    asked = []
+    monkeypatch.setattr(workflow, "synthesize_rating_if_missing", lambda cfg, q: asked.append(cfg.boundaries.rating_method) or cfg.boundaries.stage_discharge)
+    monkeypatch.setattr(hydraulics, "resolve_outflow_wse", lambda cfg, q: q / 10)
+    level, note = discharge_series.outflow_level(built, 5.0)
+    assert set(asked) == {"section"} and level == pytest.approx(built.boundaries.prescribed_elevation + 0.26) and "+0.26 m" in note
+
+    def no_section(cfg, q):
+        if cfg.boundaries.rating_method == "section":
+            raise ValueError("no Nikuradse ks")
+    monkeypatch.setattr(workflow, "synthesize_rating_if_missing", no_section)
+    assert discharge_series.outflow_level(built, 5.0)[0] == pytest.approx(level)
+
+
 def test_the_series_is_a_job():
     from axqua.jobs.model import KIND_META, JobKind, parse_kind
 
@@ -120,6 +194,111 @@ def test_the_habitat_is_written_as_table_map_and_figure(river):
     assert "Q 5 M3/S" in [name.strip() for name in SelafinFile(out / "habitat-brown-trout-swiss-ranges-adult.slf").var_names]
 
 
+def test_a_regime_that_passes_a_dip_is_not_praised(built, monkeypatch):  # noqa: F811
+    """The sample reach of River Architect: the habitat has a dip between two discharges, and a regime from one side of it to the other looks better than one that ends in it."""
+    speeds = {2.0: lambda x, y: np.where(x < 30, 0.2, 1.5), 5.0: 1.5, 10.0: lambda x, y: np.where(x > 25, 0.2, 1.5)}
+    monkeypatch.setattr(evaluation, "series", lambda cfg: {q: _flow(0.5, u) for q, u in speeds.items()})
+    eco = built.ecohydraulics
+    eco.species, eco.reference_regime, eco.present_regime = ["brown trout (Swiss ranges)/adult"], [2.0, 5.0], [2.0, 10.0]
+    data = evaluation.evaluate_habitat(built)
+    change = data["regimes"][0]
+    assert change["present"] > 200 and change["between"] == 0.0 and change["between_at"] == 5.0 and change["lasting_present"] == 0.0
+    assert any("too favorable here" in note and "0 m2 at 5 m3/s" in note for note in data["notes"])
+    eco.present_regime = [2.0, 4.0]                                          # only one simulated discharge in between
+    assert not any("too favorable" in note for note in evaluation.evaluate_habitat(built)["notes"])
+    assert "same place" not in " ".join(ecocli._lines("habitat", evaluation.evaluate_habitat(built)))
+
+
+def test_a_calibrated_case_is_not_judged_by_its_uncalibrated_run(built, monkeypatch):  # noqa: F811
+    from axqua import bayescal
+
+    monkeypatch.setattr(bayescal, "case_discharge", lambda cfg: 2.4)
+    monkeypatch.setattr(evaluation, "load_field", lambda cfg, name=None: name)
+    built.model_path(built.results_slf).write_bytes(b"case")
+    assert list(evaluation.series(built)) == [2.4] and evaluation.left_out(built) == []
+    record = discharge_series.record_path(built)
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_text(json.dumps({"signature": "of before", "runs": [{"discharge": 5.0, "result": built.results_slf}]}))
+    assert list(evaluation.series(built)) == [2.4] and "Not evaluated: 5 m3/s" in evaluation.left_out(built)[0]
+    monkeypatch.setattr(discharge_series, "_parameters", lambda cfg: {"zone1": 0.1})
+    with pytest.raises(ConfigError, match="from before the last build, calibration"):
+        evaluation.series(built)
+    record.unlink()
+    with pytest.raises(ConfigError, match="no discharge was simulated with the calibrated values"):
+        evaluation.series(built)
+
+
+def _event_result(cfg, flow, levels, bed) -> Path:
+    """An unsteady result with one printout per minute."""
+    from axqua.core import selafin
+
+    path = Path(cfg.model_path(cfg.results_unsteady_slf))
+    depth = lambda level: [("WATER DEPTH", "M", np.maximum(level - bed, 0.0))]  # noqa: E731
+    selafin._write_selafin(path, flow.x, flow.y, flow.triangles + 1, np.ones(len(flow.x), dtype=int), depth(levels[0]), title="event", date=(2026, 1, 1, 0, 0, 0), double_precision=True)
+    for i, level in enumerate(levels[1:], start=1):
+        selafin.append_frame(path, 60.0 * i, depth(level))
+    return path
+
+
+def test_an_event_that_cannot_be_read_does_not_hold_back_the_pools(river):
+    flow = evaluation.series(river)[2.0]
+    levels, bed = np.linspace(1.0, 0.5, 21), np.where(flow.y <= 4, 0.0, 0.6)
+    _event_result(river, flow, levels, bed)
+    data = evaluation.evaluate_stranding(river)
+    assert data["fall"]["rate"] == pytest.approx(2.5) and not any("outflow level" in note for note in data["notes"])
+    liquid = Path(river.model_path(river.liquid_boundaries_file))
+    liquid.write_text("# made\nT Q(1) SL(2)\ns m3/s m\n0 5 100.0\n900 45 100.0\n")
+    assert "stayed at 100.00 m during the event" in evaluation.evaluate_stranding(river)["notes"][-1]
+    liquid.write_text("# made\nT Q(1) SL(2)\ns m3/s m\n0 5 100.0\n900 45 100.9\n")
+    assert not any("stayed at" in note for note in evaluation.evaluate_stranding(river)["notes"])
+    _event_result(river, flow, levels[::-1], bed)
+    data = evaluation.evaluate_stranding(river)
+    assert data["pools"]["count"] == 2 and data["fall"] is None and "does not fall" in data["notes"][-1]
+    with pytest.raises(ConfigError, match="does not fall"):                 # a result that is named has to be right
+        evaluation.evaluate_stranding(river, result=river.results_unsteady_slf)
+
+
+def test_the_area_limits_the_map_of_the_pools_too(river, tmp_path):
+    from axqua.core.selafin import SelafinFile
+
+    river.ecohydraulics.area = tmp_path / "area.gpkg"
+    gpd.GeoDataFrame(geometry=[shapely.box(0, 0, 20, 10)], crs=25832).to_file(river.ecohydraulics.area, driver="GPKG")
+    assert evaluation.evaluate_stranding(river)["pools"]["count"] == 0
+    result = SelafinFile(Path(river.postprocessing_dir) / "ecohydraulics" / "stranding.slf")
+    assert max(result.frame(0)["CUT OFF AT"]) == 0.0
+
+
+def test_a_tributary_is_not_the_way_upstream(river):
+    """A side stream enters half way, below a ramp that no trout climbs."""
+    flow = _flow(0.5, lambda x, y: np.where((x >= 20) & (x <= 23), 2.5, 0.3))
+    inflow, outflow, side = flow.x == 0, flow.x == 60, (flow.y == 10) & (abs(flow.x - 35) <= 2)
+    from scipy.sparse.csgraph import dijkstra
+
+    flow.hops = dijkstra(flow.neighbors().astype(float), indices=np.flatnonzero(inflow | outflow | side), min_only=True, unweighted=True).astype(int)
+    sections = [{"nodes": np.flatnonzero(side), "discharge": 0.2}, {"nodes": np.flatnonzero(outflow), "discharge": -3.2}, {"nodes": np.flatnonzero(inflow), "discharge": 3.0}]
+    flow.open_sections = lambda: sections
+    start, target, words = evaluation.ends(river, flow)
+    assert flow.x[start].min() > 45 and flow.x[target].max() < 20
+    assert "the outflow to the main one of the 2 inflows (94 % of the water)" in words and "m inside of it" in words
+
+
+def test_a_result_with_rounded_coordinates_takes_those_of_the_geometry(tmp_path):
+    from axqua.core.selafin import _write_selafin, write_geometry
+
+    flow = _flow(0.5, 1.0, nx=21, ny=5, size=0.2)
+    x, y, edge = flow.x + 600000.0, flow.y + 5400000.0, np.ones(len(flow.x), dtype=int)
+    variables = [(name, unit, np.full(len(x), value)) for name, unit, value in (("VELOCITY U", "M/S", 1.0), ("VELOCITY V", "M/S", 0.0), ("WATER DEPTH", "M", 0.5))]
+    path = _write_selafin(tmp_path / "r2d.slf", x, y, flow.triangles + 1, edge, variables, title="result", date=(2026, 1, 1, 0, 0, 0), double_precision=False)
+    with pytest.raises(ConfigError, match="rounded to 0.5 m") as caught:
+        evaluation.read_view(path)
+    assert "Put the file geometry.slf" in caught.value.remedy
+    write_geometry(tmp_path / "geometry.slf", x, y, flow.triangles, edge, np.zeros(len(x)))
+    assert np.abs(evaluation.read_view(path).y - y).max() < 1e-6
+    _write_selafin(path, x, y, flow.triangles + 1, edge, variables, title="result", date=(2026, 1, 1, 0, 0, 0), double_precision=True)
+    (tmp_path / "geometry.slf").unlink()
+    assert np.abs(evaluation.read_view(path).y - y).max() < 1e-6
+
+
 def test_the_pools_are_a_layer_with_their_discharge(river):
     data = evaluation.evaluate_stranding(river)
     layer = gpd.read_file(Path(river.postprocessing_dir) / "ecohydraulics" / "stranding-pools.gpkg")
@@ -156,6 +335,29 @@ def test_a_gauge_record_is_read_with_its_header(tmp_path):
     assert list(flow) == [43.3, 40.1] and dates.iloc[1].day == 2
     table.write_text("date,discharge\n01.06.2024,4.5\n02.06.2024,\n", encoding="utf-8")
     assert list(evaluation.read_flow_record(table)[1]) == [4.5]
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("2024-05-31;12,3\n2024-06-01;14,7\n", [12.3, 14.7]),                                   # no header: more commas than semicolons
+    ("Pegel München, Isar, Abfluss, Tageswerte\n31.05.2024;12,3\n01.06.2024;1.214,7\n", [12.3, 1214.7]),
+    ('"date","Q, daily"\n"2024-05-31","12,3"\n"2024-06-01","1,214.7"\n', [12.3, 1214.7]),
+    ('date,Q\n2024-05-31 00:00:00,"1,214"\n', [1214.0]),
+    ("2024-05-31\t12.3\n", [12.3])])
+def test_the_columns_of_a_discharge_record_are_told_by_its_dates(tmp_path, text, expected):
+    table = tmp_path / "gauge.csv"
+    table.write_text(text, encoding="utf-8")
+    dates, flow = evaluation.read_flow_record(table)
+    assert list(flow) == expected and (dates.iloc[0].month, dates.iloc[0].day, dates.iloc[0].hour) == (5, 31, 0)
+
+
+def test_a_single_value_is_a_list_of_one():
+    from axqua.config import Ecohydraulics
+
+    eco = Ecohydraulics(species="brown trout/adult", discharges=5, outflow_levels="101.2", reference_regime="2; 5")
+    assert (eco.species, eco.discharges, eco.outflow_levels, eco.reference_regime) == (["brown trout/adult"], [5.0], [101.2], [2.0, 5.0])
+    eco.validate()
+    with pytest.raises(ValueError, match="ecohydraulics.discharges is a list of numbers"):
+        Ecohydraulics(discharges=["much"])
 
 
 # ------------------------------------------------------------------ restoration
@@ -200,6 +402,21 @@ def test_a_side_channel_is_dug_to_its_level(terrain, tmp_path):
     assert new.min() == pytest.approx(98.0) and done[0]["fill"] == 0.0 and done[0]["excavation"] > 800
     assert new[100, 125] == pytest.approx(99.0, abs=0.01)                  # 3 m beside it at 1:3
     assert _read(terrain).min() == 100.0                                    # the original stays
+
+
+def test_a_level_leaves_no_wall_where_the_ground_beside_it_rises(tmp_path):
+    """A terrace 10 m higher begins 2 m beside the measure: the slope of 1:3 runs into it until it is out."""
+    rasterio = pytest.importorskip("rasterio")
+    ground = np.full((200, 400), 100.0, dtype="float32")
+    ground[:, 124:] = 110.0
+    dem = tmp_path / "dem.tif"
+    with rasterio.open(dem, "w", driver="GTiff", width=400, height=200, count=1, dtype="float32", crs="EPSG:25832", transform=rasterio.transform.from_origin(0, 100, 0.5, 0.5), nodata=-9999.0) as target:
+        target.write(ground, 1)
+    layer = _layer(tmp_path / "m.gpkg", **{"Level (m)": 99.5, "Slope 1:n": 3.0})
+    measures.apply_measures(dem, measures.read_measures(layer, 25832), 25832, tmp_path / "new.tif")
+    row = _read(tmp_path / "new.tif")[100]
+    assert row[100] == pytest.approx(99.5) and row[130] == pytest.approx(99.5 + 5.5 / 3, abs=0.01) and row[-1] == 110.0
+    assert np.abs(np.diff(row)).max() < 0.5                                 # the wall had 8.8 m
 
 
 def test_a_measure_beside_the_terrain_is_refused_without_a_trace(terrain, tmp_path):

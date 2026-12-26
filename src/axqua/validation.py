@@ -554,6 +554,12 @@ def build(cfg, situation, parameters: dict[str, float], *, stem: str = "validati
         cfg, situation, text, Path(cfg.calibration_dir) / FOLDER, role=role)
     text = bayescal._patch_cas(text, "TITLE", f"'{cfg.name} {stem} {tag}'")
     text = bayescal._patch_cas(text, "RESULTS FILE", results)
+    # GAIA has a steering file and a result of its own, which would overwrite that of the case
+    sediment = _keyword(text, "GAIA STEERING FILE")
+    if sediment and (model / sediment).is_file():
+        own = model / f"{Path(sediment).stem}-{stem}-{tag}.cas"
+        own.write_text(bayescal._patch_cas((model / sediment).read_text(encoding="utf-8"), "RESULTS FILE", f"{cfg.morphodynamics.gaia_results_base}-{stem}-{tag}.slf"), encoding="utf-8")
+        text = bayescal._patch_cas(text, "GAIA STEERING FILE", own.name)
 
     # ---- the calibrated values -----------------------------------------------------
     from axqua.solvers.telemac import outflow_offset as offset

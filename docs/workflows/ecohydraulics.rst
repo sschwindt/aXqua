@@ -87,6 +87,8 @@ Compare two flow regimes
 
 Enter the low and the high discharge of both regimes and evaluate again. For each regime, the smaller of the two areas counts. The result says how much habitat the present regime takes away, and whether its low or its high discharge is the reason. The first calls for a higher minimum discharge, the second for a lower peak or for places that stay calm at the peak.
 
+Do not stop at the grade. Read the area that stays suitable all the time at the same place, and the note on the discharges in between (:ref:`eco-habitat`). During hydropeaking, the suitable places often move from the channel to the floodplain and back. The areas at both ends can then be large, while no egg and no fry survives.
+
 Stranding during hydropeaking
 -----------------------------
 
@@ -109,7 +111,7 @@ Enter the low and the high discharge of the power plant and the times of the ris
 Simulate the event
 ~~~~~~~~~~~~~~~~~~
 
-Submit the box *Unsteady 2D* on the tab *Simulations*. The event should begin with the discharge of the steady simulation, because the run starts from its result. The falling rate needs a result every minute or two. The interval is counted in time steps (``graphic_printout_period`` in the case settings, page *Hydraulic simulation*); the evaluation tells you if it is too long.
+Submit the box *Unsteady 2D* on the tab *Simulations*. The event should begin with the discharge of the steady simulation, because the run starts from its result. If the case prescribes its outflow level, enter an outflow level for each discharge on the tab *Discharges* first, or the level stays the same during the event. The falling rate needs a result every minute or two. The interval is counted in time steps (``graphic_printout_period`` in the case settings, page *Hydraulic simulation*); the evaluation tells you if it is too long.
 
 .. _workflow-ecohydraulics-falling-water:
 

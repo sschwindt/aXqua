@@ -157,7 +157,15 @@ def _series_in(postprocessing, model, discharges) -> bool:
 
 
 def _series(cfg) -> bool:
-    return len(cfg.ecohydraulics.discharges) > 0 and _series_in(cfg.postprocessing_dir, cfg.model_dir, cfg.ecohydraulics.discharges)
+    """The discharges of the case were simulated with its mesh, its outflow levels and its calibrated values, as :func:`axqua.solvers.telemac.discharge_series.finished` tells it from the files themselves."""
+    eco, record = cfg.ecohydraulics, _eco(cfg.postprocessing_dir, "discharge-series.json")
+    levels = dict(zip(eco.discharges, eco.outflow_levels)) if cfg.outflow_condition == "elevation" else {}
+    for run in _json(record).get("runs", []):
+        wanted = levels.get(float(run["discharge"]))
+        if bool(run.get("given")) if wanted is None else abs(float(run.get("level") or 0.0) - wanted) >= 5e-4:
+            return False
+    calibrated = [path for folder in ("", "multiflow/") for path in Path(cfg.calibration_dir).glob(f"{folder}auto-saved-results*/calibration-data/*/BAL_dictionary.pkl")]
+    return _series_in(cfg.postprocessing_dir, cfg.model_dir, eco.discharges) and _newer(record, calibrated)
 
 
 def _evaluated(cfg, name: str, key: str = "") -> bool:

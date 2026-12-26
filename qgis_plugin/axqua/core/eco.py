@@ -5,7 +5,11 @@ from __future__ import annotations
 from pathlib import Path
 
 
-def numbers(text: str, what: str, *, count: int | None = None) -> list[float]:
+#: What stands for an outflow level that nobody has entered yet.
+UNKNOWN = "?"
+
+
+def numbers(text: str, what: str, *, count: int | None = None, positive: bool = True) -> list[float]:
     """The numbers of an entry such as ``2, 5, 10`` or ``2; 5; 7,5``. With semicolons a comma is a decimal comma."""
     text = str(text or "").strip().strip("[]")
     if not text:
@@ -18,7 +22,7 @@ def numbers(text: str, what: str, *, count: int | None = None) -> list[float]:
                 value = float(word)
             except ValueError:
                 raise ValueError(f"{what}: {word!r} is not a number. Separate the numbers with commas, or with semicolons where you use decimal commas.") from None
-            if value <= 0:
+            if positive and value <= 0:
                 raise ValueError(f"{what}: {word} is not larger than 0.")
             out.append(value)
     if count is not None and out and len(out) != count:
@@ -27,8 +31,32 @@ def numbers(text: str, what: str, *, count: int | None = None) -> list[float]:
 
 
 def shown(values) -> str:
-    """Numbers as the entry shows them."""
-    return ", ".join(f"{float(v):g}" for v in values or [])
+    """Numbers as the entry shows them, with all the digits they have."""
+    return ", ".join(f"{float(v):.10g}" for v in values or [])
+
+
+def outflow_levels(text: str, discharges: list[float]) -> list[float]:
+    """The outflow levels of an entry, one for each of the *discharges* or none."""
+    if UNKNOWN in text:
+        raise ValueError(f"Outflow levels: enter the level where {UNKNOWN} stands, one for each discharge in the same order. Or leave the entry empty, then aXqua derives the levels.")
+    levels = numbers(text, "Outflow levels", positive=False)
+    if levels and len(levels) != len(discharges):
+        raise ValueError(f"Outflow levels: there are {len(levels)} levels for {len(discharges)} discharges. Enter one for each discharge in the same order, or none.")
+    return levels
+
+
+def moved_levels(before: list[float], levels: str, discharges: list[float]) -> str:
+    """The entry *levels* after the discharges changed from *before* to *discharges*: every level stays with its discharge, and a new discharge gets :data:`UNKNOWN`."""
+    parts = [part.strip() for part in (levels.split(";") if ";" in levels else levels.split(",")) if part.strip()]
+    if not parts or len(parts) != len(before):
+        return levels
+    known = dict(zip(before, parts))
+    return ("; " if ";" in levels else ", ").join(known.get(q, UNKNOWN) for q in discharges)
+
+
+def changed(settings: dict, before: dict) -> dict:
+    """The entries of *settings* that are not those of *before*. Only what the user changed is written into the case."""
+    return {key: value for key, value in settings.items() if key not in before or before[key] != value}
 
 
 def with_settings(data: dict, settings: dict) -> dict:
@@ -64,7 +92,8 @@ def states(info: dict) -> list[str]:
         text = f"{float(run['discharge']):g} m3/s: " + ("simulated" if run.get("steady") else "simulated, not steady")
         notes = [note for note in run.get("notes") or [] if "Not steady" in note]
         lines.append(text + (f". {notes[-1]}" if notes else ""))
-    return lines + [f"{float(q):g} m3/s: not simulated yet" for q in info.get("open") or []]
+    old = {float(q) for q in info.get("out_of_date") or []}
+    return lines + [f"{float(q):g} m3/s: " + ("simulated before the last build, calibration or change of the outflow levels, to be repeated" if float(q) in old else "not simulated yet") for q in info.get("open") or []]
 
 
-__all__ = ["figure", "map_files", "numbers", "shown", "states", "with_settings"]
+__all__ = ["UNKNOWN", "changed", "figure", "map_files", "moved_levels", "numbers", "outflow_levels", "shown", "states", "with_settings"]

@@ -2185,6 +2185,25 @@ class Ecohydraulics:
     # The case whose river this one changes (axqua eco variant); the reports compare with it.
     variant_of: str = ""
 
+    def __post_init__(self) -> None:
+        # a list with one entry is easily written without its brackets, and several entries as one text
+        for name in ("species", "discharges", "outflow_levels", "reference_regime", "present_regime"):
+            value = getattr(self, name)
+            if isinstance(value, str):
+                value = [part.strip() for part in re.split("[;,]", value) if part.strip()]
+            elif value is None:
+                value = []
+            elif not isinstance(value, (list, tuple)):
+                value = [value]
+            setattr(self, name, [str(v) for v in value] if name == "species" else [self._number(name, v) for v in value])
+
+    @staticmethod
+    def _number(name: str, value) -> float:
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            raise ValueError(f"ecohydraulics.{name} is a list of numbers, for example [2, 5, 10], and {value!r} is none") from None
+
     def validate(self) -> None:
         # the names of fish and limits live in axqua.ecohydraulics.fish, which loads numpy anyway
         from axqua.ecohydraulics.fish import REGIONS, SWIMMERS

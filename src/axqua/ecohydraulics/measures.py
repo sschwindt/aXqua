@@ -129,10 +129,10 @@ def _change_terrain(dem: Path, measures: list[Measure], epsg: int, part: Path) -
 
     for measure in measures:
         shape = shapely.geometry.shape(transform_geom(f"EPSG:{int(epsg)}", profile["crs"], shapely.geometry.mapping(measure.shape)))
-        # as far as the slope can reach: the height of the change times n, and for a level the largest difference inside
+        # as far as the slope can reach: the height of the change times n; for a level until it meets the terrain, which can rise beside the measure
         left, bottom, right, top = shape.bounds
         reach = abs(measure.change) * measure.slope if measure.change is not None else 0.0
-        for _ in range(2):
+        while True:
             window = from_bounds(left - reach - size[0], bottom - reach - size[1], right + reach + size[0], top + reach + size[1], transform).round_offsets().round_lengths(op="ceil")
             try:
                 window = intersection(window, whole)
@@ -142,16 +142,17 @@ def _change_terrain(dem: Path, measures: list[Measure], epsg: int, part: Path) -
             inside = rasterize([shape], out_shape=old.shape, transform=rasterio.windows.transform(window, transform), dtype="uint8").astype(bool)
             if not (inside & np.isfinite(old)).any():
                 raise ConfigError(f"{measure.name} covers no cell of the terrain model", subject=str(dem), remedy="Draw it larger than a cell, inside of the terrain model.")
+            distance = distance_transform_edt(~inside, sampling=size[::-1]) if measure.slope > 0 else np.where(inside, 0.0, np.inf)
+            run_out = distance / measure.slope if measure.slope > 0 else distance
             if measure.level is None:
+                new = old + np.sign(measure.change) * np.maximum(abs(measure.change) - run_out, 0.0)
                 break
-            edge = old[inside & np.isfinite(old)]
-            reach = measure.slope * (float(np.abs(edge - measure.level).max()) + 1.0)
-        distance = distance_transform_edt(~inside, sampling=size[::-1]) if measure.slope > 0 else np.where(inside, 0.0, np.inf)
-        run_out = distance / measure.slope if measure.slope > 0 else distance
-        if measure.level is not None:
             new = np.clip(old, measure.level - run_out, measure.level + run_out)
-        else:
-            new = old + np.sign(measure.change) * np.maximum(abs(measure.change) - run_out, 0.0)
+            changed = np.abs(np.nan_to_num(new - old)) > 1e-6
+            open_sides = ((window.row_off > 0, changed[0]), (window.row_off + window.height < whole.height, changed[-1]), (window.col_off > 0, changed[:, 0]), (window.col_off + window.width < whole.width, changed[:, -1]))
+            if not any(more and side.any() for more, side in open_sides):
+                break
+            reach = 2.0 * reach + 10.0 * max(size)
         difference = np.nan_to_num(new - old) * size[0] * size[1]
         with rasterio.open(part, "r+") as ground:
             ground.write(np.where(np.isfinite(new), new, nodata).astype("float32"), 1, window=window)
@@ -302,12 +303,12 @@ def compare(cfg) -> dict:
     pools = {}
     if len(shared) > 1:
         for name, there in flows.items():
-            found = stranding.traps({q: next(f for p, f in there.items() if abs(p - q) <= 0.001 * q) for q in shared}, eco.stranding_depth)
+            found = stranding.traps({q: next(f for p, f in there.items() if abs(p - q) <= 0.001 * q) for q in shared}, eco.stranding_depth, evaluation.inside_area(cfg, next(iter(there.values()))))
             pools[name] = {"discharges": list(map(float, found.discharge)), "cut_off": list(map(float, found.cut_off)), "largest": float(found.cut_off.max())}
     out = evaluation.folder(cfg)
     layer = Path(cfg.config_dir) / "user-sources" / "restoration" / Path(cfg.geodata.dem_initial).parent.name / "measures.gpkg"
     gravel = _moving_gravel(cfg, flows["after"], layer) if layer.is_file() else []
-    notes = []
+    notes = [f"{name} the measures: {note}" for name, there in (("Before", before), ("After", cfg)) for note in evaluation.left_out(there)]
     if gravel and before.ecohydraulics.grain_zones is None and any(c.stage.grain is not None for c in curves["after"]):
         notes.append("The original case has no grain sizes of the bed, so its spawning grounds are judged by depth and velocity alone, and the gain of the new gravel is not visible. Draw the grain sizes in the original case and write the variant again.")
     for g in gravel:

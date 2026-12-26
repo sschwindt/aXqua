@@ -48,6 +48,10 @@ class EcoDialog(QDialog):
         self.info: dict = {}
         self.data: dict = {}
         self.answers: dict[str, dict] = {}
+        #: The entries as the case has them; None until the case was read. Without them nothing is saved: an empty window would empty the case.
+        self.read: dict | None = None
+        self._before: list[float] = []
+        self._why = ""
         self._pixmap: QPixmap | None = None
         self.setWindowTitle(f"Ecohydraulics - {self.case.stem}")
         self.resize(820, 860)
@@ -119,7 +123,12 @@ class EcoDialog(QDialog):
         page, layout, form = self._page("Discharges")
         self.discharges = QLineEdit()
         self.discharges.setPlaceholderText("for example 2, 5, 10, 25, 50")
+        self.discharges.editingFinished.connect(self._discharges_changed)
         form.addRow("Discharges [m3/s]", self.discharges)
+        self.levels = QLineEdit()
+        self.levels.setPlaceholderText("optional, one for each discharge")
+        self.levels.setToolTip("For a case that prescribes its outflow level. Without an entry, aXqua shifts the level of the case along a rating curve that it derives from the outflow section.")
+        form.addRow("Outflow levels [m]", self.levels)
         self.states = QLabel()
         self.states.setWordWrap(True)
         form.addRow("State", self.states)
@@ -148,7 +157,7 @@ class EcoDialog(QDialog):
 
     def _stranding(self) -> QWidget:
         page, layout, form = self._page("Stranding")
-        self.stranding_depth = _spin(0.01, 1.0, 0.01, 2, "m")
+        self.stranding_depth = _spin(0.005, 2.0, 0.01, 3, "m")
         form.addRow("Depth the fish needs to leave", self.stranding_depth)
         self.base, self.peak = _spin(0.0, 1e5, 1.0, 2, "m3/s"), _spin(0.0, 1e5, 1.0, 2, "m3/s")
         self.rise, self.hold, self.fall = (_spin(1.0, 1e4, 5.0, 0, "min") for _ in range(3))
@@ -159,7 +168,7 @@ class EcoDialog(QDialog):
         row = QHBoxLayout()
         self._button(row, "Evaluate the stranding", lambda: self.evaluate("Stranding", "stranding"))
         self._button(row, "Enter the event in the case", self.enter_event, "Write the hydrograph of the event and enter it as the inflow series of the case")
-        self.event_button = self._button(row, "Simulate the event", lambda: self.ctx.submit("unsteady"), "Start the unsteady 2D simulation")
+        self.event_button = self._button(row, "Simulate the event", lambda: self._submit("unsteady"), "Start the unsteady 2D simulation")
         row.addStretch(1)
         layout.addLayout(row)
         layout.addStretch(1)
@@ -169,7 +178,7 @@ class EcoDialog(QDialog):
         page, layout, form = self._page("Passage")
         self.fish = QComboBox()
         form.addRow("Fish", self.fish)
-        self.fish_length = _spin(0.02, 3.0, 0.05, 2, "m")
+        self.fish_length = _spin(0.02, 3.0, 0.05, 3, "m")
         form.addRow("Body length", self.fish_length)
         self.share = QComboBox()
         for value in (50, 75, 95):
@@ -213,12 +222,25 @@ class EcoDialog(QDialog):
         if client is None:
             return
         case = self.case
-        run_async("aXqua: reading the ecohydraulics of the case", lambda: (client.case_read(case).get("data") or {}, client.eco("info", case)), on_success=self._filled, on_error=self._failed, owner=self)
+        run_async("aXqua: reading the ecohydraulics of the case", lambda: (client.case_read(case).get("data") or {}, client.eco("info", case)), on_success=lambda answer: self._filled(case, answer), on_error=self._failed, owner=self)
 
-    def _filled(self, answer) -> None:
+    def _discharges_changed(self) -> None:
+        """Every outflow level stays with its discharge."""
+        try:
+            now = eco.numbers(self.discharges.text(), "Discharges")
+        except ValueError:                              # said when it is saved
+            return
+        if now != self._before:
+            self.levels.setText(eco.moved_levels(self._before, self.levels.text(), now))
+            self._before = now
+
+    def _filled(self, case: Path, answer) -> None:
+        if case != self.case:                           # a late answer about the case before
+            return
         self.data, self.info = answer
         block = self.data.get("ecohydraulics") or {}
         self.discharges.setText(eco.shown(block.get("discharges")))
+        self.levels.setText(eco.shown(block.get("outflow_levels")))
         self.states.setText("\n".join(eco.states(self.info)) or "No discharge is entered yet.")
         chosen = {str(name).strip().lower() for name in block.get("species") or []}
         self.stages.clear()
@@ -247,6 +269,12 @@ class EcoDialog(QDialog):
         self._fill(self.result, views, self.result.currentData() or "")
         self.compare_button.setEnabled(bool(block.get("variant_of")))
         self.variant_button.setEnabled(not block.get("variant_of"))
+        try:
+            self._before = eco.numbers(self.discharges.text(), "Discharges")
+            self.read = self.settings()
+        except ValueError as exc:                       # an entry of the case that is no number: everything is written when it is mended
+            self.read = {}
+            self._say(str(exc))
 
     @staticmethod
     def _fill(box: QComboBox, entries, current) -> None:
@@ -259,8 +287,9 @@ class EcoDialog(QDialog):
         """The entries of the window as settings of the case; raises ``ValueError`` with a sentence for the user."""
         role, checked = enum_value(Qt, "ItemDataRole.UserRole", "UserRole"), enum_value(Qt, "CheckState.Checked", "Checked")
         items = [self.stages.item(i) for i in range(self.stages.count())]
+        discharges = eco.numbers(self.discharges.text(), "Discharges")
         return {
-            "discharges": eco.numbers(self.discharges.text(), "Discharges"),
+            "discharges": discharges, "outflow_levels": eco.outflow_levels(self.levels.text(), discharges),
             "species": [item.data(role) for item in items if item.checkState() == checked],
             "grain_zones": self.grain_zones.text().strip(),
             "reference_regime": eco.numbers(self.natural.text(), "Natural regime", count=2),
@@ -271,36 +300,71 @@ class EcoDialog(QDialog):
         }
 
     def save(self, then) -> None:
-        """Write the entries into the case file, and *then* go on."""
+        """Write the entries that were changed into the case file, and *then* go on."""
         client = self.ctx.client_or_warn()
         if client is None:
             return
+        if self.read is None:
+            self._say(f"{self.case.name} has not been read yet, so nothing was saved or started. " + (self._why or "Wait a moment, or click Refresh on the tab Discharges."))
+            return
+        self._discharges_changed()
         try:
             settings = self.settings()
         except ValueError as exc:
             self._say(str(exc))
             return
-        case = self.case
+        case, new = self.case, eco.changed(settings, self.read)
+        if not new:
+            then()
+            return
 
         def write():
-            data = eco.with_settings(client.case_read(case).get("data") or {}, settings)
+            data = eco.with_settings(client.case_read(case).get("data") or {}, new)
             return client.case_write(case, data)
 
-        run_async("aXqua: saving the ecohydraulics of the case", write, on_success=lambda _answer: then(), on_error=self._failed, owner=self)
+        def saved(_answer) -> None:
+            if case == self.case:
+                self.read = settings
+                then()
+
+        run_async("aXqua: saving the ecohydraulics of the case", write, on_success=saved, on_error=self._failed, owner=self)
 
     # -- what the buttons do ----------------------------------------------------------
+    def _is_active(self) -> bool:
+        """A job is started for the active case, and this window may show another one."""
+        if self.ctx.project.active_case_path() == self.case:
+            return True
+        self._say(f"This window belongs to {self.case.name}, and a simulation starts for the active case. Make {self.case.name} the active case on the tab Case Setup first.")
+        return False
+
+    def _submit(self, kind: str) -> None:
+        if self._is_active():
+            self.ctx.submit(kind)
+
     def simulate(self) -> None:
         if not self.discharges.text().strip():
             self._say("Enter the discharges first.")
             return
-        self.save(lambda: self.ctx.submit("discharge-series"))
+        if self._is_active():
+            self.save(lambda: self._submit("discharge-series"))
 
     def evaluate(self, tab: str, action: str, options: dict | None = None) -> None:
         client, case = self.ctx.client, self.case
 
         def ask():
             self._say("aXqua is evaluating the results...")
-            run_async(f"aXqua: evaluating ({action})", lambda: client.eco(action, case, options), on_success=lambda data: self._arrived(tab, data or {}), on_error=self._failed, owner=self)
+            # aXqua writes the files anew: a layer that stays open shows what is no longer there, and Windows does not let its file be replaced
+            shown = self._take_off_the_map()
+
+            def arrived(data) -> None:
+                self._back_on_the_map(shown)
+                self._arrived(tab, data or {})
+
+            def failed(exc) -> None:
+                self._back_on_the_map(shown)
+                self._failed(exc)
+
+            run_async(f"aXqua: evaluating ({action})", lambda: client.eco(action, case, options), on_success=arrived, on_error=failed, on_cancel=lambda: self._back_on_the_map(shown), owner=self)
 
         self.save(ask)
 
@@ -339,7 +403,7 @@ class EcoDialog(QDialog):
         self._say(f"{case.name}: {data['fill']:.0f} m3 of fill and {data['excavation']:.0f} m3 of excavation. " + " ".join(data.get("values") or []) + " The new case is open. Build it, run the steady simulation and its discharges, then compare it here with the river before.")
         self.ctx.add_case(case)
         self.ctx.set_active_case(self.ctx.project.store(case))
-        self.case = case
+        self.case, self.read = case, None
         self.setWindowTitle(f"Ecohydraulics - {case.stem}")
         self.answers.clear()
         self.refresh()
@@ -369,6 +433,7 @@ class EcoDialog(QDialog):
         self._pixmap = None
 
     def _failed(self, exc: Exception) -> None:
+        self._why = user_text(exc) if self.read is None else ""
         self._say(user_text(exc))
 
     def _arrived(self, tab: str, data: dict) -> None:
@@ -403,17 +468,45 @@ class EcoDialog(QDialog):
         super().showEvent(event)
         self._scale()
 
+    def _take_off_the_map(self, files=None) -> dict[str, dict]:
+        """Remove the layers of the evaluations of this case (or of *files*) from the map: ``file -> {name of the layer: its style}``."""
+        from qgis.core import QgsMapLayerStyle, QgsProject
+
+        folder = Path(self.info["folder"]) if self.info.get("folder") else None
+        taken: dict[str, dict] = {}
+        for layer in list(QgsProject.instance().mapLayers().values()):
+            path = layer.source().split("|")[0]
+            if (path in files) if files is not None else (folder is not None and Path(path).parent == folder):
+                style = QgsMapLayerStyle()
+                style.readFromLayer(layer)
+                taken.setdefault(path, {})[layer.name()] = style
+                QgsProject.instance().removeMapLayer(layer.id())
+        return taken
+
+    def _back_on_the_map(self, taken: dict[str, dict]) -> None:
+        """Load the files again whose layers were removed, with the style they had. A file that the new evaluation no longer has stays away."""
+        for layer in self._load([path for path in taken if Path(path).is_file()]):
+            style = taken[layer.source().split("|")[0]].get(layer.name())
+            if style is not None:
+                style.writeToLayer(layer)
+
     def add_to_map(self) -> list:
-        """Put the layers of the shown evaluation on the map."""
+        """Put the layers of the shown evaluation on the map, in place of those from before."""
+        files = eco.map_files(self._current().get("files"))
+        self._take_off_the_map(files)
+        return self._load(files)
+
+    def _load(self, files) -> list:
         from qgis.core import QgsCoordinateReferenceSystem, QgsMeshLayer, QgsProject, QgsVectorLayer
 
         added = []
-        for path in eco.map_files(self._current().get("files")):
+        for path in files:
             stem = Path(path).stem.replace("-", " ")
             if path.lower().endswith(".slf"):
                 layers = [QgsMeshLayer(path, stem, "mdal")]
             else:
-                names = [s.split("!!::!!")[1] for s in QgsVectorLayer(path, "", "ogr").dataProvider().subLayers()]
+                whole = QgsVectorLayer(path, "", "ogr")         # kept: its provider goes with it
+                names = [s.split("!!::!!")[1] for s in whole.dataProvider().subLayers()] if whole.isValid() else []
                 layers = [QgsVectorLayer(f"{path}|layername={name}", f"{stem}: {name}" if name not in stem else stem, "ogr") for name in names]
             for layer in layers:
                 if layer.isValid():

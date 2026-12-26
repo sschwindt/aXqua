@@ -22,6 +22,8 @@ RATE_LIMITS = {"larval": (0.2, 0.3, 0.4, 0.5), "juvenile grayling": (1.0, 1.2, 2
 RATE_DEPTH = 0.20
 #: The rate of the reach is this quantile of the rates at the nodes, because steps of the terrain give single rates that do not occur in nature.
 RATE_QUANTILE = 0.80
+#: The depth from which the falling rate counts has to be at least this multiple of the depth that counts as dry, or there is no fall between the two to measure.
+SMALLEST_FALL = 2.0
 #: A pool smaller than this [m2] is not reported: single nodes at the edge of the water come and go with the mesh.
 SMALLEST_POOL = 1.0
 
@@ -76,8 +78,8 @@ def main_channel(flow: FlowField, min_depth: float) -> np.ndarray:
     return body == int(np.argmax(area))
 
 
-def traps(flows: dict[float, FlowField], min_depth: float) -> Traps:
-    """The pools that are cut off from the main channel at each discharge (``discharge -> flow``). *min_depth* [m] is the depth the fish needs to swim: it decides more than anything else."""
+def traps(flows: dict[float, FlowField], min_depth: float, inside: np.ndarray | None = None) -> Traps:
+    """The pools that are cut off from the main channel at each discharge (``discharge -> flow``). *min_depth* [m] is the depth the fish needs to swim: it decides more than anything else. *inside* limits the answer to a part of the nodes: a pool counts when more than half of its nodes are there. Whether it is cut off is still seen in the whole model."""
     order = sorted(flows, reverse=True)
     if len(order) < 2:
         raise ConfigError("the search for pools needs at least two discharges", subject="ecohydraulics.discharges")
@@ -95,13 +97,13 @@ def traps(flows: dict[float, FlowField], min_depth: float) -> Traps:
                 continue
             nodes = np.flatnonzero(body == number)
             size = float(area[nodes].sum())
-            if size < SMALLEST_POOL:
+            if size < SMALLEST_POOL or (inside is not None and inside[nodes].mean() <= 0.5):
                 continue
             weight = area[nodes] / size
             pools.append(Pool(q, size, float(flow.depth[nodes].max()), float((flow.x[nodes] * weight).sum()), float((flow.y[nodes] * weight).sum()), nodes))
             total += size
             first[nodes] = np.where(np.isnan(first[nodes]), q, first[nodes])
-        wetted.append(float(area[body >= 0].sum()))
+        wetted.append(float(area[body >= 0].sum() if inside is None else area[(body >= 0) & inside].sum()))
         cut.append(total)
     return Traps(np.array(order, dtype=float), np.array(wetted), np.array(cut), pools, first, main)
 
@@ -143,21 +145,27 @@ def _way_to_water(flow: FlowField, high: np.ndarray, low: np.ndarray) -> np.ndar
     return np.where(high & np.isfinite(way), way, np.nan)
 
 
-def falling_water(times, depths, flow: FlowField, *, rate_depth: float = RATE_DEPTH) -> FallingWater:
+def falling_water(times, depths, flow: FlowField, *, rate_depth: float = RATE_DEPTH, inside: np.ndarray | None = None) -> FallingWater:
     """Evaluate the fall of the water from the depths at the nodes (one row per time [s]) of an unsteady run. *depths* is an array, or a function that returns the row of a number, so that a long result need not be in memory at once.
 
-    The fall begins with the frame of the largest wetted area and ends with the frame of the smallest one after it. *flow* gives the mesh and the depth that counts as dry. The rate of a node is its mean one from the depth *rate_depth* until it falls dry.
+    The fall begins with the frame of the largest wetted area and ends with the frame of the smallest one after it. *flow* gives the mesh and the depth that counts as dry. The rate of a node is its mean one from the depth *rate_depth* until it falls dry. *inside* limits the areas and the bars to a part of the nodes; the water that remains may lie outside of it.
     """
     times = np.asarray(times, dtype=float)
     row = depths if callable(depths) else np.asarray(depths, dtype=float).__getitem__
     area, dry_depth = node_areas(flow), flow.wet_depth
+    if rate_depth < SMALLEST_FALL * dry_depth:
+        raise ConfigError(f"the falling rate cannot be read between {100 * rate_depth:g} cm of water and the {100 * dry_depth:g} cm that count as dry", subject="ecohydraulics.rate_depth", remedy=f"Enter at least {SMALLEST_FALL * dry_depth:g} m, or a smaller depth that counts as dry (hydrodynamics.wet_depth).")
     wetted = np.array([area[row(i) > dry_depth].sum() for i in range(len(times))])
     top = int(np.argmax(wetted))
     bottom = top + int(np.argmin(wetted[top:]))
     if bottom <= top:
         raise ConfigError("the water does not fall in this result: its largest wetted area is at the end", subject="boundaries.inflow", remedy="Simulate the event until the discharge is low again.")
     high, low = row(top) > dry_depth, row(bottom) > dry_depth
-    zone = high & ~low
+    if inside is not None:
+        area = np.where(inside, area, 0.0)
+        if not (high & inside).any():
+            raise ConfigError("the area of the evaluation has no water in this result", subject="ecohydraulics.area")
+    zone = high & ~low if inside is None else high & ~low & inside
     rates = np.full(len(area), np.nan)
     dry_nodes = np.flatnonzero(zone)
     fall = np.array([row(i)[dry_nodes] for i in range(top, bottom + 1)], dtype=float)
