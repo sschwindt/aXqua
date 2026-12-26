@@ -51,6 +51,11 @@ Create a case on the tab *Case Setup* with *New case...*, then draw or select it
 
 If a flood is among the goals, draw the outline around the floodplain from the beginning. Three more layers improve the model: **mesh zones** for the edge lengths of the triangles, a **channel centerline** along which the triangles are stretched, and **roughness zones**, which become the calibration parameters. Draw one roughness zone for each kind of surface that looks different in the field or in an aerial image, such as the gravel bed, riprap, or vegetated banks. All layers need the coordinate reference system of the project, with meters as the unit. See :ref:`case-geodata`, :ref:`case-boundaries` and :ref:`case-mesh`.
 
+.. figure:: ../img/gui-map-geodata.png
+   :alt: Map of a river reach with the outline of the model, the inflow and outflow lines, the channel centerline and the mesh zones over the terrain
+
+   The layers of the example case ``example-isar``, a reach with two channels, over the relief of its terrain model. (1) The outline of the model. (2) One of the two inflow lines. (3) The outflow line. (4) The channel centerline. (5) A mesh zone of the floodplain (green), with longer edges than the zones of the channel (blue).
+
 .. _workflow-river-roughness:
 
 Estimate the bed roughness
@@ -59,6 +64,12 @@ Estimate the bed roughness
 Enter a representative **grain size in millimeters** in the window *Bed roughness*. It computes a roughness :math:`k_s` from it and enters the same value for all roughness zones, no matter how many are drawn (:ref:`roughness estimate <help-roughness-estimate>`). A photograph of the bed with a scale or a count of 100 pebbles on a gravel bar is sufficient. Select the state of the bed if the model does not resolve its forms: ripples and dunes in sand, or steps in a steep stream.
 
 The survey plan is not sensitive to this estimate: an error of the roughness shifts the water depths of the whole reach by a similar amount, while the pattern of shallow and deep, slow and fast water remains.
+
+.. figure:: ../img/gui-roughness.png
+   :alt: The window Bed roughness with a grain size of 64 mm and the estimated roughness
+   :width: 60%
+
+   The window *Bed roughness*. (1) The grain size, the only required entry. (2) What the size stands for, and the state of the bed. (3) The estimated roughness and its range for the calibration. (4) The button that enters both for all roughness zones of the case.
 
 .. _workflow-river-baseflow:
 
@@ -115,6 +126,11 @@ If the river is too deep or too fast to be crossed on foot, one access point rea
 
 A drone and a kayak measure the velocity of the water surface, whereas the calibration compares velocities at 0.6 of the water depth above the riverbed. aXqua converts them with a logarithmic velocity profile (:ref:`surface velocity <help-surface-velocity>`). Whether this profile holds in the reach can only be seen in measurements at several depths, so plan a ground-based survey together with the drone or the kayaks: the planner then places at least five verticals with two or more depths in the filmed water.
 
+.. figure:: ../img/example-survey-map-wading.png
+   :alt: Survey map with twelve numbered places to measure and the walking route along the river
+
+   The map that the planner draws for a ground-based survey of the example case ``example-isar``. The symbol of each place says at how many depths to measure, and the line is the way of the surveyors from the access point and back.
+
 .. _workflow-river-survey:
 
 Run the survey
@@ -130,6 +146,11 @@ Enter the measurements
 ~~~~~~~~~~~~~~~~~~~~~~
 
 Select the files with the measured values and the layer with their positions on the page *Calibration and validation* of the case settings, in the table *Measurement files* (:ref:`calibration-ground-truth`). Set *Use for* to *Calibration* for the survey of the discharge to calibrate, and to *Validation* for a survey at another discharge. aXqua reads the files of the SonTek FlowTracker2 directly; other measurements are entered as a point layer or with the workbook of ``axqua targets``. Velocities from a drone or a kayak are measured at the water surface: convert them first with the window *Surface velocity* (:ref:`surface velocity <help-surface-velocity>`), and enter the point layer that it writes.
+
+.. figure:: ../img/gui-case-editor-measurements.png
+   :alt: The page Calibration and validation of the case settings with two measurement files
+
+   The page *Calibration and validation* of the example case. (1) The table *Measurement files*: the first survey is used for the calibration, the second one, at another discharge, for the validation. (2) *Add file...* adds a survey. (3) *Save* writes the case file.
 
 Steady hydraulics
 -----------------
@@ -182,6 +203,11 @@ Validate the model
 ~~~~~~~~~~~~~~~~~~
 
 The validation computes another flow situation with the calibrated values and compares it with the measurements of that situation (:ref:`validation <validation-setup>`). It answers whether the roughness describes the river or only the day of the survey. Measurements held back from the calibration survey cannot answer this question, because they stem from the same flow field.
+
+.. figure:: ../img/example-validation.png
+   :alt: Modeled against measured velocity and water depth of the validation survey
+
+   The validation of the example case ``example-isar``. Each point is a measured vertical, and a point on the line is reproduced exactly. The water depths are 4 % too large on average, while the velocities are 27 % too low. The calibration had moved both roughness values close to the limits of their ranges, so this deviation does not come from the roughness. Only measurements that the calibration has not seen can show this.
 
 .. _workflow-river-unsteady:
 

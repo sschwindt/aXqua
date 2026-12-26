@@ -159,9 +159,9 @@ msgstr "Étude de convergence en maillage"
 msgid "Available (:doc:`mesh-convergence`)."
 msgstr "Disponible (:doc:`mesh-convergence`)."
 
-# machine translation: argos 519e7efda000
-msgid "Not available; a manual procedure replaces it (:ref:`hydrology-mesh-calibration`)."
-msgstr "Non disponible ; une procédure manuelle la remplace (:ref:`hydrology-mesh-calibration`)."
+# machine translation: argos c5fa43f86b7c
+msgid "Available: every mesh runs the storm and is compared on the runoff through the outflow lines, the highest depth on the runoff paths and, with sediment transport, the soil erosion and the sediment yield (:ref:`hydrology-mesh-calibration`)."
+msgstr "Disponible : chaque maillage court la tempête et est comparé sur le ruissellement à travers les lignes d'écoulement, la plus haute profondeur sur les chemins de ruissellement et, avec le transport des sédiments, l'érosion du sol et le rendement des sédiments (:ref:`hydrology-mesh-calibration`)."
 
 # machine translation: argos 660bdb2e18a9
 msgid "Sediment transport"
@@ -183,13 +183,13 @@ msgstr "Calage et validation"
 msgid "Available (:doc:`calibration-validation`)."
 msgstr "Disponible (:doc:`calibration-validation`)."
 
-# machine translation: argos 2100c1c1e730
-msgid "Not yet available (:ref:`hydrology-mesh-calibration`)."
-msgstr "Pas encore disponible (:ref:`hydrology-mesh-calibration`)."
+# machine translation: argos 1fe5667baae4
+msgid "The calibration is available: the soil and the roughness on the measured runoff of the storm, then the soil's resistance to erosion on the measured sediment yield (:ref:`calibration on the measured runoff <hydrology-calibration>`). Another storm validates them, as a case of its own (:ref:`validation with another storm <hydrology-validation>`)."
+msgstr "Le calage est disponible : le sol et la rugosité sur le ruissellement mesuré de la tempête, puis la résistance du sol à l'érosion sur le rendement mesuré des sédiments (:ref:`Calage sur le ruissellement mesuré <hydrology-calibration>`). Une autre tempête les valide, en tant que cas de son propre (:ref:`validation avec une autre tempête <hydrology-validation>`)."
 
-# machine translation: argos 2850ee7c0b48
-msgid "**The example case.** ``example-agrohydrology`` is an arable field of 5.6 ha on a hillslope in Lower Bavaria under a rain of 42.1 mm in 7 hours (:ref:`Example cases <help-example-case>`). Its guide (``README.md`` in the folder of the example) walks through every step of this section in the plugin: the checkup, the build, the run of 7 to 8 minutes on 4 processor cores, the loading of the result, and a second run on a more permeable soil. On the *Case Setup* tab, *Example case...* downloads it; in a terminal, the command is:"
-msgstr "**L'exemple cas.** ``example-agrohydrology`` est un champ arable de 5,6 ha sur une pente de collines en Basse-Bavière sous une pluie de 42,1 mm en 7 heures (:ref:`Exemple cas <help-example-case>`). Son guide (``README.md`` dans le dossier de l'exemple) passe par chaque étape de cette section dans l'extension : le checkup, la construction, la course de 7 à 8 minutes sur 4 cœurs de processeur, le chargement du résultat et une seconde course sur un sol plus perméable. Sur l'onglet *Case Setup*, *Example case...* le télécharge ; dans un terminal, la commande est :"
+# machine translation: argos 8881301a5336
+msgid "**The example case.** ``example-agrohydrology`` is an arable field of 5.6 ha on a hillslope in Lower Bavaria under a rain of 42.1 mm in 7 hours (:ref:`Example cases <help-example-case>`). Its guide (``README.md`` in the folder of the example) walks through every step of this section in the plugin: the checkup, the build, the run of about 25 minutes on 4 processor cores of a workstation (7 to 8 minutes without the sediment transport), the loading of the result, and a second run on a more permeable soil. On the *Case Setup* tab, *Example case...* downloads it; in a terminal, the command is:"
+msgstr "**L'exemple cas.** ``example-agrohydrology`` est un champ arable de 5,6 ha sur une pente de collines en Basse-Bavière sous une pluie de 42,1 mm en 7 heures (:ref:`Exemple cas <help-example-case>`). Son guide (``README.md`` dans le dossier de l'exemple) traverse chaque étape de cette section dans l'extension : le checkup, la construction, la course d'environ 25 minutes sur 4 cœurs de processeurs d'un poste de travail (7 à 8 minutes sans transport de sédiments), le chargement du résultat, et une seconde course sur un sol plus perméable. Sur l'onglet *Case Setup*, *Example case...* le télécharge ; dans un terminal, la commande est :"
 
 # machine translation: argos c0930d7c8160
 msgid "**The workflow in brief.** A hydrology case is set up and run in seven steps, each of which is explained in a subsection below:"
@@ -306,6 +306,190 @@ msgstr "*Initial conditions* (:ref:`case-initialization`). Le bassin commence à
 # machine translation: argos 217a5001ad59
 msgid "*Wall roughness* (:ref:`case-roughness`). The roughness of the ground is the roughness of the bed. A river case describes it by the equivalent sand roughness :math:`k_s` of Nikuradse, which presumes water much deeper than the roughness elements. Sheet flow a few millimeters deep runs between clods and stalks that are higher than the water is deep, so a hydrology case usually takes a Manning or Strickler coefficient for overland flow (Engman 1986), either for the whole catchment with ``friction.default_law`` and ``friction.default_coefficient``, or per roughness zone with ``friction.roughness_law``. The example case uses a Strickler coefficient of 30 m\\ :sup:`1/3`/s (Manning's :math:`n` = 0.033) on the whole field. The roughness of the closed walls plays no part in a catchment."
 msgstr "*Wall roughness* (:ref:`case-roughness`). La rugosité du sol est la rugosité du lit. Une rivière cas la décrit par la rugosité équivalente de sable :math:`k_s` de Nikuradse, qui présume l'eau beaucoup plus profonde que les éléments de rugosité. Le flux de feuilles de quelques millimètres de profondeur entre les cailloux et les tiges qui sont plus élevées que l'eau est profond, de sorte qu'un cas d'hydrologie prend habituellement un coefficient Manning ou Strickler pour le débit terrestre (Engman 1986), soit pour l'ensemble du bassin versant avec ``friction.default_law`` et ``friction.default_coefficient``, soit pour la zone de rugosité avec ``friction.roughness_law``. L'exemple cas utilise un coefficient Strickler de 30 m\\ :sup:`1/3`/s (Manning's :math:`n` = 0,033) sur l'ensemble du champ. La rugosité de la parois fermées ne joue aucun rôle dans un bassin versant."
+
+# machine translation: argos 5df33ddf0a48
+msgid "On a field, the roughness is that of its tillage, its crop residue and its plants, which stand higher than the sheet flow is deep; the grain size of the soil, which sets the roughness of a riverbed, says little there. TR-55 tabulates Manning's :math:`n` for sheet flow about 3 cm deep (USDA SCS 1986, Table 3-1, a composite of the values compiled by Engman 1986), and aXqua offers its rows as *covers*, with open water from Chow (1959):"
+msgstr "Sur un champ, la rugosité est celle de son labour, de ses résidus végétaux et de ses plantes, qui sont plus élevés que le flux de tôle est profond ; la taille des grains du sol, qui y place la rugosité d'un lit de la rivière, en dit peu. TR-55 comptabilise les données de Manning :math:`n` pour un flux de feuille d'environ 3 cm de profondeur (USDA SCS 1986, tableau 3-1, un composite des valeurs compilées par Engman 1986), et aXqua offre ses lignes comme *covers*, avec l'eau libre de Chow (1959) :"
+
+# machine translation: argos 7c26df103d0f
+msgid "Cover"
+msgstr "Couverture"
+
+# machine translation: argos 7cf4ed72e003
+msgid "Surface"
+msgstr "Surface"
+
+# machine translation: argos 2a4e3613c7f5
+msgid "Manning's :math:`n`"
+msgstr "Les hommes :math:`n`"
+
+# machine translation: argos ce71623ca5b7
+msgid "Smooth surfaces: concrete, asphalt, gravel or bare soil"
+msgstr "Surfaces lisses : béton, asphalte, gravier ou sol nu"
+
+# machine translation: argos 80d953cbf714
+msgid "Fallow, no residue"
+msgstr "Jaune, aucun résidu"
+
+# machine translation: argos 7421027bdcce
+msgid "Cultivated soil, residue cover up to 20 %"
+msgstr "Sols cultivés, contenant jusqu'à 20 % de résidus"
+
+# machine translation: argos 246b091cb757
+msgid "Cultivated soil, residue cover above 20 %"
+msgstr "Sol cultivé, couverture de résidus supérieure à 20 %"
+
+# machine translation: argos 424f3f4dfabb
+msgid "Short grass prairie"
+msgstr "Prairies à herbes courtes"
+
+# machine translation: argos 0411f41f9bc8
+msgid "Dense grasses"
+msgstr "Herbes denses"
+
+# machine translation: argos f111e4c20a01
+msgid "Bermudagrass"
+msgstr "Bermudagrass"
+
+# machine translation: argos b444c4305e87
+msgid "Range (natural)"
+msgstr "Gamme (naturelle)"
+
+# machine translation: argos afdd4a8f9fc5
+msgid "Woods, light underbrush"
+msgstr "Bois, sous-bois léger"
+
+# machine translation: argos 630a7c6a675d
+msgid "Woods, dense underbrush"
+msgstr "Bois, sous-bois dense"
+
+# machine translation: argos 22ca1fc7db05
+msgid "Open water: a natural stream, clean and straight (Chow 1959, Table 5-6)"
+msgstr "Eau libre : un cours d'eau naturel, propre et droit (Chow 1959, tableau 5-6)"
+
+# machine translation: argos c728bc3f1588
+msgid "TR-55 adds that only the cover up to a height of about 3 cm obstructs sheet flow, so a crop counts by its stalks and residue near the ground, which change over the season. One cover for a whole field is the tab *Land cover* of the data wizard, or ``axqua hydrology landcover <case> --cover cultivated`` in a terminal, which answers with ``friction.default_law: 4`` and the :math:`n` of the cover as ``default_coefficient``."
+msgstr "TR-55 ajoute que seul le couvercle jusqu'à une hauteur d'environ 3 cm obstrue l'écoulement des feuilles, de sorte qu'une récolte compte par ses tiges et résidus près du sol, qui changent au cours de la saison. Une couverture pour un champ entier est l'onglet *Land cover* de l'assistant de données, ou ``axqua hydrology landcover <case> --cover cultivated`` dans un terminal, qui répond avec ``friction.default_law: 4`` et le :math:`n` de la couverture comme ``default_coefficient``."
+
+# machine translation: argos dd256b2536d2
+msgid "**The land cover of a catchment.** A catchment has fields, meadows, forest, villages and roads, and no single map has them all. ESA WorldCover (Zanaga et al. 2022) covers the whole earth at 10 m with eleven classes and an overall accuracy of 76.7 %, but its class *built-up* lumps roofs, roads and yards together, and a road narrower than its cells is missing. OpenStreetMap has the buildings, roads, railways and water bodies as its contributors drew them: complete in much of Europe, patchy elsewhere. aXqua therefore takes WorldCover for what grows and lays the buildings, roads, railways and water of OpenStreetMap on top. ``axqua hydrology fetch <case> landcover`` (or *Download the land cover* on the tab *Land cover* of the data wizard) writes three files into ``user-sources/hydrology``:"
+msgstr "**La couverture terrestre d'un bassin versant.** Un bassin versant a des champs, des prairies, des forêts, des villages et des routes, et aucune carte ne les a tous. L'ESA WorldCover (Zanaga et al. 2022) couvre toute la terre à 10 m avec onze classes et une précision globale de 76,7 %, mais sa classe *built-up* grume les toits, les routes et les chantiers ensemble, et il manque une route plus étroite que ses cellules. OpenStreetMap a les bâtiments, les routes, les chemins de fer et les plans d'eau comme ses contributeurs les ont attirés : complet dans une grande partie de l'Europe, patchy ailleurs. aXqua prend donc WorldCover pour ce qui pousse et pose les bâtiments, les routes, les chemins de fer et l'eau de OpenStreetMap sur le dessus. ``axqua hydrology fetch <case> landcover`` (ou *Download the land cover* sur l'onglet *Land cover* de l'assistant de données) écrit trois fichiers dans ``user-sources/hydrology``:"
+
+# machine translation: argos f45a5f48e043
+msgid "``land-cover.gpkg``, one polygon per class with its number in the field ``Zone ID``, as the roughness zones of the case;"
+msgstr "``land-cover.gpkg``, un polygone par classe avec son numéro dans le champ ``Zone ID``, comme les zones de rugosité du cas ;"
+
+# machine translation: argos edae60c6e5d0
+msgid "``land-cover-roughness.csv``, the roughness table: per class its cover, Manning's :math:`n` in the column ``roughness``, a range for the calibration from half to twice that value (an assumption of aXqua, because TR-55 gives no range) in ``roughness_min`` and ``roughness_max``, whether water infiltrates there, and its share of the catchment;"
+msgstr "``land-cover-roughness.csv``, le table de rugosité: par classe sa couverture, Manning's :math:`n` dans la colonne ``roughness``, une plage pour le calage de la moitié à deux fois cette valeur (une hypothèse de aXqua, parce que TR-55 ne donne aucune plage) à ``roughness_min`` et ``roughness_max``, si l'eau s'infiltre là, et sa part du bassin versant ;"
+
+# machine translation: argos 1d6e6dc8367a
+msgid "``land-cover-sealed.gpkg``, the classes where no water infiltrates, as ``hydrology.sealed_surfaces``."
+msgstr "``land-cover-sealed.gpkg``, les classes où aucune eau ne s'infiltre, comme ``hydrology.sealed_surfaces``."
+
+# machine translation: argos e48403891f3d
+msgid "The answer points the case at them and sets ``friction.roughness_law: 4`` (Manning). A road of OpenStreetMap is a line, which aXqua widens by its ``width`` or else by a width per road class (25 m for a motorway, 6 m for a residential street, 3 m for a track; assumptions of aXqua); it is paved unless its ``surface`` says otherwise, and a track is unpaved unless it is of ``tracktype=grade1``. Where two classes overlap, the first of this table takes the ground:"
+msgstr "La réponse indique le cas à eux et définit ``friction.roughness_law: 4`` (Manning). Une route d'OpenStreetMap est une ligne, que aXqua élargit par son ``width`` ou autrement par une largeur par classe de route (25 m pour une autoroute, 6 m pour une rue résidentielle, 3 m pour une voie ; hypothèses de aXqua) ; elle est pavée à moins que son ``surface`` indique le contraire, et une voie est non pavée à moins qu'elle ne soit de ``tracktype=grade1``. Lorsque deux classes se chevauchent, le premier de ce tableau prend le terrain :"
+
+# machine translation: argos bc1eee2acc46
+msgid "Class"
+msgstr "Classe"
+
+# machine translation: argos 41f473065399
+msgid "Zone ID"
+msgstr "Numéro de zone"
+
+# machine translation: argos 8d08ee2f2257
+msgid "Infiltration"
+msgstr "Infiltration"
+
+# machine translation: argos f574a8e568e4
+msgid "Source"
+msgstr "Source"
+
+# machine translation: argos d5a4c4a5efdf
+msgid "Water"
+msgstr "Eau"
+
+# machine translation: argos 2f02e18addf2
+msgid "no"
+msgstr "Aucun"
+
+# machine translation: argos 5c909a4542cb
+msgid "OpenStreetMap"
+msgstr "OuvrirStreetMap"
+
+# machine translation: argos fd135f17c5dd
+msgid "Buildings"
+msgstr "Bâtiments"
+
+# machine translation: argos 0b99be736df6
+msgid "Paved roads"
+msgstr "Routes pavées"
+
+# machine translation: argos 646691308dd0
+msgid "Railways"
+msgstr "Chemins de fer"
+
+# machine translation: argos a39f8175bb5e
+msgid "yes"
+msgstr "oui"
+
+# machine translation: argos 7bdf6efa2790
+msgid "Unpaved roads and tracks"
+msgstr "Routes et voies non pavées"
+
+# machine translation: argos fc83c90e7ee3
+msgid "Tree cover"
+msgstr "Couverture des arbres"
+
+# machine translation: argos ac8b6a989f79
+msgid "WorldCover"
+msgstr "WorldCover"
+
+# machine translation: argos a7ac4e5d6de0
+msgid "Shrubland"
+msgstr "Châtain"
+
+# machine translation: argos c940994669a8
+msgid "Grassland"
+msgstr "Prairies"
+
+# machine translation: argos 173bf65d241d
+msgid "Cropland"
+msgstr "Les terres cultivées"
+
+# machine translation: argos d9591a189138
+msgid "Built-up, not in OpenStreetMap"
+msgstr "Construit, pas dans OpenStreetMap"
+
+# machine translation: argos bec5d4570f83
+msgid "Bare or sparse vegetation"
+msgstr "Végétation faible ou faible"
+
+# machine translation: argos 8210661b07f3
+msgid "Snow and ice"
+msgstr "Neige et glace"
+
+# machine translation: argos a4ceb8cce444
+msgid "Permanent water bodies"
+msgstr "Plans d'eau permanents"
+
+# machine translation: argos ee2e9ab1b0fe
+msgid "Herbaceous wetland"
+msgstr "Zone humide herbacée"
+
+# machine translation: argos 9e1dc5777ba8
+msgid "Mangroves"
+msgstr "Mangroves"
+
+# machine translation: argos e2e213d9dc07
+msgid "Moss and lichen"
+msgstr "Moss et lichen"
+
+# machine translation: argos 19ab0864cd33
+msgid "Which cover a class takes is aXqua's choice, and the class of a patch is a guess of the map, so both are yours to check before a simulation: the tab *Land cover* shows the table, where each class takes another cover or a typed value and its infiltration and calibration can be switched, and ``axqua hydrology landcover <case> --set '{\"cropland\": \"cultivated-residue\", \"tree-cover\": 0.6}'`` does the same in a terminal. A class that covers at least 10 % of the catchment and lets water infiltrate is marked for the calibration. A building is a roof of smooth surface here, over which the water runs as over the ground beside it; to make buildings obstacles that the flow goes around, draw them as ``solid`` structures (:ref:`case-geodata`). A raised roughness for buildings is also used in practice, but aXqua sets no value for it without a source. On a field, the 10 m cells of WorldCover reach over its edges, and hedges and the forest beside it appear as tree cover inside the outline: on the example field, 6 % of the area. One cover is the better choice there. The values of the table are those of sheet flow; for the floodplain of a river under deeper water they are too rough, and the command says so in a case that is not in the hydrology mode."
+msgstr "Ce qui couvre une classe prend est le choix d'aXqua, et la classe d'un patch est une estimation de la carte, de sorte que les deux sont à vérifier avant une simulation : l'onglet *Land cover* montre la table, où chaque classe prend une autre couverture ou une valeur dactylographiée et son infiltration et calage peut être commuté, et ``axqua hydrology landcover <case> --set '{\"cropland\": \"cultivated-residue\", \"tree-cover\": 0.6}'`` fait la même chose dans un terminal. Une classe qui couvre au moins 10 % du bassin versant et permet l'infiltration d'eau est marquée pour le calage. Un bâtiment est un toit de surface lisse ici, sur lequel l'eau coule comme sur le sol à côté de lui ; pour faire des bâtiments des obstacles que le flux va autour, les dessiner comme des structures ``solid`` (:ref:`case-geodata`). Une rugosité surélevée pour les bâtiments est également utilisée en pratique, mais aXqua ne fixe aucune valeur pour elle sans source. Sur un champ, les cellules de 10 m de WorldCover tronçon sur ses bords, et les haies et la forêt à côté de lui apparaissent comme un couvert d'arbres à l'intérieur du contour : sur le champ exemple, 6 % de la superficie. Une couverture est le meilleur choix. Les valeurs de la table sont celles du flux de tôle ; pour le lit majeur d'une rivière sous l'eau plus profonde, ils sont trop rugueux, et le commandement le dit dans un cas qui n'est pas dans le mode d'hydrologie."
 
 # machine translation: argos 6798adf157d6
 msgid "*Hydraulic simulation* (:ref:`case-hydraulics`). ``duration``, ``flux_tolerance`` and ``turbulence_model`` of a river case do not apply: the simulated time follows from the rain and ``hydrology.drain_time``, the run is judged by its water balance, and the kernel is set by ``hydrology.kernel``. ``hydrodynamics.wet_depth``, the shallowest water that counts as wet in the reports and on the maps, is 1 mm in the hydrology mode unless the case sets another value. The number of processor cores is set in the profile of the computer (``mpi_processes``, :ref:`solver-bindings`) or, without it, by ``telemac.n_processors``."
@@ -431,13 +615,17 @@ msgstr "Intervalle des cartes des résultats."
 msgid "The numerical kernel: ``finite-volumes`` or ``finite-elements`` (:ref:`hydrology-concept`)."
 msgstr "Le noyau numérique : ``finite-volumes`` ou ``finite-elements`` (:ref:`hydrology-concept`)."
 
+# machine translation: argos cc4a52ca19e5
+msgid "The runoff and the sediment measured at the outflow lines during the storm, for the calibration (:ref:`calibration on the measured runoff <hydrology-calibration>`)."
+msgstr "Le ruissellement et les sédiments mesurés aux lignes d'écoulement pendant la tempête, pour le calage (:ref:`Calage sur le ruissellement mesuré <hydrology-calibration>`)."
+
 # machine translation: argos f70feb706be4
 msgid "*Morphodynamic simulation*. The block ``morphodynamics`` sets up sediment transport with GAIA, which the hydrology run couples (:ref:`hydrology-sediment`). The *Sediment transport wizard...* writes it, so the page needs no editing by hand."
 msgstr "*Morphodynamic simulation*. Le bloc ``morphodynamics`` met en place le transport des sédiments avec GAIA, que l'hydrologie dirige les couples (:ref:`hydrology-sediment`). Le *Sediment transport wizard...* l'écrit, donc la page n'a pas besoin d'être retouchée à la main."
 
-# machine translation: argos 070c3ae50b0c
-msgid "*OpenFOAM* and *Calibration and validation*. The exchange with a porous body and the internal source regions of a river case are refused in the hydrology mode, because the hydrology run writes neither of them. OpenFOAM has no hydrology mode. The calibration is not yet available for hydrology runs (:ref:`hydrology-mesh-calibration`)."
-msgstr "*OpenFOAM* et *Calibration and validation*. L'échange avec un corps poreux et les régions sources internes d'une rivière cas sont refusés dans le mode d'hydrologie, parce que la course d'hydrologie n'écrit aucun d'eux. OpenFOAM n'a pas de mode d'hydrologie. Le calage n'est pas encore disponible pour l'hydrologie (:ref:`hydrology-mesh-calibration`)."
+# machine translation: argos c3224957344d
+msgid "*OpenFOAM* and *Calibration and validation*. The exchange with a porous body and the internal source regions of a river case are refused in the hydrology mode, because the hydrology run writes neither of them. OpenFOAM has no hydrology mode. The measurement files of the page *Calibration and validation* are depths and velocities of a river; a catchment is calibrated on the runoff and the sediment at its outflow lines instead (:ref:`calibration on the measured runoff <hydrology-calibration>`)."
+msgstr "*OpenFOAM* et *Calibration and validation*. L'échange avec un corps poreux et les régions sources internes d'une rivière cas sont refusés dans le mode d'hydrologie, parce que la course d'hydrologie n'écrit aucun d'eux. OpenFOAM n'a pas de mode d'hydrologie. Les fichiers de mesure de la page *Calibration and validation* sont des profondeurs et des vitesses d'une rivière ; un bassin versant est étalonné sur le ruissellement et les sédiments à ses lignes d'écoulement (:ref:`Calage sur le ruissellement mesuré <hydrology-calibration>`)."
 
 # machine translation: argos 261428aa1a8b
 msgid "Data setup"
@@ -475,6 +663,14 @@ msgstr "Sol"
 msgid "A soil map with a zone number per polygon and a table of the zones; one texture class for the whole catchment; or the textures of ISRIC SoilGrids (250 m). Sealed surfaces from a layer of one's own or from the class built-up of ESA WorldCover (10 m)."
 msgstr "Une carte du sol avec un numéro de zone par polygone et un tableau des zones ; une classe de texture pour l'ensemble du bassin versant ; ou les textures des sols de l'ISRIC (250 m). Surfaces scellées à partir d'une couche propre ou de la classe de l'ESA WorldCover (10 m)."
 
+# machine translation: argos e70ca750c96f
+msgid "Land cover"
+msgstr "Couverture terrestre"
+
+# machine translation: argos 51b65cd8ea32
+msgid "The roughness of the surface: one cover for a whole field, or the land cover map of a catchment from ESA WorldCover and OpenStreetMap, with a Manning's :math:`n` per class to confirm or change in a table (:ref:`land cover <hydrology-land-cover>`). The map also gives the sealed surfaces."
+msgstr "La rugosité de la surface : une couverture pour un champ entier, ou la carte de couverture d'un bassin versant de l'ESA WorldCover et OpenStreetMap, avec un Manning :math:`n` par classe pour confirmer ou modifier une table (:ref:`couverture terrestre <hydrology-land-cover>`). La carte indique également les surfaces scellées."
+
 # machine translation: argos cc176d3b73c0
 msgid "Initial moisture"
 msgstr "Humidité initiale"
@@ -507,6 +703,14 @@ msgstr "Rivière"
 msgid "Optional. The lines of the liquid boundaries in a table: the discharge of each inflow line and the outlet of each outflow line, for a river that flows through the catchment (:ref:`river through the catchment <hydrology-river>`). *Use these lines* writes a copy of the layer with the fields ``Target flow`` and ``Outlet`` into ``user-sources/hydrology``; the layer as drawn stays as it is. A hydrograph of the river can be selected below the table."
 msgstr "Facultatif. Les lignes des frontières liquides dans un tableau : le débit de chaque ligne d'entrée et la sortie de chaque ligne d'écoulement, pour une rivière qui traverse le bassin versant (:ref:`rivière à travers le bassin versant <hydrology-river>`). *Use these lines* écrit une copie de la couche avec les champs ``Target flow`` et ``Outlet`` vers ``user-sources/hydrology``; la couche tel que dessiné reste tel qu'il est. Un hydrographe de la rivière peut être sélectionné sous le tableau."
 
+# machine translation: argos c42c77973735
+msgid "Measured runoff"
+msgstr "Débit mesuré"
+
+# machine translation: argos 0d744fbf8060
+msgid "Optional. What was measured at an outflow line during the storm, for the calibration: a hydrograph or the runoff volume of the event, and the sediment that left with it (:ref:`calibration on the measured runoff <hydrology-calibration>`)."
+msgstr "Facultatif. Ce qui a été mesuré à une ligne d'écoulement pendant la tempête, pour le calage : un hydrographe ou le volume de ruissellement de l'événement, et les sédiments qui sont partis avec lui (:ref:`Calage sur le ruissellement mesuré <hydrology-calibration>`)."
+
 # machine translation: argos 0d8f50546295
 msgid "The data wizard of the hydrology mode on its tab Rain"
 msgstr "L'assistant de données du mode hydrologie sur son onglet Pluie"
@@ -531,9 +735,9 @@ msgstr "Le fichier hyétographe de TELEMAC lui-même, dont la première ligne co
 msgid "A value of -999, the code of the DWD for a missing measurement, or an empty cell is no measurement. In the rain it stays an interval of its own, simulated as dry, and the checkup names the gaps; in the weather series it is interpolated between the readings around it. A value of the DWD covers its own hour, 10 minutes or day, so an hour or a day that a file does not have at all is a gap as well, rather than being covered by the next value. A units row under the header and a sum at the end are left out. A row inside the data whose time cannot be read stops the import with that value, because its rain could not be placed in time."
 msgstr "Une valeur de -999, le code du DWD pour une mesure manquante, ou une cellule vide n'est pas une mesure. Sous la pluie il reste un intervalle de son propre, simulé comme sec, et le checkup nomme les lacunes ; dans la série météorologique, il est interpolé entre les lectures autour de lui. Une valeur de la DWD couvre sa propre heure, 10 minutes ou jour, de sorte qu'une heure ou un jour qu'un fichier n'a pas du tout est aussi un écart, plutôt que d'être couvert par la valeur suivante. Une rangée d'unités sous l'en-tête et une somme à la fin sont laissées de côté. Une ligne à l'intérieur des données dont le temps ne peut être lu arrête l'importation avec cette valeur, parce que sa pluie ne pouvait pas être placée dans le temps."
 
-# machine translation: argos f1ba62b970c3
-msgid "**Soil parameters.** The soil table has one row per zone, with the columns ``zone_id``, ``texture``, ``ks_mm_h``, ``suction_m``, ``theta_s`` and ``theta_i``; a value that a row leaves empty comes from its texture class. With sediment transport, further columns say what each zone can lose to erosion (:ref:`soil zones <hydrology-soil-sediment>`). Where no measurements exist, Rawls et al. (1983) give mean Green-Ampt parameters for the eleven USDA texture classes:"
-msgstr "**Paramètres du sol.** La table de sol a une ligne par zone, avec les colonnes ``zone_id``, ``texture``, ``ks_mm_h``, ``suction_m``, ``theta_s`` et ``theta_i``; une valeur qu'une ligne laisse vide vient de sa classe de texture. Avec le transport des sédiments, d'autres colonnes indiquent ce que chaque zone peut perdre à l'érosion (:ref:`zones de sol <hydrology-soil-sediment>`). Lorsqu'il n'y a pas de mesures, Rawls et al. (1983) donnent des paramètres moyens Green-Ampt pour les onze classes de texture USDA :"
+# machine translation: argos 3dd867b734f4
+msgid "**Soil parameters.** The soil table has one row per zone, with the columns ``zone_id``, ``texture``, ``ks_mm_h``, ``suction_m``, ``theta_s`` and ``theta_i``; a value that a row leaves empty comes from its texture class. With sediment transport, further columns say what each zone can lose to erosion (:ref:`soil zones <hydrology-soil-sediment>`), and for a calibration, ``ks_min``, ``ks_max``, ``theta_i_min``, ``theta_i_max`` and ``calibration`` give the ranges (:ref:`calibration on the measured runoff <hydrology-calibration>`). Where no measurements exist, Rawls et al. (1983) give mean Green-Ampt parameters for the eleven USDA texture classes:"
+msgstr "**Paramètres du sol.** La table de sol a une ligne par zone, avec les colonnes ``zone_id``, ``texture``, ``ks_mm_h``, ``suction_m``, ``theta_s`` et ``theta_i``; une valeur qu'une ligne laisse vide vient de sa classe de texture. Avec le transport des sédiments, d'autres colonnes disent ce que chaque zone peut perdre à l'érosion (:ref:`zones de sol <hydrology-soil-sediment>`), et pour un calage, ``ks_min``, ``ks_max``, ``theta_i_min``, ``theta_i_max`` et ``calibration`` donner les gammes (:ref:`Calage sur le ruissellement mesuré <hydrology-calibration>`). Lorsqu'il n'y a pas de mesures, Rawls et al. (1983) donnent des paramètres moyens Green-Ampt pour les onze classes de texture USDA :"
 
 # machine translation: argos 6195619c5d90
 msgid "Texture class"
@@ -799,9 +1003,13 @@ msgstr "Une cellule vide prend la valeur du bloc ``morphodynamics`` comme GAIA l
 msgid "The *Sediment transport wizard* offers *The soil zones of the case* first where the soil table has several zones (``--soil zones`` in a terminal). It sets up the classes for the mean of the zones weighted by their area outside sealed surfaces, and both a cohesive and a non-cohesive class wherever the zones fall under different rules, such as a sand beside a clay, so that each zone keeps what it is made of. The checkup names a zone made largely of a kind that the classes lack (:ref:`axqua-hydrology-soil-sediment-classes`)."
 msgstr "Le *Sediment transport wizard* offre d'abord *The soil zones of the case* où la table des sols a plusieurs zones (``--soil zones`` dans un terminal). Il établit les classes pour la moyenne des zones pondérées par leur surface extérieure scellée, et à la fois une classe cohésive et non cohésive où les zones tombent sous des règles différentes, comme un sable à côté d'une argile, afin que chaque zone conserve ce dont elle est faite. Le checkup donne le nom d'une zone faite en grande partie d'une sorte que les classes manquent (:ref:`axqua-hydrology-soil-sediment-classes`)."
 
-# machine translation: argos c334c5a1d3a8
-msgid "GAIA's keywords give one bed for the whole model, so the build writes the bed of every node into ``gaia-start.slf`` beside the geometry, the file GAIA continues from (``PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE``). It holds per node what GAIA would compute from the keywords: the thickness of the layer, the mass of each class after GAIA's own rule, the dry density, the critical shear stress and the Partheniades constant. On a test catchment, a uniform soil written this way and the same soil given by the keywords gave the same results to the last digit, also with erosion, and a case of two zones run on four processor cores differed from its serial run no more than a case without zones does. The porosity of the sand (``LAYERS NON COHESIVE BED POROSITY``, 0.4) is one value per bed layer in GAIA and cannot differ between zones. Where every zone comes out as the block, no file is written and the keywords alone describe the bed. The log of the build lists each zone with its shares, its thickness and its cohesive parameters."
-msgstr "Les mots-clés de GAIA donnent un lit pour tout le modèle, donc la construction écrit le lit de chaque nœud dans ``gaia-start.slf`` à côté de la géométrie, le fichier GAIA continue de (``PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE``). Il tient par nœud ce que GAIA calculerait à partir des mots-clés : l'épaisseur de la couche, la masse de chaque classe après la règle propre de GAIA, la densité sèche, la contrainte critique de cisaillement et la constante Partheniades. Sur un bassin d'essai, un sol uniforme écrit de cette façon et le même sol donné par les mots clés ont donné les mêmes résultats au dernier chiffre, également avec l'érosion, et un cas de deux zones exécuté sur quatre coeurs de processeurs différait de son fonctionnement en série pas plus qu'un cas sans zones ne le fait. La porosité du sable (``LAYERS NON COHESIVE BED POROSITY``, 0.4) est une valeur par lit couche en GAIA et ne peut pas différer d'une zone à l'autre. Où chaque zone sort comme le bloc, aucun fichier n'est écrit et les mots-clés seuls décrivent le lit. Le log de la construction énumère chaque zone avec ses parts, son épaisseur et ses paramètres cohésifs."
+# machine translation: argos 720b8414c727
+msgid "GAIA's keywords give one bed for the whole model, so the build writes the bed of every node into ``gaia-start.slf`` beside the geometry, the file GAIA continues from (``PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE``). It holds per node what GAIA would compute from the keywords: the thickness of the layer, the mass of each class after GAIA's own rule, the dry density, and the critical shear stress and the Partheniades constant where a zone gives its own. Without them, GAIA takes these two from its keywords, which a calibration can then vary. On a test catchment, a uniform soil written this way and the same soil given by the keywords gave the same results to the last digit, also with erosion, and a case of two zones run on four processor cores differed from its serial run no more than a case without zones does. The porosity of the sand (``LAYERS NON COHESIVE BED POROSITY``, 0.4) is one value per bed layer in GAIA and cannot differ between zones. Where every zone comes out as the block, no file is written and the keywords alone describe the bed. The log of the build lists each zone with its shares, its thickness and its cohesive parameters."
+msgstr "Les mots-clés de GAIA donnent un lit pour tout le modèle, donc la construction écrit le lit de chaque nœud dans ``gaia-start.slf`` à côté de la géométrie, le fichier GAIA continue de (``PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE``). Il tient par nœud ce que GAIA calculerait à partir des mots clés : l'épaisseur de la couche, la masse de chaque classe après la règle de GAIA, la densité sèche, la contrainte critique de cisaillement et la constante de Partheniades où une zone donne sa propre. Sans eux, GAIA prend ces deux de ses mots clés, qu'un calage peut alors varier. Sur un bassin d'essai, un sol uniforme écrit de cette façon et le même sol donné par les mots clés ont donné les mêmes résultats au dernier chiffre, également avec l'érosion, et un cas de deux zones exécuté sur quatre coeurs de processeurs différait de son fonctionnement en série pas plus qu'un cas sans zones ne le fait. La porosité du sable (``LAYERS NON COHESIVE BED POROSITY``, 0.4) est une valeur par lit couche en GAIA et ne peut pas différer d'une zone à l'autre. Où chaque zone sort comme le bloc, aucun fichier n'est écrit et les mots-clés seuls décrivent le lit. Le log de la construction énumère chaque zone avec ses parts, son épaisseur et ses paramètres cohésifs."
+
+# machine translation: argos 3f081bb19326
+msgid "**Suspended sediment in thin water.** GAIA gives TELEMAC-2D the erosion and the settling velocity of every suspended class, and the finite-volume kernel of TELEMAC up to v9.1 applies both explicitly, with the values at the start of the time step. This suits a river, but not the water of a storm on a field, which is millimeters deep. Sand of 0.15 mm settles through about 4 mm of water in a time step of 0.25 s. Where the water is shallower, more sand is deposited than the water contains: the concentration becomes negative, changes its sign from step to step and grows until TELEMAC stops the run. In addition, nothing settles below GAIA's minimum depth of 1 mm, so that a film of water that soaks into the soil concentrates its sediment without a limit, and the bed receives the sediment of the end of the step while the water loses that of its start."
+msgstr "**Sédiment en suspension dans l'eau mince.** GAIA donne à TELEMAC-2D l'érosion et la vitesse de décantation de chaque classe suspendue, et le noyau à volume fini de TELEMAC jusqu'à v9.1 s'applique à la fois explicitement, avec les valeurs au début du pas de temps. Cela convient à une rivière, mais pas à l'eau d'une tempête sur un champ, qui est de millimètres de profondeur. Le sable de 0,15 mm se dépose dans environ 4 mm d'eau dans un pas de temps de 0,25 s. Lorsque l'eau est plus faible, plus de sable est déposé que l'eau contient : la concentration devient négative, change son signal d'étape en étape et pousse jusqu'à ce que TELEMAC arrête le parcours. De plus, rien ne s'installe sous la profondeur minimale de 1 mm de GAIA, de sorte qu'un film d'eau qui s'imprégne dans le sol concentre ses sédiments sans limite, et le lit reçoit les sédiments de la fin de l'étape tandis que l'eau perd celle de son début."
 
 # machine translation: argos 1466ec2778e1
 msgid "**What the build writes.** With ``morphodynamics.enabled``, the build writes the GAIA steering file ``gaia.cas`` beside ``hydrology2d.cas`` and couples it (``COUPLING WITH : 'GAIA'``). The suspended classes are tracers of TELEMAC-2D: the build declares that the rain contains none of them, and gives the inflow and outflow lines their codes for tracers, so that suspended sediment can leave the model. A river through the catchment (:ref:`river through the catchment <hydrology-river>`) brings the bed load that its flow can transport, GAIA's equilibrium at an inflow, and clear water without suspended sediment. The entries of the block that the wizard sets:"
@@ -859,6 +1067,10 @@ msgstr "L'érosion et le dépôt proviennent de l'érosion et des flux de dépô
 msgid "In a run on several processor cores with the finite-volume kernel, TELEMAC v9.1.1 writes into each processor's listing only the suspended mass that left through the boundaries of that processor's part of the mesh. aXqua therefore adds the listings of all processors before it deletes them. aXqua 1.2.0 read the main listing only and booked the mass that left through the other parts as deposited."
 msgstr "Dans une exécution sur plusieurs cœurs de processeur avec le noyau en volume fini, TELEMAC v9.1.1 écrit dans la liste de chaque processeur seulement la masse suspendue qui a laissé à travers les frontières de la partie de ce processeur du maillage. aXqua ajoute donc les listes de tous les processeurs avant de les supprimer. aXqua 1.2.0 n'a lu que la liste principale et a réservé la masse qui restait à travers les autres parties telles que déposées."
 
+# machine translation: argos 67940f9fd058
+msgid "**Where the soil erodes.** GAIA compares the critical shear stress with the skin friction, the part of the bed shear stress that acts on the grains, and not with the whole shear stress that the map shows. On a rough field under a few millimeters of water, the skin friction is only about a tenth of the whole, because plants, clods and tillage take the rest. In the example, the bed shear stress reaches 7 N/m², but the critical value of 0.5 N/m² is exceeded only where the water collects to about 4 mm on a steep slope. Such a result depends strongly on the mesh and on the critical shear stress, so compare the sediment in the :ref:`mesh study <mesh-study-catchment>` and calibrate it. In the first meters inside an outflow line with the outlet ``overfall``, the water speeds up to the edge, over which it falls freely in the model. If the terrain goes on beyond the edge in reality, the erosion in this strip is overestimated."
+msgstr "**Où le sol s'érode.** GAIA compare la contrainte de cisaillement critique avec la friction cutanée, la partie de la contrainte de cisaillement au fond qui agit sur les grains, et non avec la contrainte de cisaillement complète que la carte montre. Sur un champ accidenté sous quelques millimètres d'eau, la friction de la peau n'est qu'environ un dixième de l'ensemble, car les plantes, les cailloux et le travail du sol prennent le reste. Dans l'exemple, le contrainte de cisaillement au fondtronçons 7 N/m2, mais la valeur critique de 0,5 N/m2 n'est dépassée que lorsque l'eau recueille environ 4 mm sur une pente raide. Un tel résultat dépend fortement du maillage et de la contrainte critique de cisaillement, alors comparez les sédiments dans le :ref:`maillage étude <mesh-study-catchment>` et étalonnez-le. Dans les premiers mètres à l'intérieur d'une ligne de sortie avec la sortie ``overfall``, l'eau accélère jusqu'au bord, sur lequel elle tombe librement dans le modèle. Si le terrain va au-delà du bord en réalité, l'érosion de cette bande est surestimée."
+
 # machine translation: argos 602acffe46c5
 msgid "**Limits.** GAIA detaches soil by the shear stress of the flow only. The detachment by raindrops, which dominates on bare soil under sheet flow a few millimeters deep, and the erosion of rills are not represented, so the model underestimates the erosion of interrill areas and is best used for where the eroded soil goes. The transport formulas were derived for rivers, and their parameters for a soil are starting values to be calibrated against measured sediment yields."
 msgstr "**Limites.** GAI détache le sol par la contrainte de cisaillement du flux seulement. Le détachement par les gouttes de pluie, qui domine sur le sol nu sous le flux de tôle de quelques millimètres de profondeur, et l'érosion des forages ne sont pas représentés, de sorte que le modèle sous-estime l'érosion des zones d'interrill et est le mieux utilisé pour où le sol érodé va. Les formules de transport ont été calculées pour les rivières, et leurs paramètres pour un sol commencent à être étalonnés en fonction des rendements mesurés des sédiments."
@@ -875,9 +1087,9 @@ msgstr "Le prétraitement construit un cas d'hydrologie avec les mêmes cinq ét
 msgid "**Terrain.** The terrain model is converted to the coordinate reference system of the case and cut to the outline."
 msgstr "**Terrain.** Le modèle de terrain est converti au système de coordonnées de référence du cas et coupé au contour."
 
-# machine translation: argos 2224ee318ac5
-msgid "**Mesh.** Gmsh (Geuzaine and Remacle 2009) divides the catchment into near-equal triangles with its Frontal-Delaunay algorithm, and each node receives its bed elevation from the terrain model, its roughness zone and its soil: :math:`K_s` (``KS``), the product of suction head and moisture deficit (``GA SUCTION A``) and the moisture deficit (``GA DELTA THETA``), which TELEMAC reads from the geometry file. As in a river case, two builds from identical inputs give meshes that differ by less than 1 % in the number of nodes (:ref:`preprocessing-meshing`)."
-msgstr "**Maillage.** Gmsh (Geuzaine et Remacle 2009) divise le bassin versant en triangles quasi égaux avec son algorithme Frontal-Delaunay, et chaque nœud reçoit sa cote du fond du modèle de terrain, sa zone de rugosité et son sol : :math:`K_s` (``KS``), le produit de la tête d'aspiration et du déficit d'humidité (``GA SUCTION A``) et le déficit d'humidité (``GA DELTA THETA``), que TELEMAC lit à partir du fichier géométrique. Comme dans une rivière cas, deux constructions à partir d'entrées identiques donnent des maillages qui diffèrent de moins de 1 % dans le nombre de nœuds (:ref:`preprocessing-meshing`)."
+# machine translation: argos f74fefa84e5e
+msgid "**Mesh.** Gmsh (Geuzaine and Remacle 2009) divides the catchment into near-equal triangles with its Frontal-Delaunay algorithm, and each node receives its bed elevation from the terrain model, its roughness zone and its soil: :math:`K_s` (``KS``), the product of suction head and moisture deficit (``GA SUCTION A``) the moisture deficit (``GA DELTA THETA``) and the soil zone (``SOIL ZONE``), which the runoff routine reads from the geometry file. As in a river case, two builds from identical inputs give meshes that differ by less than 1 % in the number of nodes (:ref:`preprocessing-meshing`)."
+msgstr "**Maillage.** Gmsh (Geuzaine et Remacle 2009) divise le bassin versant en triangles presque égaux avec son algorithme Frontal-Delaunay, et chaque nœud reçoit sa cote du fond du modèle de terrain, sa zone de rugosité et son sol : :math:`K_s` (``KS``), le produit de la tête d'aspiration et du déficit d'humidité (``GA SUCTION A``) le déficit d'humidité (``GA DELTA THETA``) et la zone du sol (``SOIL ZONE``), que la routine de ruissellement lit à partir du fichier géométrique. Comme dans un cas, deux constructions à partir d'entrées identiques donnent des maillages qui diffèrent de moins de 1 % dans le nombre de nœuds (:ref:`preprocessing-meshing`)."
 
 # machine translation: argos d6a466d8d9c3
 msgid "**Boundaries.** The nodes on the outflow lines get the code ``5 4 4`` (a prescribed level) or, with a free outlet, ``4 4 4``, each line by its own outlet; the nodes on inflow lines ``4 5 5``; all other nodes of the outline are walls (``2 2 2``). Between two touching outflow lines with different outlets, two nodes become walls (:ref:`river through the catchment <hydrology-river>`)."
@@ -887,9 +1099,9 @@ msgstr "**Frontières.** Les nœuds sur les lignes de sortie obtiennent le code 
 msgid "**Simulation settings.** aXqua writes the forcing (rain and evaporation, ``forcing.txt``), the wind (``atmosphere.txt``), the outlet curves of ``normal_depth``, the generated infiltration routine (``user_fortran/runoff_greenampt.f``), the steering file ``hydrology2d.cas`` and, with sediment transport, the GAIA steering file ``gaia.cas`` (:ref:`hydrology-sediment`). No ``steady2d.cas`` is written, because a catchment has no steady state."
 msgstr "**Paramètres de simulation.** aXqua écrit le forçage (pluie et évaporation, ``forcing.txt``), le vent (``atmosphere.txt``), les courbes de sortie de ``normal_depth``, la routine d'infiltration générée (``user_fortran/runoff_greenampt.f``), le fichier de paramètres ``hydrology2d.cas`` et, avec le transport des sédiments, le GAIA fichier de paramètres ``gaia.cas`` (:ref:`hydrology-sediment`). No ``steady2d.cas`` est écrit, parce qu'un bassin versant n'a pas de régime permanent."
 
-# machine translation: argos 8f088696e2a2
-msgid "**Measurements.** Field measurements of the case are compiled as in a river case; the calibration that reads them is not yet available for hydrology runs."
-msgstr "**Mesures** Les mesures de terrain du cas sont compilées comme dans un cas de rivière ; le calage qui les lit n'est pas encore disponible pour les pistes d'hydrologie."
+# machine translation: argos 71ffbc4c265a
+msgid "**Measurements.** The measured runoff is read when the calibration starts, not by the build (:ref:`calibration on the measured runoff <hydrology-calibration>`)."
+msgstr "**Mesures** Le ruissellement mesuré est lu lorsque le calage commence, et non par la construction (:ref:`Calage sur le ruissellement mesuré <hydrology-calibration>`)."
 
 # machine translation: argos bec965ea7f67
 msgid "The model is written to ``axqua-case/simulation/``. As for a river case, the log file ``axqua.log`` in that folder reports the quality of the mesh with its shortest edge, which limits the time step of the whole run, and the soil that each zone received."
@@ -967,9 +1179,9 @@ msgstr "``sediment-budget.csv``, avec le transport des sédiments : le budget d
 msgid "The volumes come from TELEMAC's own water balance and from the line ``AXQUA HYDROLOGY`` that the generated routine writes into the listing. The water balance takes the place of the flux balance of a river case (:ref:`hydraulics-dry-runs`): rain and inflow equal infiltration, evaporation, outflow and the water left on the catchment, and the remainder is the error of the volume, given relative to the water that entered (rain and inflow). On the test catchments and the example case it closes to less than 0.001 % of the rain. With a river, the error also includes the integration of the boundary fluxes between two listing printouts, which grows with the discharge of the river. Water left on the catchment at the end points to depressions or to a drain time that was too short."
 msgstr "Les volumes proviennent du bilan hydrique propre de TELEMAC et de la ligne ``AXQUA HYDROLOGY`` que la routine générée écrit dans la liste. Le bilan d'eau se substitue au bilan de flux d'un cas (:ref:`hydraulics-dry-runs`) : pluie et écoulement égal infiltration, évaporation, débit et l'eau laissée sur le bassin versant, et le reste est l'erreur du volume, donnée par rapport à l'eau entrée (pluie et écoulement). Sur les bassins d'essai et l'exemple cas il ferme à moins de 0,001 % de la pluie. Avec une rivière, l'erreur inclut également l'intégration des flux de frontière entre deux imprimés de liste, qui se développe avec le débit de la rivière. L'eau laissée sur le bassin versant à la fin indique des dépressions ou un temps de drainage trop court."
 
-# machine translation: argos db0c0ab57ae7
-msgid "**Maps.** *Load results* adds the water depth, the velocity, the infiltrated depth and TELEMAC's high water mark and highest velocity of the run to QGIS (the high water mark drawn as the highest water depth, the mark minus the bed), with the styles of :ref:`help-postprocessing-qgis`. The map of the water depth shows water from 1 mm on, because the sheet flow of a hillslope is millimeters deep; a river case starts at 1 cm. The threshold is ``hydrodynamics.wet_depth``, which a case may set to another value. TELEMAC itself records its maxima only where the water is deeper than 1 cm (``preres_telemac2d.f``), so that on a hillslope the high water mark and the highest velocity show the furrows, channels and ponds, and not the sheet flow between them. The result holds one map every ``printout_period``. The *Temporal Controller* of QGIS steps through them, and *aXqua > Export movie* turns them into a video of the storm (:ref:`help-postprocessing-qgis`). For ParaView and VisIt, ``axqua export <case-file> --result r2d-hydrology.slf`` converts the result into VTK files (:ref:`Export of TELEMAC results <export-telemac-results>`)."
-msgstr "**Cartes.** *Load results* ajoute la hauteur d'eau, la vitesse, la profondeur infiltrée et la pointe d'eau de TELEMAC et la vitesse la plus élevée de la course à QGIS (la pointe d'eau la plus élevée, la pointe moins le lit), avec les styles de :ref:`help-postprocessing-qgis`. La carte de la hauteur d'eau montre l'eau à partir de 1 mm, parce que le flux de feuille d'une pente de collines est de millimètres de profondeur ; une rivière cas commence à 1 cm. Le seuil est ``hydrodynamics.wet_depth``, qu'un cas peut fixer à une autre valeur. TELEMAC n'enregistre ses maxima que lorsque l'eau est plus profonde que 1 cm (``preres_telemac2d.f``), de sorte que sur une pente de collines la pointe de l'eau et la vitesse la plus élevée montrent les sillons, les chenaux et les étangs, et non le flux de feuille entre eux. Le résultat contient une carte à chaque ``printout_period``. Le *Temporal Controller* de QGIS passe par eux, et *aXqua > Export movie* les transforme en une vidéo de la tempête (:ref:`help-postprocessing-qgis`). Pour ParaView et VisIt, ``axqua export <case-file> --result r2d-hydrology.slf`` convertit le résultat en fichiers VTK (:ref:`Exportation des résultats de TELEMAC <export-telemac-results>`)."
+# machine translation: argos 9888410ce761
+msgid "**Maps.** *Load results* adds the water depth, the velocity, the infiltrated depth and TELEMAC's high water mark and highest velocity of the run to QGIS (the high water mark drawn as the highest water depth, the mark minus the bed), with the styles of :ref:`help-postprocessing-qgis`. The map of the water depth shows water from 1 mm on, because the sheet flow of a hillslope is millimeters deep; a river case starts at 1 cm. The threshold is ``hydrodynamics.wet_depth``, which a case may set to another value. TELEMAC itself records its maxima only where the water is deeper than 1 cm (``preres_telemac2d.f``), so that on a hillslope the high water mark and the highest velocity show the furrows, channels and ponds, and not the sheet flow between them. The result also has, at the nodes of each outflow line, the discharge that leaves through that line (``OUTFLOW``, m³/s), the volume that has left through it so far (``OUTFLOW VOLUME``, m³) and its largest discharge so far (``PEAK OUTFLOW``, m³/s), zero elsewhere; these are TELEMAC's own fluxes through the liquid boundaries, the ones of the listing, one time step behind. With suspended sediment, the mass that has left through the line so far (``SEDIMENT YIELD``, kg, without the bed load) takes the place of the largest discharge, because TELEMAC-2D has room for four such variables only. The result holds one map every ``printout_period``. The *Temporal Controller* of QGIS steps through them, and *aXqua > Export movie* turns them into a video of the storm (:ref:`help-postprocessing-qgis`). For ParaView and VisIt, ``axqua export <case-file> --result r2d-hydrology.slf`` converts the result into VTK files (:ref:`Export of TELEMAC results <export-telemac-results>`)."
+msgstr "**Cartes.** *Load results* ajoute la hauteur d'eau, la vitesse, la profondeur infiltrée et la marque d'eau élevée de TELEMAC et la vitesse la plus élevée de la course à QGIS (la marque d'eau élevée dessinée comme la plus haute hauteur d'eau, la marque moins le lit), avec les styles de :ref:`help-postprocessing-qgis`. La carte de la hauteur d'eau montre l'eau à partir de 1 mm, parce que le flux de feuille d'une pente de collines est de millimètres de profondeur ; une rivière cas commence à 1 cm. Le seuil est ``hydrodynamics.wet_depth``, qu'un cas peut fixer à une autre valeur. TELEMAC n'enregistre ses maxima que lorsque l'eau est plus profonde que 1 cm (``preres_telemac2d.f``), de sorte que sur une pente de collines la pointe de l'eau et la vitesse la plus élevée montrent les sillons, les chenaux et les étangs, et non le flux de feuille entre eux. Le résultat a également, aux nœuds de chaque ligne de sortie, le débit qui quitte cette ligne (``OUTFLOW``, m3/s), le volume qui l'a laissé jusqu'ici (``OUTFLOW VOLUME``, m3) et son plus grand débit jusqu'à présent (``PEAK OUTFLOW``, m3/s), zéro ailleurs ; ce sont les flux propres de TELEMAC à travers les frontières liquides, ceux de la liste, un pas de temps derrière. Avec les sédiments en suspension, la masse qui a quitté la ligne jusqu'à présent (``SEDIMENT YIELD``, kg, sans le charriage) prend la place du plus grand débit, car TELEMAC-2D a de la place pour quatre de ces variables seulement. Le résultat contient une carte à chaque ``printout_period``. Le *Temporal Controller* de QGIS passe par eux, et *aXqua > Export movie* les transforme en une vidéo de la tempête (:ref:`help-postprocessing-qgis`). Pour ParaView et VisIt, ``axqua export <case-file> --result r2d-hydrology.slf`` convertit le résultat en fichiers VTK (:ref:`Exportation des résultats de TELEMAC <export-telemac-results>`)."
 
 # machine translation: argos efc2d6dda428
 msgid "**Disk space.** *Clean Up* (:ref:`help-cleanup`) offers to remove the earlier time steps of results. For a river case these are the filling of the reach; for a hydrology case they are the storm itself. The hydrograph and the water balance are kept, because they are read from the listing, and the high water mark and the highest velocity are kept in the last time step, but the maps of the storm are lost. Keep every 5th or 10th time step rather than only the last one."
@@ -979,13 +1191,101 @@ msgstr "**L'espace de disque.** *Clean Up* (:ref:`help-cleanup`) propose de supp
 msgid "Mesh resolution, calibration and limits"
 msgstr "Résolution du maillage, calage et limites"
 
-# machine translation: argos b55f49c132db
-msgid "**Mesh resolution.** The mesh convergence study of aXqua (:doc:`mesh-convergence`) compares steady runs at the measurement points and is therefore not available in the hydrology mode: a storm has no steady state. The question it answers remains, because the mesh decides which flow paths a catchment model resolves (Caviedes-Voullième et al. 2012). It is answered with the same refinement ratio of 1.3 that the study uses (Celik et al. 2008). Copy the case file, set ``mesh.size_scale: 0.77`` in the copy (all edge lengths divided by 1.3) and a ``project.sim_dir`` of its own, build and run it, and compare the runoff coefficient, the peak discharge and its time with those of the original mesh. If they change by less than the accepted tolerance (5 % in :doc:`mesh-convergence`), the coarser mesh is fine enough. With a third mesh, refined once more, the grid convergence index of Celik et al. (2008) can be computed for each of these quantities. Each refinement by 1.3 costs about 2.2 times the computing time of the previous mesh."
-msgstr "**Résolution du maillage.** L'étude de convergence en maillage de aXqua (:doc:`mesh-convergence`) compare les parcours réguliers aux points de mesure et n'est donc pas disponible en mode hydrologie : une tempête n'a pas de régime permanent. La question qu'il répond reste, car le maillage décide quels flux un modèle de bassin versant résout (Caviedes-Voullième et al. 2012). Il est répondu avec le même ratio de raffinement de 1,3 que l'étude utilise (Celik et coll., 2008). Copier le fichier de cas, définir ``mesh.size_scale: 0.77`` dans la copie (toutes les longueurs de bord divisées par 1,3) et un ``project.sim_dir`` de sa propre, construire et exécuter, et comparer le coefficient de ruissellement, le pic débit et son temps avec ceux du maillage original. S'ils changent de moins que la tolérance acceptée (5 % à :doc:`mesh-convergence`), le maillage grossier est assez fin. Avec un troisième maillage, affiné une fois de plus, l'indice de convergence de la grille de Celik et al. (2008) peut être calculé pour chacune de ces quantités. Chaque raffinement de 1,3 coûte environ 2,2 fois le temps de calcul du précédent maillage."
+# machine translation: argos 3454d13ce994
+msgid "**Mesh resolution.** The mesh decides which flow paths a catchment model resolves (Caviedes-Voullième et al. 2012), so a hydrology case needs a mesh convergence study as much as a river case. A storm has no steady state, so the study (:doc:`mesh-convergence`) runs the hydrology run of the case on four meshes whose edge lengths differ by the ratio 1.3 (Celik et al. 2008) and compares them on the runoff volume and the peak discharge through each outflow line and on the highest water depth at points on the runoff paths (:ref:`A catchment in the hydrology mode <mesh-study-catchment>`). It needs the hydrology run of the case first, because the points come from it. On the sub-tab *Mesh convergence*, *Submit* starts it as for a river case. Each refinement by 1.3 costs about 2.2 to 2.6 times the computing time of the previous mesh, so the study takes about ten times as long as one hydrology run."
+msgstr "**Résolution du maillage.** Le maillage décide quelles voies d'écoulement un modèle de bassin versant résout (Caviedes-Voullième et al. 2012), de sorte qu'un cas d'hydrologie a besoin d'une étude de convergence en maillage autant qu'une rivière cas. Une tempête n'a pas de régime permanent, de sorte que l'étude (:doc:`mesh-convergence`) effectue la course d'hydrologie du cas sur quatre maillages dont la longueur des bords diffère par le ratio 1.3 (Celik et al. 2008) et les compare sur le volume de ruissellement et le pic débit à travers chaque ligne de sortie et sur la plus haute hauteur d'eau aux points sur les chemins de ruissellement (:ref:`Un bassin hydrographique <mesh-study-catchment>`). Il faut d'abord l'hydrologie du cas, car les points en découlent. Sur le sous-tab *Mesh convergence*, *Submit* commence comme pour une rivière cas. Chaque raffinement de 1,3 coûte environ 2,2 à 2,6 fois le temps de calcul du précédent maillage, de sorte que l'étude prend environ dix fois plus de temps qu'une hydrologie."
 
-# machine translation: argos 69fd1d737631
-msgid "**Calibration.** The Bayesian calibration with HydroBayesCal (:doc:`calibration-validation`) adjusts parameters of steady river runs to measured depths and velocities. It is not yet available for hydrology runs, and the plugin offers no calibration for a case in the hydrology mode. A measured outlet hydrograph is compared with ``hydrograph.csv`` instead. The parameters to adjust first are the initial water content and :math:`K_s`, which control how much rain becomes runoff, and then the roughness, which controls when the runoff arrives at the outlet. Fernández-Pato et al. (2016) calibrated Green-Ampt parameters of a shallow water model in this way and found that the calibrated values depend on the initial conditions of the catchment and on the rain pattern of the event. Parameters calibrated for one storm should therefore be validated with another storm, in the same way as a river model is validated in another flow situation (:doc:`calibration-validation`)."
-msgstr "**Calage.** Le calage bayésien avec HydroBayesCal (:doc:`calibration-validation`) ajuste les paramètres des cours d'eau réguliers aux profondeurs et vitesses mesurées. Il n'est pas encore disponible pour les parcours en hydrologie, et l'extension n'offre aucun calage pour un cas en mode hydrologie. Un hydrographe de sortie mesuré est comparé à ``hydrograph.csv`` plutôt. Les paramètres à ajuster d'abord sont la teneur initiale en eau et :math:`K_s`, qui contrôlent la quantité de pluie devient ruissellement, puis la rugosité, qui contrôle quand le ruissellement arrive à la sortie. Fernández-Pato et al. (2016) ont étalonné les paramètres Green-Ampt d'un modèle d'eau peu profonde de cette façon et ont constaté que les valeurs calibrées dépendent des conditions initiales du bassin versant et du schéma de pluie de l'événement. Les paramètres étalonnés pour une tempête doivent donc être validés avec une autre tempête, de la même manière qu'un modèle de rivière est validé dans une autre situation d'écoulement (:doc:`calibration-validation`)."
+# machine translation: argos 966d90d30d0e
+msgid "**Calibration on the measured runoff.** A storm leaves one thing to compare a runoff model with that covers the whole catchment: the runoff at its outflow lines. The Bayesian calibration with HydroBayesCal (:doc:`calibration-validation`) adjusts the saturated hydraulic conductivity :math:`K_s` of the soil and Manning's :math:`n` of the land cover to it. :math:`K_s` controls how much rain becomes runoff, and :math:`n` controls when it arrives at the outflow line. The calibration is optional, and it is only worth its computing time with measurements of the storm that the case simulates. What to measure in the field, with as little effort as possible, is planned by the survey planner: :ref:`Soil, rain and runoff of a catchment <survey-soil>`."
+msgstr "**Calage sur le ruissellement mesuré.** Une tempête laisse une chose de comparer un modèle de ruissellement avec celui qui couvre l'ensemble du bassin versant : le ruissellement à ses lignes d'écoulement. Le calage bayésien avec HydroBayesCal (:doc:`calibration-validation`) ajuste la conductivité hydraulique saturée :math:`K_s` du sol et Manning's :math:`n` de la couverture du sol. :math:`K_s` contrôle combien de pluie devient le ruissellement, et :math:`n` contrôle quand il arrive à la ligne de sortie. Le calage est optionnel, et il vaut seulement son temps de calcul avec des mesures de la tempête que le cas simule. Que mesurer sur le terrain, avec le moins d'effort possible, est prévu par le planificateur d'enquête : :ref:`Sol, pluie et ruissellement d'un bassin versant <survey-soil>`."
+
+# machine translation: argos 191817a7eeef
+msgid "Enter the measurements on the tab *Measured runoff* of the *Data wizard...* (sub-tab *Hydrology*), one outflow line after the other. The case file then holds them in ``hydrology.runoff_records``:"
+msgstr "Entrez les mesures sur l'onglet *Measured runoff* du *Data wizard...* (sous-tab *Hydrology*), une ligne de sortie après l'autre. Le fichier de cas les tient alors ``hydrology.runoff_records``:"
+
+# machine translation: argos d98209646007
+msgid "``values`` is a table of time and discharge. Times are seconds from the start of the rain series, or dates if the rain series has dates. If the header of the discharge column names a unit, such as ``Q [l/s]``, it has to be the one in ``units``; aXqua stops where they differ."
+msgstr "``values`` est une table de temps et débit. Les temps sont à quelques secondes du début de la série de pluie, ou des dates si la série de pluie a des dates. Si l'en-tête de la colonne débit nomme une unité, comme ``Q [l/s]``, elle doit être celle de ``units``; aXqua s'arrête là où ils diffèrent."
+
+# machine translation: argos f08aa706a128
+msgid "``volume`` replaces ``values`` where only the runoff volume of the event is known (m³), for example from a tank. As soon as one entry is a volume, aXqua compares all of them as volumes."
+msgstr "``volume`` remplace ``values`` où seul le volume de ruissellement de l'événement est connu (m3), par exemple à partir d'un réservoir. Dès qu'une entrée est un volume, aXqua les compare tous comme des volumes."
+
+# machine translation: argos 484125b89cee
+msgid "``line`` is the whole outflow line. Lines with the same name in the layer are numbered in the order of the layer: *ditch (1)* and *ditch (2)*. Runoff that leaves over a long field edge can rarely be gauged as a whole. Draw the part that drains into your ditch or gutter as an outflow line of its own, and build the case again."
+msgstr "``line`` est la ligne de sortie complète. Les lignes portant le même nom dans la couche sont numérotées dans l'ordre de la couche : *ditch (1)* et *ditch (2)*. Le ruissellement qui laisse sur un long bord de champ peut rarement être mesuré dans son ensemble. Dessinez la partie qui s'écoule dans votre fossé ou gouttière comme une ligne de sortie propre, et construisez le cas à nouveau."
+
+# machine translation: argos df67f491f5d4
+msgid "A hydrograph is compared at about 24 times that are spread evenly over the event. Readings of one hydrograph are not independent of each other: a model that is a little late is late at every reading. HydroBayesCal treats them as independent, so more readings would make the result look more certain than it is (Schoups and Vrugt 2010). The error of a reading is the given share of its value, and at least 2 % of the measured peak."
+msgstr "Un hydrographe est comparé à environ 24 fois qui sont répartis uniformément sur l'événement. Les lectures d'un hydrographe ne sont pas indépendantes les unes des autres : un modèle qui est un peu en retard est en retard à chaque lecture. HydroBayesCal les traite comme indépendants, donc plus de lectures rendraient le résultat plus sûr qu'il ne l'est (Schoups et Vrugt 2010). L'erreur de lecture est la part donnée de sa valeur et au moins 2 % du pic mesuré."
+
+# machine translation: argos d01f70ad9c47
+msgid "**What is calibrated.** For each soil zone, the calibration varies a factor on :math:`K_s`, on a logarithmic scale because :math:`K_s` is log-normally distributed in a soil. The optional columns ``ks_min`` and ``ks_max`` (mm/h) of the soil table give its range, ideally from the infiltration tests of the survey. If the table has no such column, every zone that covers at least 10 % of the catchment gets a range from a quarter to four times its :math:`K_s`, which is an assumption of aXqua. The initial water content is not calibrated unless you give its range in ``theta_i_min`` and ``theta_i_max``: a wetter soil and a lower :math:`K_s` have nearly the same effect on the runoff, so one storm cannot tell them apart, and the water content is the easier one to measure. ``calibration: no`` in the soil table leaves a zone out. The land cover table has the same column, and its ``roughness_min`` and ``roughness_max`` are the range of Manning's :math:`n` (:ref:`land cover <hydrology-land-cover>`)."
+msgstr "**Ce qui est étalonné.** Pour chaque zone de sol, le calage varie un facteur sur :math:`K_s`, sur une échelle logarithmique parce que :math:`K_s` est log-normalement distribué dans un sol. Les colonnes optionnelles ``ks_min`` et ``ks_max`` (mm/h) de la table de sol donnent sa gamme, idéalement à partir des tests d'infiltration de l'enquête. Si la table n'a pas une telle colonne, chaque zone qui couvre au moins 10 % du bassin versant obtient une fourchette d'un quart à quatre fois son :math:`K_s`, ce qui est une hypothèse de aXqua. Le contenu initial en eau n'est pas étalonné à moins que vous ne donniez sa gamme à ``theta_i_min`` et ``theta_i_max``: un sol plus humide et un niveau inférieur à :math:`K_s` ont presque le même effet sur le ruissellement, de sorte qu'une tempête ne peut pas les séparer, et le contenu en eau est plus facile à mesurer. ``calibration: no`` dans la table des sols laisse une zone dehors. La table de couverture a la même colonne, et ses ``roughness_min`` et ``roughness_max`` sont la gamme de Manning :math:`n` (:ref:`couverture terrestre <hydrology-land-cover>`)."
+
+# machine translation: argos 13cd528fcc76
+msgid "The measured runoff of a storm determines only a few parameters. Jakeman and Hornberger (1993) found that even long records of rain and streamflow support models with about four. A single hydrograph has a volume, a peak and the time of the peak, so aXqua calibrates at most three parameters per hydrograph and one per runoff volume, and refuses to start with more. Keep the largest soil zone and the largest land cover then."
+msgstr "Le ruissellement mesuré d'une tempête ne détermine que quelques paramètres. Jakeman et Hornberger (1993) ont constaté que même de longs dossiers de modèles de soutien de la pluie et du débit de cours d'eau avec environ quatre. Un seul hydrographe a un volume, un pic et le temps du pic, donc aXqua calibre au plus trois paramètres par hydrographe et un par volume de ruissellement, et refuse de commencer avec plus. Gardez la plus grande zone de sol et la plus grande couverture terrestre."
+
+# machine translation: argos d111512423e2
+msgid "**Run.** Build the case, run its hydrology simulation, and select *Submit* on the sub-tab *Calibration*, or in a terminal:"
+msgstr "**Run.** Construisez le cas, exécutez sa simulation d'hydrologie, et sélectionnez *Submit* sur le sous-tab *Calibration*, ou dans un terminal:"
+
+# machine translation: argos 8dafc4aa9404
+msgid "Every run is the hydrology run of the case, including its sediment transport, with other values of the parameters. Two parameters need 32 initial runs and at least 25 more in the active learning, so the calibration takes about 60 times as long as one hydrology run. The report (:ref:`calibration-quality`) additionally shows the measured hydrograph with the range of all runs and the best run (``runoff.png``). aXqua also writes the soil table and the roughness table with the calibrated values into the folder of the report (``soil-calibrated.csv``, ``roughness-calibrated.csv``). To use them, select these files as *Soil table* and *Roughness table* in the case settings, and build the case again."
+msgstr "Chaque course est la course d'hydrologie du cas, y compris son transport de sédiments, avec d'autres valeurs des paramètres. Deux paramètres nécessitent 32 essais initiaux et au moins 25 autres dans l'apprentissage actif, donc le calage prend environ 60 fois plus longtemps qu'un essai d'hydrologie. Le rapport (:ref:`calibration-quality`) montre en outre l'hydrographe mesuré avec la plage de toutes les courses et la meilleure course (``runoff.png``). aXqua écrit également la table de sol et le table de rugosité avec les valeurs calibrées dans le dossier du rapport (``soil-calibrated.csv``, ``roughness-calibrated.csv``). Pour les utiliser, sélectionnez ces fichiers comme *Soil table* et *Roughness table* dans les paramètres cas et construisez à nouveau le cas."
+
+# machine translation: argos 83cfc05cb4a4
+msgid "Measured discharge as dots along the best run of the calibration, within the wide range of all runs"
+msgstr "Débit mesuré comme points le long de la meilleure course du calage, dans la large gamme de toutes les courses"
+
+# machine translation: argos bd1b9070aba6
+msgid "Test of the calibration on a catchment of 60 m by 50 m: the \"measured\" hydrograph is that of a simulation with a known soil and roughness, with a random error of 5 %. The calibration found a Manning's :math:`n` of 0.047 (true value 0.045) and 1.9 times the :math:`K_s` it started from (true factor 2.0)."
+msgstr "Essai du calage sur un bassin versant de 60 m sur 50 m : l'hydrographe \"mesuré\" est celui d'une simulation avec un sol connu et rugosité, avec une erreur aléatoire de 5 %. Le calage a trouvé un Manning :math:`n` de 0.047 (valeur réelle 0.045) et 1,9 fois le :math:`K_s` il a commencé par (facteur réel 2.0)."
+
+# machine translation: argos 2923b4652684
+msgid "**Calibration of the sediment.** The runoff moves the sediment, so the sediment is calibrated in a second step, when the calibrated runoff is in the case. The target is the suspended sediment that left through an outflow line during the event. Give it as a mass in ``sediment_yield`` (kg), or give the concentrations of samples along the hydrograph in ``concentrations`` (time and g/l; a column whose header names mg/l or g/m³ is converted), from which aXqua computes the mass; ``sediment_error`` is its error (a share, 0.2 unless you know better). The parameter is the critical shear stress of the cohesive soil, between a quarter and four times the value of the case. To vary another one, name the keyword of GAIA with its range in ``calibration.parameters``, for example ``gaiaLAYERS PARTHENIADES CONSTANT 1``, where the number is that of the bed layer. One sediment yield determines one parameter. Select *Calibrate the sediment instead of the runoff* on the sub-tab *Calibration*, or in a terminal:"
+msgstr "**Calage des sédiments.** Le ruissellement déplace le sédiment, de sorte que le sédiment est étalonné en deuxième étape, lorsque le ruissellement étalonné est dans le cas. La cible est le sédiment en suspension qui a traversé une ligne d'écoulement pendant l'événement. Donnez-le comme une masse dans ``sediment_yield`` (kg), ou indiquez les concentrations d'échantillons le long de l'hydrographe dans ``concentrations`` (temps et g/l ; une colonne dont les noms d'en-tête mg/l ou g/m3 sont convertis), à partir de laquelle aXqua calcule la masse ; ``sediment_error`` est son erreur (une part, 0,2 sauf si vous savez mieux). Le paramètre est la contrainte critique de cisaillement du sol cohésif, entre un quart et quatre fois la valeur du cas. Pour en modifier un autre, nommez le mot clé de GAIA avec sa portée à ``calibration.parameters``, par exemple ``gaiaLAYERS PARTHENIADES CONSTANT 1``, où le numéro est celui du lit couche. Un rendement sédimentaire détermine un paramètre. Sélectionnez *Calibrate the sediment instead of the runoff* sur le sous-tab *Calibration*, ou dans un terminal:"
+
+# machine translation: argos b671cff800fc
+msgid "The results are in the folder ``sediment`` below those of the runoff. A soil table with its own ``mud_erosion_shear`` or ``partheniades`` per zone outranks the keyword that the calibration varies, and aXqua says so instead of running the same model many times."
+msgstr "Les résultats sont dans le dossier ``sediment`` ci-dessous ceux du ruissellement. Une table de sol avec son propre ``mud_erosion_shear`` ou ``partheniades`` par zone dépasse le mot clé que le calage varie, et aXqua le dit au lieu de tourner le même modèle plusieurs fois."
+
+# machine translation: argos c4c5a4eb7623
+msgid "**Validation with another storm.** A calibrated model fits the storm it was calibrated with. Whether its soil and its roughness are right is only shown by a storm that the calibration has not seen. Fernández-Pato et al. (2016) calibrated Green-Ampt parameters of a shallow water model and found that the calibrated values depend on the initial conditions of the catchment and on the rain pattern of the event. Therefore, measure at least two storms, calibrate with one and validate with the other. Holding back a part of one hydrograph is no validation, because the same rain on the same soil produced all of it."
+msgstr "**Validation avec une autre tempête.** Un modèle étalonné correspond à la tempête avec laquelle il a été étalonné. Si son sol et sa rugosité ont raison, c'est seulement par une tempête que le calage n'a pas vue. Fernández-Pato et al. (2016) ont étalonné les paramètres Green-Ampt d'un modèle d'eau peu profonde et ont constaté que les valeurs calibrées dépendent des conditions initiales du bassin versant et de la configuration de pluie de l'événement. Par conséquent, mesurer au moins deux tempêtes, étalonner l'une et valider l'autre. Retenir une partie d'un hydrographe n'est pas une validation, parce que la même pluie sur le même sol produit tout."
+
+# machine translation: argos 3cc0a9300a49
+msgid "In aXqua, another storm over the catchment is a case of its own. In the box *Validation with another storm* of the tab *Calibration & validation*, give the storm a name and click *New case for this storm*, or in a terminal:"
+msgstr "En aXqua, une autre tempête sur le bassin versant est un cas de son propre. Dans la boîte *Validation with another storm* de l'onglet *Calibration & validation*, donnez un nom à la tempête et cliquez sur *New case for this storm*, ou dans un terminal:"
+
+# machine translation: argos d52a0d00ccca
+msgid "This writes a second case file beside the calibrated one and opens it. It has the same terrain, mesh settings, outlets and zones, and the calibrated soil and roughness in tables of its own below ``user-sources/hydrology``; the calibrated case stays as it is. The rain series, the initial water content and the measured runoff are left empty, because they belong to the storm. Enter them in the *Data wizard...*, build the case and run its hydrology simulation."
+msgstr "Ceci écrit un second fichier de cas à côté du calibré et l'ouvre. Il a le même terrain, les paramètres de maillage, les sorties et les zones, et le sol calibré et la rugosité dans les tables de son propre ci-dessous ``user-sources/hydrology``; le cas calibré reste tel quel. La série de pluie, la teneur initiale en eau et le ruissellement mesuré restent vides, car ils appartiennent à la tempête. Entrez-les dans le *Data wizard...*, construisez le cas et exécutez sa simulation d'hydrologie."
+
+# machine translation: argos 255a5017a236
+msgid "Every hydrology run of a case with a measured runoff is compared with it, before a calibration as well as afterwards. The results are in the folder ``hydrology`` below ``postprocessing``: ``runoff-comparison.png`` shows the hydrographs, and ``runoff-comparison.csv`` has for each outflow line:"
+msgstr "Chaque cycle d'hydrologie d'un cas avec un ruissellement mesuré est comparé avec lui, avant un calage ainsi que par la suite. Les résultats sont dans le dossier ``hydrology`` ci-dessous ``postprocessing``: ``runoff-comparison.png`` montre les hydrographes, et ``runoff-comparison.csv`` a pour chaque ligne de sortie :"
+
+# machine translation: argos 29d27c203f92
+msgid "the runoff volume and the largest discharge of the measurement and of the simulation, with their relative differences, and by how much the simulated peak is late;"
+msgstr "le volume de ruissellement et le débit le plus important de la mesure et de la simulation, avec leurs différences relatives, et par le degré de retard du pic simulé ;"
+
+# machine translation: argos 99fa7a6863d7
+msgid "the efficiency of Nash and Sutcliffe (1970), which is 1 if the simulation agrees with every reading and 0 if it is no better than the mean of the readings;"
+msgstr "l'efficacité de Nash et Sutcliffe (1970), soit 1 si la simulation est en accord avec chaque lecture et 0 si elle n'est pas meilleure que la moyenne des lectures ;"
+
+# machine translation: argos 11f44c886a7b
+msgid "the share of the readings that the simulation meets within their error;"
+msgstr "la part des lectures que la simulation rencontre dans leur erreur ;"
+
+# machine translation: argos 89912c4b9260
+msgid "the sediment yield of both, if it was measured."
+msgstr "le rendement des deux sédiments, s'il a été mesuré."
+
+# machine translation: argos 7e678990ce29
+msgid "In the test catchment, the calibrated values were validated with a shorter and stronger storm on a wetter soil. The simulated volume was 3 % too large and the peak 2 % too small, with an efficiency of 0.997. Real measurements agree much less closely, because the test uses simulated measurements and knows the rain exactly."
+msgstr "Dans le bassin d'essai, les valeurs calibrées ont été validées avec une tempête plus courte et plus forte sur un sol plus humide. Le volume simulé était de 3 % trop grand et le pic de 2 % trop petit, avec une efficacité de 0,997. Les mesures réelles conviennent beaucoup moins, car l'essai utilise des mesures simulées et connaît exactement la pluie."
 
 # machine translation: argos 0b948834d387
 msgid "**Limits.** The hydrology mode simulates surface runoff with infiltration. It does not simulate flow below the surface: water that infiltrates is gone from the model and does not return as interflow or groundwater discharge. A catchment whose streams have a base flow therefore receives that base flow through an inflow line. Soil water does not evaporate (:ref:`hydrology-concept`), the rain is uniform in space, and snow is not represented. Gridded radar rain is planned for a later version."
@@ -994,3 +1294,7 @@ msgstr "**Limites** Le mode hydrologie simule le ruissellement de surface avec i
 # machine translation: argos c2a8956f275c
 msgid "**References**"
 msgstr "**Références**"
+
+# machine translation: argos 798a62b54bff
+msgid "USDA Soil Conservation Service (1986). Urban Hydrology for Small Watersheds. Technical Release 55, 2nd edition. Washington, D.C."
+msgstr "Service de conservation des sols de l'USDA (1986). Hydrologie urbaine pour petits bassins versants. Communiqué technique 55, 2e édition. Washington, D.C."

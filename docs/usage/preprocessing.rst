@@ -68,6 +68,11 @@ aXqua generates the triangular mesh with the open-source mesh generator `Gmsh <h
 
 After meshing, aXqua assesses the mesh and writes a quality report into the log file. The report lists the angles and the elongation of the triangles, the size ratio of neighboring triangles and the **shortest edge**. The shortest edge matters most, because it limits the time step of the simulation: one very small triangle can slow down the entire computation.
 
+.. figure:: ../img/gui-map-mesh.png
+   :alt: Triangular mesh at an inflow line with elongated triangles in the channel
+
+   The mesh of the example case ``example-isar`` at an inflow line. (1) The inflow line. (2) The triangles in the channel are up to four times longer than wide and follow the flow, so that fewer of them are needed. (3) The triangles of the floodplain have sides of nearly equal length.
+
 OpenFOAM requires a three-dimensional mesh. aXqua derives it from the same region of interest in a separate step (:ref:`preprocessing-openfoam-choices`).
 
 .. _preprocessing-checkup:

@@ -12,7 +12,10 @@ command when the plugin changes::
 The case has to be built and to have a completed steady job, so that the tabs show
 what a user sees while working: the job list with its jobs, the checkup table, the
 results. The figures of the hydrology mode need a case in that mode and are taken on
-their own: ``--only "hydrology editor,hydrology,hydrology wizard,hydrology sediment wizard"``. A case with the blocks ``calibration``, ``openfoam`` and ``fine_sediment``
+their own: ``--only "hydrology editor,hydrology,hydrology wizard,hydrology sediment wizard"``. The
+names of the figures of a case with a structure begin with ``structures``, those of a lake
+with ``lake``; ``--only "structures *"`` takes all of them (the cases are described in
+``docs/CLAUDE.md``). A case with the blocks ``calibration``, ``openfoam`` and ``fine_sediment``
 shows those boxes filled, and the figure of the fine sediment simulation needs that
 block. The script fails, and says which figure, when a widget that a caption explains
 is not on the screen: a figure whose numbers no longer match its caption is worse than
@@ -154,7 +157,7 @@ def take_screenshots() -> None:
     def neutralize(root) -> None:
         """Replace the folders of this computer in every text of *root*."""
         from qgis.PyQt.QtWidgets import (QLabel, QLineEdit, QPlainTextEdit,
-                                         QTableWidget as Table)
+                                         QTableWidget as Table, QTextBrowser)
         for child in root.findChildren(QLabel) + root.findChildren(QLineEdit):
             if said(child.text()) != child.text():
                 child.setText(said(child.text()))
@@ -166,6 +169,9 @@ def take_screenshots() -> None:
         for child in root.findChildren(QPlainTextEdit):
             if said(child.toPlainText()) != child.toPlainText():
                 child.setPlainText(said(child.toPlainText()))
+        for child in root.findChildren(QTextBrowser):
+            if said(child.toPlainText()) != child.toPlainText():
+                child.setHtml(said(child.toHtml()))
         for child in root.findChildren(QListWidget):
             for row in range(child.count()):
                 child.item(row).setText(said(child.item(row).text()))
@@ -527,6 +533,346 @@ def take_screenshots() -> None:
             window.step_text, window.action_button])
         dock.close_workflow()
 
+    # ---- maps, on a canvas of their own ------------------------------------------
+    settings = (client.case_read(case).get("data") or {})
+
+    def file_of(key: str) -> Path:
+        """The file that the setting *key* of the case names (``geodata.boundary``)."""
+        block, entry = key.split(".")
+        value = (settings.get(block) or {}).get(entry)
+        if not value:
+            raise LookupError(f"the case has no {key}")
+        return case.parent / value
+
+    def drawn(path: Path, symbol: dict, *, kind: str = "line", layer: str = "", where: str = "", field: str = "type"):
+        """A vector layer with one simple symbol; *where* keeps the features whose column *field* (the beginning of its name) begins with it, or does not with a leading ``not``."""
+        from qgis.core import QgsFillSymbol, QgsLineSymbol, QgsSingleSymbolRenderer, QgsVectorLayer
+        found = QgsVectorLayer(f"{path}|layername={layer}" if layer else str(path), path.stem, "ogr")
+        if not found.isValid():
+            raise LookupError(f"{path} cannot be read")
+        if where:
+            column = next(f.name() for f in found.fields() if f.name().lower().startswith(field))
+            word = where.removeprefix("not ")
+            found.setSubsetString(f"lower(\"{column}\") {'NOT ' if word != where else ''}LIKE '{word}%'")
+        maker = QgsFillSymbol if kind == "fill" else QgsLineSymbol
+        found.setRenderer(QgsSingleSymbolRenderer(maker.createSimple(symbol)))
+        return found
+
+    def relief(path: Path):
+        from qgis.core import QgsHillshadeRenderer, QgsRasterLayer
+        found = QgsRasterLayer(str(path), path.stem)
+        renderer = QgsHillshadeRenderer(found.dataProvider(), 1, 315.0, 45.0)
+        renderer.setOpacity(0.45)
+        found.setRenderer(renderer)
+        return found
+
+    def result(path: Path, variable: str, style: str):
+        """A result as *Load results* draws it."""
+        from axqua.core.result_loader import ResultItem, ResultLoader
+        loader = ResultLoader(min_depth=0.01 if style == "water-depth" else 0.001)      # sheet flow is millimeters deep
+        item = ResultItem(name=path.stem, path=path, kind="mesh", style="water-depth" if style == "sheet" else style, variable=variable)
+        layer = loader._layer_for(item)
+        loader._style(layer, item)
+        loader._last_step(layer, item)
+        if loader.warnings:
+            raise LookupError("; ".join(loader.warnings))
+        return layer
+
+    def map_shot(name: str, layers: list, extent, marks: list = (), size=(1200, 760), time=None) -> None:
+        """A picture of *layers* (top first) around *extent*, with rectangles in map coordinates as *marks*, at the *time* of a result."""
+        from qgis.core import QgsCoordinateReferenceSystem
+        from qgis.gui import QgsMapCanvas
+        canvas = QgsMapCanvas()
+        canvas.resize(*size)
+        crs = QgsCoordinateReferenceSystem(f"EPSG:{(settings.get('project') or {}).get('crs_epsg', 25832)}")
+        canvas.setDestinationCrs(crs)
+        for layer in layers:
+            if not layer.crs().isValid():
+                layer.setCrs(crs)
+        canvas.setLayers(layers)
+        if time is not None:
+            canvas.setTemporalRange(time)
+        canvas.setExtent(extent)
+        canvas.show()
+        canvas.refresh()
+        wait(1500)
+        canvas.waitWhileRendering()
+        wait(500)
+        to = canvas.getCoordinateTransform()
+
+        def frame(box) -> QRect:
+            a, b = to.transform(box.xMinimum(), box.yMaximum()), to.transform(box.xMaximum(), box.yMinimum())
+            return QRect(int(a.x()), int(a.y()), max(int(b.x() - a.x()), 12), max(int(b.y() - a.y()), 12))
+
+        shot(canvas, name, [frame(box) for box in marks])
+        canvas.close()
+
+    def boxes(layer) -> list:
+        return [feature.geometry().boundingBox() for feature in layer.getFeatures()]
+
+    def around(center, width: float, height: float):
+        from qgis.core import QgsRectangle
+        return QgsRectangle(center.x() - width / 2, center.y() - height / 2, center.x() + width / 2, center.y() + height / 2)
+
+    def zones_by_kind() -> tuple:
+        """The mesh zones of the channel and those of the floodplain."""
+        path = file_of("geodata.mesh_zones")
+        return (drawn(path, {"color": "79,129,189,95", "outline_color": "#4f81bd", "outline_width": "0.3"}, kind="fill", where="main channel", field="zone"),
+                drawn(path, {"color": "118,150,60,60", "outline_color": "#76963c", "outline_width": "0.3"}, kind="fill", where="not main channel", field="zone"))
+
+    def map_geodata() -> None:
+        """The layers a river model starts from, drawn over the terrain."""
+        outline = drawn(file_of("geodata.boundary"), {"color": "0,0,0,0", "outline_color": "#1f1f1f", "outline_width": "0.7"}, kind="fill")
+        channel, floodplain = zones_by_kind()
+        axis = drawn(file_of("geodata.channel_centerline"), {"color": "#e69f00", "width": "0.7", "line_style": "dash"})
+        lines = file_of("boundaries.liquid_boundaries")
+        inflow = drawn(lines, {"color": "#0072b2", "width": "2.2"}, where="inflow")
+        outflow = drawn(lines, {"color": "#d55e00", "width": "2.2"}, where="outflow")
+        extent = outline.extent()
+        extent.scale(1.06)
+        longest = max(axis.getFeatures(), key=lambda f: f.geometry().length()).geometry()
+        on_axis = longest.interpolate(longest.length() * 0.62).asPoint()
+        # the longest straight stretch of the outline, and a place in the floodplain beside it
+        corners = [v for f in outline.getFeatures() for v in f.geometry().vertices()]
+        a, b = max(zip(corners, corners[1:]), key=lambda pair: pair[0].distance(pair[1]))
+        edge = type(on_axis)(0.5 * (a.x() + b.x()), 0.5 * (a.y() + b.y()))
+        ground = max(floodplain.getFeatures(), key=lambda f: f.geometry().area()).geometry().poleOfInaccessibility(1.0)[0].asPoint()
+        map_shot("gui-map-geodata", [inflow, outflow, axis, floodplain, channel, outline, relief(file_of("geodata.dem_initial"))], extent,
+                 [around(edge, 24, 16), max(boxes(inflow), key=lambda box: box.width() + box.height()), boxes(outflow)[0], around(on_axis, 34, 20), around(ground, 30, 20)])
+
+    def map_mesh() -> None:
+        """The mesh at the first inflow line, with the bed elevation."""
+        from qgis.core import QgsMeshLayer
+        from qgis.PyQt.QtGui import QColor
+        mesh = QgsMeshLayer(str(case.parent / "axqua-case" / "simulation" / "geometry.slf"), "mesh", "mdal")
+        look = mesh.rendererSettings()
+        look.setActiveScalarDatasetGroup(-1)
+        edges = look.nativeMeshSettings()
+        edges.setEnabled(True)
+        edges.setColor(QColor("#5b5b5b"))
+        edges.setLineWidth(0.12)
+        look.setNativeMeshSettings(edges)
+        mesh.setRendererSettings(look)
+        lines = file_of("boundaries.liquid_boundaries")
+        inflow = drawn(lines, {"color": "#0072b2", "width": "1.6"}, where="inflow")
+        first_line = max(boxes(inflow), key=lambda box: box.width() * box.height())
+        middle = first_line.center()
+        axis = drawn(file_of("geodata.channel_centerline"), {"color": "#e69f00", "width": "0.6"})
+        nearest = min((f.geometry() for f in axis.getFeatures()), key=lambda g: g.distance(type(g).fromPointXY(middle)))
+        inside = nearest.interpolate(nearest.lineLocatePoint(type(nearest).fromPointXY(middle)) + 22.0).asPoint()
+        view = around(inside, 72.0, 46.0)
+        map_shot("gui-map-mesh", [inflow, mesh, *zones_by_kind()], view,
+                 [first_line, around(inside, 9.0, 6.0), around(type(inside)(inside.x() + 21.0, inside.y() - 15.0), 9.0, 6.0)])
+
+    # ---- the windows a workflow opens --------------------------------------------
+    def workflow_of(key: str, name: str, step: str):
+        """The window *Workflow* of the workflow *key* with its step *step* selected."""
+        def take() -> None:
+            window = dock.open_workflow(key)
+            if not until(lambda: bool(window.data) and not window._busy, 60):
+                raise LookupError("axqua did not answer with the steps of the workflow")
+            window.resize(1000, 760)
+            window.tree.setCurrentItem(window._items[step])
+            wait(500)
+            shot(window, name, [window.tree, window.step_text, window.action_button])
+            dock.close_workflow()
+        return take
+
+    def roughness() -> None:
+        window = dock.open_roughness()
+        window.grain.setText("64")
+        window.estimate()
+        until(lambda: window.shown is not None and window.apply_button.isEnabled(), 60)
+        window.resize(640, 700)
+        shot(window, "gui-roughness", [window.grain, [window.size, window.bed], window.value, window.apply_button])
+        window.close()
+
+    def survey_planner() -> None:
+        from axqua.gui.survey_wizard import SurveyWizard
+        window = SurveyWizard(dock.ctx, case)
+        window.resize(860, 1240)
+        window.show()
+        until(lambda: window.table.rowCount() > 0, 90)
+        shot(window, "gui-survey-planner", [
+            window.tabs.tabBar(), list(window.kind_boxes.values()), window.table, window.next_button])
+        window.close()
+
+    def surface_velocity() -> None:
+        """The surface velocities of ``surface-velocity.gpkg`` beside the measurements of the case."""
+        from axqua.gui.surface_dialog import SurfaceDialog
+        window = SurfaceDialog(dock.ctx, case)
+        window.resize(780, 660)
+        window.show()
+        window.field.setText(str(case.parent / "user-sources" / "ground-truth" / "surface-velocity.gpkg"))
+        window.convert()
+        until(lambda: window.add_button.isEnabled(), 120)
+        # the shown text belongs to the entries, and the neutral folders must not count as a change of them
+        window.field.blockSignals(True)
+        shot(window, "gui-surface-velocity", [window.field, window.verticals, window.answer, [window.figure_button, window.add_button]])
+        window.close()
+
+    def calibration_parameters() -> None:
+        from axqua.gui.calibration_parameters_wizard import CalibrationParametersWizard
+        window = CalibrationParametersWizard(dock.ctx, case)
+        window.resize(820, 640)
+        window.show()
+        until(lambda: window.zone_table.rowCount() > 0, 90)
+        wait(300)
+        shot(window, "gui-calibration-parameters", [window.tabs.tabBar(), window.zone_table, window.table_button])
+        window.close()
+
+    def opened_editor(title: str, size=(1000, 780)):
+        """The case settings with the page *title* in front, and that page."""
+        from axqua.gui.case_editor import CaseEditor
+        editor = CaseEditor(client, case, client.case_read(case).get("data") or {}, client.schema())
+        editor.resize(*size)
+        editor.show()
+        wait(300)
+        names = [editor.section_list.item(i).text() for i in range(editor.section_list.count())]
+        editor.section_list.setCurrentRow(names.index(title))
+        wait(300)
+        neutralize(editor)
+        wait(300)
+        return editor, editor.stack.currentWidget()
+
+    def measurements() -> None:
+        from axqua.gui.case_editor import MeasurementTable
+        editor, page = opened_editor("Calibration and validation", (1420, 780))
+        table = page.findChild(MeasurementTable)
+        for column, width in enumerate((50, 330, 90, 120, 130)):
+            table.table.setColumnWidth(column, width)
+        try:
+            shot(editor, "gui-case-editor-measurements", [
+                table.table, first(table, QPushButton, "Add file"), editor.save_button])
+        finally:
+            editor.reject()
+
+    def findings() -> None:
+        """What *Check* says about a case with two mistakes in it."""
+        dock.show_section("case")
+        page = dock.case_tab
+        page.check_case()
+        until(lambda: bool(page.finding_list.findings), 90)
+        wait(500)
+        dock.resize(PANEL[0], 760)
+        wait(300)
+        try:
+            shot(dock, "gui-findings", [first(page, QPushButton, "Check"), page.finding_list])
+        finally:
+            dock.resize(*PANEL)
+
+    def logs() -> None:
+        from axqua.gui.log_dialog import LogDialog
+        job = next(j for j in dock.jobs_tab.table_model if j.kind == "steady" and j.state == "COMPLETED")
+        window = LogDialog(job, dock.ctx)
+        window.resize(1180, 600)
+        window.show_it()
+        until(lambda: len(window.view.toPlainText()) > 400, 60)
+        wait(500)
+        bar = window.view.verticalScrollBar()
+        bar.setValue(bar.maximum())
+        shot(window, "gui-logs", [window.solver_toggle, window.follow, window.path_label, window.view])
+        window.close()
+
+    # ---- a case with a structure (--only "structures *") --------------------------
+    def structures_editor() -> None:
+        editor, page = opened_editor("OpenFOAM", (1240, 760))
+        row = editor.rows["openfoam.roi"]
+        editor.cut_part(row)
+        until(lambda: "cells" in editor.status.text(), 180)
+        neutralize(editor)
+        try:
+            shot(editor, "gui-case-editor-openfoam", [
+                editor.section_list.visualItemRect(editor.section_list.currentItem()).translated(
+                    editor.section_list.viewport().mapTo(editor, QPoint(0, 0))),
+                row.widget.parentWidget(), row.part_button, editor.status])
+        finally:
+            editor.reject()
+
+    def structures_map() -> None:
+        """The bridge and the outline of the OpenFOAM model on the water depth of the steady run."""
+        from qgis.core import QgsWkbTypes
+        path = file_of("geodata.structures")
+        deck = drawn(path, {"color": "213,94,0,70", "outline_color": "#d55e00", "outline_width": "0.6"}, kind="fill", layer="structures", where="bridge deck")
+        abutments = drawn(path, {"color": "#7a7a7a", "outline_color": "#1f1f1f", "outline_width": "0.4"}, kind="fill", layer="structures", where="bridge abutment")
+        pier = drawn(path, {"color": "#1f1f1f", "outline_color": "#1f1f1f", "outline_width": "0.4"}, kind="fill", layer="structures", where="bridge pier")
+        part = drawn(case.parent / "user-sources" / "geodata" / "openfoam-outline.gpkg", {"color": "0,0,0,0", "outline_color": "#6a3d9a", "outline_width": "1.0", "outline_style": "dash"}, kind="fill")
+        depth = result(case.parent / "axqua-case" / "simulation" / "r2d.slf", "WATER DEPTH", "water-depth")
+        middle = boxes(deck)[0].center()
+        # where the outline crosses the water upstream of the bridge
+        ring = next(part.getFeatures()).geometry().convertToType(QgsWkbTypes.GeometryType.LineGeometry, True)
+        cut = min((ring.interpolate(s).asPoint() for s in range(int(ring.length()))), key=lambda p: abs(p.x() - (middle.x() - 25.0)) + abs(p.y() - (middle.y() - 8.0)))
+        # one frame around the whole bridge would hide it: the deck is marked at its free end
+        map_shot("gui-map-structures", [pier, abutments, deck, part, depth, relief(file_of("geodata.dem_initial"))], around(middle, 84.0, 53.0),
+                 [around(type(middle)(0.5 * (middle.x() + boxes(abutments)[1].center().x()), 0.5 * (middle.y() + boxes(abutments)[1].center().y())), 3.4, 3.0),
+                  boxes(pier)[0], boxes(abutments)[0], around(cut, 7.0, 5.0)])
+
+    # ---- a lake or a reservoir (--only "lake *") -----------------------------------
+    def lake_editor() -> None:
+        from qgis.PyQt.QtWidgets import QScrollArea
+        editor, page = opened_editor("Hydraulic simulation", (1000, 760))
+        box = first(page, QGroupBox, "Layers of different temperature")
+        if isinstance(page, QScrollArea):
+            page.ensureWidgetVisible(box, 0, 0)
+            wait(300)
+        try:
+            shot(editor, "gui-case-editor-layers", [
+                editor.section_list.visualItemRect(editor.section_list.currentItem()).translated(
+                    editor.section_list.viewport().mapTo(editor, QPoint(0, 0))), box])
+        finally:
+            editor.reject()
+
+    # ---- more of the hydrology mode ------------------------------------------------
+    def hydrology_tab(title: str, name: str, ready, marks, size=(860, 900)):
+        def take() -> None:
+            from axqua.gui.hydrology_wizard import TABS, HydrologyWizard
+            dock.show_section("hydraulics", "hydrology")
+            page = dock.page("hydraulics", "hydrology")
+            until(lambda: bool(page.data.info), 60)
+            window = HydrologyWizard(dock.ctx, case, page.data.info)
+            window.resize(*size)
+            window.show()
+            window.tabs.setCurrentIndex(TABS.index(title))
+            until(lambda: ready(window), 90)
+            wait(500)
+            shot(window, name, marks(window))
+            window.close()
+        return take
+
+    def hydrology_storm() -> None:
+        """The box in which a calibrated catchment gets another storm, with the comparison of its last run."""
+        dock.show_section("calibration")
+        box = dock.page("calibration").storm
+        until(lambda: box.new_button.isEnabled() and bool(box.result.text()), 90)
+        box.name.setText("2024-06-02")
+        dock.resize(PANEL[0], 1500)                   # the box lies below the calibration
+        wait(500)
+        try:
+            shot(box, "gui-storm", [box.name, box.new_button, box.result])
+        finally:
+            dock.resize(*PANEL)
+
+    def hydrology_map() -> None:
+        """The water depth on a field when the most water runs off, and the lines over which it leaves."""
+        from axqua.core import styles
+        from axqua.core.result_loader import _dataset_index, ensure_reference_time, time_range_of
+        from qgis.core import QgsMeshDatasetIndex
+        outline = drawn(file_of("geodata.boundary"), {"color": "0,0,0,0", "outline_color": "#1f1f1f", "outline_width": "0.5"}, kind="fill")
+        lines = drawn(file_of("boundaries.liquid_boundaries"), {"color": "#d55e00", "width": "1.8"}, where="outflow")
+        depth = result(case.parent / "axqua-case" / "simulation" / "r2d-hydrology.slf", "WATER DEPTH", "sheet")
+        group, speed = _dataset_index(depth, "WATER DEPTH"), _dataset_index(depth, "SCALAR VELOCITY")
+        step = max(range(depth.datasetCount(QgsMeshDatasetIndex(group, 0))), key=lambda k: depth.datasetMetadata(QgsMeshDatasetIndex(speed, k)).maximum())
+        # sheet flow is millimeters deep, and a few hollows of the terrain would set the color scale
+        look = depth.rendererSettings()
+        look.setScalarSettings(group, styles.depth_settings(styles.DepthStyle(minimum=0.001, maximum=0.006)))
+        depth.setRendererSettings(look)
+        ensure_reference_time(depth)
+        extent = outline.extent()
+        extent.scale(1.08)
+        map_shot("gui-map-runoff", [lines, outline, depth, relief(file_of("geodata.dem_initial"))], extent,
+                 [around(f.geometry().interpolate(0.5 * f.geometry().length()).asPoint(), 26, 20) for f in lines.getFeatures()],
+                 size=(1000, 860), time=time_range_of(depth, group, step))
+
     # ---- the panel in QGIS, with a result on the map -----------------------------
     def window() -> None:
         from qgis.core import QgsMeshLayer, QgsProject
@@ -578,11 +924,33 @@ def take_screenshots() -> None:
                          ("hydrology editor", hydrology_editor),
                          ("hydrology", hydrology),
                          ("hydrology wizard", hydrology_wizard),
-                         ("hydrology sediment wizard", sediment_wizard)):
-        if only and name not in only:
+                         ("hydrology sediment wizard", sediment_wizard),
+                         ("map geodata", map_geodata), ("map mesh", map_mesh),
+                         ("roughness", roughness), ("survey planner", survey_planner),
+                         ("surface velocity", surface_velocity),
+                         ("measurements", measurements),
+                         ("calibration parameters", calibration_parameters),
+                         ("findings", findings), ("logs", logs),
+                         ("structures workflow", workflow_of("structures", "gui-workflow-structures", "openfoam-settings")),
+                         ("structures editor", structures_editor), ("structures map", structures_map),
+                         ("lake workflow", workflow_of("reservoir", "gui-workflow-reservoir", "water-level")),
+                         ("lake editor", lake_editor),
+                         ("hydrology workflow", workflow_of("catchment", "gui-workflow-catchment", "land-cover")),
+                         ("hydrology soil", hydrology_tab(
+                             "Soil", "gui-hydrology-soil", lambda w: all("<a href" in entry[0].text() for entry in w._portal_labels[:2]),
+                             lambda w: [w.tabs.tabBar(), *[box for box in w.tabs.currentWidget().findChildren(QGroupBox) if box.isVisible()][:4]], (860, 1180))),
+                         ("hydrology land cover", hydrology_tab(
+                             "Land cover", "gui-hydrology-land-cover", lambda w: w.cover_table.rowCount() > 0,
+                             lambda w: [w.field_cover, first(w.tabs.currentWidget(), QPushButton, "Download"), w.cover_table,
+                                        first(w.tabs.currentWidget(), QPushButton, "Use these values")], (980, 800))),
+                         ("hydrology runoff", hydrology_tab(
+                             "Measured runoff", "gui-hydrology-runoff", lambda w: w.runoff_line.count() > 0,
+                             lambda w: [w.runoff_line, first(w.tabs.currentWidget(), QPushButton, "Use")])),
+                         ("hydrology storm", hydrology_storm), ("hydrology map", hydrology_map)):
+        if only and not any(name == n or (n.endswith("*") and name.startswith(n[:-1])) for n in only):
             continue
-        if not only and name.startswith("hydrology"):
-            continue                      # they need a case in hydrology mode
+        if not only and name.split(" ")[0] in ("hydrology", "structures", "lake", "findings"):
+            continue                      # they need a case of their own
         attempt(name, action)
     report["done"] = True
     save_report()
@@ -605,8 +973,11 @@ def reduce_colors(folder: Path, names: list[str]) -> None:
             continue
         before = path.stat().st_size
         image = Image.open(path).convert("RGB")
+        # a map has colors that cover few pixels and mean something (a line, a symbol), which the
+        # usual choice of a palette (median cut) replaces by the next color that covers many
+        method = Image.Quantize.MAXCOVERAGE if name.startswith("gui-map") else Image.Quantize.MEDIANCUT
         colors = 255 if name.startswith("gui-map") or name == "gui-qgis-window" else 128
-        image.quantize(colors=colors, dither=Image.Dither.NONE).save(path, optimize=True)
+        image.quantize(colors=colors, method=method, dither=Image.Dither.NONE).save(path, optimize=True)
         print(f"  {name}.png  {before // 1024} -> {path.stat().st_size // 1024} KiB")
 
 
@@ -632,7 +1003,8 @@ def main(argv: list[str] | None = None) -> int:
 
     with tempfile.TemporaryDirectory(prefix="axqua-shots-") as scratch:
         env = dict(os.environ, QGIS_CUSTOM_CONFIG_PATH=scratch, QGIS_PROFILE="shots",
-                   QT_QPA_PLATFORM="offscreen", AXQUA_SHOTS_CASE=str(args.case.resolve()),
+                   QT_QPA_PLATFORM="offscreen", LANG="en_US.UTF-8", LC_ALL="en_US.UTF-8", LANGUAGE="en",
+                   AXQUA_SHOTS_CASE=str(args.case.resolve()),
                    AXQUA_SHOTS_OUT=str(args.out.resolve()), AXQUA_SHOTS_ONLY=args.only)
         report = args.out / ".gui-screenshots-run.json"
         report.unlink(missing_ok=True)

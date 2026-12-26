@@ -1,0 +1,407 @@
+# French translation of the aXqua documentation, page workflows/reservoir.
+# Written by docs/i18n/translate.py. An entry with the comment "machine translation" is
+# translated again when its English text changes. Delete that comment after reviewing an
+# entry, and the translation is kept as long as the English text stays the same.
+msgid ""
+msgstr ""
+"Project-Id-Version: aXqua\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+# machine translation: argos 803a9c8a3625
+msgid "III. Reservoir and lake simulations"
+msgstr "III. Simulations de réservoir et de lac"
+
+# machine translation: argos 65cc80621a06
+msgid "This workflow leads to a model of a reservoir or a lake. TELEMAC-2D computes the water levels and the flow through the lake, and TELEMAC-3D the layers of warm and cold water and the turbid water of a flood. OpenFOAM can resolve the surroundings of an intake or a spillway. The survey takes place from a boat, because the water of a lake cannot be waded."
+msgstr "Ce flux de travail conduit à un modèle de réservoir ou de lac. TELEMAC-2D calcule le niveaux d'eau et le débit à travers le lac, et TELEMAC-3D le couches de l'eau chaude et froide et l'eau trouble d'une inondation. OpenFOAM peut résoudre l'environnement d'une prise ou d'un déversoir. Le relevé se fait à partir d'un bateau, parce que l'eau d'un lac ne peut pas être balayée."
+
+# machine translation: argos b9db068c4e21
+msgid "When to use this workflow"
+msgstr "Quand utiliser ce workflow"
+
+# machine translation: argos d0baa2828d2f
+msgid "The workflow fits lakes and reservoirs whose level is held by a dam or by the outflow of the lake, and whose water flows slowly. For an impounded river that can still be waded, workflow I is sufficient (:doc:`river`). For an estuary, the tide and the salt of the sea are not yet available: the steps below apply to its fresh water only."
+msgstr "Le flux de travail s'adapte aux lacs et aux réservoirs dont le niveau est maintenu par un barrage ou par l'écoulement du lac, et dont l'eau coule lentement. Pour une rivière empiétée qui peut encore être balayée, le workflow I est suffisant (:doc:`river`). Pour un estuaire, la marée et le sel de la mer ne sont pas encore disponibles : les étapes ci-dessous ne s'appliquent qu'à son eau douce."
+
+# machine translation: argos 28900e9bb22d
+msgid "**Which program for which question.** A lake differs from a river in one respect above all: its water is deep and slow, and the sun warms its upper meters faster than the wind mixes them down. Where that matters, a depth-averaged model has nothing to compute it with."
+msgstr "**Quel programme pour quelle question.** Un lac diffère d'une rivière en un seul point de vue : son eau est profonde et lente, et le soleil réchauffe ses mètres supérieurs plus rapidement que le vent les mélange. Là où cela importe, un modèle en moyenne de profondeur n'a rien pour le calculer."
+
+# machine translation: argos 7e5de6592b7d
+msgid "Question"
+msgstr "Question"
+
+# machine translation: argos cc5e51373cf6
+msgid "Program"
+msgstr "Programme"
+
+# machine translation: argos 069ae96ba549
+msgid "Reason"
+msgstr "Motifs"
+
+# machine translation: argos ec2e55e6328d
+msgid "Water levels, a flood through the lake, the paths of the through-flow, the time the water stays in the lake"
+msgstr "Niveaux d'eau, une inondation à travers le lac, les chemins du passage, le temps que l'eau reste dans le lac"
+
+# machine translation: argos 739d870be6ed
+msgid "TELEMAC-2D"
+msgstr "TELEMAC-2D"
+
+# machine translation: argos 648fa891b01e
+msgid "The water is mixed over the depth, or the question does not depend on the layers."
+msgstr "L'eau est mélangée sur la profondeur, ou la question ne dépend pas du couches."
+
+# machine translation: argos 51616eddc943
+msgid "Layers of warm and cold water, the temperature an outlet releases"
+msgstr "Couches de l'eau chaude et froide, la température une sortie libère"
+
+# machine translation: argos df082a3c3e0d
+msgid "TELEMAC-3D"
+msgstr "TELEMAC-3D"
+
+# machine translation: argos ab0055808cb7
+msgid "A 2D model has one temperature from the bed to the surface."
+msgstr "Un modèle 2D a une température du lit à la surface."
+
+# machine translation: argos 693b0369339f
+msgid "A turbid inflow that dives below the clear water and flows along the bed"
+msgstr "Un afflux turbide qui plonge sous l'eau claire et coule le long du lit"
+
+# machine translation: argos 581bf5d18803
+msgid "TELEMAC-3D with GAIA"
+msgstr "TELEMAC-3D avec GAIA"
+
+# machine translation: argos 3feb45599a8a
+msgid "The turbid water is heavier than the water of the lake and flows below it."
+msgstr "L'eau turbide est plus lourde que l'eau du lac et coule sous elle."
+
+# machine translation: argos 841bd540640a
+msgid "The flow at an intake, a spillway or a bottom outlet"
+msgstr "Le débit à une prise d'eau, un déversoir ou une sortie inférieure"
+
+# machine translation: argos 7daca3b99bc2
+msgid "OpenFOAM, as a part of the TELEMAC model"
+msgstr "OpenFOAM, dans le cadre du modèle TELEMAC"
+
+# machine translation: argos e43772cf7711
+msgid "The water flows under pressure or with a strong change over the depth."
+msgstr "L'eau coule sous pression ou avec un fort changement sur la profondeur."
+
+# machine translation: argos 99149c18e4f7
+msgid "Mouris et al. (2023) modeled the sedimentation of the Banja reservoir in Albania with TELEMAC-2D and GAIA. Because the water flowed slowly, the roughness of the bed had little influence on the flow, and the authors named as the limit of their model that a 2D model cannot represent the three-dimensional flow and the layers, which is expected to affect where the sediment settles."
+msgstr "Mouris et al. (2023) ont modélisé la sédimentation du réservoir de Banja en Albanie avec TELEMAC-2D et GAIA. Comme l'eau coulait lentement, le rugosité du lit avait peu d'influence sur le débit, et les auteurs ont nommé comme limite de leur modèle qu'un modèle 2D ne peut représenter le débit tridimensionnel et le couches, qui devrait affecter l'endroit où le sédiment s'installe."
+
+# machine translation: argos b345d380bd59
+msgid "**Why OpenFOAM does not compute the whole lake.** The only study found that computed a whole lake with OpenFOAM, including the heat at its surface, is that of Abbasi et al. (2016): Lake Binaba in Ghana, 31 ha, 1.1 m deep on average, 35,617 cells and four days of the lake. A reservoir of some square kilometers and a season instead of a few days needs hundreds of times as many cells and time steps at the same resolution. This is an estimate, not a measurement. TELEMAC-3D needs far fewer cells for the same lake, because its planes follow the depth and its mesh can be coarse where the water is slow. In the tests of aXqua, its layers stayed at rest where they had to, and the boundary between warm and cold water tilted under wind by as much as the theory says (:ref:`layers in TELEMAC-3D <engines-telemac-layers>`). OpenFOAM is therefore a goal of this workflow for the surroundings of a structure, and for a small and shallow lake over a few days (:ref:`water temperature in three dimensions <hydraulics-openfoam-temperature>`)."
+msgstr "**Pourquoi OpenFOAM ne calcule pas tout le lac.** La seule étude a révélé qu'un lac entier avec OpenFOAM, y compris la chaleur à sa surface, est celui d'Abbasi et al. (2016) : Lac Binaba au Ghana, 31 ha, 1,1 m de profondeur en moyenne, 35 617 cellules et quatre jours du lac. Un réservoir de quelques kilomètres carrés et une saison au lieu de quelques jours nécessite des centaines de fois autant de cellules et pas de temps à la même résolution. C'est une estimation, pas une mesure. TELEMAC-3D a besoin de beaucoup moins de cellules pour le même lac, car ses plans suivent la profondeur et son maillage peut être grossier là où l'eau est lente. Dans les tests de aXqua, son couches est resté au repos où ils devaient, et le frontière entre eau chaude et eau froide incliné sous le vent par autant que la théorie dit (:ref:`couches dans TELEMAC-3D <engines-telemac-layers>`). OpenFOAM est donc un objectif de ce workflow pour l'environnement d'une structure, et pour un petit lac peu profond pendant quelques jours (:ref:`température de l'eau en trois dimensions <hydraulics-openfoam-temperature>`)."
+
+# machine translation: argos f6786aac5394
+msgid "**Planned reservoirs.** Nothing can be measured in a reservoir that is not built yet. Tick *Nothing can be measured* in the window *Workflow*, and the survey, the calibration and the validation are no longer part of the workflow. The results then rest on estimated values, so report them as such."
+msgstr "**Réservoirs prévus.** Rien ne peut être mesuré dans un réservoir qui n'est pas encore construit. Cochez *Nothing can be measured* dans la fenêtre *Workflow*, et le sondage, le calage et la validation ne font plus partie du workflow. Les résultats reposent alors sur des valeurs estimées, et les signaler en tant que telles."
+
+# machine translation: argos 4df007426e90
+msgid "From the map to the survey"
+msgstr "De la carte à l'enquête"
+
+# machine translation: argos d5607abb1f7f
+msgid "The survey needs a rough model of the lake, as in workflow I. Where measurements exist already, tick *Measurements are available already*."
+msgstr "Le relevé a besoin d'un modèle rugueux du lac, comme dans le flux de travail I. Lorsque des mesures existent déjà, cochez *Measurements are available already*."
+
+# machine translation: argos af7fee05358a
+msgid "Draw the geodata layers"
+msgstr "Dessiner les données géographiques couches"
+
+# machine translation: argos 17b31b784009
+msgid "The model needs the terrain model, the model outline and the liquid boundaries (:ref:`case-geodata`). Three things differ from a river:"
+msgstr "Le modèle a besoin du modèle de terrain, du contour du modèle et des frontières liquides (:ref:`case-geodata`). Trois choses diffèrent d'une rivière :"
+
+# machine translation: argos ac9aa7be106a
+msgid "**The bed of the lake.** A terrain model from a flight or from a laser scan ends at the water surface. The bed below it comes from an echo sounder, usually from a boat with a GNSS receiver. Merge the soundings into the terrain model and check the seam at the shore, where the two surveys meet."
+msgstr "**Le lit du lac.** Un modèle de terrain d'un vol ou d'un balayage laser se termine à la surface libre. Le lit ci-dessous provient d'un échosondeur, généralement d'un bateau avec un récepteur GNSS. Fusionner les sondes dans le modèle de terrain et vérifier la couture à la rive, où les deux relevés se rencontrent."
+
+# machine translation: argos 7432c27f206e
+msgid "**The liquid boundaries.** Draw one line across every inflow and one in front of every outlet: a turbine intake, a bottom outlet, a spillway, or the outflow of a natural lake. Draw each line across the deep water in front of the structure, and leave at least two cells between neighboring lines (:ref:`outlets of a dam <case-discharge-outlets>`)."
+msgstr "**Les frontières liquides.** Tracez une ligne sur chaque entrée et une devant chaque sortie : une prise de turbine, une sortie de fond, un déversoir ou l'écoulement d'un lac naturel. Dessinez chaque ligne à travers l'eau profonde devant la structure, et laissez au moins deux cellules entre les lignes voisines (:ref:`sorties d'un barrage <case-discharge-outlets>`)."
+
+# machine translation: argos f43126a339ba
+msgid "**No centerline.** A lake has no channel. Without a centerline, the mesh has triangles of regular shape (:ref:`case-mesh`). Refine the mesh where the water flows fast, at the inflows and in front of the outlets."
+msgstr "**Pas de axe du chenal.** Un lac n'a pas de chenal. Sans axe du chenal, le maillage a des triangles de forme régulière (:ref:`case-mesh`). Affiner le maillage où l'eau coule rapidement, aux entrées et devant les sorties."
+
+# machine translation: argos adfb733bb02b
+msgid "A small reservoir that exists only as a three-dimensional drawing can be read from Blender, as in :ref:`workflow II <workflow-structures-geodata>`."
+msgstr "Un petit réservoir qui n'existe qu'en trois dimensions peut être lu à partir de Blender, comme dans :ref:`flux de travail II <workflow-structures-geodata>`."
+
+# machine translation: argos c2c21f02cb41
+msgid "Estimate the bed roughness"
+msgstr "Estimer le lit rugosité"
+
+# machine translation: argos a4e9e97a76dc
+msgid "Enter a representative **grain size in millimeters** in the window *Bed roughness* (:ref:`roughness estimate <help-roughness-estimate>`), for example that of the fine sediment that covers the bed of most reservoirs. One value for all zones is sufficient. In deep and slow water, the roughness hardly changes the flow: the heat at the surface, the temperature of the inflows and the fine sediment matter more."
+msgstr "Entrez un représentant **taille des grains en millimètres** dans la fenêtre *Bed roughness* (:ref:`Rugosité estimée <help-roughness-estimate>`), par exemple celle des sédiments fins qui couvre le lit de la plupart des réservoirs. Une valeur pour toutes les zones est suffisante. En eau profonde et lente, la rugosité ne change guère le flux : la chaleur à la surface, la température des entrées et les sédiments fins comptent davantage."
+
+# machine translation: argos 124600ed6166
+msgid "Set the level of the lake"
+msgstr "Régler le niveau du lac"
+
+# machine translation: argos b6d6435d22f2
+msgid "Enter the level as *Water level at the start* on the page *Initial conditions* (:ref:`case-initialization`). The model starts with a level lake at this height, and the water already flows from the inflows to the outlets. Filling a dry lake would take days of simulated time. The operator of the dam or a gauge on the lake gives the level. Where an outflow line holds a water level, enter the same level there, because a difference runs through the lake as a wave."
+msgstr "Entrez le niveau *Water level at the start* sur la page *Initial conditions* (:ref:`case-initialization`). Le modèle commence par un lac de niveau à cette hauteur, et l'eau coule déjà des entrées vers les sorties. Remplir un lac sec prendrait des jours de simulation. L'exploitant du barrage ou d'une station hydrométrique sur le lac donne le niveau. Lorsqu'une ligne d'écoulement tient un niveau d'eau, entrez au même niveau, parce qu'une différence traverse le lac comme une vague."
+
+# machine translation: argos 3cb4e6005906
+msgid "Set the inflows and the outlets"
+msgstr "Définir les entrées et les sorties"
+
+# machine translation: argos c1c0aef9f197
+msgid "Enter the discharge of every inflow line, and for every outlet that takes a given discharge, the word ``discharge`` in the column *Outlet* and its discharge in *Target flow* (:ref:`outlets of a dam <case-discharge-outlets>`). A spillway without an entry takes what the other outlets leave. Use the discharges expected on the day of the survey; the operator of the dam knows them. For a steady run, the outlets have to take as much as the inflows bring, or the level rises or falls during the run."
+msgstr "Entrez le débit de chaque ligne d'entrée, et pour chaque sortie qui prend un débit donné, le mot ``discharge`` dans la colonne *Outlet* et son débit à *Target flow* (:ref:`sorties d'un barrage <case-discharge-outlets>`). Un déversoir sans entrée prend ce que les autres sorties laissent. Utilisez les débits attendus le jour de l'enquête ; l'exploitant du barrage les connaît. Pour une course régulière, les sorties doivent prendre autant que les entrées d'eau, ou le niveau augmente ou tombe pendant la course."
+
+# machine translation: argos 3e3a6a6d13c3
+msgid "Build the model"
+msgstr "Construire le modèle"
+
+# machine translation: argos b68b1702a71f
+msgid "Build the model on the tab *Preprocessing* (:ref:`preprocessing-workflow`). Where every line takes a discharge, the checkup table states how fast the level of the lake would rise or fall."
+msgstr "Construisez le modèle sur l'onglet *Preprocessing* (:ref:`preprocessing-workflow`). Lorsque chaque ligne prend un débit, la table de contrôle indique à quelle vitesse le niveau du lac s'élèverait ou chuterait."
+
+# machine translation: argos abb29e03bbbd
+msgid "Run a basic steady simulation"
+msgstr "Lancez une base simulation en régime permanent"
+
+# machine translation: argos 644ba9a0f6a8
+msgid "Submit the box *Steady 2D* (:ref:`hydraulics-dry-runs`). The lake starts level and with the velocities of the through-flow, so the run is short. The discharge balance of a lake closes while its large eddies still develop, and the log states how much a run of twice the length would still change. For the survey plan, a change of some percent does not matter."
+msgstr "Soumettre la case *Steady 2D* (:ref:`hydraulics-dry-runs`). Le lac commence à niveau et avec les vitesses du passage, donc le parcours est court. L'équilibre débit d'un lac se ferme alors que ses grands tourbillons se développent encore, et le log indique combien une course de deux fois la longueur changerait encore. Pour le plan d'enquête, un changement d'un pour cent ne compte pas."
+
+# machine translation: argos 653811d9a320
+msgid "Plan the survey"
+msgstr "Planifier l'enquête"
+
+# machine translation: argos ff4687bed7a1
+msgid "Use the :ref:`Survey planner <help-survey-planner>` with *Boat-based velocimetry (ADCP)* (:ref:`the survey from a boat <survey-boat>`), and set the slipway as the access point. In a lake, the planner plans the other kinds of survey from the boat as well:"
+msgstr "Utilisez le :ref:`Planificateur d'enquête <help-survey-planner>` avec *Boat-based velocimetry (ADCP)* (:ref:`le relevé d'un bateau <survey-boat>`) et définissez le passage comme point d'accès. Dans un lac, le planificateur planifie les autres types d'arpentage du bateau aussi bien :"
+
+# machine translation: argos e0413f35d7e7
+msgid "*Water temperature*: thermistor chains anchored at the deepest point and in front of the outlets, profiles from the boat with the Secchi depth, and a logger in every inflow (:ref:`the temperature of a lake <survey-lake-temperature>`)."
+msgstr "*Water temperature*: thermistor chaînes ancrées au point le plus profond et devant les sorties, profils du bateau avec la profondeur Secchi, et un bûcheron dans chaque entrée (:ref:`la température d'un lac <survey-lake-temperature>`)."
+
+# machine translation: argos 18fad66af64a
+msgid "*Riverbed sediment*: grab samples of the bed, sediment traps, turbidity loggers with water samples in the inflows and outlets, and the depths to be sounded again in a second survey (:ref:`the sediment of a lake <survey-lake-sediment>`)."
+msgstr "*Riverbed sediment*: prélever des échantillons du lit, des pièges à sédiments, des enregistreurs de turbidité avec des échantillons d'eau dans les entrées et les sorties, et les profondeurs à sonder à nouveau dans une deuxième enquête (:ref:`les sédiments d'un lac <survey-lake-sediment>`)."
+
+# machine translation: argos c4ae306c3eba
+msgid "A drone or kayaks measure the velocity at the water surface only. In a river the velocity below the surface follows from it, but in a lake the wind and the layers drive the surface water in another direction than the water below. Plan them only together with the boat, which then measures profiles where they film."
+msgstr "Un drone ou un kayak mesure la vitesse à la surface libre seulement. Dans une rivière, la vitesse au-dessous de la surface en découle, mais dans un lac, le vent et les couches conduisent l'eau de surface dans une autre direction que l'eau au-dessous. Ne les planifiez qu'avec le bateau, qui mesure ensuite les profils où ils filment."
+
+# machine translation: argos ea01a2cf6b8e
+msgid "Run the survey"
+msgstr "Effectuer l'enquête"
+
+# machine translation: argos b39808dc1932
+msgid "Go out on a calm day: wind turns the water of a lake within hours, and waves disturb the ADCP. Agree on the day with the operator of the dam, and record the level of the lake and the discharges of the inflows and outlets at the time of the survey."
+msgstr "Sortir un jour calme : le vent tourne l'eau d'un lac en quelques heures, et les vagues perturbent l'ADCP. D'accord le jour avec l'exploitant du barrage et d'enregistrer le niveau du lac et les débits des entrées et sorties au moment du relevé."
+
+# machine translation: argos dc88afbf4bd3
+msgid "Keep away from intakes, spillways and bottom outlets. They draw water even when the surface looks calm, and a boat that drifts into the current in front of them cannot escape it. Wear life jackets, and do not go out alone."
+msgstr "Tenir à l'écart des prises, des déversoirs et des sorties de fond. Ils tirent de l'eau même lorsque la surface semble calme, et un bateau qui dérive dans le courant devant eux ne peut pas l'échapper. Portez des gilets de sauvetage, et ne sortez pas seul."
+
+# machine translation: argos 4cf8bef76afd
+msgid "Enter the measurements"
+msgstr "Saisissez les mesures"
+
+# machine translation: argos 0f2fa25cc968
+msgid "Select the files on the page *Calibration and validation* of the case settings (:ref:`calibration-ground-truth`). Enter the velocity of every ADCP station at 0.6 of the depth above the bed, as a table or a point layer with the quantity in a column. Reading the files of an ADCP directly is not yet available. The readings of the thermistor chains belong to the page *Hydraulic simulation*, frame *Water temperature*, with the height of every sensor above the bed (:ref:`layers in a lake <hydraulics-layers>`). Where the survey measured temperatures only, skip this step: the calibration and the validation of the flow then have nothing to compare with."
+msgstr "Sélectionnez les fichiers de la page *Calibration and validation* des paramètres cas (:ref:`calibration-ground-truth`). Saisissez la vitesse de chaque station ADCP à 0,6 de la profondeur au-dessus du lit, comme une table ou un couche de points avec la quantité dans une colonne. La lecture des fichiers d'un PCAD directement n'est pas encore disponible. Les lectures des chaînes de thermistor appartiennent à la page *Hydraulic simulation*, frame *Water temperature*, avec la hauteur de chaque capteur au-dessus du lit (:ref:`couches dans un lac <hydraulics-layers>`). Lorsque le relevé mesurait seulement les températures, sautez cette étape : le calage et la validation du débit n'ont alors rien à comparer."
+
+# machine translation: argos 356a8ba64002
+msgid "Steady flow through the lake"
+msgstr "Courroie à travers le lac"
+
+# machine translation: argos 50a3f96efe43
+msgid "With measurements, the 2D model of the lake becomes defensible for water levels, for the paths of the through-flow and for the time the water stays in the lake. It is also the start of every simulation in 3D."
+msgstr "Avec les mesures, le modèle 2D du lac devient défendable pour niveaux d'eau, pour les chemins de passage et pour le temps que l'eau reste dans le lac. C'est aussi le début de chaque simulation en 3D."
+
+# machine translation: argos 564e65fec439
+msgid "Set the flow to simulate"
+msgstr "Régler le débit pour simuler"
+
+# machine translation: argos e91ae7853832
+msgid "Enter the level and the discharges at the time of the survey, or the design values of a planned reservoir. The model is compared with the measurements, so it has to compute the flow in which they were taken."
+msgstr "Inscrivez le niveau et les débits au moment du relevé ou les valeurs de conception d'un réservoir prévu. Le modèle est comparé aux mesures, il doit donc calculer le débit dans lequel elles ont été prises."
+
+# machine translation: argos 6ec61978f566
+msgid "Build the model for the surveyed flow"
+msgstr "Construire le modèle pour le débit étudié"
+
+# machine translation: argos a31da5706f0c
+msgid "Build the model again, so that its input files have the values of the survey and the measurements become calibration points."
+msgstr "Construisez à nouveau le modèle, de sorte que ses fichiers d'entrée aient les valeurs de l'enquête et que les mesures deviennent des points calage."
+
+# machine translation: argos cc70cb803f4a
+msgid "Simulate the lake"
+msgstr "Simuler le lac"
+
+# machine translation: argos bd3d8670fb01
+msgid "Submit *Steady 2D* and check in the log that inflow and outflow agree and that a longer run would change little."
+msgstr "Soumettez *Steady 2D* et vérifiez dans le journal que l'entrée et la sortie d'eau sont d'accord et qu'une durée plus longue changerait peu."
+
+# machine translation: argos f189ffdd20b3
+msgid "Study the mesh convergence"
+msgstr "Etude de convergence en maillage"
+
+# machine translation: argos 2d9099495a1f
+msgid "Run the study as in workflow I (:ref:`mesh-study-run`). Velocities of a few millimeters per second change between any two runs, so the relative change at points in slow water says little. Judge the study by the points near the inflows and in front of the outlets, where the water flows."
+msgstr "Exécutez l'étude comme dans le workflow I (:ref:`mesh-study-run`). Les vitesses de quelques millimètres par seconde changent entre deux parcours, de sorte que le changement relatif aux points dans l'eau lente en dit peu. Juger l'étude par les points proches des entrées et devant les sorties, où l'eau coule."
+
+# machine translation: argos be3f3480b465
+msgid "Calibrate the model"
+msgstr "Étalonner le modèle"
+
+# machine translation: argos 7a689833a522
+msgid "This step is optional. The calibration (:ref:`calibration-run`) can determine the roughness only where the water flows fast enough for the roughness to matter, near the inflows and in front of the outlets. Elsewhere, the ADCP measures what the wind and the layers do, which a steady 2D model does not compute. A roughness that the measurements cannot determine is a common result in a lake: report it as such, and keep the estimate."
+msgstr "Cette étape est facultative. Le calage (:ref:`calibration-run`) ne peut déterminer la rugosité que là où l'eau coule assez vite pour que la rugosité ait de la matière, près des entrées et devant les sorties. Ailleurs, l'ADCP mesure ce que font le vent et les couches, qu'un modèle 2D stable ne calcule pas. Une rugosité que les mesures ne peuvent pas déterminer est un résultat commun dans un lac : le signaler comme tel, et conserver l'estimation."
+
+# machine translation: argos 590fd90fc307
+msgid "Validate the model"
+msgstr "Valider le modèle"
+
+# machine translation: argos e2522b4d3ec5
+msgid "Compare the calibrated model with measurements from another situation, for example another level of the reservoir or another season (:ref:`validation <validation-setup>`). Without a second survey, the model is calibrated but not validated."
+msgstr "Comparer le modèle étalonné avec des mesures provenant d'une autre situation, par exemple un autre niveau du réservoir ou une autre saison (:ref:`validation <validation-setup>`). Sans une deuxième enquête, le modèle est étalonné mais non validé."
+
+# machine translation: argos 3ab7f9626796
+msgid "Floods through the reservoir"
+msgstr "Inondations dans le réservoir"
+
+# machine translation: argos 6d63e43225b4
+msgid "A lake stores much of a flood and releases it later. The unsteady run shows how fast the level rises and how much water the spillway passes. It starts from the steady result (:ref:`hydraulics-hotstarts`)."
+msgstr "Un lac stocke une grande partie d'une inondation et la libère plus tard. La course instable montre à quelle vitesse le niveau monte et combien d'eau passe le déversoir. Il commence par le résultat stable (:ref:`hydraulics-hotstarts`)."
+
+# machine translation: argos f3af3c1cfb2a
+msgid "Enter the hydrograph"
+msgstr "Saisissez l'hydrographe"
+
+# machine translation: argos 793b3b8370ee
+msgid "Select a table with the time and the discharge of every inflow line as *Inflow* on the page *Liquid boundaries*. A column ``Q`` and the name of an outlet, such as ``Q turbine``, gives the operation of that outlet over time; an outlet without one keeps its constant discharge (:ref:`outlets of a dam <case-discharge-outlets>`). Build the model again."
+msgstr "Sélectionnez une table avec l'heure et le débit de chaque ligne d'entrée comme *Inflow* sur la page *Liquid boundaries*. Une colonne ``Q`` et le nom d'une prise, comme ``Q turbine``, donne le fonctionnement de cette prise au fil du temps ; une prise sans elle garde sa constante débit (:ref:`sorties d'un barrage <case-discharge-outlets>`). Construisez encore le modèle."
+
+# machine translation: argos 32a9fccde39a
+msgid "Run the unsteady simulation"
+msgstr "Exécuter la simulation en régime transitoire"
+
+# machine translation: argos 14634852cff1
+msgid "Submit the box *Unsteady 2D*. Let the run continue after the peak until the level falls again. Compare the highest level with the crest of the dam and with the level at which the operator opens the gates."
+msgstr "Soumettre la case *Unsteady 2D*. Laissez la course continuer après le pic jusqu'à ce que le niveau tombe à nouveau. Comparez le niveau le plus élevé avec la crête du barrage et avec le niveau auquel l'opérateur ouvre les portes."
+
+# machine translation: argos 6dd1f5f8a8f5
+msgid "Layers of different temperature"
+msgstr "Couches de température différente"
+
+# machine translation: argos d31fcd3a1eba
+msgid "In summer, the sun warms the upper meters of a lake, and the warm water stays above the cold water. The layers decide where an inflow goes, what an outlet releases and how long the water at the bed stays without contact to the air. TELEMAC-3D computes them (:ref:`layers in a lake <hydraulics-layers>`, :ref:`layers in TELEMAC-3D <engines-telemac-layers>`)."
+msgstr "En été, le soleil réchauffe les mètres supérieurs d'un lac, et l'eau chaude reste au-dessus de l'eau froide. Le couches décide où va un afflux, quelle sortie libère et combien de temps l'eau au lit reste sans contact avec l'air. TELEMAC-3D les calcule (:ref:`couches dans un lac <hydraulics-layers>`, :ref:`couches dans TELEMAC-3D <engines-telemac-layers>`)."
+
+# machine translation: argos 6d73ad5ceea0
+msgid "Enter weather, inflow temperatures and the start profile"
+msgstr "Entrez la météo, les températures d'entrée et le profil de départ"
+
+# machine translation: argos 76b249ef4277
+msgid "Tick *Simulate layers of different temperature in 3D* on the page *Hydraulic simulation*. Four inputs decide the result:"
+msgstr "Cochez *Simulate layers of different temperature in 3D* sur la page *Hydraulic simulation*. Quatre facteurs déterminent le résultat :"
+
+# machine translation: argos 27cf9a9e6431
+msgid "**The weather**, with the wind speed and the wind direction, because the wind drives the currents of a lake and mixes its upper layer."
+msgstr "**Le temps**, avec la vitesse du vent et la direction du vent, parce que le vent conduit les courants d'un lac et mélange sa couche supérieur."
+
+# machine translation: argos 3dfb2589bc0f
+msgid "**The temperatures of the inflows** over time, one column for every inflow line."
+msgstr "**Les températures des entrées** au fil du temps, une colonne pour chaque ligne d'entrée."
+
+# machine translation: argos 0d6fbe899eb9
+msgid "**The profile at the start**, from a thermistor chain or a profile from the boat. Without it, the water starts with one temperature, and the layers of a season do not form within a run of a few days."
+msgstr "**Le profil au début**, d'une chaîne de thermistors ou d'un profil du bateau. Sans elle, l'eau commence par une température, et le couches d'une saison ne se forme pas en quelques jours."
+
+# machine translation: argos 1f424a69847c
+msgid "**The light in the water**, 1.7 divided by the Secchi depth."
+msgstr "**La lumière dans l'eau**, 1,7 divisée par la profondeur de Secchi."
+
+# machine translation: argos 27a8eb2128c8
+msgid "An outlet that draws its water from a certain height needs the height of its opening in the layer of the liquid boundaries."
+msgstr "Une sortie qui tire son eau d'une certaine hauteur nécessite la hauteur de son ouverture dans la couche des frontières liquides."
+
+# machine translation: argos e84693865a7d
+msgid "Run the layers in 3D"
+msgstr "Exécuter le couches en 3D"
+
+# machine translation: argos b613f0602a29
+msgid "Click *Submit* in the box *Unsteady 3D*. The evaluation in ``postprocessing/temperature-layers/`` shows the temperature over the height at the deepest place and of the water at every outlet, and compares the run with the thermistor chains of the case. Two checks before the result is used:"
+msgstr "Cliquez sur *Submit* dans la boîte *Unsteady 3D*. L'évaluation à ``postprocessing/temperature-layers/`` montre la température au-dessus de la hauteur à l'endroit le plus profond et de l'eau à chaque sortie, et compare la course avec les chaînes de thermistor du cas. Deux vérifications avant l'utilisation du résultat :"
+
+# machine translation: argos f5892c20a6b2
+msgid "**The heat budget** in the log: the heat that came through the surface has to match the warming of the lake."
+msgstr "**Le bilan thermique** dans le bûcher : la chaleur qui a traversé la surface doit correspondre au réchauffement du lac."
+
+# machine translation: argos 21dd1c424288
+msgid "**The planes.** Repeat the run with more planes (*Number of planes over the depth*). Where the boundary between the layers moves by less than the distance between two planes, the planes are sufficient."
+msgstr "**Les avions.** Répétez la course avec plus d'avions (*Number of planes over the depth*). Lorsque le frontière entre le couches se déplace de moins que la distance entre deux avions, les avions sont suffisants."
+
+# machine translation: argos 484518128c77
+msgid "The calibration of the layers with the thermistor chains is not yet available. The comparison in ``scores.csv`` shows how far the model is from the chains."
+msgstr "Le calage des couches avec les chaînes de thermistor n'est pas encore disponible. La comparaison dans ``scores.csv`` montre à quel point le modèle est loin des chaînes."
+
+# machine translation: argos e550eccf2fa7
+msgid "Turbid inflows and fine sediment"
+msgstr "Entrées turques et sédiments fins"
+
+# machine translation: argos 05f9ee3397fa
+msgid "A flood brings fine sediment into the lake. Where the lake becomes deep enough, the turbid water dives below the clear water and flows along the bed toward the dam as a turbidity current. There it settles or leaves through an outlet. The simulation is part of that of the layers, so this goal needs the data of the layers as well (:ref:`turbid water in a lake <hydraulics-turbid-water>`, :ref:`turbid water in TELEMAC-3D <engines-telemac-turbid-water>`)."
+msgstr "Une inondation amène sédiments fins dans le lac. Là où le lac devient assez profond, l'eau turbide plonge sous l'eau claire et s'écoule le long du lit vers le barrage comme courant de turbidité. Là, il s'installe ou part à travers une sortie. La simulation fait partie de celle des couches, donc cet objectif a aussi besoin des données des couches (:ref:`eau trouble dans un lac <hydraulics-turbid-water>`, :ref:`eau trouble dans TELEMAC-3D <engines-telemac-turbid-water>`)."
+
+# machine translation: argos 7231531fe246
+msgid "Enter the fine sediment of the inflows"
+msgstr "Entrez les sédiments fins des entrées"
+
+# machine translation: argos aa4846c4a645
+msgid "Switch on the sediment transport on the page *Morphodynamic simulation*, with one cohesive class for the fine sediment, its settling velocity and the bed shear stress below which it settles. Add the concentration of every inflow to the inflow table, in a column such as ``SSC [kg/m3]``. The turbidity loggers, the water samples and the sediment traps of the survey provide these values: the relation between turbidity and concentration differs from river to river, so convert the readings of a turbidity logger with water samples taken at the same place."
+msgstr "Tournez sur le transport des sédiments sur la page *Morphodynamic simulation*, avec une classe cohésive pour les sédiments fins, sa vitesse de sédimentation et la contrainte de cisaillement au fond en dessous duquel il s'installe. Ajouter la concentration de chaque entrée dans la table d'entrée, dans une colonne comme ``SSC [kg/m3]``. Les enregistreurs de turbidité, les échantillons d'eau et les pièges à sédiments du relevé fournissent ces valeurs : la relation entre la turbidité et la concentration diffère d'une rivière à l'autre, convertissant ainsi les lectures d'un enregistreur de turbidité avec des échantillons d'eau prélevés au même endroit."
+
+# machine translation: argos 740fc4bdb843
+msgid "Run the turbid inflow in 3D"
+msgstr "Exécutez l'écoulement turbide en 3D"
+
+# machine translation: argos 77888dd9b043
+msgid "Submit the box *Unsteady 3D*. The evaluation in ``postprocessing/turbid-water/`` shows the concentration at every inflow and outlet, the depth at which the turbid water dives below the clear water, and how much of the sediment settles in the lake and how much leaves through each outlet. Compare the mass that settles per square meter with that of the sediment traps. A second bathymetry shows the change of the bed only where it exceeds the uncertainty of two soundings, which in a deep lake takes years of sedimentation."
+msgstr "Soumettre la case *Unsteady 3D*. L'évaluation à ``postprocessing/turbid-water/`` montre la concentration à chaque entrée et sortie, la profondeur à laquelle l'eau turbide plonge sous l'eau claire, et la quantité de sédiments se dépose dans le lac et la quantité de feuilles dans chaque sortie. Comparer la masse qui s'installe par mètre carré avec celle des pièges à sédiments. Une seconde bathymétrie montre le changement du lit seulement là où il dépasse l'incertitude de deux sondages, qui dans un lac profond prend des années de sédimentation."
+
+# machine translation: argos 460fae0d6535
+msgid "The flow at an intake or a spillway with OpenFOAM"
+msgstr "Le débit à une prise ou un déversoir avec OpenFOAM"
+
+# machine translation: argos f48862849bc7
+msgid "OpenFOAM resolves the surroundings of a structure in three dimensions, as a part of the TELEMAC model: the vortex in front of an intake, the water that falls over a spillway, or the jet of a bottom outlet. The steps are those of workflow II (:ref:`workflow-structures-structure-flow`)."
+msgstr "OpenFOAM résout l'environnement d'une structure en trois dimensions, dans le cadre du modèle TELEMAC : le vortex devant une prise d'eau, l'eau qui tombe sur un déversoir ou le jet d'une sortie inférieure. Les étapes sont celles du workflow II (:ref:`workflow-structures-structure-flow`)."
+
+# machine translation: argos b4eb022fbedd
+msgid "Choose the OpenFOAM model"
+msgstr "Choisissez le modèle OpenFOAM"
+
+# machine translation: argos e2e5a6cfa163
+msgid "Tick *Simulate with OpenFOAM* at the top of the page *OpenFOAM*, and draw a polygon around the structure as *Outline of the OpenFOAM model*. The model gets its inflows, its outflows and their water levels from the TELEMAC result where the water crosses the polygon (:ref:`a part of the reach <preprocessing-openfoam-part>`). An outlet with a given discharge becomes an outflow with the water level of TELEMAC in the OpenFOAM model, so check that its discharge agrees after the run. Leave at least ten water depths of the lake inside the polygon."
+msgstr "Cochez *Simulate with OpenFOAM* en haut de la page *OpenFOAM*, et dessinez un polygone autour de la structure comme *Outline of the OpenFOAM model*. Le modèle reçoit ses entrées, ses sorties et leur niveaux d'eau du résultat TELEMAC où l'eau traverse le polygone (:ref:`une partie du tronçon <preprocessing-openfoam-part>`). Une prise avec un débit donné devient une sortie avec le niveau d'eau de TELEMAC dans le modèle OpenFOAM, donc vérifiez que son débit accepte après la course. Laissez au moins dix hauteurs d'eau du lac dans le polygone."
+
+# machine translation: argos db5e75739fcc
+msgid "Build and run the OpenFOAM model"
+msgstr "Construire et exécuter le modèle OpenFOAM"
+
+# machine translation: argos 7c1d9c853fe1
+msgid "Click *Build* and then *Submit* in the box *Free surface (VOF)* (:ref:`help-hydraulics-openfoam`). Compare the discharge of every outlet with that of TELEMAC."
+msgstr "Cliquez sur *Build*, puis sur *Submit* dans la boîte *Free surface (VOF)* (:ref:`help-hydraulics-openfoam`). Comparez le débit de chaque prise avec celui de TELEMAC."
+
+# machine translation: argos c41e7b3aff72
+msgid "Select *OpenFOAM* on the sub-tab *Mesh convergence* (:ref:`mesh-study-run`). The finest mesh dominates the computing time."
+msgstr "Sélectionnez *OpenFOAM* sur le sous-tab *Mesh convergence* (:ref:`mesh-study-run`). Le meilleur maillage domine le temps de calcul."
+
+msgid "References"
+msgstr "Références"

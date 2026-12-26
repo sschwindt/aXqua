@@ -231,6 +231,11 @@ TR-55 adds that only the cover up to a height of about 3 cm obstructs sheet flow
 * ``land-cover-roughness.csv``, the roughness table: per class its cover, Manning's :math:`n` in the column ``roughness``, a range for the calibration from half to twice that value (an assumption of aXqua, because TR-55 gives no range) in ``roughness_min`` and ``roughness_max``, whether water infiltrates there, and its share of the catchment;
 * ``land-cover-sealed.gpkg``, the classes where no water infiltrates, as ``hydrology.sealed_surfaces``.
 
+.. figure:: ../img/gui-hydrology-land-cover.png
+   :alt: The tab Land cover of the data wizard with the classes of a downloaded land cover
+
+   The tab *Land cover* of the data wizard. (1) One cover for a whole field. (2) The download for a catchment. (3) The classes of the land cover with their share, cover and Manning's :math:`n`, whether water infiltrates there, and whether the calibration varies them. (4) The button that writes changed values into the table.
+
 The answer points the case at them and sets ``friction.roughness_law: 4`` (Manning). A road of OpenStreetMap is a line, which aXqua widens by its ``width`` or else by a width per road class (25 m for a motorway, 6 m for a residential street, 3 m for a track; assumptions of aXqua); it is paved unless its ``surface`` says otherwise, and a track is unpaved unless it is of ``tracktype=grade1``. Where two classes overlap, the first of this table takes the ground:
 
 .. list-table::
@@ -451,6 +456,12 @@ The station files of the DWD Climate Data Center are read as they are downloaded
 The hyetograph file of TELEMAC itself, whose first line begins with ``#HYETOGRAPH``, is read as TELEMAC reads it: the two lines of its header are skipped, each further line gives a time in seconds and the rain depth in mm of the interval that ends at that time, and the first line marks where the series begins. The example case uses such a file.
 
 A value of -999, the code of the DWD for a missing measurement, or an empty cell is no measurement. In the rain it stays an interval of its own, simulated as dry, and the checkup names the gaps; in the weather series it is interpolated between the readings around it. A value of the DWD covers its own hour, 10 minutes or day, so an hour or a day that a file does not have at all is a gap as well, rather than being covered by the next value. A units row under the header and a sum at the end are left out. A row inside the data whose time cannot be read stops the import with that value, because its rain could not be placed in time.
+
+.. figure:: ../img/gui-hydrology-soil.png
+   :alt: The tab Soil of the data wizard with the four ways to describe the soil
+   :width: 80%
+
+   The tab *Soil* of the data wizard. (1) The tabs, one per kind of data. (2) A soil map of your own with its table. (3) One texture class for the whole catchment, sufficient for a first model. (4) The textures of the global map SoilGrids. (5) The surfaces where no water infiltrates.
 
 **Soil parameters.** The soil table has one row per zone, with the columns ``zone_id``, ``texture``, ``ks_mm_h``, ``suction_m``, ``theta_s`` and ``theta_i``; a value that a row leaves empty comes from its texture class. With sediment transport, further columns say what each zone can lose to erosion (:ref:`soil zones <hydrology-soil-sediment>`), and for a calibration, ``ks_min``, ``ks_max``, ``theta_i_min``, ``theta_i_max`` and ``calibration`` give the ranges (:ref:`calibration on the measured runoff <hydrology-calibration>`). Where no measurements exist, Rawls et al. (1983) give mean Green-Ampt parameters for the eleven USDA texture classes:
 
@@ -792,6 +803,12 @@ Enter the measurements on the tab *Measured runoff* of the *Data wizard...* (sub
 * ``volume`` replaces ``values`` where only the runoff volume of the event is known (m³), for example from a tank. As soon as one entry is a volume, aXqua compares all of them as volumes.
 * ``line`` is the whole outflow line. Lines with the same name in the layer are numbered in the order of the layer: *ditch (1)* and *ditch (2)*. Runoff that leaves over a long field edge can rarely be gauged as a whole. Draw the part that drains into your ditch or gutter as an outflow line of its own, and build the case again.
 
+.. figure:: ../img/gui-hydrology-runoff.png
+   :alt: The tab Measured runoff of the data wizard with the hydrograph of an outflow line
+   :width: 80%
+
+   The tab *Measured runoff* of the data wizard. (1) The outflow line at which the runoff was measured. (2) The button that takes the entries for this line. They are written into the case file on the last tab.
+
 A hydrograph is compared at about 24 times that are spread evenly over the event. Readings of one hydrograph are not independent of each other: a model that is a little late is late at every reading. HydroBayesCal treats them as independent, so more readings would make the result look more certain than it is (Schoups and Vrugt 2010). The error of a reading is the given share of its value, and at least 2 % of the measured peak.
 
 **What is calibrated.** For each soil zone, the calibration varies a factor on :math:`K_s`, on a logarithmic scale because :math:`K_s` is log-normally distributed in a soil. The optional columns ``ks_min`` and ``ks_max`` (mm/h) of the soil table give its range, ideally from the infiltration tests of the survey. If the table has no such column, every zone that covers at least 10 % of the catchment gets a range from a quarter to four times its :math:`K_s`, which is an assumption of aXqua. The initial water content is not calibrated unless you give its range in ``theta_i_min`` and ``theta_i_max``: a wetter soil and a lower :math:`K_s` have nearly the same effect on the runoff, so one storm cannot tell them apart, and the water content is the easier one to measure. ``calibration: no`` in the soil table leaves a zone out. The land cover table has the same column, and its ``roughness_min`` and ``roughness_max`` are the range of Manning's :math:`n` (:ref:`land cover <hydrology-land-cover>`).
@@ -843,6 +860,12 @@ Every hydrology run of a case with a measured runoff is compared with it, before
 * the sediment yield of both, if it was measured.
 
 In the test catchment, the calibrated values were validated with a shorter and stronger storm on a wetter soil. The simulated volume was 3 % too large and the peak 2 % too small, with an efficiency of 0.997. Real measurements agree much less closely, because the test uses simulated measurements and knows the rain exactly.
+
+.. figure:: ../img/example-runoff-comparison.png
+   :alt: Measured and simulated hydrograph of a storm at one outflow line
+   :width: 80%
+
+   The figure ``runoff-comparison.png`` of this test: the second storm on the made-up catchment, simulated with the calibrated values (line) and measured (points with their error).
 
 **Limits.** The hydrology mode simulates surface runoff with infiltration. It does not simulate flow below the surface: water that infiltrates is gone from the model and does not return as interflow or groundwater discharge. A catchment whose streams have a base flow therefore receives that base flow through an inflow line. Soil water does not evaporate (:ref:`hydrology-concept`), the rain is uniform in space, and snow is not represented. Gridded radar rain is planned for a later version.
 

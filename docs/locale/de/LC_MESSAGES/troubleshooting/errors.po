@@ -403,6 +403,30 @@ msgstr "aXqua weiß nicht, wo TELEMAC installiert ist, oder das angegebene Umgeb
 msgid "The outflow boundary is set to a constant water surface elevation, but no elevation is given. Enter ``boundaries.prescribed_elevation``, or select another outflow condition (:ref:`case-boundaries`)."
 msgstr "Der Ausflussrand ist auf eine konstante Wasserspiegellage eingestellt, jedoch ist keine Höhe angegeben. Geben Sie ``boundaries.prescribed_elevation`` ein oder wählen Sie eine andere Ausflussbedingung (:ref:`case-boundaries`)."
 
+# machine translation: argos 3b2e898cfdaf
+msgid "Every outflow line takes a given discharge, so that no line holds the water level. The simulation then requires the level at its start. Enter it under ``initialization.water_level`` (:ref:`case-initialization`)."
+msgstr "Jede Ausfluss-Linie nimmt einen gegebenen Abfluss, so dass keine Linie den Wasserstand hält. Die Simulation erfordert dann das Niveau zu Beginn. Geben Sie es unter ``initialization.water_level`` (:ref:`case-initialization`) ein."
+
+# machine translation: argos 5a0299d3f50b
+msgid "The outflow line of a turbine, a gate or a pump lies on ground that is dry at the start of the simulation. Draw the line across the deep water in front of the structure, or correct ``initialization.water_level`` (:ref:`outlets of a dam <case-discharge-outlets>`)."
+msgstr "Die Ausfluss-Linie einer Turbine, eines Tors oder einer Pumpe liegt am Boden, der zu Beginn der Simulation trocken ist. Zeichnen Sie die Linie über das tiefe Wasser vor der Struktur, oder korrigieren Sie ``initialization.water_level`` (:ref:`Auslässe der Mutter <case-discharge-outlets>`)."
+
+# machine translation: argos 4a28e41e8be1
+msgid "``no discharge for ...`` (an outflow line with the outlet ``discharge``)"
+msgstr "``no discharge for ...`` (Ausfluss Linie mit dem Auslass ``discharge``)"
+
+# machine translation: argos 16eb14f9e66d
+msgid "The line is marked as an outlet with a given discharge, but the column ``Target flow`` is empty there, while another line holds the water level. Enter the discharge of the outlet (:ref:`outlets of a dam <case-discharge-outlets>`)."
+msgstr "Die Linie ist als Auslass mit einem gegebenen Abfluss gekennzeichnet, aber die Spalte ``Target flow`` ist dort leer, während eine andere Zeile den Wasserstand hält. Geben Sie den Abfluss des Auslasses ein (:ref:`Auslässe der Mutter <case-discharge-outlets>`)."
+
+# machine translation: argos eac98ad31d8e
+msgid "Two outlets lie so close to each other that the mesh cannot tell them apart. Each line requires at least two nodes of the outline, and two more separate it from the next one. Make the mesh finer at the dam, lengthen the line, or draw the two outlets as one line with their total discharge."
+msgstr "Zwei Auslässe liegen so nahe beieinander, dass das Rechennetz sie nicht auseinandernehmen kann. Jede Zeile benötigt mindestens zwei Knoten der Umrisse und zwei weitere trennen sie von der nächsten. Machen Sie das Rechennetz am Damm fein, verlängern Sie die Linie oder ziehen Sie die beiden Auslässe als eine Linie mit ihrem gesamten Abfluss."
+
+# machine translation: argos af667bac1868
+msgid "Outflow lines that take a given discharge (:ref:`outlets of a dam <case-discharge-outlets>`) work in TELEMAC only. Compute a part of the model with OpenFOAM, whose boundaries come from the TELEMAC result (:ref:`a part of the reach <preprocessing-openfoam-part>`), or prescribe the water level at the outflow."
+msgstr "Ausfluss Linien, die eine gegebene Abfluss (:ref:`Auslässe der Mutter <case-discharge-outlets>`) Arbeit nur in TELEMAC. Berechnen Sie einen Teil des Modells mit OpenFOAM, dessen Ränder aus dem TELEMAC-Ergebnis (:ref:`ein Teil des Flussabschnitts <preprocessing-openfoam-part>`) kommen oder verschreiben Sie den Wasserstand am Ausfluss."
+
 # machine translation: argos 02325dffe9be
 msgid "The pre-wetted start fills the channel zones with water and therefore requires a mesh zone layer with a zone whose name contains ``channel`` (:ref:`case-initialization`)."
 msgstr "Der vorbenetzte Start füllt die Gerinne-Zonen mit Wasser und erfordert daher eine Rechennetz-Zone Layer mit einer Zone, deren Name ``channel`` (:ref:`case-initialization`) enthält."
@@ -419,13 +443,9 @@ msgstr "``BAMG failed`` oder ``Fatal error in the meshgenerator``"
 msgid "The mesh generator could not create the mesh, also after repeating the attempt with adapted settings. The edge lengths of neighboring mesh zones differ too strongly. Increase the smallest edge length or enlarge the refinement zone, so that the triangle size can change gradually."
 msgstr "Der Rechennetz-Generator konnte das Rechennetz auch nach Wiederholung des Versuchs mit angepassten Einstellungen nicht erstellen. Die Kantenlängen benachbarter Rechennetzzonen unterscheiden sich zu stark. Erhöhen Sie die kleinste Kantenlänge oder vergrößern Sie die Veredelungszone, so dass sich die Dreiecksgröße allmählich ändern kann."
 
-# machine translation: argos d062d117f2b6
-msgid "TELEMAC stops at the first time step with a message of the subroutine ``DEBIMP``"
-msgstr "TELEMAC stoppt beim ersten Zeitschritt mit einer Nachricht des Unterprogramms ``DEBIMP``"
-
-# machine translation: argos ee8c47df2a9e
-msgid "The inflow cross section is dry, so that TELEMAC cannot distribute the discharge over it. Verify that the inflow line lies in the channel and that the water depth of the filled stretch at the inflow (``initialization.dry_start_depth``) covers the bed along the entire line."
-msgstr "Das Zufluss Querprofil ist trocken, so dass TELEMAC den Abfluss nicht darüber verteilen kann. Stellen Sie sicher, dass die Zuflusslinie in der Gerinne liegt und dass die Wassertiefe der gefüllten Strecke am Zufluss (``initialization.dry_start_depth``) das Bett entlang der gesamten Linie bedeckt."
+# machine translation: argos 996c0743b43a
+msgid "The inflow cross section is dry, so that TELEMAC cannot distribute the discharge over it (message of the subroutine ``DEBIMP`` in its listing). If the run stopped at its start, verify that the inflow line lies in the channel and that the water depth of the filled stretch at the inflow (``initialization.dry_start_depth``) covers the bed along the entire line. If it stopped later, the water ran off faster than the water level at the line could follow. This happens on a steep reach, where the flow at the inflow is almost supercritical and only a few cells describe the cross section. Use smaller cells at the inflow, verify that the roughness is high enough for a bed of this slope, move the inflow line to a reach with a gentler slope, or compute with finite volumes (``hydrodynamics.finite_volumes``). A longer filled stretch does not help."
+msgstr "Das Zufluss Querprofil ist trocken, so dass TELEMAC den Abfluss nicht über ihn verteilen kann (Nachricht des Unterprogramms ``DEBIMP`` in seiner Auflistung). Wenn der Lauf zu Beginn gestoppt ist, vergewissern Sie sich, dass die Zufluss-Linie in der Gerinne liegt und dass die Wassertiefe der gefüllten Strecke am Zufluss (``initialization.dry_start_depth``) das Bett entlang der gesamten Linie abdeckt. Wenn es später aufhörte, lief das Wasser schneller als der Wasserstand an der Linie folgen konnte. Dies geschieht auf einem steilen Flussabschnitt, wo der Fluss am Zufluss fast überkritisch ist und nur wenige Zellen das Querprofil beschreiben. Verwenden Sie kleinere Zellen am Zufluss, überprüfen Sie, dass die Rauheit hoch genug für ein Bett dieser Steigung ist, bewegen Sie die Zufluss-Linie zu einem Flussabschnitt mit einer sanfteren Steigung oder berechnen Sie mit endlichen Volumina (``hydrodynamics.finite_volumes``). Eine länger gefüllte Strecke hilft nicht."
 
 # machine translation: argos 04dc419df609
 msgid "The water depth or a velocity component left the range that the keyword ``LIMIT VALUES`` of the steering file allows, which is 1000 m/s for the velocity. Such a value is a numerical instability and not a flow. TELEMAC-2D itself ends such a run without an error code, so aXqua reads the stop from the listing and marks the job as ``FAILED``. The message states the quantity, its value, the coordinates of the mesh node, and the simulated time. Inspect the mesh, the bed elevation, and the initial water depth at these coordinates in QGIS. Common causes are a sink or an open boundary on cells that are almost dry, an initial water surface that is far from the steady one, and a time step that is too large (``hydrodynamics.desired_courant``). Internal exchange lines that are applied as source regions with a fixed rate (``boundaries.internal_sources: true``) can cause this stop at the first time step, because the discharge is then withdrawn from a narrow strip regardless of the water depth. Use the block ``gain_lose`` instead, which limits the withdrawal by the water depth (:ref:`preprocessing-telemac-choices`)."

@@ -41,6 +41,11 @@ This workflow leads to a three-dimensional model of the flow at a hydraulic stru
 
 **Planned structures.** Nothing can be measured at a structure that is not built yet. Tick *Nothing can be measured* in the window *Workflow*, and the survey, the calibration and the validation are no longer part of the workflow. This is not possible in a case whose settings name measurement files. The results then rest on the estimated roughness, so report them with the range that follows from its lowest and highest plausible value.
 
+.. figure:: ../img/gui-workflow-structures.png
+   :alt: The window Workflow for a river with a bridge, up to the choice of the OpenFOAM model
+
+   The window *Workflow* for a case with a bridge. (1) The steps with their states. (2) The explanation of the selected step. (3) The button that opens the place in aXqua where the step is done.
+
 From the map to the survey
 --------------------------
 
@@ -64,6 +69,11 @@ Draw the structures
 Draw every part of the structure as one feature with its type and its elevations: weirs and walls, piers, abutments and bridge decks (:ref:`bridges and culverts <case-bridges>`). Both programs read the same layer. The elevations decide the result more than any other input: an error of 5 cm in the crest of a weir changes the water level above it by 5 cm. Take them from construction drawings or from a survey with a total station, and convert them to the height system of the terrain model.
 
 A culvert that is drawn as a line exists only in TELEMAC. Draw it as two walls and a roof if OpenFOAM is to resolve it.
+
+.. figure:: ../img/gui-map-structures.png
+   :alt: Map of a bridge with its deck, pier and abutments, and the outline of the OpenFOAM model around it
+
+   A made-up bridge over the river of the example case ``example-isar``, drawn as four polygons of the layer ``structures``, on the water depth of the steady simulation. (1) The deck. (2) The pier. (3) One of the two abutments. (4) The outline of the OpenFOAM model (dashed), which *Around structures* draws later.
 
 .. _workflow-structures-roughness:
 
@@ -168,6 +178,11 @@ Tick *Simulate with OpenFOAM* at the top of the page *OpenFOAM* of the case sett
 * **The water surface** (page *OpenFOAM*). With *vof*, the water surface is a result. This is the choice for weirs, for water over a deck, and for every structure at which the water level drops. With *rigid-lid*, the water surface is that of TELEMAC and cannot move. Such a run takes minutes and is suited for testing the mesh and the boundaries.
 * **The cell size** (page *Mesh configuration*, frame *OpenFOAM lattice*). Divide every opening into at least eight cells across the flow and over its height (:ref:`bridges in OpenFOAM <preprocessing-openfoam-bridges>`). Half the cell size means approximately eight to sixteen times the computing time: four times the cells in plan, more layers, and a shorter time step.
 * **The extent** (page *OpenFOAM*). OpenFOAM does not have to compute the whole reach. Click *Around structures* beside *Outline of the OpenFOAM model*, or draw an outline around the structure yourself. The shorter model gets its inflows, its outflows and their water levels from the TELEMAC result (:ref:`how a part gets its boundaries <preprocessing-openfoam-part>`). The water enters with the same velocity over the whole depth, and a natural velocity profile needs tens of water depths to develop. Leave as much straight channel above the structure as the computing time permits, at least ten water depths, and end the model below the structure where the water surface is calm again.
+
+.. figure:: ../img/gui-case-editor-openfoam.png
+   :alt: The page OpenFOAM of the case settings after the outline was drawn around the bridge
+
+   The page *OpenFOAM* of the case settings for the bridge above. (1) The page. (2) The file with the outline of the model. (3) *Around structures* draws it. (4) What aXqua found: how far the outline reaches, the number of cells, and where the water of the steady 2D result enters and leaves the model.
 
 .. _workflow-structures-openfoam-run:
 

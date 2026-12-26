@@ -39,6 +39,10 @@ msgstr "Introduction au calage bayésien"
 msgid "A calibration by trial and error ends with one set of parameter values and no statement about how reliable these values are. Bayesian calibration answers a more useful question: which parameter values are probable, given the measurements and their errors?"
 msgstr "Un calage par essai et erreur se termine avec un ensemble de valeurs de paramètre et aucune déclaration sur la fiabilité de ces valeurs. Bayesian calage répond à une question plus utile : quelles valeurs de paramètre sont probables compte tenu des mesures et de leurs erreurs ?"
 
+# machine translation: argos e2f6ecac8af4
+msgid "This page describes the calibration of a river model. A catchment in the hydrology mode is calibrated in the same way, but on the runoff and the sediment that were measured at its outflow lines (:ref:`calibration on the measured runoff <hydrology-calibration>`), and validated with another storm."
+msgstr "Cette page décrit le calage d'un modèle de rivière. Un bassin versant en mode hydrologie est étalonné de la même façon, mais sur le ruissellement et les sédiments qui ont été mesurés à ses lignes de sortie (:ref:`Calage sur le ruissellement mesuré <hydrology-calibration>`), et validé avec une autre tempête."
+
 # machine translation: argos 5462a84f7b14
 msgid "The user states for each calibration parameter the range in which its true value is expected. This range is the **prior** distribution. Bayes' theorem combines the prior with the measurements. Parameter values with which the model reproduces the measurements become more probable, and all others become less probable. The result is the **posterior** distribution of each parameter. A narrow posterior indicates that the measurements determine the parameter well. A posterior that is as wide as the prior indicates that the measurements contain no information about this parameter."
 msgstr "L'utilisateur indique pour chaque paramètre de calage la plage dans laquelle sa valeur réelle est attendue. Cette gamme est la distribution **a priori**. Le théorème de Bayes combine la distribution a priori avec les mesures. Les valeurs de paramètres avec lesquelles le modèle reproduit les mesures deviennent plus probables, et toutes les autres deviennent moins probables. Le résultat est la distribution **a posteriori** de chaque paramètre. Une distribution étroite A Posteriori indique que les mesures déterminent bien le paramètre. Une distribution a posteriori aussi large que la distribution a priori indique que les mesures ne contiennent aucune information sur ce paramètre."
@@ -171,21 +175,21 @@ msgstr "L'amplitude de la vitesse comparée au modèle est calculée à partir d
 msgid "Velocity measurements with a SonTek FlowTracker2 are transferred into the ``hydraulics`` sheet with the script ``extract_flowtracker.py``, which aXqua places next to the workbook. Note that the velocity fluctuation is the standard deviation of the velocity samples. It is not the column ``VxErr`` of the instrument export, which is the standard error of the mean velocity."
 msgstr "Les mesures de vélocité avec un SonTek FlowTracker2 sont transférées dans la feuille ``hydraulics`` avec le script ``extract_flowtracker.py``, qui aXqua place à côté du cahier de travail. Notez que la fluctuation de vitesse est l'écart type des échantillons de vitesse. Ce n'est pas la colonne ``VxErr`` de l'exportation de l'instrument, qui est l'erreur standard de la vitesse moyenne."
 
-# machine translation: argos e57c37687171
-msgid "**The survey planner.** Calibration can only determine a parameter where a measurement responds to it. A roughness zone without a measurement point is therefore not calibrated (:ref:`calibration-setup`), and a turbulence parameter is constrained by measurements in shear zones, not in the uniform flow of the main channel. The survey planner answers two questions before the field work: where does the calibration need measurements, and how long does the survey take? It places the measurements in the flow field of the model, so it requires a built case and a steady simulation at the discharge that is expected on the survey day (:ref:`help-hydraulics`). Open it with *Survey planner...* on the tab *Calibration & validation*. Its window has eight tabs, which can be visited in any order:"
-msgstr "**Le planificateur d'enquête.** calage ne peut déterminer qu'un paramètre où une mesure y répond. Une zone de rugosité sans point de mesure n'est donc pas étalonnée (:ref:`calibration-setup`), et un paramètre de turbulence est limité par des mesures dans les zones de cisaillement, pas dans le débit uniforme du chenal principal. Le planificateur d'enquête répond à deux questions avant le travail sur le terrain : où le calage a-t-il besoin de mesures et combien de temps l'enquête prend-elle ? Il place les mesures dans le champ de débit du modèle, donc il nécessite un cas construit et une simulation en régime permanent au débit qui est attendu le jour de l'enquête (:ref:`help-hydraulics`). Ouvrez-le avec *Survey planner...* sur l'onglet *Calibration & validation*. Sa fenêtre a huit onglets, qui peuvent être visités dans n'importe quel ordre :"
+# machine translation: argos b9b19ff79340
+msgid "**The survey planner.** Calibration can only determine a parameter where a measurement responds to it. A roughness zone without a measurement point is therefore not calibrated (:ref:`calibration-setup`), and a turbulence parameter is constrained by measurements in shear zones, not in the uniform flow of the main channel. The survey planner answers two questions before the field work: where does the calibration need measurements, and how long does the survey take? It places the measurements in the flow field of the model, so it requires a built case and a steady simulation at the discharge that is expected on the survey day (:ref:`help-hydraulics`). Open it with *Survey planner...* on the tab *Calibration & validation*. Its window has ten tabs, which can be visited in any order:"
+msgstr "**Le planificateur d'enquête.** calage ne peut déterminer qu'un paramètre où une mesure y répond. Une zone de rugosité sans point de mesure n'est donc pas étalonnée (:ref:`calibration-setup`), et un paramètre de turbulence est limité par des mesures dans les zones de cisaillement, pas dans le débit uniforme du chenal principal. Le planificateur d'enquête répond à deux questions avant le travail sur le terrain : où le calage a-t-il besoin de mesures et combien de temps l'enquête prend-elle ? Il place les mesures dans le champ de débit du modèle, donc il nécessite un cas construit et une simulation en régime permanent au débit qui est attendu le jour de l'enquête (:ref:`help-hydraulics`). Ouvrez-le avec *Survey planner...* sur l'onglet *Calibration & validation*. Sa fenêtre a dix onglets, qui peuvent être visités dans n'importe quel ordre :"
 
 # machine translation: argos 048240838747
 msgid "Tab"
 msgstr "Tab"
 
-# machine translation: argos f72dacd19795
-msgid "The kinds of survey to plan, the calibration parameters with the rule that places their measurements, the number of measurements per parameter, and the result file to plan with (the steady run of the case unless another file is named)."
-msgstr "Les types d'arpentage à planifier, les paramètres de calage avec la règle qui place leurs mesures, le nombre de mesures par paramètre, et le fichier de résultat à planifier avec (l'exécution régulière du cas sauf si un autre fichier est nommé)."
+# machine translation: argos 74e243d57309
+msgid "The kinds of survey to plan, the calibration parameters with the rule that places their measurements, the number of measurements per parameter, and the result file to plan with (the steady run of the case, or the hydrology run of a case in the hydrology mode, unless another file is named)."
+msgstr "Les types d'arpentage à planifier, les paramètres de calage avec la règle qui place leurs mesures, le nombre de mesures par paramètre, et le fichier de résultat à planifier avec (la course régulière du cas, ou la course d'hydrologie d'un cas en mode hydrologie, sauf si un autre fichier est nommé)."
 
-# machine translation: argos 91719a347f18
-msgid "The points where the surveyors reach and leave the river. *Set points on the map* creates ``survey-plan.gpkg`` with the layer ``access_points``, adds the layer to the map, and starts editing it. Click on the map to set a point and select its role: ``access`` (start and end of a wading survey, put-in of the kayaks), ``leave`` (take-out of the kayaks), or ``takeoff`` (take-off point of the drone, if it is not the access point). *Save the points* ends the editing. *Draw areas on the map* and *Save the areas* do the same for the layer ``walkable_areas``, the polygons of dry ground that can be walked on, and *Draw bridges on the map* and *Save the bridges* for the layer ``crossings`` (see ground-based velocimetry below)."
-msgstr "Les points où les arpenteurs tronçon et quitter la rivière. *Set points on the map* crée ``survey-plan.gpkg`` avec la couche ``access_points``, ajoute la couche à la carte, et commence à l'éditer. Cliquez sur la carte pour définir un point et sélectionnez son rôle : ``access`` (début et fin d'une enquête de déroutement, mise en place des kayaks), ``leave`` (départ des kayaks), ou ``takeoff`` (départ du drone, si ce n'est pas le point d'accès). *Save the points* termine l'édition. *Draw areas on the map* et *Save the areas* faire la même chose pour la couche ``walkable_areas``, les polygones de terre sèche sur lesquels on peut marcher, et *Draw bridges on the map* et *Save the bridges* pour la couche ``crossings`` (voir la vélocimétrie au sol ci-dessous)."
+# machine translation: argos 897616372ea0
+msgid "The points where the surveyors reach and leave the river. *Set points on the map* creates ``survey-plan.gpkg`` with the layer ``access_points``, adds the layer to the map, and starts editing it. Click on the map to set a point and select its role: ``access`` (start and end of a wading survey, put-in of the kayaks, launch of the boat), ``leave`` (take-out of the kayaks), or ``takeoff`` (take-off point of the drone, if it is not the access point). *Save the points* ends the editing. *Draw areas on the map* and *Save the areas* do the same for the layer ``walkable_areas``, the polygons of dry ground that can be walked on, and *Draw bridges on the map* and *Save the bridges* for the layer ``crossings`` (see ground-based velocimetry below)."
+msgstr "Les points où les arpenteurs tronçon et quitter la rivière. *Set points on the map* crée ``survey-plan.gpkg`` avec la couche ``access_points``, ajoute la couche à la carte, et commence à l'éditer. Cliquez sur la carte pour définir un point et sélectionnez son rôle : ``access`` (début et fin d'un levé de déroutement, mise en place des kayaks, lancement du bateau), ``leave`` (départ des kayaks), ou ``takeoff`` (départ du drone, si ce n'est pas le point d'accès). *Save the points* termine l'édition. *Draw areas on the map* et *Save the areas* faire la même chose pour la couche ``walkable_areas``, les polygones de terre sèche sur lesquels on peut marcher, et *Draw bridges on the map* et *Save the bridges* pour la couche ``crossings`` (voir la vélocimétrie au sol ci-dessous)."
 
 # machine translation: argos ffd152c51457
 msgid "The assumptions of each kind of survey, with the defaults described below. Every value can be changed."
@@ -303,6 +307,14 @@ msgstr "Profondeurs mesurées"
 msgid "One depth in water shallower than 0.3 m (at 0.6 of the water depth above the riverbed), two depths from 0.3 m (0.2 and 0.8), and three depths from 0.5 m (0.2, 0.6 and 0.8). The map shows the three kinds of verticals with different symbols."
 msgstr "Une profondeur d'eau plus faible que 0,3 m (à 0,6 m de la hauteur d'eau au-dessus du lit de la rivière), deux profondeurs de 0,3 m (0,2 et 0,8) et trois profondeurs de 0,5 m (0,2, 0,6 et 0,8). La carte montre les trois types de verticales avec des symboles différents."
 
+# machine translation: argos b2168da5d9d4
+msgid "Velocity profiles"
+msgstr "Profils de vélocité"
+
+# machine translation: argos b768f6bd13e6
+msgid "If a drone or kayaks survey the water surface in the same plan, at least 5 verticals with two or more measured depths lie in the water that is surveyed there (:ref:`surface velocity <help-surface-velocity>`)."
+msgstr "Si un drone ou un kayak surveille la surface libre dans le même plan, au moins 5 verticales avec deux profondeurs mesurées ou plus se trouvent dans l'eau qui y est examinée (:ref:`vitesse de surface <help-surface-velocity>`)."
+
 # machine translation: argos d728c0aac4bb
 msgid "Pressure sensor"
 msgstr "Capteur de pression"
@@ -335,17 +347,357 @@ msgstr "Jour ouvrable"
 msgid "8 h at most, with a break of 10 min every 2 h and of 30 min every 4 h. A survey that does not fit into one day continues on the next day from the access point."
 msgstr "8 h au maximum, avec une pause de 10 min toutes les 2 h et de 30 min toutes les 4 h. Un sondage qui ne correspond pas à un jour se poursuit le lendemain à partir du point d'accès."
 
-# machine translation: argos 421a58c5935a
-msgid "**Airborne velocimetry.** A camera drone hovers above the river and films tracers on the water surface. Particle tracking or particle image velocimetry (PTV or PIV) with `pXv <https://pxv.readthedocs.io/>`_ turns each video into the surface velocity of the filmed area, so one hover position replaces many verticals, also where the water is too deep or too fast to wade. The planner assumes a DJI camera drone with the camera pointing straight down and plans the hover positions, the flight height above the water surface (40 m by default, 120 m at most), the heading of the frame, the duration of each video (180 s), the route, and the battery changes. The factsheet lists the coordinates of every hover position, the flight settings, the size of the frame on the water, the size of a tracer in pixels, and hints on ground control points and on the calibration panel for the lens correction. Note that the video shows the velocity of the water surface, which is larger than the depth-averaged velocity of a 2D model."
-msgstr "**Vélocimétrie aéroportée.** Un drone de caméra survole la rivière et filme des traceurs sur la surface libre. Le suivi des particules ou la vélocimétrie de l'image des particules (PTV ou PIV) avec `pXv <https://pxv.readthedocs.io/>`_ transforme chaque vidéo en vitesse de surface de la zone filmée, de sorte qu'une position de vol stationnaire remplace de nombreuses verticales, aussi là où l'eau est trop profonde ou trop rapide pour se déplacer. Le planificateur prend un drone de caméra DJI avec la caméra pointée tout droit vers le bas et planifie les positions de vol stationnaire, la hauteur de vol au-dessus de la surface libre (40 m par défaut, 120 m au plus), le cap du cadre, la durée de chaque vidéo (180 s), l'itinéraire, et la batterie change. La fiche d'information énumère les coordonnées de chaque position de vol stationnaire, les paramètres de vol, la taille du cadre sur l'eau, la taille d'un traceur en pixels et les indications sur les points de contrôle au sol et sur le panneau calage pour la correction de l'objectif. Notez que la vidéo montre la vitesse de la surface libre, qui est plus grande que la vitesse moyenne en profondeur d'un modèle 2D."
+# machine translation: argos 1ed107e0a2f0
+msgid "**Airborne velocimetry.** A camera drone hovers above the river and films tracers on the water surface. Particle tracking or particle image velocimetry (PTV or PIV) with `pXv <https://pxv.readthedocs.io/>`_ turns each video into the surface velocity of the filmed area, so one hover position replaces many verticals, also where the water is too deep or too fast to wade. The planner assumes a DJI camera drone with the camera pointing straight down and plans the hover positions, the flight height above the water surface (40 m by default, 120 m at most), the heading of the frame, the duration of each video (180 s), the route, and the battery changes. The factsheet lists the coordinates of every hover position, the flight settings, the size of the frame on the water, the size of a tracer in pixels, and hints on ground control points and on the calibration panel for the lens correction. The video shows the velocity of the water surface only, so plan a ground-based survey together with the flights: it places verticals for the velocity profile in the filmed water, and :ref:`surface velocity <help-surface-velocity>` describes how both become calibration points."
+msgstr "**Vélocimétrie aéroportée.** Un drone de caméra survole la rivière et filme des traceurs sur la surface libre. Le suivi des particules ou la vélocimétrie d'image des particules (PTV ou PIV) avec `pXv <https://pxv.readthedocs.io/>`_ transforme chaque vidéo en vitesse de surface de la zone filmée, de sorte qu'une position de vol stationnaire remplace de nombreuses verticales, également là où l'eau est trop profonde ou trop rapide pour se déplacer. Le planificateur prend un drone de caméra DJI avec la caméra pointée tout droit vers le bas et planifie les positions de vol stationnaire, la hauteur de vol au-dessus de la surface libre (40 m par défaut, 120 m au plus), le cap du cadre, la durée de chaque vidéo (180 s), l'itinéraire, et la batterie change. La fiche d'information énumère les coordonnées de chaque position de vol stationnaire, les paramètres de vol, la taille du cadre sur l'eau, la taille d'un traceur en pixels et les indications sur les points de contrôle au sol et sur le panneau calage pour la correction de l'objectif. La vidéo ne montre que la vitesse de la surface libre, donc planifiez un relevé au sol avec les vols : elle place des verticales pour le profil de vitesse dans l'eau filmée, et :ref:`vitesse de surface <help-surface-velocity>` décrit comment les deux deviennent des points calage."
 
 # machine translation: argos fc882ec43ce6
 msgid "**Kayak drifter velocimetry.** A kayak that is not paddled drifts at the velocity of the water surface. A DGPS rover on the kayak that logs a position every 5 s therefore records the surface velocity along the drift line: only the horizontal position and the distance between two consecutive positions matter (Barker et al. 2018). The planner needs an access point and a leave point. It traces drift lines through the flow field of the model, computes the duration of a float from the modeled velocity, and marks patches faster than 3 m/s, which are to be avoided. Two kayakers are the default for safety reasons; a single kayaker floats the reach twice. A break of 10 min is planned every 2 h, and only a DGPS that loses its connection delays a float. The method is efficient for long reaches, but it requires a pick-up at the leave point and the transport of the kayaks. Velocities measured at a few points with an ADV or an ADCP relate the surface velocity to the depth-averaged velocity and support the validation."
 msgstr "**Vélocimétrie de la dériveuse kayak.** Un kayak qui n'est pas pagayé dérive à la vitesse de la surface libre. Un rover DGPS sur le kayak qui enregistre une position tous les 5 s enregistre donc la vitesse de surface le long de la ligne de dérive : seule la position horizontale et la distance entre deux positions consécutives comptent (Barker et al. 2018). Le planificateur a besoin d'un point d'accès et d'un point de départ. Il trace des lignes de dérive à travers le champ d'écoulement du modèle, calcule la durée d'un flotteur à partir de la vitesse modélisée, et marque des patchs plus rapides que 3 m/s, qui doivent être évités. Deux kayakistes sont par défaut pour des raisons de sécurité ; un seul kayakiste flotte le tronçon deux fois. Une pause de 10 min est prévue toutes les 2 h, et seul un DGPS qui perd sa connexion retarde un flotteur. La méthode est efficace pour les longs tronçons, mais elle nécessite un entraînement au point de départ et le transport des kayaks. Les vitesses mesurées à quelques points avec un ADV ou un ADCP relient la vitesse de surface à la vitesse moyenne de profondeur et supportent la validation."
 
+# machine translation: argos ec8a877aa8a0
+msgid "**Boat-based velocimetry (ADCP).** Lakes, reservoirs, estuaries and rivers too deep to wade are surveyed from a boat with an acoustic Doppler current profiler (ADCP). The planner places two kinds of measurement:"
+msgstr "**Vélocimétrie à base de bois (ADCP).** Des lacs, des réservoirs, des estuaires et des rivières trop profonds pour être balayés sont relevés à partir d'un bateau équipé d'un profileur acoustique du courant Doppler (ADCP). Le planificateur place deux types de mesures :"
+
+# machine translation: argos 85ab3e9bb388
+msgid "Measurement"
+msgstr "Mesure"
+
+# machine translation: argos 770f8db12c8a
+msgid "What the plan assumes"
+msgstr "Ce que le plan suppose"
+
+# machine translation: argos be49aaae47f4
+msgid "Station"
+msgstr "Station"
+
+# machine translation: argos 83af3cc23e10
+msgid "The boat holds its place while the ADCP averages the velocity profile. Slow water needs more pings for the same relative error, so a station lasts until the mean reaches 10 % of the velocity of the model, at least 2 min. One ping has an error of 0.1 m/s in one cell, an assumption: take the value of your instrument from its specification or planning software. Water that needs more than 20 min (slower than about 0.03 m/s with these values) is no velocity target. A warning names the parameters that have no station for this reason, and they are calibrated with water levels and the discharge instead."
+msgstr "Le bateau tient sa place alors que l'ADCP a une vitesse moyenne. L'eau lente nécessite plus de pings pour la même erreur relative, donc une station dure jusqu'à la moyenne tronçons 10 % de la vitesse du modèle, au moins 2 min. Un ping a une erreur de 0,1 m/s dans une cellule, une hypothèse : prendre la valeur de votre instrument à partir de ses spécifications ou de son logiciel de planification. L'eau qui nécessite plus de 20 min (moins de 0,03 m/s avec ces valeurs) n'est pas une cible de vitesse. Un avertissement désigne les paramètres qui n'ont pas de station pour cette raison, et ils sont étalonnés avec niveaux d'eau et le débit plutôt."
+
+# machine translation: argos 8d157a15c3d4
+msgid "Transect"
+msgstr "Transect"
+
+# machine translation: argos 7d1e2ccb29cf
+msgid "The boat crosses every inflow and outflow in pairs of transects in opposite directions, at 0.5 m/s, until all transects of one section together last 720 s (Mueller et al. 2013). They measure the discharge that the model prescribes or computes there."
+msgstr "Le bateau traverse chaque entrée et sortie en paires de transects dans des directions opposées, à 0,5 m/s, jusqu'à ce que tous les transects d'une section ensemble durent 720 s (Mueller et al., 2013). Ils mesurent le débit que le modèle prescrit ou calcule là."
+
+# machine translation: argos 88b4790091b3
+msgid "Water the ADCP does not measure"
+msgstr "Eau que le PCAD ne mesure pas"
+
+# machine translation: argos cdf15bb41835
+msgid "The top of the water (the depth of the transducer and the blanking distance, 0.3 m together) and the water just above the bed, where the echo of the side lobes from the bed hides about 6 % of the depth for beams 20 degrees from the vertical. A station therefore measures the velocity at 0.6 h above the riverbed only where the water is at least 0.75 m deep, and the plan places stations only there."
+msgstr "Le sommet de l'eau (profondeur du transducteur et distance de vidange, 0,3 m ensemble) et l'eau juste au-dessus du lit, où l'écho des lobes latéraux du lit cache environ 6 % de la profondeur pour les poutres à 20 degrés de la verticale. Une station mesure donc la vitesse à 0,6 h au-dessus du lit de la rivière seulement là où l'eau est d'au moins 0,75 m de profondeur, et le plan place les stations seulement là."
+
+# machine translation: argos 2b83f2080070
+msgid "Route"
+msgstr "Itinéraire"
+
+# machine translation: argos fbd435c30817
+msgid "Over water at least 0.5 m deep and around islands, at 8 km/h, from the access point, where the boat is launched every day (30 min with the compass calibration and a test of the ADCP), and back."
+msgstr "Sur l'eau au moins 0,5 m de profondeur et autour des îles, à 8 km/h, du point d'accès, où le bateau est lancé tous les jours (30 min avec la boussole calage et un essai de l'ADCP), et retour."
+
+# machine translation: argos 5797f485c22e
+msgid "If a drone or kayaks survey the water surface in the same plan, 5 stations measure the velocity profile in that water (:ref:`surface velocity <help-surface-velocity>`). Reading the files of an ADCP into calibration points is not yet available; export the profiles of the stations as a table with position, depth and velocity per cell."
+msgstr "Si un drone ou un kayak surveille la surface libre dans le même plan, 5 stations mesurent le profil de vitesse dans cette eau (:ref:`vitesse de surface <help-surface-velocity>`). La lecture des fichiers d'un ADCP dans les points calage n'est pas encore disponible ; exportez les profils des stations comme une table avec position, profondeur et vitesse par cellule."
+
+# machine translation: argos eb622fc70ffc
+msgid "In a lake or a reservoir, that is a case that starts from a level water surface or computes layers of different temperature, the plan adds notes: only the margins can be waded, a kayak drifts with the wind rather than with the flow of the model, and the water surface that a drone films moves with the wind more than with the throughflow. The steady run of the model has no wind, so survey on a calm day and record the wind."
+msgstr "Dans un lac ou un réservoir, c'est-à-dire un cas qui part d'un niveau surface libre ou calcule couches de température différente, le plan ajoute des notes : seules les marges peuvent être balayées, un kayak dérive avec le vent plutôt qu'avec le flux du modèle, et le surface libre qu'un drone filme avec le vent plus que avec le flux de passage. La course régulière du modèle n'a pas de vent, donc enquêtez sur une journée calme et enregistrez le vent."
+
 # machine translation: argos 7cda1668e753
 msgid "**Water temperature.** The planner sorts the wetted reach into four kinds of water: slow or fast (limit 0.2 m/s) and shallow or deep (limit 0.3 m). Slow, shallow water warms up in the sun within an hour, while deep, fast water keeps the temperature of the river upstream, so every kind of water that occurs gets at least one point. The points are either fixed loggers that stay in the river or the readings of a mobile probe that is moved from point to point. The walk to the points follows the rules of the ground-based survey, including the strip along the wetted edge, the walkable areas, the bridges and further access points."
 msgstr "**Température de l'eau.** Le planificateur trie le tronçon mouillé en quatre sortes d'eau : lente ou rapide (limite 0,2 m/s) et peu profonde ou profonde (limite 0,3 m). L'eau lente et peu profonde se réchauffe au soleil en une heure, tandis que l'eau profonde et rapide maintient la température de la rivière en amont, de sorte que chaque type d'eau qui se produit obtient au moins un point. Les points sont des bûcherons fixes qui restent dans la rivière ou les lectures d'une sonde mobile qui est déplacée de point en point. La marche jusqu'aux points suit les règles du levé au sol, y compris la bande le long du bord mouillé, les zones à pied, les ponts et d'autres points d'accès."
+
+# machine translation: argos 60015b60a690
+msgid "The temperature model (:ref:`hydraulics-temperature`) needs more data than the points inside the reach, and the plan and its factsheet account for them:"
+msgstr "Le modèle de température (:ref:`hydraulics-temperature`) a besoin de plus de données que les points à l'intérieur du tronçon, et le plan et sa fiche d'information en tiennent compte :"
+
+# machine translation: argos 9dad4f42bd08
+msgid "Data"
+msgstr "Données"
+
+# machine translation: argos 307f48c7aadd
+msgid "Requirement"
+msgstr "Besoins"
+
+# machine translation: argos 0ded517fecfe
+msgid "Temperature of every inflow"
+msgstr "Température de chaque entrée"
+
+# machine translation: argos e237cf5c6474
+msgid "The model reads it as an input over the whole period. The planner therefore places one more logger at every inflow, in well-mixed water where most of the discharge passes, and one at the outflow, which shows how much the reach changes the temperature. These loggers stay in the river even if a mobile probe reads the other points, because the river warms during a round with the probe."
+msgstr "Le modèle le lit comme une entrée sur toute la période. Le planificateur place donc un autre bûcheron à chaque entrée, dans de l'eau bien mélangée où passe la plupart du débit, et un à la sortie, ce qui montre combien le tronçon change la température. Ces bûcherons restent dans la rivière même si une sonde mobile lit les autres points, parce que la rivière se réchauffe pendant un tour avec la sonde."
+
+# machine translation: argos e6e40ffac3bd
+msgid "Discharge of every inflow"
+msgstr "Débit de chaque entrée"
+
+# machine translation: argos d3fbd6b208a6
+msgid "Over the same period, for example from a gauging station."
+msgstr "Au cours de la même période, par exemple depuis une station de jaugeage."
+
+# machine translation: argos 6e7988e07a69
+msgid "Weather"
+msgstr "Météo"
+
+# machine translation: argos 743e36378151
+msgid "Air temperature, humidity and global radiation of a station nearby, at least hourly. Wind and air pressure improve the result."
+msgstr "Température de l'air, humidité et rayonnement global d'une station à proximité, au moins une heure. La pression du vent et de l'air améliore le résultat."
+
+# machine translation: argos 8cea623e4063
+msgid "Shade"
+msgstr "Ombre"
+
+# machine translation: argos 233637ddaffc
+msgid "A surface model with trees and buildings, if they shade the water."
+msgstr "Un modèle de surface avec arbres et bâtiments, s'ils ombraient l'eau."
+
+# machine translation: argos b1e4666d5a4d
+msgid "Loggers"
+msgstr "Enregistreurs"
+
+# machine translation: argos f9de117b13de
+msgid "An accuracy of 0.2 °C, a reading every 10 min and a period of 7 days by default. Intervals of several hours miss the highest temperature of the day (`Dunham et al. 2005 <https://www.fs.usda.gov/rm/pubs/rmrs_gtr150.pdf>`_, `Heck et al. 2018 <https://pubs.usgs.gov/publication/tm3A25>`_). Compare all loggers in one water bath before and after the campaign."
+msgstr "Une précision de 0,2 °C, une lecture toutes les 10 min et une période de 7 jours par défaut. Les intervalles de plusieurs heures manquent la température la plus élevée de la journée (`Dunham et al. 2005 <https://www.fs.usda.gov/rm/pubs/rmrs_gtr150.pdf>`_, `Heck et al. 2018 <https://pubs.usgs.gov/publication/tm3A25>`_). Comparez tous les bûcherons dans un bain d'eau avant et après la campagne."
+
+# machine translation: argos 2ca846c40b72
+msgid "Protection from the sun"
+msgstr "Protection contre le soleil"
+
+# machine translation: argos 022899da92f3
+msgid "A white tube that is open to the flow. In shallow, still water, the sun raised the reading of unprotected loggers by 0.4 °C on average and by up to 1.6 °C (`Johnson and Wilby 2013 <https://doi.org/10.3390/w5041622>`_)."
+msgstr "Un tube blanc ouvert au flux. Dans l'eau peu profonde et calme, le soleil a relevé la lecture des bûcherons non protégés de 0,4 °C en moyenne et de 1,6 °C (`Johnson et Wilby 2013 <https://doi.org/10.3390/w5041622>`_)."
+
+# machine translation: argos 64e11d81b80c
+msgid "Deep, slow pools"
+msgstr "Des piscines profondes et lentes"
+
+# machine translation: argos e907a0353d57
+msgid "Two sensors, one near the bed and one near the surface, in slow water deeper than 1 m, because such a pool can be stratified while the 2D model computes the mean over the depth."
+msgstr "Deux capteurs, l'un près du lit et l'autre près de la surface, en eau lente plus profonde que 1 m, car une telle piscine peut être stratifiée pendant que le modèle 2D calcule la moyenne sur la profondeur."
+
+# machine translation: argos e04131d88a19
+msgid "Second period"
+msgstr "Deuxième période"
+
+# machine translation: argos abfb8b0ca22c
+msgid "A validation needs measurements from a period with other weather or another discharge."
+msgstr "Une validation nécessite des mesures d'une période avec un autre temps ou un autre débit."
+
+# machine translation: argos 7f8d6cb8a82f
+msgid "Not every reach can be used to calibrate a temperature model. On a short or deep reach, the water leaves the model before the sun warms it noticeably, and loggers in the main channel only repeat the temperature of the inflow. The planner estimates the largest warming between inflow and outflow around noon of a clear day from the water depth, the residence time and the heat flux through the water surface. It warns if this warming is less than three times the accuracy of a logger. Slow, shallow margins and side arms warm more, so the plan then puts only one point into each kind of fast water and the others into slow water. A longer reach or a lower discharge gives a stronger signal."
+msgstr "Chaque tronçon ne peut pas être utilisé pour calibrer un modèle de température. Sur un tronçon court ou profond, l'eau quitte le modèle avant que le soleil ne le réchauffe, et les bûcherons du chenal principal ne répètent que la température de l'entrée. Le planificateur estime le réchauffement le plus important entre l'entrée et la sortie vers midi d'une journée claire depuis la hauteur d'eau, le temps de résidence et le flux de chaleur à travers la surface libre. Il avertit si ce réchauffement est moins de trois fois la précision d'un bûcheron. Des marges et des bras latéraux lents et peu profonds réchauffent davantage, de sorte que le plan ne met qu'un seul point dans chaque type d'eau rapide et les autres dans l'eau lente. Un tronçon plus long ou un débit inférieur donne un signal plus fort."
+
+# machine translation: argos c41c1db99fe4
+msgid "Thermal images from a drone show the temperature of the water surface only. The sensors drift during the flight (`Dugdale et al. 2019 <https://doi.org/10.1002/hyp.13395>`_), and the images need loggers in the water to be corrected. In a side channel with 24 loggers, an error of 0.53 °C remained after such a correction (`Collas et al. 2019 <https://doi.org/10.3390/rs11202367>`_). They help to find cold or warm patches before the loggers are placed, but do not replace loggers."
+msgstr "Les images thermiques d'un drone ne montrent que la température de la surface libre. Les capteurs dérivent pendant le vol (`Dugdale et al. 2019 <https://doi.org/10.1002/hyp.13395>`_), et les images ont besoin d'enregistreurs dans l'eau pour être corrigés. Dans un chenal secondaire avec 24 bûcherons, une erreur de 0,53 °C est restée après une telle correction (`Collas et al. 2019 <https://doi.org/10.3390/rs11202367>`_). Ils aident à trouver des patchs froids ou chauds avant que les bûcherons soient placés, mais ne remplacent pas les bûcherons."
+
+# machine translation: argos 40bcc3d206f1
+msgid "**Water temperature in a lake or a reservoir.** In still water, that is a case that starts from a level water surface or computes layers of different temperature (:ref:`layers in a lake <hydraulics-layers>`), the temperature changes with the height above the bed more than from place to place, and most of the water cannot be waded. The plan then measures from the boat (settings of the tab *Boat*) instead of sorting the water into four kinds:"
+msgstr "**Température de l'eau dans un lac ou un réservoir.** Dans l'eau calme, c'est un cas qui commence à partir d'un niveau surface libre ou calcule couches de température différente (:ref:`couches dans un lac <hydraulics-layers>`), la température change avec la hauteur au-dessus du lit plus que d'un endroit à l'autre, et la plupart de l'eau ne peut pas être balayée. Le plan mesure ensuite à partir du bateau (les réglages de l'onglet *Boat*) au lieu de trier l'eau en quatre types :"
+
+# machine translation: argos ae3216f9cc16
+msgid "Plan"
+msgstr "Plan"
+
+# machine translation: argos ad175c1a2069
+msgid "Thermistor chains"
+msgstr "Chaînes Thermistor"
+
+# machine translation: argos edd72c9f57ed
+msgid "A chain of loggers anchored on the bed stays in the lake for the whole period the model computes, because layers form and break up over weeks. The first chain stands at the deepest point, where the layers are thickest (`de Eyto et al. 2016 <http://eprints.dkit.ie/id/eprint/517>`_); further chains (*Thermistor chains*) stand in other deep water, and one more chain in front of every outflow, because the height from which an outflow draws its water sets the temperature it releases. Where a chain already stands within 15 mesh edges of an outflow, as at the dam of a reservoir whose deepest point lies there, that chain serves the outflow as well."
+msgstr "Une chaîne de bûcherons ancrés sur le lit reste dans le lac pendant toute la période le modèle calcule, parce que les coupés se forment et se décomposent sur des semaines. La première chaîne se trouve au point le plus profond, où les couches sont les plus épaisses (`de Eyto et al. 2016 <http://eprints.dkit.ie/id/eprint/517>`_) ; d'autres chaînes (*Thermistor chains*) se trouvent dans d'autres eaux profondes, et une autre chaîne devant chaque sortie, parce que la hauteur à partir de laquelle une sortie tire son eau détermine la température qu'elle dégage. Là où une chaîne se trouve déjà dans 15 bords de maillage d'une sortie, comme au barrage d'un réservoir dont le point le plus profond est là, cette chaîne sert aussi la sortie."
+
+# machine translation: argos 9f71b477f70f
+msgid "Heights of the sensors"
+msgstr "Hauteurs des capteurs"
+
+# machine translation: argos 0b098d25db8a
+msgid "The heights follow the lake profile of the EPA (`Baker et al. 1997 <https://archive.epa.gov/emap/archive-emap/web/pdf/field_fo.pdf>`_): a reading at the surface, at 1.5 m and 2 m, every meter down to 15 m and every 5 m down to 50 m from the surface, and 1 m above the bed; where the water is at most 3 m deep, every 0.5 m. The form does not say how deep the surface reading is and ends at 50 m: aXqua puts the top sensor 0.5 m under the water surface, so that it stays in the water when the level drops a little, and adds a sensor every 10 m below 50 m. Both are assumptions. The plan gives them as heights above the bed at the water level of the model, and the sensors of a chain stay at those heights above the bed while the water level changes. Note the water level at the outflow over the whole period."
+msgstr "Les hauteurs suivent le profil du lac de l'EPA (`Baker et al. 1997 <https://archive.epa.gov/emap/archive-emap/web/pdf/field_fo.pdf>`_) : une lecture à la surface, à 1,5 m et 2 m, tous les mètres jusqu'à 15 m et tous les 5 m jusqu'à 50 m de la surface, et à 1 m au-dessus du lit ; où l'eau est au plus 3 m de profondeur, tous les 0,5 m. La forme ne dit pas la profondeur de la lecture de surface et se termine à 50 m : aXqua place le capteur supérieur à 0,5 m sous la surface libre, de sorte qu'il reste dans l'eau quand le niveau tombe un peu, et ajoute un capteur tous les 10 m sous 50 m. Les deux sont des hypothèses. Le plan leur donne comme hauteurs au-dessus du lit au niveau d'eau du modèle, et les capteurs d'une chaîne restent à ces hauteurs au-dessus du lit pendant que le niveau d'eau change. Notez le niveau d'eau à la sortie sur toute la période."
+
+# machine translation: argos 67e40b8c9034
+msgid "Profiles from the boat"
+msgstr "Profils du bateau"
+
+# machine translation: argos fb9ba941d9d0
+msgid "A probe lowered on a cable reads a profile at each place (*Profiles from the boat*), spread over the water at least 0.3 times as deep as the deepest point, with the Secchi depth at each. Where the temperature changes by 1 °C per meter or more (the metalimnion), read every meter."
+msgstr "Une sonde abaissée sur un câble lit un profil à chaque endroit (*Profiles from the boat*), étalé sur l'eau au moins 0,3 fois plus profond que le point le plus profond, avec la profondeur Secchi à chaque. Lorsque la température change de 1 °C par mètre ou plus (le métalimnion), lire chaque mètre."
+
+# machine translation: argos 611710bff799
+msgid "Secchi depth"
+msgstr "Profondeur de Secchi"
+
+# machine translation: argos a3a704d2ee99
+msgid "The depth at which a white disk lowered into the water disappears; take the mean of the depths where it disappears and where it reappears. How fast the light fades with the depth (``heat.light_extinction``) is then about 1.7 divided by the Secchi depth (Poole and Atkins 1929)."
+msgstr "La profondeur à laquelle un disque blanc descend dans l'eau disparaît ; prendre la moyenne des profondeurs où il disparaît et où il réapparaît. La vitesse à laquelle la lumière s'estompe avec la profondeur (``heat.light_extinction``) est alors divisée par la profondeur Secchi (Poole et Atkins 1929)."
+
+# machine translation: argos 90b4555b4e37
+msgid "Inflows and outflows"
+msgstr "Flux et sorties"
+
+# machine translation: argos 51410cf90308
+msgid "A logger in every inflow, from the boat or, where the water is too shallow for the boat, by wading or from the bank; the temperature and the discharge of every inflow and the water level at the outflow over the whole period."
+msgstr "Un bûcheron dans chaque afflux, depuis le bateau ou, où l'eau est trop peu profonde pour le bateau, par écoulement ou de la rive ; la température et le débit de chaque afflux et le niveau d'eau à l'écoulement sur toute la période."
+
+# machine translation: argos 9c6a771a0261
+msgid "Wind speed and direction at the height the case expects (``heat.wind_height``, 10 m), air temperature, humidity and global radiation, at least hourly, from a station on a raft or at an open shore. Over a lake the wind mixes the upper layer, so a station behind trees or buildings is of little use."
+msgstr "Vitesse et direction du vent à la hauteur que le cas attend (``heat.wind_height``, 10 m), température de l'air, humidité et rayonnement global, au moins à l'heure, d'une station sur un radeau ou sur une rive ouverte. Au-dessus d'un lac, le vent mélange la couche supérieur, donc une station derrière les arbres ou les bâtiments est peu utile."
+
+# machine translation: argos a64e3e369c1d
+msgid "The route of the boat joins the chains, the profiles and the loggers in the inflows that the boat reaches, from the access point and back; the map shows the chains as squares, the profiles as circles and the loggers as triangles. The settings *Anchoring one chain* (30 min) and *One profile takes* (10 min) set the time at each place."
+msgstr "L'itinéraire du bateau rejoint les chaînes, les profils et les bûcherons dans les entrées que le bateau tronçons, du point d'accès et du dos ; la carte montre les chaînes comme des carrés, les profils comme des cercles et les bûcherons comme des triangles. Les paramètres *Anchoring one chain* (30 min) et *One profile takes* (10 min) fixent l'heure à chaque endroit."
+
+# machine translation: argos d82006a91359
+msgid "**Riverbed sediment.** A simulation of sediment transport (:ref:`help-morphodynamics`) needs the grain sizes of the whole riverbed, and a calibration of it needs a second survey after a flood, because it compares a simulated change with a measured change. The planner covers both:"
+msgstr "**Lit de la rivière sédiment.** Une simulation du transport des sédiments (:ref:`help-morphodynamics`) a besoin des tailles des grains de toute le lit de la rivière, et un calage de celle-ci a besoin d'un deuxième relevé après une inondation, car il compare un changement simulé à un changement mesuré. Le planificateur couvre les deux :"
+
+# machine translation: argos f6fb0db9cbc4
+msgid "Grain sizes of the whole riverbed"
+msgstr "Tailles des grains de toute le lit de la rivière"
+
+# machine translation: argos 750a8f6d70b1
+msgid "The flow sorts the sediment: stones stay where the current is strong, and fine sediment settles where it is weak. The planner sorts the wetted riverbed into three equal areas of weak, medium and strong current by the bed shear stress of the steady run and adds the dry riverbed beside the water. Every part gets at least one of the 12 places, and the places are spread over the roughness zones because the roughness of a zone follows from its grain size."
+msgstr "Le flux trie les sédiments : les pierres restent là où le courant est fort, et les sédiments fins s'installent là où il est faible. Le planificateur trie le lit de la rivière mouillé en trois zones égales de courant faible, moyen et fort par la contrainte de cisaillement au fond de la course régulière et ajoute le lit de la rivière sec à côté de l'eau. Chaque partie reçoit au moins une des 12 places, et les places sont réparties sur les zones de rugosité parce que la rugosité d'une zone suit de sa taille des grains."
+
+# machine translation: argos 3a49da235918
+msgid "Dry riverbed"
+msgstr "Sécher lit de la rivière"
+
+# machine translation: argos 401321219c21
+msgid "Photos that an algorithm evaluates, such as `GRAINet <https://doi.org/10.5194/hess-25-2567-2021>`_, which needs approximately 0.25 cm per pixel (a drone 10 m above the ground). The algorithm has to be checked for the sediment of the reach, so stones are also counted at two of these places. Draw gravel bars as walkable areas, or the plan cannot reach them."
+msgstr "Photos qu'un algorithme évalue, comme `GRAINet <https://doi.org/10.5194/hess-25-2567-2021>`_, qui nécessite environ 0,25 cm par pixel (un drone à 10 m au-dessus du sol). L'algorithme doit être vérifié pour les sédiments du tronçon, de sorte que les pierres sont également comptées à deux de ces endroits. Dessiner des barres de gravier comme des zones à pied, ou le plan ne peut pas les atteindre."
+
+# machine translation: argos 72f4018f2826
+msgid "Riverbed under water"
+msgstr "Lit de la rivière sous l'eau"
+
+# machine translation: argos f089e171ef0b
+msgid "Counts of 400 stones by hand in water up to 0.6 m deep, because photos through water do not work. 400 stones determine the median grain size to within approximately 10 %, and 100 stones have nearly twice this error (`Bunte and Abt 2001 <https://www.fs.usda.gov/rm/pubs/rmrs_gtr074.pdf>`_). In deeper water, samples need a boat and a grab sampler. The plan states how much of the riverbed cannot be sampled by hand."
+msgstr "Nombres de 400 pierres à la main dans l'eau jusqu'à 0,6 m de profondeur, parce que les photos à travers l'eau ne fonctionnent pas. 400 pierres déterminent la médiane taille des grains à moins d'environ 10 %, et 100 pierres ont presque deux fois cette erreur (`Bunte et Abt 2001 <https://www.fs.usda.gov/rm/pubs/rmrs_gtr074.pdf>`_). Dans l'eau profonde, les échantillons ont besoin d'un bateau et d'un échantillonneur à prise. Le plan indique combien de lit de la rivière ne peut pas être échantillonné à la main."
+
+# machine translation: argos 473fc95e0ed3
+msgid "Fine sediment"
+msgstr "Sédiments fins"
+
+# machine translation: argos 34d70d2f59fa
+msgid "Four samples for sieving in calm water, where fine sediment settles. The largest grain sets the mass of a sample: 11 kg for 20 mm. Larger stones are sorted out and weighed in the field."
+msgstr "Quatre échantillons pour tamiser dans l'eau calme, où sédiments fins s'installe. Le plus gros grain fixe la masse d'un échantillon : 11 kg pour 20 mm. Les grandes pierres sont triées et pesées sur le terrain."
+
+# machine translation: argos 30fa912d5a4d
+msgid "Second survey"
+msgstr "Deuxième enquête"
+
+# machine translation: argos 708b846cbdce
+msgid "One of three: elevations at 20 fixed points with a DGPS, a second terrain model, or the fine sediment at the same places. Choose the fine sediment if the riverbed stays in place and only fine sediment moves."
+msgstr "L'un des trois : élévations à 20 points fixes avec un DGPS, un second modèle de terrain, ou les sédiments fins aux mêmes endroits. Choisissez les sédiments fins si le lit de la rivière reste en place et que seuls les sédiments fins se déplacent."
+
+# machine translation: argos 474d5e7a8d5b
+msgid "Check points"
+msgstr "Points de contrôle"
+
+# machine translation: argos b3a18c6be09c
+msgid "Ten points on ground that cannot have moved, such as a road, a bridge or a wall, measured in both surveys."
+msgstr "Dix points au sol qui n'ont pas pu se déplacer, comme une route, un pont ou un mur, mesurés dans les deux relevés."
+
+# machine translation: argos 480bd1c87907
+msgid "Check points show errors that look like erosion"
+msgstr "Les points de contrôle montrent des erreurs qui ressemblent à de l'érosion"
+
+# machine translation: argos 3509fb1f5a88
+msgid "If the DGPS is set up differently in the second survey, for example with another reference station or rod height, all elevations shift by the same amount. This looks like erosion or deposition along the whole reach. Compare the check points first: with ten check points, their mean difference must be smaller than 0.03 m. Otherwise, do not use the elevation differences."
+msgstr "Si la DGPS est mise en place différemment lors de la deuxième enquête, par exemple avec une autre station de référence ou une autre hauteur de tige, toutes les élévations changent de la même quantité. On dirait une érosion ou un dépôt le long du tronçon. Comparez d'abord les points de contrôle : avec dix points de contrôle, leur différence moyenne doit être inférieure à 0,03 m. Sinon, n'utilisez pas les différences d'altitude."
+
+# machine translation: argos 5bdea49f20ce
+msgid "The grain sizes are entered in the tab ``morphodynamics`` of the table of calibration targets (``axqua targets``)."
+msgstr "Les tailles des grains sont inscrites dans l'onglet ``morphodynamics`` du tableau de cibles de calage (``axqua targets``)."
+
+# machine translation: argos 719f85099330
+msgid "**Sediment of a lake or a reservoir.** A lake or a reservoir catches the sediment of its inflows: the coarse part settles where an inflow enters, and the fine part spreads and settles on the deep bed, partly transported there by turbid water that flows along the bed (:ref:`turbid water <hydraulics-turbid-water>`). In still water, that is a case that starts from a level water surface or computes layers of different temperature, the plan takes everything from the boat (settings of the tab *Boat*) and uses the frame *In a lake or a reservoir* of the tab *Sediment*:"
+msgstr "**Sédiment d'un lac ou d'un réservoir.** Un lac ou un réservoir capture les sédiments de ses entrées : la partie grossière s'installe là où un afflux entre, et la partie fine s'étend et s'installe sur le lit profond, en partie transporté là par l'eau turbide qui coule le long du lit (:ref:`eau trouble <hydraulics-turbid-water>`). Dans l'eau calme, c'est un cas qui commence à partir d'un niveau surface libre ou calcule des couches de température différente, le plan prend tout du bateau (réglage de l'onglet *Boat*) et utilise le cadre *In a lake or a reservoir* de l'onglet *Sediment*:"
+
+# machine translation: argos ff5e89fc1d43
+msgid "Fine sediment that enters and leaves"
+msgstr "Sédiments fins qui entrent et sortent"
+
+# machine translation: argos d2750bc83914
+msgid "A turbidity logger in every inflow and in front of every outflow, recording over the whole period, with water samples beside each (*Water samples beside each turbidity logger*, 3). The concentration of the samples turns the turbidity into a concentration; that relation holds only for the site and the range of conditions sampled (`Rasmussen et al. 2009 <https://pubs.usgs.gov/tm/tm3c4/>`_), so take samples at low and at high discharge. What leaves through the outflow shows how much of the inflowing sediment the lake keeps."
+msgstr "Un enregistreur de turbidité dans chaque entrée et devant chaque sortie, enregistrant sur toute la période, avec des échantillons d'eau à côté de chacun (*Water samples beside each turbidity logger*, 3). La concentration des échantillons transforme la turbidité en concentration ; cette relation ne tient que pour le site et l'éventail des conditions échantillonnées (`Rasmussen et al. 2009 <https://pubs.usgs.gov/tm/tm3c4/>`_), donc prenez des échantillons à faible et à haute débit. Ce qui laisse à travers l'écoulement montre combien de sédiments envahissants le lac conserve."
+
+# machine translation: argos a485b69af1ac
+msgid "The bed"
+msgstr "Le lit"
+
+# machine translation: argos 03a4d6e04fd7
+msgid "Grab samples from the boat (*Places whose grain size is determined*), spread over the position and the depth of the bed that the boat reaches and over the roughness zones. Their grain sizes and the dry density of the deposit, from a sample of known volume, are inputs of the sediment model."
+msgstr "Prenez des échantillons du bateau (*Places whose grain size is determined*), répartis sur la position et la profondeur du lit que le bateau tronçons et sur les zones de rugosité. Leurs tailles des grains et la densité sèche du gisement, à partir d'un échantillon de volume connu, sont des apports du modèle de sédiments."
+
+# machine translation: argos 69705ff516db
+msgid "What settles"
+msgstr "Ce qui s'arrange"
+
+# machine translation: argos c7b390df8a45
+msgid "Sediment traps anchored on the bed (*Sediment traps*, 3): the first at the deepest point, where fine sediment collects, the next in front of each inflow, the largest inflow first, the others spread over the deep water. They are emptied on a later trip, and the dry mass over the area of the opening and the time in the water is the deposition. `Bloesch and Burns (1980) <https://doi.org/10.1007/BF02502505>`_ reviewed the shape and placement of traps."
+msgstr "Les pièges à sédiments ancrés sur le lit (*Sediment traps*, 3) : le premier au point le plus profond, où sédiments fins collecte, le suivant devant chaque afflux, le plus grand afflux d'abord, les autres se répandent sur l'eau profonde. Ils sont vidés lors d'un voyage ultérieur, et la masse sèche sur la zone de l'ouverture et le temps dans l'eau est le dépôt. `Bloesch and Burns (1980) <https://doi.org/10.1007/BF02502505>`_ a examiné la forme et l'emplacement des pièges."
+
+# machine translation: argos ad8a2eec4718
+msgid "A second point in time"
+msgstr "Un deuxième point dans le temps"
+
+# machine translation: argos 9e6e71eb29f2
+msgid "*Measured again after a flood*: the same depths sounded again from the boat (``points``), a second bathymetry (``dem``), or the grab samples taken again at the same places (``fines``)."
+msgstr "*Measured again after a flood*: les mêmes profondeurs sonnaient à nouveau du bateau (``points``), d'une deuxième bathymétrie (``dem``), ou les échantillons prélevés de nouveau aux mêmes endroits (``fines``)."
+
+# machine translation: argos a7638ff7a27d
+msgid "Reading the soundings, the trapped masses and the turbidity loggers into calibration targets is not yet available."
+msgstr "La lecture des sondages, des masses piégées et des enregistreurs de turbidité dans cibles de calage n'est pas encore disponible."
+
+# machine translation: argos e5df5ade1835
+msgid "**Soil, rain and runoff of a catchment.** A case in the :ref:`hydrology mode <help-hydrology>` computes the runoff of a storm with the Green-Ampt infiltration, which needs for every soil and land cover the saturated hydraulic conductivity :math:`K_s`, the porosity, the suction at the wetting front, and the soil moisture at the start of the storm. Its result is the runoff that leaves through the outflow lines, and that runoff is what the model is compared with. Nobody can measure the soil everywhere in a catchment of several square kilometers, so this survey measures each quantity as often as the mean of a part of the catchment needs, from spreads published for real fields. The plan rests on the hydrology run of the case (``r2d-hydrology.slf``), on its soil zones and :ref:`land cover <hydrology-land-cover>`, and on the volumes through the outflow lines that the hydrology report writes into ``boundary-volumes.csv``. It is refused for a case that is not in the hydrology mode, and the water surveys of a case in the hydrology mode get a note that the last printout of a storm is no steady flow."
+msgstr "**Sol, pluie et ruissellement d'un bassin versant** Un cas dans le :ref:`mode hydrologie <help-hydrology>` calcule le ruissellement d'une tempête avec l'infiltration Green-Ampt, qui a besoin pour chaque sol et terre couvrent la conductivité hydraulique saturée :math:`K_s`, la porosité, l'aspiration au front mouillant, et l'humidité du sol au début de la tempête. Son résultat est le ruissellement qui laisse à travers les lignes de sortie, et ce ruissellement est ce que le modèle est comparé à. Personne ne peut mesurer le sol partout dans un bassin versant de plusieurs kilomètres carrés, de sorte que cette enquête mesure chaque quantité aussi souvent que la moyenne d'une partie des besoins du bassin versant, à partir des spreads publiés pour des champs réels. Le plan repose sur l'hydrologie du cas (``r2d-hydrology.slf``), sur ses zones de sol et :ref:`couverture terrestre <hydrology-land-cover>`, et sur les volumes à travers les lignes de sortie que le rapport d'hydrologie écrit à ``boundary-volumes.csv``. Il est refusé pour un cas qui n'est pas dans le mode d'hydrologie, et les relevés d'eau d'un cas dans le mode d'hydrologie obtiennent une note que la dernière impression d'une tempête n'est pas un flux régulier."
+
+# machine translation: argos 72b08468b155
+msgid "The catchment is divided into parts, each a soil zone with one land cover. Sealed ground and land cover without infiltration (buildings, roads, water) are not surveyed, a part smaller than 5 % of the ground that infiltrates is left out, and at most 4 parts are surveyed, the largest first. The plan names every part it leaves out."
+msgstr "Le bassin versant est divisé en parties, chacune une zone de sol avec une couverture terrestre. Le sol scellé et le couvert terrestre sans infiltration (bâtiments, routes, eau) ne font pas l'objet d'un relevé, une partie inférieure à 5 % du sol qui s'infiltre est laissée à l'écart, et au plus quatre parties sont étudiées, la première. Le plan nomme chaque partie qu'il laisse de côté."
+
+# machine translation: argos 73e6e0fdeab8
+msgid "Soil moisture at the start of a storm"
+msgstr "Humidité du sol au début d'une tempête"
+
+# machine translation: argos 7dc1bc11a153
+msgid "Porosity, texture and the moisture probe"
+msgstr "Porosité, texture et sonde d'humidité"
+
+# machine translation: argos 1e6b200a4e11
+msgid "Rain"
+msgstr "Pluie"
+
+# machine translation: argos 4689904fac41
+msgid "A rain gauge in the open nearest the middle of the catchment, on ground that infiltrates and is not covered by trees or buildings in the land cover. The rain of the model is uniform in space."
+msgstr "Une pluie station hydrométrique dans l'ouvert le plus proche au milieu du bassin versant, sur le sol qui s'infiltre et n'est pas couverte par des arbres ou des bâtiments dans la couverture terrestre. La pluie du modèle est uniforme dans l'espace."
+
+# machine translation: argos 384f4cabc91c
+msgid "Runoff"
+msgstr "Courbe"
+
+# machine translation: argos 560d4b009f55
+msgid "A runoff station at every outflow line that drains at least 20 % of the runoff of the hydrology run, at the node of the line where the run had its highest water depth. An outflow line over which the water leaves along a whole edge of a field (outlet ``overfall``) cannot be gauged as a whole; the plan says so and suggests a ditch or a gutter along a part of it. Without ``boundary-volumes.csv``, every outflow line gets a station."
+msgstr "Une station de ruissellement à chaque sortie d'eau qui draine au moins 20 % du ruissellement de l'hydrologie, au nœud de la ligne où la descente a eu sa plus haute hauteur d'eau. Une ligne d'écoulement au-dessus de laquelle l'eau part le long d'un bout entier d'un champ (outlet ``overfall``) ne peut pas être mesurée dans son ensemble ; le plan le dit et suggère un fossé ou un caniveau le long d'une partie de celui-ci. Sans ``boundary-volumes.csv``, chaque ligne de sortie obtient une station."
+
+# machine translation: argos 5f2ff7143042
+msgid "Erosion"
+msgstr "Érosion"
+
+# machine translation: argos 1a3f5f7372a0
+msgid "The places of a part lie at the centers of compact pieces of equal area into which the part is divided (spatial coverage sampling by k-means, Walvoort et al. 2010), at least 10 m from the outline of the model, because headlands and edges of a field are compacted. The logger takes the place nearest the center of its part. The walk goes straight across the fields from the access point at 3 km/h. All places are read for soil moisture first, then the cores and tests follow in the order of the labels, with the rain gauge, the runoff stations and the control points where they lengthen the walk least. A surveyor runs three rings at the same time, so a test of 60 min keeps them 20 min at its place. The times per reading (1.5 min), core (15 min), test (60 min), logger and rain gauge (60 min each) and runoff station (120 min) are assumptions, not values from a source. On the made-up field of the tests (6 ha, two soils, cropland and grassland), the plan has 28 places and takes one surveyor 4 working days, most of them for the 28 infiltration tests. The runoff of one storm calibrates the model; the runoff of another storm is the second dataset that validates it (:ref:`calibration-setup`)."
+msgstr "Les endroits d'une partie se trouvent au centre de pièces compactes de même surface dans laquelle la partie est divisée (échantillonnage de couverture spatiale par k-means, Walvoort et al. 2010), à au moins 10 m du contour du modèle, parce que les caps et les bords d'un champ sont compactés. Le bûcheron prend la place la plus proche du centre de sa partie. La promenade traverse directement les champs depuis le point d'accès à 3 km/h. Tous les endroits sont lus pour l'humidité du sol d'abord, puis les carottes et les tests suivent dans l'ordre des étiquettes, avec la pluie station hydrométrique, les stations de ruissellement et les points de contrôle où ils allongent le moins la marche. Un arpenteur exécute trois anneaux en même temps, de sorte qu'un test de 60 min les garde à sa place. Les temps par lecture (1,5 min), cœur (15 min), test (60 min), bûcheron et pluie station hydrométrique (60 min chacun) et station de ruissellement (120 min) sont des hypothèses, et non des valeurs d'une source. Sur le terrain composé des tests (6 ha, deux sols, terres cultivées et prairies), le plan compte 28 places et prend un arpenteur 4 jours ouvrables, la plupart pour les 28 tests d'infiltration. Le ruissellement d'une tempête étalonne le modèle ; le ruissellement d'une autre tempête est le deuxième ensemble de données qui la valide (:ref:`calibration-setup`)."
+
+# machine translation: argos 22076c31d6cb
+msgid "Reading the soil moisture, the cores, the infiltration tests and the runoff into the case and into a calibration is not yet available."
+msgstr "La lecture de l'humidité du sol, des carottes, des tests d'infiltration et du ruissellement dans le cas et dans un calage n'est pas encore disponible."
 
 # machine translation: argos 465c1ba6eca2
 msgid "**Time, weather and network coverage.** Without a start time, the timetable of a plan starts at 00:00 and states durations. With the survey day and *Look up*, the planner computes sunrise and sunset for the reach, reads the weather forecast from `Open-Meteo <https://open-meteo.com/>`_, and suggests a start time that keeps the working day within daylight and out of rain and strong wind. With a survey day and a start time, the working day ends at sunset at the latest, and a start time after sunset is refused unless *End before sunset when the day is known* is cleared. For the network coverage it names the coverage map of the national regulator and the real-time correction services of the DGPS for Germany, Switzerland, France, Austria, Italy, the Netherlands, the Czech Republic, Denmark, Sweden, Canada, China and the United States. In Switzerland it also reads the coverage model of the Federal Office of Communications at the reach, and everywhere it counts the mobile masts that OpenStreetMap shows within 5 km. Neither is a measurement of the reception on the river, so every factsheet states where its information comes from and asks the surveyors to check the coverage before the survey. The check box for the look-up can be cleared on a computer without internet access; the plan then contains sunrise and sunset only."
@@ -359,10 +711,6 @@ msgstr "**Le plan.** *Plan the survey* écrit le dossier ``axqua-case/calibratio
 msgid "File"
 msgstr "Fichier"
 
-# machine translation: argos a9cb24d82d3a
-msgid "The layers that QGIS shows: the access points, the walkable areas, the bridges (``crossings``), the verticals (``flowtracker_points``), the walk paths with their direction (``walk_paths``; a change by road has the kind ``road``), breaks, pressure adjustments and battery changes (``survey_events``), the hover positions, frames and route of the drone, the drift lines of the kayaks with the patches to avoid, and the temperature points with the four kinds of water."
-msgstr "Les couches que le QGIS montre : les points d'accès, les zones accessibles à pied, les ponts (``crossings``), les verticales (``flowtracker_points``), les chemins de promenade avec leur direction (``walk_paths``; un changement par route a le genre ``road``), les pauses, les réglages de pression et les changements de batterie (``survey_events``), les positions de vol stationnaire, les cadres et l'itinéraire du drone, les lignes de dérive des kayaks avec les patchs à éviter, et les points de température avec les quatre types d'eau."
-
 # machine translation: argos 272a1d1de2fc
 msgid "``survey-map-<kind>.pdf`` and ``.png``"
 msgstr "``survey-map-<kind>.pdf`` et ``.png``"
@@ -374,6 +722,10 @@ msgstr "Une carte par type de relevé sur une feuille A4."
 # machine translation: argos 86f25c5d192f
 msgid "One page per kind of survey for the field: the plan in numbers, the timetable with start, breaks and end, sunrise, sunset and weather, the network coverage, the assumptions, and hints for the field work."
 msgstr "Une page par type d'enquête pour le terrain : le plan en nombre, le calendrier avec début, pauses et fin, le lever du soleil, coucher du soleil et la météo, la couverture réseau, les hypothèses, et des conseils pour le travail sur le terrain."
+
+# machine translation: argos 52982df7be85
+msgid "One project file for pXv per hover position, with the coordinate system, the height of the take-off point above the water, the number of frames to skip, and the size of the tracers in the picture."
+msgstr "Un fichier de projet pour pXv par hover position, avec le système de coordonnées, la hauteur du point de décollage au-dessus de l'eau, le nombre de cadres à sauter, et la taille des traceurs dans l'image."
 
 # machine translation: argos 272a1d1de2fc
 msgid "``survey-plan.json`` and ``survey-settings.json``"
@@ -390,6 +742,30 @@ msgstr "Les points d'accès, les zones à pied et les ponts sont conservés lors
 # machine translation: argos 43a6276aa0d3
 msgid "The plan holds for the discharge of the simulation it was computed with. Run the steady simulation again if the discharge on the survey day differs considerably, and move a vertical in the field where the water is deeper or faster than planned. After the survey, the measured values and positions are entered as ground truth as described above."
 msgstr "Le plan tient pour le débit de la simulation avec laquelle il a été calculé. Exécutez de nouveau la simulation en régime permanent si le débit le jour de l'enquête diffère considérablement, et déplacez une verticale dans le champ où l'eau est plus profonde ou plus rapide que prévu. Après l'enquête, les valeurs et les positions mesurées sont entrées comme vérité terrain comme décrit ci-dessus."
+
+# machine translation: argos 199d7b9591b4
+msgid "**Surface velocity into calibration points.** A drone video and a drifting kayak measure the velocity at the water surface only. The calibration compares the model with the velocity at 0.6 of the water depth above the riverbed, which is lower, so a surface velocity must not be used as it is. After the survey, *Surface velocity...* on the tab *Calibration & validation* converts it. Select the GeoPackage that pXv wrote, and the file with the velocity profiles if the measurement files of the case do not name it yet. *Convert* calculates the velocity at 0.6 of the water depth :math:`h` from the surface velocity with the logarithmic velocity profile:"
+msgstr "**Vitesse de surface dans les points de calage.** Une vidéo de drone et un kayak dérivant mesurent la vitesse à la surface libre seulement. Le calage compare le modèle à la vitesse de 0,6 de la hauteur d'eau au-dessus du lit de la rivière, qui est inférieure, de sorte qu'une vitesse de surface ne doit pas être utilisée telle quelle. Après le sondage, *Surface velocity...* sur l'onglet *Calibration & validation* le convertit. Sélectionnez le GeoPackage que pXv a écrit, et le fichier avec les profils de vitesse si les fichiers de mesure du cas ne le nomment pas encore. *Convert* calcule la vitesse à 0.6 de la hauteur d'eau :math:`h` à partir de la vitesse de surface avec le profil de vitesse logarithmique :"
+
+# machine translation: argos 8ac37f1eee8f
+msgid "\\frac{u(0.6\\,h)}{u(h)} = 1 + \\frac{\\ln 0.6}{\\ln(h / z_0)}"
+msgstr "\\frac{u(0.6\\,h)}{u(h)} = 1 + \\frac{\\ln 0.6}{\\ln(h / z 0)}"
+
+# machine translation: argos c671a02ff343
+msgid "The water depth comes from the steady run of the case, and the roughness length :math:`z_0` is the median of the verticals measured at two depths or more. With a depth of 0.5 m and a roughness length of 5 mm, the velocity at 0.6 of the depth is 0.89 times the surface velocity."
+msgstr "La hauteur d'eau vient de la course régulière du cas, et la longueur de la rugosité :math:`z_0` est la médiane des verticales mesurées à deux profondeurs ou plus. Avec une profondeur de 0,5 m et une longueur de rugosité de 5 mm, la vitesse à 0,6 de la profondeur est 0,89 fois la vitesse de surface."
+
+# machine translation: argos 825d2a4a930d
+msgid "The ratio depends on the shape of the velocity profile, and the video does not show it. Measure at least 5 verticals at two depths or more in the filmed water on the same day. The window compares the converted velocities with these verticals and warns if the profiles are not logarithmic, if both differ by more than 15 %, or if the directions do not agree. A difference that is the same everywhere usually comes from a wrong flight height above the water."
+msgstr "Le rapport dépend de la forme du profil de vitesse, et la vidéo ne le montre pas. Mesurer au moins 5 verticales à deux profondeurs ou plus dans l'eau filmée le même jour. La fenêtre compare les vitesses converties avec ces verticales et avertit si les profils ne sont pas logarithmiques, si les deux diffèrent de plus de 15 %, ou si les directions ne sont pas d'accord. Une différence qui est la même partout vient généralement d'une mauvaise hauteur de vol au-dessus de l'eau."
+
+# machine translation: argos ce708e6a54c9
+msgid "Without measured profiles, the roughness length is assumed from the bed roughness of the case. The result then has larger errors and a warning, because the ratio of the depth-averaged velocity to the surface velocity varies between approximately 0.7 and 0.9 in natural rivers (`Hauet et al. 2018 <https://doi.org/10.1051/e3sconf/20184006015>`_). Water shallower than 30 roughness lengths is left out, because the logarithmic profile does not apply there."
+msgstr "Sans profils mesurés, la longueur de la rugosité est supposée du lit rugosité du cas. Le résultat a alors des erreurs plus grandes et un avertissement, parce que le rapport entre la vitesse moyenne de la profondeur et la vitesse de surface varie entre environ 0,7 et 0,9 dans les rivières naturelles (`Hauet et al. 2018 <https://doi.org/10.1051/e3sconf/20184006015>`_). L'eau est plus faible que 30 longueurs de rugosité, car le profil logarithmique ne s'y applique pas."
+
+# machine translation: argos 03e23159e0b2
+msgid "The window writes the folder ``axqua-case/calibration-validation/surface-velocity/`` with the points (``<name>-at-0.6h.gpkg``), a figure of the profiles and the comparison (``<name>-check.png``), and a report. Neighboring velocities of one video are not independent measurements, so averages over small areas become at most 40 points. *Add to the measurement files...* opens the case settings with the points entered. Give them a situation and a discharge if the video was not taken at the discharge of the case, then save. The points have no water depth, so they calibrate the velocity only. In the terminal, the same is:"
+msgstr "La fenêtre écrit le dossier ``axqua-case/calibration-validation/surface-velocity/`` avec les points (``<name>-at-0.6h.gpkg``), une figure des profils et la comparaison (``<name>-check.png``), et un rapport. Les vitesses voisines d'une vidéo ne sont pas des mesures indépendantes, de sorte que les moyennes sur de petites zones deviennent au plus 40 points. *Add to the measurement files...* ouvre les paramètres cas avec les points entrés. Donnez-leur une situation et un débit si la vidéo n'a pas été prise au débit du cas, puis enregistrez. Les points n'ont pas de hauteur d'eau, donc ils calibrent la vitesse seulement. Dans le terminal, la même chose est :"
 
 # machine translation: argos dcd1d0515b95
 msgid "Bayesian calibration & validation setup"
@@ -439,9 +815,9 @@ msgstr "**La fenêtre paramètres de calage.** Les cibles de calage sont les qua
 msgid "Roughness zones"
 msgstr "Zones de rugosité"
 
-# machine translation: argos 7299b9401ee0
-msgid "The zones of the roughness table with their ranges, and whether they are calibrated. The ranges and the column ``calibration`` are changed in the table itself (*Open the roughness table*)."
-msgstr "Les zones de la table de rugosité avec leurs gammes, et si elles sont calibrées. Les plages et la colonne ``calibration`` sont modifiées dans la table elle-même (*Open the roughness table*)."
+# machine translation: argos 84eadd55acbc
+msgid "The zones of the roughness table with their ranges, and whether they are calibrated. The ranges (columns ``ks_min`` and ``ks_max``, in meters) and the column ``calibration`` are changed in the table itself (*Open the roughness table*); the window reads a changed table when you come back to it."
+msgstr "Les zones de la table de rugosité avec leurs gammes, et si elles sont calibrées. Les fourchettes (colonnes ``ks_min`` et ``ks_max``, en mètres) et la colonne ``calibration`` sont modifiées dans la table elle-même (*Open the roughness table*) ; la fenêtre lit une table modifiée lorsque vous y revenez."
 
 # machine translation: argos 4c9b61e46e4d
 msgid "Outflow level"
@@ -563,9 +939,9 @@ msgstr "Le temps de calcul est approximativement le nombre d'exécutions fois la
 msgid "**Starting each run from the steady result.** By default, each run repeats the steady simulation from its dry or pre-wetted start, so most of its computing time is spent on filling the reach. With ``hotstart: true``, each run instead continues from the converged result of the steady simulation (``r2d.slf``), and the flow only has to settle to the roughness values being tested:"
 msgstr "**Démarrer chaque course à partir du résultat stable.** Par défaut, chaque exécution répète la simulation en régime permanent depuis son départ sec ou préhumide, de sorte que la plupart de son temps de calcul est consacré à remplir le tronçon. Avec ``hotstart: true``, chaque course continue à partir du résultat convergé de la simulation en régime permanent (``r2d.slf``), et le flux ne doit s'établir qu'aux valeurs de rugosité testées :"
 
-# machine translation: argos c8d503ceabf1
-msgid "The steering file of these runs is ``calibration2d.cas``, which aXqua derives from the built ``steady2d.cas``. Each run writes its own result file, so the steady result is not overwritten. Without ``hotstart_duration``, each run lasts 1.2 times the residence time of the reach. The residence time is the volume of water in the steady result divided by the discharge, which is the time in which the reach exchanges its water once. On the Inn reach KB15, with the roughness of all calibrated zones at the lower or at the upper limit of their ranges, the flow had settled after this time (3,000 s), and each run took 17 to 29 minutes on 16 cores instead of 56 minutes from the dry start. The same holds when the discharge of a run differs from that of the steady result: started from the result at 54.3 m³/s, runs at 45.8 and 55.4 m³/s with the roughness at the limits of the ranges held their water volume within 0.05 % after approximately 2,400 s, while 1.2 residence times are 3,500 and 2,900 s. When the calibration varies the outflow level (``outflow_slope`` or ``outflow_offset``), the residence time is that of the reach filled to the highest outflow level of the range, as a level pool over the steady result, and the 600 s over which the level rises are added: a raised outflow level backs the water up through the reach, and the run has settled only once this larger volume has been exchanged. On KB15, the smallest energy slope of the range raises the outflow level by up to 2.2 m, and the reach then holds up to approximately 267,000 instead of 134,000 m³. Test runs with this outflow level, continued to 9,000 s, had settled within the durations derived this way: at 55.4 m³/s with the largest roughness (6,200 s), the velocity at the 68 calibration points was within 0.8 cm/s of its final value after 5,300 s and within 0.2 cm/s after 6,600 s, against up to 4.4 cm/s after the 3,500 s of an earlier trial; at 45.8 m³/s with the smallest roughness (6,600 s), the stored volume stayed within 0.1 % of its final value from 3,800 s on. With the volume of the steady result alone, 49 of the 150 runs of a trial calibration ended with inflow and outflow more than 0.1 % apart on average over their last 500 s, up to 5.4 %. The calibration report states for every run whether it ended within the tolerance of the case (``run_balance`` in ``calibration-report.json``), read from the listings of the calibration job. A run counts as settled when the volume stored in the reach changes by less than the tolerance of the inflow, judged by the trend of the stored volume over the last third of the run (at least 500 s). A shorter window does not suffice, because at a small roughness the simulated flow does not become fully steady. The bed friction then no longer damps large horizontal flow structures, such as recirculating flow in a pool, which are many times wider than the depth and therefore resolved by the depth-averaged equations instead of the turbulence model (Chu et al. 1991), and the stored volume swings: on KB15 at 45.8 m³/s with the smallest roughness, by ±134 m³ with a period of approximately 1,700 s, so that inflow and outflow of the settled run differed by up to 1.2 % on average over 500 s, while the trend over the last third stayed below 0.13 %. A run that only just exceeds the tolerance and has a large swing (``swing`` in ``run_balance``) can therefore still be settled. The option requires a steady simulation that was run on the current mesh and reached a steady state; aXqua refuses a result of an earlier build. In the plugin, the options are *Start each simulation from the steady result* and *Simulated time of each simulation* in the case settings, page *Calibration and validation*."
-msgstr "Le fichier de paramètres de ces parcours est ``calibration2d.cas``, ce qui aXqua dérive de la construction ``steady2d.cas``. Chaque exécution écrit son propre fichier de résultat, de sorte que le résultat stable n'est pas écrasé. Sans ``hotstart_duration``, chaque course dure 1,2 fois le temps de résidence du tronçon. Le temps de résidence est le volume d'eau dans le résultat régulier divisé par le débit, qui est le temps où le tronçon échange son eau une fois. Sur l'Inn tronçon KB15, avec la rugosité de toutes les zones étalonnées à la limite inférieure ou supérieure de leurs gammes, le débit s'était stabilisé après cette période (3 000 s), et chaque course a pris 17 à 29 minutes sur 16 carottes au lieu de 56 minutes du démarrage à sec. Il en va de même lorsque le débit d'une course diffère de celui du résultat stable : a commencé par le résultat à 54,3 m3/s, tourne à 45,8 et 55,4 m3/s avec la rugosité aux limites des gammes a maintenu leur volume d'eau à 0,05 % après environ 2 400 s, tandis que 1,2 temps de résidence est de 3 500 et 2 900 s. Lorsque le calage varie le niveau de sortie (``outflow_slope`` ou ``outflow_offset``), le temps de résidence est celui du tronçon rempli au niveau de sortie le plus élevé de la gamme, comme un bassin de niveau sur le résultat régulier, et les 600 s au-dessus desquels le niveau augmente sont ajoutés : un niveau de sortie augmenté recule l'eau à travers le tronçon, et la course ne s'est stabilisée que lorsque ce volume plus grand a été échangé. Sur KB15, la plus petite pente d'énergie de l'aire de répartition augmente le niveau d'écoulement jusqu'à 2,2 m, et le tronçon tient ensuite jusqu'à environ 267 000 m3 au lieu de 134 000 m3. Les essais avec ce niveau d'écoulement, qui se sont poursuivis jusqu'à 9 000 s, se sont déroulés dans les durées dérivées de cette façon : à 55,4 m3/s avec la plus grande rugosité (6 200 s), la vitesse aux 68 points de calage se situait à 0,8 cm/s de sa valeur finale après 5 300 s et à 0,2 cm/s après 6 600 s, contre 4,4 cm/s après 3 500 s d'un essai antérieur ; à 45,8 m3/s avec la plus petite rugosité (6 600 s), le volume stocké est resté à moins de 0,1 % de sa valeur finale à partir de 3 800 s. Avec le volume du seul résultat stable, 49 des 150 essais de calage se sont terminés par des entrées et sorties de plus de 0,1 % en moyenne sur leurs 500 derniers s, jusqu'à 5,4 %. Le rapport calage indique pour chaque course si elle s'est terminée dans la tolérance du cas (``run_balance`` à ``calibration-report.json``), lire les listes du calage tâche. Un tour compte comme réglé lorsque le volume stocké dans le tronçon change de moins que la tolérance de l'entrée, jugée par la tendance du volume stocké sur le dernier tiers du tour (au moins 500 s). Une fenêtre plus courte ne suffit pas, car dans une petite rugosité le flux simulé ne devient pas complètement stable. La friction du lit n'est plus l'atténuation de grandes structures horizontales d'écoulement, telles que le flux de recirculation dans un bassin, qui sont plusieurs fois plus larges que la profondeur et donc résolues par les équations moyennes de profondeur au lieu du modèle de turbulence (Chu et al. 1991), et les oscillations de volume stockées : sur KB15 à 45,8 m3/s avec la plus petite rugosité, de ±134 m3 avec une période d'environ 1 700 s, de sorte que l'entrée et la sortie de la course stabilisée différaient de 1,2 % en moyenne de plus de 500 s, tandis que la tendance au cours du dernier tiers restait inférieure à 0,13 %. Une course qui ne fait que dépasser la tolérance et a une grande balançoire (``swing`` à ``run_balance``) peut donc encore être réglée. L'option nécessite une simulation en régime permanent qui a été exécutée sur le maillage actuel et a atteint un régime permanent ; aXqua refuse le résultat d'une construction antérieure. Dans l'extension, les options sont *Start each simulation from the steady result* et *Simulated time of each simulation* dans les paramètres cas, page *Calibration and validation*."
+# machine translation: argos 2cbe3afe70b1
+msgid "The steering file of these runs is ``calibration2d.cas``, which aXqua derives from the built ``steady2d.cas``. Each run writes its own result file, so the steady result is not overwritten. Without ``hotstart_duration``, each run lasts 1.2 times the residence time of the reach. The residence time is the volume of water in the steady result divided by the discharge, which is the time in which the reach exchanges its water once. On a short reach, where this is less than 1,500 s, 500 s are added, because aXqua judges over the last 500 s or more whether the run has settled, and these should not include the time in which the reach still fills. On the Inn reach KB15, with the roughness of all calibrated zones at the lower or at the upper limit of their ranges, the flow had settled after this time (3,000 s), and each run took 17 to 29 minutes on 16 cores instead of 56 minutes from the dry start. The same holds when the discharge of a run differs from that of the steady result: started from the result at 54.3 m³/s, runs at 45.8 and 55.4 m³/s with the roughness at the limits of the ranges held their water volume within 0.05 % after approximately 2,400 s, while 1.2 residence times are 3,500 and 2,900 s. When the calibration varies the outflow level (``outflow_slope`` or ``outflow_offset``), the residence time is that of the reach filled to the highest outflow level of the range, as a level pool over the steady result, and the 600 s over which the level rises are added: a raised outflow level backs the water up through the reach, and the run has settled only once this larger volume has been exchanged. On KB15, the smallest energy slope of the range raises the outflow level by up to 2.2 m, and the reach then holds up to approximately 267,000 instead of 134,000 m³. Test runs with this outflow level, continued to 9,000 s, had settled within the durations derived this way: at 55.4 m³/s with the largest roughness (6,200 s), the velocity at the 68 calibration points was within 0.8 cm/s of its final value after 5,300 s and within 0.2 cm/s after 6,600 s, against up to 4.4 cm/s after the 3,500 s of an earlier trial; at 45.8 m³/s with the smallest roughness (6,600 s), the stored volume stayed within 0.1 % of its final value from 3,800 s on. With the volume of the steady result alone, 49 of the 150 runs of a trial calibration ended with inflow and outflow more than 0.1 % apart on average over their last 500 s, up to 5.4 %. The calibration report states for every run whether it ended within the tolerance of the case (``run_balance`` in ``calibration-report.json``), read from the listings of the calibration job. A run counts as settled when the volume stored in the reach changes by less than the tolerance of the inflow, judged by the trend of the stored volume over the last third of the run (at least 500 s). A shorter window does not suffice, because at a small roughness the simulated flow does not become fully steady. The bed friction then no longer damps large horizontal flow structures, such as recirculating flow in a pool, which are many times wider than the depth and therefore resolved by the depth-averaged equations instead of the turbulence model (Chu et al. 1991), and the stored volume swings: on KB15 at 45.8 m³/s with the smallest roughness, by ±134 m³ with a period of approximately 1,700 s, so that inflow and outflow of the settled run differed by up to 1.2 % on average over 500 s, while the trend over the last third stayed below 0.13 %. A run that only just exceeds the tolerance and has a large swing (``swing`` in ``run_balance``) can therefore still be settled. The option requires a steady simulation that was run on the current mesh and reached a steady state; aXqua refuses a result of an earlier build. In the plugin, the options are *Start each simulation from the steady result* and *Simulated time of each simulation* in the case settings, page *Calibration and validation*."
+msgstr "Le fichier de paramètres de ces parcours est ``calibration2d.cas``, ce qui aXqua dérive de la construction ``steady2d.cas``. Chaque exécution écrit son propre fichier de résultat, de sorte que le résultat stable n'est pas écrasé. Sans ``hotstart_duration``, chaque course dure 1,2 fois le temps de résidence du tronçon. Le temps de résidence est le volume d'eau dans le résultat régulier divisé par le débit, qui est le temps où le tronçon échange son eau une fois. Sur un court tronçon, où il est inférieur à 1 500 s, 500 s sont ajoutés, car aXqua juges au cours des 500 derniers s ou plus si la course a réglé, et ceux-ci ne devraient pas inclure le temps où le tronçon remplit encore. Sur l'Inn tronçon KB15, avec la rugosité de toutes les zones étalonnées à la limite inférieure ou supérieure de leurs gammes, le débit s'était stabilisé après cette période (3 000 s), et chaque course a pris 17 à 29 minutes sur 16 carottes au lieu de 56 minutes du démarrage à sec. Il en va de même lorsque le débit d'une course diffère de celui du résultat stable : a commencé par le résultat à 54,3 m3/s, tourne à 45,8 et 55,4 m3/s avec la rugosité aux limites des gammes a maintenu leur volume d'eau à 0,05 % après environ 2 400 s, tandis que 1,2 temps de résidence est de 3 500 et 2 900 s. Lorsque le calage varie le niveau de sortie (``outflow_slope`` ou ``outflow_offset``), le temps de résidence est celui du tronçon rempli au niveau de sortie le plus élevé de la gamme, comme un bassin de niveau sur le résultat régulier, et les 600 s au-dessus desquels le niveau augmente sont ajoutés : un niveau de sortie augmenté recule l'eau à travers le tronçon, et la course ne s'est stabilisée que lorsque ce volume plus grand a été échangé. Sur KB15, la plus petite pente d'énergie de l'aire de répartition augmente le niveau d'écoulement jusqu'à 2,2 m, et le tronçon tient ensuite jusqu'à environ 267 000 m3 au lieu de 134 000 m3. Les essais avec ce niveau d'écoulement, qui se sont poursuivis jusqu'à 9 000 s, se sont déroulés dans les durées dérivées de cette façon : à 55,4 m3/s avec la plus grande rugosité (6 200 s), la vitesse aux 68 points de calage se situait à 0,8 cm/s de sa valeur finale après 5 300 s et à 0,2 cm/s après 6 600 s, contre 4,4 cm/s après 3 500 s d'un essai antérieur ; à 45,8 m3/s avec la plus petite rugosité (6 600 s), le volume stocké est resté à moins de 0,1 % de sa valeur finale à partir de 3 800 s. Avec le volume du seul résultat stable, 49 des 150 essais de calage se sont terminés par des entrées et sorties de plus de 0,1 % en moyenne sur leurs 500 derniers s, jusqu'à 5,4 %. Le rapport calage indique pour chaque course si elle s'est terminée dans la tolérance du cas (``run_balance`` à ``calibration-report.json``), lire les listes du calage tâche. Un tour compte comme réglé lorsque le volume stocké dans le tronçon change de moins que la tolérance de l'entrée, jugée par la tendance du volume stocké sur le dernier tiers du tour (au moins 500 s). Une fenêtre plus courte ne suffit pas, car dans une petite rugosité le flux simulé ne devient pas complètement stable. La friction du lit n'est plus l'atténuation de grandes structures horizontales d'écoulement, telles que le flux de recirculation dans un bassin, qui sont plusieurs fois plus larges que la profondeur et donc résolues par les équations moyennes de profondeur au lieu du modèle de turbulence (Chu et al. 1991), et les oscillations de volume stockées : sur KB15 à 45,8 m3/s avec la plus petite rugosité, de ±134 m3 avec une période d'environ 1 700 s, de sorte que l'entrée et la sortie de la course stabilisée différaient de 1,2 % en moyenne de plus de 500 s, tandis que la tendance au cours du dernier tiers restait inférieure à 0,13 %. Une course qui ne fait que dépasser la tolérance et a une grande balançoire (``swing`` à ``run_balance``) peut donc encore être réglée. L'option nécessite une simulation en régime permanent qui a été exécutée sur le maillage actuel et a atteint un régime permanent ; aXqua refuse le résultat d'une construction antérieure. Dans l'extension, les options sont *Start each simulation from the steady result* et *Simulated time of each simulation* dans les paramètres cas, page *Calibration and validation*."
 
 # machine translation: argos b1ac5914eb74
 msgid "HydroBayesCal performs its runs in the folder of the built case (``axqua-case/simulation/``) and writes each tested set of parameter values into the friction table and the steering file there. aXqua restores both files when the calibration ends, so that a later simulation uses the case as it was built. For the same reason, jobs of one case run one after the other: a job that is submitted during a calibration waits until the calibration has ended. The folder ``cases/example-isar/`` of the repository contains a complete example with a run time of about half an hour, including a step-by-step guide for the plugin."
@@ -575,9 +951,9 @@ msgstr "HydroBayesCal effectue ses parcours dans le dossier du cas construit (``
 msgid "**Validation run.** After the calibration, click *Validate* in the box *Validation with data of another flow situation*, or submit the job in a terminal:"
 msgstr "**Variation.** Après le calage, cliquez sur *Validate* dans la boîte *Validation with data of another flow situation*, ou soumettez la tâche à terminal:"
 
-# machine translation: argos 9fc9547e32bd
-msgid "The validation runs the calibrated model with the boundary values of the validation situation. Its steering file is derived from that of the built case and differs only in the prescribed discharges and water levels, in the names of its own result files, and in the calibrated parameter values. The mesh and all other settings are those of the calibrated model, so that a difference between model and measurement cannot stem from a model that was built differently. The run starts the way the calibration runs started: from the dry or pre-wetted start of the built case or, with ``hotstart: true``, from the steady result for 1.2 residence times at the discharge of the validation situation. The calibrated values are the per-parameter posterior maxima of the last calibration: for each parameter, the tallest bar of the histogram of its posterior samples, as ``posteriors.png`` of the calibration report shows it. A roughness zone that the measurements do not determine can be fixed after the calibration: set ``calibration`` to ``False`` for it in the roughness table, and the validation uses its nominal ks (the ``ks`` column, else the middle of its range) instead of the calibrated value. The files of the built case and the result of the steady simulation are not changed."
-msgstr "La validation exécute le modèle étalonné avec les valeurs frontière de la situation de validation. Son fichier de paramètres est dérivé de celui du cas construit et ne diffère que dans les débits et les Niveau D'eau prescrits, dans les noms de ses propres fichiers de résultats, et dans les valeurs des paramètres calibrés. Le maillage et tous les autres paramètres sont ceux du modèle étalonné, de sorte qu'une différence entre le modèle et la mesure ne peut pas découler d'un modèle qui a été construit différemment. L'exécution commence par la façon dont le calage a commencé : à partir du début sec ou préhumide du cas construit ou, avec ``hotstart: true``, à partir du résultat stable pour 1,2 temps de résidence au débit de la situation de validation. Les valeurs calibrées sont les maxima de distribution a posteriori du dernier calage : pour chaque paramètre, la barre la plus haute de l'histogramme de ses échantillons de distribution a posteriori, comme le montre ``posteriors.png`` du rapport calage. Une zone de rugosité que les mesures ne déterminent pas peut être fixée après le calage : set ``calibration`` à ``False`` pour elle dans le Tableau De Rugosité, et la validation utilise ses ks nominaux (la colonne ``ks``, sinon le milieu de sa plage) au lieu de la valeur calibrée. Les fichiers du cas construit et le résultat de la simulation en régime permanent ne sont pas modifiés."
+# machine translation: argos 8731714f33ca
+msgid "The validation runs the calibrated model with the boundary values of the validation situation. Its steering file is derived from that of the built case and differs only in the prescribed discharges and water levels, in the names of its own result files, and in the calibrated parameter values. The mesh and all other settings are those of the calibrated model, so that a difference between model and measurement cannot stem from a model that was built differently. The run starts the way the calibration runs started: from the dry or pre-wetted start of the built case or, with ``hotstart: true``, from the steady result for the same number of residence times as the calibration runs. If the discharge of the validation situation is higher than that of the steady result, the residence time at the discharge of the steady result counts, because the reach first has to fill. In an example, the reach contained 2,230 m³ of water at 2.4 m³/s and 4,220 m³ at 5.3 m³/s; the water depths and flow velocities at the measurement points stopped changing after approximately 1,000 s, and the run lasts 1,700 s. If a run has not settled, the result says so, and ``duration`` of the situation sets a longer time. The calibrated values are the per-parameter posterior maxima of the last calibration: for each parameter, the tallest bar of the histogram of its posterior samples, as ``posteriors.png`` of the calibration report shows it. A roughness zone that the measurements do not determine can be fixed after the calibration: set ``calibration`` to ``False`` for it in the roughness table, and the validation uses its nominal ks (the ``ks`` column, else the middle of its range) instead of the calibrated value. The files of the built case and the result of the steady simulation are not changed."
+msgstr "La validation exécute le modèle étalonné avec les valeurs frontière de la situation de validation. Son fichier de paramètres est dérivé de celui du built cas et ne diffère que dans les valeurs prescrites débits et niveaux d'eau, dans les noms de ses propres fichiers de résultats, et dans les valeurs des paramètres calibrés. Les maillage et tous les autres paramètres sont ceux du modèle étalonné, de sorte qu'une différence entre le modèle et la mesure ne peut pas découler d'un modèle qui a été construit différemment. La course commence par la façon dont la calage a commencé : à partir du début sec ou pré-humide de la construction cas ou, avec ``hotstart: true``, du résultat stable pour le même nombre de temps de résidence que la calage runs. Si le débit de la situation de validation est plus élevé que celui du résultat stable, le temps de résidence à débit du résultat stable compte, parce que le tronçon doit d'abord remplir. Dans un exemple, le tronçon contient 2 230 m3 d'eau à 2,4 m3/s et 4 220 m3 à 5,3 m3/s ; le hauteurs d'eau et vitesses d'écoulement aux points de mesure cesse de changer après environ 1 000 s, et la course dure 1 700 s. Si une course n'est pas réglée, le résultat le dit, et ``duration`` de la situation fixe un délai plus long. Les valeurs calibrées sont le paramètre distribution a posteriori maxima du dernier calage: pour chaque paramètre, la barre la plus haute de l'histogramme de ses échantillons distribution a posteriori, comme le montre ``posteriors.png`` du rapport calage. A zone de rugosité que les mesures ne déterminent pas peut être corrigé après la calage: set ``calibration`` à ``False`` pour elle dans la table de rugosité, et la validation utilise ses ks nominaux (la colonne ``ks``, sinon le milieu de sa gamme) au lieu de la valeur calibrée. Les fichiers de la compilation cas et le résultat de la simulation en régime permanent ne sont pas modifiés."
 
 # machine translation: argos cdc266e2266b
 msgid "aXqua then reads the model at the validation points and writes three files into ``axqua-case/calibration-validation/validation/``: a table with the measured and the modeled value at each point (``validation-<name>.csv``), a summary (``validation-<name>.json``), and a figure of the modeled against the measured values (``validation-<name>.png``). Measurement points outside the model are counted and excluded, and points less than 15 mesh nodes from an inflow or outflow line are left out with the same warning as in the calibration."

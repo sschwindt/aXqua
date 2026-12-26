@@ -14,6 +14,11 @@ This workflow leads to a model of a field or a catchment under a storm. TELEMAC-
 
 **Steps that measurements replace.** Where the soil, the rain and the runoff of a storm have been measured already, tick *Measurements are available already* in the window *Workflow*. The estimates of the soil and the rain, the rough simulation and the survey are then not needed. The layers and the land cover remain, because every model of the area is based on them. For an area where nothing was measured and nothing can be, tick *Nothing can be measured*. The results are then estimates and should be reported as such.
 
+.. figure:: ../img/gui-workflow-catchment.png
+   :alt: The window Workflow for a field with the step that sets the roughness of the land cover
+
+   The window *Workflow* for the example case ``example-agrohydrology``. (1) The steps with their states. (2) The explanation of the selected step. (3) The button that opens the place in aXqua where the step is done.
+
 From the map to the survey
 --------------------------
 
@@ -70,6 +75,12 @@ Run a basic simulation of the storm
 
 Submit the box *Hydrology* (:ref:`hydrology-run`). The high water mark and the highest velocity show the flow paths, and the table ``boundary-volumes.csv`` shows which outflow line takes how much of the runoff. The volumes themselves are not to be interpreted yet.
 
+.. figure:: ../img/gui-map-runoff.png
+   :alt: Map of a field with the water depth during a storm and three outflow lines
+   :width: 80%
+
+   The water depth on the field of the example case ``example-agrohydrology`` when the flow is fastest, over the relief of the terrain. The color scale ends at 6 mm (dark blue); ground with less than 1 mm of water is gray. The outflow lines (orange) are (1) the west edge, (2) the southeast edge and (3) the north edge. Most of the water collects in furrows and leaves over the north edge.
+
 .. _workflow-catchment-survey-plan:
 
 Plan the survey
@@ -82,6 +93,11 @@ Select *Soil, rain and runoff* in the :ref:`Survey planner <help-survey-planner>
 * **infiltration tests** for the hydraulic conductivity, the least certain of all values;
 * a **rain gauge**, and a **runoff station** at every outflow line that takes a considerable share of the runoff;
 * with sediment transport, **control points** for a comparison of the terrain before and after a storm.
+
+.. figure:: ../img/example-survey-map-soil.png
+   :alt: Survey map of a field with infiltration tests, soil cores, a rain gauge and a runoff station
+
+   The map that the planner draws for the same field: twelve places for the soil moisture (P), seven of them with an infiltration test, a rain gauge (R1), a runoff station (Q1), and control points for a comparison of the terrain before and after a storm (K).
 
 .. _workflow-catchment-survey:
 
@@ -161,6 +177,12 @@ Validate with another storm
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 A second measured storm shows whether the calibrated values hold (:ref:`validation with another storm <hydrology-validation>`). Give it a name in the box *Validation with another storm* of the tab *Calibration & validation*. aXqua writes a second case with the calibrated soil and roughness, in which you enter the rain, the water content and the runoff of that storm. If the volume of the second storm is wrong while its peak comes at the right time, look at the water content before the storm first. Without a second storm, the model is calibrated but not validated: say so when you report its results.
+
+.. figure:: ../img/gui-storm.png
+   :alt: The box Validation with another storm with the comparison of the last run
+   :width: 80%
+
+   The box *Validation with another storm* on the tab *Calibration & validation*. (1) The name of the storm. (2) The button that writes the case of this storm. (3) The comparison of the last hydrology run with the measured runoff, here from before the calibration of a made-up catchment.
 
 A river through the catchment
 -----------------------------

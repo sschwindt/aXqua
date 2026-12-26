@@ -122,7 +122,7 @@ Velocity measurements with a SonTek FlowTracker2 are transferred into the ``hydr
 
 .. _help-survey-planner:
 
-**The survey planner.** Calibration can only determine a parameter where a measurement responds to it. A roughness zone without a measurement point is therefore not calibrated (:ref:`calibration-setup`), and a turbulence parameter is constrained by measurements in shear zones, not in the uniform flow of the main channel. The survey planner answers two questions before the field work: where does the calibration need measurements, and how long does the survey take? It places the measurements in the flow field of the model, so it requires a built case and a steady simulation at the discharge that is expected on the survey day (:ref:`help-hydraulics`). Open it with *Survey planner...* on the tab *Calibration & validation*. Its window has ten tabs, which can be visited in any order:
+**The survey planner.** Calibration can only determine a parameter where a measurement responds to it. A roughness zone without a measurement point is therefore not calibrated (:ref:`calibration-setup`), and a turbulence parameter is constrained by measurements in shear zones, not in the uniform flow of the main channel. The survey planner answers two questions before the field work: where does the calibration need measurements, and how long does the survey take? It places the measurements in the flow field of the model, so it requires a built case and a steady simulation at the discharge that is expected on the survey day (:ref:`help-hydraulics`). Open it with *Survey planner...* on the tab *Calibration & validation*. Its window has eleven tabs, which can be visited in any order:
 
 .. list-table::
    :header-rows: 1
@@ -140,6 +140,12 @@ Velocity measurements with a SonTek FlowTracker2 are transferred into the ``hydr
      - The survey day and the start of the working day (both optional), the longest working day, and the breaks. *Look up* reads sunrise, sunset, the weather forecast and what is known about the network coverage at the reach, and suggests a start time.
    * - *Plan*
      - *Plan the survey* computes the plan, adds its layers to the map, and lists the maps and factsheets, which open with a click.
+
+.. figure:: ../img/gui-survey-planner.png
+   :alt: The window of the survey planner with its tab Survey
+   :width: 80%
+
+   The tab *Survey* of the survey planner. (1) The tabs; those of the kinds of survey that are not planned are gray. (2) The kinds of survey to plan. (3) The calibration parameters, where each is measured and with how many points. (4) *Next* leads to the next tab.
 
 The planner reads the calibration parameters from the case file and suggests a placement rule for each. It also lists every roughness zone of the zone map that the calibration does not name. Such a zone is selected if the case declares no calibration parameter yet, and is listed without being selected otherwise. Parameters that the case does not declare yet can be added with *Add parameter...*:
 
@@ -416,6 +422,12 @@ The water depth comes from the steady run of the case, and the roughness length 
 
 Without measured profiles, the roughness length is assumed from the bed roughness of the case. The result then has larger errors and a warning, because the ratio of the depth-averaged velocity to the surface velocity varies between approximately 0.7 and 0.9 in natural rivers (`Hauet et al. 2018 <https://doi.org/10.1051/e3sconf/20184006015>`_). Water shallower than 30 roughness lengths is left out, because the logarithmic profile does not apply there.
 
+.. figure:: ../img/gui-surface-velocity.png
+   :alt: The window Surface velocity with the result of a conversion
+   :width: 70%
+
+   The window *Surface velocity* with made-up velocities for the example case ``example-isar``. (1) The surface velocities from pXv. (2) The velocity profiles, only if the measurement files of the case do not name them yet. (3) The result, with what to check first. (4) The figure of the comparison, and the button that adds the points to the case.
+
 The window writes the folder ``axqua-case/calibration-validation/surface-velocity/`` with the points (``<name>-at-0.6h.gpkg``), a figure of the profiles and the comparison (``<name>-check.png``), and a report. Neighboring velocities of one video are not independent measurements, so averages over small areas become at most 40 points. *Add to the measurement files...* opens the case settings with the points entered. Give them a situation and a discharge if the video was not taken at the discharge of the case, then save. The points have no water depth, so they calibrate the velocity only. In the terminal, the same is:
 
 .. code-block:: text
@@ -478,13 +490,19 @@ The routine ``user_sl.f`` then holds the outflow cross-section and solves the ra
    * - Tab
      - Content
    * - Roughness zones
-     - The zones of the roughness table with their ranges, and whether they are calibrated. The ranges (columns ``ks_min`` and ``ks_max``, in meters) and the column ``calibration`` are changed in the table itself (*Open the roughness table*); the window reads a changed table when you come back to it.
+     - The zones of the roughness table with their ranges, and whether they are calibrated. A zone without a range in the table is calibrated if ``calibration.parameters`` of the case file gives it one, and the window says so. The ranges of the table (columns ``ks_min`` and ``ks_max``, in meters for :math:`k_s`) and the column ``calibration`` are changed in the table itself (*Open the roughness table*); the window reads a changed table when you come back to it.
    * - Outflow level
      - Not calibrated, the energy slope at the outlet, or an offset of the outflow level. An option that the case cannot use is grayed out with the reason, for example a rating curve that is not the one of the outflow cross-section. The energy slope is suggested from 1·10⁻⁵ up to the bed slope of the reach, which the window shows. *Show the outflow levels* gives, for the discharge of every calibration situation, the level of the rating curve and the range of levels that the entered range sets; a smaller energy slope holds the water higher.
    * - Further parameters
      - Parameters that fit the case, with a typical range: the keywords of the TELEMAC module of the calibration, the conductivity of a gain-lose reach, and the GAIA coefficients of a case with sediment transport that need no class number. Tick a parameter to calibrate it, and adjust its range. Every parameter costs runs: a rule of thumb asks for ten TELEMAC runs per parameter.
    * - Save
      - What *Save* writes into the block ``calibration`` of the case file: ``outflow_slope`` or ``outflow_offset``, and the ticked parameters as ``parameters``. Entries of ``parameters`` for roughness zones are kept.
+
+.. figure:: ../img/gui-calibration-parameters.png
+   :alt: The window Calibration parameters with the roughness zones of a case
+   :width: 70%
+
+   The window *Calibration parameters* of the example case ``example-isar``. (1) The four tabs. (2) The roughness zones: zones 4 and 5 are calibrated, with ranges from the case file, and the others keep their value. (3) The button that opens the roughness table.
 
 In a terminal, ``axqua calibration my-reach.axq-case --parameters`` lists the same, and ``--slope 1e-5 2e-3`` or ``--offset -0.5 1.5`` adds the outflow levels of a range.
 

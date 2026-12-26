@@ -23,9 +23,9 @@ msgstr "Dieser Workflow führt zu einem kalibrierten und validierten Modell eine
 msgid "When to use this workflow"
 msgstr "Wann verwenden Sie diesen Workflow"
 
-# machine translation: argos 6004e9c0ccb3
-msgid "The workflow fits river reaches without considerable concrete structures and without pressurized flow, that is, where the water has a free surface everywhere. TELEMAC solves the flow averaged over the water depth (2D) or in layers that follow the water surface (3D), and both suit long reaches. A small weir or a bridge pier is no obstacle: it is drawn in the layer ``structures`` (:ref:`case-geodata`). A weir with gates, a fishway or a culvert that flows full needs a model that resolves the structure, which is the task of :ref:`OpenFOAM <help-hydraulics-openfoam>`."
-msgstr "Der Workflow passt zu Fluss Flussabschnitte ohne wesentliche Betonstrukturen und ohne Druckfluss, d.h. wo das Wasser überall eine freie Oberfläche hat. TELEMAC löst den gemittelten Fluss über die Wassertiefe (2D) oder in Layer, die der Wasserspiegel (3D) folgen, und beide passen sich lang an Flussabschnitte. Ein kleines Wehr oder ein Brückentor ist kein Hindernis: es ist in der Layer ``structures`` (:ref:`case-geodata`) gezeichnet. Ein Wehr mit Toren, einem Fischaufstiegsanlage oder einem Tulvert, das voll fließt, benötigt ein Modell, das die Struktur löst, die Aufgabe von :ref:`OpenFOAM <help-hydraulics-openfoam>`."
+# machine translation: argos eb2315e90f85
+msgid "The workflow fits river reaches without considerable concrete structures and without pressurized flow, that is, where the water has a free surface everywhere. TELEMAC solves the flow averaged over the water depth (2D) or in layers that follow the water surface (3D), and both suit long reaches. A small weir, a bridge or a culvert is no obstacle, as long as the project asks for the water levels and velocities of the reach: draw it in the layer ``structures`` (:ref:`bridges and culverts <case-bridges>`), and TELEMAC accounts for piers, for a deck that the water touches and for water that flows over it. A weir with gates, a fishway, or a bridge or culvert whose own flow is the question of the project needs a model that resolves the structure, which is the task of workflow II (:doc:`structures`)."
+msgstr "Der Workflow passt zu Fluss Flussabschnitte ohne wesentliche Betonstrukturen und ohne Druckfluss, d.h. wo das Wasser überall eine freie Oberfläche hat. TELEMAC löst den gemittelten Fluss über die Wassertiefe (2D) oder in Layer, die der Wasserspiegel (3D) folgen, und beide passen sich lang an Flussabschnitte. Ein kleines Wehr, eine Brücke oder ein Tulvert ist kein Hindernis, solange das Projekt die Wasserstände und die Geschwindigkeiten der Flussabschnitt anfordert: Ziehen Sie es in die Layer ``structures`` (:ref:`Brücken und Tulverts <case-bridges>`) und TELEMAC Konten für Piers, für ein Deck, das das Wasser berührt und für Wasser, das darüber fließt. Ein Wehr mit Toren, einer Fischaufstiegsanlage, oder einer Brücke oder culvert, deren eigener Fluss die Frage des Projekts ist, braucht ein Modell, das die Struktur löst, das die Aufgabe des Workflows II ist (:doc:`structures`)."
 
 # machine translation: argos 344705fb1db1
 msgid "**The idea.** A model needs measurements to be calibrated, and a survey needs a model to be planned, because the model shows where the water can be waded and where a measurement informs the calibration. The workflow resolves this in two rounds. The first round builds a rough model with one estimated roughness value, only to plan the survey. The second round repeats the simulation for the discharge of the survey and calibrates the model with the measurements. Where measurements exist already, tick *Measurements are available already* in the window *Workflow*, and the first round shrinks to the geodata."
@@ -163,9 +163,9 @@ msgstr "Starten Sie eine grundlegende Stationäre Simulation"
 msgid "Submit the box *Steady 2D* on the tab *Simulations > Baseline (Telemac)*. The simulation fills the dry reach until the same discharge leaves the model that enters it (:ref:`hydraulics-dry-runs`). Compare the wetted area with an aerial image taken at a similar discharge. Large differences at this point usually stem from the terrain model or from the water level at the outflow, not from the roughness."
 msgstr "Senden Sie das Feld *Steady 2D* an die Registerkarte *Simulations > Baseline (Telemac)*. Die Simulation füllt den trockenen Flussabschnitt, bis derselbe Abfluss das Modell verlässt, das es eingibt (:ref:`hydraulics-dry-runs`). Vergleichen Sie den benetzten Bereich mit einem Luftbild, das bei einem ähnlichen Abfluss aufgenommen wird. Große Unterschiede ergeben sich dabei meist aus dem Geländemodell oder aus dem Wasserstand am Ausfluss, nicht aus der Rauheit."
 
-# machine translation: argos 5b1ac5498560
-msgid "The :ref:`Survey planner <help-survey-planner>` reads the result of the basic run. It places measurements in every roughness zone, routes the surveyors through water that can be waded, and adds up the time. Choose the kinds of survey that the river and the equipment permit:"
-msgstr "Die :ref:`Umfrageplaner <help-survey-planner>` liest das Ergebnis des Basislaufs. Es stellt Messungen in jeder Rauheitszone, führt die Vermessungspersonen durch Wasser, das aufgegeben werden kann, und fügt die Zeit hinzu. Wählen Sie die Art der Erhebung, die der Fluss und die Ausrüstung erlauben:"
+# machine translation: argos 8779eb8a81d3
+msgid "The :ref:`Survey planner <help-survey-planner>` reads the result of the basic run. It places measurements in every roughness zone, routes the surveyors through water that can be waded, and adds up the time. Choose the kinds of survey that the river and the equipment permit, and those that the goals of the model require:"
+msgstr "Die :ref:`Umfrageplaner <help-survey-planner>` liest das Ergebnis des Basislaufs. Es stellt Messungen in jeder Rauheitszone, führt die Vermessungspersonen durch Wasser, das aufgegeben werden kann, und fügt die Zeit hinzu. Wählen Sie die Art der Erhebung, die der Fluss und die Ausrüstung erlauben, und diejenigen, die die Ziele des Modells erfordern:"
 
 # machine translation: argos 1e1bce49b53a
 msgid "Kind of survey"
@@ -215,21 +215,29 @@ msgstr "Lange Flussabschnitte von mehreren Kilometern"
 msgid "Water temperature"
 msgstr "Wassertemperatur"
 
-# machine translation: argos e98e1f725279
-msgid "The goal water temperature"
-msgstr "Ziel Wassertemperatur"
+# machine translation: argos 522026c90d0f
+msgid "Required for the goal water temperature: loggers inside the reach, at every inflow and at the outflow"
+msgstr "Erforderlich für die Zielwassertemperatur: Logger im Flussabschnitt, an jedem Zufluss und am Ausfluss"
 
 # machine translation: argos f0fbac511914
 msgid "Hydraulic data"
 msgstr "Hydraulische Daten"
 
-# machine translation: argos 4ffd9a074225
-msgid "A drone and a kayak measure the velocity of the water surface. The calibration compares velocities inside the water column, so a conversion is needed that assumes a velocity profile, for example a logarithmic one. Plan some ground-based verticals with several depths in the same reach, to verify that the assumed profile holds."
-msgstr "Eine Drohne und ein Kajak messen die Geschwindigkeit des Wasserspiegels. Die Kalibrierung vergleicht Geschwindigkeiten innerhalb der Wassersäule, so dass eine Umwandlung erforderlich ist, die ein Geschwindigkeitsprofil, beispielsweise einen logarithmischen, annimmt. Planen Sie einige bodenbasierte Vertikalen mit mehreren Tiefen im gleichen Flussabschnitt, um zu überprüfen, ob das angenommene Profil hält."
+# machine translation: argos ede067860341
+msgid "Riverbed sediment"
+msgstr "Flusssohle Sediment"
 
-# machine translation: argos 1f809e2a09b3
-msgid "If sediment transport is among the goals, plan grain size samples for every part of the bed on the same days."
-msgstr "Wenn der Sedimenttransport zu den Zielen gehört, planen Sie Korngröße Proben für jeden Teil des Bettes an den gleichen Tagen."
+# machine translation: argos 423c70297ee9
+msgid "Required for the goal sediment transport: grain sizes of the whole riverbed, and elevations or fine sediment measured again after a flood"
+msgstr "Erforderlich für den Ziel-Sedimenttransport: Korngrößen des gesamten Flusssohle, und Höhen oder Feinsediment nach einer Flut erneut gemessen"
+
+# machine translation: argos fde5189bcb6a
+msgid "If the river is too deep or too fast to be crossed on foot, one access point reaches one bank only. The planner says how much of the water it leaves out. Set a second access point on the other bank, or draw a bridge (:ref:`survey planner <help-survey-planner>`)."
+msgstr "Wenn der Fluss zu tief oder zu schnell zu Fuß überquert wird, ist nur ein Access Point Flussabschnitte eine Bank. Der Planer sagt, wie viel Wasser es auslässt. Setzen Sie einen zweiten Zugangspunkt auf der anderen Bank oder ziehen Sie eine Brücke (:ref:`Übersichtsplaner <help-survey-planner>`)."
+
+# machine translation: argos ae36cc749193
+msgid "A drone and a kayak measure the velocity of the water surface, whereas the calibration compares velocities at 0.6 of the water depth above the riverbed. aXqua converts them with a logarithmic velocity profile (:ref:`surface velocity <help-surface-velocity>`). Whether this profile holds in the reach can only be seen in measurements at several depths, so plan a ground-based survey together with the drone or the kayaks: the planner then places at least five verticals with two or more depths in the filmed water."
+msgstr "Eine Drohne und ein Kajak messen die Geschwindigkeit des Wasserspiegels, während die Kalibrierung Geschwindigkeiten bei 0,6 der Wassertiefe über der Flusssohle vergleicht. aXqua wandelt sie mit einem logarithmischen Geschwindigkeitsprofil um (:ref:`Oberflächengeschwindigkeit <help-surface-velocity>`). Ob dieses Profil im Flussabschnitt hält, kann nur in Messungen in mehreren Tiefen gesehen werden, so planen Sie eine bodengestützte Erhebung zusammen mit der Drohne oder den Kajaks: der Planer legt dann mindestens fünf Vertikalen mit zwei oder mehr Tiefen im gefilmten Wasser."
 
 # machine translation: argos ea01a2cf6b8e
 msgid "Run the survey"
@@ -247,9 +255,9 @@ msgstr "aXqua kann nicht sehen, dass eine Umfrage stattgefunden hat. Markieren S
 msgid "Enter the measurements"
 msgstr "Betreten Sie die Messungen"
 
-# machine translation: argos cb0989fd667e
-msgid "Select the files with the measured values and the layer with their positions on the page *Calibration and validation* of the case settings, in the table *Measurement files* (:ref:`calibration-ground-truth`). Set *Use for* to *Calibration* for the survey of the discharge to calibrate, and to *Validation* for a survey at another discharge. aXqua reads the files of the SonTek FlowTracker2 directly; other measurements are entered as a point layer or with the workbook of ``axqua targets``."
-msgstr "Wählen Sie die Dateien mit den Messwerten und der Layer mit ihren Positionen auf der Seite *Calibration and validation* der Falleinstellungen, in der Tabelle *Measurement files* (:ref:`calibration-ground-truth`). Setzen Sie *Use for* an *Calibration* für die Umfrage des Abflusses zur Kalibration und an *Validation* für eine Umfrage bei einem anderen Abfluss. aXqua liest die Dateien des SonTek FlowTracker2 direkt; andere Messungen werden als Punktlayer oder mit dem Arbeitsbuch von ``axqua targets`` eingegeben."
+# machine translation: argos 344463072981
+msgid "Select the files with the measured values and the layer with their positions on the page *Calibration and validation* of the case settings, in the table *Measurement files* (:ref:`calibration-ground-truth`). Set *Use for* to *Calibration* for the survey of the discharge to calibrate, and to *Validation* for a survey at another discharge. aXqua reads the files of the SonTek FlowTracker2 directly; other measurements are entered as a point layer or with the workbook of ``axqua targets``. Velocities from a drone or a kayak are measured at the water surface: convert them first with the window *Surface velocity* (:ref:`surface velocity <help-surface-velocity>`), and enter the point layer that it writes."
+msgstr "Wählen Sie die Dateien mit den Messwerten und der Layer mit ihren Positionen auf der Seite *Calibration and validation* der Falleinstellungen, in der Tabelle *Measurement files* (:ref:`calibration-ground-truth`). Setzen Sie *Use for* an *Calibration* für die Umfrage des Abflusses zur Kalibration und an *Validation* für eine Umfrage bei einem anderen Abfluss. aXqua liest die Dateien des SonTek FlowTracker2 direkt; andere Messungen werden als Punktlayer oder mit dem Arbeitsbuch von ``axqua targets`` eingegeben. Velocities von einer Drohne oder einem Kayak werden am Wasserspiegel gemessen: zuerst mit dem Fenster *Surface velocity* (:ref:`Oberflächengeschwindigkeit <help-surface-velocity>`) umwandeln und in die Punktschicht eingeben, die es schreibt."
 
 # machine translation: argos 610c3397b0db
 msgid "Steady hydraulics"
@@ -291,17 +299,17 @@ msgstr "Dieser Schritt ist optional. Ein tief gemitteltes Modell beschreibt die 
 msgid "Study the mesh convergence"
 msgstr "Studium der Netzkonvergenz"
 
-# machine translation: argos e26f55b4425f
-msgid "The study repeats the steady simulation on four meshes and reports how much the results depend on the edge length (:doc:`../usage/mesh-convergence`). It comes before the calibration for a reason: a coarse mesh has a numerical resistance of its own, which the calibration would compensate with a smaller roughness. If the study recommends another mesh, enter its edge lengths, build the model again and repeat the steady simulation."
-msgstr "Die Studie wiederholt die Stationäre Simulation auf vier Rechennetze und berichtet, wie sehr die Ergebnisse von der Kantenlänge abhängen (:doc:`../usage/mesh-convergence`). Es kommt aus einem Grund vor der Kalibrierung: Ein grobes Rechennetz hat einen eigenen numerischen Widerstand, den die Kalibrierung mit einer kleineren Rauheit kompensieren würde. Wenn die Studie ein weiteres Rechennetz empfiehlt, geben Sie die Kantenlängen ein, bauen Sie das Modell wieder und wiederholen Sie die stationäre Simulation."
+# machine translation: argos 537798d806f4
+msgid "The study repeats the steady simulation on four meshes and reports how much the results depend on the edge length (:doc:`../usage/mesh-convergence`). It comes before the calibration for a reason: a coarse mesh has a numerical resistance of its own, which the calibration would compensate with a smaller roughness. If the report says that the runs were too short, the step stays open: set a longer ``hydrodynamics.duration`` and submit the study again. If the study recommends another mesh, enter its edge lengths, build the model again and repeat the steady simulation."
+msgstr "Die Studie wiederholt die Stationäre Simulation auf vier Rechennetze und berichtet, wie sehr die Ergebnisse von der Kantenlänge abhängen (:doc:`../usage/mesh-convergence`). Es kommt aus einem Grund vor der Kalibrierung: Ein grobes Rechennetz hat einen eigenen numerischen Widerstand, den die Kalibrierung mit einer kleineren Rauheit kompensieren würde. Wenn der Bericht sagt, dass die Laufzeiten zu kurz waren, bleibt der Schritt offen: eine längere ``hydrodynamics.duration`` gesetzt und die Studie erneut einreichen. Wenn die Studie ein weiteres Rechennetz empfiehlt, geben Sie die Kantenlängen ein, bauen Sie das Modell wieder und wiederholen Sie die stationäre Simulation."
 
 # machine translation: argos be3f3480b465
 msgid "Calibrate the model"
 msgstr "Modellkalibrieren"
 
-# machine translation: argos f204b4b8f9ba
-msgid "Set the range of every roughness zone, then submit the box of the calibration (:ref:`calibration-setup`). The calibration runs the model many times and ends with a probable value and a range for every parameter. A parameter whose range did not become narrower was not informed by the measurements: report it as such, or measure in its zone."
-msgstr "Setzen Sie die Palette jeder Rauheitszone, geben Sie dann die Box der Kalibrierung (:ref:`calibration-setup`) ein. Die Kalibrierung läuft das Modell oft und endet mit einem wahrscheinlichen Wert und einem Bereich für jeden Parameter. Ein Parameter, dessen Reichweite nicht enger wurde, wurde durch die Messungen nicht informiert: als solche melden oder in seiner Zone messen."
+# machine translation: argos 0a61f24d238b
+msgid "Give every roughness zone with measurements a smallest and a largest :math:`k_s` in the roughness table, in the columns ``ks_min`` and ``ks_max``. The window *Calibration parameters* shows which zones the calibration varies and adds further parameters. Then submit the box of the calibration (:ref:`calibration-setup`). The calibration runs the model many times and ends with a probable value and a range for every parameter. A parameter whose range did not become narrower was not informed by the measurements: report it as such, or measure in its zone."
+msgstr "Geben Sie jeder Rauheitszone Messungen ein kleinstes und größtes :math:`k_s` in der Rauheitstabelle, in den Spalten ``ks_min`` und ``ks_max``. Das Fenster *Calibration parameters* zeigt, welche Zonen die Kalibrierung variiert und weitere Parameter hinzufügt. Geben Sie dann das Feld der Kalibrierung ein (:ref:`calibration-setup`). Die Kalibrierung läuft das Modell oft und endet mit einem wahrscheinlichen Wert und einem Bereich für jeden Parameter. Ein Parameter, dessen Reichweite nicht enger wurde, wurde durch die Messungen nicht informiert: als solche melden oder in seiner Zone messen."
 
 # machine translation: argos 590fd90fc307
 msgid "Validate the model"
@@ -343,9 +351,9 @@ msgstr "Führen Sie die Flut in 3D"
 msgid "This step is optional. The box *Unsteady 3D* repeats the hydrograph with TELEMAC-3D."
 msgstr "Dieser Schritt ist optional. Die Box *Unsteady 3D* wiederholt den Hydrograph mit TELEMAC-3D."
 
-# machine translation: argos d135a8603653
-msgid "The simulation of the water temperature is described in :ref:`hydraulics-temperature`. Note that it needs its own survey data: the temperature of the inflow as a time series, the weather of a station near the reach, and temperature loggers inside the reach."
-msgstr "Die Simulation der Wassertemperatur ist in :ref:`hydraulics-temperature` beschrieben. Beachten Sie, dass es eigene Umfragedaten benötigt: die Temperatur des Zuflusses als Zeitreihe, das Wetter einer Station in der Nähe des Flussabschnitts und Temperaturlogger im Flussabschnitt."
+# machine translation: argos 96bb6514f202
+msgid "The simulation of the water temperature is described in :ref:`hydraulics-temperature`. Note that it needs its own survey data: the temperature of the inflow as a time series, the weather of a station near the reach, and temperature loggers inside the reach. The kind of survey *Water temperature* of the :ref:`survey planner <help-survey-planner>` plans the loggers, and warns if the reach is too short or too deep for the sun to warm the water noticeably."
+msgstr "Die Simulation der Wassertemperatur ist in :ref:`hydraulics-temperature` beschrieben. Beachten Sie, dass es eigene Umfragedaten benötigt: die Temperatur des Zuflusses als Zeitreihe, das Wetter einer Station in der Nähe des Flussabschnitts und Temperaturlogger im Flussabschnitt. Die Art der Umfrage *Water temperature* der :ref:`Übersichtsplaner <help-survey-planner>` plant die Logger und warnt, wenn der Flussabschnitt zu kurz oder zu tief ist, damit die Sonne das Wasser spürbar erwärmt."
 
 # machine translation: argos 07ee17e556c4
 msgid "Enter weather and temperatures"
@@ -383,9 +391,9 @@ msgstr "Das Modul GAIA von TELEMAC berechnet den Sedimenttransport und die Ände
 msgid "Enter the sediment data"
 msgstr "Geben Sie die Sedimentdaten ein"
 
-# machine translation: argos 4fd98a864da6
-msgid "Switch on the sediment transport on the page *Morphodynamic simulation*, and enter the grain sizes and the transport formula (:ref:`case-morphodynamics`). The grain sizes should cover the whole bed. To calibrate the sediment transport, observations of two points in time are required, such as two bathymetric surveys before and after a flood. A change of the bed is measured only where it exceeds the combined error of both surveys."
-msgstr "Wenden Sie den Sedimenttransport auf der Seite *Morphodynamic simulation* an und geben Sie die Korngrößen und die Transportformel (:ref:`case-morphodynamics`) ein. Die Korngrößen sollte das ganze Bett abdecken. Um den Sedimenttransport zu kalibrieren, sind Beobachtungen von zwei Zeitpunkten erforderlich, wie z.B. zwei badometrische Untersuchungen vor und nach einer Flut. Eine Änderung des Bettes wird nur gemessen, wenn sie den kombinierten Fehler beider Erhebungen überschreitet."
+# machine translation: argos 46328d821c1a
+msgid "Switch on the sediment transport on the page *Morphodynamic simulation*, and enter the grain sizes and the transport formula (:ref:`case-morphodynamics`). The grain sizes should cover the whole bed. To calibrate the sediment transport, observations of two points in time are required, such as elevations at fixed points before and after a flood. A change of the bed is measured only where it exceeds the combined error of both surveys, and only if points on stable ground show no change. The kind of survey *Riverbed sediment* of the :ref:`survey planner <help-survey-planner>` plans both."
+msgstr "Wenden Sie den Sedimenttransport auf der Seite *Morphodynamic simulation* an und geben Sie die Korngrößen und die Transportformel (:ref:`case-morphodynamics`) ein. Die Korngrößen sollte das ganze Bett abdecken. Zur Kalibrierung des Sedimenttransports sind Beobachtungen von zwei Zeitpunkten erforderlich, wie Erhebungen an festen Stellen vor und nach einer Flut. Eine Änderung des Bettes wird nur gemessen, wenn sie den kombinierten Fehler beider Erhebungen überschreitet, und nur, wenn Punkte auf stabilem Boden keine Veränderung zeigen. Die Art der Umfrage *Riverbed sediment* der :ref:`Übersichtsplaner <help-survey-planner>` plant beide."
 
 # machine translation: argos 5f827d6effb8
 msgid "Run with sediment transport"

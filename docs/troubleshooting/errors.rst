@@ -28,6 +28,12 @@ Each error belongs to one of five categories. The category determines where to l
      - ``axqua.mesh``
      - The mesh could not be created or is not usable.
 
+.. figure:: ../img/gui-findings.png
+   :alt: The tab Case Setup with two errors and a red triangle on the tab
+   :width: 80%
+
+   A case with two mistakes on the tab *Case Setup*. (1) *Check* examines the case. (2) What it found, in one line each. A click on the triangle beside a line shows the remedy. Dark red triangles are errors that stop the preprocessing, and orange ones are warnings.
+
 Where aXqua knows a remedy, the error message contains it. For a failed job, the error is stored with its code and its remedy in the file ``status.json`` of the job and is shown below the job list of the plugin.
 
 .. note::

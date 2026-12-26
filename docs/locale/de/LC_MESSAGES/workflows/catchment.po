@@ -1,0 +1,332 @@
+# German translation of the aXqua documentation, page workflows/catchment.
+# Written by docs/i18n/translate.py. An entry with the comment "machine translation" is
+# translated again when its English text changes. Delete that comment after reviewing an
+# entry, and the translation is kept as long as the English text stays the same.
+msgid ""
+msgstr ""
+"Project-Id-Version: aXqua\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# machine translation: argos e1b7988c2d69
+msgid "IV. Agro-hydrologic and catchment simulations"
+msgstr "IV. Agro-hydrologische und Einzugssimulationen"
+
+# machine translation: argos c2decaa63835
+msgid "This workflow leads to a model of a field or a catchment under a storm. TELEMAC-2D computes how much of the rain infiltrates, how the rest runs off, and with GAIA, how much soil it transports. A first, rough model shows where measurements are worth their effort, because nobody can measure the soil of many square kilometers."
+msgstr "Dieser Workflow führt zu einem Modell eines Feldes oder eines Einzugs unter einem Sturm. TELEMAC-2D berechnet, wie viel Regen infiltriert, wie der Rest abläuft, und mit GAIA, wie viel Erde es transportiert. Ein erstes, grobes Modell zeigt, wo Messungen ihren Aufwand wert sind, denn niemand kann den Boden vieler Quadratkilometer messen."
+
+# machine translation: argos b9db068c4e21
+msgid "When to use this workflow"
+msgstr "Wann verwenden Sie diesen Workflow"
+
+# machine translation: argos df6608cc0024
+msgid "The workflow fits areas whose runoff comes from the rain that falls on them: a field, a slope, a small catchment. It simulates single storms, with infiltration after Green and Ampt. It does not simulate groundwater, flow through the soil or snow, so it is not suitable for the water balance of a season. For a river whose discharge is known, use workflow I (:doc:`river`)."
+msgstr "Der Workflow passt zu Bereichen, deren Start vom Regen kommt, der auf sie fällt: ein Feld, eine Steigung, ein kleines Einzugsgebiet. Es simuliert einzelne Stürme, mit Infiltration nach Green und Ampt. Es simuliert nicht das Grundwasser, fließt durch den Boden oder Schnee, so ist es nicht für die Wasserbilanz einer Saison geeignet. Für einen Fluss, dessen Abfluss bekannt ist, verwenden Sie Workflow I (:doc:`river`)."
+
+# machine translation: argos 771d02f81494
+msgid "**What can be expected of the model.** The runoff volume follows from the rain, the hydraulic conductivity of the soil and its water content before the storm. The time of the peak follows from the roughness and the terrain. All of them can be measured or limited with reasonable effort. The eroded mass depends in addition on the critical shear stress of the soil, which differs by orders of magnitude between soils and is exceeded only in a few flow paths. Therefore, trust the runoff of an uncalibrated model more than its sediment, and the places where it erodes more than the mass."
+msgstr "**Was man vom Modell erwarten kann.** Das Ablaufvolumen folgt aus dem Regen, der hydraulischen Leitfähigkeit des Bodens und seinem Wassergehalt vor dem Sturm. Die Zeit des Gipfels folgt aus der Rauheit und dem Gelände. Alle können mit angemessenem Aufwand gemessen oder begrenzt werden. Die erodierte Masse hängt zusätzlich von der kritischen Scherbelastung des Bodens ab, die sich durch Größenordnungen zwischen Böden unterscheidet und nur in wenigen Strömungswegen überschritten wird. Daher vertrauen Sie dem Ablauf eines unkalibrierten Modells mehr als sein Sediment und den Orten, wo es mehr als die Masse erodiert."
+
+# machine translation: argos d65a760d853f
+msgid "**Steps that measurements replace.** Where the soil, the rain and the runoff of a storm have been measured already, tick *Measurements are available already* in the window *Workflow*. The estimates of the soil and the rain, the rough simulation and the survey are then not needed. The layers and the land cover remain, because every model of the area is based on them. For an area where nothing was measured and nothing can be, tick *Nothing can be measured*. The results are then estimates and should be reported as such."
+msgstr "**Schritte, die Messungen ersetzen.** Wo der Boden, der Regen und der Ablauf eines Sturms bereits gemessen wurden, klicke *Measurements are available already* im Fenster *Workflow*. Die Schätzungen des Bodens und des Regens, die grobe Simulation und die Erhebung werden dann nicht benötigt. Die Layer und die Landbedeckung bleiben, denn jedes Modell der Gegend basiert auf ihnen. Für einen Bereich, in dem nichts gemessen wurde und nichts sein kann, tick *Nothing can be measured*. Die Ergebnisse sind dann Schätzungen und sollten als solche gemeldet werden."
+
+# machine translation: argos 4df007426e90
+msgid "From the map to the survey"
+msgstr "Von der Karte zur Umfrage"
+
+# machine translation: argos 3f61711b0e98
+msgid "A rough model with estimated values is sufficient to plan the survey. It shows where the runoff collects and through which stretches of the outline it leaves."
+msgstr "Ein grobes Modell mit geschätzten Werten reicht aus, um die Erhebung zu planen. Es zeigt, wo sich der Start sammelt und durch den sich der Umriss erstreckt."
+
+# machine translation: argos f94c423e71b9
+msgid "Draw the geodata layers"
+msgstr "Geodaten zeichnen Layer"
+
+# machine translation: argos d56720d3d302
+msgid "The model needs a terrain model, the outline of the catchment, and the lines where the water leaves (:ref:`case-geodata`). Tick *Hydrology mode* on the page *Mesh configuration* of the case settings (:ref:`case-mesh`). Three things decide whether the result is right:"
+msgstr "Das Modell benötigt ein Gelände-Modell, den Umriss des Einzugs und die Linien, in denen das Wasser verlässt (:ref:`case-geodata`). Tick *Hydrology mode* auf der Seite *Mesh configuration* der Falleinstellungen (:ref:`case-mesh`). Drei Dinge entscheiden, ob das Ergebnis richtig ist:"
+
+# machine translation: argos 0f1b79f022f6
+msgid "**The outline** follows the drainage divide, because it is a wall in the model. QGIS derives it from the terrain model. If only a field is simulated, the outline is the edge of the field, and the water of the slope above it is missing in the model."
+msgstr "**Der Umriss** folgt der Entwässerungsteil, da er eine Wand im Modell ist. QGIS leitet es vom Geländemodell ab. Wenn nur ein Feld simuliert wird, ist der Umriss der Feldkante, und das Wasser der Steigung oben fehlt es im Modell."
+
+# machine translation: argos 3f0ba9b8ce08
+msgid "**The outflow lines** are drawn wherever water leaves. A catchment usually has one; a field often drains over several of its edges, for which the outlet *overfall* is made (:ref:`hydrology-outlet`). Draw the stretch that a gauge measures as a line of its own, so that the model gives its runoff separately."
+msgstr "**Die Ausfluss-Linien** werden überall dort gezogen, wo Wasser ausgeht. Ein Einfang hat in der Regel einen; ein Feld verläßt oft über mehrere seiner Kanten, für die der Auslass *overfall* gemacht wird (:ref:`hydrology-outlet`). Zeichnen Sie die Strecke, die ein Pegel als eigene Linie misst, so dass das Modell seinen Start separat gibt."
+
+# machine translation: argos 6dcc7e40d0c6
+msgid "**The terrain model** should show the furrows, ditches and field roads that guide the water. A resolution of 1 m is available for free in many countries."
+msgstr "**Das Gelände-Modell** sollte die Furchen, Gräben und Feldstraßen zeigen, die das Wasser führen. Eine Entschließung von 1 m steht in vielen Ländern kostenlos zur Verfügung."
+
+# machine translation: argos 9afacd4dd353
+msgid "Set the roughness of the land cover"
+msgstr "Stellen Sie die Rauheit der Landbedeckung"
+
+# machine translation: argos 853828a7cc45
+msgid "Plants, tillage and streets slow the runoff, not the grains of the soil. The tab *Land cover* of the *Data wizard...* (sub-tab *Hydrology*) offers two ways (:ref:`land cover <hydrology-land-cover>`):"
+msgstr "Pflanzen, Keller und Straßen verlangsamen den Abfluss, nicht die Körner des Bodens. Die Registerkarte *Land cover* der *Data wizard...* (Unterregisterkarte *Hydrology*) bietet zwei Möglichkeiten (:ref:`Bodenbedeckung <hydrology-land-cover>`):"
+
+# machine translation: argos b892ad125caf
+msgid "**One field:** choose its cover, for example cultivated soil with little residue. The whole field gets the Manning's :math:`n` of this cover."
+msgstr "**Ein Feld:** Wählen Sie seine Abdeckung, z.B. kultivierte Erde mit wenig Rückstand. Das gesamte Feld erhält den Manning's :math:`n`."
+
+# machine translation: argos 0243ab1e3179
+msgid "**A catchment:** download its land cover. The satellite map ESA WorldCover tells cropland, grassland, forest, bare ground, wetland and water apart, and OpenStreetMap adds streets, railways, buildings, and paved ground, where nothing infiltrates. Each class gets a Manning's :math:`n` from a table for shallow flow and a range for the calibration."
+msgstr "**Einfang:** Download seiner Landbedeckung. Die Satellitenkarte ESA WorldCover erzählt Land, Grasland, Wald, nackter Boden, Feuchtgebiet und Wasser auseinander, und OpenStreetMap fügt Straßen, Eisenbahnen, Gebäude und gepflasterten Boden, wo nichts infiltriert. Jede Klasse bekommt ein Mannings :math:`n` aus einer Tabelle für flachen Fluss und eine Reichweite für die Kalibrierung."
+
+# machine translation: argos b3261cdf1783
+msgid "One estimate per class is sufficient now. Load the layer in QGIS and check it, because a satellite map can mistake a meadow for a field, and small streets may be missing in OpenStreetMap."
+msgstr "Eine Schätzung pro Klasse reicht jetzt aus. Laden Sie die Layer in QGIS und überprüfen Sie es, denn eine Satellitenkarte kann eine Wiese für ein Feld irren, und kleine Straßen können in OpenStreetMap fehlen."
+
+# machine translation: argos 8df0bf9ec8df
+msgid "Estimate the soil"
+msgstr "Schätzung des Bodens"
+
+# machine translation: argos ac752c1cd3d4
+msgid "The soil decides how much of the rain runs off. Before the survey, one texture class for the whole catchment is sufficient, or the textures of the global map SoilGrids, both on the tab *Soil* of the *Data wizard...* (:ref:`hydrology-data-setup`). Enter an estimate of the water content before the storm on the tab *Initial moisture*. These values only have to produce a plausible runoff, because the survey replaces them."
+msgstr "Der Boden entscheidet, wie viel Regen abläuft. Vor der Umfrage reicht eine Texturklasse für den gesamten Einzug aus, oder die Texturen der globalen Karte SoilGrids, beide auf der Registerkarte *Soil* der *Data wizard...* (:ref:`hydrology-data-setup`). Geben Sie eine Schätzung des Wassergehalts vor dem Sturm auf der Registerkarte *Initial moisture* ein. Diese Werte müssen nur einen plausiblen Ablauf erzeugen, da die Umfrage sie ersetzt."
+
+# machine translation: argos a483a8f06dce
+msgid "Choose a rain event"
+msgstr "Wählen Sie eine Regenveranstaltung"
+
+# machine translation: argos 44fcc228f8ee
+msgid "Choose one storm on the tab *Rain* of the *Data wizard...*: a design storm from the table of the national meteorological agency, a record of a rain gauge, or a past storm from a download. It has to produce runoff, so prefer a short and heavy storm to a long and weak one. Reanalysis data underestimate short, heavy rain considerably."
+msgstr "Wählen Sie einen Sturm auf der Registerkarte *Rain* der *Data wizard...*: ein Designsturm aus der Tabelle der nationalen meteorologischen Agentur, eine Aufzeichnung eines Regens Pegel oder ein früherer Sturm aus einem Download. Es muss Abfluss produzieren, so bevorzugen Sie einen kurzen und schweren Sturm zu einem langen und schwachen. Reanalysedaten unterschätzen kurzen, schweren Regen erheblich."
+
+# machine translation: argos 3e3a6a6d13c3
+msgid "Build the model"
+msgstr "Modellbau"
+
+# machine translation: argos 766faa33345f
+msgid "Build the model on the tab *Preprocessing* (:ref:`hydrology-preprocessing`). The checkup names places where the terrain falls away across the outline. Water would leave the catchment there in reality, but not in the model: move the outline to the divide, or draw an outflow line."
+msgstr "Bauen Sie das Modell auf der Registerkarte *Preprocessing* (:ref:`hydrology-preprocessing`). Die Check-up-Namen Orte, wo das Gelände über den Umriss fällt. Wasser würde das Einfangen dort in der Realität verlassen, aber nicht im Modell: bewegen Sie den Umriss auf die Teilung, oder ziehen Sie eine Ausfluss-Linie."
+
+# machine translation: argos 42a884119d07
+msgid "Run a basic simulation of the storm"
+msgstr "Führen Sie eine grundlegende Simulation des Sturms"
+
+# machine translation: argos 4192bad0c3dc
+msgid "Submit the box *Hydrology* (:ref:`hydrology-run`). The high water mark and the highest velocity show the flow paths, and the table ``boundary-volumes.csv`` shows which outflow line takes how much of the runoff. The volumes themselves are not to be interpreted yet."
+msgstr "Senden Sie das Feld *Hydrology* (:ref:`hydrology-run`). Die hohe Wassermarke und die höchste Geschwindigkeit zeigen die Strömungswege, und die Tabelle ``boundary-volumes.csv`` zeigt, welche Ausfluss-Linie wie viel vom Start nimmt. Die Bände selbst sollen noch nicht interpretiert werden."
+
+# machine translation: argos 653811d9a320
+msgid "Plan the survey"
+msgstr "Planen Sie die Umfrage"
+
+# machine translation: argos e233bd8ba8c2
+msgid "Select *Soil, rain and runoff* in the :ref:`Survey planner <help-survey-planner>`. It divides the catchment into parts with the same soil and the same land cover and computes for each part how many measurements determine its mean, instead of spreading points over the whole area (:ref:`soil, rain and runoff of a catchment <survey-soil>`):"
+msgstr "Wählen Sie *Soil, rain and runoff* in der :ref:`Umfrageplaner <help-survey-planner>`. Es teilt das Einfangen in Teile mit demselben Boden und der gleichen Bodenbedeckung und berechnet für jeden Teil, wie viele Messungen ihren Mittelwert bestimmen, anstatt Punkte über den gesamten Bereich zu verbreiten (:ref:`Boden, Regen und Ablauf eines Einzugs <survey-soil>`):"
+
+# machine translation: argos 722ba5791e55
+msgid "readings of the **soil moisture**, the state of the soil before the storm;"
+msgstr "Lesungen des **Bodenfeuchte**, Zustand des Bodens vor dem Sturm;"
+
+# machine translation: argos e5cf97687b99
+msgid "**soil cores** for the porosity, that is, how compact the soil is, and for its texture;"
+msgstr "**Bodenkern** für die Porosität, d.h., wie kompakt der Boden ist, und für seine Textur;"
+
+# machine translation: argos b90fac4f0935
+msgid "**infiltration tests** for the hydraulic conductivity, the least certain of all values;"
+msgstr "**Infiltrationstests** für die hydraulische Leitfähigkeit, die geringste Sicherheit aller Werte;"
+
+# machine translation: argos ee80e692fed3
+msgid "a **rain gauge**, and a **runoff station** at every outflow line that takes a considerable share of the runoff;"
+msgstr "eine **rain Pegel** und eine **runoff Station** an jeder Ausfluss-Linie, die einen erheblichen Anteil am Start nimmt;"
+
+# machine translation: argos c1970366ef58
+msgid "with sediment transport, **control points** for a comparison of the terrain before and after a storm."
+msgstr "mit Sedimenttransport, **Kontrollpunkte** zum Vergleich des Geländes vor und nach einem Sturm."
+
+# machine translation: argos ea01a2cf6b8e
+msgid "Run the survey"
+msgstr "Führen Sie die Umfrage aus"
+
+# machine translation: argos 1efb998dfefb
+msgid "The soil is measured on one or two dry days. Storms do not wait for a survey, so set up the rain gauge, the runoff stations and the moisture loggers before the season and leave them there. A calibration needs one measured storm, and a validation a second one. For the sediment, take water samples at the runoff station several times during the storm, also while the runoff rises, when it often has the highest concentration."
+msgstr "Der Boden wird an einem oder zwei trockenen Tagen gemessen. Storms warten nicht auf eine Umfrage, so eingerichtet den Regen Pegel, die Startstationen und die Feuchtigkeitslogger vor der Saison und lassen sie dort. Eine Kalibrierung braucht einen gemessenen Sturm und eine Validierung eine zweite. Für das Sediment nehmen Sie während des Sturms mehrmals Wasserproben an der Ablaufstation, während der Ablauf steigt, wenn es oft die höchste Konzentration aufweist."
+
+# machine translation: argos 4cf8bef76afd
+msgid "Enter the measurements"
+msgstr "Betreten Sie die Messungen"
+
+# machine translation: argos 82e0ca24f707
+msgid "**The soil:** hydraulic conductivity, suction, porosity and water content per soil zone in the soil table (tab *Soil* of the *Data wizard...*). The columns ``ks_min`` and ``ks_max`` take the range that the infiltration tests leave open."
+msgstr "**Der Boden:*** hydraulische Leitfähigkeit, Absaugung, Porosität und Wassergehalt pro Bodenzone im Bodentisch (Registerkarte *Soil* der *Data wizard...*). Die Spalten ``ks_min`` und ``ks_max`` nehmen den Bereich an, dass die Infiltrationstests offen bleiben."
+
+# machine translation: argos 30b71e97a569
+msgid "**The rain** of the measured storm and the water content before it (tabs *Rain* and *Initial moisture*)."
+msgstr "**Der Regen** des gemessenen Sturms und der Wassergehalt davor (Registerkarten *Rain* und *Initial moisture*)."
+
+# machine translation: argos d62244ba7336
+msgid "**The runoff and the sediment:** the hydrograph or the runoff volume of every gauged outflow line, and the sediment yield or the concentrations of the samples (tab *Measured runoff*, :ref:`calibration on the measured runoff <hydrology-calibration>`)."
+msgstr "**Abfluss und Sediment:** die Hydrographie oder das Ablaufvolumen jeder Messlinie Ausfluss und die Sedimentausbeute oder die Konzentrationen der Proben (Registerkarte *Measured runoff*,:ref:`Kalibrierung am gemessenen Ablauf <hydrology-calibration>`)."
+
+# machine translation: argos 557a58af13fc
+msgid "If the runoff was not measured, skip this step in the window *Workflow*. The model then has a measured soil, which is a good deal better than an estimated one, but nothing to compare its runoff with."
+msgstr "Wurde der Start nicht gemessen, überspringen Sie diesen Schritt im Fenster *Workflow*. Das Modell hat dann einen gemessenen Boden, der viel besser ist als ein geschätzter, aber nichts, um seinen Start mit zu vergleichen."
+
+# machine translation: argos 6eef940b10cb
+msgid "Runoff and sediment of the measured storm"
+msgstr "Ablauf und Sediment des gemessenen Sturms"
+
+# machine translation: argos 2bb6762bbee6
+msgid "With the measured soil and rain, the simulation can be compared with the measured runoff."
+msgstr "Mit dem gemessenen Boden und Regen kann die Simulation mit dem gemessenen Ablauf verglichen werden."
+
+# machine translation: argos c24d5c8b02b9
+msgid "Set up the sediment transport"
+msgstr "Aufbau des Sedimenttransports"
+
+# machine translation: argos 5e9ff0ea83a9
+msgid "The *Sediment transport wizard...* on the sub-tab *Hydrology* suggests the grain classes and formulas for the soil of the case (:ref:`hydrology-sediment`). Read three things in its recommendation: the shares of clay, silt and sand, the critical shear stress and the thickness of the soil that can erode. The critical shear stress decides whether the soil erodes at all, and no texture class gives it, so the first masses are an estimate until a sediment yield has been measured. Soils of different kinds get values of their own in the soil table (:ref:`soil zones <hydrology-soil-sediment>`)."
+msgstr "Die *Sediment transport wizard...* an derUnterregisterkarte *Hydrology* schlägt die Kornklassen und Formeln für den Boden derFall (:ref:`hydrology-sediment`) vor. Lesen Sie drei Dinge in seiner Empfehlung: die Anteile von Ton, Silt und Sand, die kritische Scherspannung und die Dicke des Bodens, der erode kann. Die kritische Scherspannung entscheidet, ob der Boden überhaupt erodiert und keine Texturklasse gibt, so dass die ersten Massen eine Schätzung sind, bis eine Sedimentausbeute gemessen wurde. Böden unterschiedlicher Art erhalten eigene Werte in der Bodentabelle (:ref:`Bodenzonen <hydrology-soil-sediment>`)."
+
+# machine translation: argos 72ef643dee0a
+msgid "The simulation with sediment takes several times as long as the one of the water alone. If only the water is of interest, switch the sediment transport off in the wizard. The runoff hardly changes, because a storm moves millimeters of soil."
+msgstr "Die Simulation mit Sediment dauert mehrmals, solange das eine des Wassers allein ist. Wenn nur das Wasser von Interesse ist, schalten Sie den Sedimenttransport im Assistenten ab. Der Start ändert sich kaum, weil ein Sturm Millimeter Erde bewegt."
+
+# machine translation: argos 8bf2ee2d63ce
+msgid "Build the model of the measured storm"
+msgstr "Bauen Sie das Modell des gemessenen Sturms"
+
+# machine translation: argos e895a4d09ac6
+msgid "Build the model again, so that it has the measured soil, the measured rain and the sediment. The checkup names soil zones without values, gaps in the rain, and a soil that does not fit the grain classes."
+msgstr "Bauen Sie das Modell wieder, so dass es den gemessenen Boden, den gemessenen Regen und das Sediment hat. Der Check-up nennt Bodenzonen ohne Werte, Spalten im Regen und einen Boden, der nicht in die Kornklassen passt."
+
+# machine translation: argos 1048a4aa4ed5
+msgid "Simulate the measured storm"
+msgstr "Simulieren Sie den gemessenen Sturm"
+
+# machine translation: argos 6138b4a22fd1
+msgid "Submit the box *Hydrology* again. The report compares the simulated with the measured runoff (:ref:`validation with another storm <hydrology-validation>` describes its numbers). Read it in this order:"
+msgstr "Senden Sie das Feld *Hydrology* erneut. Der Bericht vergleicht das simulierte mit dem gemessenen Ablauf (:ref:`Validierung mit einem anderen Sturm <hydrology-validation>` beschreibt seine Zahlen). Lesen Sie es in dieser Reihenfolge:"
+
+# machine translation: argos 1da5f204e456
+msgid "**The water balance** has to close. An error of more than 1 % points to printouts that are too far apart."
+msgstr "**Die Wasserbilanz** muss schließen. Ein Fehler von mehr als 1 % Punkten auf Druckauszüge, die zu weit auseinander sind."
+
+# machine translation: argos eb555ad6cc10
+msgid "**The runoff volume.** If it is too large, the soil of the model infiltrates too little or is too wet before the storm. If it is too small, check first whether the rain gauge missed a part of the storm."
+msgstr "**Das Startvolumen.** Wenn es zu groß ist, infiltriert der Boden des Modells zu wenig oder ist zu nass vor dem Sturm. Wenn es zu klein ist, überprüfen Sie zuerst, ob der Regen Pegel einen Teil des Sturms verpasst hat."
+
+# machine translation: argos cabdb128d7b2
+msgid "**The time of the peak.** A peak that comes too early points to a roughness that is too low."
+msgstr "**Die Zeit des Gipfels.** Ein Peak, der zu früh auf eine Rauheit kommt, die zu niedrig ist."
+
+# machine translation: argos ae28dbb66c2f
+msgid "**The sediment** last, because the runoff moves it. A wrong runoff cannot give the right sediment."
+msgstr "**Das Sediment** zuletzt, weil der Abfluss es bewegt. Ein falscher Abfluss kann das richtige Sediment nicht geben."
+
+# machine translation: argos a6aaa76b04d2
+msgid "Study the mesh convergence"
+msgstr "Studium der Netzkonvergenz"
+
+# machine translation: argos c6444270d2a1
+msgid "The study repeats the storm on four meshes and compares the runoff, the highest water depth and the sediment (:ref:`a catchment in the hydrology mode <mesh-study-catchment>`). On the example field, the runoff was the same on all meshes, while the sediment yield differed by a factor of two without a trend. In such a case, choose the mesh for the runoff, and report the sediment as a range. Choose the mesh before the calibration, because calibrated values belong to the mesh they were calibrated on."
+msgstr "Die Studie wiederholt den Sturm auf vier Rechennetze und vergleicht den Ablauf, die höchste Wassertiefe und das Sediment (:ref:`Einnahme im Hydralogie-Modus <mesh-study-catchment>`). Auf dem Beispielfeld war der Ablauf auf allen Rechennetzen gleich, während sich die Sedimentausbeute ohne Trend um einen Faktor von zwei unterscheidet. Wählen Sie in einem solchen Fall das Rechennetz für den Start und melden Sie das Sediment als Bereich. Wählen Sie das Rechennetz vor der Kalibrierung, weil kalibrierte Werte zum Rechennetz gehören, auf dem sie kalibriert wurden."
+
+# machine translation: argos be3f3480b465
+msgid "Calibrate the model"
+msgstr "Modellkalibrieren"
+
+# machine translation: argos 86b1c379be4f
+msgid "This step is optional and only useful with a measured storm. The Bayesian calibration adjusts the hydraulic conductivity and the roughness to the measured runoff and reports how certain the values are (:ref:`calibration on the measured runoff <hydrology-calibration>`). One hydrograph determines at most three values and one runoff volume a single one, and aXqua refuses more. The report contains a soil table and a roughness table with the calibrated values: select them in the case settings and build the model again."
+msgstr "Dieser Schritt ist optional und nur nützlich bei einem gemessenen Sturm. Die Bayesian-Kalibrierung passt die hydraulische Leitfähigkeit und die Rauheit an den gemessenen Ablauf an und berichtet, wie sicher die Werte sind (:ref:`Kalibrierung am gemessenen Ablauf <hydrology-calibration>`). Ein Hydrograph bestimmt höchstens drei Werte und ein Startvolumen eins, und aXqua lehnt mehr ab. Der Bericht enthält eine Bodentabelle und eine Rauheitstabelle mit den kalibrierten Werten: Wählen Sie sie in der Falleinstellungen aus und bauen das Modell wieder."
+
+# machine translation: argos 35bfad2eee33
+msgid "Calibrate the sediment"
+msgstr "Das Sediment kalibrieren"
+
+# machine translation: argos 5bb53b929593
+msgid "With a measured sediment yield, a second calibration adjusts the critical shear stress of the soil (:ref:`calibration of the sediment <hydrology-calibration-sediment>`). Do it after the runoff and with the calibrated runoff in the case."
+msgstr "Mit einer gemessenen Sedimentausbeute passt eine zweite Kalibrierung die kritische Scherbelastung des Bodens an (:ref:`Kalibrierung des Sediments <hydrology-calibration-sediment>`). Machen Sie es nach dem Start und mit dem kalibrierten Start in der Fall."
+
+# machine translation: argos 6d846e97bcc4
+msgid "Validate with another storm"
+msgstr "Gültig mit einem anderen Sturm"
+
+# machine translation: argos a5f8c6cb123f
+msgid "A second measured storm shows whether the calibrated values hold (:ref:`validation with another storm <hydrology-validation>`). Give it a name in the box *Validation with another storm* of the tab *Calibration & validation*. aXqua writes a second case with the calibrated soil and roughness, in which you enter the rain, the water content and the runoff of that storm. If the volume of the second storm is wrong while its peak comes at the right time, look at the water content before the storm first. Without a second storm, the model is calibrated but not validated: say so when you report its results."
+msgstr "Ein zweiter gemessener Sturm zeigt, ob die kalibrierten Werte (:ref:`Validierung mit einem anderen Sturm <hydrology-validation>`) liegen. Geben Sie ihm einen Namen in der Box *Validation with another storm* der Registerkarte *Calibration & validation*. aXqua schreibt einen zweiten Fall mit dem kalibrierten Boden und Rauheit, in dem Sie den Regen, den Wassergehalt und den Ablauf dieses Sturms betreten. Wenn das Volumen des zweiten Sturms falsch ist, während seine Spitze zum richtigen Zeitpunkt kommt, schauen Sie sich den Wassergehalt vor dem Sturm zuerst an. Ohne einen zweiten Sturm wird das Modell kalibriert, aber nicht validiert: sagen Sie, wenn Sie seine Ergebnisse melden."
+
+# machine translation: argos 0f3ad8e8576a
+msgid "A river through the catchment"
+msgstr "Ein Fluss durch das Einzugsgebiet"
+
+# machine translation: argos e413df1fe90a
+msgid "This part belongs to the workflow if you select the goal *A river through the catchment*. The river already has a discharge where it enters the model, and the question is how much water and sediment the slopes add to it."
+msgstr "Dieser Teil gehört zum Workflow, wenn Sie das Ziel *A river through the catchment* auswählen. Der Fluss hat bereits einen Abfluss, wo er das Modell betritt, und die Frage ist, wie viel Wasser und Sediment die Steigungen dazu addieren."
+
+# machine translation: argos 34204d2da2e2
+msgid "Draw the river and give it its discharge"
+msgstr "Zeichne den Fluss und gib ihm seinen Abfluss"
+
+# machine translation: argos b8239b214e9c
+msgid "Draw an inflow line where the river enters the catchment and an outflow line where it leaves, and give them their discharge and their outlet on the tab *River* of the *Data wizard...* (:ref:`river through the catchment <hydrology-river>`). Give the bed of the river a soil without infiltration, or the river loses water into it during the whole storm."
+msgstr "Zeichnen Sie eine Zufluss-Linie, in der der Fluss das Einzugsgebiet und eine Ausfluss-Linie betritt, wo er verlässt, und geben Sie ihnen ihren Abfluss und ihren Ausgang auf der Registerkarte *River* der *Data wizard...* (:ref:`Fluss durch das Einzugsgebiet <hydrology-river>`). Geben Sie dem Bett des Flusses einen Boden ohne Infiltration, oder der Fluss verliert Wasser in ihn während des ganzen Sturms."
+
+# machine translation: argos f03b59aa237d
+msgid "Run the storm with the river"
+msgstr "Lauft den Sturm mit dem Fluss"
+
+# machine translation: argos 71a739cd1311
+msgid "Build the model again and submit the box *Hydrology*. In ``boundary-volumes.csv``, the volume that leaves through the outflow line of the river minus the volume that enters is what the catchment delivers."
+msgstr "Bauen Sie das Modell erneut und senden Sie das Feld *Hydrology*. In ``boundary-volumes.csv`` ist das Volumen, das durch die Ausfluss-Linie des Flusses abzüglich des Volumens geht, was der Einzug liefert."
+
+# machine translation: argos f97d9717aa97
+msgid "Several storms, wind and evaporation"
+msgstr "Mehrere Stürme, Wind und Verdunstung"
+
+# machine translation: argos 330720397dc6
+msgid "This part belongs to the workflow if you select the goal *Several storms, wind and evaporation*."
+msgstr "Dieser Teil gehört zum Workflow, wenn Sie das Ziel *Several storms, wind and evaporation* auswählen."
+
+# machine translation: argos edfa7bf60064
+msgid "Enter the weather"
+msgstr "Betreten Sie das Wetter"
+
+# machine translation: argos cceb4a77b629
+msgid "Select or download the weather series on the tab *Wind and sun* of the *Data wizard...* (:ref:`hydrology-weather`). Choose there whether the wind acts on the water, and how the evaporation is computed: with the equation of Penman and Monteith from radiation, temperature, humidity and wind, or from a series of measured values. During a storm of a few hours, the evaporation is much smaller than the rain. It matters where water stands in depressions for a day or longer. Only the water on the surface evaporates in the model."
+msgstr "Wählen Sie oder laden Sie die Wetterreihe auf der Registerkarte *Wind and sun* *Data wizard...* (:ref:`hydrology-weather`) ein. Wählen Sie dort, ob der Wind auf das Wasser wirkt und wie die Verdampfung berechnet wird: mit der Gleichung von Penman und Monteith aus Strahlung, Temperatur, Feuchtigkeit und Wind oder aus einer Reihe von Messwerten. Während eines Sturms von wenigen Stunden ist die Verdampfung viel kleiner als der Regen. Es ist wichtig, dass Wasser für einen Tag oder länger in Depressionen steht. Im Modell verdampft nur das Wasser auf der Oberfläche."
+
+# machine translation: argos 5ccb61f7db01
+msgid "Simulate several storms"
+msgstr "Mehrere Stürme simulieren"
+
+# machine translation: argos 7adf6885f405
+msgid "Storms that are a few hours apart belong in one rain series. Enter it on the tab *Rain*, build the model again and submit the box *Hydrology*. The soil does not dry in the model: the water that has infiltrated stays where it is, so the next storm meets a soil that takes up less. For a few hours this is realistic. Where days lie between two storms, the soil drains and dries in reality, and one series would overestimate the runoff of the second storm. Simulate each storm with its own water content then, in a case of its own (:ref:`validation with another storm <hydrology-validation>`)."
+msgstr "Storms, die ein paar Stunden voneinander entfernt sind, gehören in einer Regenserie. Geben Sie es auf der Registerkarte *Rain* ein, bauen Sie das Modell erneut und senden Sie das Feld *Hydrology*. Der Boden trocknen nicht im Modell: das Wasser, das infiltrierte Aufenthalte hat, wo es ist, so dass der nächste Sturm auf einen Boden trifft, der weniger aufnimmt. Für ein paar Stunden ist dies realistisch. Wo Tage zwischen zwei Stürmen liegen, entwässert und trocknet der Boden in der Realität, und eine Serie würde den Ablauf des zweiten Sturms überschätzen. Simulieren Sie jeden Sturm mit seinem eigenen Wassergehalt dann, in einem eigenen Fall (:ref:`Validierung mit einem anderen Sturm <hydrology-validation>`)."
+
+# machine translation: argos 4accd3c096c1
+msgid "Design storms and other land use"
+msgstr "Designstürme und andere Landnutzung"
+
+# machine translation: argos c194b76595c0
+msgid "This part belongs to the workflow if you select the goal *Design storms and other land use*. A tested model answers what a storm of a given return period, a wetter soil or another use of the land would do."
+msgstr "Dieser Teil gehört zum Workflow, wenn Sie das Ziel *Design storms and other land use* auswählen. Ein getestetes Modell antwortet, was ein Sturm einer gegebenen Rückkehrzeit, ein feuchter Boden oder eine andere Nutzung des Landes tun würde."
+
+# machine translation: argos 9f7a2b354350
+msgid "Write the case of the scenario"
+msgstr "Schreiben Sie den Fall des Szenarios"
+
+# machine translation: argos 5f8fa15bae4d
+msgid "A scenario is a case of its own, so that the results of the measured storm remain. From a calibrated case, the box *Validation with another storm* writes it, with the calibrated soil and roughness and an open rain. Without a calibration, copy the case file and give the copy another folder for its results (``project.sim_dir``). Then enter the design storm on the tab *Rain*, change the water content before the storm, or give the fields another cover, for example residue instead of bare soil."
+msgstr "Ein Szenario ist ein Fall von sich, so dass die Ergebnisse des gemessenen Sturms bleiben. Aus einem kalibrierten Fall schreibt die Box *Validation with another storm*, mit dem kalibrierten Boden und Rauheit und einem offenen Regen. Ohne eine Kalibrierung, kopieren Sie die Falldatei und geben Sie der Kopie einen weiteren Ordner für ihre Ergebnisse (``project.sim_dir``). Geben Sie dann den Designsturm auf der Registerkarte *Rain* ein, ändern Sie den Wassergehalt vor dem Sturm, oder geben Sie den Feldern eine weitere Abdeckung, z.B. Rückstand statt bloßer Erde."
+
+# machine translation: argos d13542b380f8
+msgid "Run and compare the scenarios"
+msgstr "Führen und vergleichen Sie die Szenarien"
+
+# machine translation: argos e019bbbbec04
+msgid "Build and run the case of the scenario and compare its water balance and its sediment budget with those of the measured storm. Change one thing at a time, or it remains open which change had which effect. The calibrated values lie in the range of the storm that they were calibrated with. The further a scenario is from it, the less certain is its result."
+msgstr "Bauen Sie den Fall des Szenarios und vergleichen Sie seine Wasserbilanz und sein Sedimentbudget mit denen des gemessenen Sturms. Ändern Sie eine Sache zu einer Zeit, oder es bleibt offen, welche Änderung hatte welche Wirkung. Die kalibrierten Werte liegen im Bereich des Sturms, mit dem sie kalibriert wurden. Je weiter ein Szenario von ihm stammt, desto weniger sicher ist sein Ergebnis."
+
+# machine translation: argos b6016167a001
+msgid "The simulation itself, its equations and all settings are described in :doc:`../usage/hydrology-simulations`. The example case ``example-agrohydrology`` (:ref:`example cases <help-example-case>`), a field in Lower Bavaria, has everything that is needed to try the simulation of a storm."
+msgstr "Die Simulation selbst, ihre Gleichungen und alle Einstellungen werden unter :doc:`../usage/hydrology-simulations` beschrieben. Das Beispiel Fall ``example-agrohydrology`` (:ref:`Beispiel Fälle <help-example-case>`), ein Feld in Niederbayern, hat alles, was nötig ist, um die Simulation eines Sturms zu versuchen."

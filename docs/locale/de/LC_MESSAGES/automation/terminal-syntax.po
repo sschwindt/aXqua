@@ -148,16 +148,20 @@ msgid "Create the workbook for field measurements."
 msgstr "Erstellen Sie die Arbeitsmappe für Feldmessungen."
 
 # machine translation: argos ab027b14de28
-msgid "Plan a field survey in the flow field of the steady run and write the folder ``survey-plan`` with the layers, maps and factsheets (:ref:`survey planner <help-survey-planner>`). ``--kinds ground,airborne,kayak,temperature`` selects the kinds of survey, ``--date`` and ``--start`` set the survey day and the start time, and ``--offline`` plans without looking up weather and network coverage. ``axqua survey init`` creates the layer of the access points, ``axqua survey info`` shows the settings and what the plan would use, and ``axqua survey conditions`` shows daylight, weather and network coverage."
-msgstr "Planen Sie eine Feldumfrage im Flussfeld des Steady Runs und schreiben Sie den Ordner ``survey-plan`` mit Layer, Karten und Factsheets (:ref:`Umfrageplaner <help-survey-planner>`). ``--kinds ground,airborne,kayak,temperature`` wählt die Art der Umfrage aus, ``--date`` und ``--start`` legen den Umfragetag und die Startzeit fest und ``--offline`` plant, ohne nach Wetter und Netzwerkabdeckung zu suchen. ``axqua survey init`` erzeugt das Layer der Zugangspunkte, ``axqua survey info`` zeigt die Einstellungen und was der Plan verwenden würde, und ``axqua survey conditions`` zeigt Tageslicht, Wetter und Netzwerkabdeckung."
+msgid "Plan a field survey in the flow field of the steady run and write the folder ``survey-plan`` with the layers, maps and factsheets (:ref:`survey planner <help-survey-planner>`). ``--kinds ground,airborne,kayak,boat,temperature,sediment`` selects the kinds of survey, ``--date`` and ``--start`` set the survey day and the start time, and ``--offline`` plans without looking up weather and network coverage. ``axqua survey init`` creates the layer of the access points, ``axqua survey info`` shows the settings and what the plan would use, and ``axqua survey conditions`` shows daylight, weather and network coverage."
+msgstr "Planen Sie eine Feldumfrage im Fließfeld des stetigen Laufs und schreiben Sie den Ordner ``survey-plan`` mit dem Layer, Karten und Factsheets (:ref:`Übersichtsplaner <help-survey-planner>`). ``--kinds ground,airborne,kayak,boat,temperature,sediment`` wählt die Art der Umfrage aus, ``--date`` und ``--start`` setzen den Umfragetag und die Startzeit, und ``--offline`` plant ohne Wetter- und Netzwerkabdeckung zu suchen. ``axqua survey init`` erstellt die Layer der Zutrittspunkte, ``axqua survey info`` zeigt die Einstellungen und was der Plan verwenden würde, und ``axqua survey conditions`` zeigt Tageslicht, Wetter und Netzwerkabdeckung."
+
+# machine translation: argos 4a8ba2ec0e95
+msgid "Convert the surface velocities of a drone or kayak survey into calibration points at 0.6 of the water depth (:ref:`surface velocity <help-surface-velocity>`). ``--verticals`` names a file with velocity profiles measured in the water, ``--points`` the largest number of points."
+msgstr "Konvertieren Sie die Oberflächengeschwindigkeiten einer Drohne- oder Kayak-Umfrage in Kalibrierpunkte bei 0,6 der Wassertiefe (:ref:`Oberflächengeschwindigkeit <help-surface-velocity>`). ``--verticals`` nennt eine Datei mit Geschwindigkeitsprofilen, die im Wasser gemessen wird, ``--points`` die größte Anzahl von Punkten."
 
 # machine translation: argos f308b2cb09ed
 msgid "Estimate the bed roughness from a grain size, with an allowance for ripples, dunes or steps (:ref:`roughness estimate <help-roughness-estimate>`). ``--apply`` enters the value for all roughness zones. Without a case file, the command only computes."
 msgstr "Geschätzt wird das Bett Rauheit von einer Korngröße, mit einem Zuschuss für Rippen, Dünen oder Stufen (:ref:`RauheitSchätzung <help-roughness-estimate>`). ``--apply`` gibt den Wert für alle Rauheitszonen ein. Ohne Falldatei berechnet der Befehl nur."
 
-# machine translation: argos 9715f475d1cb
-msgid "Show the steps of the guided workflow of a case, which are done, and which one is next (:ref:`workflow templates <help-workflows>`). ``axqua workflow list`` lists the workflows, ``axqua workflow start <case-file> --workflow river`` chooses one, and ``axqua workflow set <case-file>`` changes the goals and skips steps."
-msgstr "Zeigen Sie die Schritte des geführten Workflows einer Fall, die getan werden, und die nächste ist (:ref:`Workflow Vorlagen <help-workflows>`). ``axqua workflow list`` listet die Workflows auf, ``axqua workflow start <case-file> --workflow river`` wählt einen aus und ``axqua workflow set <case-file>`` ändert die Ziele und Sprungschritte."
+# machine translation: argos 416a452d9574
+msgid "Show the steps of the guided workflow of a case, which are done, and which one is next (:ref:`workflow templates <help-workflows>`). ``axqua workflow list`` lists the workflows, ``axqua workflow start <case-file> --workflow river`` chooses one, and ``axqua workflow set <case-file>`` changes the goals and skips steps. ``--data-at-hand yes`` removes the steps that prepare a survey, and ``--no-data yes`` the survey, the calibration and the validation of a structure that is only planned."
+msgstr "Zeigen Sie die Schritte des geführten Workflows einer Fall, die getan werden, und die man als Nächstes (:ref:`Workflow Vorlagen <help-workflows>`). ``axqua workflow list`` listet die Workflows auf, ``axqua workflow start <case-file> --workflow river`` wählt einen aus und ``axqua workflow set <case-file>`` ändert die Ziele und Sprungschritte. ``--data-at-hand yes`` entfernt die Schritte, die eine Umfrage vorbereiten, und ``--no-data yes`` die Umfrage, die Kalibrierung und die Validierung einer nur geplanten Struktur."
 
 # machine translation: argos 8f584d867e98
 msgid "Compare the elevations of the measurement points with the terrain model."
@@ -210,6 +214,18 @@ msgstr "Listen Sie die Dateien eines Falls auf, die nichts mehr braucht, nach Ka
 # machine translation: argos 05cd96c3a6cb
 msgid "Remove the listed items with these identifiers. ``--category <key>`` removes all items of a category, ``--keep every:10`` keeps every tenth time step of a result instead of the last one only."
 msgstr "Entfernen Sie die aufgeführten Elemente mit diesen Identifikatoren. ``--category <key>`` entfernt alle Elemente einer Kategorie, ``--keep every:10`` behält jeden zehnten Zeitschritt eines Ergebnisses statt nur des letzten."
+
+# machine translation: argos 1fcef9a7adaf
+msgid "Create the GeoPackage for structures, bridges and culverts with its two empty layers (:ref:`how to draw them <case-bridges>`). An existing file keeps what was drawn."
+msgstr "Erstellen Sie das GeoPackage für Strukturen, Brücken und Tulverts mit seinen beiden leeren Layer (:ref:`wie man sie zieht <case-bridges>`). Eine bestehende Datei hält, was gezeichnet wurde."
+
+# machine translation: argos 128893e645da
+msgid "Draw an outline around the structures for an OpenFOAM model of :ref:`a part of the reach <preprocessing-openfoam-part>`, and list where the water of the steady 2D result crosses it. ``--upstream`` and ``--downstream`` set the distances in meters, and ``--show`` evaluates the outline that the case names already."
+msgstr "Zeichnen Sie einen Umriss um die Strukturen für ein OpenFOAM-Modell von :ref:`ein Teil des Flussabschnitts <preprocessing-openfoam-part>` und Liste, wo das Wasser des stetigen 2D-Ergebnisses es überquert. ``--upstream`` und ``--downstream`` setzen die Entfernungen in Metern, und ``--show`` evaluiert den Umriss, den die Fall-Namen bereits haben."
+
+# machine translation: argos a18c899bb29d
+msgid "Read a Blender model and write its objects as the geometry of the case. ``--apply`` enters them in the case file (:ref:`how to prepare the model <case-blender>`)."
+msgstr "Lesen Sie ein Blender-Modell und schreiben Sie seine Objekte als Geometrie des Falls. ``--apply`` gibt sie in die Falldatei (:ref:`wie man das Modell vorbereitet <case-blender>`) ein."
 
 # machine translation: argos 2234c42be0a3
 msgid "Name the copy of this documentation built on this computer, which *Help* in the plugin opens, and the published address."

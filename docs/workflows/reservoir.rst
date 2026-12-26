@@ -38,6 +38,11 @@ Mouris et al. (2023) modeled the sedimentation of the Banja reservoir in Albania
 
 **Planned reservoirs.** Nothing can be measured in a reservoir that is not built yet. Tick *Nothing can be measured* in the window *Workflow*, and the survey, the calibration and the validation are no longer part of the workflow. The results then rest on estimated values, so report them as such.
 
+.. figure:: ../img/gui-workflow-reservoir.png
+   :alt: The window Workflow for a lake with the step that sets the water level
+
+   The window *Workflow* for a lake. (1) The steps with their states. (2) The explanation of the selected step. (3) The button that opens the place in aXqua where the step is done. The check boxes above the steps add the goals of this workflow.
+
 From the map to the survey
 --------------------------
 
@@ -102,6 +107,11 @@ Use the :ref:`Survey planner <help-survey-planner>` with *Boat-based velocimetry
 * *Riverbed sediment*: grab samples of the bed, sediment traps, turbidity loggers with water samples in the inflows and outlets, and the depths to be sounded again in a second survey (:ref:`the sediment of a lake <survey-lake-sediment>`).
 
 A drone or kayaks measure the velocity at the water surface only. In a river the velocity below the surface follows from it, but in a lake the wind and the layers drive the surface water in another direction than the water below. Plan them only together with the boat, which then measures profiles where they film.
+
+.. figure:: ../img/example-survey-map-boat.png
+   :alt: Survey map of a lake with stations, transects and the route of the boat
+
+   The map of a boat survey on a small, made-up lake. The boat holds its place at the stations S01 to S06 and measures the velocity profile. It crosses the lake along the green transects Q1 and Q2 to measure the discharge of the inflow and of the outflow.
 
 .. _workflow-reservoir-survey:
 
@@ -212,6 +222,12 @@ Tick *Simulate layers of different temperature in 3D* on the page *Hydraulic sim
 
 An outlet that draws its water from a certain height needs the height of its opening in the layer of the liquid boundaries.
 
+.. figure:: ../img/gui-case-editor-layers.png
+   :alt: The frame Layers of different temperature on the page Hydraulic simulation
+   :width: 80%
+
+   The settings of the layers. (1) The page *Hydraulic simulation* of the case settings. (2) The frame *Layers of different temperature (TELEMAC-3D)* at its end. The profile at the start, the weather and the loggers are in the frames of the water temperature above it.
+
 .. _workflow-reservoir-layers-run:
 
 Run the layers in 3D
@@ -225,6 +241,12 @@ Click *Submit* in the box *Unsteady 3D*. The evaluation in ``postprocessing/temp
 .. note::
 
    The calibration of the layers with the thermistor chains is not yet available. The comparison in ``scores.csv`` shows how far the model is from the chains.
+
+.. figure:: ../img/example-temperature-layers.png
+   :alt: Water temperature over the depth of a lake during two days, and the temperature at the surface and at the bed
+   :width: 80%
+
+   The result ``layers.png`` of a small, made-up lake, 8 m deep, with a strong through-flow. Above: the temperature over the depth and over time at the deepest point. Below: the temperature at the surface and at the bed. The cold water at the bed is gone after two hours, and on both days the sun warms a thin layer at the surface.
 
 .. _workflow-reservoir-morphodynamics:
 
