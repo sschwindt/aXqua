@@ -122,7 +122,7 @@ class FallingWater:
     way: float
     longest_way: float
     dry_grade: str
-    #: Life stage -> grade of the falling rate.
+    #: Lifestage -> grade of the falling rate.
     rate_grades: dict[str, str]
     rates: np.ndarray = field(repr=False)
     ways: np.ndarray = field(repr=False)

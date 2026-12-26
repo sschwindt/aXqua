@@ -20,7 +20,7 @@ FOOT = 0.3048
 GRAVITY = 9.81
 #: What a suitability curve can be about, with its unit.
 QUANTITIES = {"depth": "m", "velocity": "m/s", "grain": "mm"}
-#: The life stages for which the Swiss methods grade a loss of habitat and the falling rate of the water.
+#: The lifestages for which the Swiss methods grade a loss of habitat and the falling rate of the water.
 CLASSES = ("larval", "juvenile", "adult")
 
 
@@ -49,7 +49,7 @@ class Range:
 
 @dataclass(frozen=True)
 class Stage:
-    """A life stage of a species with what it needs. *grade* names the class of :data:`CLASSES` whose Swiss grades apply."""
+    """A lifestage of a species with what it needs. *grade* names the class of :data:`CLASSES` whose Swiss grades apply."""
 
     species: str
     name: str
@@ -92,7 +92,7 @@ _AIN = "Mallet et al. (2000), doi 10.1111/j.1095-8649.2000.tb02145.x, optimal ra
 _NASE = "Ovidio and Nzau Matondo (2024), doi 10.3390/su16146007, Table 2"
 _INCH = 25.4
 
-#: The life stages aXqua brings along. The curves of the U.S. Fish and Wildlife Service are converted from feet.
+#: The lifestages aXqua brings along. The curves of the U.S. Fish and Wildlife Service are converted from feet.
 STAGES: tuple[Stage, ...] = (
     Stage("brown trout", "spawning", _FWS,
           _curve(FOOT, (0, 0), (0.2, 0), (0.8, 1), (100, 1)),
@@ -124,7 +124,7 @@ STAGES: tuple[Stage, ...] = (
 # own values
 # --------------------------------------------------------------------------- #
 
-COLUMNS = ("species", "stage", "quantity", "value", "suitability")
+COLUMNS = ("species", "lifestage", "quantity", "value", "suitability")
 
 
 def _stage(species: str, name: str, source: str, rows: dict[str, list[tuple[float, float]]], where: str) -> Stage:
@@ -141,7 +141,7 @@ def _stage(species: str, name: str, source: str, rows: dict[str, list[tuple[floa
 
 
 def read_table(path: Path) -> list[Stage]:
-    """The life stages of a CSV table with the columns :data:`COLUMNS`, one row per point of a curve: depth in m, velocity in m/s, grain in mm. A column ``source`` is taken over."""
+    """The lifestages of a CSV table with the columns :data:`COLUMNS`, one row per point of a curve: depth in m, velocity in m/s, grain in mm. A column ``source`` is taken over."""
     path = Path(path)
     raw = path.read_bytes()
     try:
@@ -173,13 +173,13 @@ def read_table(path: Path) -> list[Stage]:
     return [_stage(species, name, sources.get((species, name), path.name), rows, path.name) for (species, name), rows in found.items()]
 
 
-#: Layout of River Architect's ``Fish.xlsx``: blocks of eight columns from column C, four life stages of two columns each.
+#: Layout of River Architect's ``Fish.xlsx``: blocks of eight columns from column C, four lifestages of two columns each.
 _FIRST, _BLOCK, _OFFSETS = 3, 8, (0, 2, 4, 6)
 _ROWS = {"velocity": 9, "depth": 38, "grain": 72}
 
 
 def read_workbook(path: Path) -> list[Stage]:
-    """The life stages of a ``Fish.xlsx`` in the layout of River Architect, converted to meters where its cell C1 says U.S. customary."""
+    """The lifestages of a ``Fish.xlsx`` in the layout of River Architect, converted to meters where its cell C1 says U.S. customary."""
     import warnings
 
     import openpyxl
@@ -221,7 +221,7 @@ def read_workbook(path: Path) -> list[Stage]:
 
 
 def available(table: Path | None = None) -> dict[str, Stage]:
-    """All life stages by their key ``species/stage``; those of the user's *table* come first and replace aXqua's own of the same name."""
+    """All lifestages by their key ``species/lifestage``; those of the user's *table* come first and replace aXqua's own of the same name."""
     own = [] if table is None else (read_workbook if Path(table).suffix.lower() in (".xlsx", ".xlsm") else read_table)(Path(table))
     stages = {stage.key.lower(): stage for stage in own}
     for stage in STAGES:
@@ -230,7 +230,7 @@ def available(table: Path | None = None) -> dict[str, Stage]:
 
 
 def choose(names, table: Path | None = None) -> list[Stage]:
-    """The life stages called *names*: ``species/stage``, or a species for all of its stages."""
+    """The lifestages called *names*: ``species/lifestage``, or a species for all of its lifestages."""
     stages = available(table)
     chosen: list[Stage] = []
     for name in names:

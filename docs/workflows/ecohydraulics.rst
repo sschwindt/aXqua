@@ -56,10 +56,10 @@ Habitat of fish
 
 .. _workflow-ecohydraulics-fish:
 
-Choose the life stages
-~~~~~~~~~~~~~~~~~~~~~~
+Choose the lifestages
+~~~~~~~~~~~~~~~~~~~~~
 
-Tick the life stages on the tab *Habitat*. Choose the species that is typical of the river, and all of its life stages, because a population needs places for all of them. aXqua knows brown trout, grayling and nase (:ref:`eco-habitat`). For other species, and where values from your own river exist, enter a table with *Own habitat values* in the case settings.
+Tick the lifestages on the tab *Habitat*. Choose the species that is typical of the river, and all of its lifestages, because a population needs places for all of them. aXqua knows brown trout, grayling and nase (:ref:`eco-habitat`). For other species, and where values from your own river exist, enter a table with *Own habitat values* in the case settings.
 
 .. _workflow-ecohydraulics-grain:
 
@@ -75,7 +75,7 @@ Evaluate the habitat
 
 Click *Evaluate the habitat*. Read the figure and the map together:
 
-* **The figure** shows the suitable area over the discharge. A life stage whose area is small at the usual discharges can be the bottleneck of the population.
+* **The figure** shows the suitable area over the discharge. A lifestage whose area is small at the usual discharges can be the bottleneck of the population.
 * **The map** shows where the area is. Suitable places that are large, connected and at the same position at several discharges are worth more than scattered ones that move with the water level.
 
 aXqua does not know the shelter that banks, roots and large stones offer, which often decides about adult trout. Map it in the field and take it into account when you judge the result.
@@ -87,7 +87,7 @@ Compare two flow regimes
 
 Enter the low and the high discharge of both regimes and evaluate again. For each regime, the smaller of the two areas counts. The result says how much habitat the present regime takes away, and whether its low or its high discharge is the reason. The first calls for a higher minimum discharge, the second for a lower peak or for places that stay calm at the peak.
 
-Do not stop at the grade. Read the area that stays suitable all the time at the same place, and the note on the discharges in between (:ref:`eco-habitat`). During hydropeaking, the suitable places often move from the channel to the floodplain and back. The areas at both ends can then be large, while no egg and no fry survives.
+Do not stop at the grade. Read the area that stays suitable all the time at the same place, and the note on the discharges in between (:ref:`eco-habitat`). During hydropeaking, the suitable places often move from the channel to the floodplain and back. The areas at both ends can then be large, while eggs and fry find no place that lasts. A lifestage that makes few demands on the depth and the velocity, or that swims to its new place, copes better, and the grade can still be right for it. Decide this for each lifestage.
 
 Stranding during hydropeaking
 -----------------------------

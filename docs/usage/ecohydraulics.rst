@@ -44,13 +44,13 @@ Choose at least five discharges, from low flow to the highest discharge of inter
 Habitat
 -------
 
-Every life stage of a fish prefers certain depths, velocities and grains of the bed. A suitability curve gives each value of such a quantity an index between 0 (unsuitable) and 1 (optimal). At every node of the mesh, aXqua reads the index of the depth, of the depth-averaged velocity and, where it is known, of the grain size, and combines them, by default with the geometric mean:
+Every lifestage of a fish prefers certain depths, velocities and grains of the bed. A suitability curve gives each value of such a quantity an index between 0 (unsuitable) and 1 (optimal). At every node of the mesh, aXqua reads the index of the depth, of the depth-averaged velocity and, where it is known, of the grain size, and combines them, by default with the geometric mean:
 
 .. math::
 
    S = \left( S_h \cdot S_v \cdot S_d \right)^{1/3}
 
-On the sample reach of River Architect (60 discharges, 14 life stages), this gives the same suitability at every place as River Architect itself.
+On the sample reach of River Architect (60 discharges, 14 lifestages), this gives the same suitability at every place as River Architect itself.
 
 Two areas follow from the index :math:`S` and the area :math:`A` that each node represents:
 
@@ -58,18 +58,18 @@ Two areas follow from the index :math:`S` and the area :math:`A` that each node 
 * the **suitable area**, the area of all places with an index of at least 0.5 (*Suitable from* in the case settings).
 
 .. figure:: ../img/gui-eco-habitat.png
-   :alt: The tab Habitat with the life stages, two flow regimes, the result as text and the suitable area over the discharge
+   :alt: The tab Habitat with the lifestages, two flow regimes, the result as text and the suitable area over the discharge
 
-   The tab *Habitat* for the example reach at the Isar. (1) The life stages to evaluate. (2) Two flow regimes, which are invented here. (3) The result in words. (4) The suitable area over the discharge. (5) The buttons that load the maps in QGIS and open the figure and the folder.
+   The tab *Habitat* for the example reach at the Isar. (1) The lifestages to evaluate. (2) Two flow regimes, which are invented here. (3) The result in words. (4) The suitable area over the discharge. (5) The buttons that load the maps in QGIS and open the figure and the folder.
 
-aXqua knows these life stages:
+aXqua knows these lifestages:
 
 .. list-table::
    :header-rows: 1
    :widths: 26 30 44
 
    * - Species
-     - Life stages
+     - Lifestages
      - Source of the values
    * - Brown trout
      - spawning, fry, juvenile, adult
@@ -88,7 +88,7 @@ A **curve** changes gradually. A **range** counts everything inside as suitable 
 
 .. code-block:: text
 
-   species,stage,quantity,value,suitability
+   species,lifestage,quantity,value,suitability
    barbel,adult,depth,0.3,0
    barbel,adult,depth,0.8,1
    barbel,adult,velocity,0.0,0.2
@@ -99,17 +99,17 @@ The quantities are ``depth`` in m, ``velocity`` in m/s and ``grain`` in mm. The 
 
 **Spawning grounds** need gravel of the right size. Draw polygons with the median grain size of the bed (button *Draw* beside *Grain size of the bed*). Where the grain size is unknown, the depth and the velocity decide alone, and the spawning area is too large.
 
-**Two flow regimes.** A power plant or a diversion changes the discharges that the fish live with. Enter the low and the high discharge of the natural regime and of the present or planned one, for example the 20 % and 80 % percentiles of the daily minima and maxima in the season of the life stage. For each regime, the smaller of the two suitable areas counts, because the fish have to live through both. The loss gets a grade that was proposed in Switzerland for brown trout:
+**Two flow regimes.** A power plant or a diversion changes the discharges that the fish live with. Enter the low and the high discharge of the natural regime and of the present or planned one, for example the 20 % and 80 % percentiles of the daily minima and maxima in the season of the lifestage. For each regime, the smaller of the two suitable areas counts, because the fish have to live through both. The loss gets a grade that was proposed in Switzerland for brown trout:
 
-The comparison looks at these two discharges only. Two more numbers show when it is too favorable:
+The comparison looks at these two discharges only. Two more numbers show when it can be too favorable:
 
-* **The area in between.** On the way from the low to the high discharge, the suitable area can become smaller than at both ends, for example when the channel is already too fast and the floodplain still dry. aXqua then says at which discharge, and the grade counts for the two ends alone.
-* **The area that is suitable all the time at the same place**, at every simulated discharge from the low to the high one. Eggs and fry cannot follow the water when their place moves from the channel to the floodplain and back within an hour. This number is an addition of aXqua without a grade. It can be close to zero although the grade says *very good*.
+* **The area in between.** On the way from the low to the high discharge, the suitable area can become smaller than at both ends, for example when the channel is already too fast and the floodplain still dry. aXqua then says at which discharge, and the grade counts for the two ends alone. How serious this is depends on the lifestage and on how long the river stays at these discharges.
+* **The area that is suitable all the time at the same place**, at every simulated discharge from the low to the high one. Eggs and fry cannot follow the water when their place moves from the channel to the floodplain and back within an hour. This number is an addition of aXqua without a grade. It can be close to zero although the grade says *very good*. For a lifestage that makes few demands on the depth and the velocity, or that can swim to its new place, the grade can still be right. For one with narrow limits that cannot move away, trust this number more than the grade.
 
 .. list-table:: Loss of suitable area [%] and its grade (Tonolla 2023, Table 4)
    :header-rows: 1
 
-   * - Life stage
+   * - Lifestage
      - very good
      - good
      - moderate
@@ -315,8 +315,8 @@ The evaluations write to ``postprocessing/ecohydraulics`` of the case. *Add to t
    * - ``discharge-series.json``
      - The simulated discharges with their result files, and whether they became steady
    * - ``habitat.csv``, ``habitat.png``
-     - Wetted, usable and suitable area of every life stage at every discharge
-   * - ``habitat-<life stage>.slf``
+     - Wetted, usable and suitable area of every lifestage at every discharge
+   * - ``habitat-<lifestage>.slf``
      - Map of the suitability, one layer group per discharge
    * - ``habitat-regimes.csv``, ``habitat-season.csv``
      - Comparison of two flow regimes, and the habitat of a season

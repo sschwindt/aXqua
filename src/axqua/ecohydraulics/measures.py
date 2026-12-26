@@ -298,7 +298,7 @@ def compare(cfg) -> dict:
     rows, stages = [], []
     for old, new in zip(curves["before"], curves["after"]):
         areas = {"before": old.at(np.array(shared)), "after": new.at(np.array(shared))}
-        rows += [{"life stage": old.stage.key, "discharge [m3/s]": q, "suitable before [m2]": float(a), "suitable after [m2]": float(b), "change [m2]": float(b - a), "change [%]": -habitat.loss_of(float(a), float(b))} for q, a, b in zip(shared, areas["before"], areas["after"])]
+        rows += [{"lifestage": old.stage.key, "discharge [m3/s]": q, "suitable before [m2]": float(a), "suitable after [m2]": float(b), "change [m2]": float(b - a), "change [%]": -habitat.loss_of(float(a), float(b))} for q, a, b in zip(shared, areas["before"], areas["after"])]
         stages.append({"stage": old.stage.key, "before": list(map(float, areas["before"])), "after": list(map(float, areas["after"]))})
     pools = {}
     if len(shared) > 1:

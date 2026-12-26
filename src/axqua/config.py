@@ -2136,11 +2136,11 @@ class Ecohydraulics:
     """Habitat, stranding and swimming routes of fish (:mod:`axqua.ecohydraulics`), evaluated on the results of the model at several discharges."""
 
     # ---- habitat ----
-    # Life stages to evaluate: species/stage (brown trout/adult), or a species for all of its stages.
+    # Lifestages to evaluate: species/lifestage (brown trout/adult), or a species for all of its lifestages.
     # aXqua knows brown trout, grayling and nase; others come from fish_table.
     species: list[str] = field(default_factory=list)
-    # Own habitat values: a CSV table with the columns species, stage, quantity (depth, velocity
-    # or grain), value (m, m/s, mm) and suitability (0 to 1), or a Fish.xlsx of River Architect.
+    # Own habitat values: a CSV table with the columns species, lifestage, quantity (depth,
+    # velocity or grain), value (m, m/s, mm) and suitability (0 to 1), or a Fish.xlsx of River Architect.
     fish_table: Path | None = None
     # How the suitabilities of depth, velocity and grain are combined: geometric mean, product or minimum.
     combine: str = "geometric mean"
@@ -2159,7 +2159,7 @@ class Ecohydraulics:
     # Low and high discharge [m3/s] of the natural flow regime, and of the present or planned one.
     reference_regime: list[float] = field(default_factory=list)
     present_regime: list[float] = field(default_factory=list)
-    # Table of date and daily discharge [m3/s], and the season of the life stages (MM-DD).
+    # Table of date and daily discharge [m3/s], and the season of the lifestages (MM-DD).
     flow_record: Path | None = None
     season_start: str = ""
     season_end: str = ""

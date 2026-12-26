@@ -425,9 +425,9 @@ ECO_MODEL = Phase(
 
 ECO_HABITAT = Phase(
     "habitat", "Habitat of fish",
-    "How much suitable habitat the river offers to the life stages of a fish, over the discharge, over a season, and under two flow regimes.",
-    (Step("fish", "Choose the life stages",
-          "Tick the life stages on the tab *Habitat*. aXqua knows brown trout, grayling and nase from publications. Their values come from other rivers, so ask a fish biologist whether they fit yours, and enter your own values as a table (*Own habitat values* in the case settings) where they do not.",
+    "How much suitable habitat the river offers to the lifestages of a fish, over the discharge, over a season, and under two flow regimes.",
+    (Step("fish", "Choose the lifestages",
+          "Tick the lifestages on the tab *Habitat*. aXqua knows brown trout, grayling and nase from publications. Their values come from other rivers, so ask a fish biologist whether they fit yours, and enter your own values as a table (*Own habitat values* in the case settings) where they do not.",
           Action("window", "ecohydraulics:Habitat", "Open Ecohydraulics..."), done="eco-fish"),
      Step("grain", "Draw the grain size of the bed",
           "Only for spawning grounds, which need gravel of the right size. Click *Draw* beside *Grain size of the bed*, draw polygons over the parts of the bed and enter the median grain size of each in millimeters. Without them, the spawning grounds are judged by depth and velocity alone, and are too large.",

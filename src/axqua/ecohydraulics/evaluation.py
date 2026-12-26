@@ -268,10 +268,10 @@ def reach_length(cfg) -> float | None:
 
 
 def habitat_curves(cfg, flows: dict[float, FlowField] | None = None) -> list[habitat.HabitatCurve]:
-    """The habitat of the life stages of the case at its discharges."""
+    """The habitat of the lifestages of the case at its discharges."""
     eco = cfg.ecohydraulics
     if not eco.species:
-        raise ConfigError("the case names no fish", subject="ecohydraulics.species", remedy="Choose the life stages in the case settings, page Ecohydraulics.")
+        raise ConfigError("the case names no fish", subject="ecohydraulics.species", remedy="Choose the lifestages in the case settings, page Ecohydraulics.")
     flows = flows or series(cfg)
     first = next(iter(flows.values()))
     grain, inside = grain_sizes(cfg, first), inside_area(cfg, first)
@@ -288,8 +288,8 @@ def evaluate_habitat(cfg) -> dict:
     if any(c.stage.grain is not None for c in curves) and eco.grain_zones is None:
         notes.append("The spawning grounds are judged by depth and velocity only, because the case has no grain sizes of the bed.")
     if any(c.stage.kind == "range" for c in curves):
-        notes.append("For life stages with a range instead of a curve, a place is suitable or not. Outside of an optimal range fish live as well, so these areas are a lower limit.")
-    rows = [{"life stage": c.stage.key, "discharge [m3/s]": float(q), "wetted area [m2]": float(w), "weighted usable area [m2]": float(u), "suitable area [m2]": float(s), "suitable area [% of the wetted]": float(100 * s / w) if w > 0 else 0.0, **({"suitable area [m2/km]": float(s / length)} if length else {})}
+        notes.append("For lifestages with a range instead of a curve, a place is suitable or not. Outside of an optimal range fish live as well, so these areas are a lower limit.")
+    rows = [{"lifestage": c.stage.key, "discharge [m3/s]": float(q), "wetted area [m2]": float(w), "weighted usable area [m2]": float(u), "suitable area [m2]": float(s), "suitable area [% of the wetted]": float(100 * s / w) if w > 0 else 0.0, **({"suitable area [m2/km]": float(s / length)} if length else {})}
             for c in curves for q, w, u, s in zip(c.discharge, c.wetted, c.weighted, c.suitable)]
     files = [_table(out / "habitat.csv", rows)]
     for c in curves:
@@ -298,18 +298,18 @@ def evaluate_habitat(cfg) -> dict:
     if eco.reference_regime and eco.present_regime:
         compared = [habitat.compare_regimes(c, tuple(eco.reference_regime), tuple(eco.present_regime)) for c in curves]
         changes = [c.__dict__ for c in compared]
-        _table(out / "habitat-regimes.csv", [{"life stage": c["stage"], "natural regime [m2]": c["reference"], "present regime [m2]": c["present"], "loss [%]": c["loss"], "grade": c["grade"], "limiting discharge": c["limiting"], "smallest between the present discharges [m2]": c["between"], "suitable all the time, natural [m2]": c["lasting_reference"], "suitable all the time, present [m2]": c["lasting_present"]} for c in changes])
+        _table(out / "habitat-regimes.csv", [{"lifestage": c["stage"], "natural regime [m2]": c["reference"], "present regime [m2]": c["present"], "loss [%]": c["loss"], "grade": c["grade"], "limiting discharge": c["limiting"], "smallest between the present discharges [m2]": c["between"], "suitable all the time, natural [m2]": c["lasting_reference"], "suitable all the time, present [m2]": c["lasting_present"]} for c in changes])
         files.append(out / "habitat-regimes.csv")
         if any(c["grade"] for c in changes):
             notes.append("The grades were proposed in Switzerland for brown trout (Tonolla 2023).")
         dips = [c for c in compared if c.dips]
         if dips:
-            notes.append("The comparison looks at the low and the high discharge only, and is too favorable here: between the two present discharges, less is suitable (" + ", ".join(f"{c.stage}: {c.between:.0f} m2 at {c.between_at:g} m3/s" for c in dips) + ").")
+            notes.append("The comparison looks at the low and the high discharge only, and can be too favorable here: between the two present discharges, less is suitable (" + ", ".join(f"{c.stage}: {c.between:.0f} m2 at {c.between_at:g} m3/s" for c in dips) + "). It can still be right for a lifestage that makes few demands on the depth and the velocity.")
     seasons = []
     if eco.flow_record is not None:
         dates, discharge = read_flow_record(eco.flow_record)
         seasons = [habitat.over_season(c, dates, discharge, eco.season_start or None, eco.season_end or None).__dict__ for c in curves]
-        _table(out / "habitat-season.csv", [{"life stage": s["stage"], "days": s["days"], "days outside of the simulated discharges [%]": 100 * s["outside"], "mean [m2]": s["mean"], "10 % of the days below [m2]": s["low"], "median [m2]": s["median"], "10 % of the days above [m2]": s["high"]} for s in seasons])
+        _table(out / "habitat-season.csv", [{"lifestage": s["stage"], "days": s["days"], "days outside of the simulated discharges [%]": 100 * s["outside"], "mean [m2]": s["mean"], "10 % of the days below [m2]": s["low"], "median [m2]": s["median"], "10 % of the days above [m2]": s["high"]} for s in seasons])
         files.append(out / "habitat-season.csv")
         if seasons and seasons[0]["outside"] > 0.05:
             notes.append(f"{100 * seasons[0]['outside']:.0f} % of the days have a discharge outside of the simulated ones and are not counted.")

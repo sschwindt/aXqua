@@ -372,6 +372,19 @@ def test_a_fishway_is_never_called_a_fish_pass():
     assert not found, found
 
 
+def test_a_lifestage_is_one_word():
+    """The user, 2026-12-26, as the domain expert: "lifestage" must be one word. The pages, the package, the plugin with its labels and the scripts are checked."""
+    wrong = re.compile(r"\blife[ _-]+stages?\b", re.IGNORECASE)
+    root = DOCS.parent
+    paths = [p for p in DOCS.rglob("*.rst") if "_build" not in p.parts]
+    paths += [p for folder in ("src/axqua", "qgis_plugin", "scripts") for p in (root / folder).rglob("*.py")]
+    found = [f"{path.relative_to(root)}:{number}"
+             for path in paths
+             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+             if wrong.search(line)]
+    assert not found, found
+
+
 def test_nothing_in_the_documentation_carries_anything():
     """The user's rule of 2026-12-14: never write "<...> carries <...>", a metaphor that
     is no good for engineers. A file has or contains a value, the flow transports

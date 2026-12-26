@@ -167,7 +167,7 @@ LAYERS_INFO = (
     "the temperature is off, and the discharge and the temperature of the inflow from the page "
     "Liquid boundaries. Run the steady 2D simulation first.")
 HABITAT_INFO = (
-    "Every life stage of a fish prefers certain depths, velocities and grains of the bed. aXqua compares "
+    "Every lifestage of a fish prefers certain depths, velocities and grains of the bed. aXqua compares "
     "them with the result of the model at each discharge and adds up the suitable area. It knows brown "
     "trout, grayling and nase; for other fish, enter a table with values that fit your river.")
 SERIES_INFO = (
@@ -815,11 +815,11 @@ CURATED: dict[str, dict[str, Any]] = {
         help="unsteady runs the hydrograph given on the page Liquid boundaries."),
     "drying.film_infiltration": _c("Remove thin films", "bool"),
     "ecohydraulics.species": _c(
-        "Life stages", "yaml",
-        help="species/stage, for example brown trout/adult, or a species for all of its stages."),
+        "Lifestages", "yaml",
+        help="species/lifestage, for example brown trout/adult, or a species for all of its lifestages."),
     "ecohydraulics.fish_table": _c(
         "Own habitat values", "table",
-        help="Columns species, stage, quantity (depth, velocity or grain), value (m, m/s, mm) and "
+        help="Columns species, lifestage, quantity (depth, velocity or grain), value (m, m/s, mm) and "
              "suitability (0 to 1), or the workbook Fish.xlsx of River Architect."),
     "ecohydraulics.combine": _c(
         "Combine the suitabilities by", "choice", choices=("geometric mean", "product", "minimum"),

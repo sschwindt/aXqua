@@ -84,7 +84,7 @@ def test_only_what_was_changed_is_written(window):
     dialog.refresh()
     before = copy.deepcopy(client.case)
     dialog.evaluate("Habitat", "habitat")
-    assert client.case == before                                                # no defaults, no rounding, no life stages in place of the species
+    assert client.case == before                                                # no defaults, no rounding, no lifestages in place of the species
     dialog.fish_length.setValue(0.155)
     dialog.evaluate("Habitat", "habitat")
     assert client.case["ecohydraulics"] == before["ecohydraulics"] | {"fish_length": 0.155}

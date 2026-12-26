@@ -211,7 +211,7 @@ def passage_figure(flows: dict[float, FlowField], found: dict, path: Path) -> Pa
 
 
 def comparison_figure(stages: list[dict], discharges: list[float], path: Path) -> Path:
-    """The suitable area before and after the measures over the discharge, one panel per life stage."""
+    """The suitable area before and after the measures over the discharge, one panel per lifestage."""
     plt = _style()
     columns = 2 if len(stages) == 4 else min(len(stages), 3)
     fig, axes = plt.subplots(math.ceil(len(stages) / columns), columns, figsize=(4.6 * columns, 3.2 * math.ceil(len(stages) / columns)), squeeze=False, layout="constrained")

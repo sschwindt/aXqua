@@ -74,17 +74,17 @@ def test_the_curves_of_the_trout_are_in_meters():
 
 def test_a_table_saved_by_a_german_excel(tmp_path):
     table = tmp_path / "fish.csv"
-    table.write_bytes("species;stage;quantity;value;suitability\r\nÄsche;adult;depth;0,3;0\r\nÄsche;adult;depth;1,0;1\r\n".encode("cp1252"))
+    table.write_bytes("species;lifestage;quantity;value;suitability\r\nÄsche;adult;depth;0,3;0\r\nÄsche;adult;depth;1,0;1\r\n".encode("cp1252"))
     assert fish.choose(["äsche/adult"], table)[0].species == "Äsche"
 
 
 def test_a_table_of_the_user_replaces_the_values_of_the_same_name(tmp_path):
     table = tmp_path / "fish.csv"
-    table.write_text("species;stage;quantity;value;suitability\nbarbel;adult;depth;0,3;0\nbarbel;adult;depth;1,0;1\nbrown trout;adult;velocity;0;1\nbrown trout;adult;velocity;1;0\n", encoding="utf-8")
+    table.write_text("species;lifestage;quantity;value;suitability\nbarbel;adult;depth;0,3;0\nbarbel;adult;depth;1,0;1\nbrown trout;adult;velocity;0;1\nbrown trout;adult;velocity;1;0\n", encoding="utf-8")
     barbel, trout = fish.choose(["barbel/adult", "brown trout/adult"], table)
     assert barbel.depth(0.65) == pytest.approx(0.5) and barbel.grade == "adult"
     assert trout.depth is None and trout.velocity(0.5) == pytest.approx(0.5)
-    table.write_text("species,stage,quantity,value,suitability\nbarbel,adult,depth,0.3,2\nbarbel,adult,depth,1,1\n", encoding="utf-8")
+    table.write_text("species,lifestage,quantity,value,suitability\nbarbel,adult,depth,0.3,2\nbarbel,adult,depth,1,1\n", encoding="utf-8")
     with pytest.raises(ConfigError, match="not between 0 and 1"):
         fish.available(table)
 

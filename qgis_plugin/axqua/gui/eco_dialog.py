@@ -23,7 +23,7 @@ from . import structure_layers
 TABS = ("Discharges", "Habitat", "Stranding", "Passage", "Restoration")
 INTRO = {
     "Discharges": "Habitat, pools and the way upstream change with the discharge. aXqua simulates each of these discharges until it is steady, starting from the steady result of the case. Choose at least five, from low flow to the highest discharge of interest.",
-    "Habitat": "Choose the life stages. A place is suitable where depth and velocity suit the fish. The two flow regimes are optional: they show what a power plant or a diversion takes away.",
+    "Habitat": "Choose the lifestages. A place is suitable where depth and velocity suit the fish. The two flow regimes are optional: they show what a power plant or a diversion takes away.",
     "Stranding": "The first part finds pools that are cut off when the discharge falls, in the simulated discharges. The falling rate needs the unsteady simulation of an event.",
     "Passage": "aXqua looks for the way upstream that takes the least strength, for the mean flow and for fish that keep to the bed. Without lines, the way leads from the outflow to the inflow of the model.",
     "Restoration": "Draw a measure as a polygon and enter by how much it raises (+) or lowers (-) the bed, or the level of the new bed. aXqua writes a case of its own for the changed river. Build it, simulate it with the same discharges, and compare.",
@@ -143,7 +143,7 @@ class EcoDialog(QDialog):
     def _habitat(self) -> QWidget:
         page, layout, form = self._page("Habitat")
         self.stages = QListWidget()
-        form.addRow("Life stages", self.stages)
+        form.addRow("Lifestages", self.stages)
         self.grain_zones = self._file_row(form, "Grain size of the bed", "grain-zones", "the grain size of the bed, which decides for spawning grounds")
         self.natural, self.present = QLineEdit(), QLineEdit()
         for entry, label in ((self.natural, "Natural regime, low and high [m3/s]"), (self.present, "Present regime, low and high [m3/s]")):

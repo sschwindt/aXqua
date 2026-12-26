@@ -46,7 +46,7 @@ def suitability(stage: Stage, flow: FlowField, *, grain: np.ndarray | None = Non
 
 @dataclass
 class HabitatCurve:
-    """The habitat of one life stage over the discharge. Areas in m2, in the order of the discharges."""
+    """The habitat of one lifestage over the discharge. Areas in m2, in the order of the discharges."""
 
     stage: Stage
     discharge: np.ndarray
@@ -99,7 +99,7 @@ def curve(stage: Stage, flows: dict[float, FlowField], *, grain: np.ndarray | No
 class RegimeChange:
     """The habitat under the present flow regime against a reference (Tonolla 2023, chapter 6, steps 5 to 9): compared is the smaller of the areas at the low and at the high discharge of each. *loss* is in percent, negative for a gain.
 
-    The method looks at the two ends only. *between* is the smallest area on the way from the low to the high discharge of the present regime, at the discharge *between_at*: where it is smaller than both ends, the comparison is too favorable. *lasting_reference* and *lasting_present* are the areas that stay suitable at the same place at all simulated discharges of the regime, which eggs and fry depend on (aXqua's own numbers, without a grade).
+    The method looks at the two ends only. *between* is the smallest area on the way from the low to the high discharge of the present regime, at the discharge *between_at*: where it is smaller than both ends, the comparison can be too favorable. *lasting_reference* and *lasting_present* are the areas that stay suitable at the same place at all simulated discharges of the regime, which eggs and fry depend on (aXqua's own numbers, without a grade).
     """
 
     stage: str

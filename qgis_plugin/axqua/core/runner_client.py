@@ -846,7 +846,7 @@ class RunnerClient:
         return self._newer_call(args + (["--apply"] if apply else []), 120, "The window Bed roughness", WORKFLOW_SINCE)
 
     def eco(self, action: str, case: str | os.PathLike, options: dict | None = None) -> dict:
-        """The answer of ``axqua eco <action>``: ``info`` (life stages, fish, simulated discharges), the evaluations ``habitat``, ``stranding``, ``passage`` and ``compare`` (``lines``, ``notes``, ``files``), and ``event``, ``layer`` and ``variant``, which write a file. *options* are its options without the dashes; empty ones are left out."""
+        """The answer of ``axqua eco <action>``: ``info`` (lifestages, fish, simulated discharges), the evaluations ``habitat``, ``stranding``, ``passage`` and ``compare`` (``lines``, ``notes``, ``files``), and ``event``, ``layer`` and ``variant``, which write a file. *options* are its options without the dashes; empty ones are left out."""
         args = ["eco", action, str(case)]
         for name, value in (options or {}).items():
             if value not in (None, ""):

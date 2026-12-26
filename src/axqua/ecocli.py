@@ -1,6 +1,6 @@
 """``axqua eco``: habitat, stranding and swimming routes of fish on the results of a case, and restoration measures.
 
-``axqua eco info [<case-file>]``       the life stages, fish and fish regions aXqua knows, and the simulated discharges of the case
+``axqua eco info [<case-file>]``       the lifestages, fish and fish regions aXqua knows, and the simulated discharges of the case
 ``axqua eco habitat <case-file>``      the habitat over the discharge, two flow regimes compared, the habitat of a season
 ``axqua eco stranding <case-file>``    pools that are cut off when the discharge falls, and the falling rate on the bars
 ``axqua eco passage <case-file>``      whether the fish find a way upstream at each discharge
@@ -58,7 +58,7 @@ def _info(cfg) -> tuple[dict, list[str]]:
     table = cfg.ecohydraulics.fish_table if cfg is not None else None
     stages = [stage.as_dict() for stage in fish.available(table).values()]
     data = {"stages": stages, "swimmers": list(fish.SWIMMERS), "regions": {name: {"min_depth": depth, "velocities": list(v)} for name, (depth, v) in fish.REGIONS.items()}, "runs": [], "case_discharge": None}
-    lines = ["life stages with habitat values:"] + [f"  {s['key']:<38} {s['kind']:<6} {s['source']}" for s in stages] + ["fish for the swimming routes: " + ", ".join(fish.SWIMMERS)]
+    lines = ["lifestages with habitat values:"] + [f"  {s['key']:<38} {s['kind']:<6} {s['source']}" for s in stages] + ["fish for the swimming routes: " + ", ".join(fish.SWIMMERS)]
     if cfg is not None:
         from axqua import bayescal
         from axqua.solvers.telemac import discharge_series
@@ -119,8 +119,8 @@ def _lines(action: str, data: dict) -> list[str]:
             lines += [f"{fall['dry_share']:.0f} % of the wetted area falls dry ({fall['dry_grade']}), at {fall['rate']:.2f} cm/min (" + ", ".join(f"{k}: {v}" for k, v in fall["rate_grades"].items()) + ")"]
     elif action == "compare":
         lines = ["Change of the suitable area by the measures:"]
-        for stage in dict.fromkeys(r["life stage"] for r in data["rows"]):
-            lines.append(f"{stage}: " + ", ".join(f"{r['change [m2]']:+.0f} m2 at {r['discharge [m3/s]']:g} m3/s" for r in data["rows"] if r["life stage"] == stage))
+        for stage in dict.fromkeys(r["lifestage"] for r in data["rows"]):
+            lines.append(f"{stage}: " + ", ".join(f"{r['change [m2]']:+.0f} m2 at {r['discharge [m3/s]']:g} m3/s" for r in data["rows"] if r["lifestage"] == stage))
         if data["pools"]:
             lines += [f"Largest area of pools that are cut off: {data['pools']['before']['largest']:.0f} m2 before, {data['pools']['after']['largest']:.0f} m2 after"]
     else:
