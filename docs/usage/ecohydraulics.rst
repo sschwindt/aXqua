@@ -12,6 +12,8 @@ aXqua evaluates for fish what the hydraulic model computes: where they find suit
 
 Everything is in the window *Ecohydraulics*, which the steps of the workflow open (:doc:`../workflows/ecohydraulics`). The window saves its entries in the case, on the page *Ecohydraulics* of the case settings (:ref:`case-ecohydraulics`), before every evaluation and simulation, and it asks when you close it with entries that are not saved. In a terminal, the same evaluations are the actions of ``axqua eco``.
 
+**The ends of the model are left out.** The flow at an inflow or an outflow is that of the boundary condition, not that of the river. Therefore, aXqua does not evaluate the 15 rows of mesh nodes next to them, the same distance as for measurement points. The answer says how many meters that are. Make the model longer than the reach you are interested in.
+
 .. _eco-discharges:
 
 Series of discharges
@@ -148,6 +150,10 @@ Stranding
 When the discharge falls quickly, for example below a power plant that produces peak electricity, fish are trapped in two ways.
 
 **Pools that are cut off.** A pool in a hollow or a side channel loses its connection to the river while it still holds water. aXqua takes the largest connected body of water at the lowest discharge as the main channel. At every other discharge, a body of water without a connection to it is a pool. Only water that is deep enough for the fish to leave counts (*Depth the fish needs to leave*). This depth decides more than any other value how many pools are found, so state it with every result. The default of 0.06 m is the value of River Architect for salmon fry. Pools smaller than 1 m² are left out.
+
+When the river falls, water stays in the hollows of the bars. A steady simulation does not know this, because it does not know the higher discharge before it. aXqua therefore extends the water level beside a hollow into it, wherever the highest simulated discharge had water, as in the method of Larrieu et al. (2021). So include the high discharge of the event in the series. The level in a hollow follows that of the river, as in permeable gravel. On a tight bed, a pool keeps its water longer.
+
+The method was compared with an unsteady simulation of a real gravel-cobble reach (the sample data of River Architect), in which the discharge fell from 56.6 to 14.2 m³/s within six hours. The simulated fall cut off 71 m², and aXqua found 73 m², of which 66 m² were at the same places. The method of the paper has a second criterion that aXqua does not use here: whether the fish can swim to the main channel against the flow. For this question, evaluate the :ref:`way upstream <eco-passage>`.
 
 **Bars that fall dry.** Fish on a flat bar have to follow the water. How many of them strand depends on how fast the level falls and how far the way to the water is. This needs the unsteady simulation of an event (:ref:`help-hydraulics-telemac`). *Enter the event in the case* writes its hydrograph: a rise from the low to the high discharge, a time at the high discharge, and the fall. aXqua evaluates the result between the largest wetted area and the smallest one after it:
 

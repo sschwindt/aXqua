@@ -1,11 +1,11 @@
 """Where fish are trapped when the water falls.
 
-Two dangers are told apart. **Pools** lose their connection to the main channel while they still hold water: the main channel is the largest body of water at the lowest discharge, and a body of water without a connection to it, deep enough for the fish, is a trap. This is the rule of River Architect 2.10.0 (``stranding.py``, BSD-3-Clause; Larrieu et al. 2021, doi 10.1002/eco.2268), on the mesh of the model instead of on rasters. **Bars that fall dry** strand fish that do not follow the water fast enough: what counts is how fast the level falls there and how far the way to the water is. The evaluation follows the report on hydropeaking measures for the Swiss Federal Office for the Environment (Tonolla, Ed., 2023, chapter 4), its grades the Swiss guideline (BAFU 2017) as printed in Moreira et al. (2019, doi 10.1016/j.scitotenv.2018.12.107; Table 5.3 of the reprint).
+Two dangers are told apart. **Pools** lose their connection to the main channel while they still hold water: the main channel is the largest body of water at the lowest discharge, and a body of water without a connection to it, deep enough for the fish, is a trap. This is the method of River Architect (Larrieu et al. 2021, doi 10.1002/eco.2268), on the mesh of the model instead of on rasters, with its step that keeps water in the hollows when the discharge falls (:func:`with_hollows`; section 4.2 of the paper, which the ``stranding.py`` of River Architect 2.10.0 leaves out). The swimming speed, the second criterion of the paper, is not used here: water that is too fast to swim against is not a trap that falls dry, and :mod:`axqua.ecohydraulics.routes` judges it. **Bars that fall dry** strand fish that do not follow the water fast enough: what counts is how fast the level falls there and how far the way to the water is. The evaluation follows the report on hydropeaking measures for the Swiss Federal Office for the Environment (Tonolla, Ed., 2023, chapter 4), its grades the Swiss guideline (BAFU 2017) as printed in Moreira et al. (2019, doi 10.1016/j.scitotenv.2018.12.107; Table 5.3 of the reprint).
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -26,6 +26,8 @@ RATE_QUANTILE = 0.80
 SMALLEST_FALL = 2.0
 #: Share of its largest depth above the dry one at which the fall of a shallow node begins. At the highest level the depth wavers a little, so the first or the last largest value says nothing.
 FALL_BEGINS = 0.95
+#: The water level is extended to a place from this many nodes, the nearest ones with water, by their inverse squared distance (the default of the published method).
+WATER_NODES = 12
 #: A pool smaller than this [m2] is not reported: single nodes at the edge of the water come and go with the mesh.
 SMALLEST_POOL = 1.0
 
@@ -80,12 +82,36 @@ def main_channel(flow: FlowField, min_depth: float) -> np.ndarray:
     return body == int(np.argmax(area))
 
 
+def with_hollows(flows: dict[float, FlowField], min_depth: float) -> dict[float, FlowField]:
+    """The *flows* with the water that stays in the hollows when the discharge falls from the highest one.
+
+    A steady run that starts from a lower discharge has no water in a hollow that only a higher one fills. Where the highest discharge had water, a place is therefore as deep as the water level beside it, extended from the nearest nodes (:data:`WATER_NODES`), or as in the run where that is deeper. The level is that of the river and of the pools of the run. A film that is nowhere *min_depth* [m] deep has no level of its own, unlike in the paper, or it would keep the hollow empty in which it lies.
+    """
+    from scipy.spatial import cKDTree
+
+    before = flows[max(flows)].wet
+    out = {}
+    for q, flow in flows.items():
+        body = bodies(flow, flow.wet)
+        water = np.isin(body, np.unique(body[flow.depth > min_depth])) & (body >= 0)
+        hollow = np.flatnonzero(before & ~water)
+        depth = flow.depth.copy()
+        if len(hollow) and water.any():
+            points, level = np.column_stack([flow.x[water], flow.y[water]]), (flow.bed + flow.depth)[water]
+            away, near = cKDTree(points).query(np.column_stack([flow.x[hollow], flow.y[hollow]]), k=np.arange(1, min(WATER_NODES, len(level)) + 1))
+            weight = 1.0 / np.maximum(away, 1e-6) ** 2
+            depth[hollow] = np.maximum(depth[hollow], (level[near] * weight).sum(axis=1) / weight.sum(axis=1) - flow.bed[hollow])
+        out[q] = replace(flow, depth=depth, _cache={"adjacency": flow.neighbors()})
+    return out
+
+
 def traps(flows: dict[float, FlowField], min_depth: float, inside: np.ndarray | None = None) -> Traps:
-    """The pools that are cut off from the main channel at each discharge (``discharge -> flow``). *min_depth* [m] is the depth the fish needs to swim: it decides more than anything else. *inside* limits the answer to a part of the nodes: a pool counts when more than half of its nodes are there. Whether it is cut off is still seen in the whole model."""
+    """The pools that are cut off from the main channel at each discharge (``discharge -> flow``), with the water that stays in hollows (:func:`with_hollows`). *min_depth* [m] is the depth the fish needs to swim: it decides more than anything else. *inside* limits the answer to a part of the nodes: a pool counts when more than half of its nodes are there. Whether it is cut off is still seen in the whole model."""
     order = sorted(flows, reverse=True)
     if len(order) < 2:
         raise ConfigError("the search for pools needs at least two discharges", subject="ecohydraulics.discharges")
     main = main_channel(flows[order[-1]], min_depth)
+    flows = with_hollows(flows, min_depth)
     area = node_areas(flows[order[0]])
     wetted, cut, pools = [], [], []
     first = np.full(len(area), np.nan)

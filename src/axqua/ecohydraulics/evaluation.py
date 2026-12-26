@@ -110,16 +110,34 @@ def _column(frame, names, path) -> str:
     raise ConfigError(f"{Path(path).name} has no column {names[0].capitalize()}", subject=str(path), remedy="Its columns: " + ", ".join(str(c) for c in frame.columns if c != "geometry"))
 
 
+def boundary_rows(flow: FlowField) -> int:
+    """How many rows of nodes at the inflows and outflows are not evaluated, because the flow there is that of the boundary condition: as many as for measurement points, fewer in a model that is only a few times as long; 0 where the boundaries are not known."""
+    from axqua.bayescal import MIN_BOUNDARY_NODES
+
+    return 0 if flow.hops is None else min(MIN_BOUNDARY_NODES, int(flow.hops[flow.wet].max(initial=0)) // 4)
+
+
 def inside_area(cfg, flow: FlowField) -> np.ndarray | None:
-    """The nodes in the polygons of ``ecohydraulics.area``; None without them."""
+    """The nodes that are evaluated: those in the polygons of ``ecohydraulics.area``, without the rows at the inflows and outflows (:func:`boundary_rows`). None where that is the whole mesh."""
     import shapely
 
-    if cfg.ecohydraulics.area is None:
-        return None
-    inside = np.asarray(shapely.contains_xy(_layer(cfg, cfg.ecohydraulics.area).union_all(), flow.x, flow.y))
-    if not inside.any():
-        raise ConfigError("the area of the evaluation contains no node of the mesh", subject="ecohydraulics.area")
+    inside, rows = None, boundary_rows(flow)
+    if cfg.ecohydraulics.area is not None:
+        inside = np.asarray(shapely.contains_xy(_layer(cfg, cfg.ecohydraulics.area).union_all(), flow.x, flow.y))
+        if not inside.any():
+            raise ConfigError("the area of the evaluation contains no node of the mesh", subject="ecohydraulics.area")
+    if rows:
+        away = ~((np.asarray(flow.hops) >= 0) & (np.asarray(flow.hops) < rows))
+        inside = away if inside is None else inside & away
+        if not inside.any():
+            raise ConfigError(f"the area of the evaluation lies within {rows} mesh nodes of an inflow or outflow, where the flow is that of the boundary condition", subject="ecohydraulics.area", remedy="Draw the area farther inside of the model, or make the model longer.")
     return inside
+
+
+def _boundary_note(flow: FlowField) -> list[str]:
+    """What the evaluation leaves out at the ends of the model, in words."""
+    rows = boundary_rows(flow)
+    return [f"The {rows} rows of mesh nodes at the inflows and outflows (about {rows * flow.edge_length:.0f} m) are not evaluated, because the flow there is that of the boundary condition."] if rows else []
 
 
 def grain_sizes(cfg, flow: FlowField) -> np.ndarray | None:
@@ -188,8 +206,6 @@ def ends(cfg, flow: FlowField) -> tuple[np.ndarray, np.ndarray, str]:
 
     The lines of ``ecohydraulics.route_lines``, else from the outflow to the inflow of the model, some cells inside of it: the velocity right at a boundary is that of its condition. Of several inflows and outflows, those with the largest discharge count, or a fish that turns into a tributary would have passed.
     """
-    from axqua.bayescal import MIN_BOUNDARY_NODES
-
     path = cfg.ecohydraulics.route_lines
     if path is not None:
         import shapely
@@ -215,7 +231,7 @@ def ends(cfg, flow: FlowField) -> tuple[np.ndarray, np.ndarray, str]:
     if flow.hops is None or not outlets or not inlets:
         raise ConfigError("the result has no inflow and outflow between which the fish could swim", subject="ecohydraulics.route_lines", remedy="Draw two lines with a column Role (start, target) and select them in the case settings.")
     # a strip of several rows of nodes: a single row can lie on a shallow place that the fish does not have to cross
-    row = min(MIN_BOUNDARY_NODES, int(flow.hops[flow.wet].max()) // 4)
+    row = boundary_rows(flow)
     band = np.flatnonzero((flow.hops >= row) & (flow.hops <= 2 * row) & flow.wet)
     parts = [outlets[0], inlets[0], *outlets[1:], *inlets[1:]]
     apart = np.array([np.hypot(flow.x[band][:, None] - flow.x[part["nodes"]], flow.y[band][:, None] - flow.y[part["nodes"]]).min(axis=1) for part in parts])
@@ -270,8 +286,11 @@ def _remove(path: Path) -> Path:
 # --------------------------------------------------------------------------- #
 
 
-def reach_length(cfg) -> float | None:
-    """The length [km] of the channel centerline of the evaluated part; None without a centerline."""
+def reach_length(cfg, flow: FlowField, inside: np.ndarray | None) -> float | None:
+    """The length [km] of the channel centerline in the part of the mesh that is evaluated (the nodes *inside*); None without a centerline."""
+    import shapely
+    from scipy.spatial import cKDTree
+
     from axqua.core.geodata import dataset
 
     if cfg.geodata.channel_centerline is None:
@@ -280,9 +299,13 @@ def reach_length(cfg) -> float | None:
     line = data.centerline()
     if line is None:
         return None
-    outline = _layer(cfg, cfg.ecohydraulics.area).union_all() if cfg.ecohydraulics.area is not None else data.roi_polygon()
-    length = float(line.intersection(outline).length) / 1000.0
-    return length or None
+    line = line.intersection(data.roi_polygon())
+    if line.is_empty:
+        return None
+    # the share of its points whose nearest node is evaluated
+    points = shapely.get_coordinates(shapely.segmentize(line, max(flow.edge_length, 0.1)))
+    share = 1.0 if inside is None else float(np.mean(inside[cKDTree(np.column_stack([flow.x, flow.y])).query(points)[1]]))
+    return float(line.length) * share / 1000.0 or None
 
 
 def habitat_curves(cfg, flows: dict[float, FlowField] | None = None) -> list[habitat.HabitatCurve]:
@@ -301,8 +324,8 @@ def evaluate_habitat(cfg) -> dict:
     eco, out = cfg.ecohydraulics, folder(cfg)
     flows = series(cfg)
     curves = habitat_curves(cfg, flows)
-    length, first = reach_length(cfg), next(iter(flows.values()))
-    notes = left_out(cfg)
+    first = next(iter(flows.values()))
+    length, notes = reach_length(cfg, first, inside_area(cfg, first)), left_out(cfg) + _boundary_note(first)
     if any(c.stage.grain is not None for c in curves) and eco.grain_zones is None:
         notes.append("The spawning grounds are judged by depth and velocity only, because the case has no grain sizes of the bed.")
     if any(c.stage.kind == "range" for c in curves):
@@ -411,6 +434,7 @@ def evaluate_stranding(cfg, *, result: str = "") -> dict:
     flows = series(cfg)
     flow = next(iter(flows.values()))
     inside = inside_area(cfg, flow)
+    notes += _boundary_note(flow)
     if len(flows) > 1:
         found = stranding.traps(flows, eco.stranding_depth, inside)
         rows = [{"discharge [m3/s]": float(q), "area deep enough [m2]": float(w), "area cut off [m2]": float(c), "pools": sum(p.discharge == q for p in found.pools)} for q, w, c in zip(found.discharge, found.wetted, found.cut_off)]

@@ -161,10 +161,12 @@ def test_the_season_may_include_the_turn_of_the_year():
 
 def _side_pool(level: float) -> FlowField:
     """A channel of 4 m beside a bar of 0.6 m with a hollow in it."""
-    def depth(x, y):
-        bed = np.where(y <= 4, 0.0, 0.6) - np.where((abs(x - 40) <= 4) & (abs(y - 8) <= 1.5), 0.5, 0.0)
-        return np.maximum(level - bed, 0.0)
-    return _flow(depth, 0.1)
+    def bed(x, y):
+        return np.where(y <= 4, 0.0, 0.6) - np.where((abs(x - 40) <= 4) & (abs(y - 8) <= 1.5), 0.5, 0.0)
+
+    flow = _flow(lambda x, y: np.maximum(level - bed(x, y), 0.0), 0.1)
+    flow.bed = bed(flow.x, flow.y)
+    return flow
 
 
 def test_a_hollow_is_cut_off_when_the_water_leaves_the_bar():
@@ -186,6 +188,20 @@ def test_the_water_falls_on_a_bar():
     assert result.rate_grades == {"larval": "bad", "juvenile grayling": "good", "juvenile brown trout": "very good"}
     with pytest.raises(ConfigError, match="does not fall"):
         stranding.falling_water(times, depths[::-1], flow)
+
+
+def test_a_hollow_keeps_its_water_when_the_discharge_falls():
+    """The run of the low discharge started from a lower one, so its hollow is dry. When the river falls from the high discharge, water stays in it up to the level of the river (Larrieu et al. 2021, section 4.2)."""
+    high, middle, low = _side_pool(0.8), _side_pool(0.5), _side_pool(0.3)
+    hollow = middle.y > 4
+    for flow in (middle, low):
+        flow.depth[hollow] = 0.0
+    found = stranding.traps({10.0: high, 5.0: middle, 2.0: low}, min_depth=0.15)
+    assert [(p.discharge, round(p.depth, 2)) for p in found.pools] == [(5.0, 0.4), (2.0, 0.2)] and found.cut_off[1] == pytest.approx(8.5 * 3.5, rel=0.01)
+    assert middle.depth[hollow].max() == 0.0                                 # the flow of the run itself stays as it is
+    never = _side_pool(0.55)                                                # a high discharge that never reached the hollow leaves nothing in it
+    never.depth[hollow] = 0.0
+    assert not stranding.traps({10.0: never, 5.0: middle, 2.0: low}, min_depth=0.15).pools
 
 
 def test_the_time_at_the_highest_level_is_no_part_of_the_fall():

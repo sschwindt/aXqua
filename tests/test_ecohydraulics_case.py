@@ -234,10 +234,10 @@ def test_a_series_without_discharges_says_where_to_enter_them(series):
 
 def _river(level: float, speed: float):
     """A channel of 4 m beside a bar of 0.6 m with a hollow, and a fast section."""
-    def depth(x, y):
-        bed = np.where(y <= 4, 0.0, 0.6) - np.where((abs(x - 40) <= 4) & (abs(y - 8) <= 1.5), 0.5, 0.0)
-        return np.maximum(level - bed, 0.0)
-    flow = _flow(depth, lambda x, y: np.where((x >= 20) & (x <= 23), speed, 0.1))
+    def bed(x, y):
+        return np.where(y <= 4, 0.0, 0.6) - np.where((abs(x - 40) <= 4) & (abs(y - 8) <= 1.5), 0.5, 0.0)
+    flow = _flow(lambda x, y: np.maximum(level - bed(x, y), 0.0), lambda x, y: np.where((x >= 20) & (x <= 23), speed, 0.1))
+    flow.bed = bed(flow.x, flow.y)
     flow.hops = np.minimum(np.rint(flow.x / 0.5), np.rint((60 - flow.x) / 0.5)).astype(int)
     return flow
 
@@ -326,6 +326,26 @@ def test_an_event_that_cannot_be_read_does_not_hold_back_the_pools(river):
     assert data["pools"]["count"] == 2 and data["fall"] is None and "does not fall" in data["notes"][-1]
     with pytest.raises(ConfigError, match="does not fall"):                 # a result that is named has to be right
         evaluation.evaluate_stranding(river, result=river.results_unsteady_slf)
+
+
+def test_the_ends_of_the_model_are_not_evaluated(river, tmp_path):
+    """The user's rule: never evaluate the model close to its boundaries. A made-up river without a hollow had pools beside its inflow line only."""
+    flow = evaluation.series(river)[2.0]
+    assert evaluation.boundary_rows(flow) == 15                              # 60 rows from the middle to an end
+    inside = evaluation.inside_area(river, flow)
+    assert flow.x[inside].min() == 7.5 and flow.x[inside].max() == 52.5
+    data = evaluation.evaluate_habitat(river)
+    assert data["stages"][0]["wetted"][0] == pytest.approx(45.5 * 4.25 + 8.5 * 3.5, rel=0.01) and any("15 rows of mesh nodes" in note for note in data["notes"])
+    assert any("15 rows of mesh nodes" in note for note in evaluation.evaluate_stranding(river)["notes"])
+    river.ecohydraulics.area = tmp_path / "area.gpkg"
+    gpd.GeoDataFrame(geometry=[shapely.box(0, 0, 20, 10)], crs=25832).to_file(river.ecohydraulics.area, driver="GPKG")
+    inside = evaluation.inside_area(river, flow)
+    assert flow.x[inside].min() == 7.5 and flow.x[inside].max() == 19.5
+    gpd.GeoDataFrame(geometry=[shapely.box(0, 0, 5, 10)], crs=25832).to_file(river.ecohydraulics.area, driver="GPKG")
+    with pytest.raises(ConfigError, match="within 15 mesh nodes of an inflow or outflow"):
+        evaluation.inside_area(river, flow)
+    flow.hops = None                                                         # a result without its boundaries
+    assert evaluation.boundary_rows(flow) == 0
 
 
 def test_an_event_without_the_calibrated_values_is_named(river, monkeypatch):
