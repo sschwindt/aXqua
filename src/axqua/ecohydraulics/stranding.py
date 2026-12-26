@@ -1,0 +1,222 @@
+"""Where fish are trapped when the water falls.
+
+Two dangers are told apart. **Pools** lose their connection to the main channel while they still hold water: the main channel is the largest body of water at the lowest discharge, and a body of water without a connection to it, deep enough for the fish, is a trap. This is the rule of River Architect 2.10.0 (``stranding.py``, BSD-3-Clause; Larrieu et al. 2021, doi 10.1002/eco.2268), on the mesh of the model instead of on rasters. **Bars that fall dry** strand fish that do not follow the water fast enough: what counts is how fast the level falls there and how far the way to the water is. The evaluation and its grades follow the Swiss guideline on hydropeaking (Tonolla et al., BAFU 2023, chapter 4; grades of BAFU 2017 as printed in Moreira et al. 2019, doi 10.1016/j.scitotenv.2018.12.107, Table 5.3 of the reprint).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from axqua.core.errors import ConfigError
+from axqua.ecohydraulics.habitat import grade
+from axqua.survey.field import FlowField
+from axqua.survey.sediment import node_areas
+
+#: Share of the wetted area that falls dry [%] at which the next grade begins.
+DRY_LIMITS = (10.0, 30.0, 40.0, 50.0)
+#: Falling rate [cm/min] at which the next grade begins, by day. Larvae: brown trout and grayling.
+RATE_LIMITS = {"larval": (0.2, 0.3, 0.4, 0.5), "juvenile grayling": (1.0, 1.2, 2.0, 3.0), "juvenile brown trout": (1.5, 3.0, 4.5, 6.0)}
+#: Only shallow water counts for the falling rate: in deeper water the fish have time to leave (Swiss guideline: 0.2 m, less for larvae).
+RATE_DEPTH = 0.20
+#: The rate of the reach is this quantile of the rates at the nodes, because steps of the terrain give single rates that do not occur in nature.
+RATE_QUANTILE = 0.80
+#: A pool smaller than this [m2] is not reported: single nodes at the edge of the water come and go with the mesh.
+SMALLEST_POOL = 1.0
+
+
+@dataclass(frozen=True)
+class Pool:
+    """A body of water without a connection to the main channel."""
+
+    discharge: float
+    area: float
+    depth: float
+    x: float
+    y: float
+    nodes: np.ndarray = field(repr=False)
+
+
+@dataclass
+class Traps:
+    """The pools at every discharge, from the highest to the lowest."""
+
+    discharge: np.ndarray
+    wetted: np.ndarray
+    cut_off: np.ndarray
+    pools: list[Pool]
+    #: Per node: the highest discharge at which it belongs to a pool; NaN where it never does.
+    first: np.ndarray = field(repr=False)
+    main: np.ndarray = field(repr=False)
+
+    @property
+    def worst(self) -> float:
+        """The discharge with the largest area of pools; NaN where there is none."""
+        return float(self.discharge[int(np.argmax(self.cut_off))]) if self.cut_off.max() > 0 else float("nan")
+
+
+def bodies(flow: FlowField, deep: np.ndarray) -> np.ndarray:
+    """The number of the connected body of water of every node, -1 where *deep* is False."""
+    from scipy.sparse.csgraph import connected_components
+
+    out = np.full(len(flow.x), -1, dtype=int)
+    inside = np.flatnonzero(deep)
+    if len(inside):
+        out[inside] = connected_components(flow.neighbors()[inside][:, inside], directed=False)[1]
+    return out
+
+
+def main_channel(flow: FlowField, min_depth: float) -> np.ndarray:
+    """The largest connected body of water deeper than *min_depth*."""
+    body = bodies(flow, flow.depth > min_depth)
+    if body.max() < 0:
+        raise ConfigError(f"no water is deeper than {min_depth:g} m at the lowest discharge", subject="ecohydraulics.min_depth", remedy="Enter a smaller depth, or add a higher discharge.")
+    area = np.bincount(body[body >= 0], weights=node_areas(flow)[body >= 0])
+    return body == int(np.argmax(area))
+
+
+def traps(flows: dict[float, FlowField], min_depth: float) -> Traps:
+    """The pools that are cut off from the main channel at each discharge (``discharge -> flow``). *min_depth* [m] is the depth the fish needs to swim: it decides more than anything else."""
+    order = sorted(flows, reverse=True)
+    if len(order) < 2:
+        raise ConfigError("the search for pools needs at least two discharges", subject="ecohydraulics.discharges")
+    main = main_channel(flows[order[-1]], min_depth)
+    area = node_areas(flows[order[0]])
+    wetted, cut, pools = [], [], []
+    first = np.full(len(area), np.nan)
+    for q in order:
+        flow = flows[q]
+        body = bodies(flow, flow.depth > min_depth)
+        connected = np.unique(body[main & (body >= 0)])
+        total = 0.0
+        for number in range(body.max() + 1):
+            if number in connected:
+                continue
+            nodes = np.flatnonzero(body == number)
+            size = float(area[nodes].sum())
+            if size < SMALLEST_POOL:
+                continue
+            weight = area[nodes] / size
+            pools.append(Pool(q, size, float(flow.depth[nodes].max()), float((flow.x[nodes] * weight).sum()), float((flow.y[nodes] * weight).sum()), nodes))
+            total += size
+            first[nodes] = np.where(np.isnan(first[nodes]), q, first[nodes])
+        wetted.append(float(area[body >= 0].sum()))
+        cut.append(total)
+    return Traps(np.array(order, dtype=float), np.array(wetted), np.array(cut), pools, first, main)
+
+
+@dataclass
+class FallingWater:
+    """What happens on the bars between the highest and the lowest level of an event."""
+
+    #: Wetted area at the highest level, and the part of it that falls dry [m2, %].
+    wetted: float
+    dry: float
+    dry_share: float
+    #: Falling rate of the reach [cm/min].
+    rate: float
+    #: Mean and largest way [m] from the edge of the high water to the water that remains.
+    way: float
+    longest_way: float
+    dry_grade: str
+    #: Life stage -> grade of the falling rate.
+    rate_grades: dict[str, str]
+    rates: np.ndarray = field(repr=False)
+    ways: np.ndarray = field(repr=False)
+
+
+def _way_to_water(flow: FlowField, high: np.ndarray, low: np.ndarray) -> np.ndarray:
+    """The way [m] along the mesh from every node that was under water to the water that remains; NaN where no way leads there."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import dijkstra
+
+    edges = flow.neighbors().tocoo()
+    keep = high[edges.row] & high[edges.col]
+    a, b = edges.row[keep], edges.col[keep]
+    n = len(flow.x)
+    # coo adds up what stands twice, and an inner edge belongs to two triangles: take every edge once
+    key = np.unique(a.astype(np.int64) * n + b)
+    a, b = key // n, key % n
+    graph = coo_matrix((np.hypot(flow.x[a] - flow.x[b], flow.y[a] - flow.y[b]), (a, b)), shape=(n, n)).tocsr()
+    way = dijkstra(graph, directed=False, indices=np.flatnonzero(low), min_only=True)
+    return np.where(high & np.isfinite(way), way, np.nan)
+
+
+def falling_water(times, depths, flow: FlowField, *, rate_depth: float = RATE_DEPTH) -> FallingWater:
+    """Evaluate the fall of the water from the depths at the nodes (one row per time [s]) of an unsteady run.
+
+    The fall begins with the frame of the largest wetted area and ends with the frame of the smallest one after it. *flow* gives the mesh and the depth that counts as dry. The rate of a node is its mean one from the depth *rate_depth* until it falls dry.
+    """
+    times, depths = np.asarray(times, dtype=float), np.asarray(depths, dtype=float)
+    area, dry_depth = node_areas(flow), flow.wet_depth
+    wetted = ((depths > dry_depth) * area).sum(axis=1)
+    top = int(np.argmax(wetted))
+    bottom = top + int(np.argmin(wetted[top:]))
+    if bottom <= top:
+        raise ConfigError("the water does not fall in this result: its largest wetted area is at the end", subject="boundaries.inflow", remedy="Simulate the event until the discharge is low again.")
+    t, h = times[top:bottom + 1], depths[top:bottom + 1]
+    high, low = h[0] > dry_depth, h[-1] > dry_depth
+    zone = high & ~low
+    rates = np.full(len(area), np.nan)
+    for node in np.flatnonzero(zone):
+        rates[node] = _rate(t, h[:, node], dry_depth, rate_depth)
+    known = np.isfinite(rates)
+    rate = _weighted_quantile(rates[known], area[known], RATE_QUANTILE) if known.any() else 0.0
+    ways = np.full(len(area), np.nan)
+    way = longest = 0.0
+    if zone.any() and low.any():
+        ways = np.where(zone, _way_to_water(flow, high, low), np.nan)
+        known = np.isfinite(ways)
+        if known.any():
+            # the edge of the high water, also where that is a wall: the nodes from which no neighbor lies farther from the water
+            pairs = flow.neighbors().tocoo()
+            both = known[pairs.row] & known[pairs.col]
+            farthest = np.zeros(len(area))
+            np.maximum.at(farthest, pairs.row[both], ways[pairs.col[both]])
+            edge = known & (ways >= farthest - 1e-6)
+            way, longest = float(ways[edge].mean()), float(ways[known].max())
+    share = 100.0 * area[zone].sum() / area[high].sum()
+    return FallingWater(float(area[high].sum()), float(area[zone].sum()), float(share), float(rate), way, longest, grade(share, DRY_LIMITS), {name: grade(rate, limits) for name, limits in RATE_LIMITS.items()}, rates, ways)
+
+
+def _rate(times: np.ndarray, depth: np.ndarray, dry: float, limit: float) -> float:
+    """The mean falling rate [cm/min] of a node from the depth *limit* (or its depth at the start, where that is less) until it is dry."""
+    above = np.flatnonzero(depth > dry)
+    last = int(above[-1])
+    if last + 1 >= len(depth):
+        return float("nan")
+
+    def crossing(i: int, level: float) -> float:
+        """The time at which the depth falls through *level* between the frames i and i + 1."""
+        return times[i] + (times[i + 1] - times[i]) * (depth[i] - level) / (depth[i] - depth[i + 1])
+
+    end = crossing(last, dry)
+    deep = np.flatnonzero(depth[:last + 1] >= limit)
+    if len(deep):
+        start, top = crossing(int(deep[-1]), limit), limit
+    else:
+        i = int(np.argmax(depth[:last + 1]))
+        start, top = times[i], depth[i]
+    return 100.0 * (top - dry) / ((end - start) / 60.0) if end > start else float("nan")
+
+
+def _weighted_quantile(values: np.ndarray, weights: np.ndarray, share: float) -> float:
+    order = np.argsort(values)
+    total = np.cumsum(weights[order])
+    return float(values[order][int(np.searchsorted(total, share * total[-1]))])
+
+
+def event(base: float, peak: float, *, rise: float, hold: float, fall: float, before: float = 0.0, after: float = 3600.0) -> tuple[np.ndarray, np.ndarray]:
+    """Time [s] and discharge [m3/s] of one hydropeaking event: from *base* to *peak* within *rise* seconds, *hold* seconds at the peak, and back within *fall* seconds."""
+    if not 0.0 < base < peak:
+        raise ConfigError("the peak of the event has to be above its base discharge, and both above zero", subject="ecohydraulics", remedy="Enter the discharges in m3/s.")
+    if min(rise, fall) <= 0.0 or min(hold, before, after) < 0.0:
+        raise ConfigError("the durations of the event have to be positive", subject="ecohydraulics")
+    steps = [0.0, before, before + rise, before + rise + hold, before + rise + hold + fall, before + rise + hold + fall + after]
+    flow = [base, base, peak, peak, base, base]
+    kept = [i for i in range(len(steps)) if i == 0 or steps[i] > steps[i - 1]]
+    return np.array([steps[i] for i in kept]), np.array([flow[i] for i in kept])
+
+
+__all__ = ["DRY_LIMITS", "FallingWater", "Pool", "RATE_LIMITS", "Traps", "bodies", "event", "falling_water", "main_channel", "traps"]
