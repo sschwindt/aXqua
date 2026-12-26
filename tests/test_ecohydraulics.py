@@ -188,6 +188,18 @@ def test_the_water_falls_on_a_bar():
         stranding.falling_water(times, depths[::-1], flow)
 
 
+def test_the_time_at_the_highest_level_is_no_part_of_the_fall():
+    """A bar with 15 cm of water at the peak, which holds for two hours with a small wave, and falls dry within ten minutes: 1.4 cm/min and not a tenth of it."""
+    flow = _flow(0.5, 0.0)
+    minutes = np.arange(0, 141)
+    level = np.where(minutes <= 120, 0.0, -0.014 * (minutes - 120)) + np.where((minutes > 20) & (minutes < 110), 0.002 * np.sin(minutes), 0.0)
+    depths = np.maximum(np.where(flow.y > 5, 0.15, 0.6) + level[:, None], 0.0)
+    result = stranding.falling_water(60.0 * minutes, depths, flow)
+    assert result.rate == pytest.approx(1.4, rel=0.02) and result.rate_grades["larval"] == "bad"
+    held = depths[np.concatenate([[0], np.arange(110, 141)])]               # without the hold the answer is the same
+    assert stranding.falling_water(60.0 * np.concatenate([[0], np.arange(110, 141)]), held, flow).rate == pytest.approx(result.rate)
+
+
 def test_the_evaluated_area_limits_the_answer_and_not_the_water():
     flows = {10.0: _side_pool(1.0), 5.0: _side_pool(0.7), 2.0: _side_pool(0.5)}
     x = flows[2.0].x
@@ -256,11 +268,20 @@ def test_the_limits_of_the_fish_region_are_those_of_some_way():
         return _flow(depth, lambda x, y: np.where((x >= 20) & (x <= 20 + length), speed, 0.1))
 
     assert judge(fast(1.0, 30)) == (True, "") and judge(fast(1.7, 4)) == (True, "") and judge(fast(1.4, 9)) == (True, "")
-    assert judge(fast(1.7, 7)) == (False, "1.70 m/s over 7 m, where 1.50 m/s are allowed")
-    assert judge(fast(1.2, 15))[1] == "1.20 m/s over 15 m, where 1.00 m/s are allowed"
+    assert judge(fast(1.7, 7)) == (False, "1.70 m/s over 7.44 m, where 1.50 m/s are allowed")          # 7 m between the fast nodes, and the part of an edge on both sides
+    assert judge(fast(1.2, 15))[1] == "1.20 m/s over 15.2 m, where 1.00 m/s are allowed"
     assert "0.25 m of water, and 0.30 m are needed" in judge(fast(0.5, 5, 0.25))[1]
     # the easiest way is too shallow, a deeper one beside it is not
     assert judge(_flow(lambda x, y: np.where(y <= 5, 0.25, 0.5), lambda x, y: np.where(y <= 5, 0.1, 0.9))) == (True, "")
+
+
+def test_a_fast_part_reaches_into_the_slow_water_beside_it():
+    """Cells of 4 m with 1.7 m/s at two rows of nodes and 0.1 m/s around them: 4 m between the nodes, 7.5 m faster than 1.0 m/s."""
+    def judge(rows):
+        flow = _flow(0.5, lambda x, y: np.where((x >= 20) & (x <= 20 + 4 * (rows - 1)), 1.7, 0.1), nx=16, ny=5, size=4.0)
+        return routes.within_limits(flow, np.flatnonzero(flow.x == 60), np.flatnonzero(flow.x == 0), "grayling region")
+
+    assert judge(2) == (False, "1.70 m/s over 7.5 m, where 1.50 m/s are allowed") and judge(1) == (True, "")
 
 
 def test_another_way_does_not_break_the_limits_of_the_fish_region():
@@ -275,7 +296,7 @@ def test_another_way_does_not_break_the_limits_of_the_fish_region():
     both = lambda x, y: np.where(abs(y - 5) < 0.1, 0.0, 0.5)  # noqa: E731
     apart = lambda x, y: np.where((abs(y - 5) < 0.1) & (x > 15) & (x < 40), 0.0, 0.5)  # noqa: E731
     assert judge(apart) == (True, "") and judge(both) == (True, "")
-    assert judge(lambda x, y: np.where((y < 5.1) & (x > 15) & (x < 40), 0.0, 0.5))[1] == "1.20 m/s over 12 m, where 1.00 m/s are allowed"
+    assert judge(lambda x, y: np.where((y < 5.1) & (x > 15) & (x < 40), 0.0, 0.5))[1] == "1.20 m/s over 12.2 m, where 1.00 m/s are allowed"
 
 
 def test_the_way_itself_costs_no_strength():

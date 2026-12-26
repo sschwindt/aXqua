@@ -10,7 +10,7 @@ aXqua evaluates for fish what the hydraulic model computes: where they find suit
 
    The evaluation knows the depth, the velocity and, where you enter it, the grain size of the bed. It does not know the water temperature, the oxygen, the food, the shelter under banks and roots, or the obstacles outside of the model. It says where fish could live and pass, not how many do. Discuss the choice of the species, their habitat values and the results with a fish biologist who knows the river.
 
-Everything is in the window *Ecohydraulics*, which the steps of the workflow open (:doc:`../workflows/ecohydraulics`). The window saves its entries in the case, on the page *Ecohydraulics* of the case settings (:ref:`case-ecohydraulics`). In a terminal, the same evaluations are the actions of ``axqua eco``.
+Everything is in the window *Ecohydraulics*, which the steps of the workflow open (:doc:`../workflows/ecohydraulics`). The window saves its entries in the case, on the page *Ecohydraulics* of the case settings (:ref:`case-ecohydraulics`), before every evaluation and simulation, and it asks when you close it with entries that are not saved. In a terminal, the same evaluations are the actions of ``axqua eco``.
 
 .. _eco-discharges:
 
@@ -152,8 +152,10 @@ When the discharge falls quickly, for example below a power plant that produces 
 **Bars that fall dry.** Fish on a flat bar have to follow the water. How many of them strand depends on how fast the level falls and how far the way to the water is. This needs the unsteady simulation of an event (:ref:`help-hydraulics-telemac`). *Enter the event in the case* writes its hydrograph: a rise from the low to the high discharge, a time at the high discharge, and the fall. aXqua evaluates the result between the largest wetted area and the smallest one after it:
 
 * the share of the wetted area that falls dry,
-* the falling rate at every place that falls dry, as a mean from a depth of 0.2 m until it is dry. In deeper water, the fish have time to leave. The rate of the reach is the 80 % quantile, because steps of the terrain cause single rates that do not occur in nature,
+* the falling rate at every place that falls dry, as a mean from a depth of 0.2 m until it is dry. In deeper water, the fish have time to leave. A place that was never that deep counts from the moment when its water begins to fall, not from the hours at the high discharge. The rate of the reach is the 80 % quantile, because steps of the terrain cause single rates that do not occur in nature,
 * the way from the edge of the high water to the water that remains, measured along the mesh.
+
+**The simulation of the event.** *Simulate the event* starts it as a part of the series of discharges: a calibrated case uses its calibrated roughness and outflow level, and the run starts from the result of the series at the low discharge of the event. Include this discharge in the series and simulate it first. The box *Unsteady 2D* on the tab *Simulations* and the batch start the same simulation with the values of the case file, and the evaluation says so where the case is calibrated.
 
 **The outflow level during the event.** Where the outflow has a rating curve, its level follows the discharge. A prescribed level stays constant, which is right behind a weir or in front of a lake. In a river that goes on freely, the falling rate near the outflow is then wrong. Enter an outflow level for each discharge of the series, and the unsteady simulation follows them too.
 
@@ -202,7 +204,7 @@ The grades apply to daylight. At night and on bars with hollows, more fish stran
 .. code-block:: text
 
    axqua eco event <case-file> --base 5 --peak 45 --rise 15 --hold 120 --fall 15
-   axqua submit <case-file> --kind unsteady
+   axqua submit <case-file> --kind unsteady --option calibrated_values=true
    axqua eco stranding <case-file>
 
 .. _eco-passage:
@@ -223,7 +225,7 @@ aXqua moves the fish along the edges of the mesh, where the water is deep enough
 The evaluation is made twice:
 
 * **mean flow:** the fish swims in the velocity averaged over the depth. This is on the safe side.
-* **near the bed:** the fish keeps to the bed, where the water is slower. The velocity at half the body height above the bed follows from the logarithmic velocity profile and the roughness of the bed.
+* **near the bed:** the fish keeps to the bed, where the water is slower. The velocity at half the body height above the bed follows from the logarithmic velocity profile and the roughness of the bed, in a calibrated case the calibrated one. This needs a friction law with a roughness height (Nikuradse, Strickler or Manning).
 
 If a place is passable near the bed only, the passage depends on a rough bed without gaps and on a fish that uses it.
 
@@ -234,7 +236,7 @@ If a place is passable near the bed only, the passage depends on a rough bed wit
 
 **The entries.** *Fish* and *Body length* decide about the strength and the depth. Take the weakest swimmer that has to pass. Without an entry of your own, the fish needs 2.5 times its body height and at least 0.20 m of water, the rule of the Austrian guideline for fishways (BMLRT 2021). The routes lead from the outflow to the inflow of the model, and of several inflows to the one with the largest discharge. They begin and end 15 to 30 mesh nodes inside of the model, because the velocities near a boundary are those of its condition, so the ends of the reach are not judged. The answer says how many meters that are. For a single structure, draw one line below and one line above it (button *Draw* beside *Start and target*) and give them the roles *start* and *target*.
 
-**Limits of the fish region.** German practice gives a minimum depth and a maximum velocity that depends on the length of the passage. With a fish region, aXqua says whether some way in the mean flow keeps these values, and if not, why. The length is that of the part that is faster than the limit for long passages. aXqua tries every way, so a fast channel beside a suitable one does no harm:
+**Limits of the fish region.** German practice gives a minimum depth and a maximum velocity that depends on the length of the passage. With a fish region, aXqua says whether some way in the mean flow keeps these values, and if not, why. The length is that of the part that is faster than the limit for long passages, with a velocity that changes linearly between two nodes of the mesh. aXqua tries every way, so a fast channel beside a suitable one does no harm:
 
 .. list-table:: Limits for passages with a fixed bed (LfULG 2014, after DWA-M 509)
    :header-rows: 1
@@ -282,7 +284,7 @@ Restoration measures
 A gravel bank, a side channel or a removed embankment changes the bed, and with it the depths and velocities at every discharge. aXqua changes the terrain model and simulates the new river:
 
 #. **Draw the measures.** Each is a polygon with *Change (m)*, positive to raise the bed and negative to lower it, or with *Level (m)*, the elevation of the new bed. Around the polygon, the terrain runs out at the slope *Slope 1:n*, 1:3 if you enter none. Overlapping measures are applied in the order of the layer. *Grain size (mm)* is for gravel that is added.
-#. **Write the new case.** *New case with the measures* writes the changed terrain, a case file with the settings and the calibrated roughness of the original, and the volumes of fill and excavation. The original case stays as it is. The measurements do not belong to the changed river, so the new case has none. If the measure changes the roughness, for example by vegetation, change the roughness zones of the new case.
+#. **Write the new case.** *New case with the measures* writes the changed terrain, a case file with the settings, the calibrated roughness and the calibrated outflow level of the original, and the volumes of fill and excavation. The original case stays as it is. The measurements do not belong to the changed river, so the new case has none. If the measure changes the roughness, for example by vegetation, change the roughness zones of the new case.
 #. **Build and simulate** the new case, with the same discharges as the original. Look at the mesh: a side channel needs at least three to five cells across its width.
 #. **Compare.** The comparison shows the suitable area before and after at every discharge and the pools that are cut off. A measure can improve the habitat at low flow and create a trap when the water falls.
 

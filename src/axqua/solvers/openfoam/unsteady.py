@@ -281,6 +281,23 @@ def read_states(cfg, window: Window) -> tuple[State2D, State2D]:
 # build and run
 # --------------------------------------------------------------------------- #
 
+def _levels_as_curve(cfg, window: Window) -> bool:
+    """Give a case that prescribes its level, and names those of other discharges, a stage-discharge relation of them. TELEMAC's run of the hydrograph follows the same levels, and this one starts from its result. Returns whether there are any."""
+    from axqua.hydraulics import outflow_levels
+
+    levels = outflow_levels(cfg)
+    if len(levels) < 2:
+        return False
+    q, h = list(levels), list(levels.values())
+    # beyond the named discharges the level stays that of the last one, and the boundary condition does not extrapolate
+    wanted = sorted({*q, *(v for v in window.rating_discharges() if not q[0] <= v <= q[-1])})
+    curve = cfg.preprocessing_path("outflow-levels.csv")
+    curve.parent.mkdir(parents=True, exist_ok=True)
+    curve.write_text("Q,WSE\n" + "".join(f"{v:.6g},{np.interp(v, q, h):.4f}\n" for v in wanted), encoding="utf-8")
+    cfg.boundaries.stage_discharge = curve
+    return True
+
+
 def unsteady_config(cfg, window: Window, notes: list[str] | None = None):
     """The settings of the unsteady case: a copy of the case's own with the folder, the duration and the outflow that this simulation needs."""
     notes = notes if notes is not None else []
@@ -305,6 +322,9 @@ def unsteady_config(cfg, window: Window, notes: list[str] | None = None):
     kind = outlet_level(out.outflow_condition)
     if kind == "rating":
         of.outflow_boundary = "rating-curve"
+    elif kind == "fixed" and _levels_as_curve(out, window):
+        of.outflow_boundary = "rating-curve"
+        notes.append("the outflow follows the levels that the case names for its discharges (ecohydraulics.outflow_levels), as in the 2D run")
     elif kind == "fixed" and of.outflow_boundary != "rating-curve":
         notes.append("the outflow holds one water level (outflow_condition: elevation) while the "
                      "discharge changes; use stage_discharge unless a weir, a lake or the sea "

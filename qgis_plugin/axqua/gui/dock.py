@@ -431,12 +431,23 @@ class AxquaDock(QDockWidget):
         return self._roughness_dialog
 
     def open_ecohydraulics(self, tab: str = ""):
-        """The window *Ecohydraulics* of the active case, at one of its tabs; returns it (for a test)."""
+        """The window *Ecohydraulics* of the active case, at one of its tabs: the one that is open already, else a new one."""
         from .eco_dialog import EcoDialog
 
         case = self.ctx.active_case_or_warn()
         if case is None:
             return None
+        window = getattr(self, "_eco_dialog", None)
+        if window is not None and not is_deleted(window) and window.isVisible():
+            if window.case == case:
+                window.show_tab(tab)
+                if not window.unsaved():
+                    window.refresh()                    # discharges may have been simulated since
+                window.raise_()
+                window.activateWindow()
+                return window
+            if not window.unsaved():                    # entries of another case stay on the screen until they are saved
+                window.close()
         self._eco_dialog = EcoDialog(self.ctx, case, parent=self)     # kept, or the window is collected at once
         self._eco_dialog.show_tab(tab)
         self._eco_dialog.show()

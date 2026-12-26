@@ -167,7 +167,7 @@ def _start_file(cfg, source: Path, out: Path) -> None:
     state, built = read_slf(source)["values"], read_slf(cfg.model_path(cfg.geometry_slf), frame=0)
     bed, depth = np.asarray(built["values"]["BOTTOM"], dtype=float), np.asarray(state["WATER DEPTH"], dtype=float)
     depth = np.where(depth > 0.0, np.maximum(np.asarray(state["BOTTOM"], dtype=float) + depth - bed, 0.0), 0.0)
-    write_initial_state(out, built["x"], built["y"], built["ikle"], built["ipobo"], depth, velocity_u=state["VELOCITY U"], velocity_v=state["VELOCITY V"], bottom=bed, title="axqua series of discharges")
+    write_initial_state(out, built["x"], built["y"], built["ikle"] + 1, built["ipobo"], depth, velocity_u=state["VELOCITY U"], velocity_v=state["VELOCITY V"], bottom=bed, title="axqua series of discharges")
 
 
 def _balance(cfg, cas: str) -> float | None:
@@ -192,7 +192,10 @@ def run_series(cfg, launch: Callable[[str, float | None], Any], *, discharges=No
     from axqua import bayescal, validation
     from axqua.config import ValidationSituation
     from axqua.core.boundaries import outlet_level
+    from axqua.ecohydraulics import checked
+    from axqua.solvers.telemac import outflow_offset
 
+    checked(cfg)
     wanted = [float(q) for q in (discharges or cfg.ecohydraulics.discharges)]
     if not wanted:
         raise ConfigError("the case names no discharges for the series", subject="ecohydraulics.discharges", remedy="Enter the discharges in the case settings, page Ecohydraulics.")
@@ -204,18 +207,20 @@ def run_series(cfg, launch: Callable[[str, float | None], Any], *, discharges=No
     # every run continues from a result, whatever the calibration does
     there.calibration.hotstart, there.calibration.control_file = True, None
     bayescal._steady_result(there)
+    if not bayescal.case_discharge(cfg):
+        raise ConfigError("the case names no steady discharge", subject="boundaries.prescribed_flowrate", remedy="Enter the discharge of the steady run in the case settings, page Liquid boundaries.")
     parameters = _parameters(cfg)
     known = {run.discharge: run for run in finished(cfg)}
     tolerance = float(cfg.hydrodynamics.flux_tolerance if tolerance is None else tolerance)
-    at_case = float(bayescal.case_discharge(cfg) or 0.0)
+    at_case = float(bayescal.case_discharge(cfg))
     if not parameters:                                  # the steady run of the case is its own discharge already
         for q in wanted:
-            if q not in known and at_case and abs(q - at_case) <= 0.001 * at_case:
+            if q not in known and abs(q - at_case) <= 0.001 * at_case:
                 balance = _balance(cfg, cfg.cas_file)
                 own = FlowRun(q, cfg.results_slf, float(cfg.boundaries.prescribed_elevation) if fixed else None, balance=balance, steady=True, given=q in given, notes=["The steady run of the case."])
                 if balance is not None and abs(balance) <= tolerance and level_fits(asdict(own), given):
                     known[q] = own
-    todo = sorted((q for q in dict.fromkeys(wanted) if q not in known or not known[q].steady), key=lambda q: abs(math.log(q / at_case)) if at_case else q)
+    todo = sorted((q for q in dict.fromkeys(wanted) if q not in known or not known[q].steady), key=lambda q: abs(math.log(q / at_case)))
     record = {"signature": signature(cfg, parameters), "parameters": parameters, "case_discharge": at_case}
     total, model = len(todo), Path(cfg.model_dir)
 
@@ -234,31 +239,42 @@ def run_series(cfg, launch: Callable[[str, float | None], Any], *, discharges=No
             notes.append(note)
         situation = ValidationSituation(name=tag, prescribed_flowrate=q, prescribed_elevation=level if fixed else None)
         setup = validation.build(there, situation, parameters, stem=STEM)
-        start = min((d for d in (at_case, *known) if d > 0), key=lambda d: abs(math.log(d / q)))
+        start = min((at_case, *known), key=lambda d: abs(math.log(d / q)))
         run = FlowRun(q, setup.results.name, level, given=q in given, started_from=start, notes=notes + list(setup.notes))
         source = known[start].result if start in known else cfg.results_slf
+        # every run of the series has the calibrated outflow level, the steady run of the case has that of the rating
+        raised = start in known and outflow_offset.calibrated(parameters)
         duration = validation.run_duration(setup)
         begin = f"{STEM}-{tag}-start.slf"
         most = MAX_PASSES_WITH_SEDIMENT if cfg.morphodynamics.enabled else MAX_PASSES
-        for passes in range(1, most + 1):
-            run.passes = passes
-            if progress is not None:
-                progress(levels_done=number - 1, levels_total=total, current_label=f"{q:g} m3/s" + (f", continued ({passes})" if passes > 1 else ""))
-            _start_file(cfg, model / source, model / begin)
-            setup.cas.write_text(_patch_start(setup.cas.read_text(encoding="utf-8"), begin), encoding="utf-8")
-            log.info("series of discharges: %g m3/s (%d of %d), run %d of at most %d, from the result of %g m3/s", q, number, total, passes, most, start if passes == 1 else q)
-            # TELEMAC keeps a result that is in its way as <name>_old1.slf; the start file has all that is needed of it
-            for done in (setup.results, model / f"{cfg.morphodynamics.gaia_results_base}-{STEM}-{tag}.slf"):
-                done.unlink(missing_ok=True)
-            launch(setup.cas.name, duration)
-            if not setup.results.is_file():
-                raise SolverError(f"TELEMAC-2D left no result at {q:g} m3/s", subject=str(setup.cas))
-            run.balance = _balance(cfg, setup.cas.name)
-            run.steady = run.balance is not None and abs(run.balance) <= tolerance
-            source = run.result
-            if run.steady:
-                break
-        (model / begin).unlink(missing_ok=True)
+        try:
+            for passes in range(1, most + 1):
+                run.passes = passes
+                if progress is not None:
+                    progress(levels_done=number - 1, levels_total=total, current_label=f"{q:g} m3/s" + (f", continued ({passes})" if passes > 1 else ""))
+                _start_file(cfg, model / source, model / begin)
+                if known.pop(q, None) is not None:      # its result goes now, and the new one counts when it is finished
+                    write()
+                setup.cas.write_text(_patch_start(setup.cas.read_text(encoding="utf-8"), begin), encoding="utf-8")
+                if raised or (passes > 1 and outflow_offset.calibrated(parameters)):
+                    outflow_offset.at_once(model / str(validation._keyword(setup.cas.read_text(encoding="utf-8"), "FORTRAN FILE")))
+                log.info("series of discharges: %g m3/s (%d of %d), run %d of at most %d, from the result of %g m3/s", q, number, total, passes, most, start if passes == 1 else q)
+                # TELEMAC keeps a result that is in its way as <name>_old1.slf; the start file has all that is needed of it
+                for done in (setup.results, model / f"{cfg.morphodynamics.gaia_results_base}-{STEM}-{tag}.slf"):
+                    done.unlink(missing_ok=True)
+                launch(setup.cas.name, duration)
+                if not setup.results.is_file():
+                    raise SolverError(f"TELEMAC-2D left no result at {q:g} m3/s", subject=str(setup.cas))
+                run.balance = _balance(cfg, setup.cas.name)
+                run.steady = run.balance is not None and abs(run.balance) <= tolerance
+                source = run.result
+                if run.steady:
+                    break
+        except BaseException:
+            setup.results.unlink(missing_ok=True)       # TELEMAC writes a result even where a value has left its limits
+            raise
+        finally:
+            (model / begin).unlink(missing_ok=True)
         if not run.steady:
             text = "the listing was too short to judge it" if run.balance is None else f"the reach still {'filled' if run.balance > 0 else 'drained'} at a rate of {100 * abs(run.balance):.2f} % of the inflow"
             run.notes.append(f"Not steady after {run.passes} runs: {text}." + (" With sediment transport the bed keeps moving, so the balance does not close entirely." if cfg.morphodynamics.enabled else ""))

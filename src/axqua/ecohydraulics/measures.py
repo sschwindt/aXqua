@@ -30,6 +30,8 @@ CRITICAL_SHIELDS = 0.047
 DENSITY_DIFFERENCE, GRAVITY = 1650.0, 9.81
 #: Gravel counts as moving when it moves on this share of its area.
 MOVING_SHARE = 0.10
+#: Discharges of the rating curve that a variant gets from a calibrated river, beside those of the case.
+CURVE_POINTS = 14
 
 
 @dataclass(frozen=True)
@@ -160,25 +162,74 @@ def _change_terrain(dem: Path, measures: list[Measure], epsg: int, part: Path) -
     return done
 
 
-def _calibrated_roughness(cfg, out: Path) -> tuple[Path | None, list[str]]:
-    """The roughness table of the case with the calibrated values of its zones; None where nothing was calibrated. With a line per value, and one on what cannot be taken over."""
+def _calibrated(cfg, folder: Path) -> tuple[dict[str, Path | float | list], dict[int, float], list[str]]:
+    """What the calibration of the river as it is means for a variant: settings with the calibrated roughness table and outflow levels, whose files go into *folder*, the calibrated values of the zones, and a line on each. Without the outflow level, the two rivers would differ at the outlet by more than their measures."""
     import pandas as pd
 
+    from axqua.solvers.telemac import outflow_offset
     from axqua.solvers.telemac.discharge_series import _parameters
 
     values = _parameters(cfg)
     zones = {int(m[1]): v for name, v in values.items() if (m := re.fullmatch(r"zone(\d+)", name, flags=re.IGNORECASE))}
-    other = [name for name in values if not re.fullmatch(r"zone\d+", name, flags=re.IGNORECASE)]
-    said = [f"The calibrated value of {', '.join(other)} is not part of the variant; enter it in its settings if it matters."] if other else []
-    if not zones or cfg.geodata.roughness_table is None:
-        return None, said
-    from axqua.core.geodata import read_roughness_zones
+    said = [f"Calibrated roughness of zone {zone}: {value:.3g}" for zone, value in sorted(zones.items())]
+    settings: dict[str, Path | float | list] = {}
+    if zones and not cfg.friction.zones and cfg.geodata.roughness_table is not None:
+        from axqua.core.geodata import read_roughness_zones
 
-    table = read_roughness_zones(cfg.geodata.roughness_table)
-    rows = [{"zone_id": zone, "ks": zones.get(zone, entry.ks)} for zone, entry in table.items()]
-    out.parent.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(rows).to_csv(out, index=False)
-    return out, [f"Calibrated roughness of zone {zone}: {value:.3g}" for zone, value in sorted(zones.items())] + said
+        table = folder / "roughness-table.csv"
+        table.parent.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame([{"zone_id": zone, "ks": zones.get(zone, entry.ks)} for zone, entry in read_roughness_zones(cfg.geodata.roughness_table).items()]).to_csv(table, index=False)
+        settings["geodata.roughness_table"] = table
+    shift = outflow_offset.shift(cfg, values)
+    if shift is not None:
+        settings |= _shifted_levels(cfg, shift, folder)
+        said.append("The variant has the calibrated outflow levels.")
+    other = other_parameters(values)
+    if other:
+        said.append(f"The calibrated value of {', '.join(other)} is not part of the variant; enter it in its settings if it matters.")
+    return settings, zones, said
+
+
+def other_parameters(values: dict[str, float]) -> list[str]:
+    """The names of the calibrated *values* that a variant does not take over: all but the roughness of the zones and the outflow level."""
+    from axqua.solvers.telemac import outflow_offset
+
+    return [name for name in values if name not in outflow_offset.NAMES and not re.fullmatch(r"zone\d+", name, flags=re.IGNORECASE)]
+
+
+def _event_discharges(cfg) -> list[float]:
+    """The lowest and the highest discharge [m3/s] of the inflow series of the case, for example of a hydropeaking event; empty without one."""
+    from axqua.hydraulics import read_inflow
+
+    if cfg.boundaries.inflow is None or not Path(cfg.boundaries.inflow).is_file():
+        return []
+    values = np.asarray(read_inflow(Path(cfg.boundaries.inflow), steady=False).discharge, dtype=float)
+    return [float(values.min()), float(values.max())]
+
+
+def _shifted_levels(cfg, shift, folder: Path) -> dict[str, Path | float | list]:
+    """The settings of the outflow with *shift* (discharge -> m) added to its levels: the prescribed ones, or a rating curve that is written into *folder*."""
+    from axqua import bayescal, rating
+    from axqua.core.boundaries import outlet_level
+    from axqua.hydraulics import read_rating_pairs
+
+    eco, bounds, own = cfg.ecohydraulics, cfg.boundaries, float(bayescal.case_discharge(cfg) or 0.0)
+    if outlet_level(cfg.outflow_condition) == "fixed":
+        settings: dict[str, Path | float | list] = {"boundaries.prescribed_elevation": round(float(bounds.prescribed_elevation) + shift(own), 4)}
+        if eco.outflow_levels:
+            settings["ecohydraulics.outflow_levels"] = [round(level + shift(q), 4) for q, level in zip(eco.discharges, eco.outflow_levels)]
+        return settings
+    curve = folder / "outflow-rating.csv"
+    curve.parent.mkdir(parents=True, exist_ok=True)
+    if bounds.stage_discharge is not None and Path(bounds.stage_discharge).is_file():
+        q, level = read_rating_pairs(Path(bounds.stage_discharge))
+    else:                                               # derived as the runs of the river before the measures derive it
+        known = [value for value in (own, *eco.discharges, *_event_discharges(cfg)) if value > 0]
+        wanted = sorted({*known, *(float(v) for v in np.geomspace(0.2 * min(known), 1.5 * max(known), CURVE_POINTS))})
+        (rating.synthesize_outflow_rating_from_section if bounds.rating_method == "section" else rating.synthesize_outflow_rating)(cfg, wanted, out=curve)
+        q, level = read_rating_pairs(curve)
+    curve.write_text("Q,WSE\n" + "".join(f"{a:.6g},{b + shift(float(a)):.4f}\n" for a, b in zip(q, level)), encoding="utf-8")
+    return {"boundaries.stage_discharge": curve}
 
 
 def new_variant(case: Path, name: str, layer: Path) -> dict:
@@ -210,7 +261,7 @@ def new_variant(case: Path, name: str, layer: Path) -> dict:
     kept.unlink(missing_ok=True)
     gpd.GeoDataFrame([{"Name": m.name, "Change (m)": m.change, "Level (m)": m.level, "Slope 1:n": m.slope, "Grain size (mm)": m.grain, "geometry": m.shape} for m in measures], crs=int(cfg.crs_epsg)).to_file(kept, layer="measures", driver="GPKG")
 
-    settings: dict[str, Path | str] = {"geodata.dem_initial": dem, "ecohydraulics.variant_of": case.name}
+    settings: dict[str, Path | str | float | list] = {"geodata.dem_initial": dem, "ecohydraulics.variant_of": case.name}
     grains = [m for m in measures if m.grain]
     if grains:                                          # the new gravel is part of the habitat; the polygon read last counts
         frames = [{"Grain size (mm)": m.grain, "geometry": m.shape} for m in grains]
@@ -224,11 +275,13 @@ def new_variant(case: Path, name: str, layer: Path) -> dict:
             frames = [{"Grain size (mm)": float(v), "geometry": g} for v, g in zip(before[column], before.geometry)] + frames
         gpd.GeoDataFrame(frames, crs=int(cfg.crs_epsg)).to_file(zones, layer="grain_zones", driver="GPKG")
         settings["ecohydraulics.grain_zones"] = zones
-    table, said = _calibrated_roughness(cfg, folder / "roughness-table.csv")
-    if table is not None:
-        settings["geodata.roughness_table"] = table
+    calibrated, zones, said = _calibrated(cfg, folder)
+    settings |= calibrated
 
     data = read_raw(case)
+    for zone in (data.get("friction") or {}).get("zones") or []:
+        if int(zone["matid"]) in zones:
+            zone["coefficient"] = zones[int(zone["matid"])]
     project = data.setdefault("project", {})
     project["name"] = f"{cfg.name}, {name.strip()}"
     project["sim_dir"] = f"{project.get('sim_dir') or 'axqua-case'}-{tag}"
@@ -260,6 +313,8 @@ def _moving_gravel(cfg, flows, layer: Path) -> list[dict]:
     out = []
     first = next(iter(flows.values()))
     ks, area = roughness(cfg, first), node_areas(first)
+    if ks is None:                                      # the friction law has none
+        return []
     for measure in read_measures(layer, cfg.crs_epsg):
         if not measure.grain:
             continue
@@ -273,6 +328,22 @@ def _moving_gravel(cfg, flows, layer: Path) -> list[dict]:
                 break
         out.append({"name": measure.name, "grain": measure.grain, "nodes": int(inside.sum()), "moves_from": moving, "highest": max(flows)})
     return out
+
+
+def _other_differences(before, cfg) -> list[str]:
+    """What sets the variant *cfg* apart from the case *before* beside its measures: roughness and calibrated values."""
+    from axqua.ecohydraulics.evaluation import friction_zones
+    from axqua.solvers.telemac.discharge_series import _parameters
+
+    old, new = friction_zones(before), friction_zones(cfg)
+    moved = [zone for zone in sorted(old.keys() & new.keys()) if old[zone][0] != new[zone][0] or abs(old[zone][1] - new[zone][1]) > max(0.01 * abs(old[zone][1]), 1e-4)]
+    notes = []
+    if moved:
+        notes.append("The two rivers differ in their roughness too (" + ", ".join(f"zone {zone}: {old[zone][1]:.3g} before, {new[zone][1]:.3g} after" for zone in moved) + "). Where this is not one of the measures, the change of the habitat comes partly from it: write the variant again, now that the case before is calibrated.")
+    other = [name for name in other_parameters(_parameters(before)) if name not in _parameters(cfg)]
+    if other:
+        notes.append(f"The river before the measures was simulated with the calibrated value of {', '.join(other)}, and the variant without it.")
+    return notes
 
 
 def compare(cfg) -> dict:
@@ -291,24 +362,27 @@ def compare(cfg) -> dict:
     for name in ("species", "fish_table", "combine", "threshold", "area", "stranding_depth", "fish", "fish_length", "fish_share", "passage_depth", "fish_region", "route_lines"):
         setattr(before.ecohydraulics, name, getattr(eco, name))
     flows = {"before": evaluation.series(before), "after": evaluation.series(cfg)}
-    shared = [q for q in flows["after"] if any(abs(q - p) <= 0.001 * q for p in flows["before"])]
+    # discharge after the measures -> the simulated discharge before them that is the same within 0.1 %
+    same = {q: p for q in flows["after"] if abs((p := min(flows["before"], key=lambda p: abs(p - q))) - q) <= 0.001 * q}
+    shared = list(same)
     if not shared:
         raise ConfigError("the two cases have no simulated discharge in common", subject="ecohydraulics.discharges", remedy="Run the series of discharges in both cases with the same discharges.")
     curves = {"before": evaluation.habitat_curves(before, flows["before"]), "after": evaluation.habitat_curves(cfg, flows["after"])}
     rows, stages = [], []
     for old, new in zip(curves["before"], curves["after"]):
-        areas = {"before": old.at(np.array(shared)), "after": new.at(np.array(shared))}
+        areas = {"before": old.at(np.array(list(same.values()))), "after": new.at(np.array(shared))}
         rows += [{"lifestage": old.stage.key, "discharge [m3/s]": q, "suitable before [m2]": float(a), "suitable after [m2]": float(b), "change [m2]": float(b - a), "change [%]": -habitat.loss_of(float(a), float(b))} for q, a, b in zip(shared, areas["before"], areas["after"])]
         stages.append({"stage": old.stage.key, "before": list(map(float, areas["before"])), "after": list(map(float, areas["after"]))})
     pools = {}
     if len(shared) > 1:
         for name, there in flows.items():
-            found = stranding.traps({q: next(f for p, f in there.items() if abs(p - q) <= 0.001 * q) for q in shared}, eco.stranding_depth, evaluation.inside_area(cfg, next(iter(there.values()))))
+            found = stranding.traps({q: there[same[q] if name == "before" else q] for q in shared}, eco.stranding_depth, evaluation.inside_area(cfg, next(iter(there.values()))))
             pools[name] = {"discharges": list(map(float, found.discharge)), "cut_off": list(map(float, found.cut_off)), "largest": float(found.cut_off.max())}
     out = evaluation.folder(cfg)
     layer = Path(cfg.config_dir) / "user-sources" / "restoration" / Path(cfg.geodata.dem_initial).parent.name / "measures.gpkg"
     gravel = _moving_gravel(cfg, flows["after"], layer) if layer.is_file() else []
     notes = [f"{name} the measures: {note}" for name, there in (("Before", before), ("After", cfg)) for note in evaluation.left_out(there)]
+    notes += _other_differences(before, cfg)
     if gravel and before.ecohydraulics.grain_zones is None and any(c.stage.grain is not None for c in curves["after"]):
         notes.append("The original case has no grain sizes of the bed, so its spawning grounds are judged by depth and velocity alone, and the gain of the new gravel is not visible. Draw the grain sizes in the original case and write the variant again.")
     for g in gravel:

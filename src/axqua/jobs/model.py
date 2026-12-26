@@ -337,6 +337,8 @@ class UnsteadyOptions(Options):
     ncsize: int | None = None
     #: With the heat parameters of the calibration instead of those of the case file.
     calibrated_heat: bool = False
+    #: Whether the 2D run is an event of the ecohydraulics. It then has the calibrated roughness and outflow level where the case was calibrated, and starts from the simulated discharge with which the hydrograph begins.
+    calibrated_values: bool = False
 
 
 @dataclass

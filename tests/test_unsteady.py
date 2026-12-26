@@ -360,3 +360,62 @@ def test_the_outflow_level_of_an_event(tmp_path, caplog):
     cfg.ecohydraulics.discharges, cfg.ecohydraulics.outflow_levels = [20.0, 60.0], [370.0, 372.0]
     assert levels() == pytest.approx([371.0, 371.0, 372.0, 371.5, 371.0])
     assert "stays at" not in caplog.text and "beyond them the level stays that of the last one" in caplog.text
+
+
+def test_an_event_of_a_calibrated_case(tmp_path, caplog, monkeypatch):
+    """It has the calibrated roughness and outflow level, and starts from the run of the series at its first discharge, like the pools it is compared with."""
+    from axqua.solvers.telemac import discharge_series, steering
+
+    cfg = _cfg(tmp_path)
+    _write_case_fixtures(cfg)
+    steering.write_friction_tbl(cfg)
+    cfg.boundaries.prescribed_flowrate = 70.0
+    values = {"zone1": 0.025, "f.OUTFLOW_OFFSET": 1.31, "VELOCITY DIFFUSIVITY": 0.01}
+    monkeypatch.setattr(discharge_series, "finished", lambda cfg: [discharge_series.FlowRun(39.5, "r2d-flow-39p5.slf"), discharge_series.FlowRun(70.0, "r2d-flow-70.slf")])
+    setup = unsteady.build_unsteady_case(cfg, parameters=values)
+    text = setup.cas.read_text()
+    assert "PREVIOUS COMPUTATION FILE : r2d-flow-39p5.slf" in text and "the hydrograph starts at" not in caplog.text
+    assert "FRICTION DATA FILE : friction-unsteady.tbl" in text and "\t0.025\t" in cfg.model_path("friction-unsteady.tbl").read_text()
+    assert "\t0.0300\t" in cfg.model_path(cfg.friction_tbl).read_text()                     # that of the build stays
+    assert {float(row.split()[-1]) for row in setup.liquid_boundaries.read_text().splitlines()[3:]} == {374.81} and "user_sl" not in text
+    assert unsteady.calibrated_values(cfg) == pytest.approx(values)
+    assert max(len(line) for line in text.splitlines() if not line.startswith("/")) <= 72
+    # without the matching run of the series it starts from the steady run and says so; without the option nothing changes
+    monkeypatch.setattr(discharge_series, "finished", lambda cfg: [])
+    assert "PREVIOUS COMPUTATION FILE : r2d.slf" in unsteady.build_unsteady_case(cfg, parameters=values).cas.read_text()
+    assert "with the roughness from before the calibration" in caplog.text
+    unsteady.build_unsteady_case(cfg)
+    assert unsteady.calibrated_values(cfg) == {} and "friction-unsteady" not in cfg.model_path(cfg.unsteady_cas_file).read_text()
+
+
+def test_an_event_finds_the_series_although_it_gets_a_rating_curve(tmp_path, monkeypatch):
+    """The level of the hydrograph comes from a curve that the build of the event writes. The runs of the series are older than it and still valid."""
+    import json
+
+    from axqua import rating
+    from axqua.solvers.telemac import discharge_series
+
+    cfg = _cfg(tmp_path)
+    _write_case_fixtures(cfg)
+    cfg.boundaries.outflow_condition, cfg.boundaries.prescribed_flowrate = "stage_discharge", 70.0
+
+    def curve(cfg, points, *, out):
+        out.write_text("Q,WSE\n" + "".join(f"{q},{370 + q / 100}\n" for q in points))
+        return out
+
+    monkeypatch.setattr(rating, "synthesize_outflow_rating", curve)
+    record = discharge_series.record_path(cfg)
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_text(json.dumps({"signature": discharge_series.signature(cfg, {}), "runs": [{"discharge": 40.0, "result": "r2d-flow-40.slf"}]}))
+    cfg.model_path("r2d-flow-40.slf").write_bytes(b"")
+    assert unsteady.build_unsteady_case(cfg, parameters={}).previous_computation == "r2d-flow-40.slf"
+
+
+def test_the_event_of_the_series_is_an_option_of_the_job():
+    from axqua.core import errors
+    from axqua.jobs.model import UnsteadyOptions
+    from axqua.solvers.telemac import backend
+
+    assert UnsteadyOptions().calibrated_values is False
+    with pytest.raises(errors.ConfigError, match="not yet available"):
+        backend.TelemacBackend()._run_unsteady(None, mode_3d=True, calibrated_values=True)

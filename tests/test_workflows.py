@@ -65,8 +65,8 @@ def test_every_step_can_be_followed(workflow):
         assert (step.action.kind == "none") == (not step.action.target)
         assert not step.done or step.done in state.TESTS, step.done
         assert all(key in keys[:index] for key in step.needs), f"{step.key} builds on a later step"
-        # what is done on a tab of the simulations is a job, and the plugin shows the step as running by its kind
-        assert bool(step.jobs) == (step.action.kind == "tab" or step.action.target == "ecohydraulics:Discharges" and step.key != "discharges"), step.key
+        # what is done on a tab of the simulations is a job, and the plugin shows the step as running by its kind; the window Ecohydraulics starts three of them itself
+        assert bool(step.jobs) == (step.action.kind == "tab" or step.action.target.startswith("ecohydraulics:") and step.key in ("series", "event-run", "variant-run")), step.key
         assert set(step.jobs) <= {kind.value for kind in JobKind}
 
 

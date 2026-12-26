@@ -249,10 +249,15 @@ class TelemacBackend(BaseBackend):
 
     def _run_unsteady(self, cfg, *, ctx: Any = None, mode_3d: bool = False,
                       control_sections: bool = True, ncsize: int | None = None,
-                      run: bool = True, calibrated_heat: bool = False, **_ignored):
+                      run: bool = True, calibrated_heat: bool = False,
+                      calibrated_values: bool = False, **_ignored):
         """The hydrograph run. In 2D the case is written first, from the case file as it is now, so the run continues from the steady result and a changed hydrograph needs no new mesh; the 3D case is the one of the build-3d job. With *run* false the 2D case is written and not started."""
         if mode_3d:
             from axqua.solvers.telemac.threed import UNSTEADY3D_CAS, three_d_case
+
+            if calibrated_values:
+                raise errors.ConfigError("the 3D simulation of a hydrograph with the calibrated values of the 2D model is not yet available",
+                                         subject="options.calibrated_values", remedy="Leave the option out, or run the hydrograph in 2D.")
 
             if cfg.stratification.enabled:
                 # written here as in 2D, so that a changed weather or inflow table needs no other job
@@ -280,6 +285,7 @@ class TelemacBackend(BaseBackend):
                 self._evaluate_layers(c3, UNSTEADY3D_CAS, ctx)
             return proc
         from axqua import bayescal
+        from axqua.solvers.telemac import discharge_series
         from axqua.solvers.telemac.unsteady import build_unsteady_case
 
         # before the case is written, or the files of an interrupted calibration would be
@@ -292,7 +298,7 @@ class TelemacBackend(BaseBackend):
 
             heat_calibration.use_calibrated(cfg)
         try:
-            setup = build_unsteady_case(cfg, control_sections=control_sections)
+            setup = build_unsteady_case(cfg, control_sections=control_sections, parameters=discharge_series._parameters(cfg) if calibrated_values else None)
         except ValueError as exc:                # no hydrograph, or a constant one
             raise errors.ConfigError(
                 str(exc), subject="boundaries.inflow",

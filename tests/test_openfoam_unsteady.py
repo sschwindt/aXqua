@@ -159,6 +159,17 @@ def test_a_stage_discharge_outflow_follows_the_discharge_that_leaves(tmp_path):
         unsteady.build_case(cfg)
 
 
+def test_the_outflow_follows_the_levels_that_the_case_names(tmp_path):
+    """As the 2D run of the hydrograph does, whose result this one starts from; beyond the named discharges the level stays that of the last one."""
+    cfg = _case(tmp_path)
+    cfg.ecohydraulics.discharges, cfg.ecohydraulics.outflow_levels = [2.0, 15.0], [100.6, 101.8]
+    art = unsteady.build_case(cfg)
+    table = _table((art.case_dir / "0" / "alpha.water").read_text(), "outlet-1", "data")
+    assert np.interp([2, 4, 15, 20], table[:, 0], table[:, 1]) == pytest.approx([100.6, 101.0, 101.8, 101.8], abs=1e-3)
+    assert table[0, 0] < 2 and table[-1, 0] >= 1.5 * 20 - 1e-6 and any("follows the levels that the case names" in note for note in art.notes)
+    assert cfg.boundaries.stage_discharge is None
+
+
 def test_the_2d_result_has_to_exist_and_to_cover_the_window(tmp_path):
     cfg = _case(tmp_path, result=False)
     with pytest.raises(errors.ConfigError, match="starts from r2d-unsteady.slf"):

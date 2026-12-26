@@ -129,6 +129,26 @@ class Section:
         return 10.0 ** (0.5 * (low + high))
 
 
+def at_once(folder: Path) -> None:
+    """Take the ramp out of the routine in *folder*: the run continues from a result that has the calibrated level already, and a level that began at that of the rating again would send another surge up the reach."""
+    path = Path(folder) / FILE
+    text, count = re.subn(r"^(\s*OUTFLOW_RAMP\s*=\s*).*$", r"\g<1>1.D-3", path.read_text(encoding="utf-8"), flags=re.M)
+    if count != 1:
+        raise ValueError(f"{path} has no line that assigns OUTFLOW_RAMP")
+    path.write_text(text, encoding="utf-8")
+
+
+def shift(cfg, parameters: dict[str, float]):
+    """The change of the outflow level [m] by the calibrated *parameters* as a function of the discharge [m3/s]; None where they do not contain it. For levels that aXqua writes itself, without the routine."""
+    if NAME in parameters:
+        offset = float(parameters[NAME])
+        return lambda _q: offset
+    if SLOPE_NAME in parameters:
+        section, slope = section_of(cfg), 10.0 ** float(parameters[SLOPE_NAME])
+        return lambda q: float(section.stage(q, slope) - section.stage(q))
+    return None
+
+
 def section_of(cfg) -> Section:
     """The outflow section of the case, as its section rating samples it."""
     from axqua.rating import outflow_section

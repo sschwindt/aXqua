@@ -406,11 +406,18 @@ def case_inflows(cfg: Config) -> dict[int, float]:
 
 
 def case_discharge(cfg: Config) -> float | None:
-    """The total inflow of the case: ``prescribed_flowrate``, else the sum of the discharges of its inflow lines."""
+    """The total inflow of the case: ``prescribed_flowrate``, else the sum of the discharges of its inflow lines, else the mean of its inflow table, which the build takes then (:func:`axqua.workflow.resolve_discharge`)."""
     if cfg.boundaries.prescribed_flowrate is not None:
         return float(cfg.boundaries.prescribed_flowrate)
     inflows = case_inflows(cfg)
-    return float(sum(inflows.values())) if inflows else None
+    if inflows:
+        return float(sum(inflows.values()))
+    from axqua.workflow import resolve_discharge
+
+    try:
+        return resolve_discharge(cfg)
+    except (ValueError, OSError):                 # neither a discharge nor a table that can be read
+        return None
 
 
 def outflow_top_level(cfg: Config, discharge: float) -> float | None:

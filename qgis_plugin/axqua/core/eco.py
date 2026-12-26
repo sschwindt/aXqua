@@ -30,9 +30,27 @@ def numbers(text: str, what: str, *, count: int | None = None, positive: bool = 
     return out
 
 
+def entries(value) -> list:
+    """The entries of a list of the case, which may also be written as one value or as one text (``2, 5`` or ``2; 7,5``). aXqua reads them the same way."""
+    if value is None:
+        return []
+    if isinstance(value, str):
+        parts = value.strip().strip("[]").split(";" if ";" in value else ",")
+        return [part.strip() for part in parts if part.strip()]
+    return list(value) if isinstance(value, (list, tuple)) else [value]
+
+
+def number(value) -> float | None:
+    """A number of the case, with a decimal point or a decimal comma; None for anything else."""
+    try:
+        return float(str(value).replace(",", "."))
+    except ValueError:
+        return None
+
+
 def shown(values) -> str:
-    """Numbers as the entry shows them, with all the digits they have."""
-    return ", ".join(f"{float(v):.10g}" for v in values or [])
+    """Numbers as the entry shows them, with all the digits they have. What is no number is shown as it is, so that it can be mended."""
+    return ", ".join(str(v) if number(v) is None else f"{number(v):.10g}" for v in entries(values))
 
 
 def outflow_levels(text: str, discharges: list[float]) -> list[float]:
@@ -96,4 +114,4 @@ def states(info: dict) -> list[str]:
     return lines + [f"{float(q):g} m3/s: " + ("simulated before the last build, calibration or change of the outflow levels, to be repeated" if float(q) in old else "not simulated yet") for q in info.get("open") or []]
 
 
-__all__ = ["UNKNOWN", "changed", "figure", "map_files", "moved_levels", "numbers", "outflow_levels", "shown", "states", "with_settings"]
+__all__ = ["UNKNOWN", "changed", "entries", "figure", "map_files", "moved_levels", "number", "numbers", "outflow_levels", "shown", "states", "with_settings"]

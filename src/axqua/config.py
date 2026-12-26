@@ -2190,7 +2190,9 @@ class Ecohydraulics:
         for name in ("species", "discharges", "outflow_levels", "reference_regime", "present_regime"):
             value = getattr(self, name)
             if isinstance(value, str):
-                value = [part.strip() for part in re.split("[;,]", value) if part.strip()]
+                # with semicolons a comma is a decimal comma, as in the window Ecohydraulics
+                parts = value.strip().strip("[]").split(";" if ";" in value else ",")
+                value = [part.strip() if name == "species" else part.strip().replace(",", ".") for part in parts if part.strip()]
             elif value is None:
                 value = []
             elif not isinstance(value, (list, tuple)):

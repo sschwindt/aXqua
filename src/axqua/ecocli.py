@@ -77,17 +77,21 @@ def _info(cfg) -> tuple[dict, list[str]]:
 
 
 def _event(case: Path, cfg, args) -> tuple[dict, list[str]]:
+    from axqua import bayescal
     from axqua.core.errors import ConfigError
     from axqua.ecohydraulics import stranding
 
     if args.base is None or args.peak is None:
         raise ConfigError("the event needs its low and its high discharge", subject="event", remedy="Add --base and --peak in m3/s.")
     times, flow = stranding.event(args.base, args.peak, rise=60 * args.rise, hold=60 * args.hold, fall=60 * args.fall, after=60 * args.after)
+    # a case without a discharge of its own takes the mean of its inflow series, which the event is about to replace
+    steady = bayescal.case_discharge(cfg) if cfg.boundaries.prescribed_flowrate is None else None
     out = args.out or case.resolve().parent / EVENT
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("time_s,discharge\n" + "".join(f"{t:g},{q:g}\n" for t, q in zip(times, flow)), encoding="utf-8")
-    return ({"file": str(out), "duration": float(times[-1]), "fall_rate": (args.peak - args.base) / args.fall},
-            [f"{out}: {args.base:g} to {args.peak:g} m3/s, {times[-1] / 3600:.1f} h", "Enter it as the inflow series of the case (boundaries.inflow), then run: axqua submit <case> --kind unsteady"])
+    return ({"file": str(out), "duration": float(times[-1]), "fall_rate": (args.peak - args.base) / args.fall, "steady_discharge": steady},
+            [f"{out}: {args.base:g} to {args.peak:g} m3/s, {times[-1] / 3600:.1f} h",
+             *([f"The case takes its steady discharge of {steady:.6g} m3/s from its inflow series. Enter it as boundaries.prescribed_flowrate first, or the event changes the steady run."] if steady else []), "Enter it as the inflow series of the case (boundaries.inflow), then run: axqua submit <case> --kind unsteady --option calibrated_values=true"])
 
 
 def _layer(case: Path, cfg, args) -> tuple[dict, list[str]]:
@@ -147,8 +151,9 @@ def run_eco(argv: list[str]) -> int:
         if args.action in ("event", "layer"):
             data, lines = (_event if args.action == "event" else _layer)(args.case, cfg, args)
             return emit("eco", data, as_json=args.as_json, lines=lines)
-        from axqua.ecohydraulics import evaluation, measures
+        from axqua.ecohydraulics import checked, evaluation, measures
 
+        checked(cfg)
         if args.action == "variant":
             if args.measures is None:
                 raise ConfigError("the variant needs the layer with its measures", subject="measures", remedy="Add --measures <layer.gpkg>.")

@@ -352,10 +352,44 @@ def _warn_about_the_level(cfg: Config, inflow) -> None:
         log.warning("the hydrograph has discharges from %.4g to %.4g m3/s, and the case names outflow levels from %.4g to %.4g m3/s; beyond them the level stays that of the last one", q.min(), q.max(), low, high)
 
 
-def _prepare_forcing(cfg: Config, *, require_steady: bool = True, n_tracers: int = 1):
+#: The comment lines of the steering file that name the calibrated values of its run.
+CALIBRATED = "/ calibrated value: "
+
+
+def calibrated_values(cfg: Config) -> dict[str, float] | None:
+    """The calibrated values with which the unsteady 2D run was written, from its steering file: empty for a run with the values of the build, None without the file."""
+    try:
+        text = Path(cfg.model_path(cfg.unsteady_cas_file)).read_text(encoding="utf-8")
+    except OSError:
+        return None
+    pairs = (line[len(CALIBRATED):].split("=") for line in text.splitlines() if line.startswith(CALIBRATED))
+    return {name.strip(): float(value) for name, value in pairs}
+
+
+def _start_from_the_series(cfg: Config, series: list, discharge: float, calibrated: bool) -> str:
+    """The result an event continues from: of the finished runs of the *series* of discharges the one at the *discharge* of its beginning, which has the values of a *calibrated* case, else the steady run of the case."""
+    from axqua import bayescal
+    from axqua.solvers.telemac import discharge_series
+
+    runs = [run for run in series if abs(run.discharge - discharge) <= 0.05 * discharge]
+    if not runs:
+        own = bayescal.case_discharge(cfg) or 0.0
+        if calibrated or abs(own - discharge) > 0.05 * discharge:
+            log.warning("the event starts from the steady run of the case (%.4g m3/s%s), because the series of discharges has no result at %.4g m3/s, the first discharge of the event; its first hours are an adjustment. Simulate that discharge first",
+                        own, ", with the roughness from before the calibration" if calibrated else "", discharge)
+        return cfg.results_slf
+    run = min(runs, key=lambda run: abs(run.discharge - discharge))
+    if not cfg.morphodynamics.enabled or run.result == cfg.results_slf:
+        return run.result
+    start = "event-start.slf"                    # on the bed as it was built
+    discharge_series._start_file(cfg, Path(cfg.model_path(run.result)), Path(cfg.model_path(start)))
+    return start
+
+
+def _prepare_forcing(cfg: Config, *, require_steady: bool = True, n_tracers: int = 1, level_shift=None, own_start: bool = False):
     """Shared unsteady preamble: verify the hotstart source, load boundaries + the
     hydrograph, and write the liquid-boundaries (Q(t)/SL(t)) file. Returns
-    ``(liquids, inflow, liq_path, duration, wse_fn)``. Without *require_steady* (the preprocessing, which runs before the steady run) the hotstart source is not checked."""
+    ``(liquids, inflow, liq_path, duration, wse_fn)``. *level_shift* (discharge -> m) is added to the outflow levels, and with *own_start* the caller looks for the state at the first discharge itself. Without *require_steady* (the preprocessing, which runs before the steady run) the hotstart source is not checked."""
     if getattr(cfg, "hydrology_mode", False):
         from axqua.core import errors
 
@@ -375,10 +409,14 @@ def _prepare_forcing(cfg: Config, *, require_steady: bool = True, n_tracers: int
                         "tracers at the inflow and let them leave at the outflow (code 5 and "
                         "4), or no suspended sediment or temperature would enter the model",
                         cli.name, mended)
-    _warn_about_the_first_discharge(cfg, inflow)
+    if not own_start:
+        _warn_about_the_first_discharge(cfg, inflow)
     _synthesize_rating(cfg, inflow)
     _warn_about_the_level(cfg, inflow)
     wse_fn = _outflow_wse_fn(cfg)
+    if level_shift is not None and wse_fn is not None:
+        nominal = wse_fn
+        wse_fn = lambda q: nominal(q) + level_shift(q)  # noqa: E731
     liq = steering.write_liquid_boundaries(cfg, liquids, inflow, wse_fn, n_tracers=n_tracers)
     import numpy as np
 
@@ -392,7 +430,7 @@ def build_unsteady_case(cfg: Config, *, control_sections: bool = True,
                         regions: list | None = None, out_name: str | None = None,
                         results_name: str | None = None,
                         printout_periods: tuple[int, int] | None = None,
-                        ensemble=None) -> UnsteadySetup:
+                        ensemble=None, parameters: dict[str, float] | None = None) -> UnsteadySetup:
     """Write the unsteady **telemac2d** case, hotstarted from the steady ``r2d.slf``.
 
     Reuses ``boundaries.cli`` unchanged, drives the inflow with the hydrograph liquid
@@ -403,10 +441,17 @@ def build_unsteady_case(cfg: Config, *, control_sections: bool = True,
     The preprocessing writes the same case before there is a steady result (*require_steady* false) and passes the internal source *regions* it has checked against the mesh. The unsteady job writes it again, so a hydrograph changed after the preprocessing needs no new mesh.
 
     *out_name*, *results_name* and *printout_periods* (graphic and listing, in steps) are for runs beside the one of the case, such as those of a calibration. *ensemble* is a heat run with several parameter sets (:mod:`axqua.solvers.telemac.heat_ensemble`).
+
+    *parameters* are the calibrated values of the case (empty where it was not calibrated). With them the run belongs to the series of discharges: it has the same roughness and the same outflow levels, and it continues from the run of the series at the first discharge of the hydrograph.
     """
+    from axqua.solvers.telemac import discharge_series, outflow_offset
+
+    # before the forcing is written: that gives the case a rating curve for its hydrograph, and with another curve the series would count as out of date
+    series = [] if parameters is None else discharge_series.finished(cfg)
     liquids, inflow, liq, duration, wse_fn = _prepare_forcing(
         cfg, require_steady=require_steady,
-        n_tracers=1 if ensemble is None else len(ensemble.sets))
+        n_tracers=1 if ensemble is None else len(ensemble.sets),
+        level_shift=outflow_offset.shift(cfg, parameters) if parameters else None, own_start=parameters is not None)
     import numpy as np
 
     q0 = float(np.asarray(inflow.discharge, dtype=float)[0])
@@ -445,10 +490,11 @@ def build_unsteady_case(cfg: Config, *, control_sections: bool = True,
                                ensemble=ensemble)
     else:
         heat.remove_routine(cfg)
+    start = cfg.results_slf if parameters is None else _start_from_the_series(cfg, series, q0, bool(parameters))
     cas = steering.write_cas(
         cfg, liquids, inflow_q=q0, outflow_wse=outflow_wse,
         gaia_cas=gaia.name if gaia else None,
-        previous_computation=cfg.results_slf, turbulence_model=turb,
+        previous_computation=start, turbulence_model=turb,
         extra_block=thermal["block"] if thermal else None,
         printouts=thermal["printouts"] if thermal else None,
         needs_fortran=thermal is not None,
@@ -459,17 +505,26 @@ def build_unsteady_case(cfg: Config, *, control_sections: bool = True,
         n_distributive_corrections=QUASI_STEADY_CORRECTIONS,
         sections_input=sections.name if sections else None,
         sections_output=cfg.sections_output_file if sections else None,
-        hotstart_note="/ hotstart: continue from the converged steady result r2d.slf",
+        hotstart_note=f"/ hotstart: continue from the steady result {start}",
         source_regions=regions,
     )
+    if parameters:
+        from axqua import validation
+
+        # the outflow levels of the liquid-boundaries file are the calibrated ones already
+        text, _, notes = validation.with_parameters(cfg, cas.read_text(encoding="utf-8"), {name: value for name, value in parameters.items() if name not in outflow_offset.NAMES}, "unsteady")
+        cas.write_text(text.rstrip("\n") + "\n" + "".join(f"{CALIBRATED}{name} = {value:.8g}\n" for name, value in parameters.items()), encoding="utf-8")
+        log.info("  calibrated values: %s", ", ".join(f"{name} = {value:.4g}" for name, value in parameters.items()))
+        for note in notes:
+            log.warning("%s", note)
     n_in = sum(1 for lb in liquids if lb.kind == "inflow")
     n_out = sum(1 for lb in liquids if lb.kind == "outflow")
     log.info("unsteady2d case -> %s (hydrograph %s over %.0f s, hotstart from %s)",
-             cas.name, liq.name, duration, cfg.results_slf)
+             cas.name, liq.name, duration, start)
     return UnsteadySetup(
         cas=cas, liquid_boundaries=liq, control_sections=sections,
         gaia_cas=gaia, duration=duration, results=cfg.model_path(results_name or cfg.results_unsteady_slf),
-        previous_computation=cfg.results_slf, turbulence_model=turb,
+        previous_computation=start, turbulence_model=turb,
         n_inflows=n_in, n_outflows=n_out,
     )
 

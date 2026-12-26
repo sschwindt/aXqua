@@ -20,7 +20,7 @@ INFO = {"stages": [{"key": "brown trout/adult", "species": "brown trout", "stage
 
 class Client:
     def __init__(self):
-        self.case, self.asked = copy.deepcopy(CASE), []
+        self.case, self.asked, self.steady = copy.deepcopy(CASE), [], None
 
     def case_read(self, case):
         return {"data": copy.deepcopy(self.case)}
@@ -32,7 +32,7 @@ class Client:
     def eco(self, action, case, options=None):
         self.asked.append((action, dict(options or {})))
         return {"info": copy.deepcopy(INFO), "habitat": {"lines": ["a <line>"], "files": ["/x/habitat.csv", "/x/habitat-a.slf", "/x/habitat.png"]}, "passage": {"lines": ["passable"], "files": []},
-                "event": {"file": str(Path(case).parent / "user-sources/event.csv"), "duration": 7200, "fall_rate": 2.7},
+                "event": {"file": str(Path(case).parent / "user-sources/event.csv"), "duration": 7200, "fall_rate": 2.7, "steady_discharge": self.steady},
                 "variant": {"case": str(Path(case).with_name("reach-bank.axq-case")), "fill": 120.4, "excavation": 0.0, "values": []}}[action]
 
 
@@ -50,7 +50,7 @@ def window(qgis_app, monkeypatch, tmp_path):
 
     monkeypatch.setattr(eco_dialog, "run_async", at_once)
     client, said = Client(), []
-    context = SimpleNamespace(client=client, client_or_warn=lambda: client, submit=lambda kind, options=None: said.append(kind), add_case=lambda case: said.append(case.name), set_active_case=said.append,
+    context = SimpleNamespace(client=client, client_or_warn=lambda: client, submit=lambda kind, options=None: said.append(kind if options is None else (kind, options)), add_case=lambda case: said.append(case.name), set_active_case=said.append,
                               project=SimpleNamespace(store=lambda case: f"stored {case.name}", active_case_path=lambda: tmp_path / "reach.axq-case"), iface=None)
     dialog = eco_dialog.EcoDialog(context, tmp_path / "reach.axq-case")
     return SimpleNamespace(dialog=dialog, client=client, said=said)
@@ -204,6 +204,92 @@ def test_the_new_variant_is_opened(window):
     dialog.new_variant()
     assert window.said == ["reach-bank.axq-case", "stored reach-bank.axq-case"] and "120 m3 of fill" in dialog.answer.toPlainText()
     assert dialog.case.name == "reach-bank.axq-case"
+
+
+def test_what_was_typed_is_saved_before_the_event_and_the_variant(window):
+    dialog, client = window.dialog, window.client
+    dialog.levels.setText("100.1, 100.4")
+    dialog.simulate_event()
+    assert client.case["ecohydraulics"]["outflow_levels"] == [100.1, 100.4] and window.said == [("unsteady", {"calibrated_values": True})]
+    dialog.fish_length.setValue(0.5)
+    dialog.variant_name.setText("bank")
+    dialog.measures.setText("m.gpkg")
+    dialog.new_variant()
+    assert client.case["ecohydraulics"]["fish_length"] == 0.5
+
+
+def test_the_event_keeps_the_steady_discharge_of_the_case(window):
+    """A case without a discharge of its own takes the mean of its inflow series, and the event replaces that series."""
+    window.client.case["boundaries"], window.client.steady = {"inflow": "gauge.csv"}, 12.0
+    window.dialog.enter_event()
+    assert window.client.case["boundaries"] == {"inflow": "user-sources/event.csv", "prescribed_flowrate": 12.0}
+    assert "The steady discharge of the case, 12 m3/s" in window.dialog.answer.toPlainText()
+    window.client.case["boundaries"]["prescribed_flowrate"] = 8.0
+    window.dialog.enter_event()
+    assert window.client.case["boundaries"]["prescribed_flowrate"] == 8.0
+
+
+@pytest.mark.parametrize("discharges, shown", [(5, "5"), ("2, 5, 10", "2, 5, 10"), ("2; 5; 7,5", "2, 5, 7.5"), ([2, "7,5"], "2, 7.5")])
+def test_a_list_may_be_written_as_one_value_or_text(window, discharges, shown):
+    window.client.case["ecohydraulics"] = {"discharges": discharges, "species": "brown trout/adult"}
+    window.dialog.refresh()
+    assert window.dialog.discharges.text() == shown and window.dialog.settings()["species"] == ["brown trout/adult"] and not window.dialog.unsaved()
+
+
+def test_an_entry_that_is_no_number_can_be_mended(window):
+    window.client.case["ecohydraulics"] = {"discharges": ["much", 5], "species": ["brown trout/adult"]}
+    window.dialog.refresh()
+    assert window.dialog.discharges.text() == "much, 5" and "'much' is not a number" in window.dialog.answer.toPlainText() and not window.dialog.unsaved()
+    window.dialog.discharges.setText("2, 5")
+    window.dialog.simulate()
+    assert window.client.case["ecohydraulics"]["discharges"] == [2.0, 5.0] and window.said == ["discharge-series"]
+
+
+def test_changed_entries_are_not_lost(window, monkeypatch):
+    dialog, client, asked = window.dialog, window.client, []
+    answer = ["stay"]
+    monkeypatch.setattr(dialog, "_ask", lambda: asked.append(1) or answer[0])
+    dialog.show()
+    dialog.discharges.setText("2, 5, 10")
+    dialog.close()
+    assert dialog.isVisible() and asked == [1] and client.case == CASE
+    dialog.read_again()                                                      # Refresh saves, and shows what the case has then
+    assert client.case["ecohydraulics"]["discharges"] == [2.0, 5.0, 10.0] and dialog.discharges.text() == "2, 5, 10"
+    dialog.close()
+    assert not dialog.isVisible() and asked == [1]                           # nothing to ask
+    dialog.show()
+    dialog.discharges.setText("2, x")
+    answer[0] = "save"
+    dialog.close()
+    assert dialog.isVisible() and "'x' is not a number" in dialog.answer.toPlainText()
+    dialog.discharges.setText("2, 7")
+    dialog.reject()                                                          # the Escape key
+    assert not dialog.isVisible() and client.case["ecohydraulics"]["discharges"] == [2.0, 7.0]
+    dialog.show()
+    dialog.discharges.setText("3")
+    answer[0] = "discard"
+    dialog.close()
+    assert not dialog.isVisible() and client.case["ecohydraulics"]["discharges"] == [2.0, 7.0]
+
+
+def test_a_case_has_one_window(window, monkeypatch, tmp_path):
+    from axqua_plugin.gui import dock, eco_dialog
+
+    monkeypatch.setattr(eco_dialog, "EcoDialog", lambda ctx, case, parent=None: made.append(case) or real(ctx, case))
+    made, real, active = [], type(window.dialog), [tmp_path / "reach.axq-case"]
+    window.dialog.ctx.active_case_or_warn = lambda: active[0]
+    owner = SimpleNamespace(ctx=window.dialog.ctx)
+    first = dock.AxquaDock.open_ecohydraulics(owner, "Habitat")
+    window.client.asked.clear()
+    assert dock.AxquaDock.open_ecohydraulics(owner, "Passage") is first and len(made) == 1 and first.tabs.currentIndex() == 3
+    assert window.client.asked == [("info", {})]                             # what was simulated meanwhile is shown
+    first.discharges.setText("9")
+    assert dock.AxquaDock.open_ecohydraulics(owner) is first and first.discharges.text() == "9"
+    active[0] = tmp_path / "other.axq-case"
+    second = dock.AxquaDock.open_ecohydraulics(owner)
+    assert second is not first and first.isVisible()                         # its entries are not saved yet
+    first.discharges.setText("2, 5")
+    second.close(), first.close()
 
 
 def test_the_dock_opens_the_window_at_a_tab():

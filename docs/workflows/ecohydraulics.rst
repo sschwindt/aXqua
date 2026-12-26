@@ -111,7 +111,7 @@ Enter the low and the high discharge of the power plant and the times of the ris
 Simulate the event
 ~~~~~~~~~~~~~~~~~~
 
-Submit the box *Unsteady 2D* on the tab *Simulations*. The event should begin with the discharge of the steady simulation, because the run starts from its result. If the case prescribes its outflow level, enter an outflow level for each discharge on the tab *Discharges* first, or the level stays the same during the event. The falling rate needs a result every minute or two. The interval is counted in time steps (``graphic_printout_period`` in the case settings, page *Hydraulic simulation*); the evaluation tells you if it is too long.
+Click *Simulate the event* on the tab *Stranding*. The run uses the calibrated values where the case is calibrated, and starts from the simulated discharge with which the event begins, so this discharge should be one of the series. If the case prescribes its outflow level, enter an outflow level for each discharge on the tab *Discharges* first, or the level stays the same during the event. The falling rate needs a result every minute or two. The interval is counted in time steps (``graphic_printout_period`` in the case settings, page *Hydraulic simulation*); the evaluation tells you if it is too long.
 
 .. _workflow-ecohydraulics-falling-water:
 

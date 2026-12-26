@@ -241,6 +241,13 @@ def find_route(flow: FlowField, starts, targets, swimmer: Swimmer, min_depth: fl
                  "" if passable else f"the hardest stretch takes {effort:.{1 if effort >= 2 else 2}f} times the strength of the fish")
 
 
+def _fast_part(flow: FlowField, a: np.ndarray, b: np.ndarray, slow: float) -> np.ndarray:
+    """The length [m] of the part of each edge from *a* to *b* on which the water is faster than *slow*, with a velocity that changes linearly between two nodes."""
+    high, low = np.maximum(flow.speed[a], flow.speed[b]), np.minimum(flow.speed[a], flow.speed[b])
+    share = np.where(high <= slow, 0.0, np.where(low >= slow, 1.0, (high - slow) / np.maximum(high - low, 1e-9)))
+    return share * np.hypot(flow.x[a] - flow.x[b], flow.y[a] - flow.y[b])
+
+
 def within_limits(flow: FlowField, starts, targets, region: str) -> tuple[bool, str]:
     """Whether some way keeps the depth and the velocities of the fish *region* (:data:`axqua.ecohydraulics.fish.REGIONS`), and where none does, why. The strength of a certain fish plays no part.
 
@@ -268,10 +275,10 @@ def within_limits(flow: FlowField, starts, targets, region: str) -> tuple[bool, 
     while before[way[-1]] >= 0:
         way.append(int(before[way[-1]]))
     on = np.array(way)
-    station = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(flow.x[on]), np.diff(flow.y[on])))])
+    part = _fast_part(flow, on[:-1], on[1:], slow)
     fast = np.flatnonzero(np.diff(np.concatenate([[False], flow.speed[on] > slow, [False]]).astype(int)))
     for begin, end in zip(fast[::2], fast[1::2]):
-        length, highest = float(station[end - 1] - station[begin]), float(flow.speed[on][begin:end].max())
+        length, highest = float(part[max(begin - 1, 0):end].sum()), float(flow.speed[on][begin:end].max())
         if highest > allowed_velocity(region, length):
             return False, f"{highest:.2f} m/s over {length:.3g} m, where {allowed_velocity(region, length):.2f} m/s are allowed"
     return True, ""
@@ -284,8 +291,8 @@ def _keeps(flow: FlowField, a: np.ndarray, b: np.ndarray, starts: np.ndarray, ta
 
     n, speed = len(flow.x), flow.speed
     slow = speed <= velocities[-1]
-    # the length counts between fast nodes only; scipy takes an explicit zero for a missing edge
-    length = np.where(slow[a] | slow[b], 1e-9, np.hypot(flow.x[a] - flow.x[b], flow.y[a] - flow.y[b]))
+    # scipy takes an explicit zero for a missing edge
+    length = np.maximum(_fast_part(flow, a, b, velocities[-1]), 1e-9)
     tries = []
     for highest, longest in ((velocities[0], SHORT_PASSAGE - 1e-6), (velocities[1], LONG_PASSAGE + 1e-6)):
         usable = (speed[a] <= highest) & (speed[b] <= highest)

@@ -106,6 +106,73 @@ def test_a_changed_rating_curve_makes_the_series_out_of_date(series, tmp_path):
     assert discharge_series.finished(cfg) == []
 
 
+def test_a_run_that_fails_leaves_no_result(series):
+    """TELEMAC writes its result even where a velocity leaves the limits."""
+    cfg, launch, runs, balances = series
+    balances["flow-5.cas"] = [0.3] * 9
+    discharge_series.run_series(cfg, launch, discharges=[5.0, 1.0])
+
+    def blow_up(cas, duration):
+        launch(cas, duration)
+        raise RuntimeError("LIMIT VALUES TRESPASSED")
+
+    with pytest.raises(RuntimeError):
+        discharge_series.run_series(cfg, blow_up, discharges=[5.0, 1.0])
+    assert [run.discharge for run in discharge_series.finished(cfg)] == [1.0] and not cfg.model_path("r2d-flow-5.slf").exists()
+    assert not list(Path(cfg.model_dir).glob("*-start.slf"))
+    discharge_series.run_series(cfg, launch, discharges=[5.0])
+    assert [run.discharge for run in discharge_series.finished(cfg)] == [1.0, 5.0]
+
+
+def test_a_continued_run_keeps_its_calibrated_outflow_level(series, monkeypatch):
+    """The routine raises the level from that of the rating over 600 s. A run that starts from a raised level must not begin at the old one."""
+    from axqua.solvers.telemac import outflow_offset
+
+    cfg, launch, runs, balances = series
+    cfg.boundaries.outflow_condition = "elevation"
+    monkeypatch.setattr(discharge_series, "_parameters", lambda cfg: {"f.OUTFLOW_OFFSET": 1.31})
+    balances["flow-5.cas"], ramps = [0.2, 0.0], []
+
+    def look(cas, duration):
+        folder = next(line.split(":")[1].strip().strip("'") for line in cfg.model_path(cas).read_text().splitlines() if line.startswith("FORTRAN FILE"))
+        text = (cfg.model_path(folder) / outflow_offset.FILE).read_text()
+        assert "OUTFLOW_OFFSET = 1.31" in text
+        ramps.append((cas, next(line.split("=")[1].strip() for line in text.splitlines() if line.strip().startswith("OUTFLOW_RAMP ="))))
+        launch(cas, duration)
+
+    discharge_series.run_series(cfg, look, discharges=[5.0, 10.0])
+    assert ramps == [("flow-5.cas", "600D0"), ("flow-5.cas", "1.D-3"), ("flow-10.cas", "1.D-3")]
+
+
+def test_the_discharge_of_the_case_may_be_the_mean_of_its_inflow(series, tmp_path):
+    from axqua import bayescal
+
+    cfg, launch, runs, _ = series
+    cfg.boundaries.prescribed_flowrate = None
+    cfg.model_path(cfg.liquid_boundaries_json).write_text(json.dumps([{"index": 1, "kind": "inflow", "n_nodes": 12, "discharge": None}, {"index": 2, "kind": "outflow", "n_nodes": 15, "discharge": None}]))
+    cfg.boundaries.inflow = tmp_path / "gauge.csv"
+    cfg.boundaries.inflow.write_text("time_s,discharge\n0,2\n3600,4\n")
+    assert bayescal.case_discharge(cfg) == 3.0
+    assert [run.discharge for run in discharge_series.run_series(cfg, launch, discharges=[3.0, 6.0])] == [3.0, 6.0] and len(runs) == 1
+    cfg.boundaries.inflow = None
+    with pytest.raises(ConfigError, match="names no steady discharge"):
+        discharge_series.run_series(cfg, launch, discharges=[6.0])
+
+
+def test_wrong_entries_are_named_before_anything_runs(series, capsys):
+    cfg, launch, runs, _ = series
+    cfg.ecohydraulics.discharges, cfg.ecohydraulics.outflow_levels = [1.0, 2.0, 5.0], [100.0, 101.0]
+    with pytest.raises(ConfigError, match="names 2 levels for 3 discharges") as caught:
+        discharge_series.run_series(cfg, launch)
+    assert caught.value.subject == "ecohydraulics.outflow_levels" and not runs
+    case = Path(cfg.config_dir) / "case-config.yml"
+    case.write_text(case.read_text() + "ecohydraulics:\n  fish: salmon\n", encoding="utf-8")
+    assert ecocli.run_eco(["passage", str(case), "--json"]) != 0
+    error = json.loads(capsys.readouterr().out)["error"]
+    assert "brown trout, grayling" in error["message"] and error["subject"] == "ecohydraulics.fish"
+    assert ecocli.run_eco(["info", str(case), "--json"]) == 0                # the window has to open, or nobody can mend it
+
+
 def test_every_discharge_has_its_own_sediment_and_starts_on_the_built_bed(series):
     """TELEMAC with GAIA takes the bed of the file it continues from, and GAIA would write every run into the result of the case."""
     from axqua.core.selafin import read_slf, write_geometry, write_initial_state
@@ -113,7 +180,7 @@ def test_every_discharge_has_its_own_sediment_and_starts_on_the_built_bed(series
     cfg = series[0]
     cfg.morphodynamics.enabled = True
     x, y, triangles = np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0]), np.array([[0, 1, 2]])
-    write_geometry(cfg.model_path(cfg.geometry_slf), x, y, triangles, np.array([1, 2, 3]), np.array([10.0, 10.0, 11.5]))
+    write_geometry(cfg.model_path(cfg.geometry_slf), x, y, triangles + 1, np.array([1, 2, 3]), np.array([10.0, 10.0, 11.5]))
     source = Path(cfg.model_dir) / cfg.results_slf
     write_initial_state(source, x, y, triangles + 1, np.array([1, 2, 3]), np.array([1.0, 0.5, 0.0]), velocity_u=np.array([0.3, 0.2, 0.0]), bottom=np.array([10.2, 9.9, 11.5]))
     cfg.model_path(cfg.cas_file).write_text(cfg.model_path(cfg.cas_file).read_text() + f"COUPLING WITH : 'GAIA'\nGAIA STEERING FILE : {cfg.gaia_cas}\n")
@@ -123,10 +190,12 @@ def test_every_discharge_has_its_own_sediment_and_starts_on_the_built_bed(series
     def look(cas, duration):
         text = cfg.model_path(cas).read_text()
         start = next(line.split(":")[1].strip() for line in text.splitlines() if line.startswith("PREVIOUS COMPUTATION FILE"))
+        seen["mesh"] = read_slf(Path(cfg.model_dir) / start)["ikle"].tolist()
         seen["start"] = read_slf(Path(cfg.model_dir) / start)["values"]
         cfg.model_path("r2d-flow-5.slf").write_bytes(b"result")
 
     discharge_series.run_series(cfg, look, discharges=[5.0])
+    assert seen["mesh"] == triangles.tolist()
     assert seen["start"]["BOTTOM"] == pytest.approx([10.0, 10.0, 11.5]) and seen["start"]["WATER DEPTH"] == pytest.approx([1.2, 0.4, 0.0])       # the same water level
     assert "GAIA STEERING FILE : gaia-flow-5.cas" in cfg.model_path("flow-5.cas").read_text()
     assert "RESULTS FILE : rgaia-flow-5.slf" in cfg.model_path("gaia-flow-5.cas").read_text() and "rgaia.slf" in cfg.model_path(cfg.gaia_cas).read_text()
@@ -191,6 +260,7 @@ def test_the_habitat_is_written_as_table_map_and_figure(river):
     assert any("lower limit" in note for note in data["notes"])
     from axqua.core.selafin import SelafinFile
 
+    assert (SelafinFile(out / "habitat-brown-trout-swiss-ranges-adult.slf").ikle == _river(0.5, 0.9).triangles).all()       # QGIS draws these triangles
     assert "Q 5 M3/S" in [name.strip() for name in SelafinFile(out / "habitat-brown-trout-swiss-ranges-adult.slf").var_names]
 
 
@@ -256,6 +326,43 @@ def test_an_event_that_cannot_be_read_does_not_hold_back_the_pools(river):
     assert data["pools"]["count"] == 2 and data["fall"] is None and "does not fall" in data["notes"][-1]
     with pytest.raises(ConfigError, match="does not fall"):                 # a result that is named has to be right
         evaluation.evaluate_stranding(river, result=river.results_unsteady_slf)
+
+
+def test_an_event_without_the_calibrated_values_is_named(river, monkeypatch):
+    flow = evaluation.series(river)[2.0]
+    _event_result(river, flow, np.linspace(1.0, 0.5, 21), np.where(flow.y <= 4, 0.0, 0.6))
+    steering = river.model_path(river.unsteady_cas_file)
+    steering.write_text("TITLE : 'event'\n")
+    said = lambda: " ".join(evaluation.evaluate_stranding(river)["notes"])  # noqa: E731
+    assert "calibrated values" not in said()
+    monkeypatch.setattr(discharge_series, "_parameters", lambda cfg: {"zone4": 0.28, "f.OUTFLOW_OFFSET": 0.5})
+    assert "without the calibrated values" in said()
+    steering.write_text("TITLE : 'event'\n/ calibrated value: zone4 = 0.28\n/ calibrated value: f.OUTFLOW_OFFSET = 0.5\n")
+    assert "calibrated values" not in said()
+    steering.write_text("TITLE : 'event'\n/ calibrated value: zone4 = 0.2\n/ calibrated value: f.OUTFLOW_OFFSET = 0.5\n")
+    assert "with other calibrated values" in said()
+
+
+def test_the_fish_near_the_bed_meets_the_calibrated_roughness(built, monkeypatch):  # noqa: F811
+    from axqua.core.selafin import write_geometry
+
+    flow = _flow(0.5, 1.0, nx=5, ny=3)
+    zone = np.where(flow.x < 1.0, 4, 6)
+    write_geometry(built.model_path(built.geometry_slf), flow.x, flow.y, flow.triangles + 1, np.zeros(len(zone), dtype=int), np.zeros(len(zone)), friction_id=zone)
+    assert evaluation.roughness(built, flow) == pytest.approx(np.where(zone == 4, 0.05, 0.5))              # no BOTTOM FRICTION is needed: zones by MATID have none
+    monkeypatch.setattr(discharge_series, "_parameters", lambda cfg: {"zone4": 0.3})
+    assert evaluation.roughness(built, flow) == pytest.approx(np.where(zone == 4, 0.3, 0.5))
+    table = built.model_path(built.friction_tbl)
+    table.write_text(table.read_text().replace("6\tNIKU\t0.5000", "6\tMANN\t0.0300"))
+    assert evaluation.roughness(built, flow)[zone == 6] == pytest.approx((0.03 / 0.0474) ** 6)
+    table.write_text(table.read_text().replace("6\tMANN\t0.0300", "6\tCHEZ\t40.0"))
+    assert evaluation.roughness(built, flow) is None
+
+
+def test_without_a_roughness_height_only_the_mean_flow_is_judged(river, monkeypatch):
+    monkeypatch.setattr(evaluation, "roughness", lambda cfg, flow: None)
+    data = evaluation.evaluate_passage(river)
+    assert set(data["passable"]) == {"mean flow"} and "no roughness height" in data["notes"][-1]
 
 
 def test_the_area_limits_the_map_of_the_pools_too(river, tmp_path):
@@ -356,6 +463,7 @@ def test_a_single_value_is_a_list_of_one():
     eco = Ecohydraulics(species="brown trout/adult", discharges=5, outflow_levels="101.2", reference_regime="2; 5")
     assert (eco.species, eco.discharges, eco.outflow_levels, eco.reference_regime) == (["brown trout/adult"], [5.0], [101.2], [2.0, 5.0])
     eco.validate()
+    assert Ecohydraulics(discharges="2; 5; 7,5").discharges == [2.0, 5.0, 7.5] and Ecohydraulics(discharges="[2, 5, 7.5]").discharges == [2.0, 5.0, 7.5]       # as the window reads them
     with pytest.raises(ValueError, match="ecohydraulics.discharges is a list of numbers"):
         Ecohydraulics(discharges=["much"])
 
@@ -445,6 +553,49 @@ def test_the_variant_is_a_case_of_its_own(built, terrain, tmp_path):  # noqa: F8
     assert evaluation.grain_sizes(new, _flow(0.5, 0.1, nx=201, ny=201))[201 * 100 + 100] == 32.0
     with pytest.raises(ConfigError, match="exists already"):
         measures.new_variant(case, "gravel bank", layer)
+
+
+def test_the_variant_has_the_calibrated_values(built, terrain, tmp_path, monkeypatch):  # noqa: F811
+    """Without the calibrated outflow level the variant would be a meter shallower at the outlet, whatever its measures do."""
+    case = Path(built.config_dir) / "case-config.yml"
+    layer = _layer(tmp_path / "m.gpkg", **{"Change (m)": 0.5})
+    monkeypatch.setattr(discharge_series, "_parameters", lambda cfg: {"zone4": 0.28, "f.OUTFLOW_OFFSET": 1.31, "VELOCITY DIFFUSIVITY": 0.01})
+    text = case.read_text()
+    own = float(load_config(case).boundaries.prescribed_elevation)
+    case.write_text(text + "ecohydraulics:\n  discharges: [2, 5]\n  outflow_levels: [100.0, 100.5]\nfriction:\n  zones: [{matid: 4, name: gravel, law: 5, coefficient: 0.05}, {matid: 6, name: trees, law: 5, coefficient: 0.5}]\n", encoding="utf-8")
+    data = measures.new_variant(case, "fixed", layer)
+    new = load_config(data["case"])
+    assert new.boundaries.prescribed_elevation == pytest.approx(own + 1.31) and new.ecohydraulics.outflow_levels == pytest.approx([101.31, 101.81])
+    assert [zone.coefficient for zone in new.friction.zones] == [0.28, 0.5]
+    assert "calibrated outflow levels" in " ".join(data["values"]) and "VELOCITY DIFFUSIVITY is not part" in data["values"][-1]
+    # a rating curve
+    (case.parent / "curve.csv").write_text("Q,WSE\n1,100.0\n5,101.0\n")
+    there = load_config(case)
+    there.boundaries.outflow_condition, there.boundaries.stage_discharge = "stage_discharge", case.parent / "curve.csv"
+    settings, zones, _ = measures._calibrated(there, tmp_path / "new")
+    assert zones == {4: 0.28} and settings["boundaries.stage_discharge"].read_text() == "Q,WSE\n1,101.3100\n5,102.3100\n"
+    # one that aXqua derives: it has the discharges of the case and reaches beyond the event
+    from axqua import rating
+    from axqua.hydraulics import read_rating_pairs
+
+    monkeypatch.setattr(rating, "synthesize_outflow_rating", lambda cfg, points, *, out: out.write_text("Q,WSE\n" + "".join(f"{q},{100 + q / 10}\n" for q in points)))
+    there.boundaries.stage_discharge, there.boundaries.inflow = None, case.parent / "event.csv"
+    there.boundaries.inflow.write_text("time_s,discharge\n0,2\n900,45\n1800,2\n")
+    q, level = read_rating_pairs(measures._calibrated(there, tmp_path / "new")[0]["boundaries.stage_discharge"])
+    assert {2.0, 5.0} <= set(q) and q[-1] >= 45 and level == pytest.approx(101.31 + q / 10, abs=1e-3)
+
+
+def test_the_comparison_takes_each_discharge_as_it_was_simulated(built, monkeypatch, tmp_path):  # noqa: F811
+    """47.5 and 47.53 m3/s are the same discharge, and the habitat of the first is not read at the second, beyond the simulated range."""
+    after = load_config(Path(built.config_dir) / "case-config.yml")
+    after.ecohydraulics.variant_of, after.ecohydraulics.species = "case-config.yml", ["brown trout (Swiss ranges)/adult"]
+    flows = {"before": {20.0: _flow(0.5, 0.2), 47.5: _flow(0.5, 0.2)}, "after": {20.0: _flow(0.5, 0.2), 47.53: _flow(0.5, lambda x, y: np.where(x < 30, 0.2, 2.5))}}
+    monkeypatch.setattr(evaluation, "series", lambda cfg: flows["after" if cfg is after else "before"])
+    monkeypatch.setattr(evaluation, "friction_zones", lambda cfg: {4: (5, 0.28 if cfg is after else 0.05)})
+    monkeypatch.setattr(discharge_series, "_parameters", lambda cfg: {} if cfg is after else {"f.KF": 1e-3})
+    data = measures.compare(after)
+    assert data["discharges"] == [20.0, 47.53] and data["rows"][1]["change [%]"] == pytest.approx(-50, abs=2) and data["pools"]["before"]["discharges"] == [47.53, 20.0]
+    assert "zone 4: 0.05 before, 0.28 after" in data["notes"][0] and "calibrated value of f.KF" in data["notes"][1]
 
 
 def test_the_grain_that_begins_to_move():

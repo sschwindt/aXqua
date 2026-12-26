@@ -794,6 +794,6 @@ def interpolate_result(source: Path, source_geometry: Path, target_geometry: Pat
         fields["BOTTOM"] = bottom
     variables = [(n, u, fields[n]) for n, u in zip(names, units)]
     return selafin._write_selafin(
-        Path(out), target["x"], target["y"], target["ikle"], target["ipobo"], variables,
+        Path(out), target["x"], target["y"], target["ikle"] + 1, target["ipobo"], variables,
         title=f"{source.name} interpolated onto the 3D mesh", date=(2026, 1, 1, 0, 0, 0),
         double_precision=False)

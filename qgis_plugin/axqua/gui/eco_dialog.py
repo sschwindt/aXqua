@@ -10,10 +10,10 @@ from pathlib import Path
 
 from qgis.PyQt.QtCore import Qt, QUrl
 from qgis.PyQt.QtGui import QDesktopServices, QPixmap
-from qgis.PyQt.QtWidgets import (QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QPushButton, QSplitter, QTabWidget,
-                                 QTextBrowser, QVBoxLayout, QWidget)
+from qgis.PyQt.QtWidgets import (QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSplitter,
+                                 QTabWidget, QTextBrowser, QVBoxLayout, QWidget)
 
-from ..compat import enum_value
+from ..compat import enum_value, exec_dialog
 from ..core import eco
 from ..core.runner_client import user_text
 from ..core.tasks import run_async
@@ -50,6 +50,8 @@ class EcoDialog(QDialog):
         self.answers: dict[str, dict] = {}
         #: The entries as the case has them; None until the case was read. Without them nothing is saved: an empty window would empty the case.
         self.read: dict | None = None
+        #: What the entries showed when the case was read or saved last.
+        self._as_read: list = []
         self._before: list[float] = []
         self._why = ""
         self._pixmap: QPixmap | None = None
@@ -134,7 +136,7 @@ class EcoDialog(QDialog):
         form.addRow("State", self.states)
         row = QHBoxLayout()
         self.simulate_button = self._button(row, "Simulate the discharges", self.simulate, "Start the job Series of discharges. Discharges that are simulated already are not repeated.")
-        self._button(row, "Refresh", self.refresh)
+        self._button(row, "Refresh", self.read_again, "Save the changed entries, and read the case and its simulated discharges again")
         row.addStretch(1)
         layout.addLayout(row)
         layout.addStretch(1)
@@ -168,7 +170,7 @@ class EcoDialog(QDialog):
         row = QHBoxLayout()
         self._button(row, "Evaluate the stranding", lambda: self.evaluate("Stranding", "stranding"))
         self._button(row, "Enter the event in the case", self.enter_event, "Write the hydrograph of the event and enter it as the inflow series of the case")
-        self.event_button = self._button(row, "Simulate the event", lambda: self._submit("unsteady"), "Start the unsteady 2D simulation")
+        self.event_button = self._button(row, "Simulate the event", self.simulate_event, "Start the unsteady 2D simulation, with the calibrated values where the case is calibrated")
         row.addStretch(1)
         layout.addLayout(row)
         layout.addStretch(1)
@@ -242,7 +244,7 @@ class EcoDialog(QDialog):
         self.discharges.setText(eco.shown(block.get("discharges")))
         self.levels.setText(eco.shown(block.get("outflow_levels")))
         self.states.setText("\n".join(eco.states(self.info)) or "No discharge is entered yet.")
-        chosen = {str(name).strip().lower() for name in block.get("species") or []}
+        chosen = {str(name).strip().lower() for name in eco.entries(block.get("species"))}
         self.stages.clear()
         checked, unchecked, checkable = (enum_value(Qt, "CheckState.Checked", "Checked"), enum_value(Qt, "CheckState.Unchecked", "Unchecked"), enum_value(Qt, "ItemFlag.ItemIsUserCheckable", "ItemIsUserCheckable"))
         for stage in self.info.get("stages") or []:
@@ -257,9 +259,9 @@ class EcoDialog(QDialog):
         self.grain_zones.setText(str(block.get("grain_zones") or ""))
         self.stranding_depth.setValue(float(block.get("stranding_depth") or 0.06))
         if self.peak.value() == 0:                      # a first proposal for the event: the present regime, else the range of the discharges
-            known = block.get("present_regime") or block.get("discharges") or [0]
-            self.base.setValue(float(min(known)))
-            self.peak.setValue(float(max(known)))
+            known = [v for v in map(eco.number, eco.entries(block.get("present_regime")) or eco.entries(block.get("discharges"))) if v is not None] or [0.0]
+            self.base.setValue(min(known))
+            self.peak.setValue(max(known))
         self._fill(self.fish, [(name, name) for name in self.info.get("swimmers") or []], block.get("fish") or "brown trout")
         self.fish_length.setValue(float(block.get("fish_length") or 0.30))
         self.share.setCurrentIndex(max(self.share.findData(int(block.get("fish_share") or 75)), 0))
@@ -275,6 +277,7 @@ class EcoDialog(QDialog):
         except ValueError as exc:                       # an entry of the case that is no number: everything is written when it is mended
             self.read = {}
             self._say(str(exc))
+        self._as_read = self._raw()
 
     @staticmethod
     def _fill(box: QComboBox, entries, current) -> None:
@@ -282,6 +285,43 @@ class EcoDialog(QDialog):
         for text, value in entries:
             box.addItem(text, value)
         box.setCurrentIndex(max(box.findData(current), 0))
+
+    def _raw(self) -> list:
+        """What the entries show, whether it can be read or not."""
+        checked = enum_value(Qt, "CheckState.Checked", "Checked")
+        texts = [entry.text().strip() for entry in (self.discharges, self.levels, self.grain_zones, self.natural, self.present, self.route_lines)]
+        return texts + [self.stages.item(i).checkState() == checked for i in range(self.stages.count())] + [self.stranding_depth.value(), self.fish.currentData(), self.fish_length.value(), self.share.currentData(), self.region.currentData()]
+
+    def unsaved(self) -> bool:
+        """Whether the entries were changed since the case was read or saved."""
+        return self.read is not None and self._raw() != self._as_read
+
+    def read_again(self) -> None:
+        if self.unsaved():
+            self.save(self.refresh)
+        else:
+            self.refresh()
+
+    def _ask(self) -> str:
+        """What to do with changed entries when the window closes: save, discard or stay."""
+        box = QMessageBox(self)
+        box.setWindowTitle(self.windowTitle())
+        box.setText(f"Some entries were changed and are not saved in {self.case.name}.")
+        role = lambda name: enum_value(QMessageBox, f"ButtonRole.{name}", name)  # noqa: E731
+        answers = {"save": box.addButton("Save", role("AcceptRole")), "discard": box.addButton("Close without saving", role("DestructiveRole")), "stay": box.addButton("Keep editing", role("RejectRole"))}
+        exec_dialog(box)
+        return next((name for name, button in answers.items() if button is box.clickedButton()), "stay")
+
+    def reject(self) -> None:
+        """Close, by the button, the frame of the window or the Escape key."""
+        if self.unsaved():
+            answer = self._ask()
+            if answer == "save":
+                self.save(self.reject)                  # closes when the case is written, and stays open where an entry is wrong
+            if answer != "discard":
+                return
+            self._as_read = self._raw()
+        super().reject()
 
     def settings(self) -> dict:
         """The entries of the window as settings of the case; raises ``ValueError`` with a sentence for the user."""
@@ -313,8 +353,9 @@ class EcoDialog(QDialog):
         except ValueError as exc:
             self._say(str(exc))
             return
-        case, new = self.case, eco.changed(settings, self.read)
+        case, new, raw = self.case, eco.changed(settings, self.read), self._raw()
         if not new:
+            self._as_read = raw
             then()
             return
 
@@ -324,7 +365,7 @@ class EcoDialog(QDialog):
 
         def saved(_answer) -> None:
             if case == self.case:
-                self.read = settings
+                self.read, self._as_read = settings, raw
                 then()
 
         run_async("aXqua: saving the ecohydraulics of the case", write, on_success=saved, on_error=self._failed, owner=self)
@@ -337,9 +378,9 @@ class EcoDialog(QDialog):
         self._say(f"This window belongs to {self.case.name}, and a simulation starts for the active case. Make {self.case.name} the active case on the tab Case Setup first.")
         return False
 
-    def _submit(self, kind: str) -> None:
+    def _submit(self, kind: str, options: dict | None = None) -> None:
         if self._is_active():
-            self.ctx.submit(kind)
+            self.ctx.submit(kind, options)
 
     def simulate(self) -> None:
         if not self.discharges.text().strip():
@@ -347,6 +388,10 @@ class EcoDialog(QDialog):
             return
         if self._is_active():
             self.save(lambda: self._submit("discharge-series"))
+
+    def simulate_event(self) -> None:
+        if self._is_active():                           # the outflow levels of the tab Discharges are part of it
+            self.save(lambda: self._submit("unsteady", {"calibrated_values": True}))
 
     def evaluate(self, tab: str, action: str, options: dict | None = None) -> None:
         client, case = self.ctx.client, self.case
@@ -377,8 +422,11 @@ class EcoDialog(QDialog):
             path = Path(answer["file"])
             inflow = path.relative_to(case.parent).as_posix() if path.is_relative_to(case.parent) else str(path)
             data = client.case_read(case).get("data") or {}
-            before = (data.get("boundaries") or {}).get("inflow")
-            data["boundaries"] = {**(data.get("boundaries") or {}), "inflow": inflow}
+            bounds = dict(data.get("boundaries") or {})
+            before = bounds.get("inflow")
+            if bounds.get("prescribed_flowrate") is None and answer.get("steady_discharge") is not None:
+                bounds["prescribed_flowrate"] = answer["steady_discharge"]      # it was the mean of the series that the event replaces
+            data["boundaries"] = bounds | {"inflow": inflow}
             client.case_write(case, data)
             return answer, before if before != inflow else None
 
@@ -387,6 +435,8 @@ class EcoDialog(QDialog):
     def _event_entered(self, answer) -> None:
         data, before = answer
         text = f"The event lasts {float(data['duration']) / 3600:.1f} hours, and the discharge falls by {float(data['fall_rate']):.2g} m3/s per minute. It is the inflow series of the case now."
+        if data.get("steady_discharge") is not None:
+            text += f" The steady discharge of the case, {float(data['steady_discharge']):.4g} m3/s, came from the series before. It is entered as the prescribed discharge now, so the steady run stays the same."
         self._say(text + (f" Before, that was {before}." if before else "") + " Simulate the event, then evaluate the stranding again.")
 
     def new_variant(self) -> None:
@@ -396,7 +446,8 @@ class EcoDialog(QDialog):
             return
         client, case = self.ctx.client, self.case
         path = Path(layer) if Path(layer).is_absolute() else case.parent / layer
-        run_async("aXqua: changing the terrain", lambda: client.eco("variant", case, {"name": name, "measures": path}), on_success=self._variant_written, on_error=self._failed, owner=self)
+        # the variant is a copy of the case, so the entries go into it first
+        self.save(lambda: run_async("aXqua: changing the terrain", lambda: client.eco("variant", case, {"name": name, "measures": path}), on_success=self._variant_written, on_error=self._failed, owner=self))
 
     def _variant_written(self, data: dict) -> None:
         case = Path(data["case"])

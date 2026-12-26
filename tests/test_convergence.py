@@ -87,6 +87,19 @@ def test_recommendation_and_xlsx(tmp_path):
     assert "+40% coarser" in text and "-40% finer" in text
 
 
+def test_a_mesh_as_it_was_read_is_written_with_its_triangles(tmp_path):
+    """read_slf counts the nodes from 0 and the file from 1; three functions handed the numbers on as they were, and every triangle connected the wrong nodes (review of 2026-12-26)."""
+    x, y = np.array([0.0, 1.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0, 1.0])
+    ikle, edge = np.array([[0, 1, 2], [0, 2, 3]]), np.array([1, 2, 3, 4])
+    for number in (0, 1):
+        path = selafin.write_initial_state(tmp_path / "r2d.slf", x, y, ikle + number, edge, np.ones(4), velocity_u=np.zeros(4), velocity_v=np.zeros(4))
+        np.testing.assert_array_equal(selafin.read_slf(path)["ikle"], ikle)
+    seed = selafin.extract_hotstart(path, tmp_path / "seed.slf")
+    np.testing.assert_array_equal(selafin.read_slf(seed)["ikle"], ikle)
+    with pytest.raises(ValueError, match="name the nodes 1 to 5"):
+        selafin.write_initial_state(path, x, y, np.array([[1, 2, 5]]), edge, np.ones(4))
+
+
 def test_selafin_read_roundtrip(tmp_path):
     x = np.array([0.0, 1.0, 1.0, 0.0])
     y = np.array([0.0, 0.0, 1.0, 1.0])

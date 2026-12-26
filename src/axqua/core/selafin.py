@@ -146,6 +146,11 @@ def _write_selafin(
         raise ValueError(f"only triangular meshes supported (NDP=3), got {ndp}")
     if y.size != npoin or ipobo.size != npoin:
         raise ValueError("x, y and ipobo must all have length NPOIN")
+    if nelem and ikle.min() == 0:
+        # counted from 0, as read_slf returns them: written like that, every triangle would connect the wrong nodes
+        ikle = ikle + 1
+    if nelem and not (ikle.min() >= 1 and ikle.max() <= npoin):
+        raise ValueError(f"the triangles name the nodes {ikle.min()} to {ikle.max()}, and a SELAFIN file counts them from 1 to {npoin}")
     for name, _, values in variables:
         if np.asarray(values).size != npoin:
             raise ValueError(f"{name} length {np.asarray(values).size} != NPOIN={npoin}")
@@ -430,6 +435,6 @@ def extract_hotstart(results: str | Path, out: str | Path, *, frame: int = -1,
             f"{Path(results).name} has neither WATER DEPTH nor FREE SURFACE+BOTTOM "
             f"(has {sorted(values)}) - cannot build a hotstart from it")
     return write_initial_state(
-        Path(out), r["x"], r["y"], r["ikle"], r["ipobo"], np.maximum(depth, 0.0),
+        Path(out), r["x"], r["y"], r["ikle"] + 1, r["ipobo"], np.maximum(depth, 0.0),
         velocity_u=values.get("VELOCITY U"), velocity_v=values.get("VELOCITY V"),
         title=title)

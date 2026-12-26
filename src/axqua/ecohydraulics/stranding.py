@@ -24,6 +24,8 @@ RATE_DEPTH = 0.20
 RATE_QUANTILE = 0.80
 #: The depth from which the falling rate counts has to be at least this multiple of the depth that counts as dry, or there is no fall between the two to measure.
 SMALLEST_FALL = 2.0
+#: Share of its largest depth above the dry one at which the fall of a shallow node begins. At the highest level the depth wavers a little, so the first or the last largest value says nothing.
+FALL_BEGINS = 0.95
 #: A pool smaller than this [m2] is not reported: single nodes at the edge of the water come and go with the mesh.
 SMALLEST_POOL = 1.0
 
@@ -148,7 +150,7 @@ def _way_to_water(flow: FlowField, high: np.ndarray, low: np.ndarray) -> np.ndar
 def falling_water(times, depths, flow: FlowField, *, rate_depth: float = RATE_DEPTH, inside: np.ndarray | None = None) -> FallingWater:
     """Evaluate the fall of the water from the depths at the nodes (one row per time [s]) of an unsteady run. *depths* is an array, or a function that returns the row of a number, so that a long result need not be in memory at once.
 
-    The fall begins with the frame of the largest wetted area and ends with the frame of the smallest one after it. *flow* gives the mesh and the depth that counts as dry. The rate of a node is its mean one from the depth *rate_depth* until it falls dry. *inside* limits the areas and the bars to a part of the nodes; the water that remains may lie outside of it.
+    The fall begins with the frame of the largest wetted area and ends with the frame of the smallest one after it. *flow* gives the mesh and the depth that counts as dry. The rate of a node is its mean one from the depth *rate_depth* until it falls dry (:func:`_rate`). *inside* limits the areas and the bars to a part of the nodes; the water that remains may lie outside of it.
     """
     times = np.asarray(times, dtype=float)
     row = depths if callable(depths) else np.asarray(depths, dtype=float).__getitem__
@@ -191,7 +193,7 @@ def falling_water(times, depths, flow: FlowField, *, rate_depth: float = RATE_DE
 
 
 def _rate(times: np.ndarray, depth: np.ndarray, dry: float, limit: float) -> float:
-    """The mean falling rate [cm/min] of a node from the depth *limit* (or its depth at the start, where that is less) until it is dry."""
+    """The mean falling rate [cm/min] of a node from the depth *limit* until it is dry. A node that was never that deep is judged from when :data:`FALL_BEGINS` of its largest depth are left: the water may stand at its highest level for hours before it falls."""
     above = np.flatnonzero(depth > dry)
     last = int(above[-1])
     if last + 1 >= len(depth):
@@ -202,12 +204,8 @@ def _rate(times: np.ndarray, depth: np.ndarray, dry: float, limit: float) -> flo
         return times[i] + (times[i + 1] - times[i]) * (depth[i] - level) / (depth[i] - depth[i + 1])
 
     end = crossing(last, dry)
-    deep = np.flatnonzero(depth[:last + 1] >= limit)
-    if len(deep):
-        start, top = crossing(int(deep[-1]), limit), limit
-    else:
-        i = int(np.argmax(depth[:last + 1]))
-        start, top = times[i], depth[i]
+    top = min(limit, dry + FALL_BEGINS * (float(depth[:last + 1].max()) - dry))
+    start = crossing(int(np.flatnonzero(depth[:last + 1] >= top)[-1]), top)
     return 100.0 * (top - dry) / ((end - start) / 60.0) if end > start else float("nan")
 
 

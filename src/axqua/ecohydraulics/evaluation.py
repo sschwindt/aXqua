@@ -141,23 +141,41 @@ def grain_sizes(cfg, flow: FlowField) -> np.ndarray | None:
     return out
 
 
-def roughness(cfg, flow: FlowField) -> np.ndarray:
-    """The roughness ks [m] at every node: that of the built mesh, else of the default friction."""
+def friction_zones(cfg) -> dict[int, tuple[int, float]]:
+    """``zone -> (law, coefficient)`` of the built model from its friction table, with the calibrated coefficients where the case was calibrated."""
+    from axqua.solvers.telemac import discharge_series, steering
+
+    laws = {name: law for law, name in steering.LAW_NAMES.items()}
+    zones: dict[int, tuple[int, float]] = {}
+    table = Path(cfg.model_path(cfg.friction_tbl))
+    for line in table.read_text(encoding="utf-8").splitlines() if table.is_file() else ():
+        parts = line.split()
+        if len(parts) >= 3 and parts[0].isdigit() and parts[1] in laws:
+            zones[int(parts[0])] = (laws[parts[1]], float(parts[2]))
+    for name, value in discharge_series._parameters(cfg).items():
+        zone = re.fullmatch(r"zone\s*(\d+)", name.strip(), flags=re.IGNORECASE)
+        if zone and int(zone[1]) in zones:
+            zones[int(zone[1])] = (zones[int(zone[1])][0], value)
+    return zones
+
+
+def roughness(cfg, flow: FlowField) -> np.ndarray | None:
+    """The roughness ks [m] at every node: that of the friction zone of the node (:func:`friction_zones`). None where the friction law of a zone has no ks (Chezy, Haaland)."""
     from axqua.core.selafin import read_slf
     from axqua.rating import ks_from_friction
 
-    default = ks_from_friction(cfg.friction.default_law, cfg.friction.default_coefficient) or 0.05
-    geometry = Path(cfg.model_path(cfg.geometry_slf))
-    if not geometry.is_file():
-        return np.full(len(flow.x), default)
-    built = read_slf(geometry, frame=0)
-    values = {str(name).strip().upper(): v for name, v in built["values"].items()}.get("BOTTOM FRICTION")
-    if values is None:
-        return np.full(len(flow.x), default)
-    values = np.asarray(values, dtype=float)
-    law = int(getattr(cfg.friction, "roughness_law", 5) or 5)
-    if law != 5:
-        values = np.array([ks_from_friction(law, v) if v > 0 else default for v in np.unique(values)])[np.unique(values, return_inverse=True)[1]]
+    zones, geometry = friction_zones(cfg), Path(cfg.model_path(cfg.geometry_slf))
+    default = (cfg.friction.default_law, cfg.friction.default_coefficient)
+    built = read_slf(geometry, frame=0) if geometry.is_file() else None
+    stored = {str(name).strip().upper(): v for name, v in built["values"].items()}.get("FRIC_ID") if built else None
+    if stored is None or not zones:
+        ks = ks_from_friction(*default)
+        return None if ks is None else np.full(len(flow.x), ks)
+    ids, place = np.unique(np.rint(np.asarray(stored, dtype=float)).astype(int), return_inverse=True)
+    each = [ks_from_friction(*zones.get(int(number), default)) for number in ids]
+    if None in each:
+        return None
+    values = np.array(each, dtype=float)[place]
     if len(values) == len(flow.x):
         return values
     from scipy.spatial import cKDTree
@@ -239,7 +257,7 @@ def _map(path: Path, flow: FlowField, variables: list[tuple[str, str, np.ndarray
     """A mesh layer for QGIS with the bed and *variables*."""
     from axqua.core.selafin import write_geometry
 
-    return write_geometry(path, flow.x, flow.y, flow.triangles, np.zeros(len(flow.x), dtype=np.int32), flow.bed, extra=[(name[:16], unit, np.nan_to_num(values)) for name, unit, values in variables], title="axqua ecohydraulics")
+    return write_geometry(path, flow.x, flow.y, flow.triangles + 1, np.zeros(len(flow.x), dtype=np.int32), flow.bed, extra=[(name[:16], unit, np.nan_to_num(values)) for name, unit, values in variables], title="axqua ecohydraulics")
 
 
 def _remove(path: Path) -> Path:
@@ -418,6 +436,8 @@ def evaluate_stranding(cfg, *, result: str = "") -> dict:
             if result:
                 raise
             notes.append(f"The falling rate was not evaluated: {exc.message}. {exc.remedy or ''}".strip())
+    if fall is not None and not result and (missing := _uncalibrated(cfg)):
+        notes.append(missing)
     if fall is not None:
         files.append(_map(out / "falling-water.slf", flow, [("FALLING RATE", "CM/MIN", fall.rates), ("WAY TO WATER", "M", fall.ways)]))
         data["fall"] = {"result": unsteady.name, "wetted_area": fall.wetted, "dry_area": fall.dry, "dry_share": fall.dry_share, "dry_grade": fall.dry_grade, "rate": fall.rate, "rate_grades": fall.rate_grades, "rate_depth": eco.rate_depth, "way": fall.way, "longest_way": fall.longest_way}
@@ -440,6 +460,16 @@ def evaluate_stranding(cfg, *, result: str = "") -> dict:
     data |= {"notes": notes, "files": [str(f) for f in files]}
     _summary(out / "stranding.json", data)
     return data
+
+
+def _uncalibrated(cfg) -> str:
+    """A note where the last unsteady run had other calibrated values than the case has now; empty where they are the same."""
+    from axqua.solvers.telemac import discharge_series, unsteady
+
+    wanted, had = discharge_series._parameters(cfg), unsteady.calibrated_values(cfg)
+    if had is None or (wanted.keys() == had.keys() and all(abs(had[name] - value) <= 1e-6 * max(abs(value), 1e-9) for name, value in wanted.items())):
+        return ""
+    return ("The event was simulated " + ("with other calibrated values than the case has now" if had else "without the calibrated values") + ", so the area that falls dry and the falling rate do not belong to the calibrated model. Simulate the event again: button Simulate the event in the window Ecohydraulics, or the option calibrated_values=true.")
 
 
 def _level_held(cfg) -> float | None:
@@ -498,7 +528,8 @@ def evaluate_passage(cfg, *, result: str = "") -> dict:
     for q, flow in flows.items():
         start, target, where = ends(cfg, flow)
         ks = roughness(cfg, flow)
-        for mode in MODES:
+        modes = MODES if ks is not None else MODES[:1]
+        for mode in modes:
             field = flow if mode == MODES[0] else routes.near_bed(flow, ks, 0.5 * height * swimmer.length)
             route = routes.find_route(field, start, target, swimmer, depth)
             found[(q, mode)] = route
@@ -526,8 +557,10 @@ def evaluate_passage(cfg, *, result: str = "") -> dict:
     files.append(figures.passage_figure(flows, found, out / f"{name}.png"))
     notes = [*([] if result else left_out(cfg)), f"The routes lead {where}.",
              f"{eco.fish_share} % of the fish of {100 * swimmer.length:.0f} cm hold at least {swimmer.fastest:.1f} m/s for 3 seconds and {swimmer.speed(fish.LONGEST):.2f} m/s for 30 minutes (Katopodis and Gervais 2016). They recover where the water is slower than {swimmer.resting:.2f} m/s, an assumption of aXqua."]
+    if len(modes) < len(MODES):
+        notes.append("The fish that swims near the bed was not evaluated, because the friction law of the model has no roughness height ks. Laws with one are Nikuradse, Strickler and Manning.")
     data = {"fish": eco.fish, "length": swimmer.length, "share": swimmer.share, "min_depth": depth, "region": eco.fish_region, "rows": rows, "notes": notes, "files": [str(f) for f in files],
-            "passable": {mode: [q for q in flows if found[(q, mode)].passable] for mode in MODES}}
+            "passable": {mode: [q for q in flows if found[(q, mode)].passable] for mode in modes}}
     _summary(out / f"{name}.json", data)
     return data
 

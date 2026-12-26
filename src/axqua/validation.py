@@ -53,7 +53,8 @@ log = logging.getLogger("axqua")
 __all__ = ["CalibratedSet", "ValidationReport", "ValidationSetup", "boundaries_of",
            "build", "calibrated_from", "calibrated_parameters", "compare", "evaluate",
            "held_zones", "inside_model", "iteration_entry", "last_iteration", "marginal_peak",
-           "peak_bins", "situation_named", "slug", "statistics"]
+           "peak_bins", "situation_named", "slug", "statistics",
+           "with_parameters"]
 
 RESULTS = "auto-saved-results-HydroBayesCal"
 FOLDER = "validation"
@@ -528,6 +529,87 @@ def with_boundaries_of(cfg, situation, text: str, folder: Path,
     return text, float(total), notes, flow, elev
 
 
+def with_parameters(cfg, text: str, parameters: dict[str, float], suffix: str) -> tuple[str, Path | None, list[str]]:
+    """*text* of a steering file with the calibrated *parameters*, which are written into copies of the files that HydroBayesCal changed; *suffix* names the copies. Returns the text, the friction table and notes for the report."""
+    from axqua import bayescal
+    from axqua.core.errors import ConfigError
+    from axqua.solvers.telemac import outflow_offset as offset
+
+    model, notes = Path(cfg.model_dir), []
+    zones = {name: value for name, value in parameters.items()
+             if name.lower().startswith("zone")}
+    constants = {name[2:].strip(): value for name, value in parameters.items()
+                 if name.lower().startswith("f.")}
+    unsupported = [name for name in parameters if name.lower().startswith("gaia")]
+    if unsupported:
+        raise ConfigError(
+            "a run with the calibrated values cannot yet set those of the sediment "
+            "transport: " + ", ".join(unsupported), subject="calibration.parameters")
+    keywords = {name: value for name, value in parameters.items()
+                if name not in zones and not name.lower().startswith("f.")}
+
+    friction_path = None
+    if zones:
+        table = _keyword(text, "FRICTION DATA FILE")
+        if not table or not (model / table).is_file():
+            raise ConfigError("the steering file names no friction table, but the "
+                              "calibration ended with values for friction zones",
+                              subject="friction")
+        new_table, done = _friction_rows((model / table).read_text(encoding="utf-8"),
+                                         zones)
+        missing = sorted(set(name[4:].strip() for name in zones) - set(done))
+        if missing:
+            raise ConfigError("the friction table has no zone " + ", ".join(missing),
+                              subject="friction")
+        friction_path = model / f"{Path(table).stem}-{suffix}.tbl"
+        friction_path.write_text(new_table, encoding="utf-8")
+        text = bayescal._patch_cas(text, "FRICTION DATA FILE", friction_path.name)
+    level = [name for name in offset.VARIABLES if name in constants]
+    if level:
+        # the calibrated outflow level: the routine that sets it, in the folder the
+        # calibration compiled it from (a case without user Fortran gets the folder),
+        # and a run long enough for the level to rise and the reach to settle. The
+        # routine of the slope solves the rating at the discharge of the situation.
+        which = "slope" if level[0] == offset.SLOPE_VARIABLE else "offset"
+        offset.check_folder(cfg, which=which)
+        text = offset.with_fortran_folder(cfg, text, which)
+        folder = _keyword(text, "FORTRAN FILE")
+        routine = model / folder / offset.FILE
+        if not routine.is_file() or not re.search(
+                rf"^\s*{level[0]}\s*=", routine.read_text(encoding="utf-8"), flags=re.M):
+            offset.write_for(cfg, model / folder, which)
+        text, short = offset.with_duration(text)
+        if short is not None:
+            notes.append(f"DURATION {short:g} s ended before the outflow level had risen "
+                         f"over {offset.RAMP:g} s and the reach had settled; the run "
+                         f"lasts {offset.MIN_DURATION:g} s")
+    if constants:
+        folder = _keyword(text, "FORTRAN FILE")
+        if not folder or not (model / folder).is_dir():
+            raise ConfigError("the steering file names no Fortran folder, but the "
+                              "calibration ended with values for constants in it",
+                              subject="calibration.parameters")
+        copied = model / f"{folder}-{suffix}"
+        shutil.rmtree(copied, ignore_errors=True)
+        shutil.copytree(model / folder, copied)
+        for name, value in constants.items():
+            hit = False
+            for source in sorted(copied.glob("*.[fF]*")):
+                code = source.read_text(encoding="utf-8", errors="replace")
+                new, count = re.subn(rf"^(\s*){re.escape(name)}\s*=.*$",
+                                     rf"\g<1>{name} = {value:.8g}", code, flags=re.M)
+                if count:
+                    source.write_text(new, encoding="utf-8")
+                    hit = True
+            if not hit:
+                raise ConfigError(f"no line '{name} = ...' in {folder}",
+                                  subject="calibration.parameters")
+        text = bayescal._patch_cas(text, "FORTRAN FILE", f"'{copied.name}'")
+    for name, value in keywords.items():
+        text = bayescal._set_cas(text, name, f"{value:.8g}")
+    return text, friction_path, notes
+
+
 def build(cfg, situation, parameters: dict[str, float], *, stem: str = "validation",
           role: str = "validation") -> ValidationSetup:
     """Write the steering file of the validation run into the model folder.
@@ -562,79 +644,8 @@ def build(cfg, situation, parameters: dict[str, float], *, stem: str = "validati
         text = bayescal._patch_cas(text, "GAIA STEERING FILE", own.name)
 
     # ---- the calibrated values -----------------------------------------------------
-    from axqua.solvers.telemac import outflow_offset as offset
-
-    zones = {name: value for name, value in parameters.items()
-             if name.lower().startswith("zone")}
-    constants = {name[2:].strip(): value for name, value in parameters.items()
-                 if name.lower().startswith("f.")}
-    unsupported = [name for name in parameters if name.lower().startswith("gaia")]
-    if unsupported:
-        raise ConfigError(
-            "the validation run cannot yet set the calibrated sediment transport "
-            "parameters: " + ", ".join(unsupported), subject="calibration.parameters")
-    keywords = {name: value for name, value in parameters.items()
-                if name not in zones and not name.lower().startswith("f.")}
-
-    friction_path = None
-    if zones:
-        table = _keyword(text, "FRICTION DATA FILE")
-        if not table or not (model / table).is_file():
-            raise ConfigError("the steering file names no friction table, but the "
-                              "calibration ended with values for friction zones",
-                              subject="friction")
-        new_table, done = _friction_rows((model / table).read_text(encoding="utf-8"),
-                                         zones)
-        missing = sorted(set(name[4:].strip() for name in zones) - set(done))
-        if missing:
-            raise ConfigError("the friction table has no zone " + ", ".join(missing),
-                              subject="friction")
-        friction_path = model / f"{Path(table).stem}-{stem}-{tag}.tbl"
-        friction_path.write_text(new_table, encoding="utf-8")
-        text = bayescal._patch_cas(text, "FRICTION DATA FILE", friction_path.name)
-    level = [name for name in offset.VARIABLES if name in constants]
-    if level:
-        # the calibrated outflow level: the routine that sets it, in the folder the
-        # calibration compiled it from (a case without user Fortran gets the folder),
-        # and a run long enough for the level to rise and the reach to settle. The
-        # routine of the slope solves the rating at the discharge of the situation.
-        which = "slope" if level[0] == offset.SLOPE_VARIABLE else "offset"
-        offset.check_folder(cfg, which=which)
-        text = offset.with_fortran_folder(cfg, text, which)
-        folder = _keyword(text, "FORTRAN FILE")
-        routine = model / folder / offset.FILE
-        if not routine.is_file() or not re.search(
-                rf"^\s*{level[0]}\s*=", routine.read_text(encoding="utf-8"), flags=re.M):
-            offset.write_for(cfg, model / folder, which)
-        text, short = offset.with_duration(text)
-        if short is not None:
-            notes.append(f"DURATION {short:g} s ended before the outflow level had risen "
-                         f"over {offset.RAMP:g} s and the reach had settled; the run "
-                         f"lasts {offset.MIN_DURATION:g} s")
-    if constants:
-        folder = _keyword(text, "FORTRAN FILE")
-        if not folder or not (model / folder).is_dir():
-            raise ConfigError("the steering file names no Fortran folder, but the "
-                              "calibration ended with values for constants in it",
-                              subject="calibration.parameters")
-        copied = model / f"{folder}-{stem}-{tag}"
-        shutil.rmtree(copied, ignore_errors=True)
-        shutil.copytree(model / folder, copied)
-        for name, value in constants.items():
-            hit = False
-            for source in sorted(copied.glob("*.[fF]*")):
-                code = source.read_text(encoding="utf-8", errors="replace")
-                new, count = re.subn(rf"^(\s*){re.escape(name)}\s*=.*$",
-                                     rf"\g<1>{name} = {value:.8g}", code, flags=re.M)
-                if count:
-                    source.write_text(new, encoding="utf-8")
-                    hit = True
-            if not hit:
-                raise ConfigError(f"no line '{name} = ...' in {folder}",
-                                  subject="calibration.parameters")
-        text = bayescal._patch_cas(text, "FORTRAN FILE", f"'{copied.name}'")
-    for name, value in keywords.items():
-        text = bayescal._set_cas(text, name, f"{value:.8g}")
+    text, friction_path, more = with_parameters(cfg, text, parameters, f"{stem}-{tag}")
+    notes += more
 
     cas = model / f"{stem}-{tag}.cas"
     cas.write_text(text, encoding="utf-8")
