@@ -429,6 +429,8 @@ class TelemacBackend(BaseBackend):
         _refuse_in_hydrology_mode(cfg, capability)
         if capability is Capability.MESH_CONVERGENCE:
             return self._mesh_convergence(cfg, ctx=ctx, **kwargs)
+        if capability is Capability.STEADY2D:
+            return self._discharge_series(cfg, ctx=ctx, **kwargs)
         if capability is Capability.VERTICAL_CONVERGENCE:
             return self._vertical_convergence(cfg, ctx=ctx, **kwargs)
         if capability is Capability.CALIBRATION:
@@ -471,6 +473,20 @@ class TelemacBackend(BaseBackend):
                          converged=bool(getattr(report, "converged", False)))
         _write_study_report(report, base, "mesh-convergence", ctx, readme=True)
         return report
+
+    def _discharge_series(self, cfg, *, ctx: Any = None, discharges=None, ncsize: int | None = None):
+        """Steady runs at the discharges of the ecohydraulics (:mod:`axqua.solvers.telemac.discharge_series`), in the model folder under names of their own."""
+        from axqua.solvers.telemac import discharge_series
+
+        def launch(cas: str, duration: float | None) -> None:
+            self._launch(cfg, ctx=ctx, cas_file=cas, ncsize=ncsize, solver=None, name=Path(cas).stem, duration=duration)
+
+        runs = discharge_series.run_series(cfg, launch, discharges=discharges or None, progress=ctx.progress if ctx is not None else None)
+        if ctx is not None:
+            for run in runs:
+                ctx.record(f"Flow at {run.discharge:g} m3/s", cfg.model_path(run.result), kind="mesh", style=STYLE_DEPTH, variable="WATER DEPTH")
+            ctx.record("Series of discharges", discharge_series.record_path(cfg), kind="file")
+        return runs
 
     def _catchment_convergence(self, cfg, *, ctx: Any = None, **options):
         """The mesh study of a case in the hydrology mode: the hydrology run on every mesh, compared on the runoff through the outflow lines and the highest depth on the runoff paths (:mod:`axqua.hydrology.convergence`)."""

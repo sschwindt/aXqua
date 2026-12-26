@@ -122,7 +122,7 @@ OPENFOAM_GPU_JOB_KINDS = frozenset({"openfoam-run", "openfoam-sediment",
 #: HydroBayesCal starts its runs with the environment script aXqua hands it
 #: (:attr:`axqua.config.TelemacEnv.active_pysource`). Not the 3D kinds and not the build:
 #: they have nothing to compute there.
-TELEMAC_GPU_JOB_KINDS = frozenset({"steady", "unsteady", "hydrology", "mesh-convergence",
+TELEMAC_GPU_JOB_KINDS = frozenset({"steady", "unsteady", "hydrology", "mesh-convergence", "discharge-series",
                                    "calibration", "calibration-multiflow", "validation"})
 
 #: Every job kind that may compute on the GPU.

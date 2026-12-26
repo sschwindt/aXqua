@@ -692,6 +692,12 @@ def _run_cleanup(argv: list[str]) -> int:
     return cleanupcli.run_cleanup(argv)
 
 
+def _run_eco(argv: list[str]) -> int:
+    """``axqua eco`` - habitat, stranding and swimming routes of fish (:mod:`axqua.ecocli`)."""
+    from axqua import ecocli
+    return ecocli.run_eco(argv)
+
+
 def _run_part(argv: list[str]) -> int:
     """``axqua part`` - an OpenFOAM model of a part of the reach (:mod:`axqua.partcli`)."""
     from axqua import partcli
@@ -830,6 +836,7 @@ _DISPATCH = {
     "cleanup": lambda argv: _run_cleanup(argv),
     "structures": lambda argv: _run_structures(argv),
     "part": lambda argv: _run_part(argv),
+    "eco": lambda argv: _run_eco(argv),
     "blender": lambda argv: _run_blender(argv),
 }
 

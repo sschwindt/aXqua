@@ -1,0 +1,127 @@
+"""``axqua eco``: habitat, stranding and swimming routes of fish on the results of a case, and restoration measures.
+
+``axqua eco info [<case-file>]``       the life stages, fish and fish regions aXqua knows, and the simulated discharges of the case
+``axqua eco habitat <case-file>``      the habitat over the discharge, two flow regimes compared, the habitat of a season
+``axqua eco stranding <case-file>``    pools that are cut off when the discharge falls, and the falling rate on the bars
+``axqua eco passage <case-file>``      whether the fish find a way upstream at each discharge
+``axqua eco event <case-file>``        write the hydrograph of a hydropeaking event for the unsteady simulation
+``axqua eco variant <case-file>``      the river with restoration measures as a case of its own
+``axqua eco compare <case-file>``      such a variant against the river before
+
+The simulations are jobs: ``axqua submit <case-file> --kind discharge-series`` and ``--kind unsteady``.
+"""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+from axqua.jobcli import _common, _setup_logging, emit, fail, parse_args
+
+ACTIONS = ("info", "habitat", "stranding", "passage", "event", "variant", "compare")
+#: Where the hydrograph of an event is written, beside the case file.
+EVENT = "user-sources/hydropeaking-event.csv"
+
+
+def _parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        prog="axqua eco",
+        description="Evaluate the habitat, the stranding risk and the swimming routes of fish on the results of a case.",
+        epilog="Simulate the discharges first: axqua submit <case> --kind discharge-series. The files are written to postprocessing/ecohydraulics.")
+    p.add_argument("action", choices=ACTIONS, help="info: what aXqua knows and what was simulated; habitat: suitable area over the discharge; stranding: pools and bars that fall dry; passage: the way upstream; event: hydrograph of a hydropeaking event; variant: write the case of the river with restoration measures; compare: a variant against the river before")
+    p.add_argument("case", type=Path, nargs="?", help="the case file")
+    p.add_argument("--result", default="", help="passage: evaluate this 2D result alone, for example depth-averaged.slf of an OpenFOAM model; stranding: the unsteady result (default: that of the case)")
+    p.add_argument("--base", type=float, help="event: low discharge [m3/s]")
+    p.add_argument("--peak", type=float, help="event: high discharge [m3/s]")
+    p.add_argument("--rise", type=float, default=15.0, help="event: duration of the rise in minutes (default: 15)")
+    p.add_argument("--hold", type=float, default=120.0, help="event: duration of the peak in minutes (default: 120)")
+    p.add_argument("--fall", type=float, default=15.0, help="event: duration of the fall in minutes (default: 15)")
+    p.add_argument("--after", type=float, default=120.0, help="event: minutes at the low discharge after the fall (default: 120)")
+    p.add_argument("--name", default="", help="variant: its name, for example side-channel")
+    p.add_argument("--measures", type=Path, default=None, help="variant: a polygon layer with a column Change (m) or Level (m), and if wanted Slope 1:n, Grain size (mm) and Name")
+    p.add_argument("-o", "--out", type=Path, default=None, help=f"event: the file (default: {EVENT} beside the case file)")
+    return _common(p)
+
+
+def _info(cfg) -> tuple[dict, list[str]]:
+    from axqua.ecohydraulics import fish
+
+    table = cfg.ecohydraulics.fish_table if cfg is not None else None
+    stages = [stage.as_dict() for stage in fish.available(table).values()]
+    data = {"stages": stages, "swimmers": list(fish.SWIMMERS), "regions": {name: {"min_depth": depth, "velocities": list(v)} for name, (depth, v) in fish.REGIONS.items()}, "runs": [], "case_discharge": None}
+    lines = ["life stages with habitat values:"] + [f"  {s['key']:<38} {s['kind']:<6} {s['source']}" for s in stages] + ["fish for the swimming routes: " + ", ".join(fish.SWIMMERS)]
+    if cfg is not None:
+        from axqua import bayescal
+        from axqua.solvers.telemac import discharge_series
+
+        runs = discharge_series.finished(cfg)
+        data |= {"case_discharge": bayescal.case_discharge(cfg), "runs": [run.__dict__ for run in runs],
+                 "open": [q for q in cfg.ecohydraulics.discharges if q not in {run.discharge for run in runs}],
+                 "unsteady_result": Path(cfg.model_path(cfg.results_unsteady_slf)).is_file()}
+        lines += [f"simulated discharges: {', '.join(f'{run.discharge:g}' for run in runs) or 'none'} m3/s"]
+        if data["open"]:
+            lines += [f"not simulated yet: {', '.join(f'{q:g}' for q in data['open'])} m3/s (axqua submit <case> --kind discharge-series)"]
+    return data, lines
+
+
+def _event(case: Path, cfg, args) -> tuple[dict, list[str]]:
+    from axqua.core.errors import ConfigError
+    from axqua.ecohydraulics import stranding
+
+    if args.base is None or args.peak is None:
+        raise ConfigError("the event needs its low and its high discharge", subject="event", remedy="Add --base and --peak in m3/s.")
+    times, flow = stranding.event(args.base, args.peak, rise=60 * args.rise, hold=60 * args.hold, fall=60 * args.fall, after=60 * args.after)
+    out = args.out or case.resolve().parent / EVENT
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("time_s,discharge\n" + "".join(f"{t:g},{q:g}\n" for t, q in zip(times, flow)), encoding="utf-8")
+    return ({"file": str(out), "duration": float(times[-1]), "fall_rate": (args.peak - args.base) / args.fall},
+            [f"{out}: {args.base:g} to {args.peak:g} m3/s, {times[-1] / 3600:.1f} h", "Enter it as the inflow series of the case (boundaries.inflow), then run: axqua submit <case> --kind unsteady"])
+
+
+def _lines(action: str, data: dict) -> list[str]:
+    if action == "habitat":
+        lines = [f"{s['stage']}: {max(s['suitable']):.0f} m2 suitable at best, most weighted usable area at {s['best_discharge']:g} m3/s" for s in data["stages"]]
+        lines += [f"{c['stage']}: {c['reference']:.0f} m2 under the natural regime, {c['present']:.0f} m2 under the present one: {abs(c['loss']):.0f} % {'less' if c['loss'] > 0 else 'more'}" + (f" ({c['grade']})" if c["grade"] else "") for c in data["regimes"]]
+        lines += [f"{s['stage']}: {s['mean']:.0f} m2 on average over {s['days']} days of the season" for s in data["seasons"]]
+    elif action == "stranding":
+        lines = [f"{r['discharge [m3/s]']:g} m3/s: {r['pools']} pool(s), {r['area cut off [m2]']:.0f} m2 cut off" for r in (data["pools"] or {}).get("rows", [])]
+        if data["fall"]:
+            fall = data["fall"]
+            lines += [f"{fall['dry_share']:.0f} % of the wetted area falls dry ({fall['dry_grade']}), at {fall['rate']:.2f} cm/min (" + ", ".join(f"{k}: {v}" for k, v in fall["rate_grades"].items()) + ")"]
+    elif action == "compare":
+        lines = [f"{r['life stage']}, {r['discharge [m3/s]']:g} m3/s: {r['suitable before [m2]']:.0f} m2 before, {r['suitable after [m2]']:.0f} m2 after ({r['change [m2]']:+.0f} m2)" for r in data["rows"]]
+        if data["pools"]:
+            lines += [f"largest area of pools that are cut off: {data['pools']['before']['largest']:.0f} m2 before, {data['pools']['after']['largest']:.0f} m2 after"]
+    else:
+        lines = [("" if r["discharge [m3/s]"] != r["discharge [m3/s]"] else f"{r['discharge [m3/s]']:g} m3/s, ") + f"{r['fish swims in the']}: " + (f"passable, {r['strength needed [%]']:.0f} % of the strength" if r["passable"] == "yes" else f"not passable: {r['reason']}") for r in data["rows"]]
+    return lines + data["notes"] + [f"written: {path}" for path in data["files"]]
+
+
+def run_eco(argv: list[str]) -> int:
+    args = parse_args(_parser(), argv, "eco")
+    _setup_logging(args)
+    try:
+        from axqua.config import load_config
+        from axqua.core.errors import ConfigError
+
+        cfg = load_config(args.case) if args.case is not None else None
+        if args.action == "info":
+            data, lines = _info(cfg)
+            return emit("eco", data, as_json=args.as_json, lines=lines)
+        if cfg is None:
+            raise ConfigError(f"axqua eco {args.action} needs a case file", subject="case")
+        if args.action == "event":
+            data, lines = _event(args.case, cfg, args)
+            return emit("eco", data, as_json=args.as_json, lines=lines)
+        from axqua.ecohydraulics import evaluation, measures
+
+        if args.action == "variant":
+            if args.measures is None:
+                raise ConfigError("the variant needs the layer with its measures", subject="measures", remedy="Add --measures <layer.gpkg>.")
+            data = measures.new_variant(args.case, args.name, args.measures)
+            lines = [f"{data['case']}: {len(data['measures'])} measure(s), {data['fill']:.0f} m3 of fill, {data['excavation']:.0f} m3 of excavation", *data["values"], "Build and simulate it like the original, then run: axqua eco compare " + Path(data["case"]).name]
+            return emit("eco", data, as_json=args.as_json, lines=lines)
+        data = {"compare": lambda: measures.compare(cfg), "habitat": lambda: evaluation.evaluate_habitat(cfg), "stranding": lambda: evaluation.evaluate_stranding(cfg, result=args.result), "passage": lambda: evaluation.evaluate_passage(cfg, result=args.result)}[args.action]()
+        return emit("eco", data, as_json=args.as_json, lines=_lines(args.action, data))
+    except Exception as exc:  # noqa: BLE001 - every failure becomes a typed record
+        return fail("eco", exc, as_json=args.as_json, verbose=args.verbose)

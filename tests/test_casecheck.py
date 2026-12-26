@@ -176,14 +176,15 @@ def test_the_sections_follow_the_documentation_and_miss_no_block():
 
 def test_the_editor_pages_are_the_ones_the_user_named(tmp_path):
     """The user's corrections of 2026-10-16 to the case editor, and the Hydrology
-    page of the hydrology mode the user ordered on 2026-10-24."""
+    page of the hydrology mode the user ordered on 2026-10-24; Ecohydraulics came with
+    workflow V (2026-12-26)."""
     sections = schema_meta.build()
     pages = schema_meta.pages(sections)
     titles = [page["title"] for page in pages]
     assert titles == ["Project settings", "Geodata", "Liquid boundaries",
                       "Initial conditions", "Mesh configuration", "Wall roughness",
                       "Hydraulic simulation", "Hydrology", "Morphodynamic simulation",
-                      "TELEMAC", "OpenFOAM", "Calibration and validation",
+                      "Ecohydraulics", "TELEMAC", "OpenFOAM", "Calibration and validation",
                       "Post-processing"]
     frames = {page["key"]: [frame["title"] for frame in page["frames"]] for page in pages}
     # the simulations beside the steady one, the structures and the geometry from CAD or

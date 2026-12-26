@@ -27,6 +27,7 @@ digraph uml_case {
     Hydrology [label="&#171;dataclass&#187;\nHydrology"];
     Heat [label="&#171;dataclass&#187;\nHeat"];
     Stratification [label="&#171;dataclass&#187;\nStratification"];
+    Ecohydraulics [label="&#171;dataclass&#187;\nEcohydraulics"];
     DemOfDifference [label="&#171;dataclass&#187;\nDemOfDifference"];
     CalibrationParameter [label="&#171;dataclass&#187;\nCalibrationParameter"];
     ValidationSituation [label="&#171;dataclass&#187;\nValidationSituation"];
@@ -67,6 +68,7 @@ digraph uml_case {
   Config -> FineSediment [arrowtail=diamond, dir=back];
   Config -> Heat [arrowtail=diamond, dir=back];
   Config -> Stratification [arrowtail=diamond, dir=back];
+  Config -> Ecohydraulics [arrowtail=diamond, dir=back];
   Config -> Hydrology [arrowtail=diamond, dir=back];
   Config -> PostProcessing [arrowtail=diamond, dir=back];
 }

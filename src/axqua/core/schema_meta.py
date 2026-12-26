@@ -66,6 +66,7 @@ BLOCKS: tuple[tuple[str, str, str], ...] = (
     ("openfoam", "OpenFOAM", "case-hydraulics"),
     ("structures", "Structures", "case-geodata"),
     ("surfaces", "Surfaces from CAD", "case-surfaces"),
+    ("ecohydraulics", "Ecohydraulics", "case-ecohydraulics"),
     ("ground_truth", "Measurements", "help-calibration"),
     ("calibration", "Calibration and validation", "help-calibration"),
     ("postproc", "Post-processing", "help-postprocessing"),
@@ -165,6 +166,20 @@ LAYERS_INFO = (
     "the settings of the frames Water temperature above, also when the 2D simulation of "
     "the temperature is off, and the discharge and the temperature of the inflow from the page "
     "Liquid boundaries. Run the steady 2D simulation first.")
+HABITAT_INFO = (
+    "Every life stage of a fish prefers certain depths, velocities and grains of the bed. aXqua compares "
+    "them with the result of the model at each discharge and adds up the suitable area. It knows brown "
+    "trout, grayling and nase; for other fish, enter a table with values that fit your river.")
+SERIES_INFO = (
+    "Habitat, stranding and swimming routes change with the discharge. The job Series of discharges "
+    "simulates each of these discharges until it is steady, starting from the steady result of the case. "
+    "Choose them from low flow to the highest discharge of interest.")
+STRANDING_INFO = (
+    "When a power plant reduces its discharge, bars fall dry and pools are cut off. aXqua finds the "
+    "pools in the series of discharges, and the falling rate in the unsteady simulation of an event.")
+ROUTE_INFO = (
+    "aXqua looks for the way upstream that takes the least strength, with the endurance measured in "
+    "swimming tests. The fish recovers where the water is slow.")
 SHADE_INFO = (
     "Trees, valley sides and buildings keep the direct sun from the water, and part of "
     "the sky as well. On the Sarine, the shade reduced the error of a thermal model by "
@@ -220,6 +235,12 @@ PAGES: tuple[tuple[str, str, str, tuple[tuple[str, str, str], ...]], ...] = (
         ("morphodynamics", "Sediment transport with TELEMAC and GAIA", ""),
         ("fine_sediment", "Fine sediment over a fixed bed with OpenFOAM", ""),
         ("dem_of_difference", "DEM of difference", ""))),
+    ("ecohydraulics", "Ecohydraulics", "case-ecohydraulics", (
+        ("ecohydraulics/discharges", "Series of discharges", SERIES_INFO),
+        ("ecohydraulics/habitat", "Habitat", HABITAT_INFO),
+        ("ecohydraulics/stranding", "Stranding", STRANDING_INFO),
+        ("ecohydraulics/swimming routes", "Swimming routes", ROUTE_INFO),
+        ("ecohydraulics/restoration", "Restoration", ""))),
     ("telemac", "TELEMAC", "case-hydraulics", (("telemac", "", ""),)),
     ("openfoam", "OpenFOAM", "case-hydraulics", (
         ("openfoam", "", ""),
@@ -793,6 +814,58 @@ CURATED: dict[str, dict[str, Any]] = {
         "Steady or unsteady", "choice", choices=("steady", "unsteady"),
         help="unsteady runs the hydrograph given on the page Liquid boundaries."),
     "drying.film_infiltration": _c("Remove thin films", "bool"),
+    "ecohydraulics.species": _c(
+        "Life stages", "yaml",
+        help="species/stage, for example brown trout/adult, or a species for all of its stages."),
+    "ecohydraulics.fish_table": _c(
+        "Own habitat values", "table",
+        help="Columns species, stage, quantity (depth, velocity or grain), value (m, m/s, mm) and "
+             "suitability (0 to 1), or the workbook Fish.xlsx of River Architect."),
+    "ecohydraulics.combine": _c(
+        "Combine the suitabilities by", "choice", choices=("geometric mean", "product", "minimum"),
+        help="minimum: the least suitable property decides. product: the strictest of the three."),
+    "ecohydraulics.threshold": _c("Suitable from", "number", "-"),
+    "ecohydraulics.area": _c("Area of the evaluation", "vector", help="Empty: the whole model."),
+    "ecohydraulics.grain_zones": _c(
+        "Grain size of the bed", "vector",
+        help="Polygons with a column Grain size (mm). It decides for spawning grounds."),
+    "ecohydraulics.discharges": _c(
+        "Discharges", "yaml", "m3/s", help="A list, for example [2, 5, 10, 25, 50]."),
+    "ecohydraulics.outflow_levels": _c(
+        "Outflow water levels", "yaml", "m",
+        help="One per discharge, for a case that prescribes its level. Empty: aXqua derives them."),
+    "ecohydraulics.reference_regime": _c(
+        "Natural regime: low and high discharge", "yaml", "m3/s", help="For example [3.5, 25]."),
+    "ecohydraulics.present_regime": _c(
+        "Present or planned regime: low and high discharge", "yaml", "m3/s", help="For example [5, 45]."),
+    "ecohydraulics.flow_record": _c(
+        "Daily discharges", "table", help="Date and discharge, for the habitat over a season."),
+    "ecohydraulics.season_start": _c("Season from", "text", help="Month and day, MM-DD."),
+    "ecohydraulics.season_end": _c("Season to", "text", help="Month and day, MM-DD."),
+    "ecohydraulics.stranding_depth": _c(
+        "Depth the fish needs to leave", "number", "m",
+        help="It decides more than any other value how many pools are found."),
+    "ecohydraulics.rate_depth": _c(
+        "Falling rate below a depth of", "number", "m",
+        help="Swiss guideline: 0.2 m, and less for larvae."),
+    "ecohydraulics.fish": _c(
+        "Fish", "choice",
+        choices=("brown trout", "grayling", "nase", "barbel", "chub", "bream", "huchen", "pike")),
+    "ecohydraulics.fish_length": _c("Body length", "number", "m"),
+    "ecohydraulics.fish_share": _c(
+        "Share of the fish that have to pass", "choice", "%", choices=(50, 75, 95)),
+    "ecohydraulics.passage_depth": _c(
+        "Depth the fish needs to pass", "number", "m",
+        help="Empty: 2.5 times its body height, and at least 0.20 m."),
+    "ecohydraulics.fish_region": _c(
+        "Fish region", "choice",
+        choices=("", "upper trout region", "lower trout region", "grayling region", "barbel region"),
+        help="Compares the route with the limits of depth and velocity of this region."),
+    "ecohydraulics.route_lines": _c(
+        "Start and target of the routes", "vector",
+        help="Two lines with a column Role (start, target). Empty: from the outflow to the inflow."),
+    "ecohydraulics.variant_of": _c(
+        "Variant of", "text", help="The case file of the river before the restoration."),
     "hydrology.rainfall": _c(
         "Rain series", "table",
         help="A table of time and rain (CSV or Excel), or the file the data wizard "

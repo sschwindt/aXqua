@@ -2132,6 +2132,96 @@ class Stratification:
 
 
 @dataclass
+class Ecohydraulics:
+    """Habitat, stranding and swimming routes of fish (:mod:`axqua.ecohydraulics`), evaluated on the results of the model at several discharges."""
+
+    # ---- habitat ----
+    # Life stages to evaluate: species/stage (brown trout/adult), or a species for all of its stages.
+    # aXqua knows brown trout, grayling and nase; others come from fish_table.
+    species: list[str] = field(default_factory=list)
+    # Own habitat values: a CSV table with the columns species, stage, quantity (depth, velocity
+    # or grain), value (m, m/s, mm) and suitability (0 to 1), or a Fish.xlsx of River Architect.
+    fish_table: Path | None = None
+    # How the suitabilities of depth, velocity and grain are combined: geometric mean, product or minimum.
+    combine: str = "geometric mean"
+    # A place counts as suitable from this suitability on.
+    threshold: float = 0.5
+    # Polygons that limit the evaluation, for example to the reach without the zones at the model boundaries.
+    area: Path | None = None
+    # Polygons with the grain size of the bed (column Grain size (mm)); it decides for spawning.
+    grain_zones: Path | None = None
+    # ---- discharges ----
+    # Discharges [m3/s] to simulate (job discharge-series), each until it is steady.
+    discharges: list[float] = field(default_factory=list)
+    # Outflow water levels [m] at these discharges, in the same order, for a case that prescribes its
+    # level. Empty: the level of the case is shifted along the rating curve aXqua derives.
+    outflow_levels: list[float] = field(default_factory=list)
+    # Low and high discharge [m3/s] of the natural flow regime, and of the present or planned one.
+    reference_regime: list[float] = field(default_factory=list)
+    present_regime: list[float] = field(default_factory=list)
+    # Table of date and daily discharge [m3/s], and the season of the life stages (MM-DD).
+    flow_record: Path | None = None
+    season_start: str = ""
+    season_end: str = ""
+    # ---- stranding ----
+    # Depth [m] the fish needs to leave a place. 0.06 m is what River Architect takes for salmon fry (0.2 ft).
+    stranding_depth: float = 0.06
+    # The falling rate is evaluated below this depth [m] (0.2 in the Swiss guideline, less for larvae).
+    rate_depth: float = 0.20
+    # ---- swimming routes ----
+    # The fish that has to pass: brown trout, grayling, nase, barbel, chub, bream, huchen or pike.
+    fish: str = "brown trout"
+    # Its body length [m], and the percentage of the fish of this length that have to pass (50, 75 or 95).
+    fish_length: float = 0.30
+    fish_share: int = 75
+    # Depth [m] it needs to pass. Empty: 2.5 times its body height, at least 0.20 m.
+    passage_depth: float | None = None
+    # Fish region whose limits of depth and velocity are compared: upper trout region,
+    # lower trout region, grayling region or barbel region.
+    fish_region: str = ""
+    # Two lines with a column Role (start, target). Empty: from the outflow to the inflow of the model.
+    route_lines: Path | None = None
+    # ---- restoration ----
+    # The case whose river this one changes (axqua eco variant); the reports compare with it.
+    variant_of: str = ""
+
+    def validate(self) -> None:
+        # the names of fish and limits live in axqua.ecohydraulics.fish, which loads numpy anyway
+        from axqua.ecohydraulics.fish import REGIONS, SWIMMERS
+        from axqua.ecohydraulics.habitat import COMBINATIONS
+
+        for name, value, known in (("combine", self.combine, COMBINATIONS), ("fish", self.fish, tuple(SWIMMERS)), ("fish_region", self.fish_region, ("", *REGIONS))):
+            if value not in known:
+                raise ValueError(f"ecohydraulics.{name} must be one of {', '.join(k for k in known if k)}, got {value!r}")
+        if int(self.fish_share) not in (50, 75, 95):
+            raise ValueError(f"ecohydraulics.fish_share is 50, 75 or 95 (percent of the fish), got {self.fish_share!r}")
+        if not 0.0 < float(self.threshold) <= 1.0:
+            raise ValueError(f"ecohydraulics.threshold is a suitability above 0 and up to 1, got {self.threshold!r}")
+        if not 0.02 <= float(self.fish_length) <= 3.0:
+            raise ValueError(f"ecohydraulics.fish_length is the body length in meters, got {self.fish_length!r}")
+        for name in ("stranding_depth", "rate_depth", "passage_depth"):
+            value = getattr(self, name)
+            if value is not None and not 0.0 < float(value) <= 2.0:
+                raise ValueError(f"ecohydraulics.{name} is a depth in meters, got {value!r}")
+        if any(not float(q) > 0.0 for q in self.discharges):
+            raise ValueError("ecohydraulics.discharges have to be larger than 0 m3/s")
+        if self.outflow_levels and len(self.outflow_levels) != len(self.discharges):
+            raise ValueError(f"ecohydraulics.outflow_levels names {len(self.outflow_levels)} levels for {len(self.discharges)} discharges")
+        for name in ("reference_regime", "present_regime"):
+            values = getattr(self, name)
+            if values and (len(values) != 2 or any(not float(q) > 0.0 for q in values)):
+                raise ValueError(f"ecohydraulics.{name} is a low and a high discharge in m3/s, for example [3.5, 25]")
+        for name in ("season_start", "season_end"):
+            value = str(getattr(self, name) or "")
+            if value and not re.fullmatch(r"(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])", value):
+                raise ValueError(f"ecohydraulics.{name} is a day of the year as MM-DD, for example 03-15, got {value!r}")
+        for name in ("fish_table", "area", "grain_zones", "flow_record", "route_lines"):
+            path = getattr(self, name)
+            if path is not None and not Path(path).is_file():
+                raise FileNotFoundError(f"ecohydraulics.{name} not found: {path}")
+
+
+@dataclass
 class DemOfDifference:
     """DEM-of-Difference (DoD) computation with a minimum level of detection (LoD).
 
@@ -2995,6 +3085,7 @@ class Config:
     heat: Heat = field(default_factory=Heat)
     # layers of different temperature in a lake or a reservoir, in three dimensions (optional; off by default)
     stratification: Stratification = field(default_factory=Stratification)
+    ecohydraulics: Ecohydraulics = field(default_factory=Ecohydraulics)
     # rainfall-runoff over a catchment, the hydrology mode (optional; off by default)
     hydrology: Hydrology = field(default_factory=Hydrology)
     postproc: PostProcessing = field(default_factory=PostProcessing)
@@ -3207,6 +3298,7 @@ class Config:
             ("heat", self._check_heat),
             ("stratification", self.stratification.validate),
             ("stratification", self._check_stratification),
+            ("ecohydraulics", self.ecohydraulics.validate),
             ("machine", self.postproc.environment.validate),
             ("postproc", self.postproc.validate),
             ("initialization", self.initialization.validate),
@@ -3626,6 +3718,10 @@ def load_config(path: str | os.PathLike) -> Config:
     hydrology = _load_hydrology(raw.get("hydrology"), cfg_dir)
     heat = _load_heat(raw.get("heat"), cfg_dir)
     strat = _only_known(Stratification, dict(raw.get("stratification") or {}))
+    eco = _only_known(Ecohydraulics, dict(raw.get("ecohydraulics") or {}))
+    for key in ("fish_table", "area", "grain_zones", "flow_record", "route_lines"):
+        if eco.get(key) is not None:
+            eco[key] = _resolve(cfg_dir, eco[key])
     calib = Calibration.from_dict(raw.get("calibration", {}) or {}, cfg_dir)
 
     # OpenFOAM extension: absent block -> defaults, and nothing consults them
@@ -3705,6 +3801,7 @@ def load_config(path: str | os.PathLike) -> Config:
         hydrology=hydrology,
         heat=heat,
         stratification=Stratification(**strat),
+        ecohydraulics=Ecohydraulics(**eco),
         postproc=postproc,
         openfoam_dir=openfoam_dir,
         imported_from=imported_from,

@@ -146,6 +146,7 @@ class JobKind(str, Enum):
     VERTICAL_CONVERGENCE = "vertical-convergence"
     UNSTEADY_RUN = "unsteady"
     HYDROLOGY_RUN = "hydrology"
+    DISCHARGE_SERIES = "discharge-series"
     OPENFOAM_BUILD = "openfoam-build"
     OPENFOAM_RUN = "openfoam-run"
     OPENFOAM_UNSTEADY_BUILD = "openfoam-unsteady-build"
@@ -177,6 +178,7 @@ def parse_kind(value: str) -> JobKind:
                "steady3d": JobKind.STEADY_RUN_3D, "vertconv": JobKind.VERTICAL_CONVERGENCE,
                "bal": JobKind.CALIBRATION, "balmf": JobKind.CALIBRATION_MULTIFLOW,
                "val": JobKind.VALIDATION,
+               "flows": JobKind.DISCHARGE_SERIES,
                "rainfall-runoff": JobKind.HYDROLOGY_RUN, "hydro": JobKind.HYDROLOGY_RUN,
                "of-build": JobKind.OPENFOAM_BUILD, "of-run": JobKind.OPENFOAM_RUN,
                "fine-sediment-build": JobKind.OPENFOAM_SEDIMENT_BUILD,
@@ -456,6 +458,16 @@ class CalibrationOptions(Options):
 
 
 @dataclass
+class DischargeSeriesOptions(Options):
+    """Steady runs at several discharges (:mod:`axqua.solvers.telemac.discharge_series`), for habitat, stranding and the routes of fish.
+
+    *discharges* [m3/s] are those of the case (``ecohydraulics.discharges``) where the job names none. A discharge with a valid result is not simulated again.
+    """
+
+    discharges: list[float] = field(default_factory=list)
+    ncsize: int | None = None
+
+@dataclass
 class ValidationOptions(Options):
     """The calibrated model, run for a validation situation and compared with it.
 
@@ -706,6 +718,9 @@ KIND_META: dict[JobKind, KindMeta] = {
     JobKind.HYDROLOGY_RUN: KindMeta(
         JobKind.HYDROLOGY_RUN, "hydro", "telemac", "Hydrology (rainfall-runoff) run",
         Capability.HYDROLOGY, "run", HydrologyOptions, SolverRunProgress, "case", True),
+    JobKind.DISCHARGE_SERIES: KindMeta(
+        JobKind.DISCHARGE_SERIES, "flows", "telemac", "Series of discharges (steady runs)",
+        Capability.STEADY2D, "study", DischargeSeriesOptions, LadderProgress, "case", True),
     JobKind.OPENFOAM_BUILD: KindMeta(
         JobKind.OPENFOAM_BUILD, "ofbuild", "openfoam", "Build the OpenFOAM case",
         Capability.FREE_SURFACE_3D, "build", OpenFoamBuildOptions, OpenFoamBuildProgress,
