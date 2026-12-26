@@ -42,7 +42,8 @@ ZONES_TEXT = (
     "parameters are what the calibration varies to reproduce them. Most of them are the "
     "roughness heights ks of the roughness zones. Their ranges are in the roughness "
     "table of the case: a zone with a smallest and a largest ks is calibrated unless its "
-    "column calibration says False. Change them there.")
+    "column calibration says False. Change them there. For a zone without a range in the "
+    "table, a range in the case file counts.")
 
 OUTFLOW_TEXT = (
     "The water level at the outflow comes from the rating curve of the outflow "
@@ -166,7 +167,7 @@ class CalibrationParametersWizard(QDialog):
         page = QWidget()
         layout = QVBoxLayout(page)
         layout.addWidget(_label(ZONES_TEXT))
-        self.zone_table = _table(("Zone", "Roughness height ks"))
+        self.zone_table = _table(("Zone", "Roughness"))
         layout.addWidget(self.zone_table)
         self.zones_advice = _label("")
         self.zones_advice.setStyleSheet(f"color: {AXQUA_PURPLE};")

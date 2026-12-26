@@ -14,10 +14,16 @@ it costs nothing at runtime because QGIS imports the real folder by its real nam
 from __future__ import annotations
 
 import importlib.util
+import os
 import sys
 from pathlib import Path
 
 import pytest
+
+# Numbers in English whatever the computer is set to: under a German number format, QGIS's
+# mesh library reads "0.2" of the text files these tests write as 0 (TELEMAC's own results
+# are binary and are read correctly). Before QGIS starts, or it has no effect.
+os.environ["LC_ALL"] = "C.UTF-8"
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_DIR = PLUGIN_ROOT / "axqua"

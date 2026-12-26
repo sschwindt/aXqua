@@ -93,3 +93,24 @@ def test_the_command_answers_for_the_wizard(sloped, tmp_path, monkeypatch, capsy
     assert calibrationcli.run_calibration([str(path), "--slope", "1e-5", "2e-3",
                                            "--json"]) != 0
     assert "--parameters" in json.loads(capsys.readouterr().out)["error"]["remedy"]
+
+
+def test_the_zones_are_those_a_calibration_would_vary(tmp_path):
+    """The range of a zone may stand in the case file instead of the roughness table, as in the Isar example; the window called such zones fixed (seen on the pictures of the documentation, 2026-12-26)."""
+    from axqua import calibrationcli
+    from axqua.config import load_config
+
+    (tmp_path / "ks.csv").write_text("zone_id,ks,ks_min,ks_max,calibration\n1,0.05,0.02,0.10,True\n2,0.20,0.1,0.4,False\n3,0.30,,,\n4,0.50,,,\n")
+    case = tmp_path / "reach.axq-case"
+    text = ("project: {name: reach, crs_epsg: 25832}\ngeodata: {roughness_table: ks.csv}\nfriction: {roughness_law: 5}\n"
+            "calibration:\n  parameters:\n  - {name: zone1, min: 0.5, max: 0.6}\n  - {name: zone3, min: 0.1, max: 0.9}\n")
+    case.write_text(text)
+    zones = {z["zone"]: z for z in cp.zones(load_config(case))}
+    assert [zones[k]["calibrated"] for k in (1, 2, 3, 4)] == [True, False, True, False]
+    assert (zones[1]["ks_min"], zones[1]["source"]) == (0.02, "table")             # the table outranks the case file
+    assert (zones[3]["ks_min"], zones[3]["ks_max"], zones[3]["source"], zones[3]["unit"]) == (0.1, 0.9, "case", "m")
+    case.write_text(text.replace("roughness_law: 5", "roughness_law: 4"))
+    manning = cp.zones(load_config(case))
+    assert {(z["symbol"], z["unit"]) for z in manning} == {("n", "")}
+    lines = calibrationcli._parameter_lines({"zones": manning, "outflow": {"current": {"kind": None}, "slope": {"available": False, "reason": ""}, "offset": {"available": False, "reason": ""}}, "further": []})
+    assert lines[0] == "zone 1: n calibrated between 0.02 and 0.1" and lines[2].endswith("(range of the case file)")

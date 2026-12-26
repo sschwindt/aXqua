@@ -127,6 +127,6 @@ def test_the_zones_are_read_again_when_the_table_was_changed(qgis_app, tmp_path,
     zones[0].update(calibrated=True, ks_min=0.015, ks_max=0.085)
     os.utime(table, (1, 1))
     wizard.zones_again()
-    assert wizard.zone_table.item(0, 1).text() == "calibrated between 1.5 and 8.5 cm" and not wizard.zones_advice.text()
+    assert wizard.zone_table.item(0, 1).text() == "ks calibrated between 1.5 and 8.5 cm" and not wizard.zones_advice.text()
     assert wizard.high.text() == "2.0e-3"              # what was typed elsewhere stays
     wizard.deleteLater()

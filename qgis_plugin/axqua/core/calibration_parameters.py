@@ -100,13 +100,20 @@ def zones_advice(zones: list[dict]) -> str:
         return ""
     zone = zones[0]
     low, high = (f"{factor * float(zone['ks']):.2g}" for factor in (0.3, 1.7))
-    return ("The roughness table calibrates no zone yet. Add the columns ks_min and ks_max to the table, and enter the smallest and the largest ks in meters for each zone that the "
+    what = "ks in meters" if zone.get("unit", "m") else f"{zone.get('symbol') or 'roughness'} value"
+    return (f"The roughness table calibrates no zone yet. Add the columns ks_min and ks_max to the table, and enter the smallest and the largest {what} for each zone that the "
             f"calibration should vary, for example {low} and {high} for zone {zone['zone']}. A zone without these values stays fixed.")
 
 
 def zone_text(zone: dict) -> str:
     """One roughness zone of the table, as the window lists it."""
+    symbol = zone.get("symbol", "ks")
+    metric = zone.get("unit", "m") == "m"               # a Manning or Strickler value has no length
+
+    def value(key: str) -> str:
+        return f"{(100 if metric else 1) * float(zone[key]):g}"
+
+    unit = " cm" if metric else ""
     if zone.get("calibrated"):
-        return (f"calibrated between {100 * float(zone['ks_min']):g} and "
-                f"{100 * float(zone['ks_max']):g} cm")
-    return f"fixed at {100 * float(zone['ks']):g} cm"
+        return f"{symbol} calibrated between {value('ks_min')} and {value('ks_max')}{unit}" + (" (range of the case file)" if zone.get("source") == "case" else "")
+    return f"{symbol} fixed at {value('ks')}{unit}"

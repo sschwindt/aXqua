@@ -38,6 +38,7 @@ import os
 from pathlib import Path
 
 from qgis.PyQt.QtGui import QBrush, QColor, QIcon
+from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QFormLayout,
                                  QGroupBox, QHBoxLayout, QLabel, QLineEdit,
                                  QListWidget, QListWidgetItem, QMenu, QMessageBox,
@@ -381,6 +382,9 @@ class MeasurementTable(QWidget):
         self.table.setHorizontalHeaderLabels(list(self.COLUMNS))
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setStretchLastSection(True)
+        # a path that is too long for its column keeps its end, the name of the file
+        self.table.setWordWrap(False)
+        self.table.setTextElideMode(enum_value(Qt, "TextElideMode.ElideLeft", "ElideLeft"))
         self.table.setMinimumHeight(140)
         layout.addWidget(self.table)
         row = QHBoxLayout()

@@ -2,7 +2,7 @@
 
 The calibration targets are the measured quantities the model is compared with (water depth, velocity); the calibration parameters are what the calibration varies to match them. Three kinds of parameter, declared in three places:
 
-* **the roughness zones**, declared in the roughness table of the case (``geodata.roughness_table``: a range and the column ``calibration``); listed here, changed in the table;
+* **the roughness zones**, declared in the roughness table of the case (``geodata.roughness_table``: a range and the column ``calibration``) or, for a zone without a range there, as ``zone<N>`` in ``calibration.parameters``; listed here, changed in the table;
 * **the outflow level**, through the energy slope at the outlet (``calibration.outflow_slope``) or an offset of the level (``calibration.outflow_offset``), one of the two (:mod:`axqua.solvers.telemac.outflow_offset`); the answer says which of the two the case can use and why not, and gives the outflow level each would set at the discharge of every calibration situation, so that a range can be chosen by the levels it means;
 * **further parameters** out of :data:`axqua.targets.PARAMETER_CATALOG` that fit the case (the keywords of its TELEMAC module, the conductivity of a gain-lose reach, the GAIA coefficients of a case with sediment transport), written as ``calibration.parameters``.
 
@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import logging
 import math
+import re
 
 log = logging.getLogger("axqua")
 
@@ -30,8 +31,30 @@ TWO_VALUES = frozenset({"NON-DIMENSIONAL DISPERSION COEFFICIENTS"})
 MODULES = {"Telemac2d": "telemac2d", "Telemac3d": "telemac3d"}
 
 
+#: What the values of a roughness table are in each friction law of TELEMAC: symbol and unit.
+ROUGHNESS_VALUES = {2: ("C", ""), 3: ("Kst", ""), 4: ("n", ""), 5: ("ks", "m")}
+
+
+def _zone_ranges(cfg) -> dict[int, tuple[float, float]]:
+    """The ranges with which a calibration would vary the roughness zones, by zone: those of :func:`axqua.calibration.merged_parameters`, so the list of the case file (``calibration.parameters``) counts as well as the roughness table."""
+    from axqua.calibration import merged_parameters, roughness_zone_parameters
+    from axqua.core.errors import ConfigError
+
+    try:
+        found = merged_parameters(cfg)
+    except (ConfigError, OSError, ValueError) as exc:      # another parameter is wrong, which the calibration says itself
+        log.debug("the calibration parameters could not be merged: %s", exc)
+        found = [*cfg.calibration.parameters, *roughness_zone_parameters(cfg)]
+    out = {}
+    for p in found:
+        match = re.fullmatch(r"zone(\d+)", str(p.name).strip(), flags=re.IGNORECASE)
+        if match:
+            out[int(match[1])] = (float(p.min), float(p.max))
+    return out
+
+
 def zones(cfg) -> list[dict]:
-    """The roughness zones of the roughness table: range, nominal ks and whether they are calibrated."""
+    """The roughness zones of the roughness table: range, nominal value, whether a calibration varies them, and whether their range comes from the ``table`` or the ``case`` file."""
     from axqua.core.geodata import read_roughness_zones
 
     table = cfg.geodata.roughness_table
@@ -43,12 +66,17 @@ def zones(cfg) -> list[dict]:
         log.warning("the roughness table could not be read: %s", exc)
         return []
     out = []
+    ranges = _zone_ranges(cfg)
+    law = getattr(getattr(cfg, "friction", None), "roughness_law", None) or 5
+    symbol, unit = ROUGHNESS_VALUES.get(int(law), ("roughness", ""))
     for zid, zone in sorted(rows.items()):
         ranged = (zone.ks_min is not None and zone.ks_max is not None
-                  and zone.ks_max > zone.ks_min)
+                  and zone.ks_max > zone.ks_min and zone.calibrate is not False)
+        low, high = ranges.get(int(zid), (zone.ks_min, zone.ks_max))
         out.append({"zone": int(zid), "name": f"zone{zid}", "ks": float(zone.ks),
-                    "ks_min": zone.ks_min, "ks_max": zone.ks_max,
-                    "calibrated": bool(ranged and zone.calibrate is not False)})
+                    "ks_min": low, "ks_max": high, "calibrated": int(zid) in ranges,
+                    "source": "table" if ranged else ("case" if int(zid) in ranges else ""),
+                    "symbol": symbol, "unit": unit})
     return out
 
 

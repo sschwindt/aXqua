@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import threading
 from pathlib import Path
 
@@ -1730,7 +1731,11 @@ def test_the_water_temperature_is_on_the_page_of_the_hydraulic_simulation(
     Built from the schema the library sends (``axqua schema``), not from one of this file."""
     from qgis.PyQt.QtWidgets import QComboBox, QGroupBox
 
-    from axqua.core import schema_meta
+    # the Python of a system QGIS does not have aXqua; the checkout beside the plugin does
+    source = str(Path(__file__).resolve().parents[2] / "src")
+    if source not in sys.path:
+        monkeypatch.syspath_prepend(source)
+    schema_meta = pytest.importorskip("axqua.core.schema_meta")
     from axqua_plugin.gui import case_editor
 
     sections = schema_meta.build()
@@ -1903,6 +1908,10 @@ def test_the_measurement_table_keeps_the_kind_reads_edited_paths_and_shares_a_di
                                                          "values": "gt/sep.gpkg"}]}]}}
     editor, _client = _paged(tmp_path, monkeypatch, case)
     table = editor.measurements
+    # a path that is too long for its column shows its end, the name of the file
+    from axqua_plugin.compat import enum_value
+    from qgis.PyQt.QtCore import Qt
+    assert table.table.textElideMode() == enum_value(Qt, "TextElideMode.ElideLeft", "ElideLeft")
     # a source without a kind is a FlowTracker source, and is written back without one
     assert table._rows[0]["kind"].currentData() == "flowtracker"
     assert editor.values() == case and not editor.dirty

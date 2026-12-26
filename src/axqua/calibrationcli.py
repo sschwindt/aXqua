@@ -53,8 +53,9 @@ def _parser() -> argparse.ArgumentParser:
 def _parameter_lines(data: dict) -> list[str]:
     lines = []
     for zone in data["zones"]:
-        state = (f"calibrated between {zone['ks_min']:g} and {zone['ks_max']:g} m"
-                 if zone["calibrated"] else f"fixed at {zone['ks']:g} m")
+        name, unit = f"{zone['symbol']} ", f" {zone['unit']}" if zone["unit"] else ""
+        state = (f"{name}calibrated between {zone['ks_min']:g} and {zone['ks_max']:g}{unit}" + (" (range of the case file)" if zone["source"] == "case" else "")
+                 if zone["calibrated"] else f"{name}fixed at {zone['ks']:g}{unit}")
         lines.append(f"zone {zone['zone']}: {state}")
     flow = data["outflow"]
     current = flow["current"]

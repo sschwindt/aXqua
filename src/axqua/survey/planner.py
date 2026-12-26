@@ -296,7 +296,8 @@ def _of_the_processes(cfg, settings: SurveySettings) -> list[str]:
     notes = []
     if cfg.heat.enabled and "temperature" not in settings.kinds:
         notes.append(f"the case computes the water temperature: plan the survey '{KIND_TITLES['temperature']}' as well, because the model needs the temperature of every inflow")
-    if (cfg.morphodynamics.enabled or cfg.fine_sediment.enabled) and "sediment" not in settings.kinds:
+    # a catchment has no riverbed: its soil survey takes the samples
+    if (cfg.morphodynamics.enabled or cfg.fine_sediment.enabled) and "sediment" not in settings.kinds and not getattr(cfg, "hydrology_mode", False):
         notes.append(f"the case computes sediment transport: plan the survey '{KIND_TITLES['sediment']}' as well, because the model needs the grain sizes of the whole riverbed")
     if cfg.fine_sediment.enabled and "sediment" in settings.kinds and settings.sediment.second_survey in ("points", "dem"):
         notes.append("the case computes fine sediment over a riverbed that stays in place: choose the fine sediment as the second survey of the sediment, because the model computes no change of the bed elevation")

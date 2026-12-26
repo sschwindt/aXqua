@@ -65,8 +65,8 @@ def test_the_summary_says_what_save_writes():
     lines = cp.summary("slope", (1e-5, 2e-3), [{"name": "MINE", "min": 1, "max": 2}])
     assert lines[0].startswith("Outflow level: energy slope at the outlet from 1e-05 to 0.002")
     assert "calibration.outflow_slope" in lines[0] and "MINE: 1 to 2" in lines[1]
-    assert cp.zone_text(ANSWER["zones"][0]) == "calibrated between 1 and 30 cm"
-    assert cp.zone_text(ANSWER["zones"][1]) == "fixed at 50 cm"
+    assert cp.zone_text(ANSWER["zones"][0]) == "ks calibrated between 1 and 30 cm"
+    assert cp.zone_text(ANSWER["zones"][1]) == "ks fixed at 50 cm"
 
 
 def test_a_table_of_one_ks_per_zone_says_how_a_zone_is_calibrated():
@@ -75,3 +75,12 @@ def test_a_table_of_one_ks_per_zone_says_how_a_zone_is_calibrated():
     text = cp.zones_advice(fixed)
     assert "ks_min and ks_max" in text and "0.015 and 0.085 for zone 4" in text
     assert cp.zones_advice(ANSWER["zones"]) == "" and cp.zones_advice([]) == ""
+
+
+def test_a_zone_says_where_its_range_comes_from_and_what_its_value_is():
+    """The case file may give the range too, and a table in Manning's n has no centimeters (found on the pictures of the documentation, 2026-12-26)."""
+    assert cp.zone_text({"zone": 4, "ks": 0.05, "ks_min": 0.02, "ks_max": 0.3, "calibrated": True, "source": "case", "symbol": "ks", "unit": "m"}) == \
+        "ks calibrated between 2 and 30 cm (range of the case file)"
+    manning = {"zone": 40, "ks": 0.06, "ks_min": 0.03, "ks_max": 0.12, "calibrated": True, "source": "table", "symbol": "n", "unit": ""}
+    assert cp.zone_text(manning) == "n calibrated between 0.03 and 0.12"
+    assert cp.zone_text({**manning, "calibrated": False}) == "n fixed at 0.06" and "n value" in cp.zones_advice([{**manning, "calibrated": False}])

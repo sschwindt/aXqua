@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import replace
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -206,6 +207,8 @@ def test_the_plan_asks_for_the_survey_a_process_needs(tmp_path):
     cfg.heat.enabled = cfg.fine_sediment.enabled = True
     notes = planner._of_the_processes(cfg, SurveySettings())
     assert len(notes) == 2 and "Water temperature" in notes[0] and "Riverbed sediment" in notes[1]
+    field = SimpleNamespace(**{**vars(cfg), "hydrology_mode": True})            # a field has no riverbed
+    assert [("Riverbed" in text) for text in planner._of_the_processes(field, SurveySettings())] == [False]
     both = SurveySettings.from_dict({"kinds": ["temperature", "sediment"]})
     assert ["stays in place" in text for text in planner._of_the_processes(cfg, both)] == [True]
     both.sediment.second_survey = "fines"
