@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/de/_modules/axqua/solvers/telemac/backend.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=ff993812"></script>
+      <script src="../../../../_static/documentation_options.js?v=b9b4f821"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -100,17 +100,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Halten Sie Jobs, die nach dem Schließen der Verbindung laufen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../installation/remote-ssh.html#install-the-simulation-software">Installieren der Simulationssoftware</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../installation/remote-ssh.html#check-the-installation">Überprüfen Sie die Installation</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../../../../workflows/index.html">Workflow-Vorlagen</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/river.html">I. Flusssimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#steady-hydraulics">Steady Hydraulik</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#water-temperature">Wassertemperatur</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#sediment-transport-and-morphodynamics">Sedimenttransport und Morphodynamik</a></li>
 </ul>
 </li>
 </ul>
@@ -205,8 +194,46 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#baw-stage-discharge-outflow">BAW Ausfluss mit Abflusskurve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#the-rigid-lid">Der starre Deckel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#olsen-s-sediment-solvers">Olsens Sediment Solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#water-temperature-in-three-dimensions">Wassertemperatur in drei Dimensionen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#openfoam-releases">OpenFOAM veröffentlicht</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#interfoam-on-gpus">interFoam auf GPUs</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../workflows/index.html">Workflow-Vorlagen</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/river.html">I. Flusssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#steady-hydraulics">Steady Hydraulik</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#water-temperature">Wassertemperatur</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#sediment-transport-and-morphodynamics">Sedimenttransport und Morphodynamik</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/structures.html">II. Flusssimulationen mit Wasserbauwerken</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#the-flow-of-the-reach-with-telemac">Der Fluss des Flussabschnitts mit TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#the-flow-at-the-structure-with-openfoam">Der Fluss an der Struktur mit OpenFOAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#water-temperature">Wassertemperatur</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#fine-sediment">Feinsediment</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/reservoir.html">III. Reservoir und Seesimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#steady-flow-through-the-lake">Steady Fluss durch den See</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#floods-through-the-reservoir">Überflutungen durch das Reservoir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#layers-of-different-temperature">Layer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#turbid-inflows-and-fine-sediment">Turbid Zuflüsse und Feinsediment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Der Fluss an einer Einfahrt oder einer Einfahrt mit OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/catchment.html">IV. Agro-hydrologische und Einzugssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Ablauf und Sediment des gemessenen Sturms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#a-river-through-the-catchment">Ein Fluss durch das Einzugsgebiet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#several-storms-wind-and-evaporation">Mehrere Stürme, Wind und Verdunstung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#design-storms-and-other-land-use">Designstürme und andere Landnutzung</a></li>
 </ul>
 </li>
 </ul>
@@ -278,6 +305,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Lauf und Bewertung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Kalibrierung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.potential">Einphasige freie Oberfläche</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Wassertemperatur</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Feinsediment über einem Festbett</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend Adapter</a></li>
 </ul>
@@ -435,10 +463,10 @@
 <span class="c1">#: Which ``.cas`` each 3D variant runs, and what its result is called. Kept here rather</span>
 <span class="c1">#: than re-derived, because ``spec.py`` already names the same three files and the two</span>
 <span class="c1">#: must not drift.</span>
-<span class="c1">#: What a case in hydrology mode does not run: a steady state, the unsteady and 3D runs that start from one, the studies that compare steady runs and the calibration that perturbs one. A file left from when the case was a river case (``steady2d.cas``, ``r2d.slf``, ``unsteady2d.cas``) would otherwise run a model that is no longer the case.</span>
+<span class="c1">#: What a case in hydrology mode does not run: a steady state, the unsteady and 3D runs that start from one, and the vertical study that compares 3D runs. A file left from when the case was a river case (``steady2d.cas``, ``r2d.slf``, ``unsteady2d.cas``) would otherwise run a model that is no longer the case. The mesh study and the calibration run the hydrology run instead (:mod:`axqua.hydrology.convergence`, :mod:`axqua.hydrology.calibration`).</span>
 <span class="n">_NOT_IN_HYDROLOGY_MODE</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span>
     <span class="n">Capability</span><span class="o">.</span><span class="n">STEADY2D</span><span class="p">,</span> <span class="n">Capability</span><span class="o">.</span><span class="n">UNSTEADY2D</span><span class="p">,</span> <span class="n">Capability</span><span class="o">.</span><span class="n">UNSTEADY3D</span><span class="p">,</span> <span class="n">Capability</span><span class="o">.</span><span class="n">STEADY3D</span><span class="p">,</span>
-    <span class="n">Capability</span><span class="o">.</span><span class="n">MESH_CONVERGENCE</span><span class="p">,</span> <span class="n">Capability</span><span class="o">.</span><span class="n">VERTICAL_CONVERGENCE</span><span class="p">,</span> <span class="n">Capability</span><span class="o">.</span><span class="n">CALIBRATION</span><span class="p">})</span>
+    <span class="n">Capability</span><span class="o">.</span><span class="n">VERTICAL_CONVERGENCE</span><span class="p">})</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_refuse_in_hydrology_mode</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">capability</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -669,17 +697,33 @@
                       <span class="n">run</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">calibrated_heat</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="o">**</span><span class="n">_ignored</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""The hydrograph run. In 2D the case is written first, from the case file as it is now, so the run continues from the steady result and a changed hydrograph needs no new mesh; the 3D case is the one of the build-3d job. With *run* false the 2D case is written and not started."""</span>
         <span class="k">if</span> <span class="n">mode_3d</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">heat</span><span class="o">.</span><span class="n">enabled</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">ConfigError</span><span class="p">(</span>
-                    <span class="s2">"the water temperature is simulated with TELEMAC-2D only"</span><span class="p">,</span>
-                    <span class="n">subject</span><span class="o">=</span><span class="s2">"heat.enabled"</span><span class="p">,</span> <span class="n">remedy</span><span class="o">=</span><span class="s2">"Run the unsteady case in 2D."</span><span class="p">)</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">run</span><span class="p">:</span>
-                <span class="k">return</span> <span class="kc">None</span>
             <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac.threed</span><span class="w"> </span><span class="kn">import</span> <span class="n">UNSTEADY3D_CAS</span><span class="p">,</span> <span class="n">three_d_case</span>
 
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_launch</span><span class="p">(</span><span class="n">three_d_case</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">prepare</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="n">ctx</span><span class="o">=</span><span class="n">ctx</span><span class="p">,</span>
-                                <span class="n">cas_file</span><span class="o">=</span><span class="n">UNSTEADY3D_CAS</span><span class="p">,</span> <span class="n">ncsize</span><span class="o">=</span><span class="n">ncsize</span><span class="p">,</span>
-                                <span class="n">solver</span><span class="o">=</span><span class="s2">"telemac3d"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"telemac-unsteady"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">stratification</span><span class="o">.</span><span class="n">enabled</span><span class="p">:</span>
+                <span class="c1"># written here as in 2D, so that a changed weather or inflow table needs no other job</span>
+                <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac.unsteady</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_unsteady_3d_case</span>
+
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">build_unsteady_3d_case</span><span class="p">(</span><span class="n">three_d_case</span><span class="p">(</span><span class="n">cfg</span><span class="p">),</span> <span class="n">out_name</span><span class="o">=</span><span class="n">UNSTEADY3D_CAS</span><span class="p">)</span>
+                <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>                <span class="c1"># no hydrograph</span>
+                    <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">ConfigError</span><span class="p">(</span>
+                        <span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">),</span> <span class="n">subject</span><span class="o">=</span><span class="s2">"boundaries.inflow"</span><span class="p">,</span>
+                        <span class="n">remedy</span><span class="o">=</span><span class="s2">"Check the table named in boundaries.inflow."</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+            <span class="k">elif</span> <span class="n">cfg</span><span class="o">.</span><span class="n">heat</span><span class="o">.</span><span class="n">enabled</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">ConfigError</span><span class="p">(</span>
+                    <span class="s2">"the water temperature needs the layers of the 3D simulation"</span><span class="p">,</span>
+                    <span class="n">subject</span><span class="o">=</span><span class="s2">"stratification.enabled"</span><span class="p">,</span>
+                    <span class="n">remedy</span><span class="o">=</span><span class="s2">"Switch stratification.enabled on, or run the unsteady case in 2D."</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">run</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">None</span>
+
+            <span class="n">c3</span> <span class="o">=</span> <span class="n">three_d_case</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">prepare</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+            <span class="n">proc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_launch</span><span class="p">(</span><span class="n">c3</span><span class="p">,</span> <span class="n">ctx</span><span class="o">=</span><span class="n">ctx</span><span class="p">,</span> <span class="n">cas_file</span><span class="o">=</span><span class="n">UNSTEADY3D_CAS</span><span class="p">,</span> <span class="n">ncsize</span><span class="o">=</span><span class="n">ncsize</span><span class="p">,</span>
+                                <span class="n">solver</span><span class="o">=</span><span class="s2">"telemac3d"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"telemac-unsteady"</span><span class="p">,</span>
+                                <span class="n">duration</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_three_d_duration</span><span class="p">(</span><span class="n">c3</span><span class="p">,</span> <span class="n">UNSTEADY3D_CAS</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">stratification</span><span class="o">.</span><span class="n">enabled</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate_layers</span><span class="p">(</span><span class="n">c3</span><span class="p">,</span> <span class="n">UNSTEADY3D_CAS</span><span class="p">,</span> <span class="n">ctx</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">proc</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">axqua</span><span class="w"> </span><span class="kn">import</span> <span class="n">bayescal</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac.unsteady</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_unsteady_case</span>
 
@@ -726,6 +770,26 @@
                 <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="s2">"Water temperature - comparison with the loggers"</span><span class="p">,</span> <span class="n">found</span><span class="p">[</span><span class="s2">"figure"</span><span class="p">],</span>
                            <span class="n">kind</span><span class="o">=</span><span class="s2">"file"</span><span class="p">)</span>
 
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate_layers</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">cas_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Write the temperatures over the depth and at the outlets, and where the inflow brings fine sediment what the turbid water did; a failure is a warning, never a failed run."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac</span><span class="w"> </span><span class="kn">import</span> <span class="n">layers_results</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">found</span> <span class="o">=</span> <span class="n">layers_results</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">cas_name</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - the simulation itself is fine</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"the layers of different temperature were not evaluated: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
+            <span class="k">return</span>
+        <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">found</span><span class="p">[</span><span class="s2">"folder"</span><span class="p">]</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()):</span>
+            <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Temperature layers - </span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span>
+                       <span class="n">kind</span><span class="o">=</span><span class="s2">"table"</span> <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">suffix</span> <span class="o">==</span> <span class="s2">".csv"</span> <span class="k">else</span> <span class="s2">"file"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s2">"turbid"</span> <span class="ow">in</span> <span class="n">found</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">found</span><span class="p">[</span><span class="s2">"turbid"</span><span class="p">][</span><span class="s2">"folder"</span><span class="p">]</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()):</span>
+                <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Turbid water - </span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span>
+                           <span class="n">kind</span><span class="o">=</span><span class="s2">"table"</span> <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">suffix</span> <span class="o">==</span> <span class="s2">".csv"</span> <span class="k">else</span> <span class="s2">"file"</span><span class="p">)</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">_launch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">cas_file</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">ncsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
                 <span class="n">solver</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.env</span><span class="w"> </span><span class="kn">import</span> <span class="n">TelemacRuntime</span>
@@ -760,20 +824,21 @@
         <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">ctx</span><span class="o">.</span><span class="n">check_cancelled</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">proc</span><span class="o">.</span><span class="n">returncode</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.workflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">LIMIT_STOP_REMEDY</span>
-
-            <span class="c1"># set when TELEMAC-2D stopped itself on its limits, which it reports as a</span>
-            <span class="c1"># correct end with exit code 0 (workflow._fail_on_limit_stop)</span>
+            <span class="c1"># The reason, where aXqua knows it: a value that left its limits, which TELEMAC-2D</span>
+            <span class="c1"># reports as a correct end with exit code 0, or an inflow line that ran dry.</span>
             <span class="n">stopped</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">proc</span><span class="p">,</span> <span class="s2">"stop_reason"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+            <span class="c1"># TELEMAC copies its listing beside the steering file only at the end of a run</span>
+            <span class="c1"># that finished, so the one to read is that of the job.</span>
+            <span class="n">listing</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">job_dir</span><span class="o">.</span><span class="n">solver_logs</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.log"</span> <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">cas</span><span class="o">.</span><span class="n">parent</span>
             <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">SolverError</span><span class="p">(</span>
                 <span class="n">stopped</span>
                 <span class="ow">or</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">solver</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">cfg</span><span class="o">.</span><span class="n">telemac</span><span class="o">.</span><span class="n">solver</span><span class="si">}</span><span class="s2"> exited with code </span><span class="si">{</span><span class="n">proc</span><span class="o">.</span><span class="n">returncode</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
                 <span class="n">subject</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">cas</span><span class="p">),</span>
-                <span class="n">remedy</span><span class="o">=</span><span class="p">(</span><span class="n">LIMIT_STOP_REMEDY</span> <span class="k">if</span> <span class="n">stopped</span> <span class="k">else</span>
-                        <span class="sa">f</span><span class="s2">"Read the listing next to </span><span class="si">{</span><span class="n">cas</span><span class="o">.</span><span class="n">parent</span><span class="si">}</span><span class="s2"> for the first error."</span><span class="p">),</span>
+                <span class="n">remedy</span><span class="o">=</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">proc</span><span class="p">,</span> <span class="s2">"stop_remedy"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="k">if</span> <span class="n">stopped</span> <span class="k">else</span>
+                        <span class="sa">f</span><span class="s2">"Read the first error in the listing of the solver (</span><span class="si">{</span><span class="n">listing</span><span class="si">}</span><span class="s2">)."</span><span class="p">),</span>
                 <span class="n">component</span><span class="o">=</span><span class="n">solver</span> <span class="ow">or</span> <span class="n">cfg</span><span class="o">.</span><span class="n">telemac</span><span class="o">.</span><span class="n">solver</span><span class="p">,</span>
                 <span class="n">return_code</span><span class="o">=</span><span class="n">proc</span><span class="o">.</span><span class="n">returncode</span><span class="p">,</span>
-                <span class="n">listing</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">cas</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".sortie"</span><span class="p">)),</span>
+                <span class="n">listing</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">listing</span><span class="p">),</span>
             <span class="p">)</span>
         <span class="k">return</span> <span class="n">proc</span>
 
@@ -830,6 +895,11 @@
         <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.convergence</span><span class="w"> </span><span class="kn">import</span> <span class="n">ratio_levels</span><span class="p">,</span> <span class="n">run_mesh_convergence</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.workflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">prepare_steady_inputs</span>
 
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="s2">"hydrology_mode"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_catchment_convergence</span><span class="p">(</span>
+                <span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="o">=</span><span class="n">ctx</span><span class="p">,</span> <span class="n">refinement_ratio</span><span class="o">=</span><span class="n">refinement_ratio</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="n">tolerance</span><span class="p">,</span>
+                <span class="n">n_coarser</span><span class="o">=</span><span class="n">n_coarser</span><span class="p">,</span> <span class="n">n_finer</span><span class="o">=</span><span class="n">n_finer</span><span class="p">,</span> <span class="n">max_extra_levels</span><span class="o">=</span><span class="n">max_extra_levels</span><span class="p">,</span>
+                <span class="n">auto_extend</span><span class="o">=</span><span class="n">auto_extend</span><span class="p">,</span> <span class="n">ncsize</span><span class="o">=</span><span class="n">ncsize</span><span class="p">)</span>
         <span class="n">q</span> <span class="o">=</span> <span class="n">prepare_steady_inputs</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">discharge</span><span class="p">,</span> <span class="n">prewet_depth</span><span class="o">=</span><span class="n">initial_depth</span><span class="p">)</span>
         <span class="n">levels</span> <span class="o">=</span> <span class="n">ratio_levels</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ratio</span><span class="o">=</span><span class="n">refinement_ratio</span><span class="p">,</span> <span class="n">n_coarser</span><span class="o">=</span><span class="n">n_coarser</span><span class="p">,</span>
                               <span class="n">n_finer</span><span class="o">=</span><span class="n">n_finer</span><span class="p">)</span>
@@ -842,11 +912,32 @@
             <span class="c1"># own record, and every answer is logged (see jobs.interaction).</span>
             <span class="n">ask</span><span class="o">=</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">ask</span> <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">),</span>
             <span class="n">on_level</span><span class="o">=</span><span class="n">_level_progress</span><span class="p">(</span><span class="n">ctx</span><span class="p">),</span>
+            <span class="n">check</span><span class="o">=</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">check_cancelled</span> <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">),</span>
         <span class="p">)</span>
         <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">ctx</span><span class="o">.</span><span class="n">progress</span><span class="p">(</span><span class="n">levels_done</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">levels</span><span class="p">),</span> <span class="n">levels_total</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">levels</span><span class="p">),</span>
                          <span class="n">converged</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">report</span><span class="p">,</span> <span class="s2">"converged"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)))</span>
         <span class="n">_write_study_report</span><span class="p">(</span><span class="n">report</span><span class="p">,</span> <span class="n">base</span><span class="p">,</span> <span class="s2">"mesh-convergence"</span><span class="p">,</span> <span class="n">ctx</span><span class="p">,</span> <span class="n">readme</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">report</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_catchment_convergence</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""The mesh study of a case in the hydrology mode: the hydrology run on every mesh, compared on the runoff through the outflow lines and the highest depth on the runoff paths (:mod:`axqua.hydrology.convergence`)."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.hydrology</span><span class="w"> </span><span class="kn">import</span> <span class="n">convergence</span>
+
+        <span class="n">base</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">postprocessing_dir</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"mesh-convergence"</span>
+        <span class="n">report</span> <span class="o">=</span> <span class="n">convergence</span><span class="o">.</span><span class="n">run_study</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="o">=</span><span class="n">ctx</span><span class="p">,</span> <span class="n">base_dir</span><span class="o">=</span><span class="n">base</span><span class="p">,</span>
+                                       <span class="n">ask</span><span class="o">=</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">ask</span> <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">),</span>
+                                       <span class="n">on_level</span><span class="o">=</span><span class="n">_level_progress</span><span class="p">(</span><span class="n">ctx</span><span class="p">),</span>
+                                       <span class="n">check</span><span class="o">=</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">check_cancelled</span> <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">),</span>
+                                       <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">ctx</span><span class="o">.</span><span class="n">progress</span><span class="p">(</span><span class="n">levels_done</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">levels</span><span class="p">),</span> <span class="n">levels_total</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">levels</span><span class="p">),</span>
+                         <span class="n">converged</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">report</span><span class="p">,</span> <span class="s2">"converged"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)))</span>
+        <span class="n">_write_study_report</span><span class="p">(</span><span class="n">report</span><span class="p">,</span> <span class="n">base</span><span class="p">,</span> <span class="s2">"mesh-convergence"</span><span class="p">,</span> <span class="n">ctx</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">convergence</span><span class="o">.</span><span class="n">write_readme</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">report</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"could not write the README of the study: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">report</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_vertical_convergence</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -880,13 +971,23 @@
                      <span class="n">validate</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">situation</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
                      <span class="n">compare_only</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">ncsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                      <span class="n">heat</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">sensitivity</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-                     <span class="n">design_only</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="o">**</span><span class="n">_ignored</span><span class="p">):</span>
+                     <span class="n">design_only</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">sediment</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="o">**</span><span class="n">_ignored</span><span class="p">):</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">axqua</span><span class="w"> </span><span class="kn">import</span> <span class="n">bayescal</span>
 
         <span class="k">if</span> <span class="n">ncsize</span><span class="p">:</span>
             <span class="c1"># HydroBayesCal runs every simulation on telemac.n_processors; the job's count</span>
             <span class="c1"># (--np, the profile's mpi_processes) never reached it before 1.7.2</span>
             <span class="n">cfg</span><span class="o">.</span><span class="n">telemac</span><span class="o">.</span><span class="n">n_processors</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">ncsize</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="s2">"hydrology_mode"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_runoff_calibration</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="o">=</span><span class="n">ctx</span><span class="p">,</span> <span class="n">sediment</span><span class="o">=</span><span class="n">sediment</span><span class="p">,</span> <span class="n">prepare_only</span><span class="o">=</span><span class="n">prepare_only</span><span class="p">,</span>
+                                            <span class="n">resume</span><span class="o">=</span><span class="n">resume</span><span class="p">,</span> <span class="n">extend</span><span class="o">=</span><span class="n">extend</span><span class="p">,</span>
+                                            <span class="n">other</span><span class="o">=</span><span class="s2">"validation"</span> <span class="k">if</span> <span class="n">validate</span> <span class="k">else</span>
+                                            <span class="s2">"calibration of the water temperature"</span> <span class="k">if</span> <span class="n">heat</span> <span class="k">else</span>
+                                            <span class="s2">"calibration at several discharges"</span> <span class="k">if</span> <span class="n">flows</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">sediment</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">ConfigError</span><span class="p">(</span>
+                <span class="s2">"the calibration of the sediment is available in the hydrology mode only"</span><span class="p">,</span> <span class="n">subject</span><span class="o">=</span><span class="s2">"hydrology.enabled"</span><span class="p">,</span>
+                <span class="n">remedy</span><span class="o">=</span><span class="s2">"In a river, name the keywords of GAIA in calibration.parameters."</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">validate</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_validation</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="o">=</span><span class="n">ctx</span><span class="p">,</span> <span class="n">situation</span><span class="o">=</span><span class="n">situation</span><span class="p">,</span>
                                     <span class="n">compare_only</span><span class="o">=</span><span class="n">compare_only</span><span class="p">,</span> <span class="n">ncsize</span><span class="o">=</span><span class="n">ncsize</span><span class="p">)</span>
@@ -942,6 +1043,33 @@
             <span class="n">_record_calibration_report</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">code</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">_runoff_calibration</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">sediment</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+                            <span class="n">prepare_only</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">resume</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+                            <span class="n">extend</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""The calibration of a case in the hydrology mode on its measured runoff, or with *sediment* on its measured sediment yield (:mod:`axqua.hydrology.calibration`)."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.hydrology</span><span class="w"> </span><span class="kn">import</span> <span class="n">calibration</span>
+
+        <span class="k">if</span> <span class="n">other</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">ConfigError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"the </span><span class="si">{</span><span class="n">other</span><span class="si">}</span><span class="s2"> is not available in the hydrology mode"</span><span class="p">,</span>
+                <span class="n">subject</span><span class="o">=</span><span class="s2">"hydrology.enabled"</span><span class="p">,</span>
+                <span class="n">remedy</span><span class="o">=</span><span class="s2">"A case in the hydrology mode is calibrated on the runoff of its storm "</span>
+                       <span class="s2">"(hydrology.runoff_records), and validated with the case of another storm "</span>
+                       <span class="s2">"(axqua hydrology storm &lt;case&gt; --name &lt;storm&gt;)."</span><span class="p">)</span>
+        <span class="n">folder</span> <span class="o">=</span> <span class="n">calibration</span><span class="o">.</span><span class="n">SEDIMENT_FOLDER</span> <span class="k">if</span> <span class="n">sediment</span> <span class="k">else</span> <span class="s2">""</span>
+        <span class="k">with</span> <span class="n">_stoppable_calibration</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">,</span> <span class="n">report</span><span class="o">=</span><span class="ow">not</span> <span class="n">prepare_only</span><span class="p">,</span> <span class="n">folder</span><span class="o">=</span><span class="n">folder</span><span class="p">),</span> \
+                <span class="n">_calibration_progress</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">,</span> <span class="n">folder</span><span class="o">=</span><span class="n">folder</span><span class="p">):</span>
+            <span class="n">code</span> <span class="o">=</span> <span class="n">calibration</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">sediment</span><span class="o">=</span><span class="n">sediment</span><span class="p">,</span> <span class="n">prepare_only</span><span class="o">=</span><span class="n">prepare_only</span><span class="p">,</span> <span class="n">resume</span><span class="o">=</span><span class="n">resume</span><span class="p">,</span> <span class="n">extend</span><span class="o">=</span><span class="n">extend</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">code</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">SolverError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"the calibration driver exited with code </span><span class="si">{</span><span class="n">code</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                <span class="n">subject</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">calibration_dir</span><span class="p">),</span>
+                <span class="n">remedy</span><span class="o">=</span><span class="s2">"Read the HydroBayesCal output in the calibration directory."</span><span class="p">,</span>
+                <span class="n">component</span><span class="o">=</span><span class="s2">"hydrobayescal"</span><span class="p">,</span> <span class="n">return_code</span><span class="o">=</span><span class="n">code</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">prepare_only</span><span class="p">:</span>
+            <span class="n">_record_calibration_report</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">,</span> <span class="n">folder</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">code</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">_validation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">situation</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
                     <span class="n">compare_only</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">ncsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""The calibrated model at another discharge, against what was measured then.</span>
@@ -958,10 +1086,10 @@
 
         <span class="n">chosen</span> <span class="o">=</span> <span class="n">validation</span><span class="o">.</span><span class="n">situation_named</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">situation</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">)</span>
         <span class="n">setup</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="n">balance</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">unsettled</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">compare_only</span><span class="p">:</span>
             <span class="n">calibrated</span> <span class="o">=</span> <span class="n">validation</span><span class="o">.</span><span class="n">calibrated_parameters</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
-            <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"validation </span><span class="si">%s</span><span class="s2"> with the </span><span class="si">%s</span><span class="s2"> of </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">chosen</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"validation </span><span class="si">%s</span><span class="s2">, calibrated values: </span><span class="si">%s</span><span class="s2"> of </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">chosen</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
                      <span class="n">calibrated</span><span class="o">.</span><span class="n">estimate</span><span class="p">,</span> <span class="n">calibrated</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
             <span class="n">setup</span> <span class="o">=</span> <span class="n">validation</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">chosen</span><span class="p">,</span> <span class="n">calibrated</span><span class="o">.</span><span class="n">as_dict</span><span class="p">())</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_launch</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="o">=</span><span class="n">ctx</span><span class="p">,</span> <span class="n">cas_file</span><span class="o">=</span><span class="n">setup</span><span class="o">.</span><span class="n">cas</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">ncsize</span><span class="o">=</span><span class="n">ncsize</span><span class="p">,</span>
@@ -984,13 +1112,13 @@
                         <span class="sa">f</span><span class="s2">"of </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">balance</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> % of the inflow, and inflow and outflow "</span>
                         <span class="sa">f</span><span class="s2">"differed by </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">swing</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> % from one printout to the next "</span>
                         <span class="s2">"(unsteady flow)."</span><span class="p">)</span>
-        <span class="n">report</span> <span class="o">=</span> <span class="n">validation</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">chosen</span><span class="p">,</span> <span class="n">setup</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">balance</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">balance</span> <span class="o">&gt;</span> <span class="nb">float</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">hydrodynamics</span><span class="o">.</span><span class="n">flux_tolerance</span><span class="p">):</span>
-            <span class="n">report</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="s2">"The validation run had not reached a steady state: over its last "</span>
-                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">window</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> s, the volume in the reach still changed at a rate of "</span>
-                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">balance</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> % of the inflow. Increase the duration of the "</span>
-                <span class="s2">"validation situation."</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">balance</span> <span class="o">&gt;</span> <span class="nb">float</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">hydrodynamics</span><span class="o">.</span><span class="n">flux_tolerance</span><span class="p">):</span>
+                        <span class="n">unsettled</span> <span class="o">=</span> <span class="p">(</span>
+                            <span class="s2">"The validation run had not reached a steady state: over its "</span>
+                            <span class="sa">f</span><span class="s2">"last </span><span class="si">{</span><span class="n">window</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> s, the volume in the reach still changed "</span>
+                            <span class="sa">f</span><span class="s2">"at a rate of </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">balance</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> % of the inflow. Increase "</span>
+                            <span class="s2">"the duration of the validation situation."</span><span class="p">,)</span>
+        <span class="n">report</span> <span class="o">=</span> <span class="n">validation</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">chosen</span><span class="p">,</span> <span class="n">setup</span><span class="p">,</span> <span class="n">notes</span><span class="o">=</span><span class="n">unsettled</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">calibration_dir</span><span class="p">)</span> <span class="o">/</span> <span class="n">validation</span><span class="o">.</span><span class="n">FOLDER</span>
             <span class="n">tag</span> <span class="o">=</span> <span class="n">validation</span><span class="o">.</span><span class="n">slug</span><span class="p">(</span><span class="n">chosen</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
@@ -1036,6 +1164,10 @@
                          <span class="s2">"convergence-rate.csv"</span><span class="p">,</span> <span class="s2">"convergence-rate.png"</span><span class="p">):</span>
                 <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">model_path</span><span class="p">(</span><span class="n">name</span><span class="p">),</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"figure"</span>
                            <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".png"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"table"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">kind</span> <span class="ow">is</span> <span class="n">JobKind</span><span class="o">.</span><span class="n">STEADY_RUN</span><span class="p">:</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac</span><span class="w"> </span><span class="kn">import</span> <span class="n">lake</span>
+
+            <span class="n">lake</span><span class="o">.</span><span class="n">report</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_wetting_reports</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">fc</span></div>
 
@@ -1051,6 +1183,9 @@
             <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="s2">"Outlet hydrograph"</span><span class="p">,</span> <span class="n">folder</span> <span class="o">/</span> <span class="s2">"hydrograph.png"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"figure"</span><span class="p">)</span>
             <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="s2">"Outlet hydrograph (table)"</span><span class="p">,</span> <span class="n">folder</span> <span class="o">/</span> <span class="s2">"hydrograph.csv"</span><span class="p">,</span>
                        <span class="n">kind</span><span class="o">=</span><span class="s2">"table"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">hydrology</span><span class="o">.</span><span class="n">runoff_records</span><span class="p">:</span>
+                <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="s2">"Measured and simulated runoff"</span><span class="p">,</span> <span class="n">folder</span> <span class="o">/</span> <span class="s2">"runoff-comparison.png"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"figure"</span><span class="p">)</span>
+                <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="s2">"Measured and simulated runoff (table)"</span><span class="p">,</span> <span class="n">folder</span> <span class="o">/</span> <span class="s2">"runoff-comparison.csv"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"table"</span><span class="p">)</span>
             <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="s2">"Water balance"</span><span class="p">,</span> <span class="n">folder</span> <span class="o">/</span> <span class="s2">"water-balance.csv"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"table"</span><span class="p">)</span>
             <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="s2">"Volume through each liquid boundary"</span><span class="p">,</span>
                        <span class="n">folder</span> <span class="o">/</span> <span class="s2">"boundary-volumes.csv"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"table"</span><span class="p">)</span>
@@ -1077,6 +1212,9 @@
             <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"wetting-report.csv"</span><span class="p">,</span> <span class="s2">"outlet-profile.csv"</span><span class="p">):</span>
                 <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">model_path</span><span class="p">(</span><span class="n">name</span><span class="p">),</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"table"</span><span class="p">)</span>
             <span class="n">_record_backwater</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">model_dir</span><span class="p">),</span> <span class="n">ctx</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"bridge-report.csv"</span><span class="p">,</span> <span class="s2">"culvert-report.csv"</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">model_path</span><span class="p">(</span><span class="n">name</span><span class="p">))</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+                    <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">model_path</span><span class="p">(</span><span class="n">name</span><span class="p">),</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"table"</span><span class="p">)</span>
 
 <div class="viewcode-block" id="TelemacBackend.extract_objective">
 <a class="viewcode-back" href="../../../../code/telemac.html#axqua.solvers.telemac.backend.TelemacBackend.extract_objective">[Doku]</a>
@@ -1215,7 +1353,7 @@
 
 
 <span class="nd">@contextmanager</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">_stoppable_calibration</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">report</span><span class="p">:</span> <span class="nb">bool</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_stoppable_calibration</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">report</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">folder</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Let a cancel of the job stop the calibration driver inside the block.</span>
 
 <span class="sd">    The driver stops with its simulations (:func:`axqua.hbc.stoppable`), the built case</span>
@@ -1240,24 +1378,25 @@
     <span class="k">except</span> <span class="n">hbc</span><span class="o">.</span><span class="n">DriverStopped</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">report</span><span class="p">:</span>
             <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">calibration_dir</span><span class="p">)</span>
-            <span class="n">folder</span> <span class="o">=</span> <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="n">bayescal</span><span class="o">.</span><span class="n">MULTIFLOW</span> <span class="k">if</span> <span class="n">bayescal</span><span class="o">.</span><span class="n">calibration_situations</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
-                      <span class="k">else</span> <span class="n">root</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">bayescal</span><span class="o">.</span><span class="n">report</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">folder</span><span class="p">):</span>
-                <span class="n">_record_calibration_report</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">)</span>
+            <span class="n">where</span> <span class="o">=</span> <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="n">folder</span> <span class="k">if</span> <span class="n">folder</span> <span class="k">else</span>
+                     <span class="n">root</span> <span class="o">/</span> <span class="n">bayescal</span><span class="o">.</span><span class="n">MULTIFLOW</span> <span class="k">if</span> <span class="n">bayescal</span><span class="o">.</span><span class="n">calibration_situations</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span> <span class="k">else</span> <span class="n">root</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">bayescal</span><span class="o">.</span><span class="n">report</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">where</span><span class="p">):</span>
+                <span class="n">_record_calibration_report</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">,</span> <span class="n">folder</span><span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
-                <span class="n">_record_backwater</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">ctx</span><span class="p">)</span>
+                <span class="n">_record_backwater</span><span class="p">(</span><span class="n">where</span><span class="p">,</span> <span class="n">ctx</span><span class="p">)</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.jobs.executor</span><span class="w"> </span><span class="kn">import</span> <span class="n">JobCancelled</span>
 
         <span class="k">raise</span> <span class="n">JobCancelled</span><span class="p">(</span><span class="s2">"the calibration was stopped on request"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_record_calibration_report</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Put the calibration report (:mod:`axqua.calibration_report`) into the manifest."""</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_record_calibration_report</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">,</span> <span class="n">below</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Put the calibration report (:mod:`axqua.calibration_report`) into the manifest; *below* names the folder of a calibration that has its own."""</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">axqua</span><span class="w"> </span><span class="kn">import</span> <span class="n">bayescal</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.calibration_report</span><span class="w"> </span><span class="kn">import</span> <span class="n">FOLDER</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.calibration_report</span><span class="w"> </span><span class="kn">import</span> <span class="n">FOLDER</span><span class="p">,</span> <span class="n">_law</span>
 
     <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">calibration_dir</span><span class="p">)</span>
-    <span class="n">folder</span> <span class="o">=</span> <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="n">bayescal</span><span class="o">.</span><span class="n">MULTIFLOW</span> <span class="k">if</span> <span class="n">bayescal</span><span class="o">.</span><span class="n">calibration_situations</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+    <span class="n">folder</span> <span class="o">=</span> <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="n">below</span> <span class="k">if</span> <span class="n">below</span> <span class="k">else</span>
+              <span class="n">root</span> <span class="o">/</span> <span class="n">bayescal</span><span class="o">.</span><span class="n">MULTIFLOW</span> <span class="k">if</span> <span class="n">bayescal</span><span class="o">.</span><span class="n">calibration_situations</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
               <span class="k">else</span> <span class="n">root</span><span class="p">)</span> <span class="o">/</span> <span class="n">FOLDER</span>
     <span class="n">_record_backwater</span><span class="p">(</span><span class="n">folder</span><span class="o">.</span><span class="n">parent</span><span class="p">,</span> <span class="n">ctx</span><span class="p">)</span>
     <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="s2">"Calibration: posterior of each parameter"</span><span class="p">,</span> <span class="n">folder</span> <span class="o">/</span> <span class="s2">"posteriors.png"</span><span class="p">,</span>
@@ -1268,7 +1407,10 @@
                <span class="n">kind</span><span class="o">=</span><span class="s2">"figure"</span><span class="p">)</span>
     <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="s2">"Calibration: summary"</span><span class="p">,</span> <span class="n">folder</span> <span class="o">/</span> <span class="s2">"calibration-report.json"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"file"</span><span class="p">)</span>
     <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="s2">"Calibrated roughness zones"</span><span class="p">,</span> <span class="n">folder</span> <span class="o">/</span> <span class="s2">"roughness-zones-calibrated.gpkg"</span><span class="p">,</span>
-               <span class="n">kind</span><span class="o">=</span><span class="s2">"vector"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"graduated"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"ks_cm"</span><span class="p">,</span> <span class="n">label_field</span><span class="o">=</span><span class="s2">"label"</span><span class="p">)</span>
+               <span class="n">kind</span><span class="o">=</span><span class="s2">"vector"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"graduated"</span><span class="p">,</span>
+               <span class="n">variable</span><span class="o">=</span><span class="s2">"ks_cm"</span> <span class="k">if</span> <span class="n">_law</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span> <span class="o">==</span> <span class="mi">5</span> <span class="k">else</span> <span class="s2">"roughness"</span><span class="p">,</span> <span class="n">label_field</span><span class="o">=</span><span class="s2">"label"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="s2">"hydrology_mode"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+        <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Calibration: measured and simulated </span><span class="si">{</span><span class="s1">'sediment yield'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">below</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'runoff'</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">folder</span> <span class="o">/</span> <span class="s2">"runoff.png"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"figure"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_calibration_progress</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">folder</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">):</span>

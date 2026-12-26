@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/de/workflows/index.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=ff993812"></script>
+      <script src="../_static/documentation_options.js?v=b9b4f821"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -33,7 +33,7 @@
     <link rel="index" title="Stichwortverzeichnis" href="../genindex.html" />
     <link rel="search" title="Suche" href="../search.html" />
     <link rel="next" title="I. Flusssimulationen" href="river.html" />
-    <link rel="prev" title="Installation über ssh ohne Administratorrechte" href="../installation/remote-ssh.html" /> 
+    <link rel="prev" title="OpenFOAM" href="../engines/openfoam.html" /> 
 <!-- axqua-i18n --><link rel="alternate" hreflang="en" href="https://axqua.eu/workflows/"><link rel="alternate" hreflang="de" href="https://axqua.eu/de/workflows/"><link rel="alternate" hreflang="fr" href="https://axqua.eu/fr/workflows/"><link rel="alternate" hreflang="x-default" href="https://axqua.eu/workflows/"><link rel="stylesheet" href="../../_i18n/lang.css"><script src="../../_i18n/lang.js" data-lang="de" data-root="../../" data-page="workflows/index.html"></script></head>
 
 <body class="wy-body-for-nav"><details class="axqua-lang"><summary title="Language / Sprache / Langue" aria-label="Language / Sprache / Langue"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/></svg><span>DE</span></summary><ul role="menu"><li><a href="../../workflows/index.html" hreflang="en" lang="en" data-axqua-lang="en">English</a></li><li><strong aria-current="true" lang="de">Deutsch</strong></li><li><a href="../../fr/workflows/index.html" hreflang="fr" lang="fr" data-axqua-lang="fr">Français</a></li></ul></details> 
@@ -103,17 +103,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Halten Sie Jobs, die nach dem Schließen der Verbindung laufen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-simulation-software">Installieren der Simulationssoftware</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#check-the-installation">Überprüfen Sie die Installation</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Workflow-Vorlagen</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="river.html">I. Flusssimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="river.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
-<li class="toctree-l3"><a class="reference internal" href="river.html#steady-hydraulics">Steady Hydraulik</a></li>
-<li class="toctree-l3"><a class="reference internal" href="river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
-<li class="toctree-l3"><a class="reference internal" href="river.html#water-temperature">Wassertemperatur</a></li>
-<li class="toctree-l3"><a class="reference internal" href="river.html#sediment-transport-and-morphodynamics">Sedimenttransport und Morphodynamik</a></li>
 </ul>
 </li>
 </ul>
@@ -208,8 +197,46 @@
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">BAW Ausfluss mit Abflusskurve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">Der starre Deckel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Olsens Sediment Solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#water-temperature-in-three-dimensions">Wassertemperatur in drei Dimensionen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">OpenFOAM veröffentlicht</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam auf GPUs</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Workflow-Vorlagen</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="river.html">I. Flusssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="river.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="river.html#steady-hydraulics">Steady Hydraulik</a></li>
+<li class="toctree-l3"><a class="reference internal" href="river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="river.html#water-temperature">Wassertemperatur</a></li>
+<li class="toctree-l3"><a class="reference internal" href="river.html#sediment-transport-and-morphodynamics">Sedimenttransport und Morphodynamik</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="structures.html">II. Flusssimulationen mit Wasserbauwerken</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#the-flow-of-the-reach-with-telemac">Der Fluss des Flussabschnitts mit TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#the-flow-at-the-structure-with-openfoam">Der Fluss an der Struktur mit OpenFOAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#water-temperature">Wassertemperatur</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#fine-sediment">Feinsediment</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="reservoir.html">III. Reservoir und Seesimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#steady-flow-through-the-lake">Steady Fluss durch den See</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#floods-through-the-reservoir">Überflutungen durch das Reservoir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#layers-of-different-temperature">Layer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#turbid-inflows-and-fine-sediment">Turbid Zuflüsse und Feinsediment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Der Fluss an einer Einfahrt oder einer Einfahrt mit OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="catchment.html">IV. Agro-hydrologische und Einzugssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#runoff-and-sediment-of-the-measured-storm">Ablauf und Sediment des gemessenen Sturms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#a-river-through-the-catchment">Ein Fluss durch das Einzugsgebiet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#several-storms-wind-and-evaporation">Mehrere Stürme, Wind und Verdunstung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#design-storms-and-other-land-use">Designstürme und andere Landnutzung</a></li>
 </ul>
 </li>
 </ul>
@@ -281,6 +308,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Lauf und Bewertung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Kalibrierung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Einphasige freie Oberfläche</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Wassertemperatur</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Feinsediment über einem Festbett</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend Adapter</a></li>
 </ul>
@@ -425,16 +453,16 @@
 <td><p>River Flussabschnitte ohne wesentliche Betonstrukturen und ohne Druckfluss.</p></td>
 </tr>
 <tr class="row-odd"><td><p>II</p></td>
-<td><p>Flusssimulationen mit Wasserbauwerken</p></td>
-<td><p>Flüsse und Gerinne mit prominenten Betonstrukturen oder Druckfluss. Noch nicht verfügbar.</p></td>
+<td><p><a class="reference internal" href="structures.html"><span class="doc">II. Flusssimulationen mit Wasserbauwerken</span></a></p></td>
+<td><p>Flüsse und Gerinne mit prominenten Betonstrukturen oder Druckströmung, wo die Strömung an der Struktur die Frage ist.</p></td>
 </tr>
 <tr class="row-even"><td><p>III</p></td>
-<td><p>Reservoir und Seesimulationen</p></td>
-<td><p>Reservoirs, Seen und Mündungen. Noch nicht verfügbar.</p></td>
+<td><p><a class="reference internal" href="reservoir.html"><span class="doc">III. Reservoir und Seesimulationen</span></a></p></td>
+<td><p>Reservoirs und Seen, deren Wasser nicht abgeschwemmt werden kann, von einem Boot befragt, mit Layer warmem und kaltem Wasser und trübeZuflüsse in 3D. Estuare, mit der Flut und dem Salz des Meeres, sind noch nicht verfügbar.</p></td>
 </tr>
 <tr class="row-odd"><td><p>IV</p></td>
-<td><p>Agro-hydrologische und Einzugssimulationen</p></td>
-<td><p>Regen, Infiltration und Start auf Feldern und in Fängen. Noch nicht als Workflow verfügbar; die Simulation selbst ist in <a class="reference internal" href="../usage/hydrology-simulations.html"><span class="doc">Hydrologie</span></a> beschrieben.</p></td>
+<td><p><a class="reference internal" href="catchment.html"><span class="doc">IV. Agro-hydrologische und Einzugssimulationen</span></a></p></td>
+<td><p>Felder, Hänge und Fänge, deren Abfluss vom Regen kommt, der auf sie fällt: Infiltration, Abfluss und Bodenerosion einzelner Stürme.</p></td>
 </tr>
 <tr class="row-even"><td><p>V</p></td>
 <td><p>Ökohydraulik</p></td>
@@ -442,7 +470,13 @@
 </tr>
 </tbody>
 </table>
-<p id="workflow-window"><strong>Im Plugin.</strong> Im Menü QGIS listet <em>Plugins &gt; aXqua &gt; Workflows</em> die Workflows auf. Ein Eintrag öffnet das Fenster <em>Workflow</em> für die aktive Fall. Auf der linken Seite listet das Fenster die Schritte mit ihrem Zustand auf; auf der rechten Seite erklärt es den ausgewählten Schritt, und seine Schaltfläche öffnet die Registerkarte, die Seite der Falleinstellungen oder das Fenster, in dem der Schritt ausgeführt wird. Das Fenster kann neben dem Panel geöffnet bleiben, während Sie arbeiten.</p>
+<p id="workflow-window"><strong>Im Plugin.</strong> Im Menü QGIS listet <em>Plugins &gt; aXqua &gt; Workflows</em> die Workflows auf. Ein Eintrag öffnet das Fenster <em>Workflow</em> für die aktive Fall. Auf der linken Seite listet das Fenster die Schritte mit ihrem Zustand auf; auf der rechten Seite erklärt es den ausgewählten Schritt, und seine Schaltfläche öffnet die Registerkarte, die Seite der Falleinstellungen oder das Fenster, in dem der Schritt ausgeführt wird. Das Fenster kann neben dem Panel geöffnet bleiben, während Sie arbeiten: Wenn ein Job der Fall endet, lesen Sie das Fenster und die Registerkarten die Fall erneut.</p>
+<figure class="align-default" id="id1">
+<img alt="Das Fenster Workflow mit den Schritten der Flusssimulationen, die meisten von ihnen getan, und die Erklärung des Schrittes, der läuft" src="../_images/gui-workflow.png" />
+<figcaption>
+<p><span class="caption-text">Das Fenster <em>Workflow</em> während der Simulation des erfassten Flusses. (1) Die Ziele, die Schritte zum Workflow hinzufügen. (2) Die Schritte mit ihren Zuständen. (3) Die Erklärung des ausgewählten Schrittes. (4) Die Schaltfläche, die den Platz in aXqua öffnet, wo der Schritt getan wird.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 20.0%" />
@@ -466,15 +500,21 @@
 <tr class="row-odd"><td><p>warten</p></td>
 <td><p>Der Schritt baut auf einem anderen Schritt, der noch nicht getan wird. Das Fenster nennt es.</p></td>
 </tr>
+<tr class="row-even"><td><p>lauf, queued</p></td>
+<td><p>Ein Job der Fall tut nun den Schritt, oder der Job wartet auf einen anderen. Unter dem Text des Schrittes zeigt das Fenster den Fortschritt des Jobs.</p></td>
+</tr>
+<tr class="row-odd"><td><p>gescheitert</p></td>
+<td><p>Der letzte Job des Schrittes ist gescheitert. Wählen Sie es in der Jobliste aus und klicken Sie auf <em>View logs</em> aus dem Grund.</p></td>
+</tr>
 <tr class="row-even"><td><p>nicht benötigt</p></td>
-<td><p>Der Schritt bereitet eine Umfrage vor, und Messungen sind bereits verfügbar.</p></td>
+<td><p>Der Schritt bereitet eine Umfrage vor, und Messungen sind bereits verfügbar. Oder der Schritt braucht Messungen, und nichts kann gemessen werden.</p></td>
 </tr>
 <tr class="row-odd"><td><p>übersprungen</p></td>
 <td><p>Du hast entschieden, dass der Fall den Schritt nicht braucht.</p></td>
 </tr>
 </tbody>
 </table>
-<p>Zwei Optionen an der Oberseite des Fensters passen den Workflow an das Projekt an. <em>Measurements are available already</em> entfernt die Schritte, die eine Umfrage vorbereiten. Die Kontrollkästchen unter <em>Goals</em> fügen hinzu, was über stetige Hydraulik simuliert werden soll. Der Workflow führt nur: keine Registerkarte oder Entfernen von aXqua ist gesperrt, weil ein Schritt geöffnet ist. Die Auswahlen werden neben den Ergebnissen des Falls unter <code class="docutils literal notranslate"><span class="pre">axqua-case/workflow-&lt;case&gt;.json</span></code> gespeichert.</p>
+<p>Die Wahlen an der Oberseite des Fensters passen den Workflow an das Projekt an. <em>Measurements are available already</em> entfernt die Schritte, die eine Umfrage vorbereiten. <em>Nothing can be measured</em> wird von den Workflows II und III angeboten, für eine Struktur oder ein Reservoir, die nur geplant ist, und durch den Workflow IV, für ein Einfangen ohne gemessenen Start und entfernt die Umfrage, die Kalibrierung und die Validierung. Die Kontrollkästchen unter <em>Goals</em> fügen hinzu, was über die stetige Hydraulik hinaus simuliert werden soll. Der Workflow führt nur an: keine Registerkarte oder SchaltflächeaXqua ist gesperrt, da ein Schritt offen ist. Die Auswahlen werden neben den Ergebnissen der Fall, in <code class="docutils literal notranslate"><span class="pre">axqua-case/workflow-&lt;case&gt;.json</span></code>, gespeichert.</p>
 <p><strong>In einem Terminal</strong> Die gleichen Workflows sind ohne QGIS verfügbar:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>axqua workflow list
 axqua workflow start &lt;case-file&gt; --workflow river --goals unsteady
@@ -482,7 +522,7 @@ axqua workflow status &lt;case-file&gt;
 axqua workflow set &lt;case-file&gt; --data-at-hand yes --skip survey-plan
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">status</span></code> listet die Schritte mit ihren Zuständen und den Namen jedes Schrittes in Klammern auf. <code class="docutils literal notranslate"><span class="pre">set</span></code> ändert die Wahlen: <code class="docutils literal notranslate"><span class="pre">--goals</span></code>,``–data-at-hand``, <code class="docutils literal notranslate"><span class="pre">--done</span></code> und <code class="docutils literal notranslate"><span class="pre">--undone</span></code> für die Schritte, die keine Datei hinterlassen, und <code class="docutils literal notranslate"><span class="pre">--skip</span></code> und <code class="docutils literal notranslate"><span class="pre">--unskip</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">status</span></code> listet die Schritte mit ihren Zuständen und den Namen jedes Schrittes in Klammern auf. <code class="docutils literal notranslate"><span class="pre">set</span></code> ändert die Wahl: <code class="docutils literal notranslate"><span class="pre">--goals</span></code>,``–data-at-hand``,``–no-data``,``–done`` und <code class="docutils literal notranslate"><span class="pre">--undone</span></code> für die Schritte, die keine Datei hinterlassen, und <code class="docutils literal notranslate"><span class="pre">--skip</span></code> und <code class="docutils literal notranslate"><span class="pre">--unskip</span></code>.</p>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="river.html">I. Flusssimulationen</a><ul>
@@ -493,6 +533,32 @@ axqua workflow set &lt;case-file&gt; --data-at-hand yes --skip survey-plan
 <li class="toctree-l2"><a class="reference internal" href="river.html#sediment-transport-and-morphodynamics">Sedimenttransport und Morphodynamik</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="structures.html">II. Flusssimulationen mit Wasserbauwerken</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="structures.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="structures.html#the-flow-of-the-reach-with-telemac">Der Fluss des Flussabschnitts mit TELEMAC</a></li>
+<li class="toctree-l2"><a class="reference internal" href="structures.html#the-flow-at-the-structure-with-openfoam">Der Fluss an der Struktur mit OpenFOAM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="structures.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="structures.html#water-temperature">Wassertemperatur</a></li>
+<li class="toctree-l2"><a class="reference internal" href="structures.html#fine-sediment">Feinsediment</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="reservoir.html">III. Reservoir und Seesimulationen</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="reservoir.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reservoir.html#steady-flow-through-the-lake">Steady Fluss durch den See</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reservoir.html#floods-through-the-reservoir">Überflutungen durch das Reservoir</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reservoir.html#layers-of-different-temperature">Layer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reservoir.html#turbid-inflows-and-fine-sediment">Turbid Zuflüsse und Feinsediment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Der Fluss an einer Einfahrt oder einer Einfahrt mit OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="catchment.html">IV. Agro-hydrologische und Einzugssimulationen</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="catchment.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="catchment.html#runoff-and-sediment-of-the-measured-storm">Ablauf und Sediment des gemessenen Sturms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="catchment.html#a-river-through-the-catchment">Ein Fluss durch das Einzugsgebiet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="catchment.html#several-storms-wind-and-evaporation">Mehrere Stürme, Wind und Verdunstung</a></li>
+<li class="toctree-l2"><a class="reference internal" href="catchment.html#design-storms-and-other-land-use">Designstürme und andere Landnutzung</a></li>
+</ul>
+</li>
 </ul>
 </div>
 </section>
@@ -501,7 +567,7 @@ axqua workflow set &lt;case-file&gt; --data-at-hand yes --skip survey-plan
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="../installation/remote-ssh.html" class="btn btn-neutral float-left" title="Installation über ssh ohne Administratorrechte" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Zurück</a>
+        <a href="../engines/openfoam.html" class="btn btn-neutral float-left" title="OpenFOAM" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Zurück</a>
         <a href="river.html" class="btn btn-neutral float-right" title="I. Flusssimulationen" accesskey="n" rel="next">Weiter <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

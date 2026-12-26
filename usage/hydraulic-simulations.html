@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/usage/hydraulic-simulations.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=82e6e318"></script>
+      <script src="../_static/documentation_options.js?v=c4cb232b"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -103,17 +103,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Keep jobs running after the connection is closed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-simulation-software">Install the simulation software</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#check-the-installation">Check the installation</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Workflow Templates</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. River simulations</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">From the map to the survey</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Steady hydraulics</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Unsteady hydraulics and floods</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Water temperature</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Sediment transport and morphodynamics</a></li>
 </ul>
 </li>
 </ul>
@@ -208,8 +197,46 @@
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">BAW stage-discharge outflow</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">The rigid lid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Olsen’s sediment solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#water-temperature-in-three-dimensions">Water temperature in three dimensions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">OpenFOAM releases</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam on GPUs</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Workflow Templates</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. River simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Steady hydraulics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Unsteady hydraulics and floods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Water temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Sediment transport and morphodynamics</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/structures.html">II. River simulations with hydraulic structures</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-of-the-reach-with-telemac">The flow of the reach with TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-at-the-structure-with-openfoam">The flow at the structure with OpenFOAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#unsteady-hydraulics-and-floods">Unsteady hydraulics and floods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#water-temperature">Water temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#fine-sediment">Fine sediment</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Reservoir and lake simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#steady-flow-through-the-lake">Steady flow through the lake</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#floods-through-the-reservoir">Floods through the reservoir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#layers-of-different-temperature">Layers of different temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#turbid-inflows-and-fine-sediment">Turbid inflows and fine sediment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">The flow at an intake or a spillway with OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Agro-hydrologic and catchment simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Runoff and sediment of the measured storm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#a-river-through-the-catchment">A river through the catchment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Several storms, wind and evaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Design storms and other land use</a></li>
 </ul>
 </li>
 </ul>
@@ -281,6 +308,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Runs and evaluation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Single-phase free surface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Water temperature</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Fine sediment over a fixed bed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend adapter</a></li>
 </ul>
@@ -430,7 +458,7 @@
   </iframe>
 </div><p><a class="reference external" href="https://youtu.be/2qWOA7l5xeg">Open the tutorial on YouTube</a>.</p>
 </div>
-<p>The warm-up is active by default and should not be disabled. Without it, OpenFOAM starts with a flat lid high above the terrain, the mesh contains many times more air cells, and the filling of the reach has to be computed by the most expensive model. In the plugin, the warm-up is the check box <em>Use TELEMAC warm-up</em> on the sub-tab <em>OpenFOAM</em> of the tab <em>Simulations</em> (<a class="reference internal" href="#help-hydraulics-openfoam"><span class="std std-ref">OpenFOAM</span></a>). In the case file, it is the setting <code class="docutils literal notranslate"><span class="pre">openfoam.pre_run.enabled</span></code>, which is enabled by default.</p>
+<p>The warm-up is active by default and should not be disabled. Without it, OpenFOAM starts with a flat lid high above the terrain and with still water at the level of the outflow. The mesh then contains many times more air cells, and the filling of the rest of the reach has to be computed by the most expensive model. In the plugin, the warm-up is the check box <em>Use TELEMAC warm-up</em> on the sub-tab <em>OpenFOAM</em> of the tab <em>Simulations</em> (<a class="reference internal" href="#help-hydraulics-openfoam"><span class="std std-ref">OpenFOAM</span></a>). In the case file, it is the setting <code class="docutils literal notranslate"><span class="pre">openfoam.pre_run.enabled</span></code>, which is enabled by default.</p>
 </section>
 <section id="telemac-dry-runs-2d-3d">
 <span id="help-hydraulics-telemac"></span><span id="hydraulics-dry-runs"></span><h2>TELEMAC dry runs 2D/3D<a class="headerlink" href="#telemac-dry-runs-2d-3d" title="Link to this heading"></a></h2>
@@ -460,7 +488,7 @@
 </figcaption>
 </figure>
 <p>When the run has finished, aXqua evaluates whether the flow is steady. It reads the discharge through every open boundary from the output of TELEMAC and writes the following files into <code class="docutils literal notranslate"><span class="pre">axqua-case/simulation/</span></code>:</p>
-<table class="docutils align-default">
+<table class="docutils align-default" id="hydraulics-bridge-report">
 <colgroup>
 <col style="width: 34.0%" />
 <col style="width: 66.0%" />
@@ -486,9 +514,15 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">backwater-reach.png</span></code>, <code class="docutils literal notranslate"><span class="pre">backwater-reach.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">backwater-reach.json</span></code></p></td>
 <td><p>How far upstream a change of the water level at the outflow boundary reaches, and how much of it remains at the measurement points (<a class="reference internal" href="calibration-validation.html#calibration-backwater"><span class="std std-ref">backwater reach</span></a>).</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bridge-report.csv</span></code></p></td>
+<td><p>Only for cases with a bridge deck: the water level at each bridge (95 % of the discharge stays below it), its distance to the underside of the deck, the depth above the deck, the discharge and the head loss.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">culvert-report.csv</span></code></p></td>
+<td><p>Only for cases with a culvert drawn as a line: the water levels at both ends, the discharge and the kind of flow.</p></td>
+</tr>
 </tbody>
 </table>
-<p>The run is steady when the relative difference between inflow and outflow stays below <code class="docutils literal notranslate"><span class="pre">hydrodynamics.flux_tolerance</span></code>. If this is not the case at the end of the run, increase <code class="docutils literal notranslate"><span class="pre">hydrodynamics.duration</span></code> and repeat the run. The wetting report complements this criterion: a simulation can have balanced discharges and still show water in places where the real reach is dry. Large areas of stagnant film usually indicate a start with too much water or a downstream water level that is too high. The backwater reach answers a question of the calibration: whether the measurement points lie where the water level at the outflow boundary, which is an assumption of the model, still acts on the flow.</p>
+<p>The run is steady when the relative difference between inflow and outflow stays below <code class="docutils literal notranslate"><span class="pre">hydrodynamics.flux_tolerance</span></code>. If this is not the case at the end of the run, increase <code class="docutils literal notranslate"><span class="pre">hydrodynamics.duration</span></code> and repeat the run. In a lake or a reservoir that starts from a level water surface (<a class="reference internal" href="case-setup.html#case-initialization"><span class="std std-ref">Initial conditions</span></a>), this balance closes long before the flow is steady, because the level at the outflow holds the volume while the large eddies still develop. For such a case, aXqua additionally compares the mean flow of the last two quarters of the run and states by how much a run of twice the length would change the flow. It warns when this exceeds 5 % of the flow velocity. The wetting report complements this criterion: a simulation can have balanced discharges and still show water in places where the real reach is dry. Large areas of stagnant film usually indicate a start with too much water or a downstream water level that is too high. The backwater reach answers a question of the calibration: whether the measurement points lie where the water level at the outflow boundary, which is an assumption of the model, still acts on the flow.</p>
 <p><em>Load results</em> adds the result (<code class="docutils literal notranslate"><span class="pre">r2d.slf</span></code>) to the QGIS project as water depth and flow velocity layers.</p>
 <p><strong>3D.</strong> A TELEMAC-3D simulation requires the steady 2D result. In the box <em>Steady 3D</em> on the same tab, <em>Build</em> writes the 3D steering files and <em>Submit</em> starts the run. aXqua determines the number of vertical layers from the water depth and the cell size. The build provides two variants. The <strong>hydrostatic</strong> variant is faster and is run first, to verify that inflow and outflow balance in 3D as well. The <strong>non-hydrostatic</strong> variant (<code class="docutils literal notranslate"><span class="pre">hydrodyn</span></code>) additionally resolves vertical accelerations, which matter at steep changes of the bed. The option <em>Variant</em> of the box selects which of the two <em>Submit</em> starts, and <em>Load results</em> adds the depth-averaged result to the map. In a terminal:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>axqua submit &lt;case-file&gt; --kind build-3d
@@ -502,12 +536,12 @@ axqua submit &lt;case-file&gt; --kind steady-3d --option variant=hydrodyn
 <span id="hydraulics-hotstarts"></span><h2>TELEMAC hotstarts<a class="headerlink" href="#telemac-hotstarts" title="Link to this heading"></a></h2>
 <p>A <strong>hotstart</strong> is a simulation that continues from the final state of a previous simulation instead of starting dry. The reach is then already filled, which saves the filling time in every subsequent run.</p>
 <p><strong>Steady hotstart.</strong> When the dry run has reached a steady state, aXqua writes the steering file <code class="docutils literal notranslate"><span class="pre">hotstart2d.cas</span></code> next to the model. It continues from the result of the dry run with unchanged boundary conditions. The calibration uses this file: each of its many runs changes a parameter slightly and starts from the steady state (<a class="reference internal" href="calibration-validation.html"><span class="doc">Calibration &amp; validation</span></a>).</p>
-<p><strong>Unsteady hotstart (varying discharge).</strong> To simulate a flood wave, enter a discharge time series under <code class="docutils literal notranslate"><span class="pre">boundaries.inflow</span></code> (<a class="reference internal" href="case-setup.html#case-boundaries"><span class="std std-ref">Liquid boundaries</span></a>) and repeat the preprocessing. aXqua then additionally writes the steering file <code class="docutils literal notranslate"><span class="pre">unsteady2d.cas</span></code>. The unsteady run starts from the steady result, so that the reach is filled when the flood wave arrives, and writes its own result <code class="docutils literal notranslate"><span class="pre">r2d-unsteady.slf</span></code>. Submitting the run writes <code class="docutils literal notranslate"><span class="pre">unsteady2d.cas</span></code> again from the case file: a time series that was changed later needs no new mesh, and changes made in the steering file by hand are replaced. Run the steady simulation first; aXqua refuses a steady result that is missing, belongs to an earlier mesh or was overwritten by an unsteady run. The steady discharge of the case (<code class="docutils literal notranslate"><span class="pre">boundaries.prescribed_flowrate</span></code>) should therefore equal the first value of the time series. Start the run with <em>Submit</em> on the <em>Unsteady 2D</em> tab, where the option <em>Run in 3D</em> selects the 3D model, or in a terminal:</p>
+<p><strong>Unsteady hotstart (varying discharge).</strong> To simulate a flood wave, enter a discharge time series under <code class="docutils literal notranslate"><span class="pre">boundaries.inflow</span></code> (<a class="reference internal" href="case-setup.html#case-boundaries"><span class="std std-ref">Liquid boundaries</span></a>) and repeat the preprocessing. aXqua then additionally writes the steering file <code class="docutils literal notranslate"><span class="pre">unsteady2d.cas</span></code>. The unsteady run starts from the steady result, so that the reach is filled when the flood wave arrives, and writes its own result <code class="docutils literal notranslate"><span class="pre">r2d-unsteady.slf</span></code>. Submitting the run writes <code class="docutils literal notranslate"><span class="pre">unsteady2d.cas</span></code> again from the case file: a time series that was changed later needs no new mesh, and changes made in the steering file by hand are replaced. Run the steady simulation first; aXqua refuses a steady result that is missing, belongs to an earlier mesh or was overwritten by an unsteady run. The steady discharge of the case (<code class="docutils literal notranslate"><span class="pre">boundaries.prescribed_flowrate</span></code>) should therefore equal the first value of the time series. Start the run with <em>Submit</em> in the box <em>Unsteady 2D</em> or, for the 3D model, in the box <em>Unsteady 3D</em>, or in a terminal:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>axqua submit &lt;case-file&gt; --kind unsteady
 axqua submit &lt;case-file&gt; --kind unsteady --option mode_3d=true
 </pre></div>
 </div>
-<p>The duration of the unsteady run follows from the time series. With the outflow condition <code class="docutils literal notranslate"><span class="pre">stage_discharge</span></code>, the downstream water level follows the rating curve during the flood wave. Without a rating curve of its own, the case gets one that covers the discharges of the time series (<code class="docutils literal notranslate"><span class="pre">rating-curve-unsteady.csv</span></code>).</p>
+<p>The duration of the unsteady run follows from the time series. With the outflow condition <code class="docutils literal notranslate"><span class="pre">stage_discharge</span></code>, the downstream water level follows the rating curve during the flood wave. Without a rating curve of its own, the case gets one that covers the discharges of the time series (<code class="docutils literal notranslate"><span class="pre">rating-curve-unsteady.csv</span></code>). The operation of turbines and gates at a dam comes from columns of the same table (<a class="reference internal" href="case-setup.html#case-discharge-outlets"><span class="std std-ref">outlets of a dam</span></a>).</p>
 </section>
 <section id="temperature-dynamics">
 <span id="hydraulics-temperature"></span><h2>Temperature dynamics<a class="headerlink" href="#temperature-dynamics" title="Link to this heading"></a></h2>
@@ -568,6 +602,119 @@ axqua submit &lt;case-file&gt; --kind calibration --option heat=true
 <p class="admonition-title">Note</p>
 <p>The validation of a calibrated temperature in a second period is not yet available in the plugin.</p>
 </div>
+<p id="hydraulics-layers"><strong>Layers of different temperature in a lake or a reservoir.</strong> In summer, the sun heats the upper meters of a lake. Warm water is lighter than cold water and stays above it, and the wind mixes it only down to a certain depth. This layering decides where an inflow goes and what an outlet releases: cold river water sinks below the warm water and flows along the bed, the intake of a turbine releases warm or cold water depending on its height, and the water at the bed stays without contact to the air for weeks. A 2D model has one temperature over the depth and cannot show any of it. The unsteady TELEMAC-3D simulation can, when <code class="docutils literal notranslate"><span class="pre">stratification.enabled</span></code> is switched on. The temperature then acts on the flow through the density of the water.</p>
+<p>The steps are:</p>
+<ol class="arabic simple">
+<li><p>Set up the lake with a level water surface at the start (<a class="reference internal" href="case-setup.html#case-initialization"><span class="std std-ref">Initial conditions</span></a>) and run the steady 2D simulation.</p></li>
+<li><p>Give the inflow table (<code class="docutils literal notranslate"><span class="pre">boundaries.inflow</span></code>) dates, the discharge and the temperature of every inflow line. A constant discharge is sufficient.</p></li>
+<li><p>Open the case settings, page <em>Hydraulic simulation</em>, frame <em>Layers of different temperature (TELEMAC-3D)</em>, and tick <em>Simulate layers of different temperature in 3D</em>.</p></li>
+<li><p>Select the weather series in the frame <em>Water temperature</em>. It is the same table as for a river (air temperature, humidity and global radiation) and needs the wind speed and the wind direction as well, because the wind drives the currents of a lake. The direction is the one the wind comes from, in degrees clockwise from north, as weather services give it. The switch of the 2D simulation of the temperature (<code class="docutils literal notranslate"><span class="pre">heat.enabled</span></code>) can stay off.</p></li>
+<li><p>In the frame <em>Water temperature: in three dimensions</em>, enter how fast the light fades in the water (<code class="docutils literal notranslate"><span class="pre">heat.light_extinction</span></code>): approximately 0.2 per meter in a clear lake, and 3 and more in turbid water. If you have measured the Secchi depth, divide 1.7 by it.</p></li>
+<li><p>In the same frame, enter the temperatures at the start (<code class="docutils literal notranslate"><span class="pre">heat.start_profile</span></code>): a table with the columns <code class="docutils literal notranslate"><span class="pre">elevation</span></code> (m above sea level) and <code class="docutils literal notranslate"><span class="pre">temperature</span></code> (°C), one row per reading. A chain of loggers or a probe that is let down from a boat at the deepest place measures them. Without this table, the water starts with one temperature, and the layers of a season do not form within a run of a few days.</p></li>
+<li><p>Where an outlet draws its water from a certain height, enter the height of its opening in the layer of the liquid boundaries (<a class="reference internal" href="case-setup.html#case-discharge-outlets"><span class="std std-ref">outlets of a dam</span></a>).</p></li>
+<li><p>Click <em>Submit</em> in the box <em>Unsteady 3D</em>, or run in a terminal:</p></li>
+</ol>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>axqua submit &lt;case-file&gt; --kind unsteady --option mode_3d=true
+</pre></div>
+</div>
+<p>The job writes the steering file <code class="docutils literal notranslate"><span class="pre">unsteady3d.cas</span></code> from the case settings and runs it. The 3D result <code class="docutils literal notranslate"><span class="pre">r3d-unsteady.slf</span></code> contains the temperature and the velocity on every plane at every saved time (<code class="docutils literal notranslate"><span class="pre">stratification.write_interval</span></code>). The folder <code class="docutils literal notranslate"><span class="pre">axqua-case/postprocessing/temperature-layers/</span></code> contains the evaluation:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 66.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Content</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">layers.png</span></code></p></td>
+<td><p>The temperature over height and time at the deepest place, and the temperatures of the surface, of the bed and of the water at every outlet over time.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">layers.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">profiles.csv</span></code></p></td>
+<td><p>The same numbers as tables, with the height of the boundary between the warm and the cold water and the mean temperature of the whole lake.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">outlets.csv</span></code></p></td>
+<td><p>Discharge and temperature of the water at every inflow and outflow line.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">heat-budget.csv</span></code></p></td>
+<td><p>The energy that came through the water surface since the start, from the sun, the longwave radiation, the evaporation and the air.</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Comparison with thermistor chains.</strong> When the case names measured temperatures (<code class="docutils literal notranslate"><span class="pre">heat.observations</span></code>) and the positions of the chains (<code class="docutils literal notranslate"><span class="pre">heat.observation_points</span></code>, the same settings as for loggers in a river), the run ends with a comparison in the same folder. Give the table of the readings a column <code class="docutils literal notranslate"><span class="pre">height</span></code> with the height of every sensor above the bed in meters, as the survey planner lists them (<a class="reference internal" href="calibration-validation.html#survey-lake-temperature"><span class="std std-ref">the temperature of a lake</span></a>), and one row per sensor and time. A reading without a height is compared with the mean over the depth, for example that of a logger in a river where it flows into the lake. The model is read at the node nearest to each chain and between its planes. A chain farther from the water of the model than two mesh edges is named in the log and left out, and a sensor above the water surface of the model is compared with the surface.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>id,height,time,temperature
+C1,0.5,2025-07-01 00:00,7.9
+C1,1.0,2025-07-01 00:00,8.1
+C1,15.0,2025-07-01 00:00,19.6
+</pre></div>
+</div>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 66.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Content</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">scores.csv</span></code></p></td>
+<td><p>For every sensor: its chain, its height, the mean error (bias), the mean absolute error (MAE) and the root mean square error (RMSE) over the run, with the measured and the simulated range.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">series.csv</span></code></p></td>
+<td><p>The simulated temperature of every sensor at every saved time.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">chains.png</span></code></p></td>
+<td><p>For every chain, the temperature over the height at four times of the run: the model as lines, the measurements as points.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The exchange with a porous body and the exchange of heat with the bed are not yet available together with the layers. The calibration of the layers with the thermistor chains is not yet available.</p>
+</div>
+<p id="hydraulics-turbid-water"><strong>Turbid water in a lake or a reservoir.</strong> During a flood, a river brings fine sediment into a lake. Turbid water is heavier than clear water of the same temperature: 5 kg/m³ of silt make it about 3 kg/m³ heavier, as much as a difference of 20 °C in temperature. Where the lake becomes deep enough, the turbid water dives below the clear water (the plunge point) and flows along the bed toward the dam as a turbidity current. There it settles, or leaves through an outlet. The simulation of the layers computes this when the case also has sediment transport with GAIA (<a class="reference internal" href="morphodynamic-simulations.html#help-morphodynamics-telemac"><span class="std std-ref">TELEMAC-GAIA Setup</span></a>). The steps add to those above:</p>
+<ol class="arabic simple">
+<li><p>On the page <em>Morphodynamic simulation</em> of the case settings, switch on sediment transport (<code class="docutils literal notranslate"><span class="pre">morphodynamics.enabled</span></code>) with one cohesive class for the fine sediment (<code class="docutils literal notranslate"><span class="pre">type:</span> <span class="pre">CO</span></code>). <code class="docutils literal notranslate"><span class="pre">bedload</span></code> and <code class="docutils literal notranslate"><span class="pre">suspended_load</span></code> are for sand and stay off.</p></li>
+<li><p>Give the class its settling velocity (<code class="docutils literal notranslate"><span class="pre">settling_velocity</span></code>), for example from a settling column, and the bed shear stress below which it settles (<code class="docutils literal notranslate"><span class="pre">deposition_shear</span></code>, for example 0.1 N/m²). A bed without fine sediment at the start has <code class="docutils literal notranslate"><span class="pre">layer_thickness:</span> <span class="pre">0</span></code>.</p></li>
+<li><p>Add the concentration of the inflow to the inflow table, in a column whose name holds its unit, for example <code class="docutils literal notranslate"><span class="pre">SSC</span> <span class="pre">[kg/m3]</span></code> (<a class="reference internal" href="morphodynamic-simulations.html#help-morphodynamics-telemac"><span class="std std-ref">TELEMAC-GAIA Setup</span></a>).</p></li>
+</ol>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">morphodynamics</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">bedload</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">  </span><span class="nt">suspended_load</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">  </span><span class="nt">sediment_classes</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">diameter</span><span class="p">:</span><span class="w"> </span><span class="nv">0.00001</span><span class="p p-Indicator">,</span><span class="nt"> density</span><span class="p">:</span><span class="w"> </span><span class="nv">2650</span><span class="p p-Indicator">,</span><span class="nt"> type</span><span class="p">:</span><span class="w"> </span><span class="nv">CO</span><span class="p p-Indicator">,</span><span class="nt"> settling_velocity</span><span class="p">:</span><span class="w"> </span><span class="nv">0.0001</span><span class="p p-Indicator">,</span><span class="nt"> deposition_shear</span><span class="p">:</span><span class="w"> </span><span class="nv">0.1</span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="nt">layer_thickness</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.0</span>
+</pre></div>
+</div>
+<p>The lake starts with clear water. TELEMAC-3D computes the turbulence with the k-epsilon model in this case, and the time step accounts for the speed of the turbid water along the bed, which is larger than that of the waves between layers of different temperature. The 3D result contains the concentration (<code class="docutils literal notranslate"><span class="pre">COH</span> <span class="pre">SEDIMENT1</span></code>) and the density of the water relative to clear water on every plane, and the result of GAIA the mass of fine sediment on the bed per square meter (<code class="docutils literal notranslate"><span class="pre">LAY1MASS</span> <span class="pre">MUD1</span></code>). The folder <code class="docutils literal notranslate"><span class="pre">axqua-case/postprocessing/turbid-water/</span></code> contains the evaluation:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 66.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Content</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">turbid-water.png</span></code></p></td>
+<td><p>The concentration of the water at every inflow and outflow line over time, and below it the sediment in the water and on the bed of the lake.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">turbid-water.csv</span></code></p></td>
+<td><p>For every saved time: the sediment in the water and on the bed [kg], the area where the water at the bed is turbid (at least half of the highest concentration of the inflow), the area where this turbid water flows below clearer water, and the smallest depth in which it does so, which is the depth at the plunge point.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">outlets.csv</span></code></p></td>
+<td><p>Discharge, concentration and sediment flux of the water at every inflow and outflow line.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The log of the job states how much sediment entered the lake, how much left through each outlet, settled and stayed in the water, how well these four numbers add up, and when the turbid water reached each outlet. The choice of the turbulence model and its check are described in <a class="reference internal" href="../engines/telemac.html#engines-telemac-turbid-water"><span class="std std-ref">the page of the engine</span></a>.</p>
 </section>
 <section id="openfoam">
 <span id="help-hydraulics-openfoam"></span><h2>OpenFOAM<a class="headerlink" href="#openfoam" title="Link to this heading"></a></h2>
@@ -604,6 +751,50 @@ axqua submit &lt;case-file&gt; --kind openfoam-run
 </ol>
 <p>The coarse and the fine model need different folders. The entry <code class="docutils literal notranslate"><span class="pre">project.openfoam_dir</span></code> in the case file of the coarse model gives it its own folder, while both case files share the TELEMAC model.</p>
 <p>On the Isar example, the model with 2 m cells and 8 layers (56,000 cells) computed 3000 s of simulated time in 2.3 hours on 8 processor cores. The model with 1 m cells and 14 layers (290,000 cells) started from its result computed 1500 s in 9.1 hours on 16 cores; its outflow stayed within 1 % of the inflow after 500 s. Both ran while another simulation used the other half of the computer.</p>
+<p id="hydraulics-openfoam-unsteady"><strong>A flood wave in OpenFOAM.</strong> The box <em>Unsteady (hydrograph)</em> on the same sub-tab computes a part of the discharge time series of the case (<code class="docutils literal notranslate"><span class="pre">boundaries.inflow</span></code>, <a class="reference internal" href="case-setup.html#case-boundaries"><span class="std std-ref">Liquid boundaries</span></a>). It is for questions that a sequence of steady discharges does not answer, such as how fast the water rises at a structure. The unsteady 2D simulation of TELEMAC comes first, because OpenFOAM takes three things from its result: the state from which the run starts, the area that gets wet, and the highest water level at each place. The mesh is built for this level, since its top does not move.</p>
+<ol class="arabic simple">
+<li><p>Run the unsteady simulation in TELEMAC (<a class="reference internal" href="#hydraulics-hotstarts"><span class="std std-ref">TELEMAC hotstarts</span></a>).</p></li>
+<li><p>Open the case settings, page <em>OpenFOAM</em>, frame <em>Unsteady simulation (hydrograph)</em>. Tick <em>Simulate a hydrograph with OpenFOAM</em> (<code class="docutils literal notranslate"><span class="pre">openfoam.hydrograph</span></code>) and enter the beginning and the end of the part to be computed (<code class="docutils literal notranslate"><span class="pre">hydrograph_start</span></code> and <code class="docutils literal notranslate"><span class="pre">hydrograph_end</span></code>, in seconds from the first row of the time series). Empty entries select the whole series.</p></li>
+<li><p>Click <em>Build</em> in the box <em>Unsteady (hydrograph)</em>. The build states the number of time steps. OpenFOAM computes every second of the flood wave with time steps of a few hundredths of a second, so a whole flood of several hours is usually out of reach, while the minutes around the peak are not.</p></li>
+<li><p>Click <em>Submit</em>. The first stage of the run (<code class="docutils literal notranslate"><span class="pre">spinup_time</span></code>) holds the inflow at the first discharge, so that the vertical structure of the flow develops before the discharge changes.</p></li>
+</ol>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>axqua submit &lt;case-file&gt; --kind unsteady
+axqua submit &lt;case-file&gt; --kind openfoam-unsteady-build
+axqua submit &lt;case-file&gt; --kind openfoam-unsteady
+</pre></div>
+</div>
+<p>Each inflow line follows its own column of the table (<code class="docutils literal notranslate"><span class="pre">Q</span> <span class="pre">&lt;name</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">line&gt;</span></code>) where the table has such columns. One column for the whole reach is divided among the lines in the proportions of their own discharges. With the outflow condition <code class="docutils literal notranslate"><span class="pre">stage_discharge</span></code>, the water level at the outflow follows the discharge that leaves the model (<a class="reference internal" href="../engines/openfoam.html#engines-openfoam-baw"><span class="std std-ref">BAW stage-discharge outflow</span></a>), so the flood wave can pass the outflow later and lower than it entered. With a fixed water level (<code class="docutils literal notranslate"><span class="pre">elevation</span></code>), the level stays constant, which is right only where a weir, a lake or the sea holds it.</p>
+<p>The model and its results are in the folder <code class="docutils literal notranslate"><span class="pre">axqua-case/openfoam-unsteady/</span></code>, so the steady OpenFOAM result stays as it is:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">depth-averaged-unsteady.slf</span></code> contains the water depth, the water level and the depth-averaged velocity at every saved time, in seconds of the time series. QGIS shows it like an unsteady TELEMAC result.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maximum.slf</span></code> contains the highest water level and the highest velocity at each place, at whatever time they occurred.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">unsteady-discharge.csv</span></code> and <code class="docutils literal notranslate"><span class="pre">unsteady-discharge.png</span></code> show the prescribed inflow, the inflow and the outflow of the model. The log of the job states both peaks with their times and a water balance: the water that entered, the water that left and the change of the water stored in the reach.</p></li>
+</ul>
+<p id="hydraulics-openfoam-temperature"><strong>The water temperature in three dimensions.</strong> The 2D simulation (<a class="reference internal" href="#hydraulics-temperature"><span class="std std-ref">Temperature dynamics</span></a>) has one temperature over the depth. That is right for a river whose turbulence mixes the water from the bed to the surface. In a deep pool, above a weir, or where a cold tributary or groundwater enters slowly flowing water, warm water can lie above cold water, and fish find cold water at the bed that a 2D model does not show. The box <em>Water temperature in three dimensions</em> on the same sub-tab computes these layers with OpenFOAM (<a class="reference internal" href="../engines/openfoam.html#engines-openfoam-temperature"><span class="std std-ref">Water temperature in three dimensions</span></a>).</p>
+<p>The flow is the steady one of the case, below the water surface of the steady 2D result. The temperatures of the inflow and the weather change over time. The model therefore suits hours to a few days in which the discharge hardly changes. The steps are:</p>
+<ol class="arabic simple">
+<li><p>Run the steady 2D simulation at the discharge of the period.</p></li>
+<li><p>Give the inflow table (<code class="docutils literal notranslate"><span class="pre">boundaries.inflow</span></code>) dates and a temperature column, and enter the weather table and, where trees or buildings matter, the surface model, as for the 2D simulation. The switch of the 2D simulation itself (<code class="docutils literal notranslate"><span class="pre">heat.enabled</span></code>) can stay off.</p></li>
+<li><p>Enter how fast the light fades in the water (<code class="docutils literal notranslate"><span class="pre">heat.light_extinction</span></code>, frame <em>Water temperature: in three dimensions</em>): approximately 0.2 per meter in a clear lake, 1 in a river, and 3 and more in turbid water. If you have measured the Secchi depth, which is the depth at which a white disk disappears from sight, divide 1.7 by it. This value decides how deep the sun heats the water.</p></li>
+<li><p>In a lake or a reservoir, two more settings of the same frame matter. The wind drives the water when the weather table has the wind speed and the direction it comes from (<code class="docutils literal notranslate"><span class="pre">heat.wind_currents</span></code>), where the water is deeper than 1 m (<code class="docutils literal notranslate"><span class="pre">heat.wind_min_depth</span></code>). A table of the temperatures over the depth (<code class="docutils literal notranslate"><span class="pre">heat.start_profile</span></code>, columns <code class="docutils literal notranslate"><span class="pre">elevation</span></code> and <code class="docutils literal notranslate"><span class="pre">temperature</span></code>) gives the layers at the start. The run then begins at once, without the time for the flow to develop, because that flow would wash the layers away.</p></li>
+<li><p>Open the page <em>OpenFOAM</em>, frame <em>Water temperature in three dimensions</em>, and tick <em>Simulate the water temperature with OpenFOAM</em> (<code class="docutils literal notranslate"><span class="pre">openfoam.temperature</span></code>). Enter the beginning and the end of the period (<code class="docutils literal notranslate"><span class="pre">temperature_start</span></code> and <code class="docutils literal notranslate"><span class="pre">temperature_end</span></code>, in seconds from the first row of the table). Empty entries select the whole table.</p></li>
+<li><p>Click <em>Build</em> and then <em>Submit</em>. The run starts with the weather and the temperatures of the beginning and lets the flow develop for the time the water needs to pass through the model, or for <code class="docutils literal notranslate"><span class="pre">temperature_spinup</span></code>. Where the water is slow, the time step is limited by the layers, which the log of the build states (<a class="reference internal" href="../engines/openfoam.html#engines-openfoam-temperature"><span class="std std-ref">Water temperature in three dimensions</span></a>).</p></li>
+</ol>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>axqua submit &lt;case-file&gt; --kind steady
+axqua submit &lt;case-file&gt; --kind openfoam-temperature-build
+axqua submit &lt;case-file&gt; --kind openfoam-temperature
+</pre></div>
+</div>
+<p>The result is in the folder <code class="docutils literal notranslate"><span class="pre">axqua-case/openfoam-temperature/</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">water-temperature.slf</span></code> contains, at every saved time, the temperature averaged over the depth, at the surface and at the bed, and the difference between surface and bed, together with the water depth and the velocity. <em>Load results</em> adds them to the map.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">water-temperature.csv</span></code> and <code class="docutils literal notranslate"><span class="pre">water-temperature.png</span></code> show the temperature of the inflow, the outflow and the water surface over time, and the heat that the water takes up through its surface. The log of the job states the heat balance: what came from the sun and the air, what the flow brought, and what is stored in the water.</p></li>
+<li><p>Where the case names loggers (<code class="docutils literal notranslate"><span class="pre">heat.observations</span></code> and <code class="docutils literal notranslate"><span class="pre">heat.observation_points</span></code>), the log states how far the temperatures at the bed are from theirs, and the folder <code class="docutils literal notranslate"><span class="pre">axqua-case/postprocessing/water-temperature-openfoam/</span></code> contains the table and the figure.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The heat exchange with the sediment (<code class="docutils literal notranslate"><span class="pre">heat.bed_exchange</span></code>) and the calibration of the temperature are not yet available for this simulation.</p>
+</div>
 </section>
 </section>
 

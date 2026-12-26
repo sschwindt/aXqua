@@ -42,6 +42,9 @@ Field measurements
 .. automodule:: axqua.georef
    :members:
 
+.. automodule:: axqua.blender
+   :members:
+
 Shared steps of the case scripts
 --------------------------------
 

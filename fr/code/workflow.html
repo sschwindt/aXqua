@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/code/workflow.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=0a6a0f1a"></script>
+      <script src="../_static/documentation_options.js?v=4c47cf29"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -103,17 +103,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Gardez tâches en cours après la fermeture de la connexion</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-simulation-software">Installez le logiciel de simulation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#check-the-installation">Vérifier l’installation</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Modèles de flux de travail</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Simulations fluviales</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Hydraulique stationnaire</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Température de l’eau</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
 </ul>
 </li>
 </ul>
@@ -208,8 +197,46 @@
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">Sortie d’évacuation au stade BAW</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">Le couvercle rigide</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Solveurs des sédiments d’Olsen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#water-temperature-in-three-dimensions">Température de l’eau en trois dimensions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">Sorties OpenFOAM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam sur les GPU</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Modèles de flux de travail</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Simulations fluviales</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Hydraulique stationnaire</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Température de l’eau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/structures.html">II. Simulations fluviales avec des ouvrages hydrauliques</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-of-the-reach-with-telemac">Le flux du tronçon avec TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-at-the-structure-with-openfoam">Le débit à la structure avec OpenFOAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#water-temperature">Température de l’eau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#fine-sediment">Sédiments fins</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Simulations de réservoir et de lac</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#steady-flow-through-the-lake">Courroie à travers le lac</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#floods-through-the-reservoir">Inondations dans le réservoir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#layers-of-different-temperature">Couches de température différente</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#turbid-inflows-and-fine-sediment">Entrées turques et sédiments fins</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Le débit à une prise ou un déversoir avec OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Simulations agro-hydrologiques et de captage</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la tempête mesurée</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#a-river-through-the-catchment">Une rivière à travers le bassin versant</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Plusieurs tempêtes, vent et évaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Concevoir des tempêtes et autres utilisations des terres</a></li>
 </ul>
 </li>
 </ul>
@@ -281,6 +308,7 @@
 <li class="toctree-l3"><a class="reference internal" href="openfoam.html#module-axqua.solvers.openfoam.runtime">Exécutions et évaluation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openfoam.html#module-axqua.solvers.openfoam.calibration">Calage</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openfoam.html#module-axqua.solvers.openfoam.potential">Surface libre monophasée</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openfoam.html#module-axqua.solvers.openfoam.temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openfoam.html#module-axqua.solvers.openfoam.sediment">Sédiments fins sur un lit fixe</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openfoam.html#module-axqua.solvers.openfoam.backend">Adaptateur moteur</a></li>
 </ul>
@@ -586,7 +614,7 @@ as well as plain 2-column CSVs, so the workflow ingests both the raw gauge files
 in <code class="docutils literal notranslate"><span class="pre">stage-discharge/</span></code> and tidy user-prepared tables.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="axqua.hydraulics.Inflow">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">axqua.hydraulics.</span></span><span class="sig-name descname"><span class="pre">Inflow</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">times_s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'np.ndarray</span> <span class="pre">|</span> <span class="pre">None'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">discharge</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'np.ndarray'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steady_value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'float'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lines</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">&quot;'dict[int,</span> <span class="pre">np.ndarray]</span> <span class="pre">|</span> <span class="pre">None'&quot;</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperatures</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">&quot;'dict[int,</span> <span class="pre">np.ndarray]</span> <span class="pre">|</span> <span class="pre">None'&quot;</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">origin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">&quot;'pd.Timestamp</span> <span class="pre">|</span> <span class="pre">None'&quot;</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">concentrations</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">&quot;'dict[int,</span> <span class="pre">np.ndarray]</span> <span class="pre">|</span> <span class="pre">None'&quot;</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/hydraulics.html#Inflow"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.hydraulics.Inflow" title="Lien vers cette définition"></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">axqua.hydraulics.</span></span><span class="sig-name descname"><span class="pre">Inflow</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">times_s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'np.ndarray</span> <span class="pre">|</span> <span class="pre">None'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">discharge</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'np.ndarray'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steady_value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'float'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lines</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">&quot;'dict[int,</span> <span class="pre">np.ndarray]</span> <span class="pre">|</span> <span class="pre">None'&quot;</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperatures</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">&quot;'dict[int,</span> <span class="pre">np.ndarray]</span> <span class="pre">|</span> <span class="pre">None'&quot;</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">origin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">&quot;'pd.Timestamp</span> <span class="pre">|</span> <span class="pre">None'&quot;</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">concentrations</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">&quot;'dict[int,</span> <span class="pre">np.ndarray]</span> <span class="pre">|</span> <span class="pre">None'&quot;</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outlets</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">&quot;'dict[int,</span> <span class="pre">np.ndarray]</span> <span class="pre">|</span> <span class="pre">None'&quot;</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/hydraulics.html#Inflow"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.hydraulics.Inflow" title="Lien vers cette définition"></a></dt>
 <dd><p>Bases : <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(dans Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
@@ -598,6 +626,7 @@ in <code class="docutils literal notranslate"><span class="pre">stage-discharge/
 <li><p><strong>temperatures</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(dans Python v3.15)"><em>int</em></a><em>, </em><em>np.ndarray</em><em>] </em><em>| </em><em>None</em>)</p></li>
 <li><p><strong>origin</strong> (<em>pd.Timestamp</em><em> | </em><em>None</em>)</p></li>
 <li><p><strong>concentrations</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(dans Python v3.15)"><em>int</em></a><em>, </em><em>np.ndarray</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>outlets</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(dans Python v3.15)"><em>int</em></a><em>, </em><em>np.ndarray</em><em>] </em><em>| </em><em>None</em>)</p></li>
 </ul>
 </dd>
 </dl>
@@ -634,6 +663,11 @@ in <code class="docutils literal notranslate"><span class="pre">stage-discharge/
 <dl class="py attribute">
 <dt class="sig sig-object py" id="axqua.hydraulics.Inflow.concentrations">
 <span class="sig-name descname"><span class="pre">concentrations</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(dans Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">np.ndarray</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(dans Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#axqua.hydraulics.Inflow.concentrations" title="Lien vers cette définition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="axqua.hydraulics.Inflow.outlets">
+<span class="sig-name descname"><span class="pre">outlets</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(dans Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">np.ndarray</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(dans Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#axqua.hydraulics.Inflow.outlets" title="Lien vers cette définition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py property">
@@ -692,10 +726,11 @@ in <code class="docutils literal notranslate"><span class="pre">stage-discharge/
 
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.hydraulics.read_line_series">
-<span class="sig-prename descclassname"><span class="pre">axqua.hydraulics.</span></span><span class="sig-name descname"><span class="pre">read_line_series</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">liquids</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperatures</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">concentrations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">utc_offset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/hydraulics.html#read_line_series"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.hydraulics.read_line_series" title="Lien vers cette définition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">axqua.hydraulics.</span></span><span class="sig-name descname"><span class="pre">read_line_series</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">liquids</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperatures</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">concentrations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">utc_offset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">takers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/hydraulics.html#read_line_series"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.hydraulics.read_line_series" title="Lien vers cette définition"></a></dt>
 <dd><p>The hydrograph table with columns per inflow line, or None where it has none.</p>
 <p>A line is named by the column <code class="docutils literal notranslate"><span class="pre">Name</span></code> of the liquid-boundary layer or by its number in TELEMAC (<code class="docutils literal notranslate"><span class="pre">liquid-boundaries.json</span></code>). Either every inflow line has a discharge column or the table holds the discharge of the reach; with <em>temperatures</em>, every inflow line needs a temperature, its own or one for all lines. The one column of a kind that names no inflow line (<code class="docutils literal notranslate"><span class="pre">Q_Oberaudorf</span></code>) is of the reach where there is one inflow line or the lines have no names; elsewhere it may be a misspelled name and is an error. Missing values are interpolated in time.</p>
 <p>With <em>concentrations</em> (GAIA has a suspended class), a column <code class="docutils literal notranslate"><span class="pre">SSC</span></code> with its unit (<code class="docutils literal notranslate"><span class="pre">SSC</span> <span class="pre">[g/m3]</span></code>, <code class="docutils literal notranslate"><span class="pre">SSC</span> <span class="pre">&lt;name</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">line&gt;</span> <span class="pre">[mg/l]</span></code>) gives the suspended sediment of the inflow, converted to kg/m3; every inflow line needs one, its own or one for all, where the table has any. A table without one leaves the inflow concentration to GAIA’s keywords.</p>
+<p><em>takers</em> are the numbers of the outflow lines that take a discharge (<a class="reference internal" href="telemac.html#axqua.solvers.telemac.boundary.discharge_takers" title="axqua.solvers.telemac.boundary.discharge_takers"><code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.solvers.telemac.boundary.discharge_takers()</span></code></a>): a column <code class="docutils literal notranslate"><span class="pre">Q</span> <span class="pre">&lt;name&gt;</span></code> or <code class="docutils literal notranslate"><span class="pre">Q</span> <span class="pre">&lt;number&gt;</span></code> gives one of them its discharge over time, such as the operation of a turbine or a gate.</p>
 <p><em>utc_offset</em> is the offset of the table’s clock from UTC in hours (<code class="docutils literal notranslate"><span class="pre">heat.inflow_utc_offset</span></code>), the clock of <code class="docutils literal notranslate"><span class="pre">origin</span></code>; it moves stamps with a zone of their own into that clock (<code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.heat.forcing.parse_times()</span></code>).</p>
 <p>None, and <a class="reference internal" href="#axqua.hydraulics.read_inflow" title="axqua.hydraulics.read_inflow"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_inflow()</span></code></a> reads the table, where no inflow line has a discharge column of its own and <em>temperatures</em> is False: a plain hydrograph (<code class="docutils literal notranslate"><span class="pre">Q</span></code>, or one column such as <code class="docutils literal notranslate"><span class="pre">Q_Oberaudorf</span></code>), an LfU gauge export or a table that the reader of this function cannot parse. Two or more discharge columns of lines that match no line are an error, not a sum.</p>
 <dl class="field-list simple">
@@ -829,6 +864,24 @@ The result is written as a <code class="docutils literal notranslate"><span clas
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="axqua.rating.n_from_friction">
+<span class="sig-prename descclassname"><span class="pre">axqua.rating.</span></span><span class="sig-name descname"><span class="pre">n_from_friction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">law</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coefficient</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/rating.html#n_from_friction"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.rating.n_from_friction" title="Lien vers cette définition"></a></dt>
+<dd><p>Manning n equivalent to a TELEMAC friction law and its coefficient.</p>
+<p>Manning (law 4) is n itself, Strickler (law 3) is 1/K, and Nikuradse (law 5) goes through the Strickler relation n = ks^(1/6) / 21.1, the inverse of <a class="reference internal" href="#axqua.rating.ks_from_friction" title="axqua.rating.ks_from_friction"><code class="xref py py-func docutils literal notranslate"><span class="pre">ks_from_friction()</span></code></a>. <code class="docutils literal notranslate"><span class="pre">None</span></code> for a law without such an equivalent.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>law</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(dans Python v3.15)"><em>int</em></a>)</p></li>
+<li><p><strong>coefficient</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)"><em>float</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)">float</a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="axqua.rating.normal_depth">
 <span class="sig-prename descclassname"><span class="pre">axqua.rating.</span></span><span class="sig-name descname"><span class="pre">normal_depth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">discharge</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">manning</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strickler</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">slope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bottom_width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">side_slope</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-06</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/rating.html#normal_depth"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.rating.normal_depth" title="Lien vers cette définition"></a></dt>
 <dd><p>Normal (uniform-flow) depth [m] conveying <em>discharge</em> [m3/s].</p>
@@ -909,13 +962,13 @@ roughness defaults to the lateral-boundary friction in the config
 
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.rating.stage_for_discharge">
-<span class="sig-prename descclassname"><span class="pre">axqua.rating.</span></span><span class="sig-name descname"><span class="pre">stage_for_discharge</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">discharge</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">station</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bed</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ks</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">slope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freeboard</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/rating.html#stage_for_discharge"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.rating.stage_for_discharge" title="Lien vers cette définition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">axqua.rating.</span></span><span class="sig-name descname"><span class="pre">stage_for_discharge</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">discharge</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">station</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bed</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ks</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">slope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freeboard</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">manning</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/rating.html#stage_for_discharge"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.rating.stage_for_discharge" title="Lien vers cette définition"></a></dt>
 <dd><p>Water level [m] at which a <strong>surveyed cross-section</strong> conveys <em>discharge</em>.</p>
 <p>Inverts the section conveyance (<code class="xref py py-func docutils literal notranslate"><span class="pre">_section_conveyance()</span></code>) by bisection between the section thalweg and its highest point plus <em>freeboard</em>, raised by <em>freeboard</em> at a time until the section conveys the discharge. This is the normal (uniform-flow) stage of the section: the level at which the friction slope equals the bed <em>slope</em>.</p>
 <p>Used both by <a class="reference internal" href="#axqua.rating.section_rating" title="axqua.rating.section_rating"><code class="xref py py-func docutils literal notranslate"><span class="pre">section_rating()</span></code></a> (one stage per requested discharge, written to
 a rating CSV) and by the pre-wet initial condition, which needs the normal stage of
 a whole sequence of cross-sections along the reach - see
-<code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.steering._normal_depth_prewet_surface()</span></code>.</p>
+<code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.steering._normal_depth_prewet_surface()</span></code>. With <em>manning</em>, <em>ks</em> holds Manning’s n (<code class="xref py py-func docutils literal notranslate"><span class="pre">_section_conveyance()</span></code>).</p>
 </dd></dl>
 
 <dl class="py function">
@@ -943,14 +996,15 @@ continuity. Integrating the real section removes that artifact.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.rating.line_section">
-<span class="sig-prename descclassname"><span class="pre">axqua.rating.</span></span><span class="sig-name descname"><span class="pre">line_section</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">line</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_samples</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">300</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ks_fallback</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/rating.html#line_section"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.rating.line_section" title="Lien vers cette définition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">axqua.rating.</span></span><span class="sig-name descname"><span class="pre">line_section</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">line</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_samples</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">300</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ks_fallback</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">manning</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/rating.html#line_section"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.rating.line_section" title="Lien vers cette définition"></a></dt>
 <dd><p>The cross-section along <em>line</em>: <code class="docutils literal notranslate"><span class="pre">(station,</span> <span class="pre">bed,</span> <span class="pre">ks,</span> <span class="pre">points)</span></code>.</p>
-<p>Samples the bed straight out of <code class="docutils literal notranslate"><span class="pre">geodata.dem_initial</span></code> and picks up the Nikuradse <code class="docutils literal notranslate"><span class="pre">ks</span></code> of the roughness zone each sample falls in (<code class="docutils literal notranslate"><span class="pre">geodata.roughness_zones</span></code> + <code class="docutils literal notranslate"><span class="pre">roughness_table</span></code>); without roughness zones every sample gets <em>ks_fallback</em>, or the ks of the lateral <code class="docutils literal notranslate"><span class="pre">friction.boundary_*</span></code> roughness when that is None too. Samples the DEM has no value for are left out.</p>
+<p>Samples the bed straight out of <code class="docutils literal notranslate"><span class="pre">geodata.dem_initial</span></code> and picks up the Nikuradse <code class="docutils literal notranslate"><span class="pre">ks</span></code> of the roughness zone each sample falls in (<code class="docutils literal notranslate"><span class="pre">geodata.roughness_zones</span></code> + <code class="docutils literal notranslate"><span class="pre">roughness_table</span></code>, whose values are in the law <code class="docutils literal notranslate"><span class="pre">friction.roughness_law</span></code>); without roughness zones every sample gets <em>ks_fallback</em>, or the ks of the lateral <code class="docutils literal notranslate"><span class="pre">friction.boundary_*</span></code> roughness when that is None too. With <em>manning</em> the roughness is returned as Manning’s n instead, <em>ks_fallback</em> included. Samples the DEM has no value for are left out.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>n_samples</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(dans Python v3.15)"><em>int</em></a>)</p></li>
 <li><p><strong>ks_fallback</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)"><em>float</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>manning</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(dans Python v3.15)"><em>bool</em></a>)</p></li>
 </ul>
 </dd>
 </dl>
@@ -2287,6 +2341,241 @@ correctly. A meter of residual on a fishway means a point was mis-picked.</p>
 </dl>
 </dd></dl>
 
+<p id="module-axqua.blender">A Blender model as the geometry of a case.</p>
+<p>A structure that is planned often exists as a Blender file and not as a drawing or a survey. This module reads such a file once, with Blender itself, and turns its objects into the parts of the block <code class="docutils literal notranslate"><span class="pre">surfaces</span></code> (<a class="reference internal" href="core.html#module-axqua.core.surfaces" title="axqua.core.surfaces"><code class="xref py py-mod docutils literal notranslate"><span class="pre">axqua.core.surfaces</span></code></a>): one STL file per object under <code class="docutils literal notranslate"><span class="pre">user-sources/cad/&lt;name</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">model&gt;/</span></code> and one entry with its role in the case file. From there on, nothing knows that Blender was involved, so a workstation that computes the case needs no Blender.</p>
+<p><strong>The role of an object</strong> comes from, in this order, its custom property <code class="docutils literal notranslate"><span class="pre">axqua</span></code>, its name, and the names of its collections. In a name, the last word that aXqua knows decides, because the noun stands last: an « inlet wall » is a wall and a « bridge pier 2 » is a pier (<a class="reference internal" href="#axqua.blender.ROLE_WORDS" title="axqua.blender.ROLE_WORDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">ROLE_WORDS</span></code></a>). An object without a known word is left out and reported; nothing is guessed, because a forgotten railing in the terrain model is harder to find than a message.</p>
+<p><strong>Nothing in the file is executed.</strong> A Blender file can contain Python code that runs when it is opened. Blender is started with <code class="docutils literal notranslate"><span class="pre">--disable-autoexec</span></code> and without the add-ons and settings of the user.</p>
+<p><strong>Coordinates.</strong> Blender stores them with seven digits, so a model drawn in UTM coordinates has lost its decimeters already. Models are therefore drawn near the origin. The add-on BlenderGIS records which map coordinates the origin has, and those become <code class="docutils literal notranslate"><span class="pre">surfaces.dx</span></code> and <code class="docutils literal notranslate"><span class="pre">surfaces.dy</span></code>; otherwise, the shift is entered by hand or the case is computed in its own coordinates.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="axqua.blender.ENVIRONMENT">
+<span class="sig-prename descclassname"><span class="pre">axqua.blender.</span></span><span class="sig-name descname"><span class="pre">ENVIRONMENT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'AXQUA_BLENDER'</span></span><a class="headerlink" href="#axqua.blender.ENVIRONMENT" title="Lien vers cette définition"></a></dt>
+<dd><p>The program, where it is not found by itself.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="axqua.blender.FOLDER">
+<span class="sig-prename descclassname"><span class="pre">axqua.blender.</span></span><span class="sig-name descname"><span class="pre">FOLDER</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">PosixPath('user-sources/cad')</span></span><a class="headerlink" href="#axqua.blender.FOLDER" title="Lien vers cette définition"></a></dt>
+<dd><p>Where the parts go, relative to the folder of the case file.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="axqua.blender.RECORD">
+<span class="sig-prename descclassname"><span class="pre">axqua.blender.</span></span><span class="sig-name descname"><span class="pre">RECORD</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'objects.json'</span></span><a class="headerlink" href="#axqua.blender.RECORD" title="Lien vers cette définition"></a></dt>
+<dd><p>which model they are from and what became of each object.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Beside the parts</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="axqua.blender.TIMEOUT">
+<span class="sig-prename descclassname"><span class="pre">axqua.blender.</span></span><span class="sig-name descname"><span class="pre">TIMEOUT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1800</span></span><a class="headerlink" href="#axqua.blender.TIMEOUT" title="Lien vers cette définition"></a></dt>
+<dd><p>Seconds for opening and converting a model.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="axqua.blender.FAR_FROM_ORIGIN">
+<span class="sig-prename descclassname"><span class="pre">axqua.blender.</span></span><span class="sig-name descname"><span class="pre">FAR_FROM_ORIGIN</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">100000.0</span></span><a class="headerlink" href="#axqua.blender.FAR_FROM_ORIGIN" title="Lien vers cette définition"></a></dt>
+<dd><p>Farther from the origin than this [m], the coordinates of Blender are coarser than 8 mm.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="axqua.blender.ROLE_WORDS">
+<span class="sig-prename descclassname"><span class="pre">axqua.blender.</span></span><span class="sig-name descname"><span class="pre">ROLE_WORDS</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(dans Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'abutment':</span> <span class="pre">('abutment',),</span> <span class="pre">'bed':</span> <span class="pre">('bed',</span> <span class="pre">'riverbed',</span> <span class="pre">'terrain',</span> <span class="pre">'ground',</span> <span class="pre">'channel',</span> <span class="pre">'floor',</span> <span class="pre">'ramp',</span> <span class="pre">'weir',</span> <span class="pre">'dam',</span> <span class="pre">'sill',</span> <span class="pre">'embankment',</span> <span class="pre">'levee',</span> <span class="pre">'boulder',</span> <span class="pre">'rock',</span> <span class="pre">'stone'),</span> <span class="pre">'deck':</span> <span class="pre">('deck',</span> <span class="pre">'slab',</span> <span class="pre">'soffit',</span> <span class="pre">'ceiling',</span> <span class="pre">'roof',</span> <span class="pre">'girder'),</span> <span class="pre">'ignore':</span> <span class="pre">('ignore',</span> <span class="pre">'air',</span> <span class="pre">'sky',</span> <span class="pre">'reference'),</span> <span class="pre">'inflow':</span> <span class="pre">('inflow',</span> <span class="pre">'inlet'),</span> <span class="pre">'outflow':</span> <span class="pre">('outflow',</span> <span class="pre">'outlet'),</span> <span class="pre">'pier':</span> <span class="pre">('pier',</span> <span class="pre">'pillar',</span> <span class="pre">'column',</span> <span class="pre">'pile'),</span> <span class="pre">'roi':</span> <span class="pre">('roi',</span> <span class="pre">'outline',</span> <span class="pre">'domain'),</span> <span class="pre">'wall':</span> <span class="pre">('wall',</span> <span class="pre">'sidewall',</span> <span class="pre">'floodwall',</span> <span class="pre">'baffle',</span> <span class="pre">'building',</span> <span class="pre">'house')}</span></span><a class="headerlink" href="#axqua.blender.ROLE_WORDS" title="Lien vers cette définition"></a></dt>
+<dd><p>The words of a name and the role they stand for. A word also counts with an ending (« walls », « pier2 »).</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="axqua.blender.BlenderError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">axqua.blender.</span></span><span class="sig-name descname"><span class="pre">BlenderError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">subject</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">remedy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">details</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/blender.html#BlenderError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.blender.BlenderError" title="Lien vers cette définition"></a></dt>
+<dd><p>Bases : <a class="reference internal" href="configuration.html#axqua.core.errors.GeodataError" title="axqua.core.errors.GeodataError"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeodataError</span></code></a></p>
+<p>The model could not be read.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>message</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a>)</p></li>
+<li><p><strong>subject</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>remedy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>details</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="axqua.blender.Model">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">axqua.blender.</span></span><span class="sig-name descname"><span class="pre">Model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parts</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">objects</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dx</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">notes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/blender.html#Model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.blender.Model" title="Lien vers cette définition"></a></dt>
+<dd><p>Bases : <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(dans Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>What was read from a Blender file.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(dans Python v3.15)"><em>Path</em></a>)</p></li>
+<li><p><strong>parts</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(dans Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)"><em>dict</em></a><em>]</em>)</p></li>
+<li><p><strong>objects</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(dans Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)"><em>dict</em></a><em>]</em>)</p></li>
+<li><p><strong>dx</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>dy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>epsg</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(dans Python v3.15)"><em>int</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>notes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(dans Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em>]</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="axqua.blender.Model.path">
+<span class="sig-name descname"><span class="pre">path</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(dans Python v3.15)"><span class="pre">Path</span></a></span><a class="headerlink" href="#axqua.blender.Model.path" title="Lien vers cette définition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="axqua.blender.Model.parts">
+<span class="sig-name descname"><span class="pre">parts</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(dans Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#axqua.blender.Model.parts" title="Lien vers cette définition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="axqua.blender.Model.objects">
+<span class="sig-name descname"><span class="pre">objects</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(dans Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#axqua.blender.Model.objects" title="Lien vers cette définition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="axqua.blender.Model.dx">
+<span class="sig-name descname"><span class="pre">dx</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#axqua.blender.Model.dx" title="Lien vers cette définition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="axqua.blender.Model.dy">
+<span class="sig-name descname"><span class="pre">dy</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#axqua.blender.Model.dy" title="Lien vers cette définition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="axqua.blender.Model.epsg">
+<span class="sig-name descname"><span class="pre">epsg</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(dans Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(dans Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#axqua.blender.Model.epsg" title="Lien vers cette définition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="axqua.blender.Model.notes">
+<span class="sig-name descname"><span class="pre">notes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(dans Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#axqua.blender.Model.notes" title="Lien vers cette définition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="axqua.blender.Model.lines">
+<span class="sig-name descname"><span class="pre">lines</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/blender.html#Model.lines"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.blender.Model.lines" title="Lien vers cette définition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(dans Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.blender.find_blender">
+<span class="sig-prename descclassname"><span class="pre">axqua.blender.</span></span><span class="sig-name descname"><span class="pre">find_blender</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/blender.html#find_blender"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.blender.find_blender" title="Lien vers cette définition"></a></dt>
+<dd><p>The Blender program of this computer.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(dans Python v3.15)"><em>Path</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.blender.role_by_words">
+<span class="sig-prename descclassname"><span class="pre">axqua.blender.</span></span><span class="sig-name descname"><span class="pre">role_by_words</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/blender.html#role_by_words"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.blender.role_by_words" title="Lien vers cette définition"></a></dt>
+<dd><p>The role that the last known word of <em>text</em> names, else an empty text.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>text</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a>)</p>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.blender.role_of">
+<span class="sig-prename descclassname"><span class="pre">axqua.blender.</span></span><span class="sig-name descname"><span class="pre">role_of</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">item</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/blender.html#role_of"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.blender.role_of" title="Lien vers cette définition"></a></dt>
+<dd><p>The role of an object and where it is from: <code class="docutils literal notranslate"><span class="pre">property</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">collection</span></code> or nothing.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>item</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)"><em>dict</em></a>)</p>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(dans Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.blender.read_model">
+<span class="sig-prename descclassname"><span class="pre">axqua.blender.</span></span><span class="sig-name descname"><span class="pre">read_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">blend</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">folder</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">program</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/blender.html#read_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.blender.read_model" title="Lien vers cette définition"></a></dt>
+<dd><p>Read <em>blend</em> and write its parts into <em>folder</em>, which is emptied of the parts of an earlier reading first.</p>
+<p><em>epsg</em> is the coordinate reference system of the case, against which the one recorded by BlenderGIS is checked.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>blend</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(dans Python v3.15)"><em>PathLike</em></a>)</p></li>
+<li><p><strong>folder</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(dans Python v3.15)"><em>PathLike</em></a>)</p></li>
+<li><p><strong>program</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(dans Python v3.15)"><em>PathLike</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>epsg</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(dans Python v3.15)"><em>int</em></a><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#axqua.blender.Model" title="axqua.blender.Model"><em>Model</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.blender.changed_since">
+<span class="sig-prename descclassname"><span class="pre">axqua.blender.</span></span><span class="sig-name descname"><span class="pre">changed_since</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parts</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/blender.html#changed_since"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.blender.changed_since" title="Lien vers cette définition"></a></dt>
+<dd><p>Models that were saved again after <em>parts</em> (files) were read from them, where the model is on this computer.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(dans Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.blender.enter_in_case">
+<span class="sig-prename descclassname"><span class="pre">axqua.blender.</span></span><span class="sig-name descname"><span class="pre">enter_in_case</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">case</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/blender.html#enter_in_case"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.blender.enter_in_case" title="Lien vers cette définition"></a></dt>
+<dd><p>Enter the parts of <em>model</em> in the block <code class="docutils literal notranslate"><span class="pre">surfaces</span></code> of a case file. Returns the backup of the file, if one was made.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>case</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(dans Python v3.15)"><em>PathLike</em></a>)</p></li>
+<li><p><strong>model</strong> (<a class="reference internal" href="#axqua.blender.Model" title="axqua.blender.Model"><em>Model</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(dans Python v3.15)"><em>Path</em></a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.blender.case_parts">
+<span class="sig-prename descclassname"><span class="pre">axqua.blender.</span></span><span class="sig-name descname"><span class="pre">case_parts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">folder</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/blender.html#case_parts"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.blender.case_parts" title="Lien vers cette définition"></a></dt>
+<dd><p>The entries for <code class="docutils literal notranslate"><span class="pre">surfaces.parts</span></code>, with the files relative to the case where they are below it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model</strong> (<a class="reference internal" href="#axqua.blender.Model" title="axqua.blender.Model"><em>Model</em></a>)</p></li>
+<li><p><strong>folder</strong> (<a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(dans Python v3.15)"><em>Path</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(dans Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)">dict</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
 </section>
 <section id="module-axqua.workflow">
 <span id="shared-steps-of-the-case-scripts"></span><h2>Étapes partagées des scripts cas<a class="headerlink" href="#module-axqua.workflow" title="Lien vers cette rubrique"></a></h2>
@@ -2458,7 +2747,7 @@ studies run each level in its own subfolder). Returns the <code class="docutils 
 (its <code class="docutils literal notranslate"><span class="pre">returncode</span></code> reports success/failure; a non-zero exit does not raise). A run
 that TELEMAC-2D ended itself because a value left its limits comes back as a
 failure too, although TELEMAC reports it as a correct end: see
-<code class="xref py py-func docutils literal notranslate"><span class="pre">_fail_on_limit_stop()</span></code>.</p>
+<code class="xref py py-func docutils literal notranslate"><span class="pre">_fail_on_limit_stop()</span></code>. Where aXqua knows why TELEMAC ended the run, the reason and what to do about it are attached as <code class="docutils literal notranslate"><span class="pre">stop_reason</span></code> and <code class="docutils literal notranslate"><span class="pre">stop_remedy</span></code>.</p>
 <p><em>sink</em> is an event sink (<a class="reference internal" href="jobs.html#module-axqua.jobs.events" title="axqua.jobs.events"><code class="xref py py-mod docutils literal notranslate"><span class="pre">axqua.jobs.events</span></code></a>): the same parsed iteration
 and simulated time that drive the terminal bar are also emitted as structured
 progress, so a detached job never asks anyone to parse a console log. <em>should_stop</em>
@@ -2493,6 +2782,18 @@ for a « controlled » stop on an error, which is what this is.</p>
 <dt class="sig sig-object py" id="axqua.workflow.LIMIT_STOP_REMEDY">
 <span class="sig-prename descclassname"><span class="pre">axqua.workflow.</span></span><span class="sig-name descname"><span class="pre">LIMIT_STOP_REMEDY</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'A</span> <span class="pre">value</span> <span class="pre">of</span> <span class="pre">that</span> <span class="pre">size</span> <span class="pre">is</span> <span class="pre">a</span> <span class="pre">numerical</span> <span class="pre">instability,</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">flow.</span> <span class="pre">Look</span> <span class="pre">at</span> <span class="pre">the</span> <span class="pre">mesh,</span> <span class="pre">the</span> <span class="pre">bed</span> <span class="pre">and</span> <span class="pre">the</span> <span class="pre">initial</span> <span class="pre">water</span> <span class="pre">depth</span> <span class="pre">at</span> <span class="pre">that</span> <span class="pre">position.</span> <span class="pre">Common</span> <span class="pre">causes</span> <span class="pre">are</span> <span class="pre">a</span> <span class="pre">sink</span> <span class="pre">or</span> <span class="pre">a</span> <span class="pre">liquid</span> <span class="pre">boundary</span> <span class="pre">on</span> <span class="pre">nearly</span> <span class="pre">dry</span> <span class="pre">cells,</span> <span class="pre">an</span> <span class="pre">initial</span> <span class="pre">water</span> <span class="pre">surface</span> <span class="pre">far</span> <span class="pre">from</span> <span class="pre">the</span> <span class="pre">steady</span> <span class="pre">one,</span> <span class="pre">and</span> <span class="pre">a</span> <span class="pre">time</span> <span class="pre">step</span> <span class="pre">that</span> <span class="pre">is</span> <span class="pre">too</span> <span class="pre">large</span> <span class="pre">(hydrodynamics.desired_courant).'</span></span><a class="headerlink" href="#axqua.workflow.LIMIT_STOP_REMEDY" title="Lien vers cette définition"></a></dt>
 <dd><p>What to do about it, in the words every caller can pass on.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="axqua.workflow.DRY_INFLOW_REMEDY">
+<span class="sig-prename descclassname"><span class="pre">axqua.workflow.</span></span><span class="sig-name descname"><span class="pre">DRY_INFLOW_REMEDY</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'If</span> <span class="pre">the</span> <span class="pre">run</span> <span class="pre">stopped</span> <span class="pre">at</span> <span class="pre">its</span> <span class="pre">start,</span> <span class="pre">verify</span> <span class="pre">that</span> <span class="pre">the</span> <span class="pre">inflow</span> <span class="pre">line</span> <span class="pre">lies</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">channel</span> <span class="pre">and</span> <span class="pre">that</span> <span class="pre">initialization.dry_start_depth</span> <span class="pre">covers</span> <span class="pre">the</span> <span class="pre">bed</span> <span class="pre">along</span> <span class="pre">it.</span> <span class="pre">If</span> <span class="pre">it</span> <span class="pre">stopped</span> <span class="pre">later,</span> <span class="pre">the</span> <span class="pre">water</span> <span class="pre">ran</span> <span class="pre">off</span> <span class="pre">faster</span> <span class="pre">than</span> <span class="pre">the</span> <span class="pre">level</span> <span class="pre">at</span> <span class="pre">the</span> <span class="pre">line</span> <span class="pre">could</span> <span class="pre">follow,</span> <span class="pre">which</span> <span class="pre">happens</span> <span class="pre">on</span> <span class="pre">a</span> <span class="pre">steep</span> <span class="pre">reach:</span> <span class="pre">use</span> <span class="pre">smaller</span> <span class="pre">cells</span> <span class="pre">at</span> <span class="pre">the</span> <span class="pre">inflow,</span> <span class="pre">verify</span> <span class="pre">that</span> <span class="pre">the</span> <span class="pre">roughness</span> <span class="pre">is</span> <span class="pre">high</span> <span class="pre">enough</span> <span class="pre">for</span> <span class="pre">a</span> <span class="pre">bed</span> <span class="pre">of</span> <span class="pre">this</span> <span class="pre">slope,</span> <span class="pre">move</span> <span class="pre">the</span> <span class="pre">inflow</span> <span class="pre">line</span> <span class="pre">to</span> <span class="pre">a</span> <span class="pre">reach</span> <span class="pre">with</span> <span class="pre">a</span> <span class="pre">gentler</span> <span class="pre">slope,</span> <span class="pre">or</span> <span class="pre">compute</span> <span class="pre">with</span> <span class="pre">the</span> <span class="pre">finite</span> <span class="pre">volumes</span> <span class="pre">(hydrodynamics.finite_volumes).'</span></span><a class="headerlink" href="#axqua.workflow.DRY_INFLOW_REMEDY" title="Lien vers cette définition"></a></dt>
+<dd><p>What to do when an inflow line runs dry. Each of the remedies brought a made-up reservoir to the end of its run, whose tributary (1 % slope, 20 m3/s over a bed 30 m wide, Manning 0.03, Froude number 0.9) had stopped it on a mesh of 10 m. The cells were 5 m, the Manning coefficient 0.045, or the scheme that of the finite volumes. A longer filled stretch stopped the run even earlier.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="axqua.workflow.DRY_OUTLET_REMEDY">
+<span class="sig-prename descclassname"><span class="pre">axqua.workflow.</span></span><span class="sig-name descname"><span class="pre">DRY_OUTLET_REMEDY</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'The</span> <span class="pre">outflow</span> <span class="pre">line</span> <span class="pre">takes</span> <span class="pre">a</span> <span class="pre">discharge,</span> <span class="pre">and</span> <span class="pre">no</span> <span class="pre">water</span> <span class="pre">was</span> <span class="pre">left</span> <span class="pre">there</span> <span class="pre">to</span> <span class="pre">take</span> <span class="pre">it</span> <span class="pre">from.</span> <span class="pre">Verify</span> <span class="pre">that</span> <span class="pre">it</span> <span class="pre">lies</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">deep</span> <span class="pre">water,</span> <span class="pre">that</span> <span class="pre">the</span> <span class="pre">outflow</span> <span class="pre">lines</span> <span class="pre">do</span> <span class="pre">not</span> <span class="pre">take</span> <span class="pre">more</span> <span class="pre">than</span> <span class="pre">the</span> <span class="pre">inflow</span> <span class="pre">lines</span> <span class="pre">bring,</span> <span class="pre">and</span> <span class="pre">that</span> <span class="pre">the</span> <span class="pre">water</span> <span class="pre">level</span> <span class="pre">at</span> <span class="pre">the</span> <span class="pre">start</span> <span class="pre">(initialization.water_level)</span> <span class="pre">is</span> <span class="pre">right.'</span></span><a class="headerlink" href="#axqua.workflow.DRY_OUTLET_REMEDY" title="Lien vers cette définition"></a></dt>
+<dd><p>The same for an outflow line that takes a discharge.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -2539,6 +2840,20 @@ up over ground that should be dry, and the backwater reach
 <p>Writes <code class="docutils literal notranslate"><span class="pre">wetting-report.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">outlet-profile.csv</span></code> and <code class="docutils literal notranslate"><span class="pre">backwater-reach.*</span></code> into
 <code class="docutils literal notranslate"><span class="pre">model_dir</span></code> and returns report lines. Never raises: a diagnostic must not fail a
 successful run.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>cfg</strong> (<a class="reference internal" href="configuration.html#axqua.config.Config" title="axqua.config.Config"><em>Config</em></a>)</p>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(dans Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.workflow.report_bridges">
+<span class="sig-prename descclassname"><span class="pre">axqua.workflow.</span></span><span class="sig-name descname"><span class="pre">report_bridges</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/workflow.html#report_bridges"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.workflow.report_bridges" title="Lien vers cette définition"></a></dt>
+<dd><p>Whether the water touches the bridge decks of the case in the steady result and the head loss they cause (<code class="docutils literal notranslate"><span class="pre">bridge-report.csv</span></code> in <code class="docutils literal notranslate"><span class="pre">model_dir</span></code>), and what the culverts convey (<code class="docutils literal notranslate"><span class="pre">culvert-report.csv</span></code>). Empty for a case without them; never raises.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>cfg</strong> (<a class="reference internal" href="configuration.html#axqua.config.Config" title="axqua.config.Config"><em>Config</em></a>)</p>
@@ -2770,6 +3085,20 @@ after showing a runtime estimate + validity check (interactive prompt; in a
 non-interactive session it stops and reports instead).</p>
 <p>The TELEMAC execution is injected (the <code class="docutils literal notranslate"><span class="pre">simulate</span></code> callable), so the report
 maths are unit-testable without the solver.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="axqua.convergence.SETTLED_SHARE">
+<span class="sig-prename descclassname"><span class="pre">axqua.convergence.</span></span><span class="sig-name descname"><span class="pre">SETTLED_SHARE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.2</span></span><a class="headerlink" href="#axqua.convergence.SETTLED_SHARE" title="Lien vers cette définition"></a></dt>
+<dd><p>A run counts as steady when the reach stores less than this share of the tolerance, 1 %
+of the inflow for a tolerance of 5 %. In uniform flow, 1 % more discharge is 0.6 % more
+depth and 0.4 % more velocity, well below what the meshes are compared for.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="axqua.convergence.TOO_SHORT">
+<span class="sig-prename descclassname"><span class="pre">axqua.convergence.</span></span><span class="sig-name descname"><span class="pre">TOO_SHORT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'the</span> <span class="pre">runs</span> <span class="pre">were</span> <span class="pre">too</span> <span class="pre">short'</span></span><a class="headerlink" href="#axqua.convergence.TOO_SHORT" title="Lien vers cette définition"></a></dt>
+<dd><p>How the report begins to say so; the window <em>Workflow</em> recognizes such a study by it</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.convergence.mesh_coordinates">
 <span class="sig-prename descclassname"><span class="pre">axqua.convergence.</span></span><span class="sig-name descname"><span class="pre">mesh_coordinates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">geometry</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/convergence.html#mesh_coordinates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.convergence.mesh_coordinates" title="Lien vers cette définition"></a></dt>
@@ -2876,7 +3205,7 @@ in the norm the relative change uses) says how far a single frame can be off.</p
 
 <dl class="py class">
 <dt class="sig sig-object py" id="axqua.convergence.LevelResult">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">axqua.convergence.</span></span><span class="sig-name descname"><span class="pre">LevelResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">label</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_size</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_elem</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_nodes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_edge</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">runtime_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qoi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean_depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean_velocity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">validity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fluctuation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_frames</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/convergence.html#LevelResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.convergence.LevelResult" title="Lien vers cette définition"></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">axqua.convergence.</span></span><span class="sig-name descname"><span class="pre">LevelResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">label</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_size</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_elem</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_nodes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_edge</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">runtime_s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qoi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean_depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean_velocity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">validity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fluctuation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_frames</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">developing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/convergence.html#LevelResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.convergence.LevelResult" title="Lien vers cette définition"></a></dt>
 <dd><p>Bases : <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(dans Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>One mesh in the sequence: its resolution, size and sampled QoI.</p>
 <dl class="field-list simple">
@@ -2896,6 +3225,9 @@ in the norm the relative change uses) says how far a single frame can be off.</p
 <li><p><strong>validity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(dans Python v3.15)"><em>object</em></a><em> | </em><em>None</em>)</p></li>
 <li><p><strong>fluctuation</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)"><em>dict</em></a>)</p></li>
 <li><p><strong>n_frames</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(dans Python v3.15)"><em>int</em></a>)</p></li>
+<li><p><strong>storing</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)"><em>float</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>developing</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)"><em>float</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>duration</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)"><em>float</em></a><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
 </dl>
@@ -2975,6 +3307,24 @@ in the norm the relative change uses) says how far a single frame can be off.</p
 <span class="sig-name descname"><span class="pre">n_frames</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(dans Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#axqua.convergence.LevelResult.n_frames" title="Lien vers cette définition"></a></dt>
 <dd></dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="axqua.convergence.LevelResult.storing">
+<span class="sig-name descname"><span class="pre">storing</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(dans Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#axqua.convergence.LevelResult.storing" title="Lien vers cette définition"></a></dt>
+<dd><p>Share of the inflow that filled (or left) the reach at the end of the run
+(<a class="reference internal" href="#axqua.convergence.storing_share" title="axqua.convergence.storing_share"><code class="xref py py-func docutils literal notranslate"><span class="pre">storing_share()</span></code></a>); None where the run does not say</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="axqua.convergence.LevelResult.developing">
+<span class="sig-name descname"><span class="pre">developing</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(dans Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#axqua.convergence.LevelResult.developing" title="Lien vers cette définition"></a></dt>
+<dd><p>Share by which the flow would change in a run of twice the length (<code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.solvers.telemac.lake.flow_change()</span></code>). Only for a lake that starts from a level water surface, whose discharge balance is closed long before its eddies have developed</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="axqua.convergence.LevelResult.duration">
+<span class="sig-name descname"><span class="pre">duration</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(dans Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#axqua.convergence.LevelResult.duration" title="Lien vers cette définition"></a></dt>
+<dd></dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="axqua.convergence.LevelResult.repr_value">
 <span class="sig-name descname"><span class="pre">repr_value</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">qty</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/convergence.html#LevelResult.repr_value"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.convergence.LevelResult.repr_value" title="Lien vers cette définition"></a></dt>
@@ -2993,7 +3343,7 @@ in the norm the relative change uses) says how far a single frame can be off.</p
 
 <dl class="py class">
 <dt class="sig sig-object py" id="axqua.convergence.ConvergenceReport">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">axqua.convergence.</span></span><span class="sig-name descname"><span class="pre">ConvergenceReport</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">levels</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'list[LevelResult]'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quantities</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'list[str]'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'float'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">probes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'np.ndarray'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rel_change</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">'dict[str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">list[float]]'</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">observed_order</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">'dict[str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None]'</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gci_fine</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">'dict[str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None]'</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">converged</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'bool'</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">case</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order_used</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">'dict[str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None]'</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gci_med</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">'dict[str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None]'</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">asymptotic_ratio</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">'dict[str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None]'</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verdict_basis</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'rel_change'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/convergence.html#ConvergenceReport"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.convergence.ConvergenceReport" title="Lien vers cette définition"></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">axqua.convergence.</span></span><span class="sig-name descname"><span class="pre">ConvergenceReport</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">levels</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'list[LevelResult]'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quantities</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'list[str]'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'float'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">probes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'np.ndarray'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rel_change</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">'dict[str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">list[float]]'</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">observed_order</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">'dict[str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None]'</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gci_fine</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">'dict[str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None]'</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">converged</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'bool'</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">case</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order_used</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">'dict[str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None]'</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gci_med</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">'dict[str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None]'</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">asymptotic_ratio</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">'dict[str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None]'</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verdict_basis</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'rel_change'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">length_setting</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'hydrodynamics.duration'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lines</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">'dict[str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">list[str]]'</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">failed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">'list[tuple[str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">str]]'</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/convergence.html#ConvergenceReport"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.convergence.ConvergenceReport" title="Lien vers cette définition"></a></dt>
 <dd><p>Bases : <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(dans Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
@@ -3011,6 +3361,9 @@ in the norm the relative change uses) says how far a single frame can be off.</p
 <li><p><strong>gci_med</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>]</em>)</p></li>
 <li><p><strong>asymptotic_ratio</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>]</em>)</p></li>
 <li><p><strong>verdict_basis</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a>)</p></li>
+<li><p><strong>length_setting</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a>)</p></li>
+<li><p><strong>lines</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(dans Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em>]</em><em>]</em>)</p></li>
+<li><p><strong>failed</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(dans Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(dans Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em>]</em><em>]</em>)</p></li>
 </ul>
 </dd>
 </dl>
@@ -3079,6 +3432,61 @@ in the norm the relative change uses) says how far a single frame can be off.</p
 <span class="sig-name descname"><span class="pre">verdict_basis</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'rel_change'</span></span><a class="headerlink" href="#axqua.convergence.ConvergenceReport.verdict_basis" title="Lien vers cette définition"></a></dt>
 <dd></dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="axqua.convergence.ConvergenceReport.length_setting">
+<span class="sig-name descname"><span class="pre">length_setting</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'hydrodynamics.duration'</span></span><a class="headerlink" href="#axqua.convergence.ConvergenceReport.length_setting" title="Lien vers cette définition"></a></dt>
+<dd><p>the setting that makes the runs longer, for the advice on runs that ended early</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="axqua.convergence.ConvergenceReport.lines">
+<span class="sig-name descname"><span class="pre">lines</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(dans Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#axqua.convergence.ConvergenceReport.lines" title="Lien vers cette définition"></a></dt>
+<dd><p>quantity -&gt; a label per value</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The quantities whose values belong to the liquid lines of the model and not to the points (a study of a catchment compares the runoff through each outflow line)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="axqua.convergence.ConvergenceReport.failed">
+<span class="sig-name descname"><span class="pre">failed</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(dans Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(dans Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#axqua.convergence.ConvergenceReport.failed" title="Lien vers cette définition"></a></dt>
+<dd><p>The meshes of the ladder that could not be built or whose run stopped, <code class="docutils literal notranslate"><span class="pre">(label,</span> <span class="pre">reason)</span></code>; the verdict rests on the others</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="axqua.convergence.ConvergenceReport.failed_text">
+<span class="sig-name descname"><span class="pre">failed_text</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/convergence.html#ConvergenceReport.failed_text"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.convergence.ConvergenceReport.failed_text" title="Lien vers cette définition"></a></dt>
+<dd><p>The meshes the study goes without, and why, in one sentence; empty when all ran.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="axqua.convergence.ConvergenceReport.unsettled">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">unsettled</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(dans Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#axqua.convergence.LevelResult" title="axqua.convergence.LevelResult"><span class="pre">LevelResult</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#axqua.convergence.ConvergenceReport.unsettled" title="Lien vers cette définition"></a></dt>
+<dd><p>what separates them from the others is also the time, so a finer mesh settles nothing.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The meshes whose run ended while the reach still filled or drained</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="axqua.convergence.ConvergenceReport.unsettled_text">
+<span class="sig-name descname"><span class="pre">unsettled_text</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/convergence.html#ConvergenceReport.unsettled_text"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.convergence.ConvergenceReport.unsettled_text" title="Lien vers cette définition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="axqua.convergence.ConvergenceReport.format">
 <span class="sig-name descname"><span class="pre">format</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/convergence.html#ConvergenceReport.format"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.convergence.ConvergenceReport.format" title="Lien vers cette définition"></a></dt>
@@ -3137,6 +3545,12 @@ a one-line reason, and the runtime speed-up versus the finest mesh.</p>
 </dl>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="axqua.convergence.UNITS">
+<span class="sig-prename descclassname"><span class="pre">axqua.convergence.</span></span><span class="sig-name descname"><span class="pre">UNITS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'HIGHEST</span> <span class="pre">DEPTH':</span> <span class="pre">'m',</span> <span class="pre">'PEAK</span> <span class="pre">DISCHARGE':</span> <span class="pre">'m3/s',</span> <span class="pre">'RUNOFF</span> <span class="pre">VOLUME':</span> <span class="pre">'m3',</span> <span class="pre">'SCALAR</span> <span class="pre">VELOCITY':</span> <span class="pre">'m/s',</span> <span class="pre">'SEDIMENT</span> <span class="pre">YIELD':</span> <span class="pre">'kg',</span> <span class="pre">'SOIL</span> <span class="pre">EROSION':</span> <span class="pre">'kg',</span> <span class="pre">'WATER</span> <span class="pre">DEPTH':</span> <span class="pre">'m'}</span></span><a class="headerlink" href="#axqua.convergence.UNITS" title="Lien vers cette définition"></a></dt>
+<dd><p>The unit of each quantity a study compares.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -3207,6 +3621,18 @@ relative change vs. the tolerance (recorded in <code class="docutils literal not
 </dd>
 <dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="#axqua.convergence.ConvergenceReport" title="axqua.convergence.ConvergenceReport"><em>ConvergenceReport</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.convergence.storing_share">
+<span class="sig-prename descclassname"><span class="pre">axqua.convergence.</span></span><span class="sig-name descname"><span class="pre">storing_share</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inflow</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outflow</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/convergence.html#storing_share"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.convergence.storing_share" title="Lien vers cette définition"></a></dt>
+<dd><p>Share of the inflow that went into (or came out of) the storage of the reach over the last third of a run, or None where the record is too short.</p>
+<p>Zero in a steady state. It is the trend of the stored volume (<code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.flux_convergence.net_imbalance()</span></code>), so an eddy that makes the outflow swing does not count.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)">float</a> | None</p>
 </dd>
 </dl>
 </dd></dl>
@@ -3329,6 +3755,20 @@ when depth or roughness are unknown.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="axqua.convergence.measured_positions">
+<span class="sig-prename descclassname"><span class="pre">axqua.convergence.</span></span><span class="sig-name descname"><span class="pre">measured_positions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/convergence.html#measured_positions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.convergence.measured_positions" title="Lien vers cette définition"></a></dt>
+<dd><p>The positions of the measurements of the case that lie inside the model, as an array of <code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">y)</span></code>; empty where the case names no ground truth or has not compiled it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>cfg</strong> (<a class="reference internal" href="configuration.html#axqua.config.Config" title="axqua.config.Config"><em>Config</em></a>)</p>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(dans NumPy v2.5)">numpy.ndarray</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="axqua.convergence.default_probes">
 <span class="sig-prename descclassname"><span class="pre">axqua.convergence.</span></span><span class="sig-name descname"><span class="pre">default_probes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">40</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">boundary_distance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/convergence.html#default_probes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.convergence.default_probes" title="Lien vers cette définition"></a></dt>
 <dd><p>Probe points for the QoI: the ground-truth points if available, else samples
@@ -3359,7 +3799,7 @@ spare; the distance is cut to a quarter of the line where the reach is short.</p
 
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.convergence.make_telemac_simulator">
-<span class="sig-prename descclassname"><span class="pre">axqua.convergence.</span></span><span class="sig-name descname"><span class="pre">make_telemac_simulator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">discharge</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">runtime</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_processors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pinned_turbulence</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/convergence.html#make_telemac_simulator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.convergence.make_telemac_simulator" title="Lien vers cette définition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">axqua.convergence.</span></span><span class="sig-name descname"><span class="pre">make_telemac_simulator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">discharge</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">runtime</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_processors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pinned_turbulence</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inputs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/convergence.html#make_telemac_simulator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.convergence.make_telemac_simulator" title="Lien vers cette définition"></a></dt>
 <dd><p>Build a <code class="docutils literal notranslate"><span class="pre">simulate(label,</span> <span class="pre">ch,</span> <span class="pre">fp,</span> <span class="pre">probes,</span> <span class="pre">quantities)</span> <span class="pre">-&gt;</span> <span class="pre">LevelResult</span></code> that
 builds the case at the given resolution, runs TELEMAC once at constant
 <em>discharge</em> (variable time step for per-mesh CFL), and samples the QoI.</p>
@@ -3378,7 +3818,30 @@ the same mesh (the bug behind the invalid first ering study).</p>
 <li><p><strong>base_dir</strong> (<a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(dans Python v3.15)"><em>Path</em></a>)</p></li>
 <li><p><strong>n_processors</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(dans Python v3.15)"><em>int</em></a><em> | </em><em>None</em>)</p></li>
 <li><p><strong>pinned_turbulence</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(dans Python v3.15)"><em>int</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>inputs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em>] </em><em>| </em><em>None</em>)</p></li>
 </ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="axqua.convergence.STEADY_BLOCKS">
+<span class="sig-prename descclassname"><span class="pre">axqua.convergence.</span></span><span class="sig-name descname"><span class="pre">STEADY_BLOCKS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('boundaries',</span> <span class="pre">'geodata',</span> <span class="pre">'friction',</span> <span class="pre">'hydrodynamics',</span> <span class="pre">'morphodynamics',</span> <span class="pre">'gain_lose',</span> <span class="pre">'drying',</span> <span class="pre">'structures',</span> <span class="pre">'surfaces',</span> <span class="pre">'mesh')</span></span><a class="headerlink" href="#axqua.convergence.STEADY_BLOCKS" title="Lien vers cette définition"></a></dt>
+<dd><p>how long and with which steps a run approaches it, what it prints, what the study sets itself (the cell sizes, the turbulence model with its depth), and data of other runs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The blocks of a case that decide the steady flow on a mesh, and their entries that do not</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.convergence.study_inputs">
+<span class="sig-prename descclassname"><span class="pre">axqua.convergence.</span></span><span class="sig-name descname"><span class="pre">study_inputs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">blocks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('boundaries',</span> <span class="pre">'geodata',</span> <span class="pre">'friction',</span> <span class="pre">'hydrodynamics',</span> <span class="pre">'morphodynamics',</span> <span class="pre">'gain_lose',</span> <span class="pre">'drying',</span> <span class="pre">'structures',</span> <span class="pre">'surfaces',</span> <span class="pre">'mesh')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">leave_out</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('boundaries.inflow',</span> <span class="pre">'boundaries.prescribed_flowrate',</span> <span class="pre">'geodata.dem_target',</span> <span class="pre">'geodata.dem_of_difference',</span> <span class="pre">'geodata.control_sections',</span> <span class="pre">'geodata.control_section_name_field',</span> <span class="pre">'mesh.channel_size',</span> <span class="pre">'mesh.floodplain_size',</span> <span class="pre">'hydrodynamics.regime',</span> <span class="pre">'hydrodynamics.time_step',</span> <span class="pre">'hydrodynamics.n_time_steps',</span> <span class="pre">'hydrodynamics.duration',</span> <span class="pre">'hydrodynamics.graphic_printout_period',</span> <span class="pre">'hydrodynamics.listing_printout_period',</span> <span class="pre">'hydrodynamics.stop_if_steady',</span> <span class="pre">'hydrodynamics.stop_criteria',</span> <span class="pre">'hydrodynamics.variable_timestep',</span> <span class="pre">'hydrodynamics.desired_courant',</span> <span class="pre">'hydrodynamics.flux_tolerance',</span> <span class="pre">'hydrodynamics.wet_depth',</span> <span class="pre">'hydrodynamics.turbulence_model',</span> <span class="pre">'hydrodynamics.turbulence_length_scale',</span> <span class="pre">'hydrodynamics.initial_velocity_guess')</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">more</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/convergence.html#study_inputs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.convergence.study_inputs" title="Lien vers cette définition"></a></dt>
+<dd><p>The settings of the case in <em>blocks</em> and the contents of the files they name, <code class="docutils literal notranslate"><span class="pre">{&quot;friction.zones&quot;:</span> <span class="pre">...,</span> <span class="pre">&quot;geodata.roughness_table&quot;:</span> <span class="pre">...}</span></code>, without <em>leave_out</em>; <em>more</em> adds values that are no setting. A finished mesh is used again only where they are the same (<code class="xref py py-func docutils literal notranslate"><span class="pre">_scan_completed()</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)">str</a>]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -3405,9 +3868,26 @@ when no runtimes were recorded (e.g. an injected test simulator).</p>
 </dl>
 </dd></dl>
 
+<dl class="py data">
+<dt class="sig sig-object py" id="axqua.convergence.MIN_MESHES">
+<span class="sig-prename descclassname"><span class="pre">axqua.convergence.</span></span><span class="sig-name descname"><span class="pre">MIN_MESHES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></span><a class="headerlink" href="#axqua.convergence.MIN_MESHES" title="Lien vers cette définition"></a></dt>
+<dd><p>the GCI of Celik et al. (2008) is that of a grid triplet.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The meshes a verdict needs</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="axqua.convergence.BASELINE">
+<span class="sig-prename descclassname"><span class="pre">axqua.convergence.</span></span><span class="sig-name descname"><span class="pre">BASELINE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'baseline'</span></span><a class="headerlink" href="#axqua.convergence.BASELINE" title="Lien vers cette définition"></a></dt>
+<dd><p>The label of the mesh of the case in a ladder (<a class="reference internal" href="#axqua.convergence.ratio_levels" title="axqua.convergence.ratio_levels"><code class="xref py py-func docutils literal notranslate"><span class="pre">ratio_levels()</span></code></a>).</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.convergence.run_mesh_convergence">
-<span class="sig-prename descclassname"><span class="pre">axqua.convergence.</span></span><span class="sig-name descname"><span class="pre">run_mesh_convergence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">discharge</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">levels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quantities</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('WATER</span> <span class="pre">DEPTH',</span> <span class="pre">'SCALAR</span> <span class="pre">VELOCITY')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">probes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">simulate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">runtime</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_processors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extend_ratio</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_extra_levels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">auto_extend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">result_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check_validity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/convergence.html#run_mesh_convergence"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.convergence.run_mesh_convergence" title="Lien vers cette définition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">axqua.convergence.</span></span><span class="sig-name descname"><span class="pre">run_mesh_convergence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">discharge</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">levels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quantities</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('WATER</span> <span class="pre">DEPTH',</span> <span class="pre">'SCALAR</span> <span class="pre">VELOCITY')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">probes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">simulate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">runtime</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_processors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extend_ratio</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_extra_levels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">auto_extend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">result_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check_validity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">run_length</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">balance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">load_level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inputs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/convergence.html#run_mesh_convergence"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.convergence.run_mesh_convergence" title="Lien vers cette définition"></a></dt>
 <dd><p>Run the convergence study and return the <a class="reference internal" href="#axqua.convergence.ConvergenceReport" title="axqua.convergence.ConvergenceReport"><code class="xref py py-class docutils literal notranslate"><span class="pre">ConvergenceReport</span></code></a>.</p>
 <p><em>on_level(done, total, label)</em> is called before the first mesh and after every
 mesh that has been run or reused, so that a job can say « mesh 2 of 4 » while the
@@ -3441,7 +3921,17 @@ limit) - then it writes the report from the completed levels.</p>
 <p><em>result_name</em> and <em>check_validity</em> serve a study of another code (the OpenFOAM
 free-surface model, <code class="xref py py-mod docutils literal notranslate"><span class="pre">axqua.solvers.openfoam.convergence</span></code>): the result file
 of a level, and whether the checks of the TELEMAC turbulence and roughness
-closure (<a class="reference internal" href="#module-axqua.mesh_validity" title="axqua.mesh_validity"><code class="xref py py-mod docutils literal notranslate"><span class="pre">axqua.mesh_validity</span></code></a>) apply to its levels at all.</p>
+closure (<a class="reference internal" href="#module-axqua.mesh_validity" title="axqua.mesh_validity"><code class="xref py py-mod docutils literal notranslate"><span class="pre">axqua.mesh_validity</span></code></a>) apply to its levels at all. <em>run_length</em> names
+the setting with the simulated time of its runs, and that time; <em>balance(folder)</em>
+reads the share of <a class="reference internal" href="#axqua.convergence.storing_share" title="axqua.convergence.storing_share"><code class="xref py py-func docutils literal notranslate"><span class="pre">storing_share()</span></code></a> and the end time from a finished run. <em>load_level(label, folder)</em> rebuilds a completed level of a study that compares other quantities than the river study (<code class="xref py py-mod docutils literal notranslate"><span class="pre">axqua.hydrology.convergence</span></code>), None to run it again.</p>
+<p><strong>A mesh that fails</strong>: a mesh coarser than that of the case is left out, a finer one
+ends the ladder, and the report names it (<code class="docutils literal notranslate"><span class="pre">ConvergenceReport.failed</span></code>), as long as
+three meshes remain for the verdict. A failure of the mesh of the case itself ends the
+study. <em>check()</em> is called before every mesh and after a failure; it raises when the
+job was cancelled, so that a run ended by a cancel is no failed mesh.</p>
+<p><strong>Runs that ended early</strong>: where the reach still filled or drained at the end of a
+run (<a class="reference internal" href="#axqua.convergence.SETTLED_SHARE" title="axqua.convergence.SETTLED_SHARE"><code class="xref py py-data docutils literal notranslate"><span class="pre">SETTLED_SHARE</span></code></a>), the study is not converged, no finer mesh is started,
+and the report asks for longer runs.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -3455,6 +3945,8 @@ closure (<a class="reference internal" href="#module-axqua.mesh_validity" title=
 <li><p><strong>auto_extend</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(dans Python v3.15)"><em>bool</em></a>)</p></li>
 <li><p><strong>result_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em> | </em><em>None</em>)</p></li>
 <li><p><strong>check_validity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(dans Python v3.15)"><em>bool</em></a>)</p></li>
+<li><p><strong>run_length</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(dans Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>inputs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(dans Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em>] </em><em>| </em><em>None</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
@@ -4280,6 +4772,23 @@ pass of active learning runs (<code class="xref py py-func docutils literal notr
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="axqua.calibration.every_target_measured">
+<span class="sig-prename descclassname"><span class="pre">axqua.calibration.</span></span><span class="sig-name descname"><span class="pre">every_target_measured</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/calibration.html#every_target_measured"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.calibration.every_target_measured" title="Lien vers cette définition"></a></dt>
+<dd><p>Which points have a value of every quantity in <em>values</em> (<code class="docutils literal notranslate"><span class="pre">&lt;QTY&gt;</span></code> -&gt; measured values).</p>
+<p>HydroBayesCal needs every quantity at every point. A point of a drone or kayak
+survey has a velocity and no water depth, so it serves a calibration of the
+velocity and not one that also has the water depth as a target.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>values</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(dans Python v3.15)"><em>Mapping</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em>, </em><em>pandas.Series</em><em>]</em>)</p>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(dans NumPy v2.5)">numpy.ndarray</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="axqua.calibration.build_calibration_csv">
 <span class="sig-prename descclassname"><span class="pre">axqua.calibration.</span></span><span class="sig-name descname"><span class="pre">build_calibration_csv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">floors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_resolver</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">point_filter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/calibration.html#build_calibration_csv"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.calibration.build_calibration_csv" title="Lien vers cette définition"></a></dt>
 <dd><p>Write the HydroBayesCal calibration-points CSV from the tidy ground truth.</p>
@@ -4342,6 +4851,26 @@ union of the two row sets.</p>
 </dl>
 </dd></dl>
 
+<dl class="py data">
+<dt class="sig sig-object py" id="axqua.calibration.ROUGHNESS_NAMES">
+<span class="sig-prename descclassname"><span class="pre">axqua.calibration.</span></span><span class="sig-name descname"><span class="pre">ROUGHNESS_NAMES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{1:</span> <span class="pre">'Haaland</span> <span class="pre">f</span> <span class="pre">[-]',</span> <span class="pre">2:</span> <span class="pre">'Chezy</span> <span class="pre">C</span> <span class="pre">[m1/2/s]',</span> <span class="pre">3:</span> <span class="pre">'Strickler</span> <span class="pre">Kst</span> <span class="pre">[m1/3/s]',</span> <span class="pre">4:</span> <span class="pre">'Manning</span> <span class="pre">n</span> <span class="pre">[s/m1/3]',</span> <span class="pre">5:</span> <span class="pre">'ks</span> <span class="pre">[m]</span> <span class="pre">(Nikuradse)'}</span></span><a class="headerlink" href="#axqua.calibration.ROUGHNESS_NAMES" title="Lien vers cette définition"></a></dt>
+<dd><p>What the values of the roughness table are, per TELEMAC friction law (<code class="docutils literal notranslate"><span class="pre">friction.roughness_law</span></code>).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="axqua.calibration.roughness_name">
+<span class="sig-prename descclassname"><span class="pre">axqua.calibration.</span></span><span class="sig-name descname"><span class="pre">roughness_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/calibration.html#roughness_name"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.calibration.roughness_name" title="Lien vers cette définition"></a></dt>
+<dd><p>What the values of the roughness zones of the case are, with their unit.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>cfg</strong> (<a class="reference internal" href="configuration.html#axqua.config.Config" title="axqua.config.Config"><em>Config</em></a>)</p>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.calibration.roughness_zone_parameters">
 <span class="sig-prename descclassname"><span class="pre">axqua.calibration.</span></span><span class="sig-name descname"><span class="pre">roughness_zone_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/calibration.html#roughness_zone_parameters"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.calibration.roughness_zone_parameters" title="Lien vers cette définition"></a></dt>
@@ -4372,7 +4901,8 @@ bounds; there the config’s <code class="docutils literal notranslate"><span cl
 <p>Precedence, later wins on a name collision: config <code class="docutils literal notranslate"><span class="pre">calibration.parameters</span></code>
 &lt; the roughness table’s <code class="docutils literal notranslate"><span class="pre">zone&lt;N&gt;</span></code> rows (<code class="docutils literal notranslate"><span class="pre">geodata.roughness_table</span></code> with the
 bounds schema) &lt; the <code class="docutils literal notranslate"><span class="pre">parameters</span></code> tab of the filled calibration-target
-template, and <code class="docutils literal notranslate"><span class="pre">calibration.outflow_offset</span></code> as the parameter
+template, in the hydrology mode the soil zones
+(<code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.hydrology.calibration.soil_parameters()</span></code>), and <code class="docutils literal notranslate"><span class="pre">calibration.outflow_offset</span></code> as the parameter
 <code class="docutils literal notranslate"><span class="pre">f.OUTFLOW_OFFSET</span></code> or <code class="docutils literal notranslate"><span class="pre">calibration.outflow_slope</span></code> as <code class="docutils literal notranslate"><span class="pre">f.OUTFLOW_LOG_SLOPE</span></code>. The roughness table outranks the config because it is where the
 zonation itself is defined - adding a zone there must not require editing the
 parameter list in two files - while the spreadsheet stays the live override.</p>
@@ -4412,7 +4942,8 @@ rewriting a <code class="docutils literal notranslate"><span class="pre">.cas</s
 <dd><p>The file of the user Fortran folder HydroBayesCal rewrites for the <code class="docutils literal notranslate"><span class="pre">f.</span></code>
 parameters <em>names</em>: <code class="docutils literal notranslate"><span class="pre">user_sl.f</span></code> for the outflow level (offset or slope)
 (<code class="xref py py-mod docutils literal notranslate"><span class="pre">axqua.solvers.telemac.outflow_offset</span></code>), <code class="docutils literal notranslate"><span class="pre">user_rain.f</span></code> for a gain-lose
-reach, the heat routine for its own parameters, else None.</p>
+reach, the heat routine for its own parameters, the runoff routine of a case in the
+hydrology mode, else None.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>cfg</strong> (<a class="reference internal" href="configuration.html#axqua.config.Config" title="axqua.config.Config"><em>Config</em></a>)</p>
@@ -4425,7 +4956,7 @@ reach, the heat routine for its own parameters, else None.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.calibration.emit_hbc_config">
-<span class="sig-prename descclassname"><span class="pre">axqua.calibration.</span></span><span class="sig-name descname"><span class="pre">emit_hbc_config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">calibration_csv</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">complete_bal_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">only_bal_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">budget</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">measurement_share</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/calibration.html#emit_hbc_config"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.calibration.emit_hbc_config" title="Lien vers cette définition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">axqua.calibration.</span></span><span class="sig-name descname"><span class="pre">emit_hbc_config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">calibration_csv</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">complete_bal_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">only_bal_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">budget</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">measurement_share</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">point_time_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/calibration.html#emit_hbc_config"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.calibration.emit_hbc_config" title="Lien vers cette définition"></a></dt>
 <dd><p>Emit a HydroBayesCal <code class="docutils literal notranslate"><span class="pre">config_Telemac.py</span></code> for the produced case.</p>
 <p><em>complete_bal_mode</em> False runs the initial simulations only; <em>only_bal_mode</em> True
 (with <em>complete_bal_mode</em>) continues from the saved initial simulations with the
@@ -4436,7 +4967,9 @@ its zone plan, <code class="xref py py-func docutils literal notranslate"><span 
 design unless <em>adaptive</em> is None, for the passes of
 <code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.bayescal._launch_in_passes()</span></code>. <em>measurement_share</em> is HydroBayesCal’s
 <code class="docutils literal notranslate"><span class="pre">measurement_error</span></code>, the share of every measured value that it adds to the error of
-the points file; None writes its default (<a class="reference internal" href="#axqua.bayescal.HBC_MEASUREMENT_SHARE" title="axqua.bayescal.HBC_MEASUREMENT_SHARE"><code class="xref py py-data docutils literal notranslate"><span class="pre">axqua.bayescal.HBC_MEASUREMENT_SHARE</span></code></a>).</p>
+the points file; None writes its default (<a class="reference internal" href="#axqua.bayescal.HBC_MEASUREMENT_SHARE" title="axqua.bayescal.HBC_MEASUREMENT_SHARE"><code class="xref py py-data docutils literal notranslate"><span class="pre">axqua.bayescal.HBC_MEASUREMENT_SHARE</span></code></a>).
+<em>point_time_column</em> names a column of the points file with the time of each reading
+[s]; the model is then read at the printout of that time and not at the end.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -4447,6 +4980,7 @@ the points file; None writes its default (<a class="reference internal" href="#a
 <li><p><strong>parameters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(dans Python v3.15)"><em>list</em></a><em> | </em><em>None</em>)</p></li>
 <li><p><strong>budget</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(dans Python v3.15)"><em>tuple</em></a><em> | </em><em>None</em>)</p></li>
 <li><p><strong>measurement_share</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)"><em>float</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>point_time_column</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
@@ -4582,10 +5116,7 @@ writes last and HydroBayesCal reads, left that term out without a word.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.bayescal.with_every_target">
 <span class="sig-prename descclassname"><span class="pre">axqua.bayescal.</span></span><span class="sig-name descname"><span class="pre">with_every_target</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">points</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/bayescal.html#with_every_target"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.bayescal.with_every_target" title="Lien vers cette définition"></a></dt>
-<dd><p>Leave out the points at which a calibrated quantity was not measured.</p>
-<p>HydroBayesCal needs every quantity at every point. A point of a drone or kayak
-survey has a velocity and no water depth, so it serves a calibration of the
-velocity and not one that also has the water depth as a target.</p>
+<dd><p>Leave out the points at which a calibrated quantity was not measured (<a class="reference internal" href="#axqua.calibration.every_target_measured" title="axqua.calibration.every_target_measured"><code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.calibration.every_target_measured()</span></code></a>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -4738,7 +5269,7 @@ outflow level or has no outflow section to compute it on.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.bayescal.calibration_hotstart_duration">
-<span class="sig-prename descclassname"><span class="pre">axqua.bayescal.</span></span><span class="sig-name descname"><span class="pre">calibration_hotstart_duration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/bayescal.html#calibration_hotstart_duration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.bayescal.calibration_hotstart_duration" title="Lien vers cette définition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">axqua.bayescal.</span></span><span class="sig-name descname"><span class="pre">calibration_hotstart_duration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steady_discharge</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/bayescal.html#calibration_hotstart_duration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.bayescal.calibration_hotstart_duration" title="Lien vers cette définition"></a></dt>
 <dd><p>Simulated time [s] of a calibration run that starts from the steady result.</p>
 <p><code class="docutils literal notranslate"><span class="pre">calibration.hotstart_duration</span></code> when given. Otherwise the run lasts
 <a class="reference internal" href="#axqua.bayescal.HOTSTART_RESIDENCE_TIMES" title="axqua.bayescal.HOTSTART_RESIDENCE_TIMES"><code class="xref py py-data docutils literal notranslate"><span class="pre">HOTSTART_RESIDENCE_TIMES</span></code></a> residence times of the reach, rounded up to
@@ -4752,9 +5283,26 @@ raised outflow level backs the water up through the reach, which stores up to
 twice the water then (Inn KB15 at the smallest energy slope, 2026-11-22), and the
 run settles only once that volume has been exchanged. Before, the volume of the
 steady result alone left 49 of the 150 runs of the KB15 trial unsettled.</p>
+<p><em>steady_discharge</em> is the discharge of the steady result where the run has another
+one. A run at a higher discharge first has to fill the reach: on the Isar trial
+case it held 4,220 m3 at 5.3 m3/s against 2,230 m3 in the steady result at
+2.4 m3/s, and 600 s (the old volume over the new discharge) ended while half of the
+inflow was still being stored (2026-12-20). The velocity grows with the discharge,
+so the residence time at the steady discharge is an upper bound of the one at the
+higher discharge, and it is the one that counts.</p>
+<p>A run is judged over its last third, and over no less than 500 s
+(<a class="reference internal" href="telemac.html#axqua.solvers.telemac.flux_convergence.net_window" title="axqua.solvers.telemac.flux_convergence.net_window"><code class="xref py py-func docutils literal notranslate"><span class="pre">axqua.solvers.telemac.flux_convergence.net_window()</span></code></a>). On a short reach those
+500 s would still cover the filling, so they are added: the twelve calibration runs
+of the same case ended after 1,200 s with inflow and outflow within 0.5 %, and 11 of
+them counted as not settled; by the rate at which each of them approached its final
+volume, all pass after 1,200 to 1,700 s. A reach with 1.2 residence times of 2,000 s
+or more keeps them as the duration.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>cfg</strong> (<a class="reference internal" href="configuration.html#axqua.config.Config" title="axqua.config.Config"><em>Config</em></a>)</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cfg</strong> (<a class="reference internal" href="configuration.html#axqua.config.Config" title="axqua.config.Config"><em>Config</em></a>)</p></li>
+<li><p><strong>steady_discharge</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)"><em>float</em></a><em> | </em><em>None</em>)</p></li>
+</ul>
 </dd>
 <dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(dans Python v3.15)">float</a></p>
@@ -6782,13 +7330,18 @@ HydroBayesCal 1.16.0 on, and none here (<a class="reference internal" href="#axq
 
 <dl class="py function">
 <dt class="sig sig-object py" id="axqua.validation.evaluate">
-<span class="sig-prename descclassname"><span class="pre">axqua.validation.</span></span><span class="sig-name descname"><span class="pre">evaluate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">situation</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">setup</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/validation.html#evaluate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.validation.evaluate" title="Lien vers cette définition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">axqua.validation.</span></span><span class="sig-name descname"><span class="pre">evaluate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">situation</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">setup</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Séparateur de paramètres par mot-clé uniquement (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">notes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/axqua/validation.html#evaluate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#axqua.validation.evaluate" title="Lien vers cette définition"></a></dt>
 <dd><p>Compare the validation result of <em>situation</em> with its measurements and write
 the report: a table per point, a summary, and a figure of model against
-measurement. Everything goes into <code class="docutils literal notranslate"><span class="pre">calibration-validation/validation/</span></code>.</p>
+measurement. Everything goes into <code class="docutils literal notranslate"><span class="pre">calibration-validation/validation/</span></code>. <em>notes</em>
+say what the run itself has to be read with, such as a run that had not settled;
+they are written with the numbers, because the plugin shows what the file says.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>setup</strong> (<a class="reference internal" href="#axqua.validation.ValidationSetup" title="axqua.validation.ValidationSetup"><em>ValidationSetup</em></a><em> | </em><em>None</em>)</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>setup</strong> (<a class="reference internal" href="#axqua.validation.ValidationSetup" title="axqua.validation.ValidationSetup"><em>ValidationSetup</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>notes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(dans Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(dans Python v3.15)"><em>str</em></a><em>, </em><em>...</em><em>]</em>)</p></li>
+</ul>
 </dd>
 <dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="#axqua.validation.ValidationReport" title="axqua.validation.ValidationReport"><em>ValidationReport</em></a></p>

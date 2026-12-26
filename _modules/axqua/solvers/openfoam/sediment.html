@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/_modules/axqua/solvers/openfoam/sediment.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=82e6e318"></script>
+      <script src="../../../../_static/documentation_options.js?v=c4cb232b"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -99,17 +99,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Keep jobs running after the connection is closed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../installation/remote-ssh.html#install-the-simulation-software">Install the simulation software</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../installation/remote-ssh.html#check-the-installation">Check the installation</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../../../../workflows/index.html">Workflow Templates</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/river.html">I. River simulations</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#from-the-map-to-the-survey">From the map to the survey</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#steady-hydraulics">Steady hydraulics</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#unsteady-hydraulics-and-floods">Unsteady hydraulics and floods</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#water-temperature">Water temperature</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#sediment-transport-and-morphodynamics">Sediment transport and morphodynamics</a></li>
 </ul>
 </li>
 </ul>
@@ -204,8 +193,46 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#baw-stage-discharge-outflow">BAW stage-discharge outflow</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#the-rigid-lid">The rigid lid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#olsen-s-sediment-solvers">Olsen’s sediment solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#water-temperature-in-three-dimensions">Water temperature in three dimensions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#openfoam-releases">OpenFOAM releases</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#interfoam-on-gpus">interFoam on GPUs</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../workflows/index.html">Workflow Templates</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/river.html">I. River simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#steady-hydraulics">Steady hydraulics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#unsteady-hydraulics-and-floods">Unsteady hydraulics and floods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#water-temperature">Water temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#sediment-transport-and-morphodynamics">Sediment transport and morphodynamics</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/structures.html">II. River simulations with hydraulic structures</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#the-flow-of-the-reach-with-telemac">The flow of the reach with TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#the-flow-at-the-structure-with-openfoam">The flow at the structure with OpenFOAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#unsteady-hydraulics-and-floods">Unsteady hydraulics and floods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#water-temperature">Water temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#fine-sediment">Fine sediment</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/reservoir.html">III. Reservoir and lake simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#steady-flow-through-the-lake">Steady flow through the lake</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#floods-through-the-reservoir">Floods through the reservoir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#layers-of-different-temperature">Layers of different temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#turbid-inflows-and-fine-sediment">Turbid inflows and fine sediment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">The flow at an intake or a spillway with OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/catchment.html">IV. Agro-hydrologic and catchment simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Runoff and sediment of the measured storm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#a-river-through-the-catchment">A river through the catchment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#several-storms-wind-and-evaporation">Several storms, wind and evaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#design-storms-and-other-land-use">Design storms and other land use</a></li>
 </ul>
 </li>
 </ul>
@@ -277,6 +304,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Runs and evaluation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.potential">Single-phase free surface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Water temperature</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Fine sediment over a fixed bed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend adapter</a></li>
 </ul>
@@ -459,7 +487,6 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
@@ -471,8 +498,11 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">errors</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.boundaries</span><span class="w"> </span><span class="kn">import</span> <span class="n">discharge_outlets</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.installation</span><span class="w"> </span><span class="kn">import</span> <span class="n">FINE_SEDIMENT_SOLVER</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam</span><span class="w"> </span><span class="kn">import</span> <span class="n">part</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam.layout</span><span class="w"> </span><span class="kn">import</span> <span class="n">time_folders</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam.rigidlid</span><span class="w"> </span><span class="kn">import</span> <span class="n">lid_config</span><span class="p">,</span> <span class="n">lid_mesh</span>
 
 <span class="n">log</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s2">"axqua"</span><span class="p">)</span>
 
@@ -590,24 +620,8 @@
 <span class="c1"># --------------------------------------------------------------------------- #</span>
 
 
-<div class="viewcode-block" id="sediment_config">
-<a class="viewcode-back" href="../../../../code/openfoam.html#axqua.solvers.openfoam.sediment.sediment_config">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">sediment_config</span><span class="p">(</span><span class="n">cfg</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""A copy of *cfg* whose OpenFOAM mesh is the one this solver needs.</span>
-
-<span class="sd">    Water only under a lid on the surface of the 2D result, whatever the free-surface</span>
-<span class="sd">    case of the reach is set to, and judged by the rules of the rigid lid.</span>
-<span class="sd">    """</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
-    <span class="n">out</span><span class="o">.</span><span class="n">openfoam</span><span class="o">.</span><span class="n">mode</span> <span class="o">=</span> <span class="s2">"rigid-lid"</span>
-    <span class="n">out</span><span class="o">.</span><span class="n">openfoam</span><span class="o">.</span><span class="n">solver</span> <span class="o">=</span> <span class="s2">"interFoam"</span>      <span class="c1"># not the free-surface solver that is exempt</span>
-                                           <span class="c1"># from the lid test</span>
-    <span class="c1"># the outlet of the BAW sets a free surface, which a lid on the 2D surface does not</span>
-    <span class="c1"># have: the rigid lid refuses it, and the fine sediment run writes outlets of its own</span>
-    <span class="c1"># (found 2026-12-14: a case with the rating outflow failed to build as axqua.unexpected)</span>
-    <span class="n">out</span><span class="o">.</span><span class="n">openfoam</span><span class="o">.</span><span class="n">outflow_boundary</span> <span class="o">=</span> <span class="s2">"level"</span>
-    <span class="k">return</span> <span class="n">out</span></div>
-
+<span class="c1">#: The fine sediment is computed below a lid on the water surface of the 2D result.</span>
+<span class="n">sediment_config</span> <span class="o">=</span> <span class="n">lid_config</span>
 
 
 <div class="viewcode-block" id="pin_bottom_layer">
@@ -1301,7 +1315,6 @@
 <span class="sd">    lid on and the build says so.</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.capabilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">refresh_markers</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam</span><span class="w"> </span><span class="kn">import</span> <span class="n">mesh</span> <span class="k">as</span> <span class="n">ofmesh</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam.case</span><span class="w"> </span><span class="kn">import</span> <span class="n">_inlet_discharges</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam.hotstart</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_hotstart</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam.polymesh</span><span class="w"> </span><span class="kn">import</span> <span class="n">validate</span><span class="p">,</span> <span class="n">write_polymesh</span>
@@ -1338,23 +1351,16 @@
             <span class="n">subject</span><span class="o">=</span><span class="s2">"boundaries.prescribed_flowrate"</span><span class="p">,</span>
             <span class="n">remedy</span><span class="o">=</span><span class="s2">"Set boundaries.prescribed_flowrate in the case file."</span><span class="p">)</span>
 
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">of_mesh</span> <span class="o">=</span> <span class="n">ofmesh</span><span class="o">.</span><span class="n">build_mesh</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="n">state</span><span class="p">)</span>
-    <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-        <span class="k">if</span> <span class="s2">"RIGID LID DOES NOT APPLY"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">):</span>
-            <span class="k">raise</span>
-        <span class="c1"># The refusal of the mesher, with what it means for this simulation: the</span>
-        <span class="c1"># solver has no other upper boundary than a lid.</span>
-        <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">MeshError</span><span class="p">(</span>
-            <span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span>
-            <span class="n">subject</span><span class="o">=</span><span class="s2">"openfoam.allow_stepped_lid"</span><span class="p">,</span>
-            <span class="n">remedy</span><span class="o">=</span><span class="s2">"sediDriftFoam2 computes one phase under a fixed water surface, so "</span>
-                   <span class="s2">"there is no other mode to change to. Where the water surface of "</span>
-                   <span class="s2">"the 2D result steps that much, the velocities under the lid are "</span>
-                   <span class="s2">"too high at the steps. Set openfoam.allow_stepped_lid to build "</span>
-                   <span class="s2">"the case all the same; the result then says how far the lid was "</span>
-                   <span class="s2">"from applying."</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
     <span class="n">notes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>          <span class="c1"># what a reader of the RESULT has to know</span>
+    <span class="n">work</span> <span class="o">=</span> <span class="n">part</span><span class="o">.</span><span class="n">with_own_boundaries</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">case_dir</span><span class="p">,</span> <span class="n">notes</span><span class="p">)</span>
+    <span class="n">of_mesh</span> <span class="o">=</span> <span class="n">lid_mesh</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">solver</span><span class="o">=</span><span class="n">SOLVER</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">of_mesh</span><span class="o">.</span><span class="n">removed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">MeshError</span><span class="p">(</span>
+            <span class="s2">"a bridge deck or the roof of a culvert reaches into the water"</span><span class="p">,</span>
+            <span class="n">subject</span><span class="o">=</span><span class="s2">"geodata.structures"</span><span class="p">,</span>
+            <span class="n">remedy</span><span class="o">=</span><span class="s2">"sediDriftFoam2 needs water columns from the bed to the water surface, so "</span>
+                   <span class="s2">"flow under pressure below a deck is not yet available for fine sediment. "</span>
+                   <span class="s2">"Choose a discharge at which the water stays below the deck."</span><span class="p">)</span>
     <span class="n">floor</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">work</span><span class="o">.</span><span class="n">openfoam</span><span class="o">.</span><span class="n">min_water_depth</span><span class="p">)</span>
     <span class="n">largest</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="nb">float</span><span class="p">((</span><span class="n">of_mesh</span><span class="o">.</span><span class="n">z</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">of_mesh</span><span class="o">.</span><span class="n">z</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">min</span><span class="p">())</span>
     <span class="n">even</span> <span class="o">=</span> <span class="n">floor</span> <span class="o">/</span> <span class="n">of_mesh</span><span class="o">.</span><span class="n">n_layers</span>           <span class="c1"># the layers of the shallowest column</span>
@@ -1406,6 +1412,9 @@
             <span class="s2">"reaches the edge of the wetted area"</span><span class="p">,</span>
             <span class="n">subject</span><span class="o">=</span><span class="s2">"boundaries.liquid_boundaries"</span><span class="p">,</span>
             <span class="n">remedy</span><span class="o">=</span><span class="s2">"Check that the outflow line lies where the 2D result has water."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">of_mesh</span><span class="o">.</span><span class="n">outlet_patches</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="p">(</span><span class="n">names</span> <span class="o">:=</span> <span class="n">discharge_outlets</span><span class="p">(</span><span class="n">cfg</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">ConfigError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the fine sediment model cannot divide its outflow among outlets with a given discharge yet (</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">names</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span> <span class="n">subject</span><span class="o">=</span><span class="s2">"boundaries.outflow_condition"</span><span class="p">,</span>
+                                 <span class="n">remedy</span><span class="o">=</span><span class="s2">"Compute a part of the reach with one outflow (openfoam.roi)."</span><span class="p">)</span>
     <span class="n">concentrations</span> <span class="o">=</span> <span class="n">inflow_concentrations</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">inlets</span><span class="p">),</span>
                                            <span class="n">of_mesh</span><span class="o">.</span><span class="n">lines_without_patch</span><span class="p">)</span>
     <span class="n">velocity</span> <span class="o">=</span> <span class="n">settling_velocity</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>

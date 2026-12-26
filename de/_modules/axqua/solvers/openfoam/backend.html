@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/de/_modules/axqua/solvers/openfoam/backend.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=ff993812"></script>
+      <script src="../../../../_static/documentation_options.js?v=b9b4f821"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -100,17 +100,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Halten Sie Jobs, die nach dem Schließen der Verbindung laufen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../installation/remote-ssh.html#install-the-simulation-software">Installieren der Simulationssoftware</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../installation/remote-ssh.html#check-the-installation">Überprüfen Sie die Installation</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../../../../workflows/index.html">Workflow-Vorlagen</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/river.html">I. Flusssimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#steady-hydraulics">Steady Hydraulik</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#water-temperature">Wassertemperatur</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#sediment-transport-and-morphodynamics">Sedimenttransport und Morphodynamik</a></li>
 </ul>
 </li>
 </ul>
@@ -205,8 +194,46 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#baw-stage-discharge-outflow">BAW Ausfluss mit Abflusskurve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#the-rigid-lid">Der starre Deckel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#olsen-s-sediment-solvers">Olsens Sediment Solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#water-temperature-in-three-dimensions">Wassertemperatur in drei Dimensionen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#openfoam-releases">OpenFOAM veröffentlicht</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#interfoam-on-gpus">interFoam auf GPUs</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../workflows/index.html">Workflow-Vorlagen</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/river.html">I. Flusssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#steady-hydraulics">Steady Hydraulik</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#water-temperature">Wassertemperatur</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#sediment-transport-and-morphodynamics">Sedimenttransport und Morphodynamik</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/structures.html">II. Flusssimulationen mit Wasserbauwerken</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#the-flow-of-the-reach-with-telemac">Der Fluss des Flussabschnitts mit TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#the-flow-at-the-structure-with-openfoam">Der Fluss an der Struktur mit OpenFOAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#water-temperature">Wassertemperatur</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#fine-sediment">Feinsediment</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/reservoir.html">III. Reservoir und Seesimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#steady-flow-through-the-lake">Steady Fluss durch den See</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#floods-through-the-reservoir">Überflutungen durch das Reservoir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#layers-of-different-temperature">Layer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#turbid-inflows-and-fine-sediment">Turbid Zuflüsse und Feinsediment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Der Fluss an einer Einfahrt oder einer Einfahrt mit OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/catchment.html">IV. Agro-hydrologische und Einzugssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Ablauf und Sediment des gemessenen Sturms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#a-river-through-the-catchment">Ein Fluss durch das Einzugsgebiet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#several-storms-wind-and-evaporation">Mehrere Stürme, Wind und Verdunstung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#design-storms-and-other-land-use">Designstürme und andere Landnutzung</a></li>
 </ul>
 </li>
 </ul>
@@ -278,6 +305,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Lauf und Bewertung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Kalibrierung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.potential">Einphasige freie Oberfläche</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Wassertemperatur</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Feinsediment über einem Festbett</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend Adapter</a></li>
 </ul>
@@ -492,6 +520,18 @@
             <span class="n">cfg</span><span class="o">.</span><span class="n">openfoam</span><span class="o">.</span><span class="n">n_layers</span> <span class="o">=</span> <span class="n">layers</span>
         <span class="k">if</span> <span class="n">capability</span> <span class="ow">is</span> <span class="n">Capability</span><span class="o">.</span><span class="n">MORPHODYNAMICS</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_build_sediment</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">,</span> <span class="n">hotstart</span> <span class="ow">or</span> <span class="n">seed</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">capability</span> <span class="ow">is</span> <span class="n">Capability</span><span class="o">.</span><span class="n">UNSTEADY3D</span><span class="p">:</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam</span><span class="w"> </span><span class="kn">import</span> <span class="n">unsteady</span>
+
+            <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">ctx</span><span class="o">.</span><span class="n">check_cancelled</span><span class="p">()</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_built</span><span class="p">(</span><span class="n">unsteady</span><span class="o">.</span><span class="n">build_case</span><span class="p">(</span><span class="n">cfg</span><span class="p">),</span> <span class="n">ctx</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">capability</span> <span class="ow">is</span> <span class="n">Capability</span><span class="o">.</span><span class="n">WATER_TEMPERATURE</span><span class="p">:</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam</span><span class="w"> </span><span class="kn">import</span> <span class="n">temperature</span>
+
+            <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">ctx</span><span class="o">.</span><span class="n">check_cancelled</span><span class="p">()</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_built</span><span class="p">(</span><span class="n">temperature</span><span class="o">.</span><span class="n">build_case</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">hotstart</span><span class="o">=</span><span class="n">hotstart</span> <span class="ow">or</span> <span class="n">seed</span><span class="p">),</span> <span class="n">ctx</span><span class="p">)</span>
 
         <span class="n">source</span> <span class="o">=</span> <span class="n">hotstart</span> <span class="ow">or</span> <span class="n">seed</span>
         <span class="n">state</span> <span class="o">=</span> <span class="kc">None</span>
@@ -506,7 +546,12 @@
 
         <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">ctx</span><span class="o">.</span><span class="n">check_cancelled</span><span class="p">()</span>
-        <span class="n">artifacts</span> <span class="o">=</span> <span class="n">of_case</span><span class="o">.</span><span class="n">build_case</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="n">state</span><span class="p">,</span> <span class="n">hotstart</span><span class="o">=</span><span class="n">hotstart</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_built</span><span class="p">(</span><span class="n">of_case</span><span class="o">.</span><span class="n">build_case</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="n">state</span><span class="p">,</span> <span class="n">hotstart</span><span class="o">=</span><span class="n">hotstart</span><span class="p">),</span> <span class="n">ctx</span><span class="p">)</span></div>
+
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_built</span><span class="p">(</span><span class="n">artifacts</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Record a built free-surface case with its job."""</span>
         <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">cells</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">artifacts</span><span class="p">,</span> <span class="s2">"mesh"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="s2">"n_cells"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
             <span class="n">usable</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">artifacts</span><span class="p">,</span> <span class="s2">"report"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="s2">"usable"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
@@ -514,8 +559,7 @@
             <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="s2">"OpenFOAM case"</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="n">artifacts</span><span class="o">.</span><span class="n">case_dir</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"case.foam"</span><span class="p">,</span>
                        <span class="n">kind</span><span class="o">=</span><span class="s2">"file"</span><span class="p">,</span>
                        <span class="n">description</span><span class="o">=</span><span class="s2">"open in ParaView; threshold alpha.water &gt; 0.5"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">artifacts</span></div>
-
+        <span class="k">return</span> <span class="n">artifacts</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_build_sediment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">source</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""The case of the fine sediment simulation. Unlike the free-surface case it</span>
@@ -547,6 +591,18 @@
             <span class="n">ctx</span><span class="o">.</span><span class="n">check_cancelled</span><span class="p">()</span>
         <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">fine_sediment_case_dir</span><span class="p">)</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">_run_temperature</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">n_processors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">reconstruct</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                         <span class="n">check_mesh</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam</span><span class="w"> </span><span class="kn">import</span> <span class="n">temperature</span>
+
+        <span class="n">temperature</span><span class="o">.</span><span class="n">run_case</span><span class="p">(</span>
+            <span class="n">cfg</span><span class="p">,</span> <span class="n">n_processors</span><span class="o">=</span><span class="n">n_processors</span><span class="p">,</span> <span class="n">check_mesh</span><span class="o">=</span><span class="n">check_mesh</span><span class="p">,</span> <span class="n">reconstruct</span><span class="o">=</span><span class="n">reconstruct</span><span class="p">,</span>
+            <span class="n">sink</span><span class="o">=</span><span class="n">_sink_for</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">temperature</span><span class="o">.</span><span class="n">SOLVER</span><span class="p">),</span> <span class="n">show_progress</span><span class="o">=</span><span class="n">ctx</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">should_stop</span><span class="o">=</span><span class="n">ctx</span><span class="o">.</span><span class="n">should_stop</span> <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">ctx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">ctx</span><span class="o">.</span><span class="n">check_cancelled</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam_temperature_case_dir</span><span class="p">)</span>
+
     <span class="c1"># -- run ----------------------------------------------------------------------</span>
 <div class="viewcode-block" id="OpenFoamBackend.run">
 <a class="viewcode-back" href="../../../../code/openfoam.html#axqua.solvers.openfoam.backend.OpenFoamBackend.run">[Doku]</a>
@@ -568,6 +624,14 @@
         <span class="k">if</span> <span class="n">capability</span> <span class="ow">is</span> <span class="n">Capability</span><span class="o">.</span><span class="n">MORPHODYNAMICS</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run_sediment</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">,</span> <span class="n">iterations</span><span class="o">=</span><span class="n">iterations</span><span class="p">,</span>
                                       <span class="n">check_mesh</span><span class="o">=</span><span class="n">check_mesh</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">capability</span> <span class="ow">is</span> <span class="n">Capability</span><span class="o">.</span><span class="n">WATER_TEMPERATURE</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run_temperature</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">,</span> <span class="n">n_processors</span><span class="o">=</span><span class="n">n_processors</span><span class="p">,</span>
+                                         <span class="n">check_mesh</span><span class="o">=</span><span class="n">check_mesh</span><span class="p">,</span> <span class="n">reconstruct</span><span class="o">=</span><span class="n">reconstruct</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">capability</span> <span class="ow">is</span> <span class="n">Capability</span><span class="o">.</span><span class="n">UNSTEADY3D</span><span class="p">:</span>
+            <span class="c1"># the same two stages, on the case and with the durations of the hydrograph</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam</span><span class="w"> </span><span class="kn">import</span> <span class="n">unsteady</span>
+
+            <span class="n">cfg</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">unsteady</span><span class="o">.</span><span class="n">run_config</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
 
         <span class="n">case_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam_case_dir</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">case_dir</span> <span class="o">/</span> <span class="s2">"constant"</span> <span class="o">/</span> <span class="s2">"polyMesh"</span> <span class="o">/</span> <span class="s2">"faces"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
@@ -650,6 +714,10 @@
 
         <span class="k">if</span> <span class="n">_is_sediment</span><span class="p">(</span><span class="n">ctx</span><span class="p">):</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_book_sediment</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">_is_unsteady</span><span class="p">(</span><span class="n">ctx</span><span class="p">):</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate_unsteady</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">_is_temperature</span><span class="p">(</span><span class="n">ctx</span><span class="p">):</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate_temperature</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">_is_mesh_study</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span> <span class="ow">or</span> <span class="n">_is_calibration</span><span class="p">(</span><span class="n">ctx</span><span class="p">):</span>
             <span class="k">return</span> <span class="p">{}</span>                    <span class="c1"># the study wrote its own report</span>
         <span class="n">case_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam_case_dir</span><span class="p">)</span>
@@ -702,6 +770,37 @@
                 <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"foamToVTK failed: </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">out</span></div>
 
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate_unsteady</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""The result over the hydrograph. Like that of the fine sediment it is what the job was started for, so a run without it fails."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam</span><span class="w"> </span><span class="kn">import</span> <span class="n">unsteady</span>
+
+        <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">spec</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">verb</span> <span class="o">!=</span> <span class="s2">"run"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">{}</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">unsteady</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">files</span><span class="p">:</span>
+            <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="p">{</span><span class="s2">".png"</span><span class="p">:</span> <span class="s2">"figure"</span><span class="p">,</span> <span class="s2">".csv"</span><span class="p">:</span> <span class="s2">"table"</span><span class="p">}</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">suffix</span><span class="p">,</span> <span class="s2">"file"</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">manifest</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">ctx</span><span class="o">.</span><span class="n">manifest</span><span class="o">.</span><span class="n">summary</span><span class="p">[</span><span class="s2">"hydrograph"</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">summary</span>
+        <span class="k">if</span> <span class="n">_wants_vtk</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">cfg</span><span class="p">):</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">_runtime</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam</span><span class="p">,</span> <span class="s2">"cpu"</span><span class="p">)</span><span class="o">.</span><span class="n">to_vtk</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam_unsteady_case_dir</span><span class="p">,</span> <span class="n">latest</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - an extra, not the result</span>
+                <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"foamToVTK failed: </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"hydrograph"</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">summary</span><span class="p">}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate_temperature</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""The water temperature over the period, which is the result of the job: a run without it fails."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam</span><span class="w"> </span><span class="kn">import</span> <span class="n">temperature</span>
+
+        <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">spec</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">verb</span> <span class="o">!=</span> <span class="s2">"run"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">{}</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">temperature</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">files</span><span class="p">:</span>
+            <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="p">{</span><span class="s2">".png"</span><span class="p">:</span> <span class="s2">"figure"</span><span class="p">,</span> <span class="s2">".csv"</span><span class="p">:</span> <span class="s2">"table"</span><span class="p">}</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">suffix</span><span class="p">,</span> <span class="s2">"file"</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">manifest</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">ctx</span><span class="o">.</span><span class="n">manifest</span><span class="o">.</span><span class="n">summary</span><span class="p">[</span><span class="s2">"water_temperature"</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">summary</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"water_temperature"</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">summary</span><span class="p">}</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_book_sediment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""The bed and the budget of a finished fine sediment run.</span>
@@ -835,6 +934,11 @@
             <span class="n">summary</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="s2">"manifest"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="s2">"summary"</span><span class="p">,</span> <span class="p">{})</span> <span class="ow">or</span> <span class="p">{}</span>
             <span class="n">closure</span> <span class="o">=</span> <span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"fine_sediment"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"closure"</span><span class="p">)</span>
             <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">closure</span><span class="p">)</span> <span class="k">if</span> <span class="n">closure</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">_is_temperature</span><span class="p">(</span><span class="n">ctx</span><span class="p">):</span>
+            <span class="c1"># the heat that the balance of the model does not account for [K]</span>
+            <span class="n">summary</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="s2">"manifest"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="s2">"summary"</span><span class="p">,</span> <span class="p">{})</span> <span class="ow">or</span> <span class="p">{}</span>
+            <span class="n">error</span> <span class="o">=</span> <span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"water_temperature"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"balance_error"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="nb">abs</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">error</span><span class="p">))</span> <span class="k">if</span> <span class="n">error</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">history</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">analyse</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam_case_dir</span><span class="p">))</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># noqa: BLE001</span>
@@ -921,6 +1025,8 @@
             <span class="k">return</span> <span class="p">[]</span>
         <span class="k">if</span> <span class="n">_is_sediment</span><span class="p">(</span><span class="n">ctx</span><span class="p">):</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_export_sediment</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">_is_temperature</span><span class="p">(</span><span class="n">ctx</span><span class="p">):</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_export_temperature</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">_is_calibration</span><span class="p">(</span><span class="n">ctx</span><span class="p">):</span>
             <span class="k">return</span> <span class="p">[]</span>                    <span class="c1"># recorded by the calibration and validation</span>
         <span class="k">if</span> <span class="n">_is_mesh_study</span><span class="p">(</span><span class="n">ctx</span><span class="p">):</span>
@@ -929,22 +1035,27 @@
             <span class="n">workbook</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">postprocessing_dir</span><span class="p">)</span> <span class="o">/</span> <span class="n">FOLDER</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">STEM</span><span class="si">}</span><span class="s2">.xlsx"</span>
             <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="s2">"Mesh-convergence report"</span><span class="p">,</span> <span class="n">workbook</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"table"</span><span class="p">)</span>
             <span class="k">return</span> <span class="p">[</span><span class="n">workbook</span><span class="p">]</span> <span class="k">if</span> <span class="n">workbook</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="k">else</span> <span class="p">[]</span>
-        <span class="n">case_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam_case_dir</span><span class="p">)</span>
+        <span class="n">wave</span> <span class="o">=</span> <span class="n">_is_unsteady</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span>
+        <span class="n">case_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam_unsteady_case_dir</span> <span class="k">if</span> <span class="n">wave</span> <span class="k">else</span> <span class="n">cfg</span><span class="o">.</span><span class="n">openfoam_case_dir</span><span class="p">)</span>
         <span class="n">written</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
 
         <span class="c1"># First what QGIS draws without a conversion: depth and velocity of each</span>
         <span class="c1"># column of the lattice, written after the run (planview).</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.jobs.results</span><span class="w"> </span><span class="kn">import</span> <span class="n">STYLE_DEPTH</span><span class="p">,</span> <span class="n">STYLE_VELOCITY</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam</span><span class="w"> </span><span class="kn">import</span> <span class="n">unsteady</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam.planview</span><span class="w"> </span><span class="kn">import</span> <span class="n">RESULT_NAME</span>
 
-        <span class="n">plan</span> <span class="o">=</span> <span class="n">case_dir</span> <span class="o">/</span> <span class="n">RESULT_NAME</span>
-        <span class="k">if</span> <span class="n">plan</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-            <span class="n">label</span> <span class="o">=</span> <span class="s2">"OpenFOAM result (depth-averaged)"</span>
-            <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">plan</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"mesh"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">STYLE_DEPTH</span><span class="p">,</span>
-                       <span class="n">variable</span><span class="o">=</span><span class="s2">"WATER DEPTH"</span><span class="p">)</span>
-            <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2"> - velocity"</span><span class="p">,</span> <span class="n">plan</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"mesh"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">STYLE_VELOCITY</span><span class="p">,</span>
-                       <span class="n">variable</span><span class="o">=</span><span class="s2">"SCALAR VELOCITY"</span><span class="p">)</span>
-            <span class="n">written</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">plan</span><span class="p">)</span>
+        <span class="n">plans</span> <span class="o">=</span> <span class="p">(((</span><span class="n">unsteady</span><span class="o">.</span><span class="n">RESULT_NAME</span><span class="p">,</span> <span class="s2">"OpenFOAM hydrograph (depth-averaged)"</span><span class="p">),</span>
+                  <span class="p">(</span><span class="n">unsteady</span><span class="o">.</span><span class="n">MAXIMUM_NAME</span><span class="p">,</span> <span class="s2">"OpenFOAM hydrograph, highest values"</span><span class="p">))</span>
+                 <span class="k">if</span> <span class="n">wave</span> <span class="k">else</span> <span class="p">((</span><span class="n">RESULT_NAME</span><span class="p">,</span> <span class="s2">"OpenFOAM result (depth-averaged)"</span><span class="p">),))</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">plans</span><span class="p">:</span>
+            <span class="n">plan</span> <span class="o">=</span> <span class="n">case_dir</span> <span class="o">/</span> <span class="n">name</span>
+            <span class="k">if</span> <span class="n">plan</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+                <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">plan</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"mesh"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">STYLE_DEPTH</span><span class="p">,</span>
+                           <span class="n">variable</span><span class="o">=</span><span class="s2">"WATER DEPTH"</span><span class="p">)</span>
+                <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2"> - velocity"</span><span class="p">,</span> <span class="n">plan</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"mesh"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">STYLE_VELOCITY</span><span class="p">,</span>
+                           <span class="n">variable</span><span class="o">=</span><span class="s2">"SCALAR VELOCITY"</span><span class="p">)</span>
+                <span class="n">written</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">plan</span><span class="p">)</span>
 
         <span class="c1"># what the case asks to offer for ParaView and VisIt (postproc.openfoam_outputs)</span>
         <span class="c1"># (an empty list is a choice: nothing for either program)</span>
@@ -970,12 +1081,27 @@
                 <span class="k">for</span> <span class="n">vtk</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">vtk_root</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="s2">"*.vtu"</span><span class="p">))[:</span><span class="mi">20</span><span class="p">]:</span>
                     <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">vtk</span><span class="o">.</span><span class="n">stem</span><span class="p">,</span> <span class="n">vtk</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"mesh"</span><span class="p">)</span>
 
-        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"discharge-convergence.csv"</span><span class="p">,</span> <span class="s2">"discharge-convergence.png"</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">((</span><span class="n">unsteady</span><span class="o">.</span><span class="n">DISCHARGE_NAME</span><span class="p">,</span> <span class="n">unsteady</span><span class="o">.</span><span class="n">FIGURE_NAME</span><span class="p">)</span> <span class="k">if</span> <span class="n">wave</span> <span class="k">else</span>
+                     <span class="p">(</span><span class="s2">"discharge-convergence.csv"</span><span class="p">,</span> <span class="s2">"discharge-convergence.png"</span><span class="p">)):</span>
             <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">case_dir</span> <span class="o">/</span> <span class="n">name</span><span class="p">,</span>
                        <span class="n">kind</span><span class="o">=</span><span class="s2">"figure"</span> <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".png"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"table"</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">written</span></div>
 
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">_export_temperature</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""The temperature of the columns over time: depth mean, at the surface, at the bed and the difference of the two."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.openfoam</span><span class="w"> </span><span class="kn">import</span> <span class="n">temperature</span>
+
+        <span class="n">case_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">openfoam_temperature_case_dir</span><span class="p">)</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">case_dir</span> <span class="o">/</span> <span class="n">temperature</span><span class="o">.</span><span class="n">RESULT_NAME</span>
+        <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+            <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">variable</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"water temperature, depth mean [deg C]"</span><span class="p">,</span> <span class="s2">"TEMPERATURE"</span><span class="p">),</span>
+                                    <span class="p">(</span><span class="s2">"water temperature at the surface [deg C]"</span><span class="p">,</span> <span class="s2">"TEMP SURFACE"</span><span class="p">),</span>
+                                    <span class="p">(</span><span class="s2">"water temperature at the bed [deg C]"</span><span class="p">,</span> <span class="s2">"TEMP BED"</span><span class="p">),</span>
+                                    <span class="p">(</span><span class="s2">"surface minus bed temperature [K]"</span><span class="p">,</span> <span class="s2">"TEMP LAYERING"</span><span class="p">)):</span>
+                <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="sa">f</span><span class="s2">"OpenFOAM result - </span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"mesh"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="n">variable</span><span class="p">)</span>
+        <span class="n">ctx</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="s2">"Water temperature case (ParaView)"</span><span class="p">,</span> <span class="n">case_dir</span> <span class="o">/</span> <span class="s2">"case.foam"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"file"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">result</span><span class="p">]</span> <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="k">else</span> <span class="p">[]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_export_sediment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""The bed as a polygon layer, colored by what the bed takes up."""</span>
@@ -1002,6 +1128,16 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_is_sediment</span><span class="p">(</span><span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Whether the job at hand is one of the fine sediment simulation."""</span>
     <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="s2">"capability"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="n">Capability</span><span class="o">.</span><span class="n">MORPHODYNAMICS</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_unsteady</span><span class="p">(</span><span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether the job at hand is one of a hydrograph."""</span>
+    <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="s2">"capability"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="n">Capability</span><span class="o">.</span><span class="n">UNSTEADY3D</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_temperature</span><span class="p">(</span><span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether the job at hand is one of the water temperature."""</span>
+    <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="s2">"capability"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="n">Capability</span><span class="o">.</span><span class="n">WATER_TEMPERATURE</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_is_mesh_study</span><span class="p">(</span><span class="n">ctx</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>

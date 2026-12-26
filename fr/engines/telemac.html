@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/engines/telemac.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=0a6a0f1a"></script>
+      <script src="../_static/documentation_options.js?v=4c47cf29"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -104,17 +104,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Gardez tâches en cours après la fermeture de la connexion</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-simulation-software">Installez le logiciel de simulation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#check-the-installation">Vérifier l’installation</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Modèles de flux de travail</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Simulations fluviales</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Hydraulique stationnaire</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Température de l’eau</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
 </ul>
 </li>
 </ul>
@@ -209,8 +198,46 @@
 <li class="toctree-l3"><a class="reference internal" href="openfoam.html#baw-stage-discharge-outflow">Sortie d’évacuation au stade BAW</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openfoam.html#the-rigid-lid">Le couvercle rigide</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openfoam.html#olsen-s-sediment-solvers">Solveurs des sédiments d’Olsen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openfoam.html#water-temperature-in-three-dimensions">Température de l’eau en trois dimensions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openfoam.html#openfoam-releases">Sorties OpenFOAM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="openfoam.html#interfoam-on-gpus">interFoam sur les GPU</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Modèles de flux de travail</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Simulations fluviales</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Hydraulique stationnaire</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Température de l’eau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/structures.html">II. Simulations fluviales avec des ouvrages hydrauliques</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-of-the-reach-with-telemac">Le flux du tronçon avec TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-at-the-structure-with-openfoam">Le débit à la structure avec OpenFOAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#water-temperature">Température de l’eau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#fine-sediment">Sédiments fins</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Simulations de réservoir et de lac</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#steady-flow-through-the-lake">Courroie à travers le lac</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#floods-through-the-reservoir">Inondations dans le réservoir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#layers-of-different-temperature">Couches de température différente</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#turbid-inflows-and-fine-sediment">Entrées turques et sédiments fins</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Le débit à une prise ou un déversoir avec OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Simulations agro-hydrologiques et de captage</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la tempête mesurée</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#a-river-through-the-catchment">Une rivière à travers le bassin versant</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Plusieurs tempêtes, vent et évaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Concevoir des tempêtes et autres utilisations des terres</a></li>
 </ul>
 </li>
 </ul>
@@ -282,6 +309,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Exécutions et évaluation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Calage</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Surface libre monophasée</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Sédiments fins sur un lit fixe</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Adaptateur moteur</a></li>
 </ul>
@@ -471,6 +499,18 @@
 <span id="engines-telemac-2d3d"></span><h2>2D et 3D<a class="headerlink" href="#d-and-3d" title="Lien vers cette rubrique"></a></h2>
 <p>Une course TELEMAC-3D d’aXqua part toujours du résultat stable TELEMAC-2D du même cas (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-hotstarts"><span class="std std-ref">TELEMAC hotstarts</span></a>) : le maillage 3D est le maillage 2D extrudé en Coupes horizontales qui suivent le lit de la rivière et la surface libre (coupes sigma), et le 2D hauteur d’eau et la vitesse le remplissent au départ. L’exécution 3D n’a donc qu’à développer le profil vertical de vitesse, pas à remplir le tronçon. Le nombre de couches est vérifié avec l’étude de convergence verticale de la même manière que le maillage avec l’étude de convergence en maillage.</p>
 <p>TELEMAC-3D de v9.1 ne calcule qu’avec des éléments finis, et aXqua écrit des éléments finis pour chaque exécution TELEMAC-3D. Les volumes finis multicouches de la branche aXqua sont décrits dans <a class="reference internal" href="#engines-telemac-fv-3d"><span class="std std-ref">Volumes finis multicouches en TELEMAC-3D</span></a>.</p>
+<p id="engines-telemac-layers"><strong>Couches de température différente.</strong> Dans un lac ou un réservoir, TELEMAC-3D peut calculer la température avec le débit (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-layers"><span class="std std-ref">comment l’utiliser</span></a>). La température est alors un traceur qui agit sur le débit à travers la densité de l’eau : l’eau est la plus lourde à 4 °C, et la pression à une profondeur suit du poids de l’eau au-dessus. aXqua écrit ces paramètres pour une telle exécution :</p>
+<ul class="simple">
+<li><p><strong>Entièrement implicite pas de temps</strong> (<code class="docutils literal notranslate"><span class="pre">IMPLICITATION</span> <span class="pre">FOR</span> <span class="pre">DEPTH</span></code> et <code class="docutils literal notranslate"><span class="pre">IMPLICITATION</span> <span class="pre">FOR</span> <span class="pre">VELOCITIES</span></code> de 1). Dans un réservoir au repos, un plan d’eau avec de l’eau froide sous l’eau chaude doit rester au repos. Avec la valeur 0.6, de faux courants de plus de 1 m/s se sont développés à partir du rivage dans un essai. Avec la valeur 1, les courants sont restés en dessous de 0,03 m/s partout et à 0,0015 m/s en moyenne.</p></li>
+<li><p><strong>Longueur mixte avec amortissement</strong> sur la profondeur (<code class="docutils literal notranslate"><span class="pre">VERTICAL</span> <span class="pre">TURBULENCE</span> <span class="pre">MODEL</span> <span class="pre">:</span> <span class="pre">2</span></code>, <code class="docutils literal notranslate"><span class="pre">DAMPING</span> <span class="pre">FUNCTION</span> <span class="pre">:</span> <span class="pre">3</span></code>). La turbulence doit soulever l’eau lourde pour la mélanger à l’eau légère. La fonction d’amortissement de Munk et Anderson réduit le mélange en conséquence. Lorsque l’entrée apporte sédiments fins, aXqua utilise plutôt le modèle k-epsilon (voir ci-dessous).</p></li>
+<li><p><strong>Pression hydrostatique</strong> et 17 plans au-dessus de la profondeur (<code class="docutils literal notranslate"><span class="pre">stratification.levels</span></code>).</p></li>
+<li><p><strong>Pas de temps</strong> du signal le plus rapide que le maillage doit suivre : le flux, les courants du vent, et les vagues internes à la frontière entre l’eau chaude et froide.</p></li>
+<li><p><strong>Vent</strong> de la table météorologique, avec le coefficient de drag de Wu (1982) (<code class="docutils literal notranslate"><span class="pre">COEFFICIENT</span> <span class="pre">OF</span> <span class="pre">WIND</span> <span class="pre">INFLUENCE</span> <span class="pre">FORMULA</span> <span class="pre">:</span> <span class="pre">2</span></code>), sur l’eau plus profonde que <code class="docutils literal notranslate"><span class="pre">heat.wind_min_depth</span></code>.</p></li>
+</ul>
+<p><strong>Vérifié</strong> avec TELEMAC v9.1 (2026-12-21) dans une piscine de 40 m sur 9 m de profondeur. Avec une température et un vent de 8 m/s, la surface libre s’inclinait jusqu’à ce que sa pente équilibre la poussée du vent (facteur 1.04 ; théorie 1 à 1.5, selon la friction au lit). Avec 1 m d’eau de 20 °C au-dessus d’eau de 10 °C et un vent de 6 m/s, la frontière entre les couches s’inclina de 0,29 m dans sa première balançoire et remonta toutes les 1080 s. La théorie sans friction donne 0,30 m et 920 s pour une frontière pointue ; la frontière de l’essai est de 0,2 m d’épaisseur, ce qui ralentit la balançoire.</p>
+<p id="engines-telemac-turbid-water"><strong>Turbid water.</strong> Where the inflow brings fine sediment (a cohesive class of GAIA, <a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-turbid-water"><span class="std std-ref">how to use it</span></a>), the sediment makes the water heavier: when TELEMAC-3D is coupled with GAIA, it adds <span class="math notranslate nohighlight">\((\rho_s - \rho_0) C / (\rho_0 \rho_s)\)</span> to the relative density, with the concentration <span class="math notranslate nohighlight">\(C\)</span> and the density of the grains <span class="math notranslate nohighlight">\(\rho_s\)</span> (routine <code class="docutils literal notranslate"><span class="pre">drsurr.f</span></code>). The sediment is TELEMAC’s second tracer, after the temperature. aXqua then uses the k-epsilon model in both directions instead of the mixing length, because turbid water that flows along the bed makes its own turbulence at its upper edge, and a mixing length over the depth does not see it.</p>
+<p><strong>Vérification</strong> avec TELEMAC v9.1 (2026-12-21) dans le flume de l’exemple de TELEMAC <code class="docutils literal notranslate"><span class="pre">turbidity-t3d</span></code>: 1000 m de long, 10 m de large, une pente de 0,2 %, 1,5 m de profondeur au barrage, 17 plans ; 2 m3/s avec 50 kg/m3 de limon qui s’installe à 0,1 mm/s. Avec le k-epsilon, l’entrée plonge sous l’eau claire à 739 m de l’entrée, où l’eau est de 0,97 m de profondeur, après 40 minutes, et l’eau à la surface retourne vers cet endroit à 0,08 à 0,13 m/s, comme on l’a observé dans les réservoirs. Avec la longueur de mélange, il plonge seulement à 815 m, 1,12 m de profondeur, et toute la profondeur s’écoule vers le barrage. La relation <span class="math notranslate nohighlight">\(h_p = K (q^2/g')^{1/3}\)</span> pour la profondeur au point de plongée, avec le débit par mètre de largeur <span class="math notranslate nohighlight">\(q\)</span> et la gravité réduite <span class="math notranslate nohighlight">\(g'\)</span>, donne 0,66 à 0,81 m, 580 à 656 m de l’entrée, avec <span class="math notranslate nohighlight">\(K\)</span> de 1,3 (Singh et Shah 1971) à 1,6 (Farrell et Stefan 1988) ; la documentation de l’exemple rapporte 700 m. L’exemple de TELEMAC tel qu’il a été publié, fonctionne avec le même critère pour le point de plongée, plonge à 706 m, 0,90 m de profondeur, après 40 minutes, avec de l’eau à la surface qui coule jusqu’à 0,13 m/s. Il diffère de la flume que aXqua construit dans son maillage (environ 1 m au lieu de 2 m), ses 30 avions au lieu de 17, la méthode des caractéristiques pour les vitesses, et les étapes de 0.5 s ; lequel de ces mouvements le point de plongée de aXqua flume 35 m vers le barrage n’a pas été testé. Par la suite, le point de plongée se déplace vers le barrage (833 m après 100 minutes), parce que le flume fermé se remplit d’eau turbide d’en bas. Le sédiment qui est entré est égal à ce qui est parti, s’est installé et est resté dans l’eau à 0,2 %. Dans l’eau au repos, k-epsilon laisse le frontière entre deux couches de la température s’étendre 1,7 fois aussi vite que la longueur de mélange, donc une course sans sédiments fins garde la longueur de mélange.</p>
+<p>Deux routines que aXqua génère ajoutent la chaleur qui entre à la surface et la lumière qui réchauffe l’eau au-dessous, avec les mêmes équations que la simulation 2D, et la hauteur à partir de laquelle une sortie prend son eau. TELEMAC les compile au début de la course.</p>
 </section>
 <section id="finite-volumes-fv-extensions">
 <span id="engines-telemac-fv-extensions"></span><h2>Extension des volumes finis (FV)<a class="headerlink" href="#finite-volumes-fv-extensions" title="Lien vers cette rubrique"></a></h2>
@@ -540,6 +580,11 @@
 </ul>
 <p><strong>In finite volumes (patched TELEMAC).</strong> The wall shear stress <span class="math notranslate nohighlight">\(\tau_w/\rho = (u_*/|\mathbf{u}|)^2 \, |\mathbf{u}| \, \mathbf{u}\)</span> acts on the wall face of the dual cell of each wall node, whose length is that of the boundary normal of the node. Integrated over the depth and divided by the area of the cell, it becomes a momentum source like the bed friction, and it is treated semi-implicitly in the same way, so that it cannot reverse the flow in a cell however large the time step. The length of the wall face is complete in each part of a parallel run, so the wall friction needs no exchange between processes, and a parallel run equals the sequential one. A wall boundary with the code for adherence (velocity zero, <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">0</span> <span class="pre">0</span></code> in the boundary file) remains a no-slip wall, as in the finite elements; aXqua writes walls with the logarithmic code <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">2</span> <span class="pre">2</span></code>.</p>
 <p><strong>Vérification.</strong> Sur un chenal d’essai de 200 m de long et 4 m de large, la montée du niveau d’eau que le frottement de mur provoque diffère de moins de 0,4 cm entre les volumes finis et les éléments finis.</p>
+</section>
+<section id="suspended-sediment-in-finite-volumes">
+<span id="engines-telemac-fv-sediment"></span><h3>Sédiment en suspension en volumes finis<a class="headerlink" href="#suspended-sediment-in-finite-volumes" title="Lien vers cette rubrique"></a></h3>
+<p>GAIA calcule l’érosion et le dépôt des sédiments en suspension, et TELEMAC-2D transporte les sédiments avec le flux. Dans les volumes finis, TELEMAC applique la décantation avec la concentration au début du pas de temps. Lorsque l’eau est plus faible que la distance que le sédiment se dépose en une seule étape, on dépose plus d’eau que celle qu’elle contient, et la concentration augmente d’une étape à l’autre jusqu’à l’arrêt de la course. Cela concerne l’eau mince d’une tempête sur un champ et les bords d’une rivière. Pour chaque parcours avec des sédiments suspendus dans les volumes finis, dans une rivière comme dans un bassin versant, aXqua corrige cela. La correction applique l’érosion et le dépôt sous forme implicite, permet aux sédiments de se déposer au sol sec, et donne au lit ce que l’eau perd.</p>
+<p>La correction est un patch de aXqua (<code class="docutils literal notranslate"><span class="pre">axqua-sediment-v9.1.2.patch</span></code>, sous la licence GPL-3.0 de TELEMAC). Il est indépendant du patch pour les volumes finis ci-dessus et des scripts d’installation : <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">install</span> <span class="pre">telemac</span></code> l’applique au code source avant que les scripts compilent TELEMAC (<a class="reference internal" href="../installation/simulation-software.html#install-telemac-axqua-changes"><span class="std std-ref">Les changements de aXqua au TELEMAC</span></a>). Un TELEMAC qui a été installé d’une autre manière, ou avant aXqua 1.9.0, ne nécessite aucune nouvelle installation. aXqua lit à partir du programme compilé si elle a la correction. Sinon, la compilation du cas écrit les deux routines <code class="docutils literal notranslate"><span class="pre">init_trac.f</span></code> et <code class="docutils literal notranslate"><span class="pre">fv_balance.f</span></code> dans le dossier <code class="docutils literal notranslate"><span class="pre">user_fortran</span></code> du cas, copiées à partir de votre propre TELEMAC avec les mêmes lignes supplémentaires. Les résultats sont les mêmes. Les raisons et le test sont décrits à <a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-sediment-coupling"><span class="std std-ref">Sédiment en suspension dans l’eau mince</span></a>.</p>
 </section>
 <section id="multilayer-finite-volumes-in-telemac-3d">
 <span id="engines-telemac-fv-3d"></span><h3>Volumes finis multicouches en TELEMAC-3D<a class="headerlink" href="#multilayer-finite-volumes-in-telemac-3d" title="Lien vers cette rubrique"></a></h3>
@@ -629,7 +674,9 @@
 <li><p>Broich, K., Obermaier, T., Alcamo, L. and Disse, M. (2022). TELEMAC as a hydrodynamic rainfall-runoff model: New extension using the Green-Ampt-infiltration. Proceedings of the XXVIIIth TELEMAC User Conference, Paris-Saclay, 143-145. <a class="reference external" href="https://hdl.handle.net/20.500.11970/110848">https://hdl.handle.net/20.500.11970/110848</a></p></li>
 <li><p>Chen, G. and Noelle, S. (2017). A new hydrostatic reconstruction scheme based on subcell reconstructions. SIAM Journal on Numerical Analysis, 55(2), 758-784.</p></li>
 <li><p>De Vos, L. F., Broich, K., Wirthensohn, M. and Rüther, N. (2024). Revised implementation of the Green-Ampt infiltration method in TELEMAC-2D. Proceedings of the XXXth TELEMAC User Conference, Chambéry. <a class="reference external" href="https://hdl.handle.net/20.500.11970/114347">https://hdl.handle.net/20.500.11970/114347</a></p></li>
+<li><p>Farrell, G. J. and Stefan, H. G. (1988). Mathematical modeling of plunging reservoir flows. Journal of Hydraulic Research, 26(5). <a class="reference external" href="https://doi.org/10.1080/00221688809499191">https://doi.org/10.1080/00221688809499191</a></p></li>
 <li><p>Hinterberger, C., Fröhlich, J. and Rodi, W. (2007). Three-dimensional and depth-averaged large-eddy simulations of some shallow water flows. Journal of Hydraulic Engineering, 133(8), 857-872.</p></li>
+<li><p>Singh, B. and Shah, C. R. (1971). Plunging phenomenon of density currents in reservoirs. La Houille Blanche, 1971(1), 59-64. <a class="reference external" href="https://doi.org/10.1051/lhb/1971005">https://doi.org/10.1051/lhb/1971005</a></p></li>
 <li><p>Toro, E. F., Spruce, M. and Speares, W. (1994). Restoration of the contact surface in the HLL-Riemann solver. Shock Waves, 4(1), 25-34.</p></li>
 </ul>
 <p>Les références complètes de Travert et al. (2022) et de Sadeghi et al. (2024) sont à <a class="reference internal" href="../usage/hydrology-simulations.html#help-hydrology"><span class="std std-ref">Hydrologie</span></a>.</p>

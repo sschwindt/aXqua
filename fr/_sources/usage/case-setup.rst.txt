@@ -48,7 +48,7 @@ The examples are not part of the installed program. They are downloaded from the
 
 **In the plugin.** The *Case Setup* tab has two boxes. The box *Cases* lists the cases that the plugin knows. *New case...* creates a case file and opens its settings, *Add case...* adds an existing case file, *Example case...* downloads the example, and *Remove from list* takes the active case off the list without deleting its file. The selected case is the active one, to which all other tabs refer. The plugin remembers the list when QGIS is closed; there is no separate project file, because a case is the project. A project file of an earlier version (``.axqua-prj``) can still be selected with *Add case...*, which adds the cases that it lists.
 
-The box *Case settings* shows the file of the active case. *Open case settings...* opens the settings of the active case in a window of their own, and *Check* examines the case without opening the window. The window shows the settings on pages, which are listed on the left in the order of the subsections below: *Project settings*, *Geodata*, *Liquid boundaries*, *Initial conditions*, *Mesh configuration*, *Wall roughness*, *Hydraulic simulation*, *Hydrology*, *Morphodynamic simulation*, *TELEMAC*, *OpenFOAM*, *Calibration and validation*, and *Post-processing*. A page can hold several frames: the exchange with a porous body is a frame of the page *Liquid boundaries*, the drying of thin films a frame of *Initial conditions*, the lattice of the OpenFOAM model a frame of *Mesh configuration*, and the structures and the surfaces from CAD are frames of *OpenFOAM*. On each page, the window shows the settings that every case needs and all settings that the case file already contains. Every other setting of a frame is added with *Add setting...*. A tooltip explains each setting, and a frame whose purpose is not obvious has an information button.
+The box *Case settings* shows the file of the active case. *Open case settings...* opens the settings of the active case in a window of their own, and *Check* examines the case without opening the window. The window shows the settings on pages, which are listed on the left in the order of the subsections below: *Project settings*, *Geodata*, *Liquid boundaries*, *Initial conditions*, *Mesh configuration*, *Wall roughness*, *Hydraulic simulation*, *Hydrology*, *Morphodynamic simulation*, *TELEMAC*, *OpenFOAM*, *Calibration and validation*, and *Post-processing*. A page can hold several frames: the exchange with a porous body is a frame of the page *Liquid boundaries*, the drying of thin films a frame of *Initial conditions*, the lattice of the OpenFOAM model a frame of *Mesh configuration*, and the simulation of a hydrograph, the water temperature in three dimensions, the structures, and the geometry from CAD or Blender are frames of *OpenFOAM*. On each page, the window shows the settings that every case needs and all settings that the case file already contains. Every other setting of a frame is added with *Add setting...*. A tooltip explains each setting, and a frame whose purpose is not obvious has an information button.
 
 **Required settings** are written in bold dark purple, the color of the aXqua icon. For a minimal case, these are the name and the coordinate reference system, the terrain model, the model outline, the inflow and outflow lines, and the discharge, plus the outflow water level while the outflow condition is a fixed level. A case in hydrology mode needs neither the discharge nor inflow lines (:ref:`hydrology-case-setup`). An option that is switched on adds the settings that it needs: an unsteady simulation requires the hydrograph, sediment transport with GAIA the sediment classes, fine sediment over a fixed bed the grain size and the concentration at the inflow, and the DEM of difference the second terrain model. The pages *TELEMAC*, *OpenFOAM* and *Calibration and validation* begin with a switch (*Simulate with TELEMAC*, *Simulate with OpenFOAM*, *Calibrate and validate this case*). A switch that is off leaves the block out of the case file and grays out its settings, also where they are shown on another page. Switched on, its required settings turn purple as well. A page whose required setting is still empty is marked in the list on the left, and saving reports each empty required setting.
 
@@ -124,6 +124,8 @@ A case folder has two parts with different roles. The folder ``user-sources/`` c
        preprocessing/             clipped terrain models, compiled measurements
        simulation/                the TELEMAC model and its results
        openfoam/                  the OpenFOAM model and its results
+       openfoam-unsteady/         the OpenFOAM model of a hydrograph and its results
+       openfoam-temperature/      the OpenFOAM model of the water temperature and its results
        openfoam-sediment/         the fine sediment simulation and its results
        postprocessing/            mesh convergence studies, figures
        calibration-validation/    input and output of the calibration
@@ -173,8 +175,8 @@ The ``geodata`` block lists the terrain model and the vector layers that describ
      - Roughness value of each zone.
    * - ``structures``
      - polygons or lines
-     - ``Type``, ``Crest (m)`` or ``Height (m)``, ``Width (m)``
-     - Dams, weirs, walls and buildings that the DEM does not contain.
+     - ``Type``, ``Crest (m)`` or ``Height (m)``, ``Width (m)``; for bridges ``Z low (m)``, ``Z high (m)``
+     - Dams, weirs, walls, buildings, bridges and culverts that the DEM does not contain.
    * - ``control_sections``
      - lines
      - a name field
@@ -198,6 +200,36 @@ To place a small refinement zone inside a larger zone, cut a hole of the same sh
 
 **Structures** are drawn as ordinary features. A line with a ``Width (m)`` describes a wall or the crest of a dam. A polygon describes a building or a pier. ``Crest (m)`` gives a horizontal crest at an absolute elevation, and ``Height (m)`` gives a crest at a constant height above the ground. Structures that water can pass over (dam, weir, embankment) raise the riverbed to the crest. Structures that are never overtopped (wall, building, pier) are removed from the flow area. The distinction is taken from the text in the ``Type`` field.
 
+.. _case-bridges:
+
+**Bridges and culverts** are drawn in the same layer, part by part. Each part is one feature, and the text in its ``Type`` field says which part it is:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 24 56
+
+   * - ``Type``
+     - Columns
+     - What to draw
+   * - ``abutment``
+     - ``Z high (m)``
+     - One polygon on each side where the bridge or the culvert cuts into the terrain and narrows the flow. ``Z high (m)`` is the elevation of its top. Water above this elevation flows over the abutment.
+   * - ``bridge deck`` or ``culvert``, as a polygon
+     - ``Z low (m)``, ``Z high (m)``
+     - The full outline of the structure above the water, from bank to bank. ``Z low (m)`` is the elevation of the underside, and ``Z high (m)`` the elevation of the top, including a closed parapet. Without ``Z high (m)``, the deck has no upper end and no water flows over it.
+   * - ``pier``
+     - ``Shape``
+     - The footprint of each pier (optional). ``Shape`` is, for example, ``circular``, ``square``, ``semicircular ends``, ``elliptical 4:1`` or ``triangular 60``. A pier without a shape is taken as circular if its outline is nearly as long as wide, and as a pier with semicircular ends otherwise.
+   * - ``culvert``, as a line
+     - ``Width (m)``, ``Height (m)``, ``Z low (m)``
+     - A culvert that is narrower than three cells of the mesh, from the water at its inlet to the water at its outlet, with one line for each culvert. ``Width (m)`` is the clear width, and ``Height (m)`` the clear height. Without a height, the culvert is a pipe, and ``Width (m)`` is its diameter. ``Z low (m)`` is the elevation of its floor; without it, aXqua takes the bed at each end.
+
+The easiest way to draw them is the button *Draw* beside the setting *Structures* in the case settings of the plugin. It creates the file ``structure.gpkg`` with one layer for polygons and one for lines, which have all columns and a list of the types, and opens both in the map (in the terminal: ``axqua structures <case-file>``). aXqua reads both layers of such a file, and only the first layer of any other file.
+
+All elevations are in meters above sea level, in the height system of the DEM. The DEM must show the riverbed under the bridge, not the road: many terrain models have the bridge removed already, but their bed under it is then interpolated and should be compared with a survey. Where the abutments are in the DEM, they do not have to be drawn. Give the opening at least five cells across the flow, with a refinement zone if necessary; aXqua warns where it has fewer. The embankment above a culvert that is drawn as a line has to be in the DEM or drawn as an ``embankment`` with its crest; otherwise, the water flows where the embankment should be, and the build warns about it.
+
+The water surface decides how a bridge acts. Below the underside of the deck, only the piers and the abutments act on the flow. From the underside on, the opening flows under pressure, and above the top, water also flows over the deck. After each steady run, aXqua reports for every deck which of these situations has occurred (:ref:`bridge report <hydraulics-bridge-report>`). :ref:`Bridges and culverts in TELEMAC <preprocessing-bridges>` explains the computation and its coefficients. The OpenFOAM model resolves the same polygons in three dimensions, without a coefficient (:ref:`bridges in OpenFOAM <preprocessing-openfoam-bridges>`). It does not represent a culvert that is drawn as a line.
+
 For a morphodynamic simulation, aXqua can compute the elevation change between two surveys itself from ``dem_initial`` and ``dem_target`` (:ref:`case-morphodynamics`).
 
 .. _case-surfaces:
@@ -215,7 +247,52 @@ For a morphodynamic simulation, aXqua can compute the elevation change between t
        - {file: user-sources/cad/inlet.stl,  role: inflow}
        - {file: user-sources/cad/outlet.stl, role: outflow}
 
-The roles are ``bed`` (terrain, at least one file), ``wall`` (structures that are never overtopped), ``inflow`` and ``outflow`` (open boundaries), ``roi`` (outline of the model) and ``ignore``. A ``bed`` file with a ``zone_id`` and a ``ks`` value also defines a roughness zone. The command ``axqua surface <case-file>`` performs the conversion alone, so that the result can be inspected in QGIS before the model is built. Because a DEM stores one elevation per location, overhanging parts of a drawing cannot be represented. aXqua reports their share. Select the ``resolution`` fine enough for the thinnest wall of the structure.
+The roles are ``bed`` (terrain, at least one file), ``wall`` (structures that are never overtopped), ``pier``, ``abutment`` and ``deck`` (the parts of a bridge, see :ref:`bridges and culverts <case-bridges>`), ``inflow`` and ``outflow`` (open boundaries), ``roi`` (outline of the model) and ``ignore``. A ``bed`` file with a ``zone_id`` and a ``ks`` value also defines a roughness zone. The command ``axqua surface <case-file>`` performs the conversion alone, so that the result can be inspected in QGIS before the model is built. Because a DEM stores one elevation per location, overhanging parts of a drawing cannot be represented. aXqua reports their share. Select the ``resolution`` fine enough for the thinnest wall of the structure.
+
+.. _case-blender:
+
+**A Blender model.** Planned structures are often drawn in `Blender <https://www.blender.org>`_. aXqua reads the file with Blender itself, writes every object as an STL file into ``user-sources/cad/<name of the model>/`` and enters the files as ``surfaces.parts``. Use the button *Blender* beside the setting *Parts* (case settings, page *OpenFOAM*, frame *Geometry from CAD or Blender*), or the terminal:
+
+.. code-block:: text
+
+   axqua blender <case-file> <model.blend>            # show the role of each object
+   axqua blender <case-file> <model.blend> --apply    # enter the parts in the case file
+
+Blender is needed only on the computer where the model is read, not where the case is computed. aXqua finds an installed Blender itself; the environment variable ``AXQUA_BLENDER`` names the program otherwise. Python code inside a Blender file is not executed.
+
+Prepare the model as follows:
+
+#. **Name the objects after what they are.** The last word that aXqua knows decides, so an ``inlet wall`` is a wall and ``bridge pier 2`` is a pier. Where the name of an object says nothing, the name of its collection counts, and the custom property ``axqua`` with a role as its value outranks both. Objects without a known word and hidden objects are left out, and aXqua lists them.
+
+   .. list-table::
+      :header-rows: 1
+      :widths: 20 80
+
+      * - Role
+        - Words in the name
+      * - ``bed``
+        - bed, riverbed, terrain, ground, channel, floor, ramp, weir, dam, sill, embankment, levee, boulder, rock, stone
+      * - ``wall``
+        - wall, sidewall, floodwall, baffle, building, house
+      * - ``pier``, ``abutment``
+        - pier, pillar, column, pile; abutment
+      * - ``deck``
+        - deck, slab, soffit, ceiling, roof, girder
+      * - ``inflow``, ``outflow``
+        - inflow, inlet; outflow, outlet
+      * - ``roi``
+        - roi, outline, domain
+      * - ``ignore``
+        - ignore, air, sky, reference
+
+#. **Draw the inflow and the outflow** as vertical planes across the channel, and the bed as a surface seen from above. Weirs, ramps and boulders that water flows over belong to the bed.
+#. **Use true elevations.** The height of the model is the height above sea level; otherwise, enter the difference as ``surfaces.dz``. aXqua reads the unit scale of the scene and writes meters.
+#. **Draw near the origin** and not in map coordinates: Blender stores coordinates with seven digits, so at a northing of 5,340,000 m it rounds them to half a meter. Enter the position of the origin on the map as ``surfaces.dx`` and ``surfaces.dy``. aXqua takes it from the scene if the model was set up with the add-on BlenderGIS.
+#. **Give the bed its roughness** (optional) with the custom property ``ks`` (equivalent sand roughness in meters) of the object or of its material. Every value becomes a roughness zone.
+
+After a change of the model, read it again. aXqua warns during the build if the Blender file is newer than the parts.
+
+Both solvers can compute such a case. For OpenFOAM, keep the TELEMAC warm-up enabled (:ref:`warm-up-concept`). Without TELEMAC on the computer, disable it: the run then starts with still water at the level of the outflow, which takes longer to become steady.
 
 .. _case-boundaries:
 
@@ -229,7 +306,7 @@ At the liquid boundaries of the model, the user states where water enters and le
    boundaries:
      liquid_boundaries: user-sources/geodata/liquid-boundaries.gpkg
      prescribed_flowrate: 47.2       # [m3/s]
-     outflow_condition: elevation    # elevation | stage_discharge | free
+     outflow_condition: elevation    # elevation | stage_discharge | free | discharge
      prescribed_elevation: 379.5     # [m]
 
 ``liquid_boundaries`` is a line layer with one line per inflow and per outflow cross section. An attribute field named ``Type (inflow/outflow)`` contains the word ``inflow`` or ``outflow`` for each line. All parts of the model outline that are not covered by such a line are closed walls.
@@ -242,6 +319,28 @@ At the liquid boundaries of the model, the user states where water enters and le
     The water surface elevation is read from a rating curve for the simulated discharge. The curve is a table with the columns ``Q`` and ``WSE``, named by ``stage_discharge``. If no measured curve is available, aXqua estimates one from the channel width, the bed slope and the roughness at the outflow line.
 ``free``
     No water level is prescribed. This choice is suited for an outflow over a drop or a weir.
+``discharge``
+    Every outflow line takes a given discharge out of the model, and the water level follows from the balance of inflow and outflow. This choice is meant for lakes and reservoirs, where turbines, gates and pumps determine how much water leaves.
+
+.. _case-discharge-outlets:
+
+**Outlets of a dam.** The outflow line of a turbine, a bottom outlet or a pumping station has two entries in the layer: the word ``discharge`` in the column ``Outlet``, and its discharge in m³/s in the column ``Target flow``. The other outflow lines keep ``outflow_condition``. A typical dam has turbines that take a given discharge and a spillway that holds the water level:
+
+.. code-block:: text
+
+   Type (inflow/outflow)   Name            Target flow   Outlet
+   inflow                  tributary       20
+   outflow                 turbine         12            discharge
+   outflow                 bottom outlet   5             discharge
+   outflow                 spillway
+
+The turbine and the bottom outlet take 17 m³/s, and the remaining 3 m³/s leave over the spillway. The entry in ``Target flow`` alone does not change an outflow line, because many layers have the discharge of the reach there as a note. Draw each line across the deep water in front of the structure, and leave at least two cells between neighboring lines. A 2D model takes the discharge out over the entire depth.
+
+The height of an intake matters where the water is layered: a turbine intake near the surface releases warm water, and a bottom outlet cold water. Two more columns of the layer give the height of the opening, ``Intake bottom`` and ``Intake top``, both in m above sea level. An empty cell means down to the bed or up to the surface. Only the simulation of layers of different temperature reads them (:ref:`layers in a lake <hydraulics-layers>`). The opening has to lie above the bed of the model at the line, which the preprocessing checks.
+
+A model in which every line takes a discharge needs ``initialization.water_level`` (:ref:`case-initialization`), because no line holds the level. A line without an entry in ``Target flow`` then takes what the other lines leave of the inflow. For a steady simulation, the outflow lines have to take as much as the inflow lines bring. Otherwise the level rises or falls during the run, and the preprocessing reports how fast.
+
+In an unsteady simulation, the operation of an outlet comes from the same table as the hydrograph: a column ``Q <name of the line>``, such as ``Q turbine``, gives its discharge over time. An outlet without such a column keeps its constant discharge. OpenFOAM cannot take a given discharge out of its free-surface model yet; it can compute the surroundings of the dam as a part of the model (:ref:`a part of the reach <preprocessing-openfoam-part>`).
 
 For a simulation with a discharge that varies in time, ``inflow`` names a table with a time column and a discharge column, and ``hydrodynamics.regime`` is set to ``unsteady``; the case settings then mark the hydrograph as required. The exchange with a porous body, in which water leaves the surface through a gravel bar and returns further downstream (:ref:`preprocessing-telemac-choices`), is a frame of the page *Liquid boundaries* in the case settings.
 
@@ -258,17 +357,20 @@ The exported discharge series is the ``inflow`` table, and the exported rating c
 Initial conditions
 ------------------
 
-A simulation requires a state from which it starts. The ``initialization`` block offers two choices.
+A simulation requires a state from which it starts. The ``initialization`` block offers three choices.
 
 **Dry start (default).** The riverbed is dry, except for a short stretch at the inflow that is filled with water to the depth ``dry_start_depth`` (default 0.5 m). The inflowing discharge then fills the reach from upstream. This start requires no assumption about the water level, but the model has to simulate the filling of the reach.
 
 **Pre-wetted channel.** When ``prewet_depth`` is set, the channel zones start with water. aXqua estimates the water level at cross sections along the centerline for the discharge of the case and fills the channel to 70 % of this level (``prewet_fill``). The lower filling is intended: a channel with too little water fills within seconds, whereas surplus water on flat ground may remain as a thin film until the end of the simulation, because a 2D model has neither infiltration nor evaporation. The mesh convergence study uses the pre-wetted start to save computing time.
+
+**Level water surface.** When ``water_level`` is set, the simulation starts with a level water surface at this height. This is the start for a reservoir, a lake or an impounded reach, where filling a dry bed would take days of simulated time. Water is placed only on ground that it can reach from the inflow and outflow lines at this level. The terrain below a dam, or a hollow behind a ridge, stays dry although it lies lower. Where the outflow line prescribes a water level, enter the same level here: a difference runs through the model as a wave and has to die away first. The water does not start at rest: aXqua gives it the velocities that take the discharge from the inflow to the outflow. A discharge that sets in suddenly on water at rest sends a wave through the lake, which runs back and forth for hours, because a deep and slow lake has almost no friction to damp it. The large horizontal eddies are not part of this start and develop during the run (:ref:`hydraulics-dry-runs`).
 
 .. code-block:: yaml
 
    initialization:
      dry_start_depth: 0.5     # [m] water depth of the filled stretch at the inflow
      # prewet_depth: 0.5      # [m] activates the pre-wetted start
+     # water_level: 175.0     # [m a.s.l.] starts with a level water surface at this height
 
 **Drying of thin films.** On a coarse bed, water that is thinner than the grain roughness does not flow over the bed: it stands within the grains and, in nature, drains into the ground. A 2D model has no ground below the bed, so such a film remains where it is and makes the wetted area appear much larger than it is. On the Isar case, water shallower than 1 cm covered 13 % of the wetted area and held 0.16 % of the water. With ``drying.film_infiltration: true``, aXqua removes water that is both shallower than ``film_depth`` (default 0.01 m) and slower than ``film_velocity`` (default 0.005 m/s), and returns it where the porous body gives water back, so that no water is lost. The option therefore requires the exchange with a porous body (``gain_lose``). In the case settings, it is the frame *Drying of thin films* of the page *Initial conditions*, whose information button explains it.
 

@@ -35,6 +35,11 @@ aXqua records every step in log files. Which file to read depends on how the ste
 
 In the plugin, *View logs* below the job list opens the log of the selected job. The messages of the plugin itself are listed in the QGIS panel *Log Messages* on the tab *aXqua*.
 
+.. figure:: ../img/gui-logs.png
+   :alt: The window with the log of a finished job
+
+   The log of a steady simulation. (1) Shows the listing of TELEMAC or OpenFOAM instead of the log of aXqua. (2) Follows the log of a running job. (3) The path of the file. (4) The log, with the level of each message in the third column.
+
 A line of ``axqua.log`` consists of the time, the level of the message and the text. Search the file for the two levels that require attention:
 
 ``WARNING``

@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/de/engines/openfoam.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=ff993812"></script>
+      <script src="../_static/documentation_options.js?v=b9b4f821"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -28,11 +28,12 @@
       <script src="../_static/translations.js?v=9bf55d28"></script>
       <script src="../_static/design-tabs.js?v=f930bc37"></script>
       <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
       <script src="../_static/video-embed.js?v=830180e0"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Stichwortverzeichnis" href="../genindex.html" />
     <link rel="search" title="Suche" href="../search.html" />
-    <link rel="next" title="Automatisierung &amp; Terminal Nutzung" href="../automation/index.html" />
+    <link rel="next" title="Workflow-Vorlagen" href="../workflows/index.html" />
     <link rel="prev" title="TELEMAC" href="telemac.html" /> 
 <!-- axqua-i18n --><link rel="alternate" hreflang="en" href="https://axqua.eu/engines/openfoam.html"><link rel="alternate" hreflang="de" href="https://axqua.eu/de/engines/openfoam.html"><link rel="alternate" hreflang="fr" href="https://axqua.eu/fr/engines/openfoam.html"><link rel="alternate" hreflang="x-default" href="https://axqua.eu/engines/openfoam.html"><link rel="stylesheet" href="../../_i18n/lang.css"><script src="../../_i18n/lang.js" data-lang="de" data-root="../../" data-page="engines/openfoam.html"></script></head>
 
@@ -103,17 +104,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Halten Sie Jobs, die nach dem Schließen der Verbindung laufen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-simulation-software">Installieren der Simulationssoftware</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#check-the-installation">Überprüfen Sie die Installation</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Workflow-Vorlagen</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Flusssimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Steady Hydraulik</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Wassertemperatur</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Sedimenttransport und Morphodynamik</a></li>
 </ul>
 </li>
 </ul>
@@ -208,8 +198,46 @@
 <li class="toctree-l3"><a class="reference internal" href="#baw-stage-discharge-outflow">BAW Ausfluss mit Abflusskurve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#the-rigid-lid">Der starre Deckel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#olsen-s-sediment-solvers">Olsens Sediment Solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#water-temperature-in-three-dimensions">Wassertemperatur in drei Dimensionen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#openfoam-releases">OpenFOAM veröffentlicht</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#interfoam-on-gpus">interFoam auf GPUs</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Workflow-Vorlagen</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Flusssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Steady Hydraulik</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Wassertemperatur</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Sedimenttransport und Morphodynamik</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/structures.html">II. Flusssimulationen mit Wasserbauwerken</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-of-the-reach-with-telemac">Der Fluss des Flussabschnitts mit TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-at-the-structure-with-openfoam">Der Fluss an der Struktur mit OpenFOAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#water-temperature">Wassertemperatur</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#fine-sediment">Feinsediment</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Reservoir und Seesimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#steady-flow-through-the-lake">Steady Fluss durch den See</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#floods-through-the-reservoir">Überflutungen durch das Reservoir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#layers-of-different-temperature">Layer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#turbid-inflows-and-fine-sediment">Turbid Zuflüsse und Feinsediment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Der Fluss an einer Einfahrt oder einer Einfahrt mit OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Agro-hydrologische und Einzugssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Ablauf und Sediment des gemessenen Sturms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#a-river-through-the-catchment">Ein Fluss durch das Einzugsgebiet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Mehrere Stürme, Wind und Verdunstung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Designstürme und andere Landnutzung</a></li>
 </ul>
 </li>
 </ul>
@@ -281,6 +309,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Lauf und Bewertung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Kalibrierung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Einphasige freie Oberfläche</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Wassertemperatur</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Feinsediment über einem Festbett</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend Adapter</a></li>
 </ul>
@@ -415,9 +444,10 @@
 <span id="engines-openfoam-boundaries"></span><h2>Zufluss und Ausflussränder<a class="headerlink" href="#inflow-and-outflow-boundaries" title="Link to this heading"></a></h2>
 <p>Die Zufluss- und Ausfluss-Patches stammen aus demselben Layer von offene Ränder wie der Ränder von TELEMAC, einem Patch pro Zeile, so dass die 2D und das 3D-Modell Wasser an den gleichen Stellen ein- und ausnehmen und jede Zufluss-Linie einen eigenen Abfluss hat.</p>
 <ul class="simple">
-<li><p><strong>Zufluss.</strong> Der Abfluss tritt als Massenstrom von Wasser (<code class="docutils literal notranslate"><span class="pre">flowRateInletVelocity</span></code>) ein, und die Wasserhöhe am Zufluss (<code class="docutils literal notranslate"><span class="pre">variableHeightFlowRate</span></code>) ist ein Ergebnis des Laufs, kein zweiter vorgegebener Wert, weil ein Abfluss und eine Tiefe gemeinsam den Zufluss über bestimmen. Die frühere Randbedingung <code class="docutils literal notranslate"><span class="pre">variableHeightFlowRateInletVelocity</span></code> lässt weniger Wasser als vorgeschrieben, wo der Zufluss-Bereich nur teilweise nass war.</p></li>
+<li><p><strong>Zufluss.</strong> Der Abfluss tritt als Massenstrom von Wasser (<code class="docutils literal notranslate"><span class="pre">flowRateInletVelocity</span></code>) ein, und die Wasserhöhe am Zufluss (<code class="docutils literal notranslate"><span class="pre">variableHeightFlowRate</span></code>) ist ein Ergebnis des Laufs, kein zweiter vorgegebener Wert, weil ein Abfluss und eine Tiefe gemeinsam den Zufluss über bestimmen. Die Randbegrenzung kopiert den Wasseranteil der Zellen hinter dem Zufluss. Wenn eine Zelle mehr als 90 % voll ist, tritt reines Wasser ein und beträgt weniger als 10 % volle, reine Luft. Ansonsten würde ein Luftstreifen unter dem Wasserspiegel immer wieder eingelassen werden, und in einem tiefen Zufluss würde es wachsen, bis der Wasserstand unruhig wurde. Die frühere Randbedingung <code class="docutils literal notranslate"><span class="pre">variableHeightFlowRateInletVelocity</span></code> lässt weniger Wasser als vorgeschrieben, wo der Zufluss-Bereich nur teilweise nass war.</p></li>
 <li><p><strong>Ausfluss at a Wasserstand</strong> (<code class="docutils literal notranslate"><span class="pre">openfoam.outflow_boundary:</span> <span class="pre">level</span></code>, the default). Der nachgeschaltete Wasserstand des Falls wird zu einem hydrostatischen Druckprofil unterhalb dieses Niveaus und der darüberliegenden Luft, dem Analoga einer vorgegebenen Höhe in TELEMAC. Oberhalb dieses Niveaus plus ein Rand (<code class="docutils literal notranslate"><span class="pre">openfoam.outlet_air_margin</span></code>, 0,25 m) sind die Ausflussflächen Wände: Ein Auslass, der über seine gesamte Höhe offen ist, lässt einen Luftstrom von mehreren Kubikmetern pro Sekunde Schleife durch das Modell.</p></li>
 <li><p><strong>Ausfluss auf einer Stufen-Entladungskurve</strong> (<code class="docutils literal notranslate"><span class="pre">openfoam.outflow_boundary:</span> <span class="pre">rating-curve</span></code>) mit der Randbedingung des BAW im Folgenden beschrieben.</p></li>
+<li><p><strong>Hydrograph.</strong> Im Modell einer Flutwelle (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-openfoam-unsteady"><span class="std std-ref">seine Verwendung</span></a>) ist der Massenstrom jedes Zufluss-Patches eine Tabelle über die Zeit und der Solver interpoliert linear zwischen seinen Zeilen. Der Ausfluss ist die nachfolgend beschriebene Etappen-Entladungskurve, wenn der Fall die Höhe auf den Abfluss bezieht (<code class="docutils literal notranslate"><span class="pre">outflow_condition:</span> <span class="pre">stage_discharge</span></code>), was auch immer <code class="docutils literal notranslate"><span class="pre">openfoam.outflow_boundary</span></code> sagt, weil ein fest gehaltener Pegel die Flutwelle stört oder abzieht.</p></li>
 </ul>
 </section>
 <section id="baw-stage-discharge-outflow">
@@ -463,6 +493,21 @@
 </ul>
 <p><strong>Warum nicht sediDriftFoam2Rating.</strong> Diese Variante bewegt den Wasserspiegel am Ausfluss in Richtung der Ebene eines Bühnen-Entladungstischs, während das Bett sich auch bewegen kann. Es ist eine Forschungserweiterung: Es läuft auf einem Prozess, benötigt Olsens Rechennetz-Topologie (vertikale Spalten, der Ausfluss, der den stromabwärtigen Rand der Oberfläche teilt), und wurde nicht validiert. Das Installationsprogramm dokumentiert die ersten Prüfungen (<code class="docutils literal notranslate"><span class="pre">docs/RATING_CURVE.md</span></code> des Installationsprogramms). Da aXqua das Bett und die Oberfläche einer Sedimentsimulation an Ort und Stelle hält, baut es diese Solver nicht ein. Für einen Ausfluss, der einer Phasenentlastungskurve im freien Oberflächenmodell folgt, verwendet aXqua die Randbedingung des BAW (<a class="reference internal" href="#engines-openfoam-baw"><span class="std std-ref">BAW Ausfluss mit Abflusskurve</span></a>).</p>
 </section>
+<section id="water-temperature-in-three-dimensions">
+<span id="engines-openfoam-temperature"></span><h2>Wassertemperatur in drei Dimensionen<a class="headerlink" href="#water-temperature-in-three-dimensions" title="Link to this heading"></a></h2>
+<p>Das Modell der Wassertemperatur (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-openfoam-temperature"><span class="std std-ref">seine Verwendung</span></a>) läuft <code class="docutils literal notranslate"><span class="pre">buoyantBoussinesqPimpleFoam</span></code>, das Teil jedes OpenFOAM Installation ist. Die Solver berechnet den Durchfluss und die Temperatur zusammen. Warmes Wasser ist leichter als kaltes Wasser, und der Unterschied treibt einen eigenen Fluss an: Die Solver berücksichtigt es im Gewicht des Wassers und behandelt das Wasser als unkomprimierbar sonst (die Boussinesq Approximation). Das Rechennetz ist der starre Deckel (<a class="reference internal" href="#engines-openfoam-rigid-lid"><span class="std std-ref">Der starre Deckel</span></a>), so dass sich der Wasserspiegel nicht bewegt.</p>
+<ul class="simple">
+<li><p><strong>Density.</strong> Die Solver kennt eine Dichte, die gleichmäßig mit der Temperatur fällt. aXqua wählt die Linie, die die Dichte des Frischwassers (McCutcheon et al. 1993) bei der niedrigsten und höchsten Temperatur des Zuflusses erfüllt. Wasser ist schwerster bei 4 °C, die keine gerade Linie zeigt, so warnt der Bau, wenn der Zufluss kälter als 6 °C ist.</p></li>
+<li><p><strong>Wasserspiegel.</strong> Die Sonne, die Strahlung des Himmels, die Verdunstung und der Kontakt mit der Luftwärme oder kühlen die obersten Zellen mit den Formeln der 2D-Simulation (<a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-temperature"><span class="std std-ref">Temperaturdynamik</span></a>). <code class="docutils literal notranslate"><span class="pre">heat.surface_light_share</span></code> des Sonnenlichts (0.4) wird an der Oberfläche absorbiert. Der Rest fades mit der Tiefe <span class="math notranslate nohighlight">\(d\)</span> als <span class="math notranslate nohighlight">\(e^{-k d}\)</span>, wo <span class="math notranslate nohighlight">\(k\)</span> <code class="docutils literal notranslate"><span class="pre">heat.light_extinction</span></code> ist und was das Bett erreicht, erwärmt die niedrigste Zelle.</p></li>
+<li><p><strong>Wind.</strong> Der Wind drückt das Wasser mit der Kraft von TELEMAC-3D, der Formel von Wu (1982): die Dichte der Luft (1,3 kg/m3) mal das Quadrat der Windgeschwindigkeit bei 10 m mal einem Schleppkoeffizienten, der mit dem Wind von 0,0008 bis maximal 0,0025 wächst. Die Kraft wirkt auf die obersten Zellen. Der Wasserspiegel selbst kann nicht unter dem Deckel kippen; der Druck am Deckel findet statt.</p></li>
+<li><p><strong>Angeben.</strong> Die Himmelsansicht und die Sonnenstunden jeder Spalte stammen aus dem gleichen Oberflächenmodell wie in der 2D-Simulation.</p></li>
+<li><p><strong>Zufluss und Ausfluss.</strong> Beide haben einen gegebenen Abfluss. Bei einem Ausfluss mit einem Druck über seine gesamte Höhe würde das schwerere kalte Wasser zuerst verlassen.</p></li>
+<li><p><strong>Turbulenz.</strong> Layer von warmem über kaltem Wasser dämpfen die Turbulenz zwischen ihnen, die sie auseinander hält. OpenFOAM hat hierfür einen Begriff (<code class="docutils literal notranslate"><span class="pre">buoyancyTurbSource</span></code>), aber in Release v2406 ist sein Zeichen für unkompressible Strömung umgekehrt, so dass stabile Layer turbulence erstellen. aXqua schreibt den Begriff selbst.</p></li>
+<li><p><strong>Time step.</strong> The Courant number is at most 2. With 0.9, the fronts of the lock exchange below moved 6 % faster and the run took twice as long. Where the water hardly moves, the Courant number alone allows long time steps, and the solver then lets internal waves grow until they mix the layers: in a closed pool at rest, with a boundary 0.5 m thick between water of 10 and 20 °C, the water reached 2 cm/s and was mixed over its whole depth within an hour. The build therefore also limits the time step to half of <span class="math notranslate nohighlight">\(1/N\)</span>, where <span class="math notranslate nohighlight">\(N = \sqrt{g \beta \Delta T / (2 \Delta z)}\)</span> is the buoyancy frequency of the sharpest layers the mesh can hold: the whole span <span class="math notranslate nohighlight">\(\Delta T\)</span> of the temperatures of the inflow and of the start (at least 2 °C) between two of the thinnest cells <span class="math notranslate nohighlight">\(\Delta z\)</span>. The log of the build states the limit. With it, the same pool stayed at rest (2 mm/s).</p></li>
+<li><p><strong>Start.</strong> Mit einer Tabelle der Temperaturen über der Tiefe (<code class="docutils literal notranslate"><span class="pre">heat.start_profile</span></code>) beginnt jede Zelle mit der Temperatur in ihrer Höhe und der Lauf beginnt sofort. Ohne einen entwickelt sich der Fluss für die Zeit, die das Wasser durch das Modell, bei den Temperaturen des Beginns passieren muss.</p></li>
+</ul>
+<p><strong>Verifiziert</strong> mit OpenFOAM v2406 (2026-12-19 und 2026-12-21) in vier Tests. In einem Pool von 40 m bis 4 m in der Sonne, der Wärme der Oberfläche, des Flusses und im Wasserhaushalt innerhalb von 0,6 %. In einem Becken gleicher Länge und Tiefe, dessen linke Hälfte mit Wasser von 22 °C gefüllt war und dessen rechte Hälfte mit 10 °C, bewegte sich das warme Wasser über das kalte Wasser mit 0,058 m/s; Theorie ohne Reibung ergibt 0,069 m/s (Benjamin 1968). Mit der umgekehrten Bezeichnung von OpenFOAM stoppte das Wasser nach 6 m. In einem Pool von 40 m bis 9 m, 2 m tief, mit einer Temperatur und einem Wind von 8 m/s, ausgeglichene der Druck entlang des Pools den Windstoß (Faktor 1.3; Theorie 1 bis 1.5). Im gleichen Pool mit 1 m Wasser von 20 °C über dem Wasser von 10 °C und einem Wind von 6 m/s, die Rand zwischen der Layer in ihrer ersten Schwingung um 0,27 m gekippt und alle 1100 s zurückgeschwenkt; TELEMAC-3D gab 0,29 m und 1080 s für den gleichen Pool (<a class="reference internal" href="telemac.html#engines-telemac-layers"><span class="std std-ref">seine Prüfung</span></a>). Unter dem Wind mischte OpenFOAM das obere Layer mit dem unteren schneller als TELEMAC-3D (17.7 gegen 19.9 °C nach 1,5 Stunden an der Spitze): die beiden Programme verwenden verschiedene Modelle der Turbulenz, und diese Tests sagen nicht, was näher an einem See ist. Sie sind Kontrollen des Modells und keine Validierung auf einem Fluss oder einem See.</p>
+</section>
 <section id="openfoam-releases">
 <span id="engines-openfoam-releases"></span><h2>OpenFOAM veröffentlicht<a class="headerlink" href="#openfoam-releases" title="Link to this heading"></a></h2>
 <p>aXqua schreibt seine Fälle für das OpenFOAM von OpenCFD (<code class="docutils literal notranslate"><span class="pre">openfoam.com</span></code>). Die Veröffentlichungen der OpenFOAM Foundation (<code class="docutils literal notranslate"><span class="pre">openfoam.org</span></code>) verwenden verschiedene Dateiformate und lesen sie nicht. Zwei Versionen von OpenCFD werden unterstützt:</p>
@@ -505,7 +550,7 @@
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="telemac.html" class="btn btn-neutral float-left" title="TELEMAC" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Zurück</a>
-        <a href="../automation/index.html" class="btn btn-neutral float-right" title="Automatisierung &amp; Terminal Nutzung" accesskey="n" rel="next">Weiter <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="../workflows/index.html" class="btn btn-neutral float-right" title="Workflow-Vorlagen" accesskey="n" rel="next">Weiter <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

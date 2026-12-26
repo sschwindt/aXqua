@@ -1,0 +1,641 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IV. Agro-hydrologic and catchment simulations &mdash; aXqua</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../_static/axqua.css?v=bf862e3e" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.ico"/>
+    <link rel="canonical" href="https://axqua.eu/workflows/catchment.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=c4cb232b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script>let toggleHintShow = 'Click to show';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/video-embed.js?v=830180e0"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Automation &amp; Terminal Usage" href="../automation/index.html" />
+    <link rel="prev" title="III. Reservoir and lake simulations" href="reservoir.html" /> 
+<!-- axqua-i18n --><link rel="alternate" hreflang="en" href="https://axqua.eu/workflows/catchment.html"><link rel="alternate" hreflang="de" href="https://axqua.eu/de/workflows/catchment.html"><link rel="alternate" hreflang="fr" href="https://axqua.eu/fr/workflows/catchment.html"><link rel="alternate" hreflang="x-default" href="https://axqua.eu/workflows/catchment.html"><link rel="stylesheet" href="../_i18n/lang.css"><script src="../_i18n/lang.js" data-lang="en" data-root="../" data-page="workflows/catchment.html"></script></head>
+
+<body class="wy-body-for-nav"><details class="axqua-lang"><summary title="Language / Sprache / Langue" aria-label="Language / Sprache / Langue"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/></svg><span>EN</span></summary><ul role="menu"><li><strong aria-current="true" lang="en">English</strong></li><li><a href="../de/workflows/catchment.html" hreflang="de" lang="de" data-axqua-lang="de">Deutsch</a></li><li><a href="../fr/workflows/catchment.html" hreflang="fr" lang="fr" data-axqua-lang="fr">Français</a></li></ul></details> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            aXqua
+              <img src="../_static/aXqua-icon-reduced.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../index.html">Purpose</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/index.html">Installation &amp; Configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../installation/requirements.html">Requirements</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#hardware">Hardware</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#linux">Linux</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#windows">Windows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/requirements.html#system-packages-for-administrators">System packages for administrators</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/qgis-plugin.html">QGIS plugin</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-qgis">Install QGIS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-the-axqua-plugin-qgis">Install the aXqua plugin (QGIS)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-the-axqua-program-backend">Install the aXqua program (backend)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#upgrade-the-backend">Upgrade the backend</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#install-from-the-source-code-development">Install from the source code (development)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#connect-the-plugin-to-the-axqua-program">Connect the plugin to the aXqua program</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#find-the-path-of-the-installed-program">Find the path of the installed program</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/qgis-plugin.html#axqua-panel-layout">aXqua panel layout</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/simulation-software.html">Simulation Software</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/simulation-software.html#installation-wizards-short-version">Installation wizards (short version)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/simulation-software.html#user-rights">User rights</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/simulation-software.html#telemac">TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/simulation-software.html#openfoam">OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/plugin-setup.html">Plugin setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/plugin-setup.html#plugin-profile">Plugin profile</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/plugin-setup.html#define-solver-bindings">Define solver bindings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/plugin-setup.html#job-execution">Job execution</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/postprocessors.html">Postprocessors</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/postprocessors.html#visit">VisIt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/postprocessors.html#paraview">ParaView</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../installation/remote-ssh.html">Installation over ssh without administrator rights</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#connect-with-x-forwarding">Connect with X forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#check-the-remote-computer">Check the remote computer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-axqua-program-backend">Install the aXqua program (backend)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-axqua-plugin">Install the aXqua plugin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Keep jobs running after the connection is closed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-simulation-software">Install the simulation software</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#check-the-installation">Check the installation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/index.html">Usage</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../usage/case-setup.html">aXqua case setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#project-settings">Project settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#geodata">Geodata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#liquid-boundaries">Liquid boundaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#initial-conditions">Initial conditions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#mesh-configuration">Mesh configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#wall-roughness">Wall roughness</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydraulic-simulation">Hydraulic simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#hydrology">Hydrology</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/case-setup.html#morphodynamic-simulation">Morphodynamic simulation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/preprocessing.html">Preprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#axqua-workflow">aXqua workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#meshing">Meshing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#pre-processing-checkup">Pre-processing checkup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#telemac-choices">TELEMAC choices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/preprocessing.html#openfoam-choices">OpenFOAM choices</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/hydraulic-simulations.html">Hydraulic simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#axqua-warm-up-concept">aXqua warm-up concept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-dry-runs-2d-3d">TELEMAC dry runs 2D/3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#telemac-hotstarts">TELEMAC hotstarts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#temperature-dynamics">Temperature dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydraulic-simulations.html#openfoam">OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/mesh-convergence.html">Mesh convergence</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#mesh-study-setup">Mesh study setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#run-mesh-convergence-study">Run mesh convergence study</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/mesh-convergence.html#study-report">Study report</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/morphodynamic-simulations.html">Morphodynamic simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#concept">Concept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#telemac-gaia-setup">TELEMAC-GAIA Setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/morphodynamic-simulations.html#openfoam-setup">OpenFOAM Setup</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/hydrology-simulations.html">Hydrology</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#concept">Concept</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#case-setup">Case setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#data-setup">Data setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#wind-and-evaporation">Wind and evaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#boundaries-and-outlet">Boundaries and outlet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#sediment-transport">Sediment transport</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#preprocessing">Preprocessing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#run-and-results">Run and results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/hydrology-simulations.html#mesh-resolution-calibration-and-limits">Mesh resolution, calibration and limits</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/calibration-validation.html">Calibration &amp; validation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#introduction-to-bayesian-calibration">Introduction to Bayesian calibration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#ground-truth-data-setup">Ground truth data setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#bayesian-calibration-validation-setup">Bayesian calibration &amp; validation setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#run-hydrobayescal">Run HydroBayesCal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/calibration-validation.html#quality-analysis">Quality analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/postprocessing.html">Postprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#qgis-map-generation">QGIS map generation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#paraview">ParaView</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/postprocessing.html#visit">VisIt</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../usage/batch-processing.html">Batch-processing (visual automation)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#a-sequence-of-steps">A sequence of steps</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#detach-jobs-continue-without-qgis">Detach: jobs continue without QGIS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usage/batch-processing.html#sequences-with-the-qgis-model-designer">Sequences with the QGIS model designer</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../engines/index.html">Simulation Engines</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../engines/telemac.html">TELEMAC</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-elements-and-finite-volumes">Finite elements and finite volumes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#the-finite-volume-scheme">The finite-volume scheme</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#d-and-3d">2D and 3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#finite-volumes-fv-extensions">Finite volumes (FV) extensions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/telemac.html#hydrology-green-ampt-extensions">Hydrology / Green-Ampt extensions</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../engines/openfoam.html">OpenFOAM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#a-mesh-that-follows-the-riverbed">A mesh that follows the riverbed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#inflow-and-outflow-boundaries">Inflow and outflow boundaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">BAW stage-discharge outflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">The rigid lid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Olsen’s sediment solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#water-temperature-in-three-dimensions">Water temperature in three dimensions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">OpenFOAM releases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam on GPUs</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Workflow Templates</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="river.html">I. River simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="river.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="river.html#steady-hydraulics">Steady hydraulics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="river.html#unsteady-hydraulics-and-floods">Unsteady hydraulics and floods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="river.html#water-temperature">Water temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="river.html#sediment-transport-and-morphodynamics">Sediment transport and morphodynamics</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="structures.html">II. River simulations with hydraulic structures</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#the-flow-of-the-reach-with-telemac">The flow of the reach with TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#the-flow-at-the-structure-with-openfoam">The flow at the structure with OpenFOAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#unsteady-hydraulics-and-floods">Unsteady hydraulics and floods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#water-temperature">Water temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#fine-sediment">Fine sediment</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="reservoir.html">III. Reservoir and lake simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#steady-flow-through-the-lake">Steady flow through the lake</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#floods-through-the-reservoir">Floods through the reservoir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#layers-of-different-temperature">Layers of different temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#turbid-inflows-and-fine-sediment">Turbid inflows and fine sediment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">The flow at an intake or a spillway with OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">IV. Agro-hydrologic and catchment simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#runoff-and-sediment-of-the-measured-storm">Runoff and sediment of the measured storm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a-river-through-the-catchment">A river through the catchment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#several-storms-wind-and-evaporation">Several storms, wind and evaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#design-storms-and-other-land-use">Design storms and other land use</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../automation/index.html">Automation &amp; Terminal Usage</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../automation/terminal-syntax.html">Terminal syntax</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#open-a-terminal">Open a terminal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#commands">Commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#options-for-scripts">Options for scripts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/terminal-syntax.html#scripts-in-the-case-folder">Scripts in the case folder</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../automation/batch-headless.html">Batch-processing (headless)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#jobs">Jobs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#monitor-and-control-jobs">Monitor and control jobs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#sequences-of-jobs">Sequences of jobs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../automation/batch-headless.html#how-jobs-are-detached">How jobs are detached</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../code/index.html">Code documentation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../code/structure-uml.html">General structure &amp; UML</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#design-rules">Design rules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#packages">Packages</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#capabilities">Capabilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/structure-uml.html#licenses">Licenses</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/configuration.html">Configuration</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.config">Case description</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.casefile">Case file type</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.schema">Classification of settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.schema_meta">Table of settings for forms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.casecheck">Check of a case</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#profile-of-the-computer">Profile of the computer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.diagnostics">Findings of checks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.errors">Error types</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.machine">Location of the simulation software</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/configuration.html#module-axqua.core.environment">Environments of the simulation codes</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/core.html">Solver-agnostic core</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.geodata">Geodata and rasters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.boundaries">Boundaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.structures">Structures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.surfaces">Terrain from CAD surfaces</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.selafin">SELAFIN file format</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#module-axqua.core.examples">Example cases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/core.html#capabilities-and-backend-registry">Capabilities and backend registry</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/telemac.html">TELEMAC backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.pipeline">Build sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.mesh">Mesh and mesh quality</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.boundary">Boundary conditions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.steering">Steering and friction files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.sortie">Evaluation of runs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.threed">TELEMAC-3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.unsteady">Varying discharge</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.gainlose">Exchange with a porous body</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/telemac.html#module-axqua.solvers.telemac.backend">Backend adapter</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/openfoam.html">OpenFOAM backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.polymesh">Mesh</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.hotstart">Initial state from a TELEMAC result</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.dicts">Dictionaries and case assembly</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Runs and evaluation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Calibration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Single-phase free surface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Water temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Fine sediment over a fixed bed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend adapter</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/workflow.html">Workflow, studies and calibration</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.dem">Terrain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.hydraulics">Discharge data and rating curves</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.ground_truth">Field measurements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.workflow">Shared steps of the case scripts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.convergence">Mesh convergence study</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.vertical_convergence">Study of the vertical layers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.calibration">Calibration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.validation">Validation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/workflow.html#module-axqua.progress">Progress display and logging</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/jobs.html">Job system</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.model">Job description and storage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.procs">Processes and state reconciliation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.profiles">Solver profiles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.events">Progress events and logs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.submit">Submission and execution</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/jobs.html#module-axqua.jobs.launcher">Detached launchers</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/install.html">Installation of the simulation software</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.host">Operating system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.recipes">Installation plans</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.telemac_examples">Example cases of TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/install.html#module-axqua.install.runner">Running an installation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/postprocessing.html">Postprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.dataset">Result description</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.scenes">Figures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.visit">VisIt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/postprocessing.html#module-axqua.postproc.selafin_vtk">Export of TELEMAC results</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/cli.html">Command line</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.cli">Case commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.jobcli">Job commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.profilecli">Profile commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.installcli">Installation commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.exportcli">Export commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.casecli">Case file commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/cli.html#module-axqua.examplecli">Example case commands</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../code/plugin.html">QGIS plugin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../code/build-docs.html">Building the documentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../code/build-docs.html#languages-and-publication">Languages and publication</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/build-docs.html#rules-for-the-structure">Rules for the structure</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting/index.html">Troubleshooting</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/tips-logfiles.html">General tips &amp; logfiles</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#tips">Tips</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#logfiles">Logfiles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#freeing-disk-space">Freeing disk space</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/tips-logfiles.html#reporting-a-problem">Reporting a problem</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/warnings.html">Warning messages</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#case-file">Case file</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#preprocessing">Preprocessing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#simulations">Simulations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#check-of-a-case">Check of a case</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#hydrology-checkup">Hydrology checkup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#profile-of-this-computer">Profile of this computer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#installation-of-the-simulation-software">Installation of the simulation software</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/warnings.html#simulation-software">Simulation software</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting/errors.html">Error messages</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#installation">Installation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#installation-of-the-simulation-software">Installation of the simulation software</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#check-of-a-case">Check of a case</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#hydrology-checkup">Hydrology checkup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#profile-of-this-computer">Profile of this computer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#case-file">Case file</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#preprocessing-and-simulations">Preprocessing and simulations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#jobs">Jobs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../troubleshooting/errors.html#plugin">Plugin</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../license.html">License and disclaimer</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#license">License</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#disclaimer">Disclaimer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../license.html#third-party-software">Third-party software</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">aXqua</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Workflow Templates</a></li>
+      <li class="breadcrumb-item active">IV. Agro-hydrologic and catchment simulations</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/workflows/catchment.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="iv-agro-hydrologic-and-catchment-simulations">
+<span id="help-workflow-catchment"></span><h1>IV. Agro-hydrologic and catchment simulations<a class="headerlink" href="#iv-agro-hydrologic-and-catchment-simulations" title="Link to this heading"></a></h1>
+<p>This workflow leads to a model of a field or a catchment under a storm. TELEMAC-2D computes how much of the rain infiltrates, how the rest runs off, and with GAIA, how much soil it transports. A first, rough model shows where measurements are worth their effort, because nobody can measure the soil of many square kilometers.</p>
+<div class="info admonition">
+<p class="admonition-title">When to use this workflow</p>
+<p>The workflow fits areas whose runoff comes from the rain that falls on them: a field, a slope, a small catchment. It simulates single storms, with infiltration after Green and Ampt. It does not simulate groundwater, flow through the soil or snow, so it is not suitable for the water balance of a season. For a river whose discharge is known, use workflow I (<a class="reference internal" href="river.html"><span class="doc">I. River simulations</span></a>).</p>
+</div>
+<p><strong>What can be expected of the model.</strong> The runoff volume follows from the rain, the hydraulic conductivity of the soil and its water content before the storm. The time of the peak follows from the roughness and the terrain. All of them can be measured or limited with reasonable effort. The eroded mass depends in addition on the critical shear stress of the soil, which differs by orders of magnitude between soils and is exceeded only in a few flow paths. Therefore, trust the runoff of an uncalibrated model more than its sediment, and the places where it erodes more than the mass.</p>
+<p><strong>Steps that measurements replace.</strong> Where the soil, the rain and the runoff of a storm have been measured already, tick <em>Measurements are available already</em> in the window <em>Workflow</em>. The estimates of the soil and the rain, the rough simulation and the survey are then not needed. The layers and the land cover remain, because every model of the area is based on them. For an area where nothing was measured and nothing can be, tick <em>Nothing can be measured</em>. The results are then estimates and should be reported as such.</p>
+<figure class="align-default" id="id1">
+<img alt="The window Workflow for a field with the step that sets the roughness of the land cover" src="../_images/gui-workflow-catchment.png" />
+<figcaption>
+<p><span class="caption-text">The window <em>Workflow</em> for the example case <code class="docutils literal notranslate"><span class="pre">example-agrohydrology</span></code>. (1) The steps with their states. (2) The explanation of the selected step. (3) The button that opens the place in aXqua where the step is done.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<section id="from-the-map-to-the-survey">
+<h2>From the map to the survey<a class="headerlink" href="#from-the-map-to-the-survey" title="Link to this heading"></a></h2>
+<p>A rough model with estimated values is sufficient to plan the survey. It shows where the runoff collects and through which stretches of the outline it leaves.</p>
+<section id="draw-the-geodata-layers">
+<span id="workflow-catchment-geodata"></span><h3>Draw the geodata layers<a class="headerlink" href="#draw-the-geodata-layers" title="Link to this heading"></a></h3>
+<p>The model needs a terrain model, the outline of the catchment, and the lines where the water leaves (<a class="reference internal" href="../usage/case-setup.html#case-geodata"><span class="std std-ref">Geodata</span></a>). Tick <em>Hydrology mode</em> on the page <em>Mesh configuration</em> of the case settings (<a class="reference internal" href="../usage/case-setup.html#case-mesh"><span class="std std-ref">Mesh configuration</span></a>). Three things decide whether the result is right:</p>
+<ul class="simple">
+<li><p><strong>The outline</strong> follows the drainage divide, because it is a wall in the model. QGIS derives it from the terrain model. If only a field is simulated, the outline is the edge of the field, and the water of the slope above it is missing in the model.</p></li>
+<li><p><strong>The outflow lines</strong> are drawn wherever water leaves. A catchment usually has one; a field often drains over several of its edges, for which the outlet <em>overfall</em> is made (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-outlet"><span class="std std-ref">Boundaries and outlet</span></a>). Draw the stretch that a gauge measures as a line of its own, so that the model gives its runoff separately.</p></li>
+<li><p><strong>The terrain model</strong> should show the furrows, ditches and field roads that guide the water. A resolution of 1 m is available for free in many countries.</p></li>
+</ul>
+</section>
+<section id="set-the-roughness-of-the-land-cover">
+<span id="workflow-catchment-land-cover"></span><h3>Set the roughness of the land cover<a class="headerlink" href="#set-the-roughness-of-the-land-cover" title="Link to this heading"></a></h3>
+<p>Plants, tillage and streets slow the runoff, not the grains of the soil. The tab <em>Land cover</em> of the <em>Data wizard…</em> (sub-tab <em>Hydrology</em>) offers two ways (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-land-cover"><span class="std std-ref">land cover</span></a>):</p>
+<ul class="simple">
+<li><p><strong>One field:</strong> choose its cover, for example cultivated soil with little residue. The whole field gets the Manning’s <span class="math notranslate nohighlight">\(n\)</span> of this cover.</p></li>
+<li><p><strong>A catchment:</strong> download its land cover. The satellite map ESA WorldCover tells cropland, grassland, forest, bare ground, wetland and water apart, and OpenStreetMap adds streets, railways, buildings, and paved ground, where nothing infiltrates. Each class gets a Manning’s <span class="math notranslate nohighlight">\(n\)</span> from a table for shallow flow and a range for the calibration.</p></li>
+</ul>
+<p>One estimate per class is sufficient now. Load the layer in QGIS and check it, because a satellite map can mistake a meadow for a field, and small streets may be missing in OpenStreetMap.</p>
+</section>
+<section id="estimate-the-soil">
+<span id="workflow-catchment-soil"></span><h3>Estimate the soil<a class="headerlink" href="#estimate-the-soil" title="Link to this heading"></a></h3>
+<p>The soil decides how much of the rain runs off. Before the survey, one texture class for the whole catchment is sufficient, or the textures of the global map SoilGrids, both on the tab <em>Soil</em> of the <em>Data wizard…</em> (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-data-setup"><span class="std std-ref">Data setup</span></a>). Enter an estimate of the water content before the storm on the tab <em>Initial moisture</em>. These values only have to produce a plausible runoff, because the survey replaces them.</p>
+</section>
+<section id="choose-a-rain-event">
+<span id="workflow-catchment-rain"></span><h3>Choose a rain event<a class="headerlink" href="#choose-a-rain-event" title="Link to this heading"></a></h3>
+<p>Choose one storm on the tab <em>Rain</em> of the <em>Data wizard…</em>: a design storm from the table of the national meteorological agency, a record of a rain gauge, or a past storm from a download. It has to produce runoff, so prefer a short and heavy storm to a long and weak one. Reanalysis data underestimate short, heavy rain considerably.</p>
+</section>
+<section id="build-the-model">
+<span id="workflow-catchment-build"></span><h3>Build the model<a class="headerlink" href="#build-the-model" title="Link to this heading"></a></h3>
+<p>Build the model on the tab <em>Preprocessing</em> (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-preprocessing"><span class="std std-ref">Preprocessing</span></a>). The checkup names places where the terrain falls away across the outline. Water would leave the catchment there in reality, but not in the model: move the outline to the divide, or draw an outflow line.</p>
+</section>
+<section id="run-a-basic-simulation-of-the-storm">
+<span id="workflow-catchment-basic-run"></span><h3>Run a basic simulation of the storm<a class="headerlink" href="#run-a-basic-simulation-of-the-storm" title="Link to this heading"></a></h3>
+<p>Submit the box <em>Hydrology</em> (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-run"><span class="std std-ref">Run and results</span></a>). The high water mark and the highest velocity show the flow paths, and the table <code class="docutils literal notranslate"><span class="pre">boundary-volumes.csv</span></code> shows which outflow line takes how much of the runoff. The volumes themselves are not to be interpreted yet.</p>
+<figure class="align-default" id="id2">
+<a class="reference internal image-reference" href="../_images/gui-map-runoff.png"><img alt="Map of a field with the water depth during a storm and three outflow lines" src="../_images/gui-map-runoff.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The water depth on the field of the example case <code class="docutils literal notranslate"><span class="pre">example-agrohydrology</span></code> when the flow is fastest, over the relief of the terrain. The color scale ends at 6 mm (dark blue); ground with less than 1 mm of water is gray. The outflow lines (orange) are (1) the west edge, (2) the southeast edge and (3) the north edge. Most of the water collects in furrows and leaves over the north edge.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+</section>
+<section id="plan-the-survey">
+<span id="workflow-catchment-survey-plan"></span><h3>Plan the survey<a class="headerlink" href="#plan-the-survey" title="Link to this heading"></a></h3>
+<p>Select <em>Soil, rain and runoff</em> in the <a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">Survey planner</span></a>. It divides the catchment into parts with the same soil and the same land cover and computes for each part how many measurements determine its mean, instead of spreading points over the whole area (<a class="reference internal" href="../usage/calibration-validation.html#survey-soil"><span class="std std-ref">soil, rain and runoff of a catchment</span></a>):</p>
+<ul class="simple">
+<li><p>readings of the <strong>soil moisture</strong>, the state of the soil before the storm;</p></li>
+<li><p><strong>soil cores</strong> for the porosity, that is, how compact the soil is, and for its texture;</p></li>
+<li><p><strong>infiltration tests</strong> for the hydraulic conductivity, the least certain of all values;</p></li>
+<li><p>a <strong>rain gauge</strong>, and a <strong>runoff station</strong> at every outflow line that takes a considerable share of the runoff;</p></li>
+<li><p>with sediment transport, <strong>control points</strong> for a comparison of the terrain before and after a storm.</p></li>
+</ul>
+<figure class="align-default" id="id3">
+<img alt="Survey map of a field with infiltration tests, soil cores, a rain gauge and a runoff station" src="../_images/example-survey-map-soil.png" />
+<figcaption>
+<p><span class="caption-text">The map that the planner draws for the same field: twelve places for the soil moisture (P), seven of them with an infiltration test, a rain gauge (R1), a runoff station (Q1), and control points for a comparison of the terrain before and after a storm (K).</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+</section>
+<section id="run-the-survey">
+<span id="workflow-catchment-survey"></span><h3>Run the survey<a class="headerlink" href="#run-the-survey" title="Link to this heading"></a></h3>
+<p>The soil is measured on one or two dry days. Storms do not wait for a survey, so set up the rain gauge, the runoff stations and the moisture loggers before the season and leave them there. A calibration needs one measured storm, and a validation a second one. For the sediment, take water samples at the runoff station several times during the storm, also while the runoff rises, when it often has the highest concentration.</p>
+</section>
+<section id="enter-the-measurements">
+<span id="workflow-catchment-measurements"></span><h3>Enter the measurements<a class="headerlink" href="#enter-the-measurements" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>The soil:</strong> hydraulic conductivity, suction, porosity and water content per soil zone in the soil table (tab <em>Soil</em> of the <em>Data wizard…</em>). The columns <code class="docutils literal notranslate"><span class="pre">ks_min</span></code> and <code class="docutils literal notranslate"><span class="pre">ks_max</span></code> take the range that the infiltration tests leave open.</p></li>
+<li><p><strong>The rain</strong> of the measured storm and the water content before it (tabs <em>Rain</em> and <em>Initial moisture</em>).</p></li>
+<li><p><strong>The runoff and the sediment:</strong> the hydrograph or the runoff volume of every gauged outflow line, and the sediment yield or the concentrations of the samples (tab <em>Measured runoff</em>, <a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-calibration"><span class="std std-ref">calibration on the measured runoff</span></a>).</p></li>
+</ul>
+<p>If the runoff was not measured, skip this step in the window <em>Workflow</em>. The model then has a measured soil, which is a good deal better than an estimated one, but nothing to compare its runoff with.</p>
+</section>
+</section>
+<section id="runoff-and-sediment-of-the-measured-storm">
+<h2>Runoff and sediment of the measured storm<a class="headerlink" href="#runoff-and-sediment-of-the-measured-storm" title="Link to this heading"></a></h2>
+<p>With the measured soil and rain, the simulation can be compared with the measured runoff.</p>
+<section id="set-up-the-sediment-transport">
+<span id="workflow-catchment-sediment"></span><h3>Set up the sediment transport<a class="headerlink" href="#set-up-the-sediment-transport" title="Link to this heading"></a></h3>
+<p>The <em>Sediment transport wizard…</em> on the sub-tab <em>Hydrology</em> suggests the grain classes and formulas for the soil of the case (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-sediment"><span class="std std-ref">Sediment transport</span></a>). Read three things in its recommendation: the shares of clay, silt and sand, the critical shear stress and the thickness of the soil that can erode. The critical shear stress decides whether the soil erodes at all, and no texture class gives it, so the first masses are an estimate until a sediment yield has been measured. Soils of different kinds get values of their own in the soil table (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-soil-sediment"><span class="std std-ref">soil zones</span></a>).</p>
+<p>The simulation with sediment takes several times as long as the one of the water alone. If only the water is of interest, switch the sediment transport off in the wizard. The runoff hardly changes, because a storm moves millimeters of soil.</p>
+</section>
+<section id="build-the-model-of-the-measured-storm">
+<span id="workflow-catchment-model"></span><h3>Build the model of the measured storm<a class="headerlink" href="#build-the-model-of-the-measured-storm" title="Link to this heading"></a></h3>
+<p>Build the model again, so that it has the measured soil, the measured rain and the sediment. The checkup names soil zones without values, gaps in the rain, and a soil that does not fit the grain classes.</p>
+</section>
+<section id="simulate-the-measured-storm">
+<span id="workflow-catchment-storm-run"></span><h3>Simulate the measured storm<a class="headerlink" href="#simulate-the-measured-storm" title="Link to this heading"></a></h3>
+<p>Submit the box <em>Hydrology</em> again. The report compares the simulated with the measured runoff (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-validation"><span class="std std-ref">validation with another storm</span></a> describes its numbers). Read it in this order:</p>
+<ol class="arabic simple">
+<li><p><strong>The water balance</strong> has to close. An error of more than 1 % points to printouts that are too far apart.</p></li>
+<li><p><strong>The runoff volume.</strong> If it is too large, the soil of the model infiltrates too little or is too wet before the storm. If it is too small, check first whether the rain gauge missed a part of the storm.</p></li>
+<li><p><strong>The time of the peak.</strong> A peak that comes too early points to a roughness that is too low.</p></li>
+<li><p><strong>The sediment</strong> last, because the runoff moves it. A wrong runoff cannot give the right sediment.</p></li>
+</ol>
+</section>
+<section id="study-the-mesh-convergence">
+<span id="workflow-catchment-mesh-convergence"></span><h3>Study the mesh convergence<a class="headerlink" href="#study-the-mesh-convergence" title="Link to this heading"></a></h3>
+<p>The study repeats the storm on four meshes and compares the runoff, the highest water depth and the sediment (<a class="reference internal" href="../usage/mesh-convergence.html#mesh-study-catchment"><span class="std std-ref">a catchment in the hydrology mode</span></a>). On the example field, the runoff was the same on all meshes, while the sediment yield differed by a factor of two without a trend. In such a case, choose the mesh for the runoff, and report the sediment as a range. Choose the mesh before the calibration, because calibrated values belong to the mesh they were calibrated on.</p>
+</section>
+<section id="calibrate-the-model">
+<span id="workflow-catchment-calibration"></span><h3>Calibrate the model<a class="headerlink" href="#calibrate-the-model" title="Link to this heading"></a></h3>
+<p>This step is optional and only useful with a measured storm. The Bayesian calibration adjusts the hydraulic conductivity and the roughness to the measured runoff and reports how certain the values are (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-calibration"><span class="std std-ref">calibration on the measured runoff</span></a>). One hydrograph determines at most three values and one runoff volume a single one, and aXqua refuses more. The report contains a soil table and a roughness table with the calibrated values: select them in the case settings and build the model again.</p>
+</section>
+<section id="calibrate-the-sediment">
+<span id="workflow-catchment-sediment-calibration"></span><h3>Calibrate the sediment<a class="headerlink" href="#calibrate-the-sediment" title="Link to this heading"></a></h3>
+<p>With a measured sediment yield, a second calibration adjusts the critical shear stress of the soil (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-calibration-sediment"><span class="std std-ref">calibration of the sediment</span></a>). Do it after the runoff and with the calibrated runoff in the case.</p>
+</section>
+<section id="validate-with-another-storm">
+<span id="workflow-catchment-validation"></span><h3>Validate with another storm<a class="headerlink" href="#validate-with-another-storm" title="Link to this heading"></a></h3>
+<p>A second measured storm shows whether the calibrated values hold (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-validation"><span class="std std-ref">validation with another storm</span></a>). Give it a name in the box <em>Validation with another storm</em> of the tab <em>Calibration &amp; validation</em>. aXqua writes a second case with the calibrated soil and roughness, in which you enter the rain, the water content and the runoff of that storm. If the volume of the second storm is wrong while its peak comes at the right time, look at the water content before the storm first. Without a second storm, the model is calibrated but not validated: say so when you report its results.</p>
+<figure class="align-default" id="id4">
+<a class="reference internal image-reference" href="../_images/gui-storm.png"><img alt="The box Validation with another storm with the comparison of the last run" src="../_images/gui-storm.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The box <em>Validation with another storm</em> on the tab <em>Calibration &amp; validation</em>. (1) The name of the storm. (2) The button that writes the case of this storm. (3) The comparison of the last hydrology run with the measured runoff, here from before the calibration of a made-up catchment.</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="a-river-through-the-catchment">
+<h2>A river through the catchment<a class="headerlink" href="#a-river-through-the-catchment" title="Link to this heading"></a></h2>
+<p>This part belongs to the workflow if you select the goal <em>A river through the catchment</em>. The river already has a discharge where it enters the model, and the question is how much water and sediment the slopes add to it.</p>
+<section id="draw-the-river-and-give-it-its-discharge">
+<span id="workflow-catchment-river-lines"></span><h3>Draw the river and give it its discharge<a class="headerlink" href="#draw-the-river-and-give-it-its-discharge" title="Link to this heading"></a></h3>
+<p>Draw an inflow line where the river enters the catchment and an outflow line where it leaves, and give them their discharge and their outlet on the tab <em>River</em> of the <em>Data wizard…</em> (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-river"><span class="std std-ref">river through the catchment</span></a>). Give the bed of the river a soil without infiltration, or the river loses water into it during the whole storm.</p>
+</section>
+<section id="run-the-storm-with-the-river">
+<span id="workflow-catchment-river-run"></span><h3>Run the storm with the river<a class="headerlink" href="#run-the-storm-with-the-river" title="Link to this heading"></a></h3>
+<p>Build the model again and submit the box <em>Hydrology</em>. In <code class="docutils literal notranslate"><span class="pre">boundary-volumes.csv</span></code>, the volume that leaves through the outflow line of the river minus the volume that enters is what the catchment delivers.</p>
+</section>
+</section>
+<section id="several-storms-wind-and-evaporation">
+<h2>Several storms, wind and evaporation<a class="headerlink" href="#several-storms-wind-and-evaporation" title="Link to this heading"></a></h2>
+<p>This part belongs to the workflow if you select the goal <em>Several storms, wind and evaporation</em>.</p>
+<section id="enter-the-weather">
+<span id="workflow-catchment-weather-data"></span><h3>Enter the weather<a class="headerlink" href="#enter-the-weather" title="Link to this heading"></a></h3>
+<p>Select or download the weather series on the tab <em>Wind and sun</em> of the <em>Data wizard…</em> (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-weather"><span class="std std-ref">Wind and evaporation</span></a>). Choose there whether the wind acts on the water, and how the evaporation is computed: with the equation of Penman and Monteith from radiation, temperature, humidity and wind, or from a series of measured values. During a storm of a few hours, the evaporation is much smaller than the rain. It matters where water stands in depressions for a day or longer. Only the water on the surface evaporates in the model.</p>
+</section>
+<section id="simulate-several-storms">
+<span id="workflow-catchment-storm-series"></span><h3>Simulate several storms<a class="headerlink" href="#simulate-several-storms" title="Link to this heading"></a></h3>
+<p>Storms that are a few hours apart belong in one rain series. Enter it on the tab <em>Rain</em>, build the model again and submit the box <em>Hydrology</em>. The soil does not dry in the model: the water that has infiltrated stays where it is, so the next storm meets a soil that takes up less. For a few hours this is realistic. Where days lie between two storms, the soil drains and dries in reality, and one series would overestimate the runoff of the second storm. Simulate each storm with its own water content then, in a case of its own (<a class="reference internal" href="../usage/hydrology-simulations.html#hydrology-validation"><span class="std std-ref">validation with another storm</span></a>).</p>
+</section>
+</section>
+<section id="design-storms-and-other-land-use">
+<h2>Design storms and other land use<a class="headerlink" href="#design-storms-and-other-land-use" title="Link to this heading"></a></h2>
+<p>This part belongs to the workflow if you select the goal <em>Design storms and other land use</em>. A tested model answers what a storm of a given return period, a wetter soil or another use of the land would do.</p>
+<section id="write-the-case-of-the-scenario">
+<span id="workflow-catchment-scenario-case"></span><h3>Write the case of the scenario<a class="headerlink" href="#write-the-case-of-the-scenario" title="Link to this heading"></a></h3>
+<p>A scenario is a case of its own, so that the results of the measured storm remain. From a calibrated case, the box <em>Validation with another storm</em> writes it, with the calibrated soil and roughness and an open rain. Without a calibration, copy the case file and give the copy another folder for its results (<code class="docutils literal notranslate"><span class="pre">project.sim_dir</span></code>). Then enter the design storm on the tab <em>Rain</em>, change the water content before the storm, or give the fields another cover, for example residue instead of bare soil.</p>
+</section>
+<section id="run-and-compare-the-scenarios">
+<span id="workflow-catchment-scenario-run"></span><h3>Run and compare the scenarios<a class="headerlink" href="#run-and-compare-the-scenarios" title="Link to this heading"></a></h3>
+<p>Build and run the case of the scenario and compare its water balance and its sediment budget with those of the measured storm. Change one thing at a time, or it remains open which change had which effect. The calibrated values lie in the range of the storm that they were calibrated with. The further a scenario is from it, the less certain is its result.</p>
+<p>The simulation itself, its equations and all settings are described in <a class="reference internal" href="../usage/hydrology-simulations.html"><span class="doc">Hydrology</span></a>. The example case <code class="docutils literal notranslate"><span class="pre">example-agrohydrology</span></code> (<a class="reference internal" href="../usage/case-setup.html#help-example-case"><span class="std std-ref">example cases</span></a>), a field in Lower Bavaria, has everything that is needed to try the simulation of a storm.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="reservoir.html" class="btn btn-neutral float-left" title="III. Reservoir and lake simulations" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../automation/index.html" class="btn btn-neutral float-right" title="Automation &amp; Terminal Usage" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Sebastian Schwindt.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

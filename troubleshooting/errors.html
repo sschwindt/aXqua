@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/troubleshooting/errors.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=82e6e318"></script>
+      <script src="../_static/documentation_options.js?v=c4cb232b"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -102,17 +102,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Keep jobs running after the connection is closed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-simulation-software">Install the simulation software</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#check-the-installation">Check the installation</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Workflow Templates</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. River simulations</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">From the map to the survey</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Steady hydraulics</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Unsteady hydraulics and floods</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Water temperature</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Sediment transport and morphodynamics</a></li>
 </ul>
 </li>
 </ul>
@@ -207,8 +196,46 @@
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">BAW stage-discharge outflow</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">The rigid lid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Olsen’s sediment solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#water-temperature-in-three-dimensions">Water temperature in three dimensions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">OpenFOAM releases</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam on GPUs</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Workflow Templates</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. River simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Steady hydraulics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Unsteady hydraulics and floods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Water temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Sediment transport and morphodynamics</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/structures.html">II. River simulations with hydraulic structures</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-of-the-reach-with-telemac">The flow of the reach with TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-at-the-structure-with-openfoam">The flow at the structure with OpenFOAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#unsteady-hydraulics-and-floods">Unsteady hydraulics and floods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#water-temperature">Water temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#fine-sediment">Fine sediment</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Reservoir and lake simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#steady-flow-through-the-lake">Steady flow through the lake</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#floods-through-the-reservoir">Floods through the reservoir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#layers-of-different-temperature">Layers of different temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#turbid-inflows-and-fine-sediment">Turbid inflows and fine sediment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">The flow at an intake or a spillway with OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Agro-hydrologic and catchment simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Runoff and sediment of the measured storm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#a-river-through-the-catchment">A river through the catchment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Several storms, wind and evaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Design storms and other land use</a></li>
 </ul>
 </li>
 </ul>
@@ -280,6 +307,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Runs and evaluation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Single-phase free surface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Water temperature</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Fine sediment over a fixed bed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend adapter</a></li>
 </ul>
@@ -442,6 +470,13 @@
 </tr>
 </tbody>
 </table>
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="../_images/gui-findings.png"><img alt="The tab Case Setup with two errors and a red triangle on the tab" src="../_images/gui-findings.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">A case with two mistakes on the tab <em>Case Setup</em>. (1) <em>Check</em> examines the case. (2) What it found, in one line each. A click on the triangle beside a line shows the remedy. Dark red triangles are errors that stop the preprocessing, and orange ones are warnings.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 <p>Where aXqua knows a remedy, the error message contains it. For a failed job, the error is stored with its code and its remedy in the file <code class="docutils literal notranslate"><span class="pre">status.json</span></code> of the job and is shown below the job list of the plugin.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -683,6 +718,16 @@
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">outflow_condition:</span> <span class="pre">elevation</span> <span class="pre">requires</span> <span class="pre">boundaries.prescribed_elevation</span></code></dt><dd><p>The outflow boundary is set to a constant water surface elevation, but no elevation is given. Enter <code class="docutils literal notranslate"><span class="pre">boundaries.prescribed_elevation</span></code>, or select another outflow condition (<a class="reference internal" href="../usage/case-setup.html#case-boundaries"><span class="std std-ref">Liquid boundaries</span></a>).</p>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">initialization.water_level</span> <span class="pre">is</span> <span class="pre">required</span> <span class="pre">by</span> <span class="pre">boundaries.outflow_condition:</span> <span class="pre">discharge</span></code></dt><dd><p>Every outflow line takes a given discharge, so that no line holds the water level. The simulation then requires the level at its start. Enter it under <code class="docutils literal notranslate"><span class="pre">initialization.water_level</span></code> (<a class="reference internal" href="../usage/case-setup.html#case-initialization"><span class="std std-ref">Initial conditions</span></a>).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">...</span> <span class="pre">takes</span> <span class="pre">a</span> <span class="pre">discharge,</span> <span class="pre">and</span> <span class="pre">its</span> <span class="pre">lowest</span> <span class="pre">point</span> <span class="pre">...</span> <span class="pre">lies</span> <span class="pre">above</span> <span class="pre">the</span> <span class="pre">water</span> <span class="pre">level</span> <span class="pre">at</span> <span class="pre">the</span> <span class="pre">start</span></code></dt><dd><p>The outflow line of a turbine, a gate or a pump lies on ground that is dry at the start of the simulation. Draw the line across the deep water in front of the structure, or correct <code class="docutils literal notranslate"><span class="pre">initialization.water_level</span></code> (<a class="reference internal" href="../usage/case-setup.html#case-discharge-outlets"><span class="std std-ref">outlets of a dam</span></a>).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">discharge</span> <span class="pre">for</span> <span class="pre">...</span></code> (an outflow line with the outlet <code class="docutils literal notranslate"><span class="pre">discharge</span></code>)</dt><dd><p>The line is marked as an outlet with a given discharge, but the column <code class="docutils literal notranslate"><span class="pre">Target</span> <span class="pre">flow</span></code> is empty there, while another line holds the water level. Enter the discharge of the outlet (<a class="reference internal" href="../usage/case-setup.html#case-discharge-outlets"><span class="std std-ref">outlets of a dam</span></a>).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">boundary</span> <span class="pre">node</span> <span class="pre">is</span> <span class="pre">left</span> <span class="pre">for</span> <span class="pre">...,</span> <span class="pre">which</span> <span class="pre">takes</span> <span class="pre">a</span> <span class="pre">discharge</span> <span class="pre">out</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">model</span></code></dt><dd><p>Two outlets lie so close to each other that the mesh cannot tell them apart. Each line requires at least two nodes of the outline, and two more separate it from the next one. Make the mesh finer at the dam, lengthen the line, or draw the two outlets as one line with their total discharge.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">free-surface</span> <span class="pre">model</span> <span class="pre">of</span> <span class="pre">OpenFOAM</span> <span class="pre">cannot</span> <span class="pre">take</span> <span class="pre">a</span> <span class="pre">given</span> <span class="pre">discharge</span> <span class="pre">out</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">model</span> <span class="pre">yet</span></code></dt><dd><p>Outflow lines that take a given discharge (<a class="reference internal" href="../usage/case-setup.html#case-discharge-outlets"><span class="std std-ref">outlets of a dam</span></a>) work in TELEMAC only. Compute a part of the model with OpenFOAM, whose boundaries come from the TELEMAC result (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-openfoam-part"><span class="std std-ref">a part of the reach</span></a>), or prescribe the water level at the outflow.</p>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">initialization.prewet_depth</span> <span class="pre">needs</span> <span class="pre">geodata.mesh_zones</span></code></dt><dd><p>The pre-wetted start fills the channel zones with water and therefore requires a mesh zone layer with a zone whose name contains <code class="docutils literal notranslate"><span class="pre">channel</span></code> (<a class="reference internal" href="../usage/case-setup.html#case-initialization"><span class="std std-ref">Initial conditions</span></a>).</p>
 </dd>
 </dl>
@@ -692,7 +737,7 @@
 <dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">BAMG</span> <span class="pre">failed</span></code> or <code class="docutils literal notranslate"><span class="pre">Fatal</span> <span class="pre">error</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">meshgenerator</span></code></dt><dd><p>The mesh generator could not create the mesh, also after repeating the attempt with adapted settings. The edge lengths of neighboring mesh zones differ too strongly. Increase the smallest edge length or enlarge the refinement zone, so that the triangle size can change gradually.</p>
 </dd>
-<dt>TELEMAC stops at the first time step with a message of the subroutine <code class="docutils literal notranslate"><span class="pre">DEBIMP</span></code></dt><dd><p>The inflow cross section is dry, so that TELEMAC cannot distribute the discharge over it. Verify that the inflow line lies in the channel and that the water depth of the filled stretch at the inflow (<code class="docutils literal notranslate"><span class="pre">initialization.dry_start_depth</span></code>) covers the bed along the entire line.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">TELEMAC</span> <span class="pre">stopped</span> <span class="pre">the</span> <span class="pre">run</span> <span class="pre">...</span> <span class="pre">because</span> <span class="pre">the</span> <span class="pre">inflow</span> <span class="pre">line</span> <span class="pre">...</span> <span class="pre">had</span> <span class="pre">run</span> <span class="pre">dry</span></code></dt><dd><p>The inflow cross section is dry, so that TELEMAC cannot distribute the discharge over it (message of the subroutine <code class="docutils literal notranslate"><span class="pre">DEBIMP</span></code> in its listing). If the run stopped at its start, verify that the inflow line lies in the channel and that the water depth of the filled stretch at the inflow (<code class="docutils literal notranslate"><span class="pre">initialization.dry_start_depth</span></code>) covers the bed along the entire line. If it stopped later, the water ran off faster than the water level at the line could follow. This happens on a steep reach, where the flow at the inflow is almost supercritical and only a few cells describe the cross section. Use smaller cells at the inflow, verify that the roughness is high enough for a bed of this slope, move the inflow line to a reach with a gentler slope, or compute with finite volumes (<code class="docutils literal notranslate"><span class="pre">hydrodynamics.finite_volumes</span></code>). A longer filled stretch does not help.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">TELEMAC-2D</span> <span class="pre">stopped</span> <span class="pre">the</span> <span class="pre">run</span> <span class="pre">...</span> <span class="pre">because</span> <span class="pre">a</span> <span class="pre">value</span> <span class="pre">left</span> <span class="pre">its</span> <span class="pre">limits</span></code></dt><dd><p>The water depth or a velocity component left the range that the keyword <code class="docutils literal notranslate"><span class="pre">LIMIT</span> <span class="pre">VALUES</span></code> of the steering file allows, which is 1000 m/s for the velocity. Such a value is a numerical instability and not a flow. TELEMAC-2D itself ends such a run without an error code, so aXqua reads the stop from the listing and marks the job as <code class="docutils literal notranslate"><span class="pre">FAILED</span></code>. The message states the quantity, its value, the coordinates of the mesh node, and the simulated time. Inspect the mesh, the bed elevation, and the initial water depth at these coordinates in QGIS. Common causes are a sink or an open boundary on cells that are almost dry, an initial water surface that is far from the steady one, and a time step that is too large (<code class="docutils literal notranslate"><span class="pre">hydrodynamics.desired_courant</span></code>). Internal exchange lines that are applied as source regions with a fixed rate (<code class="docutils literal notranslate"><span class="pre">boundaries.internal_sources:</span> <span class="pre">true</span></code>) can cause this stop at the first time step, because the discharge is then withdrawn from a narrow strip regardless of the water depth. Use the block <code class="docutils literal notranslate"><span class="pre">gain_lose</span></code> instead, which limits the withdrawal by the water depth (<a class="reference internal" href="../usage/preprocessing.html#preprocessing-telemac-choices"><span class="std std-ref">TELEMAC choices</span></a>).</p>
 </dd>

@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/automation/terminal-syntax.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=0a6a0f1a"></script>
+      <script src="../_static/documentation_options.js?v=4c47cf29"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -103,17 +103,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Gardez tâches en cours après la fermeture de la connexion</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-simulation-software">Installez le logiciel de simulation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#check-the-installation">Vérifier l’installation</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Modèles de flux de travail</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Simulations fluviales</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Hydraulique stationnaire</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Température de l’eau</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
 </ul>
 </li>
 </ul>
@@ -208,8 +197,46 @@
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">Sortie d’évacuation au stade BAW</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">Le couvercle rigide</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Solveurs des sédiments d’Olsen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#water-temperature-in-three-dimensions">Température de l’eau en trois dimensions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">Sorties OpenFOAM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam sur les GPU</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Modèles de flux de travail</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. Simulations fluviales</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Hydraulique stationnaire</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Température de l’eau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/structures.html">II. Simulations fluviales avec des ouvrages hydrauliques</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-of-the-reach-with-telemac">Le flux du tronçon avec TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-at-the-structure-with-openfoam">Le débit à la structure avec OpenFOAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#water-temperature">Température de l’eau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#fine-sediment">Sédiments fins</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Simulations de réservoir et de lac</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#steady-flow-through-the-lake">Courroie à travers le lac</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#floods-through-the-reservoir">Inondations dans le réservoir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#layers-of-different-temperature">Couches de température différente</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#turbid-inflows-and-fine-sediment">Entrées turques et sédiments fins</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Le débit à une prise ou un déversoir avec OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Simulations agro-hydrologiques et de captage</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la tempête mesurée</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#a-river-through-the-catchment">Une rivière à travers le bassin versant</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Plusieurs tempêtes, vent et évaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Concevoir des tempêtes et autres utilisations des terres</a></li>
 </ul>
 </li>
 </ul>
@@ -281,6 +308,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Exécutions et évaluation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Calage</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Surface libre monophasée</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Sédiments fins sur un lit fixe</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Adaptateur moteur</a></li>
 </ul>
@@ -530,18 +558,21 @@ axqua<span class="w"> </span>--version
 <td><p>Créez le cahier pour mesures de terrain.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">survey</span> <span class="pre">plan</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
-<td><p>Planifiez une enquête sur le terrain dans le champ de flux de la course régulière et écrivez le dossier <code class="docutils literal notranslate"><span class="pre">survey-plan</span></code> avec les couches, cartes et fiches d’information (<a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">planificateur d’enquête</span></a>). <code class="docutils literal notranslate"><span class="pre">--kinds</span> <span class="pre">ground,airborne,kayak,temperature</span></code> sélectionne les types de sondage, <code class="docutils literal notranslate"><span class="pre">--date</span></code> et <code class="docutils literal notranslate"><span class="pre">--start</span></code> définir le jour de sondage et l’heure de début, et <code class="docutils literal notranslate"><span class="pre">--offline</span></code> plans sans regarder la météo et la couverture du réseau. <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">survey</span> <span class="pre">init</span></code> crée la couche des points d’accès, <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">survey</span> <span class="pre">info</span></code> montre les paramètres et ce que le plan utiliserait, et <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">survey</span> <span class="pre">conditions</span></code> montre le jour, la météo et la couverture réseau.</p></td>
+<td><p>Planifiez une enquête sur le terrain dans le champ de flux de la course régulière et écrivez le dossier <code class="docutils literal notranslate"><span class="pre">survey-plan</span></code> avec les couches, cartes et fiches d’information (<a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">planificateur d’enquête</span></a>). <code class="docutils literal notranslate"><span class="pre">--kinds</span> <span class="pre">ground,airborne,kayak,boat,temperature,sediment</span></code> sélectionne les types de sondage, <code class="docutils literal notranslate"><span class="pre">--date</span></code> et <code class="docutils literal notranslate"><span class="pre">--start</span></code> définir le jour de sondage et l’heure de début, et <code class="docutils literal notranslate"><span class="pre">--offline</span></code> plans sans regarder la météo et la couverture du réseau. <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">survey</span> <span class="pre">init</span></code> crée la couche des points d’accès, <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">survey</span> <span class="pre">info</span></code> montre les paramètres et ce que le plan utiliserait, et <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">survey</span> <span class="pre">conditions</span></code> montre le jour, la météo et la couverture réseau.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">roughness</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--grain-size</span> <span class="pre">&lt;mm&gt;</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">survey</span> <span class="pre">surface</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--field</span> <span class="pre">&lt;layer&gt;</span></code></p></td>
+<td><p>Convertissez les vitesses de surface d’un drone ou d’un kayak en points calage à 0,6 de la hauteur d’eau (<a class="reference internal" href="../usage/calibration-validation.html#help-surface-velocity"><span class="std std-ref">vitesse de surface</span></a>). <code class="docutils literal notranslate"><span class="pre">--verticals</span></code> nomme un fichier avec des profils de vitesse mesurés dans l’eau, <code class="docutils literal notranslate"><span class="pre">--points</span></code> le plus grand nombre de points.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">roughness</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--grain-size</span> <span class="pre">&lt;mm&gt;</span></code></p></td>
 <td><p>Estimer le lit rugosité d’une taille des grains, avec une allocation pour les ondulations, dunes ou pas (<a class="reference internal" href="../usage/case-setup.html#help-roughness-estimate"><span class="std std-ref">Rugosité estimée</span></a>). <code class="docutils literal notranslate"><span class="pre">--apply</span></code> entre la valeur de toutes les zones de rugosité. Sans un fichier de cas, la commande ne calcule que.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">status</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
-<td><p>Afficher les étapes du workflow guidé d’un cas, qui sont faites, et lequel est le suivant (<a class="reference internal" href="../workflows/index.html#help-workflows"><span class="std std-ref">Modèles de flux de travail</span></a>). <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">list</span></code> liste les workflows, <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">start</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--workflow</span> <span class="pre">river</span></code> choisit un, et <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">set</span> <span class="pre">&lt;case-file&gt;</span></code> change les objectifs et saute les étapes.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">status</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
+<td><p>Afficher les étapes du workflow guidé d’un cas, qui sont faites, et lequel est le suivant (<a class="reference internal" href="../workflows/index.html#help-workflows"><span class="std std-ref">Modèles de flux de travail</span></a>). <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">list</span></code> liste les workflows, <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">start</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--workflow</span> <span class="pre">river</span></code> choisit un, et <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">workflow</span> <span class="pre">set</span> <span class="pre">&lt;case-file&gt;</span></code> change les objectifs et saute les étapes. <code class="docutils literal notranslate"><span class="pre">--data-at-hand</span> <span class="pre">yes</span></code> supprime les étapes qui préparent un sondage, et <code class="docutils literal notranslate"><span class="pre">--no-data</span> <span class="pre">yes</span></code> le sondage, le calage et la validation d’une structure qui est seulement prévue.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">check-gt</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">check-gt</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
 <td><p>Comparez les élévations des points de mesure avec le modèle de terrain.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">postproc</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">postproc</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
 <td><p>Renvoyez les chiffres prédéfinis avec VisIt.</p></td>
 </tr>
 </tbody>
@@ -610,7 +641,16 @@ axqua<span class="w"> </span>--version
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">cleanup</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">--remove</span> <span class="pre">&lt;id&gt;</span> <span class="pre">...</span></code></p></td>
 <td><p>Supprimer les éléments énumérés avec ces identifiants. <code class="docutils literal notranslate"><span class="pre">--category</span> <span class="pre">&lt;key&gt;</span></code> supprime tous les éléments d’une catégorie, <code class="docutils literal notranslate"><span class="pre">--keep</span> <span class="pre">every:10</span></code> garde chaque dixième pas de temps d’un résultat au lieu du dernier seulement.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">docs</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">structures</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
+<td><p>Créez le GeoPackage pour les structures, ponts et ponceaux avec ses deux couches vides (<a class="reference internal" href="../usage/case-setup.html#case-bridges"><span class="std std-ref">comment les dessiner</span></a>). Un fichier existant conserve ce qui a été dessiné.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">part</span> <span class="pre">&lt;case-file&gt;</span></code></p></td>
+<td><p>Dessinez un contour autour des structures pour un modèle OpenFOAM de <a class="reference internal" href="../usage/preprocessing.html#preprocessing-openfoam-part"><span class="std std-ref">une partie du tronçon</span></a>, et listez où l’eau du résultat 2D stable la traverse. <code class="docutils literal notranslate"><span class="pre">--upstream</span></code> et <code class="docutils literal notranslate"><span class="pre">--downstream</span></code> fixent les distances en mètres, et <code class="docutils literal notranslate"><span class="pre">--show</span></code> évalue les contours que le cas nomme déjà.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">blender</span> <span class="pre">&lt;case-file&gt;</span> <span class="pre">&lt;model.blend&gt;</span></code></p></td>
+<td><p>Lire un modèle Blender et écrire ses objets comme la géométrie du cas. <code class="docutils literal notranslate"><span class="pre">--apply</span></code> les entre dans le fichier de cas (<a class="reference internal" href="../usage/case-setup.html#case-blender"><span class="std std-ref">comment préparer le modèle</span></a>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">docs</span></code></p></td>
 <td><p>Nommez la copie de cette documentation construite sur cet ordinateur, qui <em>Help</em> dans l’extension s’ouvre, et l’adresse publiée.</p></td>
 </tr>
 </tbody>

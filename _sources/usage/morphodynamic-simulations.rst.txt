@@ -77,7 +77,7 @@ TELEMAC-GAIA Setup
    * - ``layer_thickness``, ``mud_erosion_shear``, ``partheniades``, ``mud_concentration``
      - The erodible layer of the bed and the erosion of a cohesive bed. The *Sediment transport wizard* of the hydrology mode sets them for a soil (:ref:`hydrology-sediment`).
 
-A class of ``sediment_classes`` may have its own ``type`` (``CO`` cohesive or ``NCO`` non-cohesive) and ``fraction``. GAIA computes the transport at every time step of the flow; the setting ``coupling_period`` of earlier versions of aXqua is ignored, because TELEMAC v9.1.1 has no such keyword and stopped at it.
+A class of ``sediment_classes`` may have its own ``type`` (``CO`` cohesive or ``NCO`` non-cohesive) and ``fraction``. A cohesive class may also have its own ``settling_velocity`` [m/s], for flocs of clay and silt that settle faster than single grains (GAIA otherwise computes the settling velocity from the diameter), and ``deposition_shear`` [N/m²], the bed shear stress below which it settles (GAIA's default of 1000 lets it settle everywhere). Both matter for turbid water in a lake or a reservoir (:ref:`turbid water in a lake <hydraulics-turbid-water>`). GAIA computes the transport at every time step of the flow; the setting ``coupling_period`` of earlier versions of aXqua is ignored, because TELEMAC v9.1.1 has no such keyword and stopped at it.
 
 **In the hydrology mode**, GAIA is coupled into the hydrology run, and the *Sediment transport wizard...* on the sub-tab *Simulations > Hydrology* recommends the classes and formulas for the soil and the slope of the catchment (:ref:`hydrology-sediment`).
 

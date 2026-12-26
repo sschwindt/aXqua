@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/usage/case-setup.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=82e6e318"></script>
+      <script src="../_static/documentation_options.js?v=c4cb232b"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -103,17 +103,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Keep jobs running after the connection is closed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-simulation-software">Install the simulation software</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#check-the-installation">Check the installation</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Workflow Templates</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. River simulations</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">From the map to the survey</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Steady hydraulics</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Unsteady hydraulics and floods</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Water temperature</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Sediment transport and morphodynamics</a></li>
 </ul>
 </li>
 </ul>
@@ -208,8 +197,46 @@
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">BAW stage-discharge outflow</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">The rigid lid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Olsen’s sediment solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#water-temperature-in-three-dimensions">Water temperature in three dimensions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">OpenFOAM releases</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam on GPUs</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../workflows/index.html">Workflow Templates</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/river.html">I. River simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#steady-hydraulics">Steady hydraulics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#unsteady-hydraulics-and-floods">Unsteady hydraulics and floods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#water-temperature">Water temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/river.html#sediment-transport-and-morphodynamics">Sediment transport and morphodynamics</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/structures.html">II. River simulations with hydraulic structures</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-of-the-reach-with-telemac">The flow of the reach with TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#the-flow-at-the-structure-with-openfoam">The flow at the structure with OpenFOAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#unsteady-hydraulics-and-floods">Unsteady hydraulics and floods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#water-temperature">Water temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/structures.html#fine-sediment">Fine sediment</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/reservoir.html">III. Reservoir and lake simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#steady-flow-through-the-lake">Steady flow through the lake</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#floods-through-the-reservoir">Floods through the reservoir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#layers-of-different-temperature">Layers of different temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#turbid-inflows-and-fine-sediment">Turbid inflows and fine sediment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">The flow at an intake or a spillway with OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../workflows/catchment.html">IV. Agro-hydrologic and catchment simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Runoff and sediment of the measured storm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#a-river-through-the-catchment">A river through the catchment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#several-storms-wind-and-evaporation">Several storms, wind and evaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workflows/catchment.html#design-storms-and-other-land-use">Design storms and other land use</a></li>
 </ul>
 </li>
 </ul>
@@ -281,6 +308,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Runs and evaluation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Single-phase free surface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Water temperature</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Fine sediment over a fixed bed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend adapter</a></li>
 </ul>
@@ -432,7 +460,7 @@
 </div>
 <p>The examples are not part of the installed program. They are downloaded from the aXqua repository on GitHub. Their input data may be reused and adapted for any purpose, provided that aXqua is cited (Creative Commons Attribution 4.0 International License). The file <code class="docutils literal notranslate"><span class="pre">LICENSE.md</span></code> in the folder of the example states the terms and the citation. A folder with the name of the example that already exists is never overwritten, because it may contain results. Delete the folder, or select another one, to download the example again.</p>
 <p><strong>In the plugin.</strong> The <em>Case Setup</em> tab has two boxes. The box <em>Cases</em> lists the cases that the plugin knows. <em>New case…</em> creates a case file and opens its settings, <em>Add case…</em> adds an existing case file, <em>Example case…</em> downloads the example, and <em>Remove from list</em> takes the active case off the list without deleting its file. The selected case is the active one, to which all other tabs refer. The plugin remembers the list when QGIS is closed; there is no separate project file, because a case is the project. A project file of an earlier version (<code class="docutils literal notranslate"><span class="pre">.axqua-prj</span></code>) can still be selected with <em>Add case…</em>, which adds the cases that it lists.</p>
-<p>The box <em>Case settings</em> shows the file of the active case. <em>Open case settings…</em> opens the settings of the active case in a window of their own, and <em>Check</em> examines the case without opening the window. The window shows the settings on pages, which are listed on the left in the order of the subsections below: <em>Project settings</em>, <em>Geodata</em>, <em>Liquid boundaries</em>, <em>Initial conditions</em>, <em>Mesh configuration</em>, <em>Wall roughness</em>, <em>Hydraulic simulation</em>, <em>Hydrology</em>, <em>Morphodynamic simulation</em>, <em>TELEMAC</em>, <em>OpenFOAM</em>, <em>Calibration and validation</em>, and <em>Post-processing</em>. A page can hold several frames: the exchange with a porous body is a frame of the page <em>Liquid boundaries</em>, the drying of thin films a frame of <em>Initial conditions</em>, the lattice of the OpenFOAM model a frame of <em>Mesh configuration</em>, and the structures and the surfaces from CAD are frames of <em>OpenFOAM</em>. On each page, the window shows the settings that every case needs and all settings that the case file already contains. Every other setting of a frame is added with <em>Add setting…</em>. A tooltip explains each setting, and a frame whose purpose is not obvious has an information button.</p>
+<p>The box <em>Case settings</em> shows the file of the active case. <em>Open case settings…</em> opens the settings of the active case in a window of their own, and <em>Check</em> examines the case without opening the window. The window shows the settings on pages, which are listed on the left in the order of the subsections below: <em>Project settings</em>, <em>Geodata</em>, <em>Liquid boundaries</em>, <em>Initial conditions</em>, <em>Mesh configuration</em>, <em>Wall roughness</em>, <em>Hydraulic simulation</em>, <em>Hydrology</em>, <em>Morphodynamic simulation</em>, <em>TELEMAC</em>, <em>OpenFOAM</em>, <em>Calibration and validation</em>, and <em>Post-processing</em>. A page can hold several frames: the exchange with a porous body is a frame of the page <em>Liquid boundaries</em>, the drying of thin films a frame of <em>Initial conditions</em>, the lattice of the OpenFOAM model a frame of <em>Mesh configuration</em>, and the simulation of a hydrograph, the water temperature in three dimensions, the structures, and the geometry from CAD or Blender are frames of <em>OpenFOAM</em>. On each page, the window shows the settings that every case needs and all settings that the case file already contains. Every other setting of a frame is added with <em>Add setting…</em>. A tooltip explains each setting, and a frame whose purpose is not obvious has an information button.</p>
 <p><strong>Required settings</strong> are written in bold dark purple, the color of the aXqua icon. For a minimal case, these are the name and the coordinate reference system, the terrain model, the model outline, the inflow and outflow lines, and the discharge, plus the outflow water level while the outflow condition is a fixed level. A case in hydrology mode needs neither the discharge nor inflow lines (<a class="reference internal" href="hydrology-simulations.html#hydrology-case-setup"><span class="std std-ref">Case setup</span></a>). An option that is switched on adds the settings that it needs: an unsteady simulation requires the hydrograph, sediment transport with GAIA the sediment classes, fine sediment over a fixed bed the grain size and the concentration at the inflow, and the DEM of difference the second terrain model. The pages <em>TELEMAC</em>, <em>OpenFOAM</em> and <em>Calibration and validation</em> begin with a switch (<em>Simulate with TELEMAC</em>, <em>Simulate with OpenFOAM</em>, <em>Calibrate and validate this case</em>). A switch that is off leaves the block out of the case file and grays out its settings, also where they are shown on another page. Switched on, its required settings turn purple as well. A page whose required setting is still empty is marked in the list on the left, and saving reports each empty required setting.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../_images/gui-case-setup.png"><img alt="The Case Setup tab of the plugin" src="../_images/gui-case-setup.png" style="width: 70%;" />
@@ -491,6 +519,8 @@
     preprocessing/             clipped terrain models, compiled measurements
     simulation/                the TELEMAC model and its results
     openfoam/                  the OpenFOAM model and its results
+    openfoam-unsteady/         the OpenFOAM model of a hydrograph and its results
+    openfoam-temperature/      the OpenFOAM model of the water temperature and its results
     openfoam-sediment/         the fine sediment simulation and its results
     postprocessing/            mesh convergence studies, figures
     calibration-validation/    input and output of the calibration
@@ -549,8 +579,8 @@
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">structures</span></code></p></td>
 <td><p>polygons or lines</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">Type</span></code>, <code class="docutils literal notranslate"><span class="pre">Crest</span> <span class="pre">(m)</span></code> or <code class="docutils literal notranslate"><span class="pre">Height</span> <span class="pre">(m)</span></code>, <code class="docutils literal notranslate"><span class="pre">Width</span> <span class="pre">(m)</span></code></p></td>
-<td><p>Dams, weirs, walls and buildings that the DEM does not contain.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Type</span></code>, <code class="docutils literal notranslate"><span class="pre">Crest</span> <span class="pre">(m)</span></code> or <code class="docutils literal notranslate"><span class="pre">Height</span> <span class="pre">(m)</span></code>, <code class="docutils literal notranslate"><span class="pre">Width</span> <span class="pre">(m)</span></code>; for bridges <code class="docutils literal notranslate"><span class="pre">Z</span> <span class="pre">low</span> <span class="pre">(m)</span></code>, <code class="docutils literal notranslate"><span class="pre">Z</span> <span class="pre">high</span> <span class="pre">(m)</span></code></p></td>
+<td><p>Dams, weirs, walls, buildings, bridges and culverts that the DEM does not contain.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">control_sections</span></code></p></td>
 <td><p>lines</p></td>
@@ -575,6 +605,41 @@
 </figure>
 <p>To place a small refinement zone inside a larger zone, cut a hole of the same shape into the larger polygon with the QGIS tool <em>Add Ring</em> (<em>Advanced Digitizing Toolbar</em>), so that the two polygons do not overlap.</p>
 <p><strong>Structures</strong> are drawn as ordinary features. A line with a <code class="docutils literal notranslate"><span class="pre">Width</span> <span class="pre">(m)</span></code> describes a wall or the crest of a dam. A polygon describes a building or a pier. <code class="docutils literal notranslate"><span class="pre">Crest</span> <span class="pre">(m)</span></code> gives a horizontal crest at an absolute elevation, and <code class="docutils literal notranslate"><span class="pre">Height</span> <span class="pre">(m)</span></code> gives a crest at a constant height above the ground. Structures that water can pass over (dam, weir, embankment) raise the riverbed to the crest. Structures that are never overtopped (wall, building, pier) are removed from the flow area. The distinction is taken from the text in the <code class="docutils literal notranslate"><span class="pre">Type</span></code> field.</p>
+<p id="case-bridges"><strong>Bridges and culverts</strong> are drawn in the same layer, part by part. Each part is one feature, and the text in its <code class="docutils literal notranslate"><span class="pre">Type</span></code> field says which part it is:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 24.0%" />
+<col style="width: 56.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">Type</span></code></p></th>
+<th class="head"><p>Columns</p></th>
+<th class="head"><p>What to draw</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">abutment</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Z</span> <span class="pre">high</span> <span class="pre">(m)</span></code></p></td>
+<td><p>One polygon on each side where the bridge or the culvert cuts into the terrain and narrows the flow. <code class="docutils literal notranslate"><span class="pre">Z</span> <span class="pre">high</span> <span class="pre">(m)</span></code> is the elevation of its top. Water above this elevation flows over the abutment.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bridge</span> <span class="pre">deck</span></code> or <code class="docutils literal notranslate"><span class="pre">culvert</span></code>, as a polygon</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Z</span> <span class="pre">low</span> <span class="pre">(m)</span></code>, <code class="docutils literal notranslate"><span class="pre">Z</span> <span class="pre">high</span> <span class="pre">(m)</span></code></p></td>
+<td><p>The full outline of the structure above the water, from bank to bank. <code class="docutils literal notranslate"><span class="pre">Z</span> <span class="pre">low</span> <span class="pre">(m)</span></code> is the elevation of the underside, and <code class="docutils literal notranslate"><span class="pre">Z</span> <span class="pre">high</span> <span class="pre">(m)</span></code> the elevation of the top, including a closed parapet. Without <code class="docutils literal notranslate"><span class="pre">Z</span> <span class="pre">high</span> <span class="pre">(m)</span></code>, the deck has no upper end and no water flows over it.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pier</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Shape</span></code></p></td>
+<td><p>The footprint of each pier (optional). <code class="docutils literal notranslate"><span class="pre">Shape</span></code> is, for example, <code class="docutils literal notranslate"><span class="pre">circular</span></code>, <code class="docutils literal notranslate"><span class="pre">square</span></code>, <code class="docutils literal notranslate"><span class="pre">semicircular</span> <span class="pre">ends</span></code>, <code class="docutils literal notranslate"><span class="pre">elliptical</span> <span class="pre">4:1</span></code> or <code class="docutils literal notranslate"><span class="pre">triangular</span> <span class="pre">60</span></code>. A pier without a shape is taken as circular if its outline is nearly as long as wide, and as a pier with semicircular ends otherwise.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">culvert</span></code>, as a line</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Width</span> <span class="pre">(m)</span></code>, <code class="docutils literal notranslate"><span class="pre">Height</span> <span class="pre">(m)</span></code>, <code class="docutils literal notranslate"><span class="pre">Z</span> <span class="pre">low</span> <span class="pre">(m)</span></code></p></td>
+<td><p>A culvert that is narrower than three cells of the mesh, from the water at its inlet to the water at its outlet, with one line for each culvert. <code class="docutils literal notranslate"><span class="pre">Width</span> <span class="pre">(m)</span></code> is the clear width, and <code class="docutils literal notranslate"><span class="pre">Height</span> <span class="pre">(m)</span></code> the clear height. Without a height, the culvert is a pipe, and <code class="docutils literal notranslate"><span class="pre">Width</span> <span class="pre">(m)</span></code> is its diameter. <code class="docutils literal notranslate"><span class="pre">Z</span> <span class="pre">low</span> <span class="pre">(m)</span></code> is the elevation of its floor; without it, aXqua takes the bed at each end.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The easiest way to draw them is the button <em>Draw</em> beside the setting <em>Structures</em> in the case settings of the plugin. It creates the file <code class="docutils literal notranslate"><span class="pre">structure.gpkg</span></code> with one layer for polygons and one for lines, which have all columns and a list of the types, and opens both in the map (in the terminal: <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">structures</span> <span class="pre">&lt;case-file&gt;</span></code>). aXqua reads both layers of such a file, and only the first layer of any other file.</p>
+<p>All elevations are in meters above sea level, in the height system of the DEM. The DEM must show the riverbed under the bridge, not the road: many terrain models have the bridge removed already, but their bed under it is then interpolated and should be compared with a survey. Where the abutments are in the DEM, they do not have to be drawn. Give the opening at least five cells across the flow, with a refinement zone if necessary; aXqua warns where it has fewer. The embankment above a culvert that is drawn as a line has to be in the DEM or drawn as an <code class="docutils literal notranslate"><span class="pre">embankment</span></code> with its crest; otherwise, the water flows where the embankment should be, and the build warns about it.</p>
+<p>The water surface decides how a bridge acts. Below the underside of the deck, only the piers and the abutments act on the flow. From the underside on, the opening flows under pressure, and above the top, water also flows over the deck. After each steady run, aXqua reports for every deck which of these situations has occurred (<a class="reference internal" href="hydraulic-simulations.html#hydraulics-bridge-report"><span class="std std-ref">bridge report</span></a>). <a class="reference internal" href="preprocessing.html#preprocessing-bridges"><span class="std std-ref">Bridges and culverts in TELEMAC</span></a> explains the computation and its coefficients. The OpenFOAM model resolves the same polygons in three dimensions, without a coefficient (<a class="reference internal" href="preprocessing.html#preprocessing-openfoam-bridges"><span class="std std-ref">bridges in OpenFOAM</span></a>). It does not represent a culvert that is drawn as a line.</p>
 <p>For a morphodynamic simulation, aXqua can compute the elevation change between two surveys itself from <code class="docutils literal notranslate"><span class="pre">dem_initial</span></code> and <code class="docutils literal notranslate"><span class="pre">dem_target</span></code> (<a class="reference internal" href="#case-morphodynamics"><span class="std std-ref">Morphodynamic simulation</span></a>).</p>
 <p id="case-surfaces"><strong>Designed structures from CAD drawings.</strong> A structure that exists as a construction drawing and not as a survey, such as a fishway or a flume, can be supplied as a set of STL files. The <code class="docutils literal notranslate"><span class="pre">surfaces</span></code> block names each file and states its role. aXqua converts the files into the ordinary inputs of a case (a DEM, the region of interest, the inflow and outflow lines, structures and roughness zones), so that no entries are required under <code class="docutils literal notranslate"><span class="pre">geodata</span></code> for them.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">surfaces</span><span class="p">:</span>
@@ -587,7 +652,58 @@
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">file</span><span class="p">:</span><span class="w"> </span><span class="nv">user-sources/cad/outlet.stl</span><span class="p p-Indicator">,</span><span class="nt"> role</span><span class="p">:</span><span class="w"> </span><span class="nv">outflow</span><span class="p p-Indicator">}</span>
 </pre></div>
 </div>
-<p>The roles are <code class="docutils literal notranslate"><span class="pre">bed</span></code> (terrain, at least one file), <code class="docutils literal notranslate"><span class="pre">wall</span></code> (structures that are never overtopped), <code class="docutils literal notranslate"><span class="pre">inflow</span></code> and <code class="docutils literal notranslate"><span class="pre">outflow</span></code> (open boundaries), <code class="docutils literal notranslate"><span class="pre">roi</span></code> (outline of the model) and <code class="docutils literal notranslate"><span class="pre">ignore</span></code>. A <code class="docutils literal notranslate"><span class="pre">bed</span></code> file with a <code class="docutils literal notranslate"><span class="pre">zone_id</span></code> and a <code class="docutils literal notranslate"><span class="pre">ks</span></code> value also defines a roughness zone. The command <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">surface</span> <span class="pre">&lt;case-file&gt;</span></code> performs the conversion alone, so that the result can be inspected in QGIS before the model is built. Because a DEM stores one elevation per location, overhanging parts of a drawing cannot be represented. aXqua reports their share. Select the <code class="docutils literal notranslate"><span class="pre">resolution</span></code> fine enough for the thinnest wall of the structure.</p>
+<p>The roles are <code class="docutils literal notranslate"><span class="pre">bed</span></code> (terrain, at least one file), <code class="docutils literal notranslate"><span class="pre">wall</span></code> (structures that are never overtopped), <code class="docutils literal notranslate"><span class="pre">pier</span></code>, <code class="docutils literal notranslate"><span class="pre">abutment</span></code> and <code class="docutils literal notranslate"><span class="pre">deck</span></code> (the parts of a bridge, see <a class="reference internal" href="#case-bridges"><span class="std std-ref">bridges and culverts</span></a>), <code class="docutils literal notranslate"><span class="pre">inflow</span></code> and <code class="docutils literal notranslate"><span class="pre">outflow</span></code> (open boundaries), <code class="docutils literal notranslate"><span class="pre">roi</span></code> (outline of the model) and <code class="docutils literal notranslate"><span class="pre">ignore</span></code>. A <code class="docutils literal notranslate"><span class="pre">bed</span></code> file with a <code class="docutils literal notranslate"><span class="pre">zone_id</span></code> and a <code class="docutils literal notranslate"><span class="pre">ks</span></code> value also defines a roughness zone. The command <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">surface</span> <span class="pre">&lt;case-file&gt;</span></code> performs the conversion alone, so that the result can be inspected in QGIS before the model is built. Because a DEM stores one elevation per location, overhanging parts of a drawing cannot be represented. aXqua reports their share. Select the <code class="docutils literal notranslate"><span class="pre">resolution</span></code> fine enough for the thinnest wall of the structure.</p>
+<p id="case-blender"><strong>A Blender model.</strong> Planned structures are often drawn in <a class="reference external" href="https://www.blender.org">Blender</a>. aXqua reads the file with Blender itself, writes every object as an STL file into <code class="docutils literal notranslate"><span class="pre">user-sources/cad/&lt;name</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">model&gt;/</span></code> and enters the files as <code class="docutils literal notranslate"><span class="pre">surfaces.parts</span></code>. Use the button <em>Blender</em> beside the setting <em>Parts</em> (case settings, page <em>OpenFOAM</em>, frame <em>Geometry from CAD or Blender</em>), or the terminal:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>axqua blender &lt;case-file&gt; &lt;model.blend&gt;            # show the role of each object
+axqua blender &lt;case-file&gt; &lt;model.blend&gt; --apply    # enter the parts in the case file
+</pre></div>
+</div>
+<p>Blender is needed only on the computer where the model is read, not where the case is computed. aXqua finds an installed Blender itself; the environment variable <code class="docutils literal notranslate"><span class="pre">AXQUA_BLENDER</span></code> names the program otherwise. Python code inside a Blender file is not executed.</p>
+<p>Prepare the model as follows:</p>
+<ol class="arabic">
+<li><p><strong>Name the objects after what they are.</strong> The last word that aXqua knows decides, so an <code class="docutils literal notranslate"><span class="pre">inlet</span> <span class="pre">wall</span></code> is a wall and <code class="docutils literal notranslate"><span class="pre">bridge</span> <span class="pre">pier</span> <span class="pre">2</span></code> is a pier. Where the name of an object says nothing, the name of its collection counts, and the custom property <code class="docutils literal notranslate"><span class="pre">axqua</span></code> with a role as its value outranks both. Objects without a known word and hidden objects are left out, and aXqua lists them.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 80.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Role</p></th>
+<th class="head"><p>Words in the name</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bed</span></code></p></td>
+<td><p>bed, riverbed, terrain, ground, channel, floor, ramp, weir, dam, sill, embankment, levee, boulder, rock, stone</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">wall</span></code></p></td>
+<td><p>wall, sidewall, floodwall, baffle, building, house</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pier</span></code>, <code class="docutils literal notranslate"><span class="pre">abutment</span></code></p></td>
+<td><p>pier, pillar, column, pile; abutment</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">deck</span></code></p></td>
+<td><p>deck, slab, soffit, ceiling, roof, girder</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">inflow</span></code>, <code class="docutils literal notranslate"><span class="pre">outflow</span></code></p></td>
+<td><p>inflow, inlet; outflow, outlet</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">roi</span></code></p></td>
+<td><p>roi, outline, domain</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ignore</span></code></p></td>
+<td><p>ignore, air, sky, reference</p></td>
+</tr>
+</tbody>
+</table>
+</li>
+<li><p><strong>Draw the inflow and the outflow</strong> as vertical planes across the channel, and the bed as a surface seen from above. Weirs, ramps and boulders that water flows over belong to the bed.</p></li>
+<li><p><strong>Use true elevations.</strong> The height of the model is the height above sea level; otherwise, enter the difference as <code class="docutils literal notranslate"><span class="pre">surfaces.dz</span></code>. aXqua reads the unit scale of the scene and writes meters.</p></li>
+<li><p><strong>Draw near the origin</strong> and not in map coordinates: Blender stores coordinates with seven digits, so at a northing of 5,340,000 m it rounds them to half a meter. Enter the position of the origin on the map as <code class="docutils literal notranslate"><span class="pre">surfaces.dx</span></code> and <code class="docutils literal notranslate"><span class="pre">surfaces.dy</span></code>. aXqua takes it from the scene if the model was set up with the add-on BlenderGIS.</p></li>
+<li><p><strong>Give the bed its roughness</strong> (optional) with the custom property <code class="docutils literal notranslate"><span class="pre">ks</span></code> (equivalent sand roughness in meters) of the object or of its material. Every value becomes a roughness zone.</p></li>
+</ol>
+<p>After a change of the model, read it again. aXqua warns during the build if the Blender file is newer than the parts.</p>
+<p>Both solvers can compute such a case. For OpenFOAM, keep the TELEMAC warm-up enabled (<a class="reference internal" href="hydraulic-simulations.html#warm-up-concept"><span class="std std-ref">aXqua warm-up concept</span></a>). Without TELEMAC on the computer, disable it: the run then starts with still water at the level of the outflow, which takes longer to become steady.</p>
 </section>
 <section id="liquid-boundaries">
 <span id="case-boundaries"></span><h2>Liquid boundaries<a class="headerlink" href="#liquid-boundaries" title="Link to this heading"></a></h2>
@@ -595,7 +711,7 @@
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">boundaries</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">liquid_boundaries</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">user-sources/geodata/liquid-boundaries.gpkg</span>
 <span class="w">  </span><span class="nt">prescribed_flowrate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">47.2</span><span class="w">       </span><span class="c1"># [m3/s]</span>
-<span class="w">  </span><span class="nt">outflow_condition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">elevation</span><span class="w">    </span><span class="c1"># elevation | stage_discharge | free</span>
+<span class="w">  </span><span class="nt">outflow_condition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">elevation</span><span class="w">    </span><span class="c1"># elevation | stage_discharge | free | discharge</span>
 <span class="w">  </span><span class="nt">prescribed_elevation</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">379.5</span><span class="w">     </span><span class="c1"># [m]</span>
 </pre></div>
 </div>
@@ -608,7 +724,21 @@
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">free</span></code></dt><dd><p>No water level is prescribed. This choice is suited for an outflow over a drop or a weir.</p>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">discharge</span></code></dt><dd><p>Every outflow line takes a given discharge out of the model, and the water level follows from the balance of inflow and outflow. This choice is meant for lakes and reservoirs, where turbines, gates and pumps determine how much water leaves.</p>
+</dd>
 </dl>
+<p id="case-discharge-outlets"><strong>Outlets of a dam.</strong> The outflow line of a turbine, a bottom outlet or a pumping station has two entries in the layer: the word <code class="docutils literal notranslate"><span class="pre">discharge</span></code> in the column <code class="docutils literal notranslate"><span class="pre">Outlet</span></code>, and its discharge in m³/s in the column <code class="docutils literal notranslate"><span class="pre">Target</span> <span class="pre">flow</span></code>. The other outflow lines keep <code class="docutils literal notranslate"><span class="pre">outflow_condition</span></code>. A typical dam has turbines that take a given discharge and a spillway that holds the water level:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Type (inflow/outflow)   Name            Target flow   Outlet
+inflow                  tributary       20
+outflow                 turbine         12            discharge
+outflow                 bottom outlet   5             discharge
+outflow                 spillway
+</pre></div>
+</div>
+<p>The turbine and the bottom outlet take 17 m³/s, and the remaining 3 m³/s leave over the spillway. The entry in <code class="docutils literal notranslate"><span class="pre">Target</span> <span class="pre">flow</span></code> alone does not change an outflow line, because many layers have the discharge of the reach there as a note. Draw each line across the deep water in front of the structure, and leave at least two cells between neighboring lines. A 2D model takes the discharge out over the entire depth.</p>
+<p>The height of an intake matters where the water is layered: a turbine intake near the surface releases warm water, and a bottom outlet cold water. Two more columns of the layer give the height of the opening, <code class="docutils literal notranslate"><span class="pre">Intake</span> <span class="pre">bottom</span></code> and <code class="docutils literal notranslate"><span class="pre">Intake</span> <span class="pre">top</span></code>, both in m above sea level. An empty cell means down to the bed or up to the surface. Only the simulation of layers of different temperature reads them (<a class="reference internal" href="hydraulic-simulations.html#hydraulics-layers"><span class="std std-ref">layers in a lake</span></a>). The opening has to lie above the bed of the model at the line, which the preprocessing checks.</p>
+<p>A model in which every line takes a discharge needs <code class="docutils literal notranslate"><span class="pre">initialization.water_level</span></code> (<a class="reference internal" href="#case-initialization"><span class="std std-ref">Initial conditions</span></a>), because no line holds the level. A line without an entry in <code class="docutils literal notranslate"><span class="pre">Target</span> <span class="pre">flow</span></code> then takes what the other lines leave of the inflow. For a steady simulation, the outflow lines have to take as much as the inflow lines bring. Otherwise the level rises or falls during the run, and the preprocessing reports how fast.</p>
+<p>In an unsteady simulation, the operation of an outlet comes from the same table as the hydrograph: a column <code class="docutils literal notranslate"><span class="pre">Q</span> <span class="pre">&lt;name</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">line&gt;</span></code>, such as <code class="docutils literal notranslate"><span class="pre">Q</span> <span class="pre">turbine</span></code>, gives its discharge over time. An outlet without such a column keeps its constant discharge. OpenFOAM cannot take a given discharge out of its free-surface model yet; it can compute the surroundings of the dam as a part of the model (<a class="reference internal" href="preprocessing.html#preprocessing-openfoam-part"><span class="std std-ref">a part of the reach</span></a>).</p>
 <p>For a simulation with a discharge that varies in time, <code class="docutils literal notranslate"><span class="pre">inflow</span></code> names a table with a time column and a discharge column, and <code class="docutils literal notranslate"><span class="pre">hydrodynamics.regime</span></code> is set to <code class="docutils literal notranslate"><span class="pre">unsteady</span></code>; the case settings then mark the hydrograph as required. The exchange with a porous body, in which water leaves the surface through a gravel bar and returns further downstream (<a class="reference internal" href="preprocessing.html#preprocessing-telemac-choices"><span class="std std-ref">TELEMAC choices</span></a>), is a frame of the page <em>Liquid boundaries</em> in the case settings.</p>
 <p><strong>Gauge data.</strong> The script <a class="reference external" href="https://github.com/sschwindt/aXqua/blob/main/scripts/gauge_data.py">gauge_data.py</a> of the repository retrieves discharge time series and rating curves of river gauges and saves them in the format that aXqua reads. It supports the gauges of the Bavarian flood information service (HND) and of the United States Geological Survey (USGS). It opens in a web browser and requires the package <code class="docutils literal notranslate"><span class="pre">streamlit</span></code> (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;axqua[gui]&quot;</span></code>). Save it with <em>Download raw file</em> on that page, start it in the folder where it was saved (in a copy of the repository: <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/gauge_data.py</span></code>), paste the address or the number of a gauge, and save the two tables into <code class="docutils literal notranslate"><span class="pre">user-sources/</span></code>:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>gauge_data.py
@@ -618,12 +748,14 @@
 </section>
 <section id="initial-conditions">
 <span id="case-initialization"></span><h2>Initial conditions<a class="headerlink" href="#initial-conditions" title="Link to this heading"></a></h2>
-<p>A simulation requires a state from which it starts. The <code class="docutils literal notranslate"><span class="pre">initialization</span></code> block offers two choices.</p>
+<p>A simulation requires a state from which it starts. The <code class="docutils literal notranslate"><span class="pre">initialization</span></code> block offers three choices.</p>
 <p><strong>Dry start (default).</strong> The riverbed is dry, except for a short stretch at the inflow that is filled with water to the depth <code class="docutils literal notranslate"><span class="pre">dry_start_depth</span></code> (default 0.5 m). The inflowing discharge then fills the reach from upstream. This start requires no assumption about the water level, but the model has to simulate the filling of the reach.</p>
 <p><strong>Pre-wetted channel.</strong> When <code class="docutils literal notranslate"><span class="pre">prewet_depth</span></code> is set, the channel zones start with water. aXqua estimates the water level at cross sections along the centerline for the discharge of the case and fills the channel to 70 % of this level (<code class="docutils literal notranslate"><span class="pre">prewet_fill</span></code>). The lower filling is intended: a channel with too little water fills within seconds, whereas surplus water on flat ground may remain as a thin film until the end of the simulation, because a 2D model has neither infiltration nor evaporation. The mesh convergence study uses the pre-wetted start to save computing time.</p>
+<p><strong>Level water surface.</strong> When <code class="docutils literal notranslate"><span class="pre">water_level</span></code> is set, the simulation starts with a level water surface at this height. This is the start for a reservoir, a lake or an impounded reach, where filling a dry bed would take days of simulated time. Water is placed only on ground that it can reach from the inflow and outflow lines at this level. The terrain below a dam, or a hollow behind a ridge, stays dry although it lies lower. Where the outflow line prescribes a water level, enter the same level here: a difference runs through the model as a wave and has to die away first. The water does not start at rest: aXqua gives it the velocities that take the discharge from the inflow to the outflow. A discharge that sets in suddenly on water at rest sends a wave through the lake, which runs back and forth for hours, because a deep and slow lake has almost no friction to damp it. The large horizontal eddies are not part of this start and develop during the run (<a class="reference internal" href="hydraulic-simulations.html#hydraulics-dry-runs"><span class="std std-ref">TELEMAC dry runs 2D/3D</span></a>).</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">initialization</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">dry_start_depth</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.5</span><span class="w">     </span><span class="c1"># [m] water depth of the filled stretch at the inflow</span>
 <span class="w">  </span><span class="c1"># prewet_depth: 0.5      # [m] activates the pre-wetted start</span>
+<span class="w">  </span><span class="c1"># water_level: 175.0     # [m a.s.l.] starts with a level water surface at this height</span>
 </pre></div>
 </div>
 <p><strong>Drying of thin films.</strong> On a coarse bed, water that is thinner than the grain roughness does not flow over the bed: it stands within the grains and, in nature, drains into the ground. A 2D model has no ground below the bed, so such a film remains where it is and makes the wetted area appear much larger than it is. On the Isar case, water shallower than 1 cm covered 13 % of the wetted area and held 0.16 % of the water. With <code class="docutils literal notranslate"><span class="pre">drying.film_infiltration:</span> <span class="pre">true</span></code>, aXqua removes water that is both shallower than <code class="docutils literal notranslate"><span class="pre">film_depth</span></code> (default 0.01 m) and slower than <code class="docutils literal notranslate"><span class="pre">film_velocity</span></code> (default 0.005 m/s), and returns it where the porous body gives water back, so that no water is lost. The option therefore requires the exchange with a porous body (<code class="docutils literal notranslate"><span class="pre">gain_lose</span></code>). In the case settings, it is the frame <em>Drying of thin films</em> of the page <em>Initial conditions</em>, whose information button explains it.</p>

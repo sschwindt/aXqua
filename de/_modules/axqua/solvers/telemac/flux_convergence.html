@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/de/_modules/axqua/solvers/telemac/flux_convergence.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=ff993812"></script>
+      <script src="../../../../_static/documentation_options.js?v=b9b4f821"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -100,17 +100,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Halten Sie Jobs, die nach dem Schließen der Verbindung laufen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../installation/remote-ssh.html#install-the-simulation-software">Installieren der Simulationssoftware</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../installation/remote-ssh.html#check-the-installation">Überprüfen Sie die Installation</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../../../../workflows/index.html">Workflow-Vorlagen</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/river.html">I. Flusssimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#steady-hydraulics">Steady Hydraulik</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#water-temperature">Wassertemperatur</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#sediment-transport-and-morphodynamics">Sedimenttransport und Morphodynamik</a></li>
 </ul>
 </li>
 </ul>
@@ -205,8 +194,46 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#baw-stage-discharge-outflow">BAW Ausfluss mit Abflusskurve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#the-rigid-lid">Der starre Deckel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#olsen-s-sediment-solvers">Olsens Sediment Solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#water-temperature-in-three-dimensions">Wassertemperatur in drei Dimensionen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#openfoam-releases">OpenFOAM veröffentlicht</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#interfoam-on-gpus">interFoam auf GPUs</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../workflows/index.html">Workflow-Vorlagen</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/river.html">I. Flusssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#steady-hydraulics">Steady Hydraulik</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#water-temperature">Wassertemperatur</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#sediment-transport-and-morphodynamics">Sedimenttransport und Morphodynamik</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/structures.html">II. Flusssimulationen mit Wasserbauwerken</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#the-flow-of-the-reach-with-telemac">Der Fluss des Flussabschnitts mit TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#the-flow-at-the-structure-with-openfoam">Der Fluss an der Struktur mit OpenFOAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#water-temperature">Wassertemperatur</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#fine-sediment">Feinsediment</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/reservoir.html">III. Reservoir und Seesimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#steady-flow-through-the-lake">Steady Fluss durch den See</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#floods-through-the-reservoir">Überflutungen durch das Reservoir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#layers-of-different-temperature">Layer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#turbid-inflows-and-fine-sediment">Turbid Zuflüsse und Feinsediment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Der Fluss an einer Einfahrt oder einer Einfahrt mit OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/catchment.html">IV. Agro-hydrologische und Einzugssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Ablauf und Sediment des gemessenen Sturms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#a-river-through-the-catchment">Ein Fluss durch das Einzugsgebiet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#several-storms-wind-and-evaporation">Mehrere Stürme, Wind und Verdunstung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#design-storms-and-other-land-use">Designstürme und andere Landnutzung</a></li>
 </ul>
 </li>
 </ul>
@@ -278,6 +305,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Lauf und Bewertung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Kalibrierung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.potential">Einphasige freie Oberfläche</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Wassertemperatur</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Feinsediment über einem Festbett</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend Adapter</a></li>
 </ul>
@@ -458,6 +486,8 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">Config</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core.numeric</span><span class="w"> </span><span class="kn">import</span> <span class="n">trapezoid</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac.lake</span><span class="w"> </span><span class="kn">import</span> <span class="n">changing_level</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac.sortie</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sortie</span><span class="p">,</span> <span class="n">latest_sortie</span><span class="p">,</span> <span class="n">processor_sorties</span><span class="p">,</span> <span class="n">read_sortie</span>
 
 <span class="n">log</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s2">"axqua"</span><span class="p">)</span>
@@ -509,7 +539,8 @@
     <span class="n">steady_abs_tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">STEADY_ABS_TOLERANCE</span>
     <span class="n">steady_window</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">STEADY_WINDOW</span>
     <span class="n">steady_strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>             <span class="c1"># False: window-mean fallback, not per-printout</span>
-    <span class="n">hotstart_cas</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>       <span class="c1"># generated hotstart steering file</span></div>
+    <span class="n">hotstart_cas</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>       <span class="c1"># generated hotstart steering file</span>
+    <span class="n">changing_level</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>      <span class="c1"># why the run of a lake cannot become steady (lake.changing_level)</span></div>
 
 
 
@@ -593,7 +624,6 @@
     <span class="k">if</span> <span class="n">inside</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span>
     <span class="n">t</span><span class="p">,</span> <span class="n">q_in</span><span class="p">,</span> <span class="n">q_out</span> <span class="o">=</span> <span class="n">t</span><span class="p">[</span><span class="n">inside</span><span class="p">],</span> <span class="n">q_in</span><span class="p">[</span><span class="n">inside</span><span class="p">],</span> <span class="n">q_out</span><span class="p">[</span><span class="n">inside</span><span class="p">]</span>
-    <span class="n">trapezoid</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">np</span><span class="p">,</span> <span class="s2">"trapezoid"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">trapz</span>
     <span class="n">volume_in</span> <span class="o">=</span> <span class="n">trapezoid</span><span class="p">(</span><span class="n">q_in</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">volume_in</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span>
@@ -911,6 +941,7 @@
 
     <span class="n">idx</span> <span class="o">=</span> <span class="n">convergence_index</span><span class="p">(</span><span class="n">imbalance</span><span class="p">,</span> <span class="n">tolerance</span><span class="p">)</span>
     <span class="n">converged</span> <span class="o">=</span> <span class="n">idx</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="n">changing</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">converged</span> <span class="k">else</span> <span class="n">changing_level</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">converged</span><span class="p">:</span>
         <span class="c1"># the converged time and iteration count are read straight off the listing at</span>
         <span class="c1"># that printout - not estimated from a nominal spacing, which a CFL-adaptive</span>
@@ -924,9 +955,12 @@
                  <span class="s2">"for a fixed-step run)."</span><span class="p">,</span> <span class="n">conv_secs</span><span class="p">,</span> <span class="n">conv_steps</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">conv_steps</span> <span class="o">=</span> <span class="n">conv_secs</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"  fluxes did NOT reach the </span><span class="si">%.0e</span><span class="s2"> imbalance tolerance within the "</span>
-                    <span class="s2">"run (final imbalance </span><span class="si">%.2e</span><span class="s2">). Increase DURATION or relax the "</span>
-                    <span class="s2">"tolerance."</span><span class="p">,</span> <span class="n">tolerance</span><span class="p">,</span> <span class="n">final_imbalance</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">changing</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"  fluxes did NOT reach the </span><span class="si">%.0e</span><span class="s2"> imbalance tolerance within the "</span>
+                        <span class="s2">"run (final imbalance </span><span class="si">%.2e</span><span class="s2">). Increase DURATION or relax the "</span>
+                        <span class="s2">"tolerance."</span><span class="p">,</span> <span class="n">tolerance</span><span class="p">,</span> <span class="n">final_imbalance</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"  inflow and outflow do not agree (final imbalance </span><span class="si">%.2e</span><span class="s2">), and a longer run does not change this: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">final_imbalance</span><span class="p">,</span> <span class="n">changing</span><span class="p">)</span>
 
     <span class="c1"># absolute steady window -&gt; hotstart end time + generated hotstart2d.cas</span>
     <span class="n">steady_secs</span> <span class="o">=</span> <span class="n">find_steady_window</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">gross_in</span><span class="p">,</span> <span class="n">gross_out</span><span class="p">,</span>
@@ -943,7 +977,9 @@
                         <span class="s2">"balance, first sustained at </span><span class="si">%.1f</span><span class="s2"> s."</span><span class="p">,</span>
                         <span class="n">abs_tolerance</span><span class="p">,</span> <span class="n">steady_window</span><span class="p">,</span> <span class="n">steady_window</span><span class="p">,</span> <span class="n">steady_secs</span><span class="p">)</span>
     <span class="n">hotstart_cas</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="k">if</span> <span class="n">steady_secs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">steady_secs</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">changing</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"  no hotstart file: the water level changes during the whole run"</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">steady_secs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"  the absolute flux imbalance never stayed below </span><span class="si">%.0e</span><span class="s2"> m3/s for "</span>
                     <span class="s2">"</span><span class="si">%d</span><span class="s2"> consecutive printouts - no hotstart end time; extend the run "</span>
                     <span class="s2">"or relax abs_tolerance."</span><span class="p">,</span> <span class="n">abs_tolerance</span><span class="p">,</span> <span class="n">steady_window</span><span class="p">)</span>
@@ -965,6 +1001,7 @@
         <span class="n">final_imbalance</span><span class="o">=</span><span class="n">final_imbalance</span><span class="p">,</span>
         <span class="n">converged_time_steps</span><span class="o">=</span><span class="n">conv_steps</span><span class="p">,</span>
         <span class="n">converged_seconds</span><span class="o">=</span><span class="n">conv_secs</span><span class="p">,</span>
+        <span class="n">changing_level</span><span class="o">=</span><span class="n">changing</span><span class="p">,</span>
         <span class="n">listing_printout_period</span><span class="o">=</span><span class="n">period</span><span class="p">,</span>
         <span class="n">time_step</span><span class="o">=</span><span class="n">dt</span><span class="p">,</span>
         <span class="n">fluxes_csv</span><span class="o">=</span><span class="n">fluxes_csv</span> <span class="k">if</span> <span class="n">fluxes_csv</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>

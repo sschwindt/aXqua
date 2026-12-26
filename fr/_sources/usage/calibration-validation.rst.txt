@@ -34,6 +34,8 @@ Introduction to Bayesian calibration
 
 A calibration by trial and error ends with one set of parameter values and no statement about how reliable these values are. Bayesian calibration answers a more useful question: which parameter values are probable, given the measurements and their errors?
 
+This page describes the calibration of a river model. A catchment in the hydrology mode is calibrated in the same way, but on the runoff and the sediment that were measured at its outflow lines (:ref:`calibration on the measured runoff <hydrology-calibration>`), and validated with another storm.
+
 The user states for each calibration parameter the range in which its true value is expected. This range is the **prior** distribution. Bayes' theorem combines the prior with the measurements. Parameter values with which the model reproduces the measurements become more probable, and all others become less probable. The result is the **posterior** distribution of each parameter. A narrow posterior indicates that the measurements determine the parameter well. A posterior that is as wide as the prior indicates that the measurements contain no information about this parameter.
 
 The direct evaluation of Bayes' theorem requires many thousands of model runs, which is not feasible for a model that runs for hours. HydroBayesCal therefore replaces the model by a **surrogate model**, in the following steps:
@@ -120,7 +122,7 @@ Velocity measurements with a SonTek FlowTracker2 are transferred into the ``hydr
 
 .. _help-survey-planner:
 
-**The survey planner.** Calibration can only determine a parameter where a measurement responds to it. A roughness zone without a measurement point is therefore not calibrated (:ref:`calibration-setup`), and a turbulence parameter is constrained by measurements in shear zones, not in the uniform flow of the main channel. The survey planner answers two questions before the field work: where does the calibration need measurements, and how long does the survey take? It places the measurements in the flow field of the model, so it requires a built case and a steady simulation at the discharge that is expected on the survey day (:ref:`help-hydraulics`). Open it with *Survey planner...* on the tab *Calibration & validation*. Its window has eight tabs, which can be visited in any order:
+**The survey planner.** Calibration can only determine a parameter where a measurement responds to it. A roughness zone without a measurement point is therefore not calibrated (:ref:`calibration-setup`), and a turbulence parameter is constrained by measurements in shear zones, not in the uniform flow of the main channel. The survey planner answers two questions before the field work: where does the calibration need measurements, and how long does the survey take? It places the measurements in the flow field of the model, so it requires a built case and a steady simulation at the discharge that is expected on the survey day (:ref:`help-hydraulics`). Open it with *Survey planner...* on the tab *Calibration & validation*. Its window has eleven tabs, which can be visited in any order:
 
 .. list-table::
    :header-rows: 1
@@ -129,15 +131,21 @@ Velocity measurements with a SonTek FlowTracker2 are transferred into the ``hydr
    * - Tab
      - Content
    * - *Survey*
-     - The kinds of survey to plan, the calibration parameters with the rule that places their measurements, the number of measurements per parameter, and the result file to plan with (the steady run of the case unless another file is named).
+     - The kinds of survey to plan, the calibration parameters with the rule that places their measurements, the number of measurements per parameter, and the result file to plan with (the steady run of the case, or the hydrology run of a case in the hydrology mode, unless another file is named).
    * - *Access*
-     - The points where the surveyors reach and leave the river. *Set points on the map* creates ``survey-plan.gpkg`` with the layer ``access_points``, adds the layer to the map, and starts editing it. Click on the map to set a point and select its role: ``access`` (start and end of a wading survey, put-in of the kayaks), ``leave`` (take-out of the kayaks), or ``takeoff`` (take-off point of the drone, if it is not the access point). *Save the points* ends the editing. *Draw areas on the map* and *Save the areas* do the same for the layer ``walkable_areas``, the polygons of dry ground that can be walked on, and *Draw bridges on the map* and *Save the bridges* for the layer ``crossings`` (see ground-based velocimetry below).
-   * - *Ground-based*, *Airborne*, *Kayak*, *Temperature*
+     - The points where the surveyors reach and leave the river. *Set points on the map* creates ``survey-plan.gpkg`` with the layer ``access_points``, adds the layer to the map, and starts editing it. Click on the map to set a point and select its role: ``access`` (start and end of a wading survey, put-in of the kayaks, launch of the boat), ``leave`` (take-out of the kayaks), or ``takeoff`` (take-off point of the drone, if it is not the access point). *Save the points* ends the editing. *Draw areas on the map* and *Save the areas* do the same for the layer ``walkable_areas``, the polygons of dry ground that can be walked on, and *Draw bridges on the map* and *Save the bridges* for the layer ``crossings`` (see ground-based velocimetry below).
+   * - *Ground-based*, *Airborne*, *Kayak*, *Boat*, *Temperature*, *Sediment*, *Soil*
      - The assumptions of each kind of survey, with the defaults described below. Every value can be changed.
    * - *Time and weather*
      - The survey day and the start of the working day (both optional), the longest working day, and the breaks. *Look up* reads sunrise, sunset, the weather forecast and what is known about the network coverage at the reach, and suggests a start time.
    * - *Plan*
      - *Plan the survey* computes the plan, adds its layers to the map, and lists the maps and factsheets, which open with a click.
+
+.. figure:: ../img/gui-survey-planner.png
+   :alt: The window of the survey planner with its tab Survey
+   :width: 80%
+
+   The tab *Survey* of the survey planner. (1) The tabs; those of the kinds of survey that are not planned are gray. (2) The kinds of survey to plan. (3) The calibration parameters, where each is measured and with how many points. (4) *Next* leads to the next tab.
 
 The planner reads the calibration parameters from the case file and suggests a placement rule for each. It also lists every roughness zone of the zone map that the calibration does not name. Such a zone is selected if the case declares no calibration parameter yet, and is listed without being selected otherwise. Parameters that the case does not declare yet can be added with *Add parameter...*:
 
@@ -184,6 +192,8 @@ Many rivers cannot be crossed on foot at the discharge of the survey day. The pl
      - 60 s for the water depth, and for every measured depth 40 s to set the probe to its height and 60 s of velocity averaging.
    * - Measured depths
      - One depth in water shallower than 0.3 m (at 0.6 of the water depth above the riverbed), two depths from 0.3 m (0.2 and 0.8), and three depths from 0.5 m (0.2, 0.6 and 0.8). The map shows the three kinds of verticals with different symbols.
+   * - Velocity profiles
+     - If a drone or kayaks survey the water surface in the same plan, at least 5 verticals with two or more measured depths lie in the water that is surveyed there (:ref:`surface velocity <help-surface-velocity>`).
    * - Pressure sensor
      - The pressure sensor of the probe is adjusted to the atmospheric pressure at the start and every 4 h. The map shows where.
    * - Positions
@@ -193,11 +203,178 @@ Many rivers cannot be crossed on foot at the discharge of the survey day. The pl
    * - Working day
      - 8 h at most, with a break of 10 min every 2 h and of 30 min every 4 h. A survey that does not fit into one day continues on the next day from the access point.
 
-**Airborne velocimetry.** A camera drone hovers above the river and films tracers on the water surface. Particle tracking or particle image velocimetry (PTV or PIV) with `pXv <https://pxv.readthedocs.io/>`_ turns each video into the surface velocity of the filmed area, so one hover position replaces many verticals, also where the water is too deep or too fast to wade. The planner assumes a DJI camera drone with the camera pointing straight down and plans the hover positions, the flight height above the water surface (40 m by default, 120 m at most), the heading of the frame, the duration of each video (180 s), the route, and the battery changes. The factsheet lists the coordinates of every hover position, the flight settings, the size of the frame on the water, the size of a tracer in pixels, and hints on ground control points and on the calibration panel for the lens correction. Note that the video shows the velocity of the water surface, which is larger than the depth-averaged velocity of a 2D model.
+**Airborne velocimetry.** A camera drone hovers above the river and films tracers on the water surface. Particle tracking or particle image velocimetry (PTV or PIV) with `pXv <https://pxv.readthedocs.io/>`_ turns each video into the surface velocity of the filmed area, so one hover position replaces many verticals, also where the water is too deep or too fast to wade. The planner assumes a DJI camera drone with the camera pointing straight down and plans the hover positions, the flight height above the water surface (40 m by default, 120 m at most), the heading of the frame, the duration of each video (180 s), the route, and the battery changes. The factsheet lists the coordinates of every hover position, the flight settings, the size of the frame on the water, the size of a tracer in pixels, and hints on ground control points and on the calibration panel for the lens correction. The video shows the velocity of the water surface only, so plan a ground-based survey together with the flights: it places verticals for the velocity profile in the filmed water, and :ref:`surface velocity <help-surface-velocity>` describes how both become calibration points.
 
 **Kayak drifter velocimetry.** A kayak that is not paddled drifts at the velocity of the water surface. A DGPS rover on the kayak that logs a position every 5 s therefore records the surface velocity along the drift line: only the horizontal position and the distance between two consecutive positions matter (Barker et al. 2018). The planner needs an access point and a leave point. It traces drift lines through the flow field of the model, computes the duration of a float from the modeled velocity, and marks patches faster than 3 m/s, which are to be avoided. Two kayakers are the default for safety reasons; a single kayaker floats the reach twice. A break of 10 min is planned every 2 h, and only a DGPS that loses its connection delays a float. The method is efficient for long reaches, but it requires a pick-up at the leave point and the transport of the kayaks. Velocities measured at a few points with an ADV or an ADCP relate the surface velocity to the depth-averaged velocity and support the validation.
 
+.. _survey-boat:
+
+**Boat-based velocimetry (ADCP).** Lakes, reservoirs, estuaries and rivers too deep to wade are surveyed from a boat with an acoustic Doppler current profiler (ADCP). The planner places two kinds of measurement:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 80
+
+   * - Measurement
+     - What the plan assumes
+   * - Station
+     - The boat holds its place while the ADCP averages the velocity profile. Slow water needs more pings for the same relative error, so a station lasts until the mean reaches 10 % of the velocity of the model, at least 2 min. One ping has an error of 0.1 m/s in one cell, an assumption: take the value of your instrument from its specification or planning software. Water that needs more than 20 min (slower than about 0.03 m/s with these values) is no velocity target. A warning names the parameters that have no station for this reason, and they are calibrated with water levels and the discharge instead.
+   * - Transect
+     - The boat crosses every inflow and outflow in pairs of transects in opposite directions, at 0.5 m/s, until all transects of one section together last 720 s (Mueller et al. 2013). They measure the discharge that the model prescribes or computes there.
+   * - Water the ADCP does not measure
+     - The top of the water (the depth of the transducer and the blanking distance, 0.3 m together) and the water just above the bed, where the echo of the side lobes from the bed hides about 6 % of the depth for beams 20 degrees from the vertical. A station therefore measures the velocity at 0.6 h above the riverbed only where the water is at least 0.75 m deep, and the plan places stations only there.
+   * - Route
+     - Over water at least 0.5 m deep and around islands, at 8 km/h, from the access point, where the boat is launched every day (30 min with the compass calibration and a test of the ADCP), and back.
+
+If a drone or kayaks survey the water surface in the same plan, 5 stations measure the velocity profile in that water (:ref:`surface velocity <help-surface-velocity>`). Reading the files of an ADCP into calibration points is not yet available; export the profiles of the stations as a table with position, depth and velocity per cell.
+
+In a lake or a reservoir, that is a case that starts from a level water surface or computes layers of different temperature, the plan adds notes: only the margins can be waded, a kayak drifts with the wind rather than with the flow of the model, and the water surface that a drone films moves with the wind more than with the throughflow. The steady run of the model has no wind, so survey on a calm day and record the wind.
+
 **Water temperature.** The planner sorts the wetted reach into four kinds of water: slow or fast (limit 0.2 m/s) and shallow or deep (limit 0.3 m). Slow, shallow water warms up in the sun within an hour, while deep, fast water keeps the temperature of the river upstream, so every kind of water that occurs gets at least one point. The points are either fixed loggers that stay in the river or the readings of a mobile probe that is moved from point to point. The walk to the points follows the rules of the ground-based survey, including the strip along the wetted edge, the walkable areas, the bridges and further access points.
+
+The temperature model (:ref:`hydraulics-temperature`) needs more data than the points inside the reach, and the plan and its factsheet account for them:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Data
+     - Requirement
+   * - Temperature of every inflow
+     - The model reads it as an input over the whole period. The planner therefore places one more logger at every inflow, in well-mixed water where most of the discharge passes, and one at the outflow, which shows how much the reach changes the temperature. These loggers stay in the river even if a mobile probe reads the other points, because the river warms during a round with the probe.
+   * - Discharge of every inflow
+     - Over the same period, for example from a gauging station.
+   * - Weather
+     - Air temperature, humidity and global radiation of a station nearby, at least hourly. Wind and air pressure improve the result.
+   * - Shade
+     - A surface model with trees and buildings, if they shade the water.
+   * - Loggers
+     - An accuracy of 0.2 °C, a reading every 10 min and a period of 7 days by default. Intervals of several hours miss the highest temperature of the day (`Dunham et al. 2005 <https://www.fs.usda.gov/rm/pubs/rmrs_gtr150.pdf>`_, `Heck et al. 2018 <https://pubs.usgs.gov/publication/tm3A25>`_). Compare all loggers in one water bath before and after the campaign.
+   * - Protection from the sun
+     - A white tube that is open to the flow. In shallow, still water, the sun raised the reading of unprotected loggers by 0.4 °C on average and by up to 1.6 °C (`Johnson and Wilby 2013 <https://doi.org/10.3390/w5041622>`_).
+   * - Deep, slow pools
+     - Two sensors, one near the bed and one near the surface, in slow water deeper than 1 m, because such a pool can be stratified while the 2D model computes the mean over the depth.
+   * - Second period
+     - A validation needs measurements from a period with other weather or another discharge.
+
+Not every reach can be used to calibrate a temperature model. On a short or deep reach, the water leaves the model before the sun warms it noticeably, and loggers in the main channel only repeat the temperature of the inflow. The planner estimates the largest warming between inflow and outflow around noon of a clear day from the water depth, the residence time and the heat flux through the water surface. It warns if this warming is less than three times the accuracy of a logger. Slow, shallow margins and side arms warm more, so the plan then puts only one point into each kind of fast water and the others into slow water. A longer reach or a lower discharge gives a stronger signal.
+
+Thermal images from a drone show the temperature of the water surface only. The sensors drift during the flight (`Dugdale et al. 2019 <https://doi.org/10.1002/hyp.13395>`_), and the images need loggers in the water to be corrected. In a side channel with 24 loggers, an error of 0.53 °C remained after such a correction (`Collas et al. 2019 <https://doi.org/10.3390/rs11202367>`_). They help to find cold or warm patches before the loggers are placed, but do not replace loggers.
+
+.. _survey-lake-temperature:
+
+**Water temperature in a lake or a reservoir.** In still water, that is a case that starts from a level water surface or computes layers of different temperature (:ref:`layers in a lake <hydraulics-layers>`), the temperature changes with the height above the bed more than from place to place, and most of the water cannot be waded. The plan then measures from the boat (settings of the tab *Boat*) instead of sorting the water into four kinds:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Data
+     - Plan
+   * - Thermistor chains
+     - A chain of loggers anchored on the bed stays in the lake for the whole period the model computes, because layers form and break up over weeks. The first chain stands at the deepest point, where the layers are thickest (`de Eyto et al. 2016 <http://eprints.dkit.ie/id/eprint/517>`_); further chains (*Thermistor chains*) stand in other deep water, and one more chain in front of every outflow, because the height from which an outflow draws its water sets the temperature it releases. Where a chain already stands within 15 mesh edges of an outflow, as at the dam of a reservoir whose deepest point lies there, that chain serves the outflow as well.
+   * - Heights of the sensors
+     - The heights follow the lake profile of the EPA (`Baker et al. 1997 <https://archive.epa.gov/emap/archive-emap/web/pdf/field_fo.pdf>`_): a reading at the surface, at 1.5 m and 2 m, every meter down to 15 m and every 5 m down to 50 m from the surface, and 1 m above the bed; where the water is at most 3 m deep, every 0.5 m. The form does not say how deep the surface reading is and ends at 50 m: aXqua puts the top sensor 0.5 m under the water surface, so that it stays in the water when the level drops a little, and adds a sensor every 10 m below 50 m. Both are assumptions. The plan gives them as heights above the bed at the water level of the model, and the sensors of a chain stay at those heights above the bed while the water level changes. Note the water level at the outflow over the whole period.
+   * - Profiles from the boat
+     - A probe lowered on a cable reads a profile at each place (*Profiles from the boat*), spread over the water at least 0.3 times as deep as the deepest point, with the Secchi depth at each. Where the temperature changes by 1 °C per meter or more (the metalimnion), read every meter.
+   * - Secchi depth
+     - The depth at which a white disk lowered into the water disappears; take the mean of the depths where it disappears and where it reappears. How fast the light fades with the depth (``heat.light_extinction``) is then about 1.7 divided by the Secchi depth (Poole and Atkins 1929).
+   * - Inflows and outflows
+     - A logger in every inflow, from the boat or, where the water is too shallow for the boat, by wading or from the bank; the temperature and the discharge of every inflow and the water level at the outflow over the whole period.
+   * - Weather
+     - Wind speed and direction at the height the case expects (``heat.wind_height``, 10 m), air temperature, humidity and global radiation, at least hourly, from a station on a raft or at an open shore. Over a lake the wind mixes the upper layer, so a station behind trees or buildings is of little use.
+
+The route of the boat joins the chains, the profiles and the loggers in the inflows that the boat reaches, from the access point and back; the map shows the chains as squares, the profiles as circles and the loggers as triangles. The settings *Anchoring one chain* (30 min) and *One profile takes* (10 min) set the time at each place.
+
+**Riverbed sediment.** A simulation of sediment transport (:ref:`help-morphodynamics`) needs the grain sizes of the whole riverbed, and a calibration of it needs a second survey after a flood, because it compares a simulated change with a measured change. The planner covers both:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Data
+     - Plan
+   * - Grain sizes of the whole riverbed
+     - The flow sorts the sediment: stones stay where the current is strong, and fine sediment settles where it is weak. The planner sorts the wetted riverbed into three equal areas of weak, medium and strong current by the bed shear stress of the steady run and adds the dry riverbed beside the water. Every part gets at least one of the 12 places, and the places are spread over the roughness zones because the roughness of a zone follows from its grain size.
+   * - Dry riverbed
+     - Photos that an algorithm evaluates, such as `GRAINet <https://doi.org/10.5194/hess-25-2567-2021>`_, which needs approximately 0.25 cm per pixel (a drone 10 m above the ground). The algorithm has to be checked for the sediment of the reach, so stones are also counted at two of these places. Draw gravel bars as walkable areas, or the plan cannot reach them.
+   * - Riverbed under water
+     - Counts of 400 stones by hand in water up to 0.6 m deep, because photos through water do not work. 400 stones determine the median grain size to within approximately 10 %, and 100 stones have nearly twice this error (`Bunte and Abt 2001 <https://www.fs.usda.gov/rm/pubs/rmrs_gtr074.pdf>`_). In deeper water, samples need a boat and a grab sampler. The plan states how much of the riverbed cannot be sampled by hand.
+   * - Fine sediment
+     - Four samples for sieving in calm water, where fine sediment settles. The largest grain sets the mass of a sample: 11 kg for 20 mm. Larger stones are sorted out and weighed in the field.
+   * - Second survey
+     - One of three: elevations at 20 fixed points with a DGPS, a second terrain model, or the fine sediment at the same places. Choose the fine sediment if the riverbed stays in place and only fine sediment moves.
+   * - Check points
+     - Ten points on ground that cannot have moved, such as a road, a bridge or a wall, measured in both surveys.
+
+An elevation difference is a change of the riverbed only if it is larger than the errors of both surveys together. The smallest detectable change is :math:`1.96 \sqrt{\sigma_1^2 + \sigma_2^2}` at a confidence of 95 %, with the vertical standard deviations :math:`\sigma_1` and :math:`\sigma_2` of the two surveys (`Lane et al. 2003 <https://doi.org/10.1002/esp.483>`_, `Wheaton et al. 2010 <https://doi.org/10.1002/esp.1886>`_). Two DGPS surveys with 0.03 m each detect changes larger than 0.08 m, whereas a DGPS survey compared with a terrain model with an error of 0.1 m detects only changes larger than 0.2 m. The elevation points are therefore measured twice, before and after the flood.
+
+.. admonition:: Check points show errors that look like erosion
+   :class: important
+
+   If the DGPS is set up differently in the second survey, for example with another reference station or rod height, all elevations shift by the same amount. This looks like erosion or deposition along the whole reach. Compare the check points first: with ten check points, their mean difference must be smaller than 0.03 m. Otherwise, do not use the elevation differences.
+
+The grain sizes are entered in the tab ``morphodynamics`` of the table of calibration targets (``axqua targets``).
+
+.. _survey-lake-sediment:
+
+**Sediment of a lake or a reservoir.** A lake or a reservoir catches the sediment of its inflows: the coarse part settles where an inflow enters, and the fine part spreads and settles on the deep bed, partly transported there by turbid water that flows along the bed (:ref:`turbid water <hydraulics-turbid-water>`). In still water, that is a case that starts from a level water surface or computes layers of different temperature, the plan takes everything from the boat (settings of the tab *Boat*) and uses the frame *In a lake or a reservoir* of the tab *Sediment*:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Data
+     - Plan
+   * - Fine sediment that enters and leaves
+     - A turbidity logger in every inflow and in front of every outflow, recording over the whole period, with water samples beside each (*Water samples beside each turbidity logger*, 3). The concentration of the samples turns the turbidity into a concentration; that relation holds only for the site and the range of conditions sampled (`Rasmussen et al. 2009 <https://pubs.usgs.gov/tm/tm3c4/>`_), so take samples at low and at high discharge. What leaves through the outflow shows how much of the inflowing sediment the lake keeps.
+   * - The bed
+     - Grab samples from the boat (*Places whose grain size is determined*), spread over the position and the depth of the bed that the boat reaches and over the roughness zones. Their grain sizes and the dry density of the deposit, from a sample of known volume, are inputs of the sediment model.
+   * - What settles
+     - Sediment traps anchored on the bed (*Sediment traps*, 3): the first at the deepest point, where fine sediment collects, the next in front of each inflow, the largest inflow first, the others spread over the deep water. They are emptied on a later trip, and the dry mass over the area of the opening and the time in the water is the deposition. `Bloesch and Burns (1980) <https://doi.org/10.1007/BF02502505>`_ reviewed the shape and placement of traps.
+   * - A second point in time
+     - *Measured again after a flood*: the same depths sounded again from the boat (``points``), a second bathymetry (``dem``), or the grab samples taken again at the same places (``fines``).
+
+A difference of two soundings counts only where it is larger than what both can produce. The standard S-44 of the International Hydrographic Organization (Edition 6.0.0, Table 1) gives the largest total vertical uncertainty of a sounding at 95 % as :math:`\sqrt{a^2 + (b\,d)^2}` at the depth :math:`d`, with :math:`a` = 0.25 m and :math:`b` = 0.0075 for the Special Order, 0.5 m and 0.013 for the Orders 1a and 1b, and 1.0 m and 0.023 for the Order 2. Two soundings of the same order show a change only where it is larger than :math:`\sqrt{2}` times that: 0.36 m in 5 m of water for the Special Order, 0.71 m for the Order 1a. A reservoir fills by such amounts in years rather than in one season, so the plan warns when *Smallest change of the bed to detect* is smaller, and the traps measure what settles in weeks. Set *Order of the soundings* to the order the survey company guarantees.
+
+.. note::
+
+   Reading the soundings, the trapped masses and the turbidity loggers into calibration targets is not yet available.
+
+.. _survey-soil:
+
+**Soil, rain and runoff of a catchment.** A case in the :ref:`hydrology mode <help-hydrology>` computes the runoff of a storm with the Green-Ampt infiltration, which needs for every soil and land cover the saturated hydraulic conductivity :math:`K_s`, the porosity, the suction at the wetting front, and the soil moisture at the start of the storm. Its result is the runoff that leaves through the outflow lines, and that runoff is what the model is compared with. Nobody can measure the soil everywhere in a catchment of several square kilometers, so this survey measures each quantity as often as the mean of a part of the catchment needs, from spreads published for real fields. The plan rests on the hydrology run of the case (``r2d-hydrology.slf``), on its soil zones and :ref:`land cover <hydrology-land-cover>`, and on the volumes through the outflow lines that the hydrology report writes into ``boundary-volumes.csv``. It is refused for a case that is not in the hydrology mode, and the water surveys of a case in the hydrology mode get a note that the last printout of a storm is no steady flow.
+
+The catchment is divided into parts, each a soil zone with one land cover. Sealed ground and land cover without infiltration (buildings, roads, water) are not surveyed, a part smaller than 5 % of the ground that infiltrates is left out, and at most 4 parts are surveyed, the largest first. The plan names every part it leaves out.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 76
+
+   * - Data
+     - Plan
+   * - Soil moisture at the start of a storm
+     - A reading of a handheld probe in the top 6 cm at every place. The number of readings that gives the mean soil moisture of the catchment within :math:`\delta` = 0.03 m³/m³ at 95 % is :math:`N = (t\,\sigma / \delta)^2`, with Student's :math:`t` for :math:`N - 1` degrees of freedom and :math:`\sigma` the standard deviation of soil moisture over an area of the size of the catchment. Famiglietti et al. (2008) measured :math:`\sigma` = 0.036 m³/m³ over 2.5 m and 0.071 m³/m³ over 50 km, which gives about 12 readings for a field of 6 ha and 15 for 64 ha (Jacobs et al. 2004 needed 3 to 32 per field of 800 m by 800 m for 0.02 m³/m³). Every part gets at least 3 places. All readings are taken first, within a few hours, because the soil dries from one hour to the next; the plan warns when they take more than 4 h. A logger near the center of the largest part records the moisture through the season and gives it at the start of every storm: a place whose moisture follows the mean of the field exists in most fields (Vachaud et al. 1985).
+   * - :math:`K_s`
+     - Infiltration tests with a single ring after the Beerkan method (Lassabatère et al. 2006), which also gives the retention curve. :math:`K_s` spreads over orders of magnitude, so the plan asks for the geometric mean of each part within a factor :math:`f` = 2 at 95 %: :math:`n = (t\,s / \ln f)^2` tests, with :math:`s = \sqrt{\ln(1 + CV^2)}` the standard deviation of :math:`\ln K_s` for the coefficient of variation of 77.3 % that Usowicz and Lipiec (2021) measured on 216 cores. That is 7 tests per part, and 4 for a factor of 3.
+   * - Porosity, texture and the moisture probe
+     - Soil cores of 100 cm³. The bulk density :math:`\rho_b` gives the porosity :math:`1 - \rho_b / \rho_s` with :math:`\rho_s` = 2.65 g/cm³, the texture gives the suction at the wetting front (:ref:`hydrology-data-setup`), and the moisture of the core, weighed before and after drying, calibrates the probe, which is read beside it. 6 cores per part give the porosity within 0.05 m³/m³ for the coefficient of variation of the bulk density of 8.9 % that the same study found.
+   * - Rain
+     - A rain gauge in the open nearest the middle of the catchment, on ground that infiltrates and is not covered by trees or buildings in the land cover. The rain of the model is uniform in space.
+   * - Runoff
+     - A runoff station at every outflow line that drains at least 20 % of the runoff of the hydrology run, at the node of the line where the run had its highest water depth. An outflow line over which the water leaves along a whole edge of a field (outlet ``overfall``) cannot be gauged as a whole; the plan says so and suggests a ditch or a gutter along a part of it. Without ``boundary-volumes.csv``, every outflow line gets a station.
+   * - Erosion
+     - Where the case computes sediment transport: two terrain models, before and after the season, with 6 control points spread over the catchment, on sealed ground where there is some and as marks set for the survey elsewhere. Two models with a vertical error of 0.03 m each show changes from :math:`1.96 \sqrt{0.03^2 + 0.03^2}` = 0.083 m, as for the riverbed above: sheet erosion of millimeters does not show, rills and gullies do.
+
+The places of a part lie at the centers of compact pieces of equal area into which the part is divided (spatial coverage sampling by k-means, Walvoort et al. 2010), at least 10 m from the outline of the model, because headlands and edges of a field are compacted. The logger takes the place nearest the center of its part. The walk goes straight across the fields from the access point at 3 km/h. All places are read for soil moisture first, then the cores and tests follow in the order of the labels, with the rain gauge, the runoff stations and the control points where they lengthen the walk least. A surveyor runs three rings at the same time, so a test of 60 min keeps them 20 min at its place. The times per reading (1.5 min), core (15 min), test (60 min), logger and rain gauge (60 min each) and runoff station (120 min) are assumptions, not values from a source. On the made-up field of the tests (6 ha, two soils, cropland and grassland), the plan has 28 places and takes one surveyor 4 working days, most of them for the 28 infiltration tests. The runoff of one storm calibrates the model; the runoff of another storm is the second dataset that validates it (:ref:`calibration-setup`).
+
+.. code-block:: text
+
+   axqua survey plan <case-file> --kinds soil --start 08:00
+
+.. note::
+
+   Reading the soil moisture, the cores, the infiltration tests and the runoff into the case and into a calibration is not yet available.
 
 **Time, weather and network coverage.** Without a start time, the timetable of a plan starts at 00:00 and states durations. With the survey day and *Look up*, the planner computes sunrise and sunset for the reach, reads the weather forecast from `Open-Meteo <https://open-meteo.com/>`_, and suggests a start time that keeps the working day within daylight and out of rain and strong wind. With a survey day and a start time, the working day ends at sunset at the latest, and a start time after sunset is refused unless *End before sunset when the day is known* is cleared. For the network coverage it names the coverage map of the national regulator and the real-time correction services of the DGPS for Germany, Switzerland, France, Austria, Italy, the Netherlands, the Czech Republic, Denmark, Sweden, Canada, China and the United States. In Switzerland it also reads the coverage model of the Federal Office of Communications at the reach, and everywhere it counts the mobile masts that OpenStreetMap shows within 5 km. Neither is a measurement of the reception on the river, so every factsheet states where its information comes from and asks the surveyors to check the coverage before the survey. The check box for the look-up can be cleared on a computer without internet access; the plan then contains sunrise and sunset only.
 
@@ -210,11 +387,13 @@ Many rivers cannot be crossed on foot at the discharge of the survey day. The pl
    * - File
      - Content
    * - ``survey-plan.gpkg``
-     - The layers that QGIS shows: the access points, the walkable areas, the bridges (``crossings``), the verticals (``flowtracker_points``), the walk paths with their direction (``walk_paths``; a change by road has the kind ``road``), breaks, pressure adjustments and battery changes (``survey_events``), the hover positions, frames and route of the drone, the drift lines of the kayaks with the patches to avoid, and the temperature points with the four kinds of water.
+     - The layers that QGIS shows: the access points, the walkable areas, the bridges (``crossings``), the verticals (``flowtracker_points``), the walk paths with their direction (``walk_paths``; a change by road has the kind ``road``), breaks, pressure adjustments and battery changes (``survey_events``), the hover positions, frames and route of the drone, the drift lines of the kayaks with the patches to avoid, the stations, transects and route of the boat (``boat_stations``, ``boat_transects``, ``boat_route``), the temperature points with the four kinds of water (in a lake the chains, profiles and loggers, whose route is in ``boat_route`` with the survey ``temperature``), the places of the sediment survey (``sediment_points``; in a lake the grab samples, traps, turbidity loggers and depths, whose route is in ``boat_route`` with the survey ``sediment``), and the places, stations and parts of a catchment (``soil_points``, ``soil_parts``; the walk is in ``walk_paths`` with the survey ``soil``).
    * - ``survey-map-<kind>.pdf`` and ``.png``
      - One map per kind of survey on an A4 sheet.
    * - ``survey-factsheet-<kind>.odt``
      - One page per kind of survey for the field: the plan in numbers, the timetable with start, breaks and end, sunrise, sunset and weather, the network coverage, the assumptions, and hints for the field work.
+   * - ``pxv-station-<number>.yaml``
+     - One project file for pXv per hover position, with the coordinate system, the height of the take-off point above the water, the number of frames to skip, and the size of the tracers in the picture.
    * - ``survey-plan.json`` and ``survey-settings.json``
      - Every number of the plan, and the assumptions it is based on. The wizard starts with the assumptions of the last plan.
 
@@ -226,6 +405,34 @@ The access points, the walkable areas and the bridges are kept when a survey is 
    axqua survey plan <case-file> --kinds ground,kayak --date 2026-06-15 --start 08:00
 
 The plan holds for the discharge of the simulation it was computed with. Run the steady simulation again if the discharge on the survey day differs considerably, and move a vertical in the field where the water is deeper or faster than planned. After the survey, the measured values and positions are entered as ground truth as described above.
+
+.. _help-surface-velocity:
+
+**Surface velocity into calibration points.** A drone video and a drifting kayak measure the velocity at the water surface only. The calibration compares the model with the velocity at 0.6 of the water depth above the riverbed, which is lower, so a surface velocity must not be used as it is. After the survey, *Surface velocity...* on the tab *Calibration & validation* converts it. Select the GeoPackage that pXv wrote, and the file with the velocity profiles if the measurement files of the case do not name it yet. *Convert* calculates the velocity at 0.6 of the water depth :math:`h` from the surface velocity with the logarithmic velocity profile:
+
+.. math::
+
+   \frac{u(0.6\,h)}{u(h)} = 1 + \frac{\ln 0.6}{\ln(h / z_0)}
+
+The water depth comes from the steady run of the case, and the roughness length :math:`z_0` is the median of the verticals measured at two depths or more. With a depth of 0.5 m and a roughness length of 5 mm, the velocity at 0.6 of the depth is 0.89 times the surface velocity.
+
+.. important::
+
+   The ratio depends on the shape of the velocity profile, and the video does not show it. Measure at least 5 verticals at two depths or more in the filmed water on the same day. The window compares the converted velocities with these verticals and warns if the profiles are not logarithmic, if both differ by more than 15 %, or if the directions do not agree. A difference that is the same everywhere usually comes from a wrong flight height above the water.
+
+Without measured profiles, the roughness length is assumed from the bed roughness of the case. The result then has larger errors and a warning, because the ratio of the depth-averaged velocity to the surface velocity varies between approximately 0.7 and 0.9 in natural rivers (`Hauet et al. 2018 <https://doi.org/10.1051/e3sconf/20184006015>`_). Water shallower than 30 roughness lengths is left out, because the logarithmic profile does not apply there.
+
+.. figure:: ../img/gui-surface-velocity.png
+   :alt: The window Surface velocity with the result of a conversion
+   :width: 70%
+
+   The window *Surface velocity* with made-up velocities for the example case ``example-isar``. (1) The surface velocities from pXv. (2) The velocity profiles, only if the measurement files of the case do not name them yet. (3) The result, with what to check first. (4) The figure of the comparison, and the button that adds the points to the case.
+
+The window writes the folder ``axqua-case/calibration-validation/surface-velocity/`` with the points (``<name>-at-0.6h.gpkg``), a figure of the profiles and the comparison (``<name>-check.png``), and a report. Neighboring velocities of one video are not independent measurements, so averages over small areas become at most 40 points. *Add to the measurement files...* opens the case settings with the points entered. Give them a situation and a discharge if the video was not taken at the discharge of the case, then save. The points have no water depth, so they calibrate the velocity only. In the terminal, the same is:
+
+.. code-block:: text
+
+   axqua survey surface <case-file> --field station-01-velocity.gpkg --verticals flowtracker.gpkg
 
 .. _calibration-setup:
 
@@ -283,13 +490,19 @@ The routine ``user_sl.f`` then holds the outflow cross-section and solves the ra
    * - Tab
      - Content
    * - Roughness zones
-     - The zones of the roughness table with their ranges, and whether they are calibrated. The ranges and the column ``calibration`` are changed in the table itself (*Open the roughness table*).
+     - The zones of the roughness table with their ranges, and whether they are calibrated. A zone without a range in the table is calibrated if ``calibration.parameters`` of the case file gives it one, and the window says so. The ranges of the table (columns ``ks_min`` and ``ks_max``, in meters for :math:`k_s`) and the column ``calibration`` are changed in the table itself (*Open the roughness table*); the window reads a changed table when you come back to it.
    * - Outflow level
      - Not calibrated, the energy slope at the outlet, or an offset of the outflow level. An option that the case cannot use is grayed out with the reason, for example a rating curve that is not the one of the outflow cross-section. The energy slope is suggested from 1·10⁻⁵ up to the bed slope of the reach, which the window shows. *Show the outflow levels* gives, for the discharge of every calibration situation, the level of the rating curve and the range of levels that the entered range sets; a smaller energy slope holds the water higher.
    * - Further parameters
      - Parameters that fit the case, with a typical range: the keywords of the TELEMAC module of the calibration, the conductivity of a gain-lose reach, and the GAIA coefficients of a case with sediment transport that need no class number. Tick a parameter to calibrate it, and adjust its range. Every parameter costs runs: a rule of thumb asks for ten TELEMAC runs per parameter.
    * - Save
      - What *Save* writes into the block ``calibration`` of the case file: ``outflow_slope`` or ``outflow_offset``, and the ticked parameters as ``parameters``. Entries of ``parameters`` for roughness zones are kept.
+
+.. figure:: ../img/gui-calibration-parameters.png
+   :alt: The window Calibration parameters with the roughness zones of a case
+   :width: 70%
+
+   The window *Calibration parameters* of the example case ``example-isar``. (1) The four tabs. (2) The roughness zones: zones 4 and 5 are calibrated, with ranges from the case file, and the others keep their value. (3) The button that opens the roughness table.
 
 In a terminal, ``axqua calibration my-reach.axq-case --parameters`` lists the same, and ``--slope 1e-5 2e-3`` or ``--offset -0.5 1.5`` adds the outflow levels of a range.
 
@@ -374,7 +587,7 @@ The computing time is approximately the number of runs times the duration of one
      hotstart: true
      hotstart_duration: 2500    # simulated time of each run [s]; optional
 
-The steering file of these runs is ``calibration2d.cas``, which aXqua derives from the built ``steady2d.cas``. Each run writes its own result file, so the steady result is not overwritten. Without ``hotstart_duration``, each run lasts 1.2 times the residence time of the reach. The residence time is the volume of water in the steady result divided by the discharge, which is the time in which the reach exchanges its water once. On the Inn reach KB15, with the roughness of all calibrated zones at the lower or at the upper limit of their ranges, the flow had settled after this time (3,000 s), and each run took 17 to 29 minutes on 16 cores instead of 56 minutes from the dry start. The same holds when the discharge of a run differs from that of the steady result: started from the result at 54.3 m³/s, runs at 45.8 and 55.4 m³/s with the roughness at the limits of the ranges held their water volume within 0.05 % after approximately 2,400 s, while 1.2 residence times are 3,500 and 2,900 s. When the calibration varies the outflow level (``outflow_slope`` or ``outflow_offset``), the residence time is that of the reach filled to the highest outflow level of the range, as a level pool over the steady result, and the 600 s over which the level rises are added: a raised outflow level backs the water up through the reach, and the run has settled only once this larger volume has been exchanged. On KB15, the smallest energy slope of the range raises the outflow level by up to 2.2 m, and the reach then holds up to approximately 267,000 instead of 134,000 m³. Test runs with this outflow level, continued to 9,000 s, had settled within the durations derived this way: at 55.4 m³/s with the largest roughness (6,200 s), the velocity at the 68 calibration points was within 0.8 cm/s of its final value after 5,300 s and within 0.2 cm/s after 6,600 s, against up to 4.4 cm/s after the 3,500 s of an earlier trial; at 45.8 m³/s with the smallest roughness (6,600 s), the stored volume stayed within 0.1 % of its final value from 3,800 s on. With the volume of the steady result alone, 49 of the 150 runs of a trial calibration ended with inflow and outflow more than 0.1 % apart on average over their last 500 s, up to 5.4 %. The calibration report states for every run whether it ended within the tolerance of the case (``run_balance`` in ``calibration-report.json``), read from the listings of the calibration job. A run counts as settled when the volume stored in the reach changes by less than the tolerance of the inflow, judged by the trend of the stored volume over the last third of the run (at least 500 s). A shorter window does not suffice, because at a small roughness the simulated flow does not become fully steady. The bed friction then no longer damps large horizontal flow structures, such as recirculating flow in a pool, which are many times wider than the depth and therefore resolved by the depth-averaged equations instead of the turbulence model (Chu et al. 1991), and the stored volume swings: on KB15 at 45.8 m³/s with the smallest roughness, by ±134 m³ with a period of approximately 1,700 s, so that inflow and outflow of the settled run differed by up to 1.2 % on average over 500 s, while the trend over the last third stayed below 0.13 %. A run that only just exceeds the tolerance and has a large swing (``swing`` in ``run_balance``) can therefore still be settled. The option requires a steady simulation that was run on the current mesh and reached a steady state; aXqua refuses a result of an earlier build. In the plugin, the options are *Start each simulation from the steady result* and *Simulated time of each simulation* in the case settings, page *Calibration and validation*.
+The steering file of these runs is ``calibration2d.cas``, which aXqua derives from the built ``steady2d.cas``. Each run writes its own result file, so the steady result is not overwritten. Without ``hotstart_duration``, each run lasts 1.2 times the residence time of the reach. The residence time is the volume of water in the steady result divided by the discharge, which is the time in which the reach exchanges its water once. On a short reach, where this is less than 1,500 s, 500 s are added, because aXqua judges over the last 500 s or more whether the run has settled, and these should not include the time in which the reach still fills. On the Inn reach KB15, with the roughness of all calibrated zones at the lower or at the upper limit of their ranges, the flow had settled after this time (3,000 s), and each run took 17 to 29 minutes on 16 cores instead of 56 minutes from the dry start. The same holds when the discharge of a run differs from that of the steady result: started from the result at 54.3 m³/s, runs at 45.8 and 55.4 m³/s with the roughness at the limits of the ranges held their water volume within 0.05 % after approximately 2,400 s, while 1.2 residence times are 3,500 and 2,900 s. When the calibration varies the outflow level (``outflow_slope`` or ``outflow_offset``), the residence time is that of the reach filled to the highest outflow level of the range, as a level pool over the steady result, and the 600 s over which the level rises are added: a raised outflow level backs the water up through the reach, and the run has settled only once this larger volume has been exchanged. On KB15, the smallest energy slope of the range raises the outflow level by up to 2.2 m, and the reach then holds up to approximately 267,000 instead of 134,000 m³. Test runs with this outflow level, continued to 9,000 s, had settled within the durations derived this way: at 55.4 m³/s with the largest roughness (6,200 s), the velocity at the 68 calibration points was within 0.8 cm/s of its final value after 5,300 s and within 0.2 cm/s after 6,600 s, against up to 4.4 cm/s after the 3,500 s of an earlier trial; at 45.8 m³/s with the smallest roughness (6,600 s), the stored volume stayed within 0.1 % of its final value from 3,800 s on. With the volume of the steady result alone, 49 of the 150 runs of a trial calibration ended with inflow and outflow more than 0.1 % apart on average over their last 500 s, up to 5.4 %. The calibration report states for every run whether it ended within the tolerance of the case (``run_balance`` in ``calibration-report.json``), read from the listings of the calibration job. A run counts as settled when the volume stored in the reach changes by less than the tolerance of the inflow, judged by the trend of the stored volume over the last third of the run (at least 500 s). A shorter window does not suffice, because at a small roughness the simulated flow does not become fully steady. The bed friction then no longer damps large horizontal flow structures, such as recirculating flow in a pool, which are many times wider than the depth and therefore resolved by the depth-averaged equations instead of the turbulence model (Chu et al. 1991), and the stored volume swings: on KB15 at 45.8 m³/s with the smallest roughness, by ±134 m³ with a period of approximately 1,700 s, so that inflow and outflow of the settled run differed by up to 1.2 % on average over 500 s, while the trend over the last third stayed below 0.13 %. A run that only just exceeds the tolerance and has a large swing (``swing`` in ``run_balance``) can therefore still be settled. The option requires a steady simulation that was run on the current mesh and reached a steady state; aXqua refuses a result of an earlier build. In the plugin, the options are *Start each simulation from the steady result* and *Simulated time of each simulation* in the case settings, page *Calibration and validation*.
 
 HydroBayesCal performs its runs in the folder of the built case (``axqua-case/simulation/``) and writes each tested set of parameter values into the friction table and the steering file there. aXqua restores both files when the calibration ends, so that a later simulation uses the case as it was built. For the same reason, jobs of one case run one after the other: a job that is submitted during a calibration waits until the calibration has ended. The folder ``cases/example-isar/`` of the repository contains a complete example with a run time of about half an hour, including a step-by-step guide for the plugin.
 
@@ -386,7 +599,7 @@ HydroBayesCal performs its runs in the folder of the built case (``axqua-case/si
 
    axqua submit <case-file> --kind validation
 
-The validation runs the calibrated model with the boundary values of the validation situation. Its steering file is derived from that of the built case and differs only in the prescribed discharges and water levels, in the names of its own result files, and in the calibrated parameter values. The mesh and all other settings are those of the calibrated model, so that a difference between model and measurement cannot stem from a model that was built differently. The run starts the way the calibration runs started: from the dry or pre-wetted start of the built case or, with ``hotstart: true``, from the steady result for 1.2 residence times at the discharge of the validation situation. The calibrated values are the per-parameter posterior maxima of the last calibration: for each parameter, the tallest bar of the histogram of its posterior samples, as ``posteriors.png`` of the calibration report shows it. A roughness zone that the measurements do not determine can be fixed after the calibration: set ``calibration`` to ``False`` for it in the roughness table, and the validation uses its nominal ks (the ``ks`` column, else the middle of its range) instead of the calibrated value. The files of the built case and the result of the steady simulation are not changed.
+The validation runs the calibrated model with the boundary values of the validation situation. Its steering file is derived from that of the built case and differs only in the prescribed discharges and water levels, in the names of its own result files, and in the calibrated parameter values. The mesh and all other settings are those of the calibrated model, so that a difference between model and measurement cannot stem from a model that was built differently. The run starts the way the calibration runs started: from the dry or pre-wetted start of the built case or, with ``hotstart: true``, from the steady result for the same number of residence times as the calibration runs. If the discharge of the validation situation is higher than that of the steady result, the residence time at the discharge of the steady result counts, because the reach first has to fill. In an example, the reach contained 2,230 m³ of water at 2.4 m³/s and 4,220 m³ at 5.3 m³/s; the water depths and flow velocities at the measurement points stopped changing after approximately 1,000 s, and the run lasts 1,700 s. If a run has not settled, the result says so, and ``duration`` of the situation sets a longer time. The calibrated values are the per-parameter posterior maxima of the last calibration: for each parameter, the tallest bar of the histogram of its posterior samples, as ``posteriors.png`` of the calibration report shows it. A roughness zone that the measurements do not determine can be fixed after the calibration: set ``calibration`` to ``False`` for it in the roughness table, and the validation uses its nominal ks (the ``ks`` column, else the middle of its range) instead of the calibrated value. The files of the built case and the result of the steady simulation are not changed.
 
 aXqua then reads the model at the validation points and writes three files into ``axqua-case/calibration-validation/validation/``: a table with the measured and the modeled value at each point (``validation-<name>.csv``), a summary (``validation-<name>.json``), and a figure of the modeled against the measured values (``validation-<name>.png``). Measurement points outside the model are counted and excluded, and points less than 15 mesh nodes from an inflow or outflow line are left out with the same warning as in the calibration.
 
@@ -493,14 +706,28 @@ Barker, J. R., Pasternack, G. B., Bratovich, P. M., Massa, D. A., Wyrick, J. R.,
 
 Chu, V. H., Wu, J.-H., and Khayat, R. E. (1991). "Stability of transverse shear flows in shallow open channels." *Journal of Hydraulic Engineering*, 117(10), 1370-1388. `doi:10.1061/(ASCE)0733-9429(1991)117:10(1370) <https://doi.org/10.1061/(ASCE)0733-9429(1991)117:10(1370)>`_
 
+Famiglietti, J. S., Ryu, D., Berg, A. A., Rodell, M., and Jackson, T. J. (2008). "Field observations of soil moisture variability across scales." *Water Resources Research*, 44(1), W01423. `doi:10.1029/2006WR005804 <https://doi.org/10.1029/2006WR005804>`_
+
+Jacobs, J. M., Mohanty, B. P., Hsu, E.-C., and Miller, D. (2004). "SMEX02: Field scale variability, time stability and similarity of soil moisture." *Remote Sensing of Environment*, 92(4), 436-446. `doi:10.1016/j.rse.2004.02.017 <https://doi.org/10.1016/j.rse.2004.02.017>`_
+
 Kass, R. E., and Raftery, A. E. (1995). "Bayes factors." *Journal of the American Statistical Association*, 90(430), 773-795. `doi:10.1080/01621459.1995.10476572 <https://doi.org/10.1080/01621459.1995.10476572>`_
+
+Lassabatère, L., Angulo-Jaramillo, R., Soria Ugalde, J. M., Cuenca, R., Braud, I., and Haverkamp, R. (2006). "Beerkan estimation of soil transfer parameters through infiltration experiments: BEST." *Soil Science Society of America Journal*, 70(2), 521-532. `doi:10.2136/sssaj2005.0026 <https://doi.org/10.2136/sssaj2005.0026>`_
 
 Loeppky, J. L., Sacks, J., and Welch, W. J. (2009). "Choosing the sample size of a computer experiment: A practical guide." *Technometrics*, 51(4), 366-376. `doi:10.1198/TECH.2009.08040 <https://doi.org/10.1198/TECH.2009.08040>`_
 
 Mouris, K., Acuña Espinoza, E., Schwindt, S., Mohammadi, F., Haun, S., Wieprecht, S., and Oladyshkin, S. (2023). "Stability criteria for Bayesian calibration of reservoir sedimentation models." *Modeling Earth Systems and Environment*, 9, 3643-3661. `doi:10.1007/s40808-023-01712-7 <https://doi.org/10.1007/s40808-023-01712-7>`_
+
+Mueller, D. S., Wagner, C. R., Rehmel, M. S., Oberg, K. A., and Rainville, F. (2013). *Measuring discharge with acoustic Doppler current profilers from a moving boat* (ver. 2.0). U.S. Geological Survey Techniques and Methods, book 3, chap. A22. `doi:10.3133/tm3A22 <https://doi.org/10.3133/tm3A22>`_
 
 Oladyshkin, S., Mohammadi, F., Kroeker, I., and Nowak, W. (2020). "Bayesian3 active learning for the Gaussian process emulator using information theory." *Entropy*, 22(8), 890. `doi:10.3390/e22080890 <https://doi.org/10.3390/e22080890>`_
 
 Rasmussen, C. E., and Williams, C. K. I. (2006). *Gaussian processes for machine learning*. MIT Press.
 
 Schwindt, S., Callau Medrano, S., Mouris, K., Beckers, F., Haun, S., Nowak, W., Wieprecht, S., and Oladyshkin, S. (2023). "Bayesian calibration points to misconceptions in three-dimensional hydrodynamic reservoir modeling." *Water Resources Research*, 59(3), e2022WR033660. `doi:10.1029/2022WR033660 <https://doi.org/10.1029/2022WR033660>`_
+
+Usowicz, B., and Lipiec, J. (2021). "Spatial variability of saturated hydraulic conductivity and its links with other soil properties at the regional scale." *Scientific Reports*, 11, 8293. `doi:10.1038/s41598-021-86862-3 <https://doi.org/10.1038/s41598-021-86862-3>`_
+
+Vachaud, G., Passerat de Silans, A., Balabanis, P., and Vauclin, M. (1985). "Temporal stability of spatially measured soil water probability density function." *Soil Science Society of America Journal*, 49(4), 822-828. `doi:10.2136/sssaj1985.03615995004900040006x <https://doi.org/10.2136/sssaj1985.03615995004900040006x>`_
+
+Walvoort, D. J. J., Brus, D. J., and de Gruijter, J. J. (2010). "An R package for spatial coverage sampling and random sampling from compact geographical strata by k-means." *Computers & Geosciences*, 36(10), 1261-1267. `doi:10.1016/j.cageo.2010.04.005 <https://doi.org/10.1016/j.cageo.2010.04.005>`_

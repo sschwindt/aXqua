@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/workflows/river.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=0a6a0f1a"></script>
+      <script src="../_static/documentation_options.js?v=4c47cf29"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -33,7 +33,7 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Recherche" href="../search.html" />
-    <link rel="next" title="Utilisation" href="../usage/index.html" />
+    <link rel="next" title="II. Simulations fluviales avec des ouvrages hydrauliques" href="structures.html" />
     <link rel="prev" title="Modèles de flux de travail" href="index.html" /> 
 <!-- axqua-i18n --><link rel="alternate" hreflang="en" href="https://axqua.eu/workflows/river.html"><link rel="alternate" hreflang="de" href="https://axqua.eu/de/workflows/river.html"><link rel="alternate" hreflang="fr" href="https://axqua.eu/fr/workflows/river.html"><link rel="alternate" hreflang="x-default" href="https://axqua.eu/workflows/river.html"><link rel="stylesheet" href="../../_i18n/lang.css"><script src="../../_i18n/lang.js" data-lang="fr" data-root="../../" data-page="workflows/river.html"></script></head>
 
@@ -104,17 +104,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Gardez tâches en cours après la fermeture de la connexion</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-simulation-software">Installez le logiciel de simulation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#check-the-installation">Vérifier l’installation</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1 current"><a class="reference internal" href="index.html">Modèles de flux de travail</a><ul class="current">
-<li class="toctree-l2 current"><a class="current reference internal" href="#">I. Simulations fluviales</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#steady-hydraulics">Hydraulique stationnaire</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#water-temperature">Température de l’eau</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
 </ul>
 </li>
 </ul>
@@ -209,8 +198,46 @@
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">Sortie d’évacuation au stade BAW</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">Le couvercle rigide</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Solveurs des sédiments d’Olsen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#water-temperature-in-three-dimensions">Température de l’eau en trois dimensions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">Sorties OpenFOAM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam sur les GPU</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Modèles de flux de travail</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">I. Simulations fluviales</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#steady-hydraulics">Hydraulique stationnaire</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#water-temperature">Température de l’eau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="structures.html">II. Simulations fluviales avec des ouvrages hydrauliques</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#the-flow-of-the-reach-with-telemac">Le flux du tronçon avec TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#the-flow-at-the-structure-with-openfoam">Le débit à la structure avec OpenFOAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#water-temperature">Température de l’eau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#fine-sediment">Sédiments fins</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="reservoir.html">III. Simulations de réservoir et de lac</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#steady-flow-through-the-lake">Courroie à travers le lac</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#floods-through-the-reservoir">Inondations dans le réservoir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#layers-of-different-temperature">Couches de température différente</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#turbid-inflows-and-fine-sediment">Entrées turques et sédiments fins</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Le débit à une prise ou un déversoir avec OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="catchment.html">IV. Simulations agro-hydrologiques et de captage</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la tempête mesurée</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#a-river-through-the-catchment">Une rivière à travers le bassin versant</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#several-storms-wind-and-evaporation">Plusieurs tempêtes, vent et évaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#design-storms-and-other-land-use">Concevoir des tempêtes et autres utilisations des terres</a></li>
 </ul>
 </li>
 </ul>
@@ -282,6 +309,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Exécutions et évaluation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Calage</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Surface libre monophasée</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Sédiments fins sur un lit fixe</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Adaptateur moteur</a></li>
 </ul>
@@ -410,7 +438,7 @@
 <p>Ce flux de travail conduit à un modèle étalonné et validé d’une rivière tronçon avec TELEMAC. Il commence avec les données géométriques, utilise un premier modèle brut pour planifier l’enquête sur le terrain, puis construit le modèle dont le projet a besoin. Les inondations, la température de l’eau et le transport des sédiments peuvent être ajoutés par la suite.</p>
 <div class="info admonition">
 <p class="admonition-title">Quand utiliser ce workflow</p>
-<p>Le flux de travail s’adapte à River tronçons sans structures en béton considérables et sans flux pressurisé, c’est-à-dire où l’eau a un surface libre partout. TELEMAC résout le flux moyen au-dessus du hauteur d’eau (2D) ou à couches qui suit le surface libre (3D), et les deux conviennent longtemps tronçons. Un petit déversoir ou une jetée de pont n’est pas un obstacle : il est dessiné à l’adresse couche <code class="docutils literal notranslate"><span class="pre">structures</span></code> <a class="reference internal" href="../usage/case-setup.html#case-geodata"><span class="std std-ref">Géodonnées</span></a>. Un weir avec des portes, un passe à poissons ou un ponceau qui coule complètement a besoin d’un modèle qui résout la structure, qui est la tâche de <a class="reference internal" href="../usage/hydraulic-simulations.html#help-hydraulics-openfoam"><span class="std std-ref">OpenFOAM</span></a>.</p>
+<p>Le flux de travail s’adapte à River tronçons sans structures en béton considérables et sans flux pressurisé, c’est-à-dire où l’eau a un surface libre partout. TELEMAC résout le flux moyen au-dessus du hauteur d’eau (2D) ou à couches qui suit le surface libre (3D), et les deux conviennent longtemps tronçons. Un petit Weir, un pont ou un ponceau n’est pas un obstacle, tant que le projet demande le niveaux d’eau et les vitesses du tronçon: dessinez-le dans le couche <code class="docutils literal notranslate"><span class="pre">structures</span></code> (<a class="reference internal" href="../usage/case-setup.html#case-bridges"><span class="std std-ref">ponts et ponceaux</span></a>), et TELEMAC comptabilise les quais, pour un pont que l’eau touche et pour l’eau qui coule au-dessus. Un Weir avec des portes, un passe à poissons, ou un pont ou un ponceau dont le flux propre est la question du projet a besoin d’un modèle qui résout la structure, qui est la tâche du workflow II (<a class="reference internal" href="structures.html"><span class="doc">II. Simulations fluviales avec des ouvrages hydrauliques</span></a>).</p>
 </div>
 <p><strong>L’idée.</strong> Un modèle doit être étalonné et un relevé doit être planifié, car le modèle montre où l’eau peut être décalée et où une mesure éclaire le calage. Le flux de travail résout cela en deux cycles. Le premier tour construit un modèle rugueux avec une valeur de rugosité estimée, seulement pour planifier l’enquête. La deuxième ronde répète la simulation pour le débit de l’enquête et étalonne le modèle avec les mesures. Là où les mesures existent déjà, cochez <em>Measurements are available already</em> dans la fenêtre <em>Workflow</em>, et le premier tour se rétrécit vers les données géométriques.</p>
 <table class="docutils align-default">
@@ -459,11 +487,24 @@
 <li><p>les <strong>frontières liquides</strong>, une ligne où l’eau entre et une où elle quitte le modèle. Placez les deux dans des sections droites avec un débit uniforme, bien en amont et en aval de la partie de la portée qui importe.</p></li>
 </ul>
 <p>Si une inondation est parmi les objectifs, dessinez le contour autour de lit majeur dès le début. Trois autres couches améliorer le modèle : <strong>zones de maillage</strong> pour les longueurs de bord des triangles, un <strong>chenal axe du chenal</strong> le long de laquelle les triangles sont tendus, et <strong>zones de rugosité</strong>, qui deviennent le paramètres de calage. Dessinez un zone de rugosité pour chaque type de surface qui semble différent dans le champ ou dans une image aérienne, comme le lit de gravier, l’enrochement ou les berges végétalisées. Tous couches ont besoin du système de coordonnées de référence du projet, avec les compteurs comme unité. Voir <a class="reference internal" href="../usage/case-setup.html#case-geodata"><span class="std std-ref">Géodonnées</span></a>, <a class="reference internal" href="../usage/case-setup.html#case-boundaries"><span class="std std-ref">Frontières liquides</span></a> et <a class="reference internal" href="../usage/case-setup.html#case-mesh"><span class="std std-ref">Maillage configuration</span></a>.</p>
+<figure class="align-default" id="id1">
+<img alt="Carte d'une rivière tronçon avec les contours du modèle, les lignes d'entrée et de sortie, le chenal axe du chenal et les zones de maillage sur le terrain" src="../_images/gui-map-geodata.png" />
+<figcaption>
+<p><span class="caption-text">Le couches de l’exemple cas <code class="docutils literal notranslate"><span class="pre">example-isar</span></code>, un tronçon avec deux chenaux, au-dessus du relief de son modèle de terrain. (1) Le schéma du modèle. (2) Une des deux lignes d’entrée. (3) La ligne de sortie. (4) Le chenal axe du chenal. (5) A zone de maillage du lit majeur (vert), avec des bords plus longs que les zones du chenal (bleu).</span><a class="headerlink" href="#id1" title="Lien vers cette image"></a></p>
+</figcaption>
+</figure>
 </section>
 <section id="estimate-the-bed-roughness">
 <span id="workflow-river-roughness"></span><h3>Estimer le lit rugosité<a class="headerlink" href="#estimate-the-bed-roughness" title="Lien vers cette rubrique"></a></h3>
 <p>Entrez un représentant <strong>taille des grains en millimètres</strong> dans la fenêtre <em>Bed roughness</em>. Il calcule une rugosité <span class="math notranslate nohighlight">\(k_s\)</span> à partir de celle-ci et entre la même valeur pour toutes les zones de rugosité, peu importe combien sont dessinés (<a class="reference internal" href="../usage/case-setup.html#help-roughness-estimate"><span class="std std-ref">Rugosité estimée</span></a>). Une photographie du lit avec une échelle ou un nombre de 100 cailloux sur une barre de gravier est suffisante. Sélectionnez l’état du lit si le modèle ne résout pas ses formes : ondulations et dunes dans le sable, ou pas dans un ruisseau raide.</p>
 <p>Le plan d’arpentage n’est pas sensible à cette estimation : une erreur de la rugosité déplace les hauteurs d’eau de l’ensemble de tronçon d’une quantité similaire, tandis que le schéma d’eau peu profonde et profonde, lente et rapide reste.</p>
+<figure class="align-default" id="id2">
+<a class="reference internal image-reference" href="../_images/gui-roughness.png"><img alt="La fenêtre Lit rugosité avec une taille des grains de 64 mm et la rugosité estimée" src="../_images/gui-roughness.png" style="width: 60%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">La fenêtre <em>Bed roughness</em>. (1) La taille des grains, la seule entrée requise. (2) Ce que représente la taille, et l’état du lit. (3) La rugosité estimée et son aire de répartition pour le calage. (4) Le bouton qui entre dans les deux pour toutes les zones de rugosité du cas.</span><a class="headerlink" href="#id2" title="Lien vers cette image"></a></p>
+</figcaption>
+</figure>
 </section>
 <section id="set-the-baseflow-discharge">
 <span id="workflow-river-baseflow"></span><h3>Définir le débit de base débit<a class="headerlink" href="#set-the-baseflow-discharge" title="Lien vers cette rubrique"></a></h3>
@@ -479,7 +520,7 @@
 </section>
 <section id="plan-the-survey">
 <span id="workflow-river-survey-plan"></span><h3>Planifier l’enquête<a class="headerlink" href="#plan-the-survey" title="Lien vers cette rubrique"></a></h3>
-<p>Le <a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">Planificateur d’enquête</span></a> lit le résultat de la course de base. Il place les mesures dans chaque zone de rugosité, fait passer les arpenteurs par l’eau qui peut être balayée, et ajoute le temps. Choisissez les types de relevés que la rivière et l’équipement permettent :</p>
+<p>Le <a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">Planificateur d’enquête</span></a> lit le résultat de la course de base. Il place les mesures dans chaque zone de rugosité, fait passer les arpenteurs par l’eau qui peut être balayée, et ajoute le temps. Choisissez les types d’arpentage que la rivière et l’équipement permettent, et ceux que les objectifs du modèle exigent :</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 26.0%" />
@@ -506,13 +547,23 @@
 <td><p>Hauteurs d’eau, et vitesses sous la surface</p></td>
 </tr>
 <tr class="row-odd"><td><p>Température de l’eau</p></td>
-<td><p>La température de l’eau cible</p></td>
+<td><p>Requis pour la température de l’eau de destination : bûcherons à l’intérieur du tronçon, à chaque entrée et à la sortie</p></td>
+<td><p>Données hydrauliques</p></td>
+</tr>
+<tr class="row-even"><td><p>Lit de la rivière sédiments</p></td>
+<td><p>Requis pour le transport de sédiments : tailles des grains de toute le lit de la rivière, et élévations ou sédiments fins mesurés à nouveau après une inondation</p></td>
 <td><p>Données hydrauliques</p></td>
 </tr>
 </tbody>
 </table>
-<p>Un drone et un kayak mesurent la vitesse de la surface libre. Le calage compare les vitesses à l’intérieur de la colonne d’eau, donc une conversion est nécessaire qui suppose un profil de vitesse, par exemple un profil logarithmique. Planifiez des verticales au sol avec plusieurs profondeurs dans le même tronçon, pour vérifier que le profil supposé tient.</p>
-<p>Si le transport des sédiments est l’un des objectifs, planifiez des échantillons de taille des grains pour chaque partie du lit les mêmes jours.</p>
+<p>Si la rivière est trop profonde ou trop rapide pour être traversée à pied, un point d’accès tronçons une seule rive. Le planificateur dit combien d’eau il laisse. Réglez un deuxième point d’accès sur l’autre banque, ou dessinez un pont (<a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">planificateur d’enquête</span></a>).</p>
+<p>Un drone et un kayak mesurent la vitesse de la surface libre, tandis que le calage compare les vitesses à 0,6 de la hauteur d’eau au-dessus du lit de la rivière. aXqua les convertit avec un profil de vitesse logarithmique (<a class="reference internal" href="../usage/calibration-validation.html#help-surface-velocity"><span class="std std-ref">vitesse de surface</span></a>). Que ce profil soit conservé dans le tronçon ne peut être vu que dans des mesures à plusieurs profondeurs, alors planifiez un levé au sol avec le drone ou les kayaks : le planificateur place alors au moins cinq verticales avec deux profondeurs ou plus dans l’eau filmée.</p>
+<figure class="align-default" id="id3">
+<img alt="Carte d'arpentage avec douze endroits numérotés à mesurer et le parcours le long de la rivière" src="../_images/example-survey-map-wading.png" />
+<figcaption>
+<p><span class="caption-text">La carte que le planificateur dessine pour une étude au sol de l’exemple cas <code class="docutils literal notranslate"><span class="pre">example-isar</span></code>. Le symbole de chaque endroit indique à combien de profondeurs mesurer, et la ligne est le chemin des arpenteurs du point d’accès et du dos.</span><a class="headerlink" href="#id3" title="Lien vers cette image"></a></p>
+</figcaption>
+</figure>
 </section>
 <section id="run-the-survey">
 <span id="workflow-river-survey"></span><h3>Effectuer l’enquête<a class="headerlink" href="#run-the-survey" title="Lien vers cette rubrique"></a></h3>
@@ -521,7 +572,13 @@
 </section>
 <section id="enter-the-measurements">
 <span id="workflow-river-measurements"></span><h3>Saisissez les mesures<a class="headerlink" href="#enter-the-measurements" title="Lien vers cette rubrique"></a></h3>
-<p>Sélectionnez les fichiers avec les valeurs mesurées et la couche avec leurs positions sur la page <em>Calibration and validation</em> des paramètres cas, dans la table <em>Measurement files</em> (<a class="reference internal" href="../usage/calibration-validation.html#calibration-ground-truth"><span class="std std-ref">Vérité terrain configuration des données</span></a>). Définissez <em>Use for</em> à <em>Calibration</em> pour le sondage du débit à étalonner, et <em>Validation</em> pour un sondage à un autre débit. aXqua lit les fichiers de SonTek FlowTracker2 directement ; d’autres mesures sont entrées en tant que couche de points ou avec le cahier de travail de <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">targets</span></code>.</p>
+<p>Sélectionnez les fichiers avec les valeurs mesurées et la couche avec leurs positions sur la page <em>Calibration and validation</em> des paramètres cas, dans le tableau <em>Measurement files</em> (<a class="reference internal" href="../usage/calibration-validation.html#calibration-ground-truth"><span class="std std-ref">Vérité terrain configuration des données</span></a>). Définissez <em>Use for</em> à <em>Calibration</em> pour le sondage du débit à étalonner, et <em>Validation</em> pour un sondage à un autre débit. aXqua lit les fichiers de SonTek FlowTracker2 directement ; d’autres mesures sont entrées en tant que couche de points ou avec le cahier de travail de <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">targets</span></code>. Les vitesses d’un drone ou d’un kayak sont mesurées à la surface libre : convertissez-les d’abord avec la fenêtre <em>Surface velocity</em> (<a class="reference internal" href="../usage/calibration-validation.html#help-surface-velocity"><span class="std std-ref">vitesse de surface</span></a>), et entrez la couche de points qu’il écrit.</p>
+<figure class="align-default" id="id4">
+<img alt="La page calage et validation des paramètres cas avec deux fichiers de mesure" src="../_images/gui-case-editor-measurements.png" />
+<figcaption>
+<p><span class="caption-text">La page <em>Calibration and validation</em> de l’exemple cas. (1) Le tableau <em>Measurement files</em>: le premier sondage est utilisé pour le calage, le second, à un autre débit, pour la validation. (2) <em>Add file…</em> ajoute un sondage. (3) <em>Save</em> écrit le fichier de cas.</span><a class="headerlink" href="#id4" title="Lien vers cette image"></a></p>
+</figcaption>
+</figure>
 </section>
 </section>
 <section id="steady-hydraulics">
@@ -544,15 +601,21 @@
 </section>
 <section id="study-the-mesh-convergence">
 <span id="workflow-river-mesh-convergence"></span><h3>Etude de convergence en maillage<a class="headerlink" href="#study-the-mesh-convergence" title="Lien vers cette rubrique"></a></h3>
-<p>L’étude répète la simulation en régime permanent sur quatre maillages et indique combien les résultats dépendent de la longueur du bord (<a class="reference internal" href="../usage/mesh-convergence.html"><span class="doc">Convergence en maillage</span></a>). Il vient devant le calage pour une raison : un maillage grossier a une résistance numérique propre, que le calage compenserait avec une rugosité plus petite. Si l’étude recommande un autre maillage, entrez ses longueurs de bord, construisez à nouveau le modèle et répétez la simulation en régime permanent.</p>
+<p>L’étude répète la simulation en régime permanent sur quatre maillages et indique combien les résultats dépendent de la longueur du bord (<a class="reference internal" href="../usage/mesh-convergence.html"><span class="doc">Convergence en maillage</span></a>). Il vient devant le calage pour une raison : un maillage grossier a une résistance numérique propre, que le calage compenserait avec une rugosité plus petite. Si le rapport dit que les courses étaient trop courtes, l’étape reste ouverte : définissez un plus long <code class="docutils literal notranslate"><span class="pre">hydrodynamics.duration</span></code> et soumettez l’étude à nouveau. Si l’étude recommande un autre maillage, entrez ses longueurs de bord, construisez à nouveau le modèle et répétez la simulation en régime permanent.</p>
 </section>
 <section id="calibrate-the-model">
 <span id="workflow-river-calibration"></span><h3>Étalonner le modèle<a class="headerlink" href="#calibrate-the-model" title="Lien vers cette rubrique"></a></h3>
-<p>Définissez la portée de chaque zone de rugosité, puis envoyez la boîte du calage (<a class="reference internal" href="../usage/calibration-validation.html#calibration-setup"><span class="std std-ref">Calage bayésien &amp; configuration de validation</span></a>). Le calage exécute le modèle plusieurs fois et se termine avec une valeur probable et une plage pour chaque paramètre. Un paramètre dont l’étendue n’est pas devenue plus étroite n’a pas été informé par les mesures : le signaler en tant que tel, ou mesurer dans sa zone.</p>
+<p>Donnez à chaque zone de rugosité avec des mesures un plus petit et un plus grand <span class="math notranslate nohighlight">\(k_s\)</span> dans le table de rugosité, dans les colonnes <code class="docutils literal notranslate"><span class="pre">ks_min</span></code> et <code class="docutils literal notranslate"><span class="pre">ks_max</span></code>. La fenêtre <em>Calibration parameters</em> indique quelles zones le calage varie et ajoute d’autres paramètres. Puis soumettez la case calage (<a class="reference internal" href="../usage/calibration-validation.html#calibration-setup"><span class="std std-ref">Calage bayésien &amp; configuration de validation</span></a>). Le calage exécute le modèle plusieurs fois et se termine avec une valeur probable et une plage pour chaque paramètre. Un paramètre dont l’étendue n’est pas devenue plus étroite n’a pas été informé par les mesures : le signaler en tant que tel, ou mesurer dans sa zone.</p>
 </section>
 <section id="validate-the-model">
 <span id="workflow-river-validation"></span><h3>Valider le modèle<a class="headerlink" href="#validate-the-model" title="Lien vers cette rubrique"></a></h3>
 <p>La validation calcule une autre situation d’écoulement avec les valeurs étalonnées et la compare avec les mesures de cette situation (<a class="reference internal" href="../usage/calibration-validation.html#validation-setup"><span class="std std-ref">validation</span></a>). Il répond si le rugosité décrit la rivière ou seulement le jour de l’enquête. Les mesures retenues par le sondage calage ne peuvent pas répondre à cette question, car elles proviennent du même champ de flux.</p>
+<figure class="align-default" id="id5">
+<img alt="Modélisé par rapport à la vitesse mesurée et hauteur d'eau de l'enquête de validation" src="../_images/example-validation.png" />
+<figcaption>
+<p><span class="caption-text">La validation de l’exemple cas <code class="docutils literal notranslate"><span class="pre">example-isar</span></code>. Chaque point est une verticale mesurée, et un point sur la ligne est reproduit exactement. Les hauteurs d’eau sont 4 % trop grands en moyenne, tandis que les vitesses sont 27 % trop faibles. Le calage avait déplacé les deux valeurs de rugosité près des limites de leurs fourchettes, donc cette déviation ne vient pas de la rugosité. Seules les mesures que le calage n’a pas vues peuvent le montrer.</span><a class="headerlink" href="#id5" title="Lien vers cette image"></a></p>
+</figcaption>
+</figure>
 </section>
 </section>
 <section id="unsteady-hydraulics-and-floods">
@@ -573,7 +636,7 @@
 </section>
 <section id="water-temperature">
 <span id="workflow-river-temperature"></span><h2>Température de l’eau<a class="headerlink" href="#water-temperature" title="Lien vers cette rubrique"></a></h2>
-<p>La simulation de la température de l’eau est décrite dans <a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-temperature"><span class="std std-ref">Dynamique de température</span></a>. Notez qu’il a besoin de ses propres données d’enquête : la température de l’afflux comme une série chronologique, la météo d’une station près du tronçon, et les enregistreurs de température à l’intérieur du tronçon.</p>
+<p>La simulation de la température de l’eau est décrite à <a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-temperature"><span class="std std-ref">Dynamique de température</span></a>. Notez qu’il a besoin de ses propres données d’enquête : la température de l’afflux comme une série chronologique, la météo d’une station près du tronçon, et les enregistreurs de température à l’intérieur du tronçon. Le genre d’enquête <em>Water temperature</em> du <a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">planificateur d’enquête</span></a> planifie les bûcherons, et avertit si le tronçon est trop court ou trop profond pour que le soleil réchauffe l’eau de façon notable.</p>
 <section id="enter-weather-and-temperatures">
 <span id="workflow-river-temperature-data"></span><h3>Entrez la météo et les températures<a class="headerlink" href="#enter-weather-and-temperatures" title="Lien vers cette rubrique"></a></h3>
 <p>Cochez <em>Simulate the water temperature in the unsteady run</em> sur la page <em>Hydraulic simulation</em>, et sélectionnez les séries météorologiques, le modèle de surface pour l’ombre, et les bûcherons avec leurs positions. La table d’entrée nécessite une colonne de température pour chaque ligne d’entrée. Entrez le décalage de chaque horloge de UTC : un décalage incorrect déplace le soleil contre l’eau.</p>
@@ -592,7 +655,7 @@
 <p>Le module GAIA de TELEMAC calcule le transport des sédiments et le changement de cote du fond (<a class="reference internal" href="../usage/morphodynamic-simulations.html#help-morphodynamics-telemac"><span class="std std-ref">TELEMAC-GAIA Configuration</span></a>). Le transport dépend fortement du contrainte de cisaillement au fond, qui dépend à son tour du rugosité. Une simulation morphodynamique nécessite donc une hydraulique étalonnée.</p>
 <section id="enter-the-sediment-data">
 <span id="workflow-river-sediment-data"></span><h3>Saisissez les données sur les sédiments<a class="headerlink" href="#enter-the-sediment-data" title="Lien vers cette rubrique"></a></h3>
-<p>Passez au transport des sédiments sur la page <em>Morphodynamic simulation</em>, et entrez les tailles des grains et la formule de transport (<a class="reference internal" href="../usage/case-setup.html#case-morphodynamics"><span class="std std-ref">Simulation morphodynamique</span></a>). Les tailles des grains devraient couvrir tout le lit. Pour calibrer le transport des sédiments, des observations de deux points dans le temps sont nécessaires, comme deux relevés bathymétriques avant et après une inondation. Un changement de lit n’est mesuré que lorsqu’il dépasse l’erreur combinée des deux enquêtes.</p>
+<p>Tournez sur le transport des sédiments sur la page <em>Morphodynamic simulation</em>, et entrez les tailles des grains et la formule de transport (<a class="reference internal" href="../usage/case-setup.html#case-morphodynamics"><span class="std std-ref">Simulation morphodynamique</span></a>). Les tailles des grains devraient couvrir tout le lit. Pour calibrer le transport des sédiments, des observations de deux points dans le temps, comme des élévations à des points fixes avant et après une inondation, sont nécessaires. Un changement de lit n’est mesuré que lorsqu’il dépasse l’erreur combinée des deux enquêtes, et seulement si les points sur un terrain stable ne montrent aucun changement. Le genre de sondage <em>Riverbed sediment</em> du <a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">planificateur d’enquête</span></a> planifie les deux.</p>
 </section>
 <section id="run-with-sediment-transport">
 <span id="workflow-river-sediment-run"></span><h3>Courir avec le transport des sédiments<a class="headerlink" href="#run-with-sediment-transport" title="Lien vers cette rubrique"></a></h3>
@@ -606,7 +669,7 @@
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Pied de page">
         <a href="index.html" class="btn btn-neutral float-left" title="Modèles de flux de travail" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Précédent</a>
-        <a href="../usage/index.html" class="btn btn-neutral float-right" title="Utilisation" accesskey="n" rel="next">Suivant <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="structures.html" class="btn btn-neutral float-right" title="II. Simulations fluviales avec des ouvrages hydrauliques" accesskey="n" rel="next">Suivant <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

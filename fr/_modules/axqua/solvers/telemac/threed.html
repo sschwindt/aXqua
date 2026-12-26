@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/fr/_modules/axqua/solvers/telemac/threed.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=0a6a0f1a"></script>
+      <script src="../../../../_static/documentation_options.js?v=4c47cf29"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Cliquez pour afficher';</script>
@@ -100,17 +100,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Gardez tâches en cours après la fermeture de la connexion</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../installation/remote-ssh.html#install-the-simulation-software">Installez le logiciel de simulation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../installation/remote-ssh.html#check-the-installation">Vérifier l’installation</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../../../../workflows/index.html">Modèles de flux de travail</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/river.html">I. Simulations fluviales</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#steady-hydraulics">Hydraulique stationnaire</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#water-temperature">Température de l’eau</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
 </ul>
 </li>
 </ul>
@@ -205,8 +194,46 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#baw-stage-discharge-outflow">Sortie d’évacuation au stade BAW</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#the-rigid-lid">Le couvercle rigide</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#olsen-s-sediment-solvers">Solveurs des sédiments d’Olsen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#water-temperature-in-three-dimensions">Température de l’eau en trois dimensions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#openfoam-releases">Sorties OpenFOAM</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#interfoam-on-gpus">interFoam sur les GPU</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../workflows/index.html">Modèles de flux de travail</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/river.html">I. Simulations fluviales</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#steady-hydraulics">Hydraulique stationnaire</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#water-temperature">Température de l’eau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#sediment-transport-and-morphodynamics">Transport des sédiments et morphodynamique</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/structures.html">II. Simulations fluviales avec des ouvrages hydrauliques</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#the-flow-of-the-reach-with-telemac">Le flux du tronçon avec TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#the-flow-at-the-structure-with-openfoam">Le débit à la structure avec OpenFOAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#unsteady-hydraulics-and-floods">Hydraulique instable et inondations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#water-temperature">Température de l’eau</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#fine-sediment">Sédiments fins</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/reservoir.html">III. Simulations de réservoir et de lac</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#steady-flow-through-the-lake">Courroie à travers le lac</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#floods-through-the-reservoir">Inondations dans le réservoir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#layers-of-different-temperature">Couches de température différente</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#turbid-inflows-and-fine-sediment">Entrées turques et sédiments fins</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Le débit à une prise ou un déversoir avec OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/catchment.html">IV. Simulations agro-hydrologiques et de captage</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#from-the-map-to-the-survey">De la carte à l’enquête</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Fuite et sédiments de la tempête mesurée</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#a-river-through-the-catchment">Une rivière à travers le bassin versant</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#several-storms-wind-and-evaporation">Plusieurs tempêtes, vent et évaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#design-storms-and-other-land-use">Concevoir des tempêtes et autres utilisations des terres</a></li>
 </ul>
 </li>
 </ul>
@@ -278,6 +305,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Exécutions et évaluation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Calage</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.potential">Surface libre monophasée</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Température de l’eau</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Sédiments fins sur un lit fixe</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.backend">Adaptateur moteur</a></li>
 </ul>
@@ -416,9 +444,11 @@
 <span class="sd">  study uses, which over-wets the inflow so the prescribed-Q boundary stays subcritical.</span>
 <span class="sd">  ``INITIAL GUESS FOR DEPTH`` reuses the previous depth and a ``MINIMAL VALUE FOR</span>
 <span class="sd">  DEPTH`` floor guards the sigma transform against dry (zero-depth) columns.</span>
-<span class="sd">* **Vertical discretization** - TELEMAC has **no Delft3D-style constant-dz Z-layer**</span>
-<span class="sd">  option; the vertical mesh is **sigma planes** (``NUMBER OF HORIZONTAL LEVELS`` +</span>
-<span class="sd">  ``MESH TRANSFORMATION : 1``), so each water column is split into equal sigma</span>
+<span class="sd">* **Vertical discretization** - aXqua writes **sigma planes** (``NUMBER OF HORIZONTAL LEVELS`` +</span>
+<span class="sd">  ``MESH TRANSFORMATION : 1``). TELEMAC-3D also has zstar planes (2) and horizontal</span>
+<span class="sd">  planes at fixed elevations (3, pushed aside where they would cross the bed or the</span>
+<span class="sd">  surface); those are for layered water in lakes and are not used here. With sigma</span>
+<span class="sd">  planes, each water column is split into equal</span>
 <span class="sd">  slices and the physical ``dz`` is proportional to the local depth. We therefore</span>
 <span class="sd">  *infer the level count* from the 2D results so a representative ``dz`` lands near</span>
 <span class="sd">  the horizontal cell size: ``dz ~ dx/2`` (:data:`TARGET_ASPECT`) while never</span>
@@ -459,6 +489,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">selafin</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">Config</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac</span><span class="w"> </span><span class="kn">import</span> <span class="n">bridges</span><span class="p">,</span> <span class="n">culverts</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac.turbulence_fortran</span><span class="w"> </span><span class="kn">import</span> <span class="n">three_d_routines</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac.steering</span><span class="w"> </span><span class="kn">import</span> <span class="n">TURB_NAMES</span><span class="p">,</span> <span class="n">_global_friction</span><span class="p">,</span> <span class="n">select_turbulence_model</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac.steering</span><span class="w"> </span><span class="kn">import</span> <span class="n">fit_columns</span> <span class="k">as</span> <span class="n">_fit_columns</span>
@@ -712,6 +743,25 @@
         <span class="sa">f</span><span class="s2">"forced to </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> sigma levels (dz~</span><span class="si">{</span><span class="n">dz</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> m, dx/dz~</span><span class="si">{</span><span class="n">vd</span><span class="o">.</span><span class="n">dx</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">dz</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
 
 
+<span class="c1">#: Horizontal and vertical turbulence model of a run with layers of different temperature, and why.</span>
+<span class="n">LAYER_TURBULENCE</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"constant horizontal viscosity; mixing length over the depth, damped "</span>
+                          <span class="s2">"where the water is layered"</span><span class="p">)</span>
+<span class="c1">#: The keywords that go with it: layered water mixes less (Munk and Anderson 1948), and the horizontal mixing of the tracer is small, because along sloping planes it mixes water of different layers. Checked in a closed reservoir at rest (8 m deep, 10 under 20 deg C, 17 planes, 6 h): with the sigma planes and this model the boundary between the layers spreads with 7.6e-6 m2/s in the last hours, against a viscosity of 7.3e-6 m2/s of the model itself. Fixed horizontal planes spread it three times as fast, and neither the filter for the hydrostatic inconsistency nor more corrections of the advection scheme helped.</span>
+<span class="n">LAYER_MIXING</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES : 0.01"</span><span class="p">,</span>
+                <span class="s2">"COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACERS : 1.E-4"</span><span class="p">,</span>
+                <span class="s2">"DAMPING FUNCTION : 3"</span><span class="p">]</span>
+<span class="c1">#: The model of a run with layers whose inflow brings fine sediment, and why. Checked in the flume of TELEMAC's example ``turbidity-t3d`` (2 m3/s with 50 kg/m3 into a reservoir 1.5 m deep, 17 planes): with k-epsilon the inflow dives below the clear water 739 m from the inflow, 0.97 m deep, after 40 min, and the water at the surface flows back toward that place at 0.08 to 0.13 m/s, as in a reservoir; with the mixing length it dives 815 m from the inflow, 1.12 m deep, and the whole depth flows toward the dam (theory 580 to 656 m, 0.66 to 0.81 m deep; the example's own documentation 700 m). At rest, k-epsilon spreads the boundary between two layers of temperature 1.7 times as fast (1.3e-5 against 7.6e-6 m2/s), so a run without fine sediment keeps :data:`LAYER_TURBULENCE`.</span>
+<span class="n">TURBID_TURBULENCE</span> <span class="o">=</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"k-epsilon in both directions: turbid water that flows along the bed makes "</span>
+                           <span class="s2">"its own turbulence at its upper edge, which a mixing length over the "</span>
+                           <span class="s2">"depth does not see"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_layer_printouts</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">,</span> <span class="n">gaia_cas</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The rest of the 3D printouts of a run with layers: the temperature, GAIA's suspended classes (the tracers after it) and the density relative to the clear water."""</span>
+    <span class="n">suspended</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">morphodynamics</span><span class="o">.</span><span class="n">suspended_classes</span> <span class="k">if</span> <span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">morphodynamics</span><span class="o">.</span><span class="n">enabled</span> <span class="ow">and</span> <span class="n">gaia_cas</span><span class="p">)</span> <span class="k">else</span> <span class="mi">0</span>
+    <span class="k">return</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">",TA</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">suspended</span><span class="p">))</span> <span class="o">+</span> <span class="s2">",RHO'"</span>
+
+
 <div class="viewcode-block" id="build_3d_cas">
 <a class="viewcode-back" href="../../../../code/telemac.html#axqua.solvers.telemac.threed.build_3d_cas">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">build_3d_cas</span><span class="p">(</span><span class="n">cfg</span><span class="p">:</span> <span class="n">Config</span><span class="p">,</span> <span class="n">results_2d</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -732,7 +782,8 @@
                  <span class="n">graphic_period</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                  <span class="n">graphic_frames</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                  <span class="n">min_depth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-                 <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ThreeDSetup</span><span class="p">:</span>
+                 <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                 <span class="n">layers</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ThreeDSetup</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Write ``&lt;case-name&gt;3d.cas`` next to the 2D case and return the setup summary.</span>
 
 <span class="sd">    *results_2d* defaults to ``&lt;model_dir&gt;/&lt;results_slf&gt;`` (the ``initial_run``</span>
@@ -759,7 +810,9 @@
 <span class="sd">    many result frames over the run instead of the default 5 (the vertical convergence</span>
 <span class="sd">    study averages over the second half of each run). *data* is an optional</span>
 <span class="sd">    pre-read 2D result (``selafin.read_slf``) so several variants can be built from</span>
-<span class="sd">    one read of a large results file.</span>
+<span class="sd">    one read of a large results file. *layers* (:class:`axqua.solvers.telemac.layers.LayerRun`)</span>
+<span class="sd">    makes it a run with layers of different temperature: its planes, its time step and its</span>
+<span class="sd">    keywords, hydrostatic and fully implicit.</span>
 
 <span class="sd">    *hotstart* selects how the 3D run is initialized from the 2D result:</span>
 
@@ -784,6 +837,8 @@
     <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">selafin</span><span class="o">.</span><span class="n">read_slf</span><span class="p">(</span><span class="n">results_2d</span><span class="p">)</span>
     <span class="n">vd</span> <span class="o">=</span> <span class="n">infer_vertical_layers</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">layers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">n_levels</span><span class="p">,</span> <span class="n">non_hydrostatic</span> <span class="o">=</span> <span class="n">layers</span><span class="o">.</span><span class="n">levels</span><span class="p">,</span> <span class="kc">False</span>
     <span class="k">if</span> <span class="n">n_levels</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">vd</span> <span class="o">=</span> <span class="n">_force_levels</span><span class="p">(</span><span class="n">vd</span><span class="p">,</span> <span class="n">n_levels</span><span class="p">)</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleNamespace</span>
@@ -793,6 +848,11 @@
         <span class="n">cfg</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">h_turb</span><span class="p">,</span> <span class="n">v_turb</span><span class="p">,</span> <span class="n">turb_reason</span><span class="p">)</span>
     <span class="n">u_char</span> <span class="o">=</span> <span class="n">characteristic_velocity</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
     <span class="n">dt</span> <span class="o">=</span> <span class="n">courant_time_step</span><span class="p">(</span><span class="n">vd</span><span class="o">.</span><span class="n">dx</span><span class="p">,</span> <span class="n">vd</span><span class="o">.</span><span class="n">dz</span><span class="p">,</span> <span class="n">u_char</span><span class="p">)</span>
+    <span class="n">dt_reason</span> <span class="o">=</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"dt = </span><span class="si">{</span><span class="n">TARGET_COURANT</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> * min(dx=</span><span class="si">{</span><span class="n">vd</span><span class="o">.</span><span class="n">dx</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, dz=</span><span class="si">{</span><span class="n">vd</span><span class="o">.</span><span class="n">dz</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">) / "</span>
+                 <span class="sa">f</span><span class="s2">"u~</span><span class="si">{</span><span class="n">u_char</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> m/s"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">layers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">h_turb</span><span class="p">,</span> <span class="n">v_turb</span><span class="p">,</span> <span class="n">turb_reason</span> <span class="o">=</span> <span class="n">TURBID_TURBULENCE</span> <span class="k">if</span> <span class="n">layers</span><span class="o">.</span><span class="n">turbid</span> <span class="k">else</span> <span class="n">LAYER_TURBULENCE</span>
+        <span class="n">dt</span><span class="p">,</span> <span class="n">dt_reason</span> <span class="o">=</span> <span class="n">layers</span><span class="o">.</span><span class="n">time_step</span><span class="p">,</span> <span class="n">layers</span><span class="o">.</span><span class="n">reason</span>
 
     <span class="c1"># duration: for an unsteady run, span the supplied hydrograph *duration* (3D has</span>
     <span class="c1"># no DURATION keyword, so convert to a step count at the fixed dt); otherwise a</span>
@@ -806,6 +866,9 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">total_time</span> <span class="o">=</span> <span class="n">total_time_factor</span> <span class="o">*</span> <span class="n">reach_len</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">u_char</span><span class="p">,</span> <span class="mf">1e-6</span><span class="p">)</span>
         <span class="n">n_steps</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">total_time</span> <span class="o">/</span> <span class="n">dt</span><span class="p">),</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">200_000</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">layers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">graphic_period</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">layers</span><span class="o">.</span><span class="n">write_interval</span> <span class="o">/</span> <span class="n">dt</span><span class="p">))</span>
+        <span class="n">listing_period</span> <span class="o">=</span> <span class="n">listing_period</span> <span class="ow">or</span> <span class="n">graphic_period</span>
     <span class="c1"># 3D result writing is expensive; keep only a handful of frames over the spin-up</span>
     <span class="n">graphic</span> <span class="o">=</span> <span class="n">graphic_period</span> <span class="ow">or</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n_steps</span> <span class="o">//</span> <span class="p">(</span><span class="n">graphic_frames</span> <span class="ow">or</span> <span class="mi">5</span><span class="p">))</span>
     <span class="n">listing</span> <span class="o">=</span> <span class="n">listing_period</span> <span class="ow">or</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n_steps</span> <span class="o">//</span> <span class="mi">10</span><span class="p">)</span>
@@ -852,6 +915,11 @@
             <span class="sa">f</span><span class="s2">"/ INITIAL DEPTH : </span><span class="si">{</span><span class="n">vd</span><span class="o">.</span><span class="n">depth</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="p">]</span>
 
+    <span class="n">fortran_folder</span> <span class="o">=</span> <span class="n">layers</span><span class="o">.</span><span class="n">fortran</span> <span class="k">if</span> <span class="n">layers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">bridges</span><span class="o">.</span><span class="n">three_d_folder</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">model</span><span class="p">)</span>
+    <span class="c1"># 0.55 damps little. With layers, the small currents that the slope of the planes causes at the shoreline then grow to 1 m/s within two hours in water at rest; with 1 they stay at a few mm/s (made-up reservoir, 2026-12-20)</span>
+    <span class="n">implicit</span> <span class="o">=</span> <span class="s2">"0.55"</span> <span class="k">if</span> <span class="n">layers</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">"1.0"</span>
+    <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">geodata</span><span class="o">.</span><span class="n">structures</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="n">model</span> <span class="o">/</span> <span class="n">cfg</span><span class="o">.</span><span class="n">geometry_slf</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="n">culverts</span><span class="o">.</span><span class="n">write_file</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">bridges</span><span class="o">.</span><span class="n">mesh_of</span><span class="p">(</span><span class="n">model</span> <span class="o">/</span> <span class="n">cfg</span><span class="o">.</span><span class="n">geometry_slf</span><span class="p">),</span> <span class="n">model</span><span class="p">)</span>
     <span class="n">pressure</span> <span class="o">=</span> <span class="s2">"non-hydrostatic"</span> <span class="k">if</span> <span class="n">non_hydrostatic</span> <span class="k">else</span> <span class="s2">"hydrostatic"</span>
     <span class="n">lines</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
         <span class="s2">"/"</span> <span class="o">+</span> <span class="s2">"-"</span> <span class="o">*</span> <span class="mi">68</span><span class="p">,</span>
@@ -869,8 +937,9 @@
         <span class="c1"># turbulence produces physical eddy viscosity. See user_fortran/README.</span>
         <span class="c1"># (the generated 2D LES routine smagor.f alone is no reason: TELEMAC-3D</span>
         <span class="c1"># resolves the bed turbulence with its vertical model)</span>
-        <span class="o">*</span><span class="p">([</span><span class="sa">f</span><span class="s2">"FORTRAN FILE : </span><span class="si">{</span><span class="p">(</span><span class="n">model</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="s1">'user_fortran'</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
-          <span class="k">if</span> <span class="n">three_d_routines</span><span class="p">(</span><span class="n">model</span> <span class="o">/</span> <span class="s2">"user_fortran"</span><span class="p">)</span> <span class="k">else</span> <span class="p">[]),</span>
+        <span class="c1"># (a bridge brings a folder of its own with its head loss for TELEMAC-3D)</span>
+        <span class="o">*</span><span class="p">([</span><span class="sa">f</span><span class="s2">"FORTRAN FILE : </span><span class="si">{</span><span class="n">fortran_folder</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="k">if</span> <span class="n">fortran_folder</span> <span class="k">else</span> <span class="p">[]),</span>
+        <span class="o">*</span><span class="n">culverts</span><span class="o">.</span><span class="n">steering_lines</span><span class="p">(</span><span class="n">model</span><span class="p">),</span>
         <span class="c1"># hydrograph forcing (Q(t)/SL(t)) for the unsteady run</span>
         <span class="o">*</span><span class="p">([</span><span class="sa">f</span><span class="s2">"LIQUID BOUNDARIES FILE : </span><span class="si">{</span><span class="n">liquid_boundaries_file</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
           <span class="k">if</span> <span class="p">(</span><span class="n">unsteady</span> <span class="ow">and</span> <span class="n">liquid_boundaries_file</span><span class="p">)</span> <span class="k">else</span> <span class="p">[]),</span>
@@ -883,18 +952,19 @@
         <span class="s2">"/"</span><span class="p">,</span>
         <span class="o">*</span><span class="n">hotstart_lines</span><span class="p">,</span>
         <span class="s2">"VARIABLES FOR 2D GRAPHIC PRINTOUTS : 'U,V,H,S,B,F'"</span><span class="p">,</span>
-        <span class="s2">"VARIABLES FOR 3D GRAPHIC PRINTOUTS : 'Z,U,V,W,NUX,NUZ'"</span><span class="p">,</span>
+        <span class="s2">"VARIABLES FOR 3D GRAPHIC PRINTOUTS : 'Z,U,V,W,NUX,NUZ"</span>
+        <span class="o">+</span> <span class="p">(</span><span class="n">_layer_printouts</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">gaia_cas</span><span class="p">)</span> <span class="k">if</span> <span class="n">layers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">"'"</span><span class="p">),</span>
         <span class="s2">"/"</span><span class="p">,</span>
-        <span class="s2">"/ VERTICAL MESH (sigma planes - TELEMAC has no constant-dz z-layers; the"</span><span class="p">,</span>
-        <span class="sa">f</span><span class="s2">"/ level count targets dz ~ dx/</span><span class="si">{</span><span class="n">TARGET_ASPECT</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> with dx/dz &lt;= </span><span class="si">{</span><span class="n">MAX_ASPECT</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">([</span><span class="s2">"/ VERTICAL MESH (sigma planes: equal slices of the local depth; the"</span><span class="p">,</span>
+           <span class="sa">f</span><span class="s2">"/ level count targets dz ~ dx/</span><span class="si">{</span><span class="n">TARGET_ASPECT</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> with dx/dz &lt;= </span><span class="si">{</span><span class="n">MAX_ASPECT</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">)"</span><span class="p">]</span>
+          <span class="k">if</span> <span class="n">layers</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[</span><span class="s2">"/ VERTICAL MESH (sigma planes: equal slices of the local depth)"</span><span class="p">]),</span>
         <span class="sa">f</span><span class="s2">"/ </span><span class="si">{</span><span class="n">vd</span><span class="o">.</span><span class="n">reason</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="sa">f</span><span class="s2">"NUMBER OF HORIZONTAL LEVELS : </span><span class="si">{</span><span class="n">vd</span><span class="o">.</span><span class="n">n_levels</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="s2">"MESH TRANSFORMATION : 1"</span><span class="p">,</span>
         <span class="s2">"/"</span><span class="p">,</span>
         <span class="s2">"/ TIME (3D has no DESIRED COURANT NUMBER; the fixed step targets Courant "</span>
-        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">TARGET_COURANT</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span>
-        <span class="sa">f</span><span class="s2">"/ dt = </span><span class="si">{</span><span class="n">TARGET_COURANT</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> * min(dx=</span><span class="si">{</span><span class="n">vd</span><span class="o">.</span><span class="n">dx</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, dz=</span><span class="si">{</span><span class="n">vd</span><span class="o">.</span><span class="n">dz</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">) / "</span>
-        <span class="sa">f</span><span class="s2">"u~</span><span class="si">{</span><span class="n">u_char</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> m/s"</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">layers</span><span class="o">.</span><span class="n">courant</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">layers</span><span class="w"> </span><span class="ow">is</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="kc">None</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="n">TARGET_COURANT</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">"/ </span><span class="si">{</span><span class="n">dt_reason</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="sa">f</span><span class="s2">"TIME STEP : </span><span class="si">{</span><span class="n">dt</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="sa">f</span><span class="s2">"NUMBER OF TIME STEPS : </span><span class="si">{</span><span class="n">n_steps</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="sa">f</span><span class="s2">"GRAPHIC PRINTOUT PERIOD : </span><span class="si">{</span><span class="n">graphic</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
@@ -929,8 +999,8 @@
         <span class="s2">"ACCURACY FOR PROPAGATION : 1.E-6"</span><span class="p">,</span>
         <span class="s2">"MAXIMUM NUMBER OF ITERATIONS FOR PROPAGATION : 200"</span><span class="p">,</span>
         <span class="sa">f</span><span class="s2">"FREE SURFACE GRADIENT COMPATIBILITY : </span><span class="si">{</span><span class="n">cfg</span><span class="o">.</span><span class="n">hydrodynamics</span><span class="o">.</span><span class="n">free_surface_gradient_compat</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-        <span class="s2">"IMPLICITATION FOR DEPTH : 0.55"</span><span class="p">,</span>
-        <span class="s2">"IMPLICITATION FOR VELOCITIES : 0.55"</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">"IMPLICITATION FOR DEPTH : </span><span class="si">{</span><span class="n">implicit</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">"IMPLICITATION FOR VELOCITIES : </span><span class="si">{</span><span class="n">implicit</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="s2">"TIDAL FLATS : YES"</span><span class="p">,</span>
         <span class="c1"># mass-lumping + flux-controlled negative depths is the robust wetting/drying</span>
         <span class="c1"># combination (treatment 2 requires mass-lumping on depth).</span>
@@ -946,6 +1016,8 @@
         <span class="sa">f</span><span class="s2">"HORIZONTAL TURBULENCE MODEL : </span><span class="si">{</span><span class="n">h_turb</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="sa">f</span><span class="s2">"VERTICAL TURBULENCE MODEL : </span><span class="si">{</span><span class="n">v_turb</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="o">*</span><span class="p">([</span><span class="s2">"MIXING LENGTH MODEL : 3"</span><span class="p">]</span> <span class="k">if</span> <span class="n">v_turb</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="p">[]),</span>
+        <span class="o">*</span><span class="p">([</span><span class="n">line</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">LAYER_MIXING</span> <span class="k">if</span> <span class="n">v_turb</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"DAMPING"</span><span class="p">)]</span>
+          <span class="k">if</span> <span class="n">layers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[]),</span>
         <span class="s2">"/"</span><span class="p">,</span>
         <span class="s2">"/ FRICTION (the per-node BOTTOM FRICTION of the geometry file holds the ks of"</span><span class="p">,</span>
         <span class="s2">"/ each roughness zone and takes precedence; this coefficient is the fallback)"</span><span class="p">,</span>
@@ -965,8 +1037,13 @@
         <span class="k">if</span> <span class="n">hotstart</span> <span class="o">==</span> <span class="s2">"continuation"</span> <span class="ow">and</span> <span class="n">prof</span><span class="p">:</span>
             <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"VELOCITY PROFILES : </span><span class="si">{</span><span class="n">prof</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">n_liquid</span><span class="p">:</span>
-            <span class="c1"># logarithmic vertical velocity profile on every liquid boundary</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"VELOCITY VERTICAL PROFILES : "</span> <span class="o">+</span> <span class="s2">";"</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="s2">"2"</span><span class="p">]</span> <span class="o">*</span> <span class="n">n_liquid</span><span class="p">))</span>
+            <span class="c1"># logarithmic vertical velocity profile on every liquid boundary, except at an outlet with an intake, whose profile is in the generated routine (0)</span>
+            <span class="n">intakes</span> <span class="o">=</span> <span class="n">layers</span><span class="o">.</span><span class="n">intakes</span> <span class="k">if</span> <span class="n">layers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">()</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"VELOCITY VERTICAL PROFILES : "</span>
+                         <span class="o">+</span> <span class="s2">";"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">"0"</span> <span class="k">if</span> <span class="n">k</span> <span class="o">+</span> <span class="mi">1</span> <span class="ow">in</span> <span class="n">intakes</span> <span class="k">else</span> <span class="s2">"2"</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_liquid</span><span class="p">)))</span>
+
+    <span class="k">if</span> <span class="n">layers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">lines</span> <span class="o">+=</span> <span class="n">layers</span><span class="o">.</span><span class="n">lines</span>
 
     <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">morphodynamics</span><span class="o">.</span><span class="n">enabled</span> <span class="ow">and</span> <span class="n">gaia_cas</span><span class="p">:</span>
         <span class="c1"># GAIA couples to telemac3d the same way as 2D (bedload / suspended load);</span>
@@ -985,7 +1062,7 @@
     <span class="k">return</span> <span class="n">ThreeDSetup</span><span class="p">(</span>
         <span class="n">cas</span><span class="o">=</span><span class="n">path</span><span class="p">,</span> <span class="n">n_levels</span><span class="o">=</span><span class="n">vd</span><span class="o">.</span><span class="n">n_levels</span><span class="p">,</span> <span class="n">dz</span><span class="o">=</span><span class="n">vd</span><span class="o">.</span><span class="n">dz</span><span class="p">,</span> <span class="n">dx</span><span class="o">=</span><span class="n">vd</span><span class="o">.</span><span class="n">dx</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="n">vd</span><span class="o">.</span><span class="n">depth</span><span class="p">,</span>
         <span class="n">time_step</span><span class="o">=</span><span class="n">dt</span><span class="p">,</span> <span class="n">n_time_steps</span><span class="o">=</span><span class="n">n_steps</span><span class="p">,</span> <span class="n">h_turbulence</span><span class="o">=</span><span class="n">h_turb</span><span class="p">,</span>
-        <span class="n">v_turbulence</span><span class="o">=</span><span class="n">v_turb</span><span class="p">,</span> <span class="n">courant</span><span class="o">=</span><span class="n">TARGET_COURANT</span><span class="p">,</span>
+        <span class="n">v_turbulence</span><span class="o">=</span><span class="n">v_turb</span><span class="p">,</span> <span class="n">courant</span><span class="o">=</span><span class="n">layers</span><span class="o">.</span><span class="n">courant</span> <span class="k">if</span> <span class="n">layers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">TARGET_COURANT</span><span class="p">,</span>
         <span class="n">turbulence_reason</span><span class="o">=</span><span class="n">turb_reason</span><span class="p">,</span> <span class="n">layers_reason</span><span class="o">=</span><span class="n">vd</span><span class="o">.</span><span class="n">reason</span><span class="p">,</span>
         <span class="n">non_hydrostatic</span><span class="o">=</span><span class="n">non_hydrostatic</span><span class="p">,</span>
     <span class="p">)</span></div>

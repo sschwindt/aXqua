@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://axqua.eu/de/_modules/axqua/solvers/telemac/unsteady.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=ff993812"></script>
+      <script src="../../../../_static/documentation_options.js?v=b9b4f821"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Klicken zum Anzeigen';</script>
@@ -100,17 +100,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Halten Sie Jobs, die nach dem Schließen der Verbindung laufen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../installation/remote-ssh.html#install-the-simulation-software">Installieren der Simulationssoftware</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../installation/remote-ssh.html#check-the-installation">Überprüfen Sie die Installation</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../../../../workflows/index.html">Workflow-Vorlagen</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/river.html">I. Flusssimulationen</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#steady-hydraulics">Steady Hydraulik</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#water-temperature">Wassertemperatur</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#sediment-transport-and-morphodynamics">Sedimenttransport und Morphodynamik</a></li>
 </ul>
 </li>
 </ul>
@@ -205,8 +194,46 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#baw-stage-discharge-outflow">BAW Ausfluss mit Abflusskurve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#the-rigid-lid">Der starre Deckel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#olsen-s-sediment-solvers">Olsens Sediment Solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#water-temperature-in-three-dimensions">Wassertemperatur in drei Dimensionen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#openfoam-releases">OpenFOAM veröffentlicht</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../engines/openfoam.html#interfoam-on-gpus">interFoam auf GPUs</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../workflows/index.html">Workflow-Vorlagen</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/river.html">I. Flusssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#steady-hydraulics">Steady Hydraulik</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#water-temperature">Wassertemperatur</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/river.html#sediment-transport-and-morphodynamics">Sedimenttransport und Morphodynamik</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/structures.html">II. Flusssimulationen mit Wasserbauwerken</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#the-flow-of-the-reach-with-telemac">Der Fluss des Flussabschnitts mit TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#the-flow-at-the-structure-with-openfoam">Der Fluss an der Struktur mit OpenFOAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#unsteady-hydraulics-and-floods">Unsichere Hydraulik und Überschwemmungen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#water-temperature">Wassertemperatur</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/structures.html#fine-sediment">Feinsediment</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/reservoir.html">III. Reservoir und Seesimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#steady-flow-through-the-lake">Steady Fluss durch den See</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#floods-through-the-reservoir">Überflutungen durch das Reservoir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#layers-of-different-temperature">Layer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#turbid-inflows-and-fine-sediment">Turbid Zuflüsse und Feinsediment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">Der Fluss an einer Einfahrt oder einer Einfahrt mit OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../workflows/catchment.html">IV. Agro-hydrologische und Einzugssimulationen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#from-the-map-to-the-survey">Von der Karte zur Umfrage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#runoff-and-sediment-of-the-measured-storm">Ablauf und Sediment des gemessenen Sturms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#a-river-through-the-catchment">Ein Fluss durch das Einzugsgebiet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#several-storms-wind-and-evaporation">Mehrere Stürme, Wind und Verdunstung</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../workflows/catchment.html#design-storms-and-other-land-use">Designstürme und andere Landnutzung</a></li>
 </ul>
 </li>
 </ul>
@@ -278,6 +305,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Lauf und Bewertung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Kalibrierung</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.potential">Einphasige freie Oberfläche</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Wassertemperatur</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Feinsediment über einem Festbett</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend Adapter</a></li>
 </ul>
@@ -516,14 +544,15 @@
         <span class="c1"># the clock of the table is a setting of the heat, which no other run reads</span>
         <span class="n">inflow</span> <span class="o">=</span> <span class="n">hydraulics</span><span class="o">.</span><span class="n">read_line_series</span><span class="p">(</span>
             <span class="n">Path</span><span class="p">(</span><span class="n">src</span><span class="p">),</span> <span class="n">liquids</span><span class="p">,</span> <span class="n">temperatures</span><span class="o">=</span><span class="n">heat</span><span class="p">,</span> <span class="n">concentrations</span><span class="o">=</span><span class="n">suspended</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span>
-            <span class="n">utc_offset</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">heat</span><span class="o">.</span><span class="n">inflow_utc_offset</span><span class="p">)</span> <span class="k">if</span> <span class="n">heat</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">)</span>
+            <span class="n">utc_offset</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">heat</span><span class="o">.</span><span class="n">inflow_utc_offset</span><span class="p">)</span> <span class="k">if</span> <span class="n">heat</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">,</span>
+            <span class="n">takers</span><span class="o">=</span><span class="n">boundary</span><span class="o">.</span><span class="n">discharge_takers</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">liquids</span><span class="p">))</span>
     <span class="k">if</span> <span class="n">inflow</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">inflow</span> <span class="o">=</span> <span class="n">hydraulics</span><span class="o">.</span><span class="n">read_inflow</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">src</span><span class="p">),</span> <span class="n">steady</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">inflow</span><span class="o">.</span><span class="n">concentrations</span> <span class="ow">and</span> <span class="n">suspended</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">errors</span>
 
         <span class="k">raise</span> <span class="n">errors</span><span class="o">.</span><span class="n">ConfigError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">Path</span><span class="p">(</span><span class="n">src</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> gives one suspended sediment concentration, and GAIA carries "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">Path</span><span class="p">(</span><span class="n">src</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> gives one suspended sediment concentration, and GAIA computes "</span>
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">suspended</span><span class="si">}</span><span class="s2"> classes in suspension (</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">morphodynamics</span><span class="o">.</span><span class="n">tracer_names</span><span class="p">)</span><span class="si">}</span><span class="s2">); "</span>
             <span class="s2">"a concentration per class is not yet available"</span><span class="p">,</span>
             <span class="n">subject</span><span class="o">=</span><span class="s2">"boundaries.inflow"</span><span class="p">,</span>
@@ -829,7 +858,7 @@
             <span class="n">regions</span> <span class="o">=</span> <span class="n">boundary</span><span class="o">.</span><span class="n">exchange_regions</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - degrade, but say so</span>
             <span class="n">log</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"could not re-read </span><span class="si">%s</span><span class="s2"> for internal source regions (</span><span class="si">%s</span><span class="s2">); the "</span>
-                        <span class="s2">"unsteady case will carry NO internal losing/gaining exchange"</span><span class="p">,</span>
+                        <span class="s2">"unsteady case will have NO internal losing/gaining exchange"</span><span class="p">,</span>
                         <span class="n">cfg</span><span class="o">.</span><span class="n">boundaries</span><span class="o">.</span><span class="n">liquid_boundaries</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">regions</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">gain_lose</span><span class="o">.</span><span class="n">active</span>
                             <span class="ow">and</span> <span class="n">cfg</span><span class="o">.</span><span class="n">gain_lose</span><span class="o">.</span><span class="n">implementation</span> <span class="o">==</span> <span class="s2">"fortran"</span><span class="p">):</span>
@@ -890,19 +919,32 @@
 <span class="sd">    GAIA when enabled. The 3D horizontal mesh should already be validated (2D</span>
 <span class="sd">    mesh-convergence) before running this. *out_name* overrides the steering filename</span>
 <span class="sd">    (default ``&lt;case-name&gt;3d-unsteady.cas``); *data* is an optional pre-read 2D</span>
-<span class="sd">    result so several 3D variants share one read of a large results file.</span>
+<span class="sd">    result so several 3D variants share one read of a large results file. With</span>
+<span class="sd">    ``stratification.enabled`` it is a run with layers of different temperature</span>
+<span class="sd">    (:mod:`axqua.solvers.telemac.layers`).</span>
 <span class="sd">    """</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac</span><span class="w"> </span><span class="kn">import</span> <span class="n">threed</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.solvers.telemac</span><span class="w"> </span><span class="kn">import</span> <span class="n">bridges</span><span class="p">,</span> <span class="n">layers</span><span class="p">,</span> <span class="n">threed</span>
 
+    <span class="n">layered</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">stratification</span><span class="o">.</span><span class="n">enabled</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">layered</span><span class="p">:</span>
+        <span class="n">cfg</span> <span class="o">=</span> <span class="n">layers</span><span class="o">.</span><span class="n">with_temperature</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
     <span class="n">liquids</span><span class="p">,</span> <span class="n">inflow</span><span class="p">,</span> <span class="n">liq</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_prepare_forcing</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
-    <span class="n">gaia</span> <span class="o">=</span> <span class="n">steering</span><span class="o">.</span><span class="n">write_gaia_cas</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">initial_concentration</span><span class="o">=</span><span class="n">_first_concentration</span><span class="p">(</span><span class="n">inflow</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">layered</span> <span class="ow">and</span> <span class="n">data</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">axqua.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">selafin</span>
+
+        <span class="n">data</span> <span class="o">=</span> <span class="n">selafin</span><span class="o">.</span><span class="n">read_slf</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">model_path</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">results_slf</span><span class="p">))</span>
+    <span class="n">run</span> <span class="o">=</span> <span class="p">(</span><span class="n">layers</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">liquids</span><span class="p">,</span> <span class="n">inflow</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span>
+                          <span class="n">other_fortran</span><span class="o">=</span><span class="n">bridges</span><span class="o">.</span><span class="n">three_d_folder</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">model_dir</span><span class="p">))</span>
+           <span class="k">if</span> <span class="n">layered</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="c1"># the water of a lake starts clear: the turbid inflow is what the run is for</span>
+    <span class="n">gaia</span> <span class="o">=</span> <span class="n">steering</span><span class="o">.</span><span class="n">write_gaia_cas</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">initial_concentration</span><span class="o">=</span><span class="mf">0.0</span> <span class="k">if</span> <span class="n">layered</span> <span class="k">else</span> <span class="n">_first_concentration</span><span class="p">(</span><span class="n">inflow</span><span class="p">))</span>
     <span class="n">setup</span> <span class="o">=</span> <span class="n">threed</span><span class="o">.</span><span class="n">build_3d_cas</span><span class="p">(</span>
         <span class="n">cfg</span><span class="p">,</span> <span class="n">unsteady</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">liquid_boundaries_file</span><span class="o">=</span><span class="n">liq</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span>
         <span class="n">total_time_factor</span><span class="o">=</span><span class="n">total_time_factor</span><span class="p">,</span> <span class="n">gaia_cas</span><span class="o">=</span><span class="n">gaia</span><span class="o">.</span><span class="n">name</span> <span class="k">if</span> <span class="n">gaia</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">out_name</span><span class="o">=</span><span class="n">out_name</span> <span class="ow">or</span> <span class="n">threed</span><span class="o">.</span><span class="n">cas3d_name</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="s2">"-unsteady"</span><span class="p">),</span>
         <span class="n">results3d_name</span><span class="o">=</span><span class="n">cfg</span><span class="o">.</span><span class="n">results3d_unsteady_slf</span><span class="p">,</span>
         <span class="n">results2d_name</span><span class="o">=</span><span class="n">cfg</span><span class="o">.</span><span class="n">results2d_from_3d_unsteady_slf</span><span class="p">,</span>
-        <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span>
+        <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="n">layers</span><span class="o">=</span><span class="n">run</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"unsteady 3D case -&gt; </span><span class="si">%s</span><span class="s2"> (hydrograph </span><span class="si">%s</span><span class="s2"> over </span><span class="si">%.0f</span><span class="s2"> s, </span><span class="si">%d</span><span class="s2"> sigma levels)"</span><span class="p">,</span>
              <span class="n">setup</span><span class="o">.</span><span class="n">cas</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">liq</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">setup</span><span class="o">.</span><span class="n">n_levels</span><span class="p">)</span>

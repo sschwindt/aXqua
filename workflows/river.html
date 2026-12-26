@@ -18,7 +18,7 @@
     <link rel="canonical" href="https://axqua.eu/workflows/river.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=82e6e318"></script>
+      <script src="../_static/documentation_options.js?v=c4cb232b"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>let toggleHintShow = 'Click to show';</script>
@@ -32,7 +32,7 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Usage" href="../usage/index.html" />
+    <link rel="next" title="II. River simulations with hydraulic structures" href="structures.html" />
     <link rel="prev" title="Workflow Templates" href="index.html" /> 
 <!-- axqua-i18n --><link rel="alternate" hreflang="en" href="https://axqua.eu/workflows/river.html"><link rel="alternate" hreflang="de" href="https://axqua.eu/de/workflows/river.html"><link rel="alternate" hreflang="fr" href="https://axqua.eu/fr/workflows/river.html"><link rel="alternate" hreflang="x-default" href="https://axqua.eu/workflows/river.html"><link rel="stylesheet" href="../_i18n/lang.css"><script src="../_i18n/lang.js" data-lang="en" data-root="../" data-page="workflows/river.html"></script></head>
 
@@ -103,17 +103,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#keep-jobs-running-after-the-connection-is-closed">Keep jobs running after the connection is closed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#install-the-simulation-software">Install the simulation software</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../installation/remote-ssh.html#check-the-installation">Check the installation</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1 current"><a class="reference internal" href="index.html">Workflow Templates</a><ul class="current">
-<li class="toctree-l2 current"><a class="current reference internal" href="#">I. River simulations</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#from-the-map-to-the-survey">From the map to the survey</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#steady-hydraulics">Steady hydraulics</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#unsteady-hydraulics-and-floods">Unsteady hydraulics and floods</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#water-temperature">Water temperature</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#sediment-transport-and-morphodynamics">Sediment transport and morphodynamics</a></li>
 </ul>
 </li>
 </ul>
@@ -208,8 +197,46 @@
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#baw-stage-discharge-outflow">BAW stage-discharge outflow</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#the-rigid-lid">The rigid lid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#olsen-s-sediment-solvers">Olsen’s sediment solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#water-temperature-in-three-dimensions">Water temperature in three dimensions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#openfoam-releases">OpenFOAM releases</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../engines/openfoam.html#interfoam-on-gpus">interFoam on GPUs</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Workflow Templates</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">I. River simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#steady-hydraulics">Steady hydraulics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#unsteady-hydraulics-and-floods">Unsteady hydraulics and floods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#water-temperature">Water temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sediment-transport-and-morphodynamics">Sediment transport and morphodynamics</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="structures.html">II. River simulations with hydraulic structures</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#the-flow-of-the-reach-with-telemac">The flow of the reach with TELEMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#the-flow-at-the-structure-with-openfoam">The flow at the structure with OpenFOAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#unsteady-hydraulics-and-floods">Unsteady hydraulics and floods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#water-temperature">Water temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="structures.html#fine-sediment">Fine sediment</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="reservoir.html">III. Reservoir and lake simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#steady-flow-through-the-lake">Steady flow through the lake</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#floods-through-the-reservoir">Floods through the reservoir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#layers-of-different-temperature">Layers of different temperature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#turbid-inflows-and-fine-sediment">Turbid inflows and fine sediment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reservoir.html#the-flow-at-an-intake-or-a-spillway-with-openfoam">The flow at an intake or a spillway with OpenFOAM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="catchment.html">IV. Agro-hydrologic and catchment simulations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#from-the-map-to-the-survey">From the map to the survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#runoff-and-sediment-of-the-measured-storm">Runoff and sediment of the measured storm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#a-river-through-the-catchment">A river through the catchment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#several-storms-wind-and-evaporation">Several storms, wind and evaporation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="catchment.html#design-storms-and-other-land-use">Design storms and other land use</a></li>
 </ul>
 </li>
 </ul>
@@ -281,6 +308,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.runtime">Runs and evaluation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.calibration">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.potential">Single-phase free surface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.temperature">Water temperature</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.sediment">Fine sediment over a fixed bed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../code/openfoam.html#module-axqua.solvers.openfoam.backend">Backend adapter</a></li>
 </ul>
@@ -409,7 +437,7 @@
 <p>This workflow leads to a calibrated and validated model of a river reach with TELEMAC. It begins with the geodata, uses a first, rough model to plan the field survey, and then builds the model that the project needs. Floods, water temperature and sediment transport can be added afterwards.</p>
 <div class="info admonition">
 <p class="admonition-title">When to use this workflow</p>
-<p>The workflow fits river reaches without considerable concrete structures and without pressurized flow, that is, where the water has a free surface everywhere. TELEMAC solves the flow averaged over the water depth (2D) or in layers that follow the water surface (3D), and both suit long reaches. A small weir or a bridge pier is no obstacle: it is drawn in the layer <code class="docutils literal notranslate"><span class="pre">structures</span></code> (<a class="reference internal" href="../usage/case-setup.html#case-geodata"><span class="std std-ref">Geodata</span></a>). A weir with gates, a fishway or a culvert that flows full needs a model that resolves the structure, which is the task of <a class="reference internal" href="../usage/hydraulic-simulations.html#help-hydraulics-openfoam"><span class="std std-ref">OpenFOAM</span></a>.</p>
+<p>The workflow fits river reaches without considerable concrete structures and without pressurized flow, that is, where the water has a free surface everywhere. TELEMAC solves the flow averaged over the water depth (2D) or in layers that follow the water surface (3D), and both suit long reaches. A small weir, a bridge or a culvert is no obstacle, as long as the project asks for the water levels and velocities of the reach: draw it in the layer <code class="docutils literal notranslate"><span class="pre">structures</span></code> (<a class="reference internal" href="../usage/case-setup.html#case-bridges"><span class="std std-ref">bridges and culverts</span></a>), and TELEMAC accounts for piers, for a deck that the water touches and for water that flows over it. A weir with gates, a fishway, or a bridge or culvert whose own flow is the question of the project needs a model that resolves the structure, which is the task of workflow II (<a class="reference internal" href="structures.html"><span class="doc">II. River simulations with hydraulic structures</span></a>).</p>
 </div>
 <p><strong>The idea.</strong> A model needs measurements to be calibrated, and a survey needs a model to be planned, because the model shows where the water can be waded and where a measurement informs the calibration. The workflow resolves this in two rounds. The first round builds a rough model with one estimated roughness value, only to plan the survey. The second round repeats the simulation for the discharge of the survey and calibrates the model with the measurements. Where measurements exist already, tick <em>Measurements are available already</em> in the window <em>Workflow</em>, and the first round shrinks to the geodata.</p>
 <table class="docutils align-default">
@@ -458,11 +486,24 @@
 <li><p>the <strong>liquid boundaries</strong>, one line where the water enters and one where it leaves the model. Place both in straight sections with a uniform flow, well upstream and downstream of the part of the reach that matters.</p></li>
 </ul>
 <p>If a flood is among the goals, draw the outline around the floodplain from the beginning. Three more layers improve the model: <strong>mesh zones</strong> for the edge lengths of the triangles, a <strong>channel centerline</strong> along which the triangles are stretched, and <strong>roughness zones</strong>, which become the calibration parameters. Draw one roughness zone for each kind of surface that looks different in the field or in an aerial image, such as the gravel bed, riprap, or vegetated banks. All layers need the coordinate reference system of the project, with meters as the unit. See <a class="reference internal" href="../usage/case-setup.html#case-geodata"><span class="std std-ref">Geodata</span></a>, <a class="reference internal" href="../usage/case-setup.html#case-boundaries"><span class="std std-ref">Liquid boundaries</span></a> and <a class="reference internal" href="../usage/case-setup.html#case-mesh"><span class="std std-ref">Mesh configuration</span></a>.</p>
+<figure class="align-default" id="id1">
+<img alt="Map of a river reach with the outline of the model, the inflow and outflow lines, the channel centerline and the mesh zones over the terrain" src="../_images/gui-map-geodata.png" />
+<figcaption>
+<p><span class="caption-text">The layers of the example case <code class="docutils literal notranslate"><span class="pre">example-isar</span></code>, a reach with two channels, over the relief of its terrain model. (1) The outline of the model. (2) One of the two inflow lines. (3) The outflow line. (4) The channel centerline. (5) A mesh zone of the floodplain (green), with longer edges than the zones of the channel (blue).</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 </section>
 <section id="estimate-the-bed-roughness">
 <span id="workflow-river-roughness"></span><h3>Estimate the bed roughness<a class="headerlink" href="#estimate-the-bed-roughness" title="Link to this heading"></a></h3>
 <p>Enter a representative <strong>grain size in millimeters</strong> in the window <em>Bed roughness</em>. It computes a roughness <span class="math notranslate nohighlight">\(k_s\)</span> from it and enters the same value for all roughness zones, no matter how many are drawn (<a class="reference internal" href="../usage/case-setup.html#help-roughness-estimate"><span class="std std-ref">roughness estimate</span></a>). A photograph of the bed with a scale or a count of 100 pebbles on a gravel bar is sufficient. Select the state of the bed if the model does not resolve its forms: ripples and dunes in sand, or steps in a steep stream.</p>
 <p>The survey plan is not sensitive to this estimate: an error of the roughness shifts the water depths of the whole reach by a similar amount, while the pattern of shallow and deep, slow and fast water remains.</p>
+<figure class="align-default" id="id2">
+<a class="reference internal image-reference" href="../_images/gui-roughness.png"><img alt="The window Bed roughness with a grain size of 64 mm and the estimated roughness" src="../_images/gui-roughness.png" style="width: 60%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The window <em>Bed roughness</em>. (1) The grain size, the only required entry. (2) What the size stands for, and the state of the bed. (3) The estimated roughness and its range for the calibration. (4) The button that enters both for all roughness zones of the case.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 </section>
 <section id="set-the-baseflow-discharge">
 <span id="workflow-river-baseflow"></span><h3>Set the baseflow discharge<a class="headerlink" href="#set-the-baseflow-discharge" title="Link to this heading"></a></h3>
@@ -478,7 +519,7 @@
 </section>
 <section id="plan-the-survey">
 <span id="workflow-river-survey-plan"></span><h3>Plan the survey<a class="headerlink" href="#plan-the-survey" title="Link to this heading"></a></h3>
-<p>The <a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">Survey planner</span></a> reads the result of the basic run. It places measurements in every roughness zone, routes the surveyors through water that can be waded, and adds up the time. Choose the kinds of survey that the river and the equipment permit:</p>
+<p>The <a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">Survey planner</span></a> reads the result of the basic run. It places measurements in every roughness zone, routes the surveyors through water that can be waded, and adds up the time. Choose the kinds of survey that the river and the equipment permit, and those that the goals of the model require:</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 26.0%" />
@@ -505,13 +546,23 @@
 <td><p>Water depths, and velocities below the surface</p></td>
 </tr>
 <tr class="row-odd"><td><p>Water temperature</p></td>
-<td><p>The goal water temperature</p></td>
+<td><p>Required for the goal water temperature: loggers inside the reach, at every inflow and at the outflow</p></td>
+<td><p>Hydraulic data</p></td>
+</tr>
+<tr class="row-even"><td><p>Riverbed sediment</p></td>
+<td><p>Required for the goal sediment transport: grain sizes of the whole riverbed, and elevations or fine sediment measured again after a flood</p></td>
 <td><p>Hydraulic data</p></td>
 </tr>
 </tbody>
 </table>
-<p>A drone and a kayak measure the velocity of the water surface. The calibration compares velocities inside the water column, so a conversion is needed that assumes a velocity profile, for example a logarithmic one. Plan some ground-based verticals with several depths in the same reach, to verify that the assumed profile holds.</p>
-<p>If sediment transport is among the goals, plan grain size samples for every part of the bed on the same days.</p>
+<p>If the river is too deep or too fast to be crossed on foot, one access point reaches one bank only. The planner says how much of the water it leaves out. Set a second access point on the other bank, or draw a bridge (<a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">survey planner</span></a>).</p>
+<p>A drone and a kayak measure the velocity of the water surface, whereas the calibration compares velocities at 0.6 of the water depth above the riverbed. aXqua converts them with a logarithmic velocity profile (<a class="reference internal" href="../usage/calibration-validation.html#help-surface-velocity"><span class="std std-ref">surface velocity</span></a>). Whether this profile holds in the reach can only be seen in measurements at several depths, so plan a ground-based survey together with the drone or the kayaks: the planner then places at least five verticals with two or more depths in the filmed water.</p>
+<figure class="align-default" id="id3">
+<img alt="Survey map with twelve numbered places to measure and the walking route along the river" src="../_images/example-survey-map-wading.png" />
+<figcaption>
+<p><span class="caption-text">The map that the planner draws for a ground-based survey of the example case <code class="docutils literal notranslate"><span class="pre">example-isar</span></code>. The symbol of each place says at how many depths to measure, and the line is the way of the surveyors from the access point and back.</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 </section>
 <section id="run-the-survey">
 <span id="workflow-river-survey"></span><h3>Run the survey<a class="headerlink" href="#run-the-survey" title="Link to this heading"></a></h3>
@@ -520,7 +571,13 @@
 </section>
 <section id="enter-the-measurements">
 <span id="workflow-river-measurements"></span><h3>Enter the measurements<a class="headerlink" href="#enter-the-measurements" title="Link to this heading"></a></h3>
-<p>Select the files with the measured values and the layer with their positions on the page <em>Calibration and validation</em> of the case settings, in the table <em>Measurement files</em> (<a class="reference internal" href="../usage/calibration-validation.html#calibration-ground-truth"><span class="std std-ref">Ground truth data setup</span></a>). Set <em>Use for</em> to <em>Calibration</em> for the survey of the discharge to calibrate, and to <em>Validation</em> for a survey at another discharge. aXqua reads the files of the SonTek FlowTracker2 directly; other measurements are entered as a point layer or with the workbook of <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">targets</span></code>.</p>
+<p>Select the files with the measured values and the layer with their positions on the page <em>Calibration and validation</em> of the case settings, in the table <em>Measurement files</em> (<a class="reference internal" href="../usage/calibration-validation.html#calibration-ground-truth"><span class="std std-ref">Ground truth data setup</span></a>). Set <em>Use for</em> to <em>Calibration</em> for the survey of the discharge to calibrate, and to <em>Validation</em> for a survey at another discharge. aXqua reads the files of the SonTek FlowTracker2 directly; other measurements are entered as a point layer or with the workbook of <code class="docutils literal notranslate"><span class="pre">axqua</span> <span class="pre">targets</span></code>. Velocities from a drone or a kayak are measured at the water surface: convert them first with the window <em>Surface velocity</em> (<a class="reference internal" href="../usage/calibration-validation.html#help-surface-velocity"><span class="std std-ref">surface velocity</span></a>), and enter the point layer that it writes.</p>
+<figure class="align-default" id="id4">
+<img alt="The page Calibration and validation of the case settings with two measurement files" src="../_images/gui-case-editor-measurements.png" />
+<figcaption>
+<p><span class="caption-text">The page <em>Calibration and validation</em> of the example case. (1) The table <em>Measurement files</em>: the first survey is used for the calibration, the second one, at another discharge, for the validation. (2) <em>Add file…</em> adds a survey. (3) <em>Save</em> writes the case file.</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 </section>
 </section>
 <section id="steady-hydraulics">
@@ -543,15 +600,21 @@
 </section>
 <section id="study-the-mesh-convergence">
 <span id="workflow-river-mesh-convergence"></span><h3>Study the mesh convergence<a class="headerlink" href="#study-the-mesh-convergence" title="Link to this heading"></a></h3>
-<p>The study repeats the steady simulation on four meshes and reports how much the results depend on the edge length (<a class="reference internal" href="../usage/mesh-convergence.html"><span class="doc">Mesh convergence</span></a>). It comes before the calibration for a reason: a coarse mesh has a numerical resistance of its own, which the calibration would compensate with a smaller roughness. If the study recommends another mesh, enter its edge lengths, build the model again and repeat the steady simulation.</p>
+<p>The study repeats the steady simulation on four meshes and reports how much the results depend on the edge length (<a class="reference internal" href="../usage/mesh-convergence.html"><span class="doc">Mesh convergence</span></a>). It comes before the calibration for a reason: a coarse mesh has a numerical resistance of its own, which the calibration would compensate with a smaller roughness. If the report says that the runs were too short, the step stays open: set a longer <code class="docutils literal notranslate"><span class="pre">hydrodynamics.duration</span></code> and submit the study again. If the study recommends another mesh, enter its edge lengths, build the model again and repeat the steady simulation.</p>
 </section>
 <section id="calibrate-the-model">
 <span id="workflow-river-calibration"></span><h3>Calibrate the model<a class="headerlink" href="#calibrate-the-model" title="Link to this heading"></a></h3>
-<p>Set the range of every roughness zone, then submit the box of the calibration (<a class="reference internal" href="../usage/calibration-validation.html#calibration-setup"><span class="std std-ref">Bayesian calibration &amp; validation setup</span></a>). The calibration runs the model many times and ends with a probable value and a range for every parameter. A parameter whose range did not become narrower was not informed by the measurements: report it as such, or measure in its zone.</p>
+<p>Give every roughness zone with measurements a smallest and a largest <span class="math notranslate nohighlight">\(k_s\)</span> in the roughness table, in the columns <code class="docutils literal notranslate"><span class="pre">ks_min</span></code> and <code class="docutils literal notranslate"><span class="pre">ks_max</span></code>. The window <em>Calibration parameters</em> shows which zones the calibration varies and adds further parameters. Then submit the box of the calibration (<a class="reference internal" href="../usage/calibration-validation.html#calibration-setup"><span class="std std-ref">Bayesian calibration &amp; validation setup</span></a>). The calibration runs the model many times and ends with a probable value and a range for every parameter. A parameter whose range did not become narrower was not informed by the measurements: report it as such, or measure in its zone.</p>
 </section>
 <section id="validate-the-model">
 <span id="workflow-river-validation"></span><h3>Validate the model<a class="headerlink" href="#validate-the-model" title="Link to this heading"></a></h3>
 <p>The validation computes another flow situation with the calibrated values and compares it with the measurements of that situation (<a class="reference internal" href="../usage/calibration-validation.html#validation-setup"><span class="std std-ref">validation</span></a>). It answers whether the roughness describes the river or only the day of the survey. Measurements held back from the calibration survey cannot answer this question, because they stem from the same flow field.</p>
+<figure class="align-default" id="id5">
+<img alt="Modeled against measured velocity and water depth of the validation survey" src="../_images/example-validation.png" />
+<figcaption>
+<p><span class="caption-text">The validation of the example case <code class="docutils literal notranslate"><span class="pre">example-isar</span></code>. Each point is a measured vertical, and a point on the line is reproduced exactly. The water depths are 4 % too large on average, while the velocities are 27 % too low. The calibration had moved both roughness values close to the limits of their ranges, so this deviation does not come from the roughness. Only measurements that the calibration has not seen can show this.</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 </section>
 </section>
 <section id="unsteady-hydraulics-and-floods">
@@ -572,7 +635,7 @@
 </section>
 <section id="water-temperature">
 <span id="workflow-river-temperature"></span><h2>Water temperature<a class="headerlink" href="#water-temperature" title="Link to this heading"></a></h2>
-<p>The simulation of the water temperature is described in <a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-temperature"><span class="std std-ref">Temperature dynamics</span></a>. Note that it needs its own survey data: the temperature of the inflow as a time series, the weather of a station near the reach, and temperature loggers inside the reach.</p>
+<p>The simulation of the water temperature is described in <a class="reference internal" href="../usage/hydraulic-simulations.html#hydraulics-temperature"><span class="std std-ref">Temperature dynamics</span></a>. Note that it needs its own survey data: the temperature of the inflow as a time series, the weather of a station near the reach, and temperature loggers inside the reach. The kind of survey <em>Water temperature</em> of the <a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">survey planner</span></a> plans the loggers, and warns if the reach is too short or too deep for the sun to warm the water noticeably.</p>
 <section id="enter-weather-and-temperatures">
 <span id="workflow-river-temperature-data"></span><h3>Enter weather and temperatures<a class="headerlink" href="#enter-weather-and-temperatures" title="Link to this heading"></a></h3>
 <p>Tick <em>Simulate the water temperature in the unsteady run</em> on the page <em>Hydraulic simulation</em>, and select the weather series, the surface model for the shade, and the loggers with their positions. The inflow table needs a temperature column for every inflow line. Enter the offset of every clock from UTC: a wrong offset shifts the sun against the water.</p>
@@ -591,7 +654,7 @@
 <p>The module GAIA of TELEMAC computes the sediment transport and the change of the bed elevation (<a class="reference internal" href="../usage/morphodynamic-simulations.html#help-morphodynamics-telemac"><span class="std std-ref">TELEMAC-GAIA Setup</span></a>). The transport depends strongly on the bed shear stress, which in turn depends on the roughness. A morphodynamic simulation therefore requires calibrated hydraulics.</p>
 <section id="enter-the-sediment-data">
 <span id="workflow-river-sediment-data"></span><h3>Enter the sediment data<a class="headerlink" href="#enter-the-sediment-data" title="Link to this heading"></a></h3>
-<p>Switch on the sediment transport on the page <em>Morphodynamic simulation</em>, and enter the grain sizes and the transport formula (<a class="reference internal" href="../usage/case-setup.html#case-morphodynamics"><span class="std std-ref">Morphodynamic simulation</span></a>). The grain sizes should cover the whole bed. To calibrate the sediment transport, observations of two points in time are required, such as two bathymetric surveys before and after a flood. A change of the bed is measured only where it exceeds the combined error of both surveys.</p>
+<p>Switch on the sediment transport on the page <em>Morphodynamic simulation</em>, and enter the grain sizes and the transport formula (<a class="reference internal" href="../usage/case-setup.html#case-morphodynamics"><span class="std std-ref">Morphodynamic simulation</span></a>). The grain sizes should cover the whole bed. To calibrate the sediment transport, observations of two points in time are required, such as elevations at fixed points before and after a flood. A change of the bed is measured only where it exceeds the combined error of both surveys, and only if points on stable ground show no change. The kind of survey <em>Riverbed sediment</em> of the <a class="reference internal" href="../usage/calibration-validation.html#help-survey-planner"><span class="std std-ref">survey planner</span></a> plans both.</p>
 </section>
 <section id="run-with-sediment-transport">
 <span id="workflow-river-sediment-run"></span><h3>Run with sediment transport<a class="headerlink" href="#run-with-sediment-transport" title="Link to this heading"></a></h3>
@@ -605,7 +668,7 @@
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="index.html" class="btn btn-neutral float-left" title="Workflow Templates" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="../usage/index.html" class="btn btn-neutral float-right" title="Usage" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="structures.html" class="btn btn-neutral float-right" title="II. River simulations with hydraulic structures" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
